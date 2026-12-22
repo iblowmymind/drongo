@@ -1,7 +1,7 @@
 use super::super::term::Script;
 use super::super::Session;
 use crate::catalog::Service;
-use crate::chs::{property, Name};
+use crate::chs::{self, property, Name};
 use crate::prefix::Prefix;
 use crate::server::Server;
 use std::sync::Arc;
@@ -51,4 +51,13 @@ fn an_entry_in_use_is_overwritten_only_when_sure() {
     assert!(out.contains("overwritten? (Y/N):  y\nAre you sure? (Y/N):  y\nExisting Clearinghouse entry was updated.\nDone\n"), "{out}");
     assert!(srv.chs.retrieve_item(&name("Ada"), property::INTERACTIVE_TERMINAL_SERVICE).is_ok());
     assert_eq!(srv.its.name(), Some(("Ada:Drongo:Xerox".into(), "Dial-in".into())));
+}
+
+#[test]
+fn a_refused_registration_is_told_in_registrations_own_words() {
+    let said = |e| super::Refused::Clearinghouse(e).to_string();
+    let n = Name::parse("Print Server:Drongo:Xerox", &Name::default());
+    assert_eq!(said(chs::Error::Access), "Insufficient access for Clearinghouse operation.");
+    assert_eq!(said(chs::Error::Property(chs::PropertyProblem::Missing, n)), "Name not registered with correct property.");
+    assert_eq!(said(chs::Error::Other("disk".into())), "Unexpected system error: disk");
 }

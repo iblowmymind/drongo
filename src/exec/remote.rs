@@ -11,7 +11,7 @@
 
 use super::{format, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::chs::Name;
+use crate::chs::{self, property, Name, PropertyProblem};
 use crate::server::Run;
 use crate::xns::authentication::Conversation;
 use crate::xns::client::filing::{Failure, Filing, Handle, Identity};
@@ -352,8 +352,8 @@ pub(crate) fn filing_over(server: &crate::server::Server, tree: Tree) -> crate::
     crate::xns::filing::Service::new(tree, std::sync::Arc::new(dir))
 }
 
-/// Find `path`, or the Services message for why not.
-pub fn resolve(s: &Session, path: &str) -> Result<Place, &'static str> {
+/// Find `path` as the session's user.
+pub fn resolve(s: &Session, path: &str) -> Result<Place, Unreached> {
     resolve_for(&s.server, s.user(), path)
 }
 
@@ -376,8 +376,8 @@ pub enum Unreached {
     Malformed(&'static str),
     /// The File Service here is stopped.
     Stopped,
-    /// No Clearinghouse gives its address.
-    Unknown,
+    /// No Clearinghouse gives its address: what this server's own said.
+    Unknown(chs::Error),
     /// This server has no key for it, so no credentials it would take.
     NoKey,
     NotFound,
@@ -385,13 +385,25 @@ pub enum Unreached {
     Filing(Failure),
 }
 
+impl std::fmt::Display for Unreached {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.message())
+    }
+}
+
 impl Unreached {
-    /// The Services Executive's message for it.
+    /// The Services Executive's message for it (Services 11.2
+    /// `MsgOpsBImpl`, with `NSFilingControlBImpl`'s errors for a service
+    /// the Clearinghouse does not give).
     pub fn message(&self) -> &'static str {
         match self {
             Unreached::Malformed(why) => why,
             Unreached::Stopped => "Service unavailable.",
-            Unreached::Unknown => "Service unavailable or unknown.",
+            Unreached::Unknown(why) => match why {
+                chs::Error::Property(..) => "Illegal service name specified.",
+                chs::Error::Update { .. } | chs::Error::Other(_) => "Clearinghouse problem.",
+                chs::Error::Argument(..) | chs::Error::Access => super::selfreg::clearinghouse_problem(why),
+            },
             Unreached::NoKey => "Invalid name and password.",
             Unreached::NotFound => "File not found.",
             Unreached::NotADirectory => "A directory is required for that operation.",
@@ -402,8 +414,8 @@ impl Unreached {
 
 /// Find `path` as `user` (another server's File Service is logged on to
 /// with their credentials).
-pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, path: &str) -> Result<Place, &'static str> {
-    resolve_as(server, Caller::User(user), path).map_err(|why| why.message())
+pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, path: &str) -> Result<Place, Unreached> {
+    resolve_as(server, Caller::User(user), path)
 }
 
 fn as_user(name: &str) -> As {
@@ -451,7 +463,8 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
         Caller::Server => None,
     };
     let Some((found, at)) = clearinghouse::locate(&server.client, &server.chs, &name, who.as_ref()) else {
-        return Err(Unreached::Unknown);
+        let none = chs::Error::Property(PropertyProblem::Missing, name.clone());
+        return Err(Unreached::Unknown(server.chs.retrieve_item(&name, property::ADDRESS_LIST).err().unwrap_or(none)));
     };
     let identity = match caller {
         Caller::User(_) => Identity::Simple(who),
@@ -477,7 +490,7 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
     if let Err(why) = filing.list(dir, &[NAME]).or_else(|e| if matches!(e, Failure::Remote { error: 6, problem } if problem != 5) { Ok(Vec::new()) } else { Err(e) }) {
         filing.logoff();
         return Err(match why {
-            Failure::Remote { .. } if why.message() == Failure::Remote { error: u16::MAX, problem: 0 }.message() => Unreached::NotADirectory,
+            Failure::Remote { error, .. } if !matches!(error, 6 | 7 | 9..=11 | 13) => Unreached::NotADirectory,
             _ => Unreached::Filing(why),
         });
     }
@@ -499,7 +512,7 @@ fn remote(s: &mut Session) -> Result<Option<(Place, String)>, Stop> {
     match resolve(s, &path) {
         Ok(f) => Ok(Some((f, path))),
         Err(why) => {
-            s.say(why)?;
+            s.say(why.message())?;
             Ok(None)
         }
     }
@@ -540,7 +553,7 @@ fn set_remote(s: &mut Session) -> Outcome {
             p.finish();
             s.remote_dir = Some(path.trim().to_string());
         }
-        Err(why) => s.say(why)?,
+        Err(why) => s.say(why.message())?,
     }
     Ok(())
 }

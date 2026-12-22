@@ -5,9 +5,12 @@
 //! Communication Interface Unit, an auto-dialer, RS-232C lines) answer
 //! as the Services software does when that hardware is absent.
 
+use super::format::{Misplaced, Place};
 use super::{format, Access, Command, Outcome, Session, Stop};
+use crate::chs::{self, Name};
 use crate::net::EtherCount;
 use crate::time::{host_utc_offset, DateTime};
+use crate::xns::idp::Addr;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: None, access, when: diagnostics, run }
@@ -187,38 +190,53 @@ const ECHO_HELP: &str = "examples of name: Ajax\n              or: Ajax:Acme Sou
 
 /// Where an echo goes or comes from (`prompt`): a name looked up in the
 /// Clearinghouse, or a network address.
-fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<crate::xns::idp::Addr>, Stop> {
+fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<Addr>, Stop> {
     loop {
         let typed = s.ask_help(prompt, ECHO_HELP)?;
         if typed.is_empty() {
             return Ok(None);
         }
-        if let Some((net, host)) = format::parse_address(&typed) {
-            return Ok(Some(crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: 0 }));
-        }
-        if typed.contains('.') {
-            s.say("! invalid format")?;
-            continue;
+        let here = s.server.here();
+        let (net, name) = match format::place(&typed) {
+            Ok(Place::Address { net, host }) => return Ok(Some(Addr { net: net.map_or(here.net, u32::to_be_bytes), host: host.unwrap_or(here.host), socket: 0 })),
+            Ok(Place::Named { net, name }) => (net.map(u32::to_be_bytes), name),
+            Err(part) => {
+                again(s, match part {
+                    Misplaced::Network => "! invalid net number format.",
+                    Misplaced::Host => "! invalid host number format.",
+                    Misplaced::Socket => "! invalid socket number format.",
+                })?;
+                continue;
+            }
+        };
+        if name.eq_ignore_ascii_case("ME") {
+            return Ok(Some(Addr { net: net.unwrap_or(here.net), host: here.host, socket: 0 }));
         }
         let (d, o) = s.server.domain();
-        let n = crate::chs::Name::parse(&typed, &crate::chs::Name::new("", &d, &o));
-        if n.object.len() > crate::chs::MAX_OBJECT {
-            s.say("! Local name is too long")?;
+        let n = Name::parse(&name, &Name::new("", &d, &o));
+        let too_long = [
+            (n.object.len() > chs::MAX_OBJECT, "! Local name is too long"),
+            (n.domain.len() > chs::MAX_DOMAIN, "! Domain name is too long"),
+            (n.organization.len() > chs::MAX_ORGANIZATION, "! Organization name is too long"),
+        ];
+        if let Some((_, why)) = too_long.into_iter().find(|(long, _)| *long) {
+            again(s, why)?;
             continue;
         }
-        if n.domain.len() > crate::chs::MAX_DOMAIN {
-            s.say("! Domain name is too long")?;
-            continue;
+        if let Some((_, at)) = crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, None) {
+            return Ok(Some(Addr { net: net.unwrap_or(at.net), ..at }));
         }
-        if n.organization.len() > crate::chs::MAX_ORGANIZATION {
-            s.say("! Organization name is too long")?;
-            continue;
-        }
-        match crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, None) {
-            Some((_, at)) => return Ok(Some(at)),
-            None => s.say("! could not look up name in the Clearinghouse.")?,
+        match s.server.chs.retrieve_item(&n, chs::property::ADDRESS_LIST) {
+            Ok(_) | Err(chs::Error::Property(..)) => again(s, "! could not look up name in the Clearinghouse.")?,
+            Err(e) => again(s, super::selfreg::clearinghouse_problem(&e))?,
         }
     }
+}
+
+/// Say what is wrong with an answer, which is then asked for again.
+fn again(s: &mut Session, why: &str) -> Outcome {
+    s.say(why)?;
+    s.say("Please try again.").map_err(Stop::from)
 }
 
 /// Echo: packets to another machine's echo socket and back, until Break
@@ -234,7 +252,7 @@ fn echo(s: &mut Session) -> Outcome {
         let Some(a) = echo_destination(s, "Echo source name or address")? else { return Ok(()) };
         a
     } else {
-        crate::xns::idp::Addr { net: here.net, host: here.host, socket: 0 }
+        Addr { net: here.net, host: here.host, socket: 0 }
     };
     let Some(to) = echo_destination(s, "Echo destination name or address")? else { return Ok(()) };
     if to.net == from.net && to.host == from.host {
@@ -251,8 +269,8 @@ fn echo(s: &mut Session) -> Outcome {
     let max = s.ask_number("Maximum packet size in bytes", min..=*ECHO_SIZES.end(), Some(*ECHO_SIZES.end()))?;
     let wait = s.confirm("Wait for response before sending next packet")?;
     let delay = if wait { 0 } else { s.ask_number("Enter delay between packets in milliseconds", 0..=MAX_DELAY, Some(100))? };
-    let addr = |a: crate::xns::idp::Addr| format::host_address(u32::from_be_bytes(a.net), a.host, 0);
-    let mut text = format!("  Echo Test Parameters\nEcho source is local.\nLocal network Address: {}\nEcho destination: {}\n", addr(crate::xns::idp::Addr { net: here.net, host: here.host, socket: 0 }), addr(to));
+    let addr = |a: Addr| format::host_address(u32::from_be_bytes(a.net), a.host, 0);
+    let mut text = format!("  Echo Test Parameters\nEcho source is local.\nLocal network Address: {}\nEcho destination: {}\n", addr(Addr { net: here.net, host: here.host, socket: 0 }), addr(to));
     if to.net != here.net {
         text.push_str("Echo partners are on different networks\n");
     }

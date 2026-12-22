@@ -99,7 +99,7 @@ fn save_log_stores_a_working_log_in_a_remote_directory_under_a_time_stamp() {
     let text = std::fs::read_to_string(saved[0].path()).unwrap();
     assert!(text.contains("Line Watch:Drongo:Xerox RS232C monitor log of:") && text.contains("\nSaved by hand\n") && text.contains("<0102>"), "{text}");
     let out = run(&srv, &format!("{CMS}save log\r(Nowhere)Logs\r\r1\r"));
-    assert!(out.contains("Service unavailable or unknown."), "{out}");
+    assert!(out.contains("Name not found in that domain."), "{out}");
 }
 
 #[test]

@@ -273,7 +273,7 @@ fn copy_volume(s: &mut Session) -> Outcome {
         Ok(c) => {
             let end = crate::store::now_unix();
             s.say("done")?;
-            s.say(&format!("{} files copied.   {} total pages.   Elapsed time to complete copy: {}", c.files, c.bytes.div_ceil(512), format::duration(end - start)))?;
+            s.say(&format!("{} files copied.   {} total pages.   Elapsed time to complete copy: {}", c.files, c.bytes.div_ceil(512), format::elapsed(end - start, format::Finest::Seconds)))?;
             s.say(&format!("Copy volume finished at {}", local_date(end)))?;
             s.server.log("Server", &format!("{} copied to {}.", vols[from], vols[to]));
         }
@@ -337,7 +337,7 @@ fn scavenge(s: &mut Session) -> Outcome {
         Ok(r) => {
             s.say("The scavenge was complete")?;
             s.say(if r.problems.is_empty() { "No problems found." } else { "See scavenger log for problems found." })?;
-            s.say(&format!("Total elapsed time for scavenge: {}", format::duration(r.elapsed)))?;
+            s.say(&format!("Total elapsed time for scavenge: {}", format::elapsed(r.elapsed, format::Finest::Seconds)))?;
             s.server.log("Scavenger", &format!("{volume} scavenged: {} problems.", r.problem_count()));
         }
         Err(e) => {

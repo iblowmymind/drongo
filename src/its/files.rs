@@ -7,7 +7,7 @@
 use super::xmodem::{self, Check};
 use super::{Its, Outcome, Stop};
 use crate::chs::Name;
-use crate::exec::remote::{resolve_for, Entry, Place};
+use crate::exec::remote::{resolve_for, Entry, Place, Unreached};
 use crate::xns::filing::attributes::{T_DIRECTORY, T_TEXT, T_UNSPECIFIED};
 use crate::xns::filing::tree;
 
@@ -112,8 +112,7 @@ fn reach(its: &mut Its, dir: &str) -> Result<Place, Stop> {
     match resolve_for(&its.server, u.as_ref(), dir) {
         Ok(p) => Ok(p),
         Err(why) => {
-            let why = if why == "Service unavailable or unknown." { "Cannot establish connection to file service." } else { why };
-            its.say(why)?;
+            its.say(if matches!(why, Unreached::Unknown(_)) { "Cannot establish connection to file service." } else { why.message() })?;
             Err(Stop::Cancel)
         }
     }
@@ -249,14 +248,14 @@ fn copy_tree(its: &mut Its, from: &str, to_parent: &str, name: &str, depth: usiz
     }
     let u = user(its);
     let who = filing_user(its);
-    let mut src = resolve_for(&its.server, u.as_ref(), from).map_err(str::to_string)?;
+    let mut src = resolve_for(&its.server, u.as_ref(), from).map_err(|e| e.to_string())?;
     let entries = src.entries()?;
-    let mut parent = resolve_for(&its.server, u.as_ref(), to_parent).map_err(str::to_string)?;
+    let mut parent = resolve_for(&its.server, u.as_ref(), to_parent).map_err(|e| e.to_string())?;
     let made = parent.make_dir(name, who.clone());
     parent.finish();
     made?;
     let to = if to_parent.ends_with(')') { format!("{to_parent}{name}") } else { format!("{to_parent}/{name}") };
-    let mut dst = resolve_for(&its.server, u.as_ref(), &to).map_err(str::to_string)?;
+    let mut dst = resolve_for(&its.server, u.as_ref(), &to).map_err(|e| e.to_string())?;
     let mut sorted = entries;
     sorted.sort_by_key(|e| (e.name.to_ascii_lowercase(), e.version));
     for e in &sorted {

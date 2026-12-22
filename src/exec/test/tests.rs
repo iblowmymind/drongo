@@ -103,9 +103,9 @@ fn an_echo_test_to_another_server_counts_every_packet_echoed_until_break() {
     let hub = a.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
     let b = server_on("echo-b", "00-00-AA-00-00-5B", Some(&hub));
     // Ten packets (each key typed during the test is one more), then Break.
-    let out = session(&a, &format!("test\recho\r\r?1.0AA00005BH\ry\r4\r\r\ry\r{}\x03", "x".repeat(10)));
+    let out = session(&a, &format!("test\recho\r\r?1.0AA00005BH.\ry\r4\r\r\ry\r{}\x03", "x".repeat(10)));
     assert!(out.contains("Echo destination name or address:  ?\nexamples of name: Ajax\n"), "{out}");
-    assert!(out.contains("  Echo Test Parameters\nEcho source is local.\nLocal network Address: 0-001.2-852-126-810.0-000\nEcho destination: 0-001.2-852-126-811.0-000\nData pattern: Incrementing\nThe test will wait for a response before sending the next packet.\nReal-time feedback keys:\n"), "{out}");
+    assert!(out.contains("  Echo Test Parameters\nEcho source is local.\nLocal network Address: 0-001.2-852-126-810.0\nEcho destination: 0-001.2-852-126-811.0\nData pattern: Incrementing\nThe test will wait for a response before sending the next packet.\nReal-time feedback keys:\n"), "{out}");
     assert!(out.contains("Echo test is started. Press Break key to stop.\n!!!!!!!!!!\nFinal Results\nTotal number of packets attempted = 10\nTotal number of good packets received = 10\nNumber of late packets = 0\nNumber of timed-out packets = 0\nNumber of unexpected packets = 0\n"), "{out}");
     assert!(out.contains("Percent packets transmitted that were received correctly = 100\n"), "{out}");
     drop(b);
@@ -124,7 +124,7 @@ fn echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults()
     // Local; a destination nobody answers; no feedback; Constant (170);
     // sizes 2 and 512 (1 and 513 refused); no waiting, 100 ms (40000
     // refused); then Break.
-    let out = session(&a, "test\recho\r\r1.0AA00007BH\rn\r3\r\r1\r\r513\r\rn\r40000\r\r\x03");
+    let out = session(&a, "test\recho\r\r1.0AA00007BH.\rn\r3\r\r1\r\r513\r\rn\r40000\r\r\x03");
     let mut at = 0;
     for want in [
         "        Echo Source:\n        1    Local\n        2    Remote\n",
@@ -151,7 +151,7 @@ fn echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults()
 #[test]
 fn an_echo_from_a_remote_source_is_not_started_here() {
     let a = server_on("echo-remote", "00-00-AA-00-00-8A", None);
-    let out = session(&a, "test\recho\r2\r1.0AA00008BH\r1.0AA00008BH\recho\r2\r1.0AA00008BH\r1.0AA00008CH\r");
+    let out = session(&a, "test\recho\r2\r1.0AA00008BH.\r1.0AA00008BH.\recho\r2\r1.0AA00008BH.\r1.0AA00008CH.\r");
     assert!(out.contains("Echo source name or address"), "{out}");
     assert!(out.contains("Echo test source and destination identical.  Test not run."), "{out}");
     assert!(out.contains("Echo source is remote.\nDrongo does not start an echo test on another server.  Test not run."), "{out}");
@@ -163,4 +163,14 @@ fn list_servers_in_test_gives_each_address_in_decimal_octal_and_hexadecimal() {
     let out = session(&srv, "test\rlist servers\r\r");
     assert!(out.contains("Press Break key to cancel.\nEnquiring Network Servers from Clearinghouse...\nServers in Drongo:Xerox\nDrongo\n    0-001."), "{out}");
     assert!(out.contains("B.") && out.contains("H."), "{out}");
+}
+
+#[test]
+fn an_echo_partner_that_cannot_be_reached_by_what_was_typed_is_asked_for_again() {
+    let a = server_on("echo-wrong", "00-00-AA-00-00-9A", None);
+    let out = session(&a, "test\recho\r\r1.0AA00009BH\rx.1.\r1.2.x\rNobody\rNobody:Nowhere\rme\r");
+    for why in ["! invalid host number format.", "! invalid net number format.", "! invalid socket number format.", "Name not found in that domain.", "No such domain."] {
+        assert!(out.contains(&format!("{why}\nPlease try again.\n")), "{why}: {out}");
+    }
+    assert!(out.contains("Echo test source and destination identical.  Test not run."), "{out}");
 }

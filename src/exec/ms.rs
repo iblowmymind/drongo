@@ -292,7 +292,7 @@ fn show_status(s: &mut Session) -> Outcome {
     let c = m.stats.snapshot();
     let (pages, all) = database(&srv);
     let mut out = format!("Database: {} disk pages used out of {} total; {}% full\n", pages_text(pages), pages_text(all), percent(pages, all));
-    out.push_str(&format!("Booted: {}\nUptime: {}\n", super::commands::local_date(srv.started), format::duration(crate::store::now_unix() - srv.started)));
+    out.push_str(&format!("Booted: {}\nUptime: {}\n", super::commands::local_date(srv.started), format::uptime(crate::store::now_unix() - srv.started)));
     out.push_str(&format!("Messages Received: {}\nLocal Deliveries: {}\nMailboxes: {}\n", c.received, c.local_deliveries, users_mailboxes(&srv).len()));
     out.push_str(&format!("Queue Status:\n    Input: {}\n    Forward: {}\n    Pending: {}\n", c.input.current, c.forward.current, c.pending.current));
     if m.is_gateway() {

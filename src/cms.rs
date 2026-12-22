@@ -471,7 +471,7 @@ pub fn file_remote(server: &crate::server::Server, p: &Profile, remote: &Remote,
     }
     let text = render(banner, &shown, entries, p.format, &format!("{}!{file}", remote.dir));
     let who = cms_user(server);
-    let r = crate::exec::remote::resolve_for(server, who.as_ref(), &remote.dir).map_err(str::to_string).and_then(|mut place| {
+    let r = crate::exec::remote::resolve_for(server, who.as_ref(), &remote.dir).map_err(|e| e.to_string()).and_then(|mut place| {
         let filing_who = who.as_ref().map(|u| {
             let n = crate::chs::Name::parse(&u.name, &crate::chs::Name::default());
             [n.organization, n.domain, n.object]

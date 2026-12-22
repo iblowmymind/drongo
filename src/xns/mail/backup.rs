@@ -79,7 +79,7 @@ impl From<Failure> for Problem {
             Failure::Net(Error::NoAnswer | Error::Busy) => Problem::NoAnswer,
             Failure::Net(Error::Detached) => Problem::CannotContact,
             Failure::Net(Error::Lost) => Problem::Transfer,
-            Failure::Net(Error::Protocol(_) | Error::TooLong) | Failure::Protocol => Problem::Courier,
+            Failure::Net(Error::Protocol(_) | Error::TooLong) | Failure::Refused(_) | Failure::Protocol => Problem::Courier,
             Failure::Remote { error: 6, problem: 0 } => Problem::NoRights,
             Failure::Remote { error: 6, problem: 1 } => Problem::RightsUnknown,
             Failure::Remote { error: 6, problem: 5 } => Problem::NoBackup,
@@ -120,7 +120,7 @@ fn drawer(server: &Server, caller: Caller, p: &Parameters) -> Result<Place, Prob
         Unreached::NoKey => Problem::Authentication,
         Unreached::NotADirectory => Problem::NotADrawer,
         Unreached::Filing(f) => f.into(),
-        Unreached::Unknown => {
+        Unreached::Unknown(_) => {
             let n = Name::parse(&server.qualify(&p.file_service), &Name::default());
             if server.chs.lookup(&n).is_ok() {
                 Problem::CannotContact

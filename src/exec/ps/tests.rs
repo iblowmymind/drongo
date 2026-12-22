@@ -111,7 +111,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     session(&target, "print\rstop printing\rTest\rset parameters\r1\r3\r3\r");
     let out = session(&fps, "print\rset target print service\r1.0AA00002BH\rshow status\r");
     assert!(out.contains("Enter Clearinghouse name or network address:  1.0AA00002BH\nDone."), "{out}");
-    assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0-000\nPaper size = A4\nTwo-sided copy = unavailable\nStapling = unavailable\n"), "{out}");
+    assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0\nPaper size = A4\nTwo-sided copy = unavailable\nStapling = unavailable\n"), "{out}");
     let id = fps.spool.submit(&fps.name(), b"Interpress/Xerox/3.0 ", "Quarterly Plan", "Ada", 2).unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
     while fps.spool.document(id).unwrap().unwrap().status != crate::print::spooler::Status::Completed {
@@ -123,7 +123,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     assert_eq!(there.len(), 1, "{there:?}");
     assert_eq!((there[0].name.as_str(), there[0].sender.as_str(), there[0].copies), ("Quarterly Plan", "Ada", 2));
     let out = session(&fps, "print\rquery target print service\r");
-    assert!(out.contains("Network address: 0-001.2-852-126-763.0-000\nSpooler: available\nFormatter: disabled\nPrinter: disabled\nPaper size = A4\n"), "{out}");
+    assert!(out.contains("Network address: 0-001.2-852-126-763.0\nSpooler: available\nFormatter: disabled\nPrinter: disabled\nPaper size = A4\n"), "{out}");
 }
 
 #[test]

@@ -452,7 +452,7 @@ fn files_go_to_and_from_a_remote_directory_on_a_coresident_file_service() {
     let out = session(&srv, "list remote files\r", false);
     assert!(out.contains("Remote directory not set."), "{out}");
     let out = session(&srv, "set remote directory\r(Nowhere)Stats\rset remote directory\r(Drongo)Stats/June\r", false);
-    assert!(out.contains("Service unavailable or unknown.") && out.contains("File not found."), "{out}");
+    assert!(out.contains("Name not found in that domain.") && out.contains("File not found."), "{out}");
     let out = session(
         &srv,
         "set remote directory\r(Drongo)Stats/July 87\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\r",
@@ -504,7 +504,7 @@ fn scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem() {
     assert!(out.contains("        Select Volume\n"), "{out}");
     assert!(out.contains("The File System will be scavenged.\nThe page-level scavenge option will be applied during this scavenge.\nConfirm (Y/N):  Y\nScavenge started "), "{out}");
     assert!(out.contains("        Additional scavenge option(s) to be applied:\n        1    Extended scavenge\n        2    Page-level scavenge\n"), "{out}");
-    assert!(out.contains("Scavenging each page...\nScavenging directories...\nRebuilding directories...\nWriting log...\nThe scavenge was complete\nSee scavenger log for problems found.\nTotal elapsed time for scavenge: 00:00:0"), "{out}");
+    assert!(out.contains("Scavenging each page...\nScavenging directories...\nRebuilding directories...\nWriting log...\nThe scavenge was complete\nSee scavenger log for problems found.\nTotal elapsed time for scavenge: ") && out.contains(" seconds\n"), "{out}");
     assert!(srv.fs.drawer_dir(&vol, "Gone").is_dir(), "the drawer's folder is made again");
     let side = std::fs::read_to_string(tom.join(crate::xns::filing::tree::SIDECAR)).unwrap();
     assert!(side.contains("Here") && !side.contains("Missing") && !side.contains("ZZbad") && side.contains(&format!("name={}\n", "N".repeat(100))), "{side}");
@@ -540,7 +540,7 @@ fn copy_volume_makes_the_destination_a_copy_of_the_source() {
     let out = session(&srv, "copy volume\r1\r2\r\ry\r", false);
     assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nConfirm (Y/N):  Y\nAre you sure? (Y/N):  y\nCopy Volume started at "), "{out}");
     assert!(out.contains("Copying...done\n"), "{out}");
-    assert!(out.contains("1 files copied.   2 total pages.   Elapsed time to complete copy: 00:00:0"), "{out}");
+    assert!(out.contains("1 files copied.   2 total pages.   Elapsed time to complete copy: ") && out.contains(" seconds\nCopy volume finished"), "{out}");
     let names: Vec<String> = srv.fs.drawers("Spare:Drongo:Xerox").unwrap().into_iter().map(|d| d.name).collect();
     assert!(names.contains(&"Tom".to_string()) && !names.contains(&"Old".to_string()), "{names:?}");
     let tom = srv.fs.drawer("Spare:Drongo:Xerox", "Tom").unwrap().unwrap();
@@ -585,7 +585,7 @@ fn files_go_to_and_from_a_remote_directory_on_another_servers_file_service() {
     let object = vol.split(':').next().unwrap().to_string();
     let logon = "logon\rTom Sawyer\rfence\renable\r";
     let out = session(&a, &format!("{logon}set remote directory\r(Nowhere)Stats\rset remote directory\r({object})Stats/June\r"), false);
-    assert!(out.contains("Service unavailable or unknown.") && out.contains("File not found."), "{out}");
+    assert!(out.contains("Name not found in that domain.") && out.contains("File not found."), "{out}");
     let out = session(
         &a,
         &format!("{logon}set remote directory\r({object})Stats\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\r"),

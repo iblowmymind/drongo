@@ -166,20 +166,20 @@ DateImpl.18	ServicesBaseConfig	match	Adds the seconds up in the zone given or th
 DateImpl.19	ServicesBaseConfig	differs	Works summer time out from the server's parameters; the host's offset of today is taken, as in XTimeImplB entry 23
 DateImpl.20	ServicesBaseConfig	differs	The Sunday before a day, for entry 19; not needed with the host's own zone
 DateImpl.2	ServicesBaseConfig	differs	Makes a string of a date for old clients in Pilot's format; Drongo's texts are all `format::date`
-BackstopNubImplNS.0	ServicesBaseConfig	todo	module n/a: backstop log writer
-BackstopNubImplNS.1	ServicesBaseConfig	todo	module n/a: backstop log writer
-BackstopNubImplNS.2	ServicesBaseConfig	todo	module n/a: backstop log writer
-BackstopNubImplNS.3	ServicesBaseConfig	todo	module n/a: backstop log writer
-ExtendedStringImpl.0	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.3	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.4	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.1	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.5	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.7	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.6	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.2	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.8	ServicesBaseConfig	todo	module n/a: string library
-ExtendedStringImpl.9	ServicesBaseConfig	todo	module n/a: string library
+BackstopNubImplNS.0	ServicesBaseConfig	glue	Module start of the crash log reader
+BackstopNubImplNS.1	ServicesBaseConfig	differs	Walks a log file of Mesa crashes to its last good record. Drongo has no Mesa debugger or crash log; what goes wrong is in the server log (`Prefix::log_failure`)
+BackstopNubImplNS.2	ServicesBaseConfig	differs	Size of one crash record. No crash log, as entry 1
+BackstopNubImplNS.3	ServicesBaseConfig	differs	Copies one crash record out with its message text. No crash log, as entry 1
+ExtendedStringImpl.0	ServicesBaseConfig	glue	Module start, empty
+ExtendedStringImpl.3	ServicesBaseConfig	glue	Divides several words by a base for entry 1
+ExtendedStringImpl.4	ServicesBaseConfig	glue	Shifts several words by a bit for entry 3
+ExtendedStringImpl.1	ServicesBaseConfig	glue	A number of several words as digits in base 2 to 36, columns padded as asked; `u64` and `format!`
+ExtendedStringImpl.5	ServicesBaseConfig	glue	Entry 1 in decimal
+ExtendedStringImpl.7	ServicesBaseConfig	glue	Entry 1 in octal
+ExtendedStringImpl.6	ServicesBaseConfig	glue	Entry 1 in hexadecimal
+ExtendedStringImpl.2	ServicesBaseConfig	match	Digits and letters to a number of several words in a base, high digits lost when too large; `Part::value`, which refuses those
+ExtendedStringImpl.8	ServicesBaseConfig	glue	Entry 2 in decimal
+ExtendedStringImpl.9	ServicesBaseConfig	glue	Entry 2 in octal
 AccessFloppyImpl.0	ServicesBaseConfig	differs	Module start, no floppy open. The owner had floppies taken out of Drongo; files come through the File Manager and Filing.
 AccessFloppyImpl.9	ServicesBaseConfig	differs	Opens the floppy in the drive. The server has no drive in Drongo.
 AccessFloppyImpl.10	ServicesBaseConfig	differs	Closes the floppy, an error when none is open. The server has no drive, so no such error either.
@@ -275,124 +275,124 @@ XTimeImplB.9	ServicesBaseConfig	match	A zone's hours and minutes in one to four 
 XTimeImplB.19	ServicesBaseConfig	differs	Reads a date by a template; nothing in Services 11.2 calls it but its own interface, and Drongo has none
 XTimeImplB.26	ServicesBaseConfig	match	AM or PM for entry 19's templates; see `Reader::clock` for the one that is used
 XTimeImplB.0	ServicesBaseConfig	glue	Module start, nothing in it
-XFormatImpl.17	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.11	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.22	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.26	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.29	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.27	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.28	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.9	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.25	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.8	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.16	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.1	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.21	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.3	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.4	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.31	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.18	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.19	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.20	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.15	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.33	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.5	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.32	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.10	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.13	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.7	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.30	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.23	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.24	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.2	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.12	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.14	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.6	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XFormatImpl.0	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
-XStringImplA.1	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.2	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.18	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.31	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.4	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.20	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.5	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.10	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.11	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.6	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.9	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.32	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.13	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.14	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.15	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.16	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.17	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.3	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.8	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.7	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.21	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.22	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.23	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.24	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.25	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.26	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.19	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.12	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.29	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.30	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.27	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.28	ServicesBaseConfig	todo	module n/a: string library
-XStringImplA.0	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.15	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.5	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.8	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.2	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.7	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.4	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.6	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.9	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.16	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.3	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.1	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.11	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.10	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.19	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.17	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.14	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.12	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.18	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.20	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.21	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.13	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.22	ServicesBaseConfig	todo	module n/a: string library
-XStringImplB.0	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.23	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.4	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.3	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.21	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.13	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.1	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.6	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.15	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.7	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.2	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.18	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.22	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.16	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.9	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.8	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.20	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.10	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.5	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.17	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.14	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.19	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.11	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.12	ServicesBaseConfig	todo	module n/a: string library
-XStringCompareImpl.0	ServicesBaseConfig	todo	module n/a: string library
-XStringCourierImpl.1	ServicesBaseConfig	todo	module n/a: string library
-XStringCourierImpl.3	ServicesBaseConfig	todo	module n/a: string library
-XStringCourierImpl.2	ServicesBaseConfig	todo	module n/a: string library
-XStringCourierImpl.0	ServicesBaseConfig	todo	module n/a: string library
+XFormatImpl.17	ServicesBaseConfig	glue	Puts a run of a byte block
+XFormatImpl.11	ServicesBaseConfig	glue	Puts an NSString record's text
+XFormatImpl.22	ServicesBaseConfig	glue	Puts a Mesa string
+XFormatImpl.26	ServicesBaseConfig	fixed	A processor number in product form, "*" for all ones; nought was 0-000; `format::processor`, which writes all ones as the number, there being no such machine to show; test `numbers_are_written_in_hyphenated_groups_of_three_as_the_manuals_show`
+XFormatImpl.29	ServicesBaseConfig	match	network.processor.socket with periods between; `format::host_address`
+XFormatImpl.27	ServicesBaseConfig	match	A network number in the format asked for; `format::number` in the server's own commands and as a question's default
+XFormatImpl.28	ServicesBaseConfig	fixed	A socket number in the format asked for: 0 is "0"; the last part of `format::host_address`; test `numbers_are_written_in_hyphenated_groups_of_three_as_the_manuals_show`
+XFormatImpl.9	ServicesBaseConfig	glue	Puts a reader's text through the output procedure
+XFormatImpl.25	ServicesBaseConfig	glue	Puts a reader's text passed by value
+XFormatImpl.8	ServicesBaseConfig	glue	Calls the output procedure the caller's record names
+XFormatImpl.16	ServicesBaseConfig	glue	Sets the default output procedure and gives the old one back
+XFormatImpl.1	ServicesBaseConfig	glue	Fetches the default output procedure under the monitor
+XFormatImpl.21	ServicesBaseConfig	match	So many blanks, sixteen at a time; the `INDENT` constants and `format!` widths
+XFormatImpl.3	ServicesBaseConfig	glue	Puts one character through the output procedure
+XFormatImpl.4	ServicesBaseConfig	glue	Puts so many new lines
+XFormatImpl.31	ServicesBaseConfig	match	A date and time as both, the date alone or the time alone; `format::date`, whose callers leave a part out themselves
+XFormatImpl.18	ServicesBaseConfig	glue	Puts a string and so many new lines after it; `Session::say` with one
+XFormatImpl.19	ServicesBaseConfig	glue	Puts a character kept in the frame, the same as entry 3
+XFormatImpl.20	ServicesBaseConfig	glue	Entry 11 and new lines after it
+XFormatImpl.15	ServicesBaseConfig	match	A long number in a base with sign and width; `to_string` and width specifiers in `format!`
+XFormatImpl.33	ServicesBaseConfig	glue	Writes the digits of entry 15 from the last call back
+XFormatImpl.5	ServicesBaseConfig	match	Pads a number to a column with blanks or noughts, its sign before noughts and after blanks; Rust's width in `format!`
+XFormatImpl.32	ServicesBaseConfig	differs	Octal with a "B" after a number above 7. File types and error codes in Pilot's own reports; Drongo shows file types by name or in decimal
+XFormatImpl.10	ServicesBaseConfig	glue	The output procedure that writes to a stream with character set selections; Drongo's strings carry theirs
+XFormatImpl.13	ServicesBaseConfig	glue	The output procedure of the terminal, entry 10's twin
+XFormatImpl.7	ServicesBaseConfig	glue	The output procedure that adds to a string buffer
+XFormatImpl.30	ServicesBaseConfig	glue	Makes the output record for the terminal, entry 13
+XFormatImpl.23	ServicesBaseConfig	glue	Makes the output record for a stream, entry 10
+XFormatImpl.24	ServicesBaseConfig	glue	Makes the output record for a string buffer, entry 7
+XFormatImpl.2	ServicesBaseConfig	fixed	A number of 1 to 3 words in octal, hexadecimal with an "H" after it, or product format; Drongo wrote nought as 0-000; `format::number` writes the product form, the one every caller Drongo has a part in asks for; test `numbers_are_written_in_hyphenated_groups_of_three_as_the_manuals_show`
+XFormatImpl.12	ServicesBaseConfig	glue	Divides a number of several words by the base, bit by bit; u64 arithmetic in `format::number`
+XFormatImpl.14	ServicesBaseConfig	match	Writes digits with a hyphen before each third from the right and "0-0" or "0-00" before a short number; the grouping in `format::number`
+XFormatImpl.6	ServicesBaseConfig	glue	Shifts a bit into a number of several words, for entry 12
+XFormatImpl.0	ServicesBaseConfig	glue	Module start: no default output procedure yet
+XStringImplA.1	ServicesBaseConfig	glue	Takes a reader's block apart for a byte copy
+XStringImplA.2	ServicesBaseConfig	match	Next character of a string in either encoding, following the character set shifts; `xchar::codes` walks a string the same way
+XStringImplA.18	ServicesBaseConfig	glue	Counts a string's characters: bytes in a plain run, by walking otherwise
+XStringImplA.31	ServicesBaseConfig	glue	Adds one to entry 18's count for a character
+XStringImplA.4	ServicesBaseConfig	glue	Calls a procedure for each character until it says stop; a Rust iterator
+XStringImplA.20	ServicesBaseConfig	glue	Forgets what set a writer's text ended in
+XStringImplA.5	ServicesBaseConfig	glue	Finds the character set a writer's text ends in, so the next append knows if a shift is needed
+XStringImplA.10	ServicesBaseConfig	glue	Hands out the three pairs of words a reader is made of
+XStringImplA.11	ServicesBaseConfig	glue	Compares two readers' blocks for being the same bytes in the same place
+XStringImplA.6	ServicesBaseConfig	glue	First character of a string without moving the reader
+XStringImplA.9	ServicesBaseConfig	glue	First character through the iterator, for a reader in the middle of a two-byte run
+XStringImplA.32	ServicesBaseConfig	glue	Counts entry 11's characters down and says when to stop
+XStringImplA.13	ServicesBaseConfig	glue	Makes a reader from bytes, offset and limit
+XStringImplA.14	ServicesBaseConfig	glue	Makes a one-character reader
+XStringImplA.15	ServicesBaseConfig	glue	Makes a reader of a whole byte block, empty if there is none
+XStringImplA.16	ServicesBaseConfig	glue	Makes a reader of a Mesa STRING, whose bytes start after two length words
+XStringImplA.17	ServicesBaseConfig	glue	A reader's text length and whether it ends in a shift
+XStringImplA.3	ServicesBaseConfig	glue	Next character backwards from a reader's end
+XStringImplA.8	ServicesBaseConfig	glue	Turns a mixed string into up to eight runs for a display routine
+XStringImplA.7	ServicesBaseConfig	glue	Cuts off the leading run of characters of one set
+XStringImplA.21	ServicesBaseConfig	glue	Checks that a string's shifts are well formed; Drongo's `xchar` reads any bytes without failing
+XStringImplA.22	ServicesBaseConfig	glue	Makes a writer over bytes given
+XStringImplA.23	ServicesBaseConfig	glue	Makes a writer over a byte block, or an empty one
+XStringImplA.24	ServicesBaseConfig	glue	Makes a writer over a Mesa STRING
+XStringImplA.25	ServicesBaseConfig	glue	Hands out a writer's room, set and zone
+XStringImplA.26	ServicesBaseConfig	glue	Copies a reader's bytes alone to new storage
+XStringImplA.19	ServicesBaseConfig	glue	Frees a reader's bytes and empties it
+XStringImplA.12	ServicesBaseConfig	glue	Copies a reader's text to new storage with its header
+XStringImplA.29	ServicesBaseConfig	glue	Makes a writer with new storage of a size
+XStringImplA.30	ServicesBaseConfig	glue	Frees a writer's storage
+XStringImplA.27	ServicesBaseConfig	glue	Whether a code is an accent that stands before its letter (set 340 octal below 60 octal, or 341)
+XStringImplA.28	ServicesBaseConfig	glue	Whether a code belongs to the sets of accents and marks (340, 341, 365 octal)
+XStringImplA.0	ServicesBaseConfig	glue	Module start of the string readers; nothing in it
+XStringImplB.15	ServicesBaseConfig	differs	A number with a sign, picking octal, decimal or hexadecimal by the letters in it. Its callers read option files, Mesa profiles and dates; Drongo's settings go through `profile::check`, which takes no sign
+XStringImplB.5	ServicesBaseConfig	differs	Octal digits with a "B" and a scale after it. `format::parse_number` has no octal; numbers in Drongo's settings are checked by `profile::check` as they are typed
+XStringImplB.8	ServicesBaseConfig	differs	Decimal digits with a "D" and a scale after it. `format::parse_number` takes plain digits and digits in hyphened groups of three
+XStringImplB.2	ServicesBaseConfig	differs	Hexadecimal digits with an "H" and a decimal scale after it. Only files and records are read this way, the terminal's keys are digits and hyphens (`Keys::Number`); `format::parse_number` takes the "H" without a scale
+XStringImplB.7	ServicesBaseConfig	glue	Next decimal digit, refusing more than a long number holds; Rust's `parse`
+XStringImplB.4	ServicesBaseConfig	glue	Next digit of a decimal scale, refusing more than a word holds; Rust's `parse`
+XStringImplB.6	ServicesBaseConfig	glue	Next octal digit, refusing more than a long number holds; Rust's `from_str_radix`
+XStringImplB.9	ServicesBaseConfig	glue	Next hexadecimal digit of either case, refusing more than a long number holds; Rust's `from_str_radix`
+XStringImplB.16	ServicesBaseConfig	glue	New storage for a copy of a string with room to spare
+XStringImplB.3	ServicesBaseConfig	glue	Appends a reader to a writer, putting a set shift where the sets differ
+XStringImplB.1	ServicesBaseConfig	glue	Gives a full writer more storage and moves its text there
+XStringImplB.11	ServicesBaseConfig	glue	Moves a reader to one character, through entry 10
+XStringImplB.10	ServicesBaseConfig	glue	Moves a reader past any of a set of characters; `trim_start_matches`
+XStringImplB.19	ServicesBaseConfig	glue	Moves a reader past what is not in a set of characters
+XStringImplB.17	ServicesBaseConfig	glue	A copy of a string that ends in set 0
+XStringImplB.14	ServicesBaseConfig	glue	How many bytes a shift back to set 0 will add to a text
+XStringImplB.12	ServicesBaseConfig	glue	Appends one character to a writer with the shift it needs
+XStringImplB.18	ServicesBaseConfig	glue	Appends a file name's extension with a period if there is none
+XStringImplB.20	ServicesBaseConfig	glue	Appends what a procedure hands over, character by character
+XStringImplB.21	ServicesBaseConfig	glue	Appends a Mesa STRING
+XStringImplB.13	ServicesBaseConfig	glue	Cuts a string to so many bytes without splitting a two-byte character or a shift
+XStringImplB.22	ServicesBaseConfig	glue	Appends a string cut to a number of bytes
+XStringImplB.0	ServicesBaseConfig	glue	Module start of the string writers; nothing in it
+XStringCompareImpl.23	ServicesBaseConfig	match	The small letter of any capital by its set; `xchar::lower_case`
+XStringCompareImpl.4	ServicesBaseConfig	match	The capital of a small Greek letter; the same through `xchar::lower_case`
+XStringCompareImpl.3	ServicesBaseConfig	match	The capital of a small Cyrillic letter; `xchar::lower_case` goes the other way for both sides, which finds the same pairs
+XStringCompareImpl.21	ServicesBaseConfig	differs	Entry 13 with the arguments in the callers' order. As there
+XStringCompareImpl.13	ServicesBaseConfig	differs	Compares by rank first, then accents, then capitals, for an order asked for. List orderings and scopes use it in 11.2; Drongo orders names as SDS 14's Filing does, without case and by code
+XStringCompareImpl.1	ServicesBaseConfig	differs	Loads the sort table of the general European order: letters by their place in the alphabet, accents after; `xchar::compare` goes by the codes, as SDS 14's Filing goes by strcasecmp
+XStringCompareImpl.6	ServicesBaseConfig	differs	The table of the two Scandinavian orders: AE and O with stroke are letters of their own. As entry 0, one order for every language
+XStringCompareImpl.15	ServicesBaseConfig	differs	The Spanish order's table: "ch" and "ll" begin with a mark that has entry 20 look at the next character. As entry 6
+XStringCompareImpl.7	ServicesBaseConfig	differs	Which rank a character gets, by its character set: Latin table, Cyrillic, Greek, Japanese, ideographs, others by code. `xchar::compare` compares folded codes of every set alike
+XStringCompareImpl.2	ServicesBaseConfig	glue	Steps a comparison on to the next character
+XStringCompareImpl.18	ServicesBaseConfig	match	The capital of any small letter by its set; not needed where both sides are made small, `xchar::folded`
+XStringCompareImpl.22	ServicesBaseConfig	match	Whether two strings are the same without regard to case, letter by letter through entry 23; `xchar::equivalent`
+XStringCompareImpl.16	ServicesBaseConfig	match	The small letter of a Latin capital, the ligatures and barred letters 341 to 356 octal too; `xchar::lower_case`, which leaves 345 octal alone with SDS 14, no letter being there
+XStringCompareImpl.9	ServicesBaseConfig	match	The small letter of a Greek capital, 101 to 135 octal; `xchar::lower_case` takes 0x5E too, with SDS 14
+XStringCompareImpl.8	ServicesBaseConfig	match	The small letter of a Cyrillic capital, 41 to 101 octal; `xchar::lower_case` goes on to 0x4E with SDS 14's XCharImpl
+XStringCompareImpl.20	ServicesBaseConfig	differs	Ranks a Latin letter with the accent before it (N with tilde, A with ring, letters with dots stand alone in the orders that want it), takes ligatures apart and "ch" and "ll" together. As entry 7
+XStringCompareImpl.10	ServicesBaseConfig	differs	Ranks hiragana and katakana, voiced marks as a later distinction. As entry 7
+XStringCompareImpl.5	ServicesBaseConfig	differs	Ranks a character of the symbol and other sets by its code. As entry 1, no ranks here
+XStringCompareImpl.17	ServicesBaseConfig	differs	Ranks an ideograph of the sets 50 to 176 octal by its code alone. As entry 7
+XStringCompareImpl.14	ServicesBaseConfig	differs	Ranks a Cyrillic letter, its capital first and Ё beside Е. As entry 7
+XStringCompareImpl.19	ServicesBaseConfig	differs	Ranks a Greek letter, its capital first. As entry 7
+XStringCompareImpl.11	ServicesBaseConfig	differs	The rank of one kana by table, 0 for what is none. As entry 10
+XStringCompareImpl.12	ServicesBaseConfig	differs	Allocates the table and fills it with the general order; the constant match in `xchar::lower_case` needs none
+XStringCompareImpl.0	ServicesBaseConfig	differs	Module start: loads the table for the general order. Drongo has the one order of `xchar::compare`
+XStringCourierImpl.1	ServicesBaseConfig	match	A string as Courier sends it: a sequence of bytes, begun with 377 octal and the set, or 377 377 0, when the reader isn't in set 0; `Writer::string` sends bytes already in that form
+XStringCourierImpl.3	ServicesBaseConfig	glue	Puts the shift and the text into the block of a sequence, padded to a word
+XStringCourierImpl.2	ServicesBaseConfig	glue	A string's reader block for Courier's own bookkeeping, empty if the text is
+XStringCourierImpl.0	ServicesBaseConfig	glue	Module start
 NSSessionImpl.1	ServicesBaseConfig	match	finds a session by its token, both halves of it right: sessions.get
 NSSessionImpl.3	ServicesBaseConfig	differs	empties a session's slot; the map forgets the key
 NSSessionImpl.5	ServicesBaseConfig	differs	a session goes: the client programs told in turn, its names and memory freed; Activity::end
@@ -558,7 +558,7 @@ FileOpsAImpl.34	ServicesBaseConfig	match	Create's entry for one without the acce
 FileOpsAImpl.57	ServicesBaseConfig	match	34's step: create
 FileOpsAImpl.24	ServicesBaseConfig	differs	the first attribute of a set, for an error's argument; forbidden::check names the first the client gave, as SDS
 FileOpsAImpl.31	ServicesBaseConfig	differs	a Create that failed half way is deleted again; create writes whole or not at all, and serve deletes one whose controls are bad
-FileOpsAImpl.0	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.0	ServicesBaseConfig	glue	Module start: takes the heap
 FileOpsBImpl.30	ServicesBaseConfig	match	follows a pathname's parts, or as far as they go: walk
 FileOpsBImpl.42	ServicesBaseConfig	match	30's step, one part deeper: walk's child
 FileOpsBImpl.40	ServicesBaseConfig	differs	lets go of a directory 30 went through; Nodes
@@ -867,7 +867,7 @@ IndexAImpl.14	ServicesBaseConfig	differs	The longest entry a page takes. Drongo'
 IndexAImpl.12	ServicesBaseConfig	differs	Lets go of the page of an entry that was read. Child values are owned.
 IndexAImpl.5	ServicesBaseConfig	differs	Goes down the index page by page noting the way, with a look at the next page for equal keys. No pages in Drongo.
 IndexAImpl.3	ServicesBaseConfig	differs	Binary search in one page, for the first or last of equal keys. A folder's children are looked through in Tree::children.
-IndexAImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.18	ServicesBaseConfig	glue	Turns an entry's number into its place in a node, for entry 3's search
 IndexAImpl.4	ServicesBaseConfig	match	The entry before a place, none at the start. Listing backward in Filing's sort turns the list round.
 IndexAImpl.10	ServicesBaseConfig	match	The entry after a place, none at the end. Filing's enumerate takes the next of the list.
 IndexAImpl.6	ServicesBaseConfig	match	The entry at a place, or the first of the next page. Filing's enumerate goes through its list.
@@ -879,7 +879,7 @@ IndexAImpl.15	ServicesBaseConfig	match	Deletes the entry with a key, an error wh
 IndexAImpl.7	ServicesBaseConfig	differs	Makes the remembered way as long as the index is deep. Enumeration's way is a Vec of Step.
 IndexAImpl.16	ServicesBaseConfig	match	Adds an entry, an error when the key is there already, splitting a full page. Filing's create gives a file of the same name the next version, or refuses it as nameNotUnique.
 IndexAImpl.17	ServicesBaseConfig	differs	The page above a page on the remembered way, an error when lost. There are no pages above.
-IndexAImpl.0	ServicesBaseConfig	glue	Module start: keeps the heap's address.
+IndexAImpl.0	ServicesBaseConfig	glue	Module start of the tree index: takes the heap
 IndexBImpl.1	ServicesBaseConfig	differs	Puts a new key in an inner page, adding a level at the top or splitting a full page. Folders in Drongo have no index levels.
 IndexBImpl.3	ServicesBaseConfig	differs	A new page of a level, linked to nothing yet. Not needed without an index.
 IndexBImpl.15	ServicesBaseConfig	differs	A new index of two pages with a key capacity, refused when the page is too small for it. A volume starts as an empty folder.
@@ -1216,10 +1216,10 @@ NetMgtSupport.30	ServicesBaseConfig	match	A SEQUENCE of services; `netmgt::servi
 NetMgtSupport.31	ServicesBaseConfig	match	Procedure 23's argument, one word; `netmgt::call` 23
 NetMgtSupport.32	ServicesBaseConfig	match	Procedure 23's result, one BOOLEAN; `netmgt::call` 23
 NetMgtSupport.33	ServicesBaseConfig	match	Procedure 24's result, a Name; `netmgt::call` 24
-DMachineTypeHead.0	ServicesBaseConfig	todo	module n/a: machine type of the hardware
-DMachineTypeHead.1	ServicesBaseConfig	todo	module n/a: machine type of the hardware
-DMachineTypeHead.3	ServicesBaseConfig	todo	module n/a: machine type of the hardware
-DMachineTypeHead.2	ServicesBaseConfig	todo	module n/a: machine type of the hardware
+DMachineTypeHead.0	ServicesBaseConfig	glue	Module start: entry 1
+DMachineTypeHead.1	ServicesBaseConfig	glue	Asks the processor which kind of 8000 or 6085 it is, one of five
+DMachineTypeHead.3	ServicesBaseConfig	glue	Reads the processor's version instruction
+DMachineTypeHead.2	ServicesBaseConfig	differs	The machine's kind, for Network Management's description of the server only; Drongo runs on no Xerox processor and says so in its own words
 TurnOnMPUsageDisplay.0	ServicesBaseConfig	glue	processor idle and maintenance panel
 CpuIdleImpl.0	ServicesBaseConfig	glue	processor idle and maintenance panel
 CpuIdleImpl.5	ServicesBaseConfig	glue	processor idle and maintenance panel
@@ -1244,14 +1244,14 @@ ListenerImpl.12	ServicesBaseConfig	match	Closes the socket; it ends with the ser
 ListenerImpl.10	ServicesBaseConfig	differs	A program adds a kind of its own; no program of Services does, so Drongo rejects other kinds
 ListenerImpl.11	ServicesBaseConfig	differs	Takes such a kind out; as entry 10
 ListenerImpl.8	ServicesBaseConfig	differs	Finds the program for another kind; none registered, so InvalidArguments as the real server then answers
-NSHeraldImpl.0	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.1	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.2	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.3	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.4	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.5	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.6	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NSHeraldImpl.7	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.0	ServicesBaseConfig	glue	Module start: takes the texts of TextInput
+NSHeraldImpl.1	ServicesBaseConfig	differs	"Series 8000 Network Services. Version 11.0" for Show Server; Drongo says "Server Version" with its own number
+NSHeraldImpl.2	ServicesBaseConfig	differs	"Series 8000 Network Services Executive. Version 11.0" on starting an Executive. Drongo names itself, not Xerox's product
+NSHeraldImpl.3	ServicesBaseConfig	differs	The Xerox copyright lines at an Executive's start; Drongo is not Xerox's and doesn't show them
+NSHeraldImpl.4	ServicesBaseConfig	differs	Whether the version text ends in a digit, for Network Management: a release and not a test version. Drongo has no such difference
+NSHeraldImpl.5	ServicesBaseConfig	glue	Entry 4's look at the last byte
+NSHeraldImpl.6	ServicesBaseConfig	differs	Puts "11.0" on the terminal; Drongo's number is its crate's version
+NSHeraldImpl.7	ServicesBaseConfig	glue	One of TextInput's texts by number
 NetMgtClientImpl.0	ServicesBaseConfig	glue	Module start of the client
 NetMgtClientImpl.2	ServicesBaseConfig	match	Asks a server's procedure 1 for its boot time and time; `netmgt::times` makes the same call
 NetMgtClientImpl.3	ServicesBaseConfig	match	Makes that call, version 0, no arguments, two LONG CARDINALs back; as entry 2
@@ -1276,51 +1276,51 @@ ServerInfoImpl.16	ServicesBaseConfig	differs	Asks who is logged on at another se
 ServerInfoImpl.17	ServicesBaseConfig	differs	Sends a text to another server's console (18); no command sends one
 ServerInfoImpl.1	ServicesBaseConfig	match	Opens a connection to program 30 version 0, makes one call, closes; `client::Courier` in `netmgt::times`
 ServerInfoImpl.2	ServicesBaseConfig	differs	Turns that call's errors 1 to 5 into this module's signals; `netmgt::times` takes any error as no answer, which the Server Monitor shows as not reached
-NSAddressTranslationImpl.0	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.8	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.3	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.6	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.1	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.4	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.7	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.2	ServicesBaseConfig	todo	module n/a: network address translation library
-NSAddressTranslationImpl.5	ServicesBaseConfig	todo	module n/a: network address translation library
-MessageImpl.2	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.1	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.3	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.10	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.13	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.4	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.11	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.5	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.7	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.6	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.0	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.12	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.14	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.9	ServicesBaseConfig	todo	module n/a: loads .messages files
-MessageImpl.8	ServicesBaseConfig	todo	module n/a: loads .messages files
-ServiceDomainNamesImpl.0	ServicesBaseConfig	todo	module n/a: message domain names
-NSBackstopCommonImpl.2	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.3	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.7	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.4	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.5	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.6	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.1	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopCommonImpl.0	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
-NSBackstopMessagesImpl.0	ServicesBaseConfig	todo	module n/a: backstop texts
-NSBackstopMessagesImpl.1	ServicesBaseConfig	todo	module n/a: backstop texts
-NSBackstopMessagesImpl.2	ServicesBaseConfig	todo	module n/a: backstop texts
-NSBackstopUserImpl.6	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.3	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.2	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.8	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.1	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.5	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.7	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.4	ServicesBaseConfig	todo	module n/a: backstop log reading
-NSBackstopUserImpl.0	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSAddressTranslationImpl.0	ServicesBaseConfig	glue	Module start: own address not asked for yet
+NSAddressTranslationImpl.8	ServicesBaseConfig	glue	Entry 4 under the monitor with a buffer of 86 characters
+NSAddressTranslationImpl.3	ServicesBaseConfig	match	This machine's processor number for a host left out; `echo_destination` takes `Server::here`
+NSAddressTranslationImpl.6	ServicesBaseConfig	match	This server's network number for a network left out; `echo_destination` takes `Server::here`
+NSAddressTranslationImpl.1	ServicesBaseConfig	fixed	How a part of an address is written: digits alone octal, hyphens or an 8 or 9 decimal, capital A to F hexadecimal, a last B, D or H outright, else a name; Drongo read digits alone as decimal; `format::Part::of`; test `a_place_is_typed_as_an_address_in_any_base_or_as_a_name`
+NSAddressTranslationImpl.4	ServicesBaseConfig	fixed	Takes an address apart at "." or "#": one part is the host, two need a name among them, three are network, host, socket; Drongo took network and host alone and never a socket, a network before a name or "#"; `format::place`; test `a_place_is_typed_as_an_address_in_any_base_or_as_a_name`
+NSAddressTranslationImpl.7	ServicesBaseConfig	match	Puts the parts together, "*" being all ones, and says which part is no number; `format::place` and `Misplaced`
+NSAddressTranslationImpl.2	ServicesBaseConfig	match	A part's digits without hyphens and the last letter, in its base; `Part::value`
+NSAddressTranslationImpl.5	ServicesBaseConfig	fixed	Looks a name up in the Clearinghouse, "ME" being this machine; Drongo did not know "ME", and every failure had one text; `echo_destination`; test `an_echo_partner_that_cannot_be_reached_by_what_was_typed_is_asked_for_again`
+MessageImpl.2	ServicesBaseConfig	glue	Finds a message by number in a table or an open file
+MessageImpl.1	ServicesBaseConfig	glue	Which of 17 domains a message number belongs to, by its range; Drongo's texts stand where they are said
+MessageImpl.3	ServicesBaseConfig	glue	Reads one entry of a message table with its length
+MessageImpl.10	ServicesBaseConfig	glue	Fetches several messages at once into the caller's array
+MessageImpl.13	ServicesBaseConfig	match	The time of day now as text; `format::date` where a line carries a time
+MessageImpl.4	ServicesBaseConfig	differs	Opens a message file of the server's by its name, for a domain with texts of its own language. Drongo speaks English only
+MessageImpl.11	ServicesBaseConfig	glue	Entry 5 with the arguments in the callers' order
+MessageImpl.5	ServicesBaseConfig	glue	Fills `<1>` and so on in a message with the caller's strings; `format!`
+MessageImpl.7	ServicesBaseConfig	glue	Hands a message to the caller's output
+MessageImpl.6	ServicesBaseConfig	glue	Which `<n>` stands next in a message and how long it is, one digit or two
+MessageImpl.0	ServicesBaseConfig	glue	Module start: room for the message domains, none loaded
+MessageImpl.12	ServicesBaseConfig	glue	Registers a program's own table for a domain
+MessageImpl.14	ServicesBaseConfig	differs	Loads a domain on first use from its file, or takes the English in the program when there is none. As entry 4, one language
+MessageImpl.9	ServicesBaseConfig	glue	Frees a domain's table or closes its file
+MessageImpl.8	ServicesBaseConfig	glue	Marks every domain as not loaded
+ServiceDomainNamesImpl.0	ServicesBaseConfig	glue	Names of the message modules, of which the opened files are asked
+NSBackstopCommonImpl.2	ServicesBaseConfig	differs	Asks "Previous number of days errors to report" and lists the Mesa crashes since. Drongo has no Mesa crash log; its failures are in the server log with their dates
+NSBackstopCommonImpl.3	ServicesBaseConfig	differs	One crash in the list: when, what kind and the values with it. No crash log, as entry 2
+NSBackstopCommonImpl.7	ServicesBaseConfig	differs	The global frame in a crash. No crash log, as entry 2
+NSBackstopCommonImpl.4	ServicesBaseConfig	differs	A crash's program counter. No crash log, as entry 2
+NSBackstopCommonImpl.5	ServicesBaseConfig	differs	The module's name in a crash. No crash log, as entry 2
+NSBackstopCommonImpl.6	ServicesBaseConfig	differs	The evaluation stack in a crash. No crash log, as entry 2
+NSBackstopCommonImpl.1	ServicesBaseConfig	glue	A crash report text by number
+NSBackstopCommonImpl.0	ServicesBaseConfig	glue	Module start: takes the crash report's texts
+NSBackstopMessagesImpl.0	ServicesBaseConfig	glue	Module start: entry 1
+NSBackstopMessagesImpl.1	ServicesBaseConfig	glue	Registers the crash report texts if no message file replaced them
+NSBackstopMessagesImpl.2	ServicesBaseConfig	differs	"No errors logged", "Number of errors logged: " and the crash report's labels; Drongo has no crash report
+NSBackstopUserImpl.6	ServicesBaseConfig	differs	Boots a volume again. Drongo's restarts are the host's
+NSBackstopUserImpl.3	ServicesBaseConfig	differs	Finds the crash log, file type 2051. Drongo writes none
+NSBackstopUserImpl.2	ServicesBaseConfig	glue	The system volume's number
+NSBackstopUserImpl.8	ServicesBaseConfig	differs	At start compares the crash log with the count of last time, to tell if the server restarted after a crash. Nothing to compare in Drongo
+NSBackstopUserImpl.1	ServicesBaseConfig	differs	Finds the file that counts restarts after crashes, type 9219. Drongo is restarted by the host's system, if at all
+NSBackstopUserImpl.5	ServicesBaseConfig	differs	Writes the number of crash records seen and the time into that file. As entry 1
+NSBackstopUserImpl.7	ServicesBaseConfig	differs	Boots the system volume again. Drongo's restarts are the host's
+NSBackstopUserImpl.4	ServicesBaseConfig	differs	Makes the restart counting file. As entry 1
+NSBackstopUserImpl.0	ServicesBaseConfig	differs	Notes at start if the machine can write a crash log at all. Drongo writes none
 ProductFactoringAImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
 ProductFactoringAImpl.16	ServicesBaseConfig	differs	software options are out of scope (owner)
 ProductFactoringAImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
@@ -1438,15 +1438,15 @@ OptionFileTextImpl.13	ServicesBaseConfig	differs	software options are out of sco
 OptionFileTextImpl.17	ServicesBaseConfig	differs	software options are out of scope (owner)
 OptionFileTextImpl.24	ServicesBaseConfig	differs	software options are out of scope (owner)
 OptionFileTextImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
-BWSMessagesImpl.1	ServicesBaseConfig	todo	module n/a: product factoring texts (software options, out of scope)
-BWSMessagesImpl.2	ServicesBaseConfig	todo	module n/a: product factoring texts (software options, out of scope)
-BWSMessagesImpl.0	ServicesBaseConfig	todo	module n/a: product factoring texts (software options, out of scope)
-SCSMsgsImpl.0	ServicesBaseConfig	todo	module n/a: holds the message table handles
-SCSMsgsImpl.2	ServicesBaseConfig	todo	module n/a: holds the message table handles
-SCSMsgsImpl.4	ServicesBaseConfig	todo	module n/a: holds the message table handles
-SCSMsgsImpl.1	ServicesBaseConfig	todo	module n/a: holds the message table handles
-SCSMsgsImpl.3	ServicesBaseConfig	todo	module n/a: holds the message table handles
-SCSMsgsImpl.5	ServicesBaseConfig	todo	module n/a: holds the message table handles
+BWSMessagesImpl.1	ServicesBaseConfig	glue	The words FALSE and TRUE, the default pair for a profile's yes or no
+BWSMessagesImpl.2	ServicesBaseConfig	glue	Hands out that table's domain
+BWSMessagesImpl.0	ServicesBaseConfig	glue	Module start of a table with the words FALSE and TRUE
+SCSMsgsImpl.0	ServicesBaseConfig	differs	At start reads the server's two files of messages. Drongo's texts are in the program, in English
+SCSMsgsImpl.2	ServicesBaseConfig	differs	Finds the file of type 9216 on the system volume and reads its message domains. As entry 0
+SCSMsgsImpl.4	ServicesBaseConfig	glue	Names of the 28 modules, for entry 1
+SCSMsgsImpl.1	ServicesBaseConfig	differs	Hands each domain read to the variable whose module it is named for, 28 of them. As entry 0
+SCSMsgsImpl.3	ServicesBaseConfig	differs	The same for the file of type 9222, which has one domain. As entry 0
+SCSMsgsImpl.5	ServicesBaseConfig	glue	A module's domain by number
 SelfRegImpl.31	ServicesBaseConfig	match	Registers a service: name from the profile or asked for, validated, entered, kept; `selfreg::register`
 SelfRegImpl.12	ServicesBaseConfig	differs	The session a caller's Executive or the console gives for asking; Drongo's callers always have the `Session` they ask in
 SelfRegImpl.10	ServicesBaseConfig	match	Makes the record of a registration and compares the caller's name with the one kept, or asks; the `has` argument of `selfreg::register`
@@ -1481,7 +1481,7 @@ SelfRegImpl.35	ServicesBaseConfig	glue	Gives back what entry 7 read
 SelfRegImpl.9	ServicesBaseConfig	match	Makes the object and puts in what entries 26, 30 and 22 say; `xns::enter_service`
 SelfRegImpl.6	ServicesBaseConfig	differs	Sets a new key at every registration and deletes the old; Drongo keeps the key an entry has, so credentials issued for it stay good
 SelfRegImpl.24	ServicesBaseConfig	match	Deletes the object, a missing one being no fault; `selfreg::delete`
-SelfRegImpl.3	ServicesBaseConfig	match	Says a Clearinghouse's refusal in words; `exec::chs::problem` in `selfreg::Refused`
+SelfRegImpl.3	ServicesBaseConfig	fixed	Says a Clearinghouse's refusal in the words of MsgOpsAImpl; Drongo used those of the Clearinghouse's own commands; `selfreg::clearinghouse_problem`; test `a_refused_registration_is_told_in_registrations_own_words`
 SelfRegImpl.16	ServicesBaseConfig	match	Whether the object's properties are a service's: its own, 1 to 8, those that may stand beside; `xns::holder`, where MEMBERS counts as another's
 SelfRegImpl.37	ServicesBaseConfig	match	Whether a property is among the object's; `contains` in `xns::holder`
 SelfRegImpl.18	ServicesBaseConfig	match	Reads the address list of the entry; `registered_host` in `xns::holder`
@@ -1493,102 +1493,102 @@ SelfRegImpl.0	ServicesBaseConfig	match	Start of the module; its catch phrases tu
 SelfRegMessagesImpl.0	ServicesBaseConfig	glue	Start of the module of texts
 SelfRegMessagesImpl.1	ServicesBaseConfig	glue	Makes the texts known once
 SelfRegMessagesImpl.2	ServicesBaseConfig	match	The 33 texts themselves; those of `selfreg` are letter for letter these
-ServicesErrorImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-ServicesErrorImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
-MsgOpsAImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.13	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.22	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.23	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.14	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.9	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.18	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.11	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.10	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.21	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.15	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.12	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.16	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.17	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.19	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.20	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsAImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.13	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.14	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.23	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.24	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.25	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.26	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.15	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.28	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.29	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.30	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.31	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.16	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.17	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.18	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.19	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.20	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.21	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.22	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.9	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.11	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.27	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.10	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.12	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsBImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.10	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.11	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.9	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsCImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library
-MsgOpsDImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-MsgOpsDImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-MsgOpsDImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-MsgOpsDImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-MsgOpsDImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-MsgOpsDImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-MsgOpsDImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
-CHAndAuthErrorMessagesImpl.1	ServicesBaseConfig	todo	module read: texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
-CHAndAuthErrorMessagesImpl.2	ServicesBaseConfig	todo	module read: texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
-CHAndAuthErrorMessagesImpl.0	ServicesBaseConfig	todo	module read: texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
-PilotErrorMessagesImpl.1	ServicesBaseConfig	todo	module n/a: texts for Pilot errors
-PilotErrorMessagesImpl.2	ServicesBaseConfig	todo	module n/a: texts for Pilot errors
-PilotErrorMessagesImpl.0	ServicesBaseConfig	todo	module n/a: texts for Pilot errors
-FSAndVolErrorMessagesImpl.1	ServicesBaseConfig	todo	module n/a: texts for Pilot file and volume errors
-FSAndVolErrorMessagesImpl.2	ServicesBaseConfig	todo	module n/a: texts for Pilot file and volume errors
-FSAndVolErrorMessagesImpl.0	ServicesBaseConfig	todo	module n/a: texts for Pilot file and volume errors
-MsgOpsMessagesImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library texts
-MsgOpsMessagesImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library texts
-MsgOpsMessagesImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library texts
+ServicesErrorImpl.1	ServicesBaseConfig	glue	Runs a command with every known error caught, so that entry 8 may tell it; each Drongo command returns its `Outcome` and says its own failures
+ServicesErrorImpl.8	ServicesBaseConfig	glue	The catch phrase's part of entry 1: hands the error to the handler or raises it again
+ServicesErrorImpl.3	ServicesBaseConfig	glue	Sets the handler that is told of errors nobody else takes, once
+ServicesErrorImpl.4	ServicesBaseConfig	match	Which table of texts an error is told from, by its kind: Courier, a terminal's break, versions, configuration, Filing, Clearinghouse, authentication, its calls, volumes; `Failure::message` and `clearinghouse_problem` stand for Filing's, Courier's and the Clearinghouse's
+ServicesErrorImpl.5	ServicesBaseConfig	glue	Raises an error record as a signal
+ServicesErrorImpl.2	ServicesBaseConfig	glue	Raises the error a caller caught again, unless there was none
+ServicesErrorImpl.7	ServicesBaseConfig	match	Raises an abort when the user typed Break; `Stop::Cancel` out of `Session`'s questions and `term.put`
+ServicesErrorImpl.6	ServicesBaseConfig	match	Turns any signal into an error record of entry 4's kinds, for file commands; the `From` conversions into `Failure`
+ServicesErrorImpl.0	ServicesBaseConfig	glue	Module start: no handler set
+MsgOpsAImpl.7	ServicesBaseConfig	differs	A Clearinghouse error in full: the text, and for a code without one the program's name of it after a colon. Drongo ends at the text, except for a database failure, whose reason it adds (`selfreg::Refused`)
+MsgOpsAImpl.13	ServicesBaseConfig	differs	A Clearinghouse code and which name it is about, as programmers write them. The Clearinghouse commands show the like for codes without words, `exec::chs::problem`
+MsgOpsAImpl.22	ServicesBaseConfig	match	"first" or "second", the name an error is about; `exec::chs::problem` writes it after the code
+MsgOpsAImpl.23	ServicesBaseConfig	match	The program's names of the Clearinghouse codes; `exec::chs::problem` has those it can meet
+MsgOpsAImpl.4	ServicesBaseConfig	match	Entry 3's text as a reader, and whether it had one of its own; `clearinghouse_problem`
+MsgOpsAImpl.14	ServicesBaseConfig	differs	Entry 8 or the program's name alone. As entry 8
+MsgOpsAImpl.9	ServicesBaseConfig	differs	The program's names of the authentication problems. As entry 8
+MsgOpsAImpl.8	ServicesBaseConfig	differs	An authentication problem: the text for "Unexpected authentication problem" and the program's name. As entry 7, no program names
+MsgOpsAImpl.18	ServicesBaseConfig	differs	An authentication call problem in full or by its program name. As entry 8
+MsgOpsAImpl.11	ServicesBaseConfig	differs	The program's names of the authentication call problems. As entry 8
+MsgOpsAImpl.10	ServicesBaseConfig	differs	The program's words for who is meant, initiator or recipient. As entry 8
+MsgOpsAImpl.6	ServicesBaseConfig	differs	Entry 2's text as a reader. As there
+MsgOpsAImpl.21	ServicesBaseConfig	glue	Entry 5's message number with its handle
+MsgOpsAImpl.5	ServicesBaseConfig	differs	Text for credentials or a verifier refused: invalid, expired, reused, inappropriate. No Executive command gets these from another server except in Filing's errors, `Failure::message`
+MsgOpsAImpl.15	ServicesBaseConfig	differs	Entry 12's text as a string. As entry 5
+MsgOpsAImpl.12	ServicesBaseConfig	differs	Entry 5's text as a reader. As there
+MsgOpsAImpl.1	ServicesBaseConfig	glue	A message as a string record
+MsgOpsAImpl.16	ServicesBaseConfig	glue	Entry 2's message number with its handle
+MsgOpsAImpl.2	ServicesBaseConfig	differs	Text for an authentication call that failed, by its reason and whether the starter or the other end is meant: too busy, not reachable, name or service not registered, wrong password, no access. Drongo checks passwords itself; the Logon and SelfReg dialogues have their own words
+MsgOpsAImpl.17	ServicesBaseConfig	differs	Entry 6's text as a string. As entry 2
+MsgOpsAImpl.19	ServicesBaseConfig	glue	Entry 3's message number with its handle
+MsgOpsAImpl.3	ServicesBaseConfig	fixed	Text for a Clearinghouse code: 1, 2, 3, 5, 11 to 16, 20, 33, 60, 65 and 70 have one, the rest is "Unexpected system error"; a registration was refused in the Clearinghouse commands' words; `clearinghouse_problem`; test `a_refused_registration_is_told_in_registrations_own_words`
+MsgOpsAImpl.20	ServicesBaseConfig	fixed	Entry 4's text as a string, the one SelfReg says; `selfreg::Refused`; test `a_refused_registration_is_told_in_registrations_own_words`
+MsgOpsAImpl.0	ServicesBaseConfig	glue	Module start: fetches its message handle
+MsgOpsBImpl.13	ServicesBaseConfig	glue	Refuses a record that is not what the caller said
+MsgOpsBImpl.7	ServicesBaseConfig	differs	Entry 1's text, then entry 6 after a colon when there was none. Drongo ends at the text
+MsgOpsBImpl.6	ServicesBaseConfig	differs	A Filing error as programmers write it, kind and problem in brackets. As entry 3
+MsgOpsBImpl.14	ServicesBaseConfig	differs	Program names of the access problems. As entry 3
+MsgOpsBImpl.23	ServicesBaseConfig	differs	Program names of the argument problems. As entry 3
+MsgOpsBImpl.24	ServicesBaseConfig	differs	An extended attribute's number in octal. As entry 3
+MsgOpsBImpl.25	ServicesBaseConfig	differs	Program names of the authentication problems in Filing errors. As entry 3
+MsgOpsBImpl.26	ServicesBaseConfig	differs	Program names of the Clearinghouse problems in Filing errors. As entry 3
+MsgOpsBImpl.15	ServicesBaseConfig	differs	Program names of the connection problems. As entry 3
+MsgOpsBImpl.28	ServicesBaseConfig	differs	Program names of the control types. As entry 3
+MsgOpsBImpl.29	ServicesBaseConfig	differs	Program names of the handle problems. As entry 3
+MsgOpsBImpl.30	ServicesBaseConfig	differs	Program names of the insertion problems. As entry 3
+MsgOpsBImpl.31	ServicesBaseConfig	differs	Program names of the scope types. As entry 3
+MsgOpsBImpl.16	ServicesBaseConfig	differs	Program names of the service problems. As entry 3
+MsgOpsBImpl.17	ServicesBaseConfig	differs	Program name of the session problem. As entry 3
+MsgOpsBImpl.18	ServicesBaseConfig	differs	Program names of the space problems. As entry 3
+MsgOpsBImpl.19	ServicesBaseConfig	differs	Program names of the transfer problems. As entry 3
+MsgOpsBImpl.20	ServicesBaseConfig	differs	The number of an undefined problem in octal. As entry 3
+MsgOpsBImpl.21	ServicesBaseConfig	differs	Program names of the error kinds. As entry 3
+MsgOpsBImpl.22	ServicesBaseConfig	glue	Puts the brackets between two names
+MsgOpsBImpl.2	ServicesBaseConfig	match	Entry 1's text as a reader, and whether there was one; `Failure::message` gives "Unexpected system error" without
+MsgOpsBImpl.9	ServicesBaseConfig	differs	The program's names of the file types it knows. `rbs::type_name` and the File Manager name types by GlobalView's table
+MsgOpsBImpl.3	ServicesBaseConfig	differs	The program's names of the attributes. No program names in Drongo's texts, `Failure::message`
+MsgOpsBImpl.11	ServicesBaseConfig	glue	Entry 1's message number with its handle
+MsgOpsBImpl.1	ServicesBaseConfig	fixed	Text for a Filing error by kind and problem, 47 of them; Drongo had nine, and called a page limit, a full volume and a file in use by other names; `Failure::message`; test `a_failure_is_told_in_the_words_of_services_for_its_error_and_problem`
+MsgOpsBImpl.27	ServicesBaseConfig	fixed	A bad attribute value: a name, version, pathname or service refused has words of its own; Drongo's `resolve_as` finds those before it asks and says the same, `Unreached::Malformed` and `Unreached::Unknown`; test `files_go_to_and_from_a_remote_directory_on_a_coresident_file_service`
+MsgOpsBImpl.10	ServicesBaseConfig	glue	Entry 1's text as a string
+MsgOpsBImpl.12	ServicesBaseConfig	differs	A volume error in full: the operation, "Drive" and its number when there are several, the reason. As entry 4
+MsgOpsBImpl.8	ServicesBaseConfig	differs	Drive and logical volume in brackets for entry 12's program form. As entry 4
+MsgOpsBImpl.5	ServicesBaseConfig	differs	The program's names of the volume errors. As entry 4
+MsgOpsBImpl.4	ServicesBaseConfig	differs	The words for each volume error after "Volume operation error": Pilot volumes on a drive. Drongo's volumes are folders of the host, `volumes::NotOnline` and the volume store have their own reasons
+MsgOpsBImpl.0	ServicesBaseConfig	glue	Module start: message handle and the brackets between names
+MsgOpsCImpl.6	ServicesBaseConfig	match	A Break told as "Aborted ... "; Drongo's Ctrl-C gives the command up, `Stop::Cancel`, with the new line of the question it was typed at
+MsgOpsCImpl.1	ServicesBaseConfig	glue	One of the messages by number
+MsgOpsCImpl.8	ServicesBaseConfig	differs	Entry 2's text, then the program's name of the error when there was none. As entry 3
+MsgOpsCImpl.3	ServicesBaseConfig	differs	The program's names of the Courier errors. No program names in Drongo's texts
+MsgOpsCImpl.5	ServicesBaseConfig	match	Entry 2's text as a reader, and whether there was one; `Failure::message`
+MsgOpsCImpl.10	ServicesBaseConfig	glue	"Runtime Error - version mismatch in module": a program bound to another version of an interface, which only loading Mesa modules can meet
+MsgOpsCImpl.11	ServicesBaseConfig	glue	"Runtime Configuration Error" and its reason, met only when loading Mesa modules
+MsgOpsCImpl.9	ServicesBaseConfig	glue	Entry 2's message number with its handle
+MsgOpsCImpl.2	ServicesBaseConfig	fixed	Text for a Courier error: medium, not responding, busy, no Courier, no program, no procedure, protocol; Drongo said "Communication error."; `Failure::message` for `Failure::Net` and `Failure::Refused`; test `a_failure_is_told_in_the_words_of_services_for_its_error_and_problem`
+MsgOpsCImpl.7	ServicesBaseConfig	glue	Entry 2's text as a string
+MsgOpsCImpl.4	ServicesBaseConfig	glue	A message by number as a string
+MsgOpsCImpl.0	ServicesBaseConfig	glue	Module start: message handle and the texts of configuration errors
+MsgOpsDImpl.1	ServicesBaseConfig	glue	Puts up to nine values into a message's numbered places; `format!` does it
+MsgOpsDImpl.4	ServicesBaseConfig	glue	The same filling-in for a message given by descriptor, storage from the caller's heap
+MsgOpsDImpl.2	ServicesBaseConfig	differs	Opens a message file and reads all its domains; a file that can't be read raises an error. Drongo's texts are in the program
+MsgOpsDImpl.5	ServicesBaseConfig	differs	Opens a message file and keeps the one domain with the name asked for, releasing the others. As entry 2
+MsgOpsDImpl.6	ServicesBaseConfig	fixed	The time between two clock readings told by entry 3; Copy Volume and Scavenge ask for the seconds and Drongo says them so; `format::elapsed`; test `a_length_of_time_is_told_in_words_from_its_largest_unit`
+MsgOpsDImpl.3	ServicesBaseConfig	fixed	A length of time as weeks, days, hours, minutes and, when asked, seconds, from the largest that isn't zero; Drongo said "00:00:59" and "3 days 04:05:06"; `format::elapsed`; test `a_length_of_time_is_told_in_words_from_its_largest_unit`
+MsgOpsDImpl.0	ServicesBaseConfig	differs	At start takes the message domain numbered 10 for the units of time. Drongo's words are in `format::elapsed`
+CHAndAuthErrorMessagesImpl.1	ServicesBaseConfig	glue	Registers the table of entry 2 if no message file replaced it
+CHAndAuthErrorMessagesImpl.2	ServicesBaseConfig	match	The error texts by key, compared one by one: `selfreg::clearinghouse_problem` for registrations and Echo, the logon refusals in `exec`
+CHAndAuthErrorMessagesImpl.0	ServicesBaseConfig	glue	Module start of the Clearinghouse and Authentication error texts: entry 1
+PilotErrorMessagesImpl.1	ServicesBaseConfig	glue	Registers the communication texts if no message file replaced them
+PilotErrorMessagesImpl.2	ServicesBaseConfig	match	"Server not responding.", "Problem with communication medium." and the configuration problems by key; `Failure::message` says the same for the same causes. Keys 9 to 16 are Mesa loader errors
+PilotErrorMessagesImpl.0	ServicesBaseConfig	glue	Module start of the communication error texts: entry 1
+FSAndVolErrorMessagesImpl.1	ServicesBaseConfig	glue	Registers the Filing and volume texts if no message file replaced them
+FSAndVolErrorMessagesImpl.2	ServicesBaseConfig	differs	The error texts by key. Keys 1 to 48 are `Failure::message`; the volume texts, 49 to 73, tell of drives and damaged Pilot volumes, which a volume in a host folder doesn't have
+FSAndVolErrorMessagesImpl.0	ServicesBaseConfig	glue	Module start of the Filing and volume error texts: entry 1
+MsgOpsMessagesImpl.1	ServicesBaseConfig	glue	Registers the units of time if no message file replaced them
+MsgOpsMessagesImpl.2	ServicesBaseConfig	match	"<1> hours, <2> minutes <3> seconds" and the like by number of units, and lists of numbers for messages without a template; `format::elapsed` has the same words
+MsgOpsMessagesImpl.0	ServicesBaseConfig	glue	Module start of the units of time: entry 1
 DescribePFOptionsImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
 DescribePFOptionsImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
 DescribePFOptionsImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
@@ -1685,139 +1685,139 @@ TextInputImpl.32	ServicesBaseConfig	match	Waits so many seconds for a key, for e
 TextInputImpl.43	ServicesBaseConfig	glue	Drops the hyphens of a number, for its callers in other modules
 TextInputImpl.52	ServicesBaseConfig	glue	Runs a procedure under the module's monitor
 TextInputImpl.0	ServicesBaseConfig	glue	Module start: message handle, the characters `-` and `?`, and the catch phrases read with the entries they belong to
-TextInputMessagesImpl.0	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
-TextInputMessagesImpl.1	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
-TextInputMessagesImpl.2	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
-StableDataImpl.3	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.1	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.8	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.5	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.6	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.7	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.2	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.4	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.10	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.9	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.11	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.12	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.15	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.14	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.13	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-StableDataImpl.0	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
-UserProfileStableDataImpl.7	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.3	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.15	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.8	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.13	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.10	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.2	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.14	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.1	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.6	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.4	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.9	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.16	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.11	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.12	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.5	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileStableDataImpl.0	ServicesBaseConfig	todo	module n/a: profile storage
-UserProfileImpl.14	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.3	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.15	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.2	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.16	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.25	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.18	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.13	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.11	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.12	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.22	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.17	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.7	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.1	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.5	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.4	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.29	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.42	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.43	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.44	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.45	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.46	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.47	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.6	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.8	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.31	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.27	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.28	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.24	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.30	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.34	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.32	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.33	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.39	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.35	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.36	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.37	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.40	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.26	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.41	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.38	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.19	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.23	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.20	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.10	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.21	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.9	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileImpl.0	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
-UserProfileTextImpl.4	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.14	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.19	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.18	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.10	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.7	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.1	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.3	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.21	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.9	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.15	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.6	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.22	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.11	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.20	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.17	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.2	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.8	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.13	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.12	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.5	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.0	ServicesBaseConfig	todo	module n/a: profile file text form
-UserProfileTextImpl.16	ServicesBaseConfig	todo	module n/a: profile file text form
-XMessageImpl.8	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.1	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.9	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.6	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.11	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.5	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.2	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.13	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.3	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.15	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.4	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.12	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.14	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.0	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.7	ServicesBaseConfig	todo	module n/a: message table lookup
-XMessageImpl.10	ServicesBaseConfig	todo	module n/a: message table lookup
-XComSoftMessageImpl.0	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
-XComSoftMessageImpl.2	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
-XComSoftMessageImpl.4	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
-XComSoftMessageImpl.3	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
-XComSoftMessageImpl.1	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
-DummyPilotClientImpl.0	ServicesBaseConfig	todo	module n/a: Pilot client stub
-DummyPilotClientImpl.1	ServicesBaseConfig	todo	module n/a: Pilot client stub
-StartThem.0	StartServiceBcds	todo	module n/a: starts the bound configurations
-StartThem.1	StartServiceBcds	todo	module n/a: starts the bound configurations
-StartIncludedBcds.0	StartServiceBcds	todo	module n/a: starts the bound configurations
-StartIncludedBcds.1	StartServiceBcds	todo	module n/a: starts the bound configurations
-StartIncludedBcds.2	StartServiceBcds	todo	module n/a: starts the bound configurations
-StartIncludedBcds.3	StartServiceBcds	todo	module n/a: starts the bound configurations
+TextInputMessagesImpl.0	ServicesBaseConfig	glue	Module start: entry 1
+TextInputMessagesImpl.1	ServicesBaseConfig	glue	Registers TextInput's texts if no message file replaced them
+TextInputMessagesImpl.2	ServicesBaseConfig	match	TextInput's texts by key, those of questions in `exec::input` as they stand here. Key 1 (month before day), the version lines and the pathname errors aren't asked in Drongo
+StableDataImpl.3	ServicesBaseConfig	differs	Room for a list of records. As entry 0
+StableDataImpl.1	ServicesBaseConfig	differs	Frees a list of records. Rows in Drongo, as entry 0
+StableDataImpl.8	ServicesBaseConfig	differs	A copy of the list with room for more. As entry 0
+StableDataImpl.5	ServicesBaseConfig	differs	Reads the list's Courier form. As entry 0
+StableDataImpl.6	ServicesBaseConfig	differs	Describes the list to Courier: a sequence of sequences of words. As entry 0
+StableDataImpl.7	ServicesBaseConfig	differs	Describes one record to Courier: a sequence of words. As entry 0
+StableDataImpl.2	ServicesBaseConfig	differs	Writes the whole list of records back into the file's attribute 29; Drongo writes the one row changed
+StableDataImpl.4	ServicesBaseConfig	differs	Reads the list out of attribute 29, an empty one if it was never written. As entry 0
+StableDataImpl.10	ServicesBaseConfig	differs	A copy of one record with its length before it. As entry 0
+StableDataImpl.9	ServicesBaseConfig	differs	Writes the list back without the records marked as deleted; in Drongo a DELETE of the row
+StableDataImpl.11	ServicesBaseConfig	differs	Adds a record, or makes it the only one, up to 4,096 words in all; Drongo's tables have no such limit
+StableDataImpl.12	ServicesBaseConfig	differs	Goes through the records, letting the caller delete some, and writes the rest back if any went; in Drongo a query and a DELETE
+StableDataImpl.15	ServicesBaseConfig	glue	Frees the lists when entry 12 is left early
+StableDataImpl.14	ServicesBaseConfig	differs	Goes through every kind of record in the file. As entry 0
+StableDataImpl.13	ServicesBaseConfig	glue	Remembers which file to use when the caller names none, the first one given staying
+StableDataImpl.0	ServicesBaseConfig	differs	Module start of small records kept in an attribute of a file; in Drongo they are rows of the prefix's databases
+UserProfileStableDataImpl.7	ServicesBaseConfig	differs	Adds a record, in the profile or in a file as the caller says; in Drongo an INSERT
+UserProfileStableDataImpl.3	ServicesBaseConfig	differs	Entry 12 of StableDataImpl for records kept in the server's profile; in Drongo rows of a table
+UserProfileStableDataImpl.15	ServicesBaseConfig	glue	Chains the records read for entry 3
+UserProfileStableDataImpl.8	ServicesBaseConfig	differs	Goes through every kind of record in either place. As entry 3
+UserProfileStableDataImpl.13	ServicesBaseConfig	glue	Takes a section's name apart for entry 8 and calls the caller's procedure
+UserProfileStableDataImpl.10	ServicesBaseConfig	glue	Copies entry 8's record kinds out to its caller
+UserProfileStableDataImpl.2	ServicesBaseConfig	differs	Makes a section "StableData" entry with the record kind's number in its name where none is registered; Drongo's tables have names of their own
+UserProfileStableDataImpl.14	ServicesBaseConfig	glue	Gives the profile the one entry of a record kind's section
+UserProfileStableDataImpl.1	ServicesBaseConfig	glue	A record's words as a block of bytes for the profile
+UserProfileStableDataImpl.6	ServicesBaseConfig	glue	A copy of a record with its length before it
+UserProfileStableDataImpl.4	ServicesBaseConfig	differs	Takes the record kind's number out of an entry's name. As entry 2
+UserProfileStableDataImpl.9	ServicesBaseConfig	differs	Moves records from a file's attribute into the profile and removes the attribute, for a server upgraded from an older release. Drongo doesn't open Services volumes
+UserProfileStableDataImpl.16	ServicesBaseConfig	glue	Removes attribute 29 for entry 9
+UserProfileStableDataImpl.11	ServicesBaseConfig	glue	Moves one record kind for entry 9, after emptying it in the profile
+UserProfileStableDataImpl.12	ServicesBaseConfig	glue	Moves one record for entry 9
+UserProfileStableDataImpl.5	ServicesBaseConfig	glue	Writes that number into an entry's name with leading zeros, twelve characters in all
+UserProfileStableDataImpl.0	ServicesBaseConfig	glue	Module start: the heap and the names used for a record's section
+UserProfileImpl.14	ServicesBaseConfig	match	Reads a yes or no; `Kind::Choice` in Drongo, stored as the word
+UserProfileImpl.3	ServicesBaseConfig	match	An entry's value, or the default registered with it if none was set; `Prefix::get_or`
+UserProfileImpl.15	ServicesBaseConfig	match	Sets a yes or no; `Prefix::set`, stored as the word
+UserProfileImpl.2	ServicesBaseConfig	differs	Replaces an entry's value; an entry that allows several values gets one more. In Drongo a setting has one value, `Prefix::set`; lists are tables of their own
+UserProfileImpl.16	ServicesBaseConfig	match	Reads a number; `Prefix::get_or`, read back with `format::parse_number`
+UserProfileImpl.25	ServicesBaseConfig	match	Sets a number; `Prefix::set` with `Kind::Number`, which also holds it to a range
+UserProfileImpl.18	ServicesBaseConfig	glue	Hands a text to a procedure of the caller's without copying
+UserProfileImpl.13	ServicesBaseConfig	differs	Reads an entry that holds bytes. As entry 11
+UserProfileImpl.11	ServicesBaseConfig	differs	Sets an entry that holds bytes. Drongo has no such setting; a processor number is `Kind::Processor`
+UserProfileImpl.12	ServicesBaseConfig	match	Sets an entry that holds a text; `Prefix::set` with `Kind::Text`
+UserProfileImpl.22	ServicesBaseConfig	match	Reads one of a list of choices; `Prefix::get_or`, the word compared by its user
+UserProfileImpl.17	ServicesBaseConfig	match	Sets one of a list of choices; `Prefix::set` with `Kind::Choice`
+UserProfileImpl.7	ServicesBaseConfig	match	Finds an entry and refuses it for a value of another kind; `profile::Kind` goes with each entry and `profile::check` holds a value to it
+UserProfileImpl.1	ServicesBaseConfig	match	Finds an entry by section and name, whichever case; `profile::find`
+UserProfileImpl.5	ServicesBaseConfig	match	Finds a section by name, whichever case; `profile::entries` goes by the section's name
+UserProfileImpl.4	ServicesBaseConfig	glue	Frees an entry's values
+UserProfileImpl.29	ServicesBaseConfig	match	A program registers its section's entries with kinds and defaults; all of Drongo's are in `profile::PROFILE`
+UserProfileImpl.42	ServicesBaseConfig	glue	Adds one entry to the section entry 29 is building
+UserProfileImpl.43	ServicesBaseConfig	glue	Entry 29's yes or no entry, with words of its own or TRUE and FALSE
+UserProfileImpl.44	ServicesBaseConfig	glue	Entry 29's number entry with its base and sign
+UserProfileImpl.45	ServicesBaseConfig	glue	Entry 29's text entry
+UserProfileImpl.46	ServicesBaseConfig	glue	Entry 29's entry with a list of choices
+UserProfileImpl.47	ServicesBaseConfig	glue	Entry 29's entry that holds bytes
+UserProfileImpl.6	ServicesBaseConfig	glue	A larger block for a section's entries
+UserProfileImpl.8	ServicesBaseConfig	glue	Has the text module read one section from the file, without marking it as changed
+UserProfileImpl.31	ServicesBaseConfig	glue	Changes what a section's program is told when its section is read again
+UserProfileImpl.27	ServicesBaseConfig	glue	An empty procedure for sections no longer registered
+UserProfileImpl.28	ServicesBaseConfig	differs	Changes to another profile file, writing the old one and reading every section again. A Drongo has one prefix as long as it runs
+UserProfileImpl.24	ServicesBaseConfig	differs	Writes the changed sections to the profile file; Drongo writes each setting as it is set
+UserProfileImpl.30	ServicesBaseConfig	glue	The profile file's name
+UserProfileImpl.34	ServicesBaseConfig	match	Lists the sections; `profile::sections`
+UserProfileImpl.32	ServicesBaseConfig	match	Lists a section's entries for a caller, with whether they are set; `profile::entries` and `Prefix::section`
+UserProfileImpl.33	ServicesBaseConfig	glue	An entry's kind and whether it takes several values
+UserProfileImpl.39	ServicesBaseConfig	match	Forgets an entry's values, so its default holds again; `Prefix::remove`
+UserProfileImpl.35	ServicesBaseConfig	glue	Tells this module which procedures read and write the file's text
+UserProfileImpl.36	ServicesBaseConfig	match	Lists the words an entry may have; `Kind::Choice` holds them
+UserProfileImpl.37	ServicesBaseConfig	match	An entry's values as text; `Prefix::section` gives them so
+UserProfileImpl.40	ServicesBaseConfig	glue	Frees the text of entry 37
+UserProfileImpl.26	ServicesBaseConfig	differs	Reads bytes and hands them out as text. As entry 23
+UserProfileImpl.41	ServicesBaseConfig	glue	Copies bytes as text for entry 26
+UserProfileImpl.38	ServicesBaseConfig	match	Sets an entry from text by its kind and refuses a word not in its list; `profile::check`
+UserProfileImpl.19	ServicesBaseConfig	differs	Sets an entry that holds bytes from hexadecimal text. As entry 11
+UserProfileImpl.23	ServicesBaseConfig	differs	Bytes as hexadecimal digits with an "H". As entry 20; `format_processor` puts hyphens between them
+UserProfileImpl.20	ServicesBaseConfig	differs	Reads capital hexadecimal digits up to an "H" into bytes; the only such setting in Drongo is the processor number, `parse_processor`, in the forms Services' own Executive shows
+UserProfileImpl.10	ServicesBaseConfig	glue	Frees a byte block
+UserProfileImpl.21	ServicesBaseConfig	glue	Room for a byte block
+UserProfileImpl.9	ServicesBaseConfig	glue	A byte block's address and its length in half bytes
+UserProfileImpl.0	ServicesBaseConfig	differs	Module start: no profile file yet, and TRUE and FALSE as the words of a yes or no. Drongo's settings with their kinds are the table `profile::PROFILE`
+UserProfileTextImpl.4	ServicesBaseConfig	glue	The text up to a character on the same line, or an error
+UserProfileTextImpl.14	ServicesBaseConfig	differs	Reads a section's "Name: value" lines and sets the entries, passing over those it doesn't know. As entry 6
+UserProfileTextImpl.19	ServicesBaseConfig	glue	Room for as many entries as a section has
+UserProfileTextImpl.18	ServicesBaseConfig	glue	Counts a section's entries for entry 14
+UserProfileTextImpl.10	ServicesBaseConfig	differs	Maps the whole text file into memory. As entry 6
+UserProfileTextImpl.7	ServicesBaseConfig	differs	Finds "[Section]" in the text, whichever case, passing over what isn't a section. As entry 6
+UserProfileTextImpl.1	ServicesBaseConfig	glue	Skips to the next line of a profile's text
+UserProfileTextImpl.3	ServicesBaseConfig	glue	Takes the blanks off both ends of a name
+UserProfileTextImpl.21	ServicesBaseConfig	glue	Counts blanks for entry 3
+UserProfileTextImpl.9	ServicesBaseConfig	glue	Unmaps the text
+UserProfileTextImpl.15	ServicesBaseConfig	differs	Writes a changed section back between the ones before and after it. As entry 6
+UserProfileTextImpl.6	ServicesBaseConfig	differs	Opens the profile's text file, making it if there is none. Drongo's settings are in config.db
+UserProfileTextImpl.22	ServicesBaseConfig	glue	Whether a profile's file may be made when it isn't there
+UserProfileTextImpl.11	ServicesBaseConfig	differs	Writes a section as "[Section]" and "Name: value" lines. As entry 6; Drongo's own exchange with a text profile is the Boot Service's file, read by its own code
+UserProfileTextImpl.20	ServicesBaseConfig	glue	Goes through the entries that are set, for entry 11
+UserProfileTextImpl.17	ServicesBaseConfig	glue	Writes one "Name: value" line for entry 11
+UserProfileTextImpl.2	ServicesBaseConfig	glue	Skips blanks in a profile's text
+UserProfileTextImpl.8	ServicesBaseConfig	glue	Gives back room not used
+UserProfileTextImpl.13	ServicesBaseConfig	glue	Takes the session files are opened with
+UserProfileTextImpl.12	ServicesBaseConfig	differs	Removes the profile's text file. As entry 6
+UserProfileTextImpl.5	ServicesBaseConfig	glue	A file's name from the profile's name
+UserProfileTextImpl.0	ServicesBaseConfig	glue	Module start: gives the profile module entries 14 and 15
+UserProfileTextImpl.16	ServicesBaseConfig	glue	Registers entries 14 and 15
+XMessageImpl.8	ServicesBaseConfig	glue	A message by number, entry 1's public form
+XMessageImpl.1	ServicesBaseConfig	glue	A message's text by number, from storage or a mapped file
+XMessageImpl.9	ServicesBaseConfig	glue	Several messages by number at once
+XMessageImpl.6	ServicesBaseConfig	glue	Lets go of a message domain and its file if it was the last
+XMessageImpl.11	ServicesBaseConfig	glue	Two empty words where a caller asks for a domain's data
+XMessageImpl.5	ServicesBaseConfig	glue	Entry 2 into storage of its own
+XMessageImpl.2	ServicesBaseConfig	glue	Fills "<1>", "<2>" in a message from a list of values; `format!` does it
+XMessageImpl.13	ServicesBaseConfig	glue	Entry 3 into storage of its own
+XMessageImpl.3	ServicesBaseConfig	glue	Fills "<name>" in a message from named values; `format!` does it
+XMessageImpl.15	ServicesBaseConfig	differs	Opens a message file by name and maps it. As entry 4
+XMessageImpl.4	ServicesBaseConfig	differs	Maps a message file's tables from an open file; Drongo reads no message files, its texts are in the program
+XMessageImpl.12	ServicesBaseConfig	differs	Maps a message file's tables by the file's number on its volume. As entry 4
+XMessageImpl.14	ServicesBaseConfig	glue	Frees the list of domains
+XMessageImpl.0	ServicesBaseConfig	glue	Module start of the message library: its heap
+XMessageImpl.7	ServicesBaseConfig	glue	Makes a domain for so many messages
+XMessageImpl.10	ServicesBaseConfig	glue	Registers a program's texts in a domain, copied or by address
+XComSoftMessageImpl.0	ServicesBaseConfig	glue	Module start: entry 3
+XComSoftMessageImpl.2	ServicesBaseConfig	glue	Changes the common texts' domain
+XComSoftMessageImpl.4	ServicesBaseConfig	glue	The common texts' domain
+XComSoftMessageImpl.3	ServicesBaseConfig	glue	Registers the common texts if no message file replaced them
+XComSoftMessageImpl.1	ServicesBaseConfig	match	The common texts: three forms of a date, AM and PM, months and weekdays; `xtime` and `format` print the same
+DummyPilotClientImpl.0	ServicesBaseConfig	glue	An empty module start in place of a program Pilot expects
+DummyPilotClientImpl.1	ServicesBaseConfig	glue	An empty procedure in place of a program Pilot expects
+StartThem.0	StartServiceBcds	glue	An empty module start
+StartThem.1	StartServiceBcds	glue	Starts the programs bound with it, through the next module
+StartIncludedBcds.0	StartServiceBcds	glue	An empty module start
+StartIncludedBcds.1	StartServiceBcds	glue	Looks for the module to start inside a configuration, going into those within it
+StartIncludedBcds.2	StartServiceBcds	glue	The start of one loaded program: its main module or the first control module
+StartIncludedBcds.3	StartServiceBcds	glue	Starts each program the loader has loaded that hasn't started

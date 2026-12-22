@@ -4,7 +4,7 @@
 //! their own share.
 
 use super::{Naming, Outcome, Session, Stop};
-use crate::chs::{self, property, Name};
+use crate::chs::{self, property, ArgumentProblem, Name, PropertyProblem, UpdateProblem};
 use crate::server::Server;
 use crate::xns::Holder;
 
@@ -36,6 +36,27 @@ impl From<chs::Error> for Refused {
     }
 }
 
+/// Services 11.2's words for a Clearinghouse's refusal outside the
+/// Clearinghouse's own commands (`MsgOpsAImpl` entry 3).
+pub fn clearinghouse_problem(e: &chs::Error) -> &'static str {
+    const UNEXPECTED: &str = "Unexpected system error";
+    match e {
+        chs::Error::Argument(p, _) => match p {
+            ArgumentProblem::IllegalOrganizationName => "Illegal organization name.",
+            ArgumentProblem::IllegalDomainName => "Illegal domain name.",
+            ArgumentProblem::IllegalObjectName => "Illegal local name.",
+            ArgumentProblem::NoSuchOrganization => "No such organization.",
+            ArgumentProblem::NoSuchDomain => "No such domain.",
+            ArgumentProblem::NoSuchObject => "Name not found in that domain.",
+            ArgumentProblem::IllegalProperty => UNEXPECTED,
+        },
+        chs::Error::Property(PropertyProblem::Missing, _) => "Name not registered with correct property.",
+        chs::Error::Update { problem: UpdateProblem::DatabaseOverflow, .. } => "Clearinghouse data base full.",
+        chs::Error::Access => "Insufficient access for Clearinghouse operation.",
+        chs::Error::Property(PropertyProblem::WrongType, _) | chs::Error::Update { .. } | chs::Error::Other(_) => UNEXPECTED,
+    }
+}
+
 /// What the Executive says of a refusal.
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -43,7 +64,8 @@ impl std::fmt::Display for Refused {
             Refused::Alias => f.write_str("Clearinghouse entry already in use as an alias."),
             Refused::InUse => f.write_str("Clearinghouse entry appears to be in use."),
             Refused::Clearinghouse(chs::Error::Argument(..)) => f.write_str("Invalid service name."),
-            Refused::Clearinghouse(e) => f.write_str(&super::chs::problem(e)),
+            Refused::Clearinghouse(chs::Error::Other(why)) => write!(f, "Unexpected system error: {why}"),
+            Refused::Clearinghouse(e) => f.write_str(clearinghouse_problem(e)),
         }
     }
 }

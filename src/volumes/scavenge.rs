@@ -104,7 +104,7 @@ impl Report {
                 v.extend(f.lines());
             }
         }
-        v.push(format!("Total elapsed time for scavenge: {}", crate::exec::format::duration(self.elapsed)));
+        v.push(format!("Total elapsed time for scavenge: {}", crate::exec::format::elapsed(self.elapsed, crate::exec::format::Finest::Seconds)));
         let mut s = v.join("\n");
         s.push('\n');
         s

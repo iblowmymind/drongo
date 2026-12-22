@@ -104,6 +104,7 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::exec::ps::parse_address(&s);
         let _ = crate::greeter::choice(&s);
         let _ = crate::exec::format::parse_address(&s);
+        let _ = crate::exec::format::place(&s);
         let _ = crate::ecs::telnet_data(s.as_bytes());
         let _ = crate::ecs::hosts::controllers_from(&s);
         let _ = crate::ecs::tn3270::Reader::default().feed(s.as_bytes());

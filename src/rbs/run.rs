@@ -286,7 +286,7 @@ pub fn instructions(text: &str) -> Result<Vec<(Interp, String)>, String> {
 }
 
 fn place(server: &Server, p: &Partner, drawer: &str) -> Result<Place, String> {
-    resolve_for(server, None, &format!("({}){drawer}", p.file_service)).map_err(str::to_string)
+    resolve_for(server, None, &format!("({}){drawer}", p.file_service)).map_err(|e| e.to_string())
 }
 
 /// The tasks waiting: the folders of the job submission drawer (but its

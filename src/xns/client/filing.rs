@@ -24,8 +24,19 @@ pub enum Failure {
     Net(Error),
     /// A Filing error: its number and its problem.
     Remote { error: u16, problem: u16 },
-    /// The call was rejected or its answer was not understood.
+    /// The call was refused before it began.
+    Refused(Refusal),
+    /// The answer was not understood.
     Protocol,
+}
+
+/// Courier's reasons to refuse a call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// The program is not there, or not in a version asked for.
+    NoSuchProgram,
+    NoSuchProcedure,
+    InvalidArguments,
 }
 
 impl From<Error> for Failure {
@@ -34,20 +45,63 @@ impl From<Error> for Failure {
     }
 }
 
+/// The message for what has none of its own.
+const UNEXPECTED: &str = "Unexpected system error";
+
 impl Failure {
-    /// The Services Executive's message for it (ServerCmdsImpl).
+    /// The Services Executive's message for it (Services 11.2
+    /// `MsgOpsBImpl` for a Filing error, `MsgOpsCImpl` for Courier's). Real
+    /// Services puts the error's name in its program after "Unexpected
+    /// system error".
     pub fn message(&self) -> &'static str {
         match self {
-            Failure::Net(Error::NoAnswer | Error::Detached | Error::Busy) => "Service unavailable.",
-            Failure::Net(_) | Failure::Protocol => "Communication error.",
-            Failure::Remote { error: 6, problem: 5 } => "File not found.",
-            Failure::Remote { error: 6, .. } => "Access rights insufficient.",
-            Failure::Remote { error: 7, .. } => "Invalid name and password.",
+            Failure::Net(Error::Detached) => "Problem with communication medium.",
+            Failure::Net(Error::NoAnswer | Error::Lost) => "Server not responding.",
+            Failure::Net(Error::Busy) => "Server is busy.",
+            Failure::Refused(Refusal::NoSuchProgram) => "Configuration problem with server being accessed (program not available).",
+            Failure::Refused(Refusal::NoSuchProcedure) => "Configuration problem with server being accessed (procedure not available).",
+            Failure::Remote { error: 6, problem } => match problem {
+                0 => "Access rights insufficient.",
+                1 => "Access rights indeterminate.",
+                3 => "File damaged.",
+                4 | 6 => "File in use.",
+                5 => "File not found.",
+                7 => "That operation is illegal for remote files.",
+                _ => UNEXPECTED,
+            },
+            // The verifier's faults and old credentials end the session,
+            // which has no message.
+            Failure::Remote { error: 7, problem } => match problem {
+                0 => "Invalid name and password.",
+                1..=4 => UNEXPECTED,
+                _ => "Unexpected authentication problem.",
+            },
+            Failure::Remote { error: 8, problem } => match problem {
+                0 | 1 | 3 | 12 => "Server not responding.",
+                2 => "Problem with communication medium.",
+                4 | 5 => "Server is busy.",
+                6 => "Configuration problem with server being accessed (Courier not available).",
+                7 => "Configuration problem with server being accessed (program not available).",
+                8 => "Configuration problem with server being accessed (procedure not available).",
+                9 => "Configuration problem with server being accessed (incompatible protocol).",
+                _ => UNEXPECTED,
+            },
+            Failure::Remote { error: 9, problem: 1 } => "No file was specified.",
             Failure::Remote { error: 9, problem: 2 } => "A directory is required for that operation.",
-            Failure::Remote { error: 10, .. } => "A file by that name already exists in the directory.",
-            Failure::Remote { error: 11, .. } => "Service unavailable or unknown.",
-            Failure::Remote { error: 13, .. } => "Insufficient space.",
-            Failure::Remote { .. } => "Unexpected problem.",
+            Failure::Remote { error: 10, problem: 1 } => "A file by that name already exists in the directory.",
+            Failure::Remote { error: 10, problem: 2 } => "That file may not be inserted into the specified directory.",
+            Failure::Remote { error: 11, problem } => match problem {
+                0 => "Cannot reach Authentication Service.",
+                1 => "Service is busy.",
+                2 => "Service unavailable.",
+                4 => "Service unavailable or unknown.",
+                _ => UNEXPECTED,
+            },
+            Failure::Remote { error: 13, problem: 0 } => "Page allocation exceeded.",
+            Failure::Remote { error: 13, problem: 2 } => "Volume full.",
+            Failure::Remote { error: 14, problem: 0 } => "Transfer aborted.",
+            Failure::Remote { error: 14, problem: 1 } => "File damaged.",
+            Failure::Net(Error::Protocol(_) | Error::TooLong) | Failure::Refused(Refusal::InvalidArguments) | Failure::Remote { .. } | Failure::Protocol => UNEXPECTED,
         }
     }
 }
@@ -109,7 +163,12 @@ fn answer(r: Reply) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
     match r {
         Reply::Return { results, bulk } => Ok((results, bulk)),
         Reply::Abort { error, args } => Err(Failure::Remote { error, problem: Reader::new(&args).word().unwrap_or(0) }),
-        Reply::Reject { .. } => Err(Failure::Protocol),
+        Reply::Reject { reason, .. } => Err(match reason {
+            0 | 1 => Failure::Refused(Refusal::NoSuchProgram),
+            2 => Failure::Refused(Refusal::NoSuchProcedure),
+            3 => Failure::Refused(Refusal::InvalidArguments),
+            _ => Failure::Protocol,
+        }),
     }
 }
 
@@ -300,6 +359,27 @@ impl Filing {
 mod tests {
     use super::*;
     use crate::xns::filing::attributes::{long_value, STORED_SIZE};
+
+    #[test]
+    fn a_failure_is_told_in_the_words_of_services_for_its_error_and_problem() {
+        let said = |error, problem| Failure::Remote { error, problem }.message();
+        assert_eq!(said(6, 4), "File in use.");
+        assert_eq!(said(6, 1), "Access rights indeterminate.");
+        assert_eq!(said(7, 0), "Invalid name and password.");
+        assert_eq!(said(7, 2), "Unexpected system error", "an expired verifier ends the session");
+        assert_eq!(said(8, 5), "Server is busy.");
+        assert_eq!(said(9, 1), "No file was specified.");
+        assert_eq!(said(10, 2), "That file may not be inserted into the specified directory.");
+        assert_eq!(said(11, 1), "Service is busy.");
+        assert_eq!(said(13, 0), "Page allocation exceeded.");
+        assert_eq!(said(13, 2), "Volume full.");
+        assert_eq!(said(14, 1), "File damaged.");
+        assert_eq!(said(15, 0), "Unexpected system error");
+        let refused = |reason| answer(Reply::Reject { reason, args: Vec::new() }).unwrap_err().message();
+        assert_eq!(refused(1), "Configuration problem with server being accessed (program not available).");
+        assert_eq!(refused(2), "Configuration problem with server being accessed (procedure not available).");
+        assert_eq!(Failure::Net(Error::Lost).message(), "Server not responding.");
+    }
 
     #[test]
     fn a_filing_4_servers_stored_sizes_are_pages_in_listings_and_in_what_it_is_given() {

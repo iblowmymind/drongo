@@ -715,7 +715,7 @@ const ALL_PARTS: Parts = Parts { description: true, user: true, updater: true, a
 fn save(s: &mut Session, x: &System, path: &str, parts: Parts) -> Outcome {
     let mut place = match super::remote::resolve(s, path) {
         Ok(p) => p,
-        Err(why) => return say(s, why),
+        Err(why) => return say(s, why.message()),
     };
     let who = super::remote::filing_user(s);
     let now = s.server.file_time();

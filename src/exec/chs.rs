@@ -6,6 +6,7 @@ use crate::catalog::Service;
 use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem, Which};
 use crate::chs::workstation::{Workaround, Workstation};
 use crate::xns;
+use super::remote::Unreached;
 use groups::*;
 use show::{kind_of, name_of_kind};
 
@@ -903,16 +904,13 @@ fn list_organizations(s: &mut Session) -> Outcome {
 // --- Status and services ---
 
 fn show_status(s: &mut Session) -> Outcome {
-    let up = crate::store::now_unix() - s.server.started;
     let pages = std::fs::metadata(s.server.prefix.path("chs/config.db")).map(|m| m.len().div_ceil(512)).unwrap_or(0);
     let running = matches!(s.server.state(Service::Clearinghouse), Some(crate::server::Run::Started));
     let mut out = format!(
-        "Service is {}\nDatabase: {pages} disk pages used\nBooted: {}\nUptime: {}:{:02}:{:02}\nDomains served:\n",
+        "Service is {}\nDatabase: {pages} disk pages used\nBooted: {}\nUptime: {}\nDomains served:\n",
         if running { "started" } else { "stopped" },
         super::format::date(crate::time::DateTime::from_unix(s.server.started + crate::time::host_utc_offset())),
-        up / 3600,
-        up / 60 % 60,
-        up % 60
+        super::format::uptime(crate::store::now_unix() - s.server.started)
     );
     for (o, d) in s.server.chs.all_domains().unwrap_or_default() {
         out.push_str(&format!("        {d}:{o}\n"));
@@ -1021,7 +1019,7 @@ fn backup_drawer(s: &mut Session, service: &Name) -> Result<Option<super::remote
             Ok(Some(f))
         }
         Err(why) => {
-            let why = if why == "File not found." { "No \"Clearinghouse\" file drawer." } else { why };
+            let why = if why.message() == Unreached::NotFound.message() { "No \"Clearinghouse\" file drawer." } else { why.message() };
             s.say(&format!("Failed!  {why}"))?;
             Ok(None)
         }

@@ -3,6 +3,7 @@
 //! Server Monitor Service 10.0 booklet.
 
 use super::{format, Access, Command, Outcome, Session, Stop};
+use super::remote::Unreached;
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::{Run, Server};
@@ -339,8 +340,8 @@ fn statistics(s: &mut Session) -> Outcome {
         out.push_str(&format!("Sampling rate (in minutes): {}\n", w.rate));
         out.push_str(&format!("Server state: {}\n", r.health.text()));
         out.push_str(&format!("Up-down count: {}\n", r.up_down_count));
-        out.push_str(&format!("Total up time: {}\n", format::duration(up)));
-        out.push_str(&format!("Total down time: {}\n", format::duration(down)));
+        out.push_str(&format!("Total up time: {}\n", format::elapsed(up, format::Finest::Minutes)));
+        out.push_str(&format!("Total down time: {}\n", format::elapsed(down, format::Finest::Minutes)));
         out.push_str(&format!("Last response: {}\n", when(r.last_response)));
         out.push_str(&format!("Last checked: {}\n", when(r.last_checked)));
         out.push_str(&format!("Last restart: {}\n", when(r.last_restart)));
@@ -357,7 +358,7 @@ fn location(s: &mut Session) -> Result<Option<super::remote::Place>, Stop> {
     match super::remote::resolve(s, &path) {
         Ok(p) => Ok(Some(p)),
         Err(why) => {
-            let why = if why.starts_with("Illegal") { "The pathname is incorrectly specified." } else { why };
+            let why = if matches!(why, Unreached::Malformed(_)) { "The pathname is incorrectly specified." } else { why.message() };
             s.say(why)?;
             Ok(None)
         }
