@@ -7,6 +7,7 @@ use super::pathname::{Pattern, Step};
 use super::position;
 use super::tree::{FileId, User};
 use crate::xns::courier::{Malformed, Reader, Writer};
+use crate::xns::xchar;
 use std::cmp::Ordering;
 
 pub const CHECKSUM: u32 = 0;
@@ -641,28 +642,31 @@ fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(
 
 /// Filing's pattern: `*` any run, `#` any one character, `'` quotes the
 /// next; case ignored. A `'` that ends the pattern quotes nothing, so the
-/// pattern matches no name (SDS match).
+/// pattern matches no name (SDS match). In another character set these
+/// bytes are letters, as Services 11.2 has them and SDS has not.
 pub fn matches(pattern: &[u8], s: &[u8]) -> bool {
     #[derive(Clone, Copy)]
     enum P {
         Any,
         One,
-        Byte(u8),
+        Letter(u16),
     }
+    const ANY: u16 = b'*' as u16;
+    const ONE: u16 = b'#' as u16;
+    const QUOTE: u16 = b'\'' as u16;
+    let s = xchar::letters(s);
     let mut ps = Vec::new();
-    let mut i = 0;
-    while i < pattern.len() {
-        ps.push(match pattern[i] {
-            b'*' => P::Any,
-            b'#' => P::One,
-            b'\'' => {
-                i += 1;
-                let Some(c) = pattern.get(i) else { return false };
-                P::Byte(c.to_ascii_lowercase())
+    let mut letters = xchar::letters(pattern).into_iter();
+    while let Some(c) = letters.next() {
+        ps.push(match c {
+            ANY => P::Any,
+            ONE => P::One,
+            QUOTE => {
+                let Some(c) = letters.next() else { return false };
+                P::Letter(c)
             }
-            c => P::Byte(c.to_ascii_lowercase()),
+            c => P::Letter(c),
         });
-        i += 1;
     }
     // Iterative matching with one backtrack point for the last `*`.
     let (mut p, mut k, mut star, mut mark) = (0, 0, None, 0);
@@ -677,7 +681,7 @@ pub fn matches(pattern: &[u8], s: &[u8]) -> bool {
                 p += 1;
                 k += 1;
             }
-            Some(P::Byte(c)) if *c == s[k].to_ascii_lowercase() => {
+            Some(P::Letter(c)) if *c == s[k] => {
                 p += 1;
                 k += 1;
             }
@@ -934,6 +938,15 @@ mod tests {
         assert!(!matches(b"abc'", b"abc'"));
         assert!(!matches(b"abc'", b"abc"));
         assert!(matches(b"abc''", b"ABC'"));
+    }
+
+    /// Japanese has letters whose bytes are those of `'`, `*` and `#`.
+    #[test]
+    fn a_pattern_in_another_character_set_matches_its_own_letters_only() {
+        let name = b"\xff\x30\x27\x2a\x23";
+        assert!(matches(name, name));
+        assert!(!matches(name, b"\xff\x30\x2a\x41\x23"));
+        assert!(matches(b"\xff\x30\x27\xff\x00*", name));
     }
 
     #[test]

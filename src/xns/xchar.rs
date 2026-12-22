@@ -37,6 +37,35 @@ pub fn codes(s: &str) -> impl Iterator<Item = u16> + '_ {
     })
 }
 
+/// The codes of a string of bytes, a to z for A to Z.
+pub fn letters(s: &[u8]) -> Vec<u16> {
+    let text: String = s.iter().map(|&b| char::from(b)).collect();
+    codes(&text).map(|c| u8::try_from(c).map_or(c, |b| b.to_ascii_lowercase().into())).collect()
+}
+
+/// Back to the first character set, that of a string's beginning.
+pub const FIRST_SET: [u8; 2] = [SELECT, 0];
+
+/// Which bytes of a string are each a character of the first set, and
+/// whether the string ends in that set.
+pub fn plain(s: &[u8]) -> (Vec<bool>, bool) {
+    let mut plain = vec![false; s.len()];
+    let (mut first, mut width) = (true, 1);
+    let mut i = 0;
+    while i < s.len() {
+        if s[i] != SELECT {
+            plain[i] = first;
+            i += width;
+            continue;
+        }
+        let two_bytes = s.get(i + 1) == Some(&SELECT);
+        first = !two_bytes && s.get(i + 1) == Some(&0);
+        width = if two_bytes { 2 } else { 1 };
+        i += if two_bytes { 3 } else { 2 };
+    }
+    (plain, first)
+}
+
 /// The small letter of a capital, everything else as it is (SDS 14
 /// `XCharImpl.LowerCase`).
 pub fn lower_case(c: u16) -> u16 {

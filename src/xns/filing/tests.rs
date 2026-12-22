@@ -2182,6 +2182,35 @@ fn every_pathname_component_carries_its_version_as_xde_strips_back_to_it() {
     }
 }
 
+/// SDS XnsToUnixPathname and what it calls.
+#[test]
+fn a_pathname_is_read_as_sds_reads_it() {
+    let read = |p: &[u8]| parse_pathname(p).unwrap_or_default();
+    let one = |n: &[u8], v| vec![(n.to_vec(), v)];
+    assert_eq!(read(b"Drawer//Don't ask!3/"), [one(b"Drawer", VERSION_HIGHEST), one(b"Don't ask", 3)].concat());
+    assert_eq!(read(b"Yes!No!2"), one(b"Yes!No", 2));
+    assert_eq!(read(b"Help!me"), one(b"Help!me", VERSION_HIGHEST));
+    assert_eq!(read(b"Help'!1"), one(b"Help!1", VERSION_HIGHEST));
+    assert_eq!(read(b"a'/b''!-"), one(b"a/b'", VERSION_LOWEST));
+}
+
+/// The bytes of "/" and "!" are ordinary letters in other character sets
+/// (Japanese has both in many). SDS PrefixSpecialChars leaves them alone;
+/// Drongo quoted them in the pathnames it gave and split at them in those
+/// it got.
+#[test]
+fn a_name_in_another_character_set_goes_through_a_pathname_whole() {
+    for name in [&b"\xff\x30\x21\x2f\x27"[..], b"\xff\xff\x00\x30\x21\x21\x2f", b"a\xff\x26\x21\xff\x00/b"] {
+        let mut path = Vec::new();
+        quote_path_part(name, &mut path);
+        path.extend_from_slice(b"!2/Doc!1");
+        assert_eq!(parse_pathname(&path), Some(vec![(name.to_vec(), 2), (b"Doc".to_vec(), 1)]), "{path:x?}");
+    }
+    let mut path = Vec::new();
+    quote_path_part(b"\xff\x30\x21", &mut path);
+    assert_eq!(path, b"\xff\x30\x21\xff\x00");
+}
+
 #[test]
 fn a_file_copied_in_on_the_host_keeps_its_xerox_name_in_its_pathname_and_when_changed() {
     let (s, dir) = service("host-name-path");

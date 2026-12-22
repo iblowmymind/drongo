@@ -16,7 +16,7 @@ pub mod serial;
 pub mod tree;
 
 use super::authentication::{self, Credentials};
-use super::Directory;
+use super::{xchar, Directory};
 use crate::chs::{Granted, Name};
 use crate::volumes::{Added, Drawer};
 use super::courier::{Aborted, Bulk, FileSource, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
@@ -479,58 +479,71 @@ fn named(name: &[u8], version: u16) -> Vec<Attribute> {
     attrs
 }
 
+/// Bytes that mean something in a pathname; `'` before one makes it a
+/// character of the name (SDS PrefixSpecialChars, UnprefixSpecialChars).
+const SPECIAL: &[u8] = b"!#'*/";
+
 /// A pathname: components split at unquoted `/`, each with a version
-/// after an unquoted `!` (none: the highest); `'` quotes the next byte.
+/// after its last unquoted `!` (none: the highest). As SDS
+/// XnsToUnixPathname has it, slashes in a row are one, a `'` before any
+/// other character is itself, and so is a `!` with no version after it.
+/// A byte of another character set is never special.
 pub fn parse_pathname(p: &[u8]) -> Option<Vec<(Vec<u8>, u16)>> {
-    let p = p.strip_prefix(b"/").unwrap_or(p);
+    let (plain, _) = xchar::plain(p);
+    let special = |i: usize| plain.get(i) == Some(&true) && SPECIAL.contains(&p[i]);
     let mut out = Vec::new();
     let mut name = Vec::new();
-    let mut version: Option<Vec<u8>> = None;
+    let mut version = None;
     let mut i = 0;
-    let mut push = |name: &mut Vec<u8>, version: &mut Option<Vec<u8>>| -> Option<()> {
-        let v = match version.take() {
-            None => VERSION_HIGHEST,
-            Some(v) if v == b"+" => VERSION_HIGHEST,
-            Some(v) if v == b"-" => VERSION_LOWEST,
-            Some(v) => std::str::from_utf8(&v).ok()?.parse().ok()?,
-        };
-        if name.is_empty() {
-            return None;
-        }
-        out.push((std::mem::take(name), v));
-        Some(())
-    };
-    while i < p.len() {
-        match p[i] {
-            b'\'' => {
-                i += 1;
-                let c = *p.get(i)?;
-                match &mut version {
-                    Some(v) => v.push(c),
-                    None => name.push(c),
-                }
+    while i <= p.len() {
+        if i == p.len() || (special(i) && p[i] == b'/') {
+            let whole = std::mem::take(&mut name);
+            let (name, version) = version.take().and_then(|at| versioned(&whole, at)).unwrap_or((whole.as_slice(), VERSION_HIGHEST));
+            // What takes a name back to the first character set for the
+            // "/" or "!" after it is not part of it.
+            let name = name.strip_suffix(&xchar::FIRST_SET).unwrap_or(name);
+            if !name.is_empty() {
+                out.push((name.to_vec(), version));
+            } else if version != VERSION_HIGHEST {
+                return None;
             }
-            b'/' => push(&mut name, &mut version)?,
-            b'!' if version.is_none() => version = Some(Vec::new()),
-            c => match &mut version {
-                Some(v) => v.push(c),
-                None => name.push(c),
-            },
+            i += 1;
+            continue;
         }
+        if special(i) && p[i] == b'\'' && special(i + 1) {
+            i += 1;
+        } else if special(i) && p[i] == b'!' {
+            version = Some(name.len());
+        }
+        name.push(p[i]);
         i += 1;
-    }
-    if !name.is_empty() || version.is_some() {
-        push(&mut name, &mut version)?;
     }
     Some(out)
 }
 
+/// A component as its name and the version after the `!` at `at`; None if
+/// no version is there.
+fn versioned(part: &[u8], at: usize) -> Option<(&[u8], u16)> {
+    let version = match &part[at + 1..] {
+        b"+" => VERSION_HIGHEST,
+        b"-" => VERSION_LOWEST,
+        v => std::str::from_utf8(v).ok()?.parse().ok()?,
+    };
+    Some((&part[..at], version))
+}
+
+/// A name as a pathname has it, back in the first character set at its
+/// end so that what follows is read right (SDS UnixToXnsPathname).
 fn quote_path_part(name: &[u8], out: &mut Vec<u8>) {
-    for &c in name {
-        if matches!(c, b'/' | b'!' | b'\'' | b'*' | b'#') {
+    let (plain, first) = xchar::plain(name);
+    for (&c, plain) in name.iter().zip(plain) {
+        if plain && SPECIAL.contains(&c) {
             out.push(b'\'');
         }
         out.push(c);
+    }
+    if !first {
+        out.extend(xchar::FIRST_SET);
     }
 }
 
@@ -829,6 +842,9 @@ impl Service {
             if self.is_desktops(&at) {
                 return vec![(["*".into(), "*".into(), "*".into()], DESKTOP_RIGHTS)];
             }
+            if let Some(e) = self.explicit(&at, ACCESS_LIST) {
+                return e;
+            }
             if rel.as_os_str().is_empty() {
                 return self.drawer_entries(*share);
             }
@@ -842,9 +858,6 @@ impl Service {
     /// A file's access list: its own when given, else its parent's
     /// default (SDS CheckXNSAccessRights); whether it is defaulted.
     fn access_entries(&self, n: &Node) -> (attributes::Entries, bool) {
-            if let Some(e) = self.explicit(&at, ACCESS_LIST) {
-                return e;
-            }
         if let Some(e) = self.explicit(n, ACCESS_LIST) {
             return (e, false);
         }

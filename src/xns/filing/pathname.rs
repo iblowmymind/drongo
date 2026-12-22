@@ -2,6 +2,7 @@
 //! takes it (NSFileNameInternalImpl, ContainedFileDImpl); SDS refuses it.
 
 use super::attributes::{VERSION_HIGHEST, VERSION_LOWEST};
+use crate::xns::xchar;
 
 /// A file or a directory on the way down from the directory listed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -22,7 +23,7 @@ enum Take {
     /// `#`: any one character.
     One,
     /// This character, without case.
-    Byte(u8),
+    Letter(u16),
 }
 
 /// One part of a pattern, between the `/`s.
@@ -53,7 +54,8 @@ impl Pattern {
             return None;
         }
         let mut parts = Vec::new();
-        let mut rest = text;
+        let text = xchar::letters(text);
+        let mut rest = text.as_slice();
         while !rest.is_empty() {
             let (part, after) = Part::parse(rest)?;
             parts.push(part);
@@ -70,18 +72,20 @@ impl Pattern {
 
 impl Part {
     /// The part `text` begins with, and what follows its `/`.
-    fn parse(text: &[u8]) -> Option<(Part, &[u8])> {
+    fn parse(text: &[u16]) -> Option<(Part, &[u16])> {
         let mut takes = Vec::new();
         let mut version = None;
         let mut i = 0;
         while let Some(&c) = text.get(i) {
             i += 1;
-            let take = match c {
+            // Only the first character set has letters with a meaning.
+            let take = match u8::try_from(c).unwrap_or_default() {
                 b'/' => break,
                 b'!' => {
                     let digits = text.get(i..)?;
-                    let end = digits.iter().position(|c| *c == b'/').unwrap_or(digits.len());
-                    version = Some(match digits.get(..end)? {
+                    let end = digits.iter().position(|c| *c == u16::from(b'/')).unwrap_or(digits.len());
+                    let digits: Vec<u8> = digits.get(..end)?.iter().map(|c| u8::try_from(*c).unwrap_or_default()).collect();
+                    version = Some(match digits.as_slice() {
                         b"+" => VERSION_HIGHEST,
                         b"-" => VERSION_LOWEST,
                         n if n.len() <= VERSION_DIGITS => std::str::from_utf8(n).ok()?.parse().ok()?,
@@ -100,9 +104,9 @@ impl Part {
                 b'\'' => {
                     let quoted = *text.get(i)?;
                     i += 1;
-                    Take::Byte(quoted.to_ascii_lowercase())
+                    Take::Letter(quoted)
                 }
-                c => Take::Byte(c.to_ascii_lowercase()),
+                _ => Take::Letter(c),
             };
             takes.push(take);
         }
@@ -158,14 +162,14 @@ fn names(takes: &[Take], steps: &[Step]) -> bool {
             }
             close(&mut at);
         }
-        for c in &step.name {
+        for c in xchar::letters(&step.name) {
             let mut next = vec![false; at.len()];
             for (i, t) in takes.iter().enumerate().filter(|(i, _)| at.get(*i) == Some(&true)) {
                 let to = match t {
                     Take::Run | Take::Deep => i,
                     Take::One => i + 1,
-                    Take::Byte(b) if *b == c.to_ascii_lowercase() => i + 1,
-                    Take::Byte(_) => continue,
+                    Take::Letter(b) if *b == c => i + 1,
+                    Take::Letter(_) => continue,
                 };
                 if let Some(to) = next.get_mut(to) {
                     *to = true;
@@ -203,6 +207,16 @@ mod tests {
         assert!(takes("M#mos/Tool'*", "Memos/Tool*"));
         assert!(!takes("Memos/Tool'*", "Memos/Tools"));
         assert!(!takes("Memos", "Memos/Tool"));
+    }
+
+    #[test]
+    fn the_letters_of_another_character_set_mean_nothing_of_their_own() {
+        let step = |name: &[u8]| Step { name: name.to_vec(), version: 1, versions: (1, 1) };
+        let name = step(b"\xff\x30\x2f\x21\x27\x2a");
+        let takes = |pattern: &[u8]| Pattern::parse(pattern).unwrap().matches(std::slice::from_ref(&name));
+        assert!(takes(&name.name));
+        assert!(takes(b"\xff\x30\x2f\xff\x00*!1"));
+        assert!(!takes(b"\xff\x30\x2f\x21\x27\x41"));
     }
 
     #[test]

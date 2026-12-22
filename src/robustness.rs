@@ -63,6 +63,7 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::ftp::parse_plist(s.as_bytes());
         let _ = filing::tree::parse_sidecar(&s);
         let _ = filing::parse_pathname(s.as_bytes());
+        let _ = filing::parse_pathname(&random.bytes(12).iter().map(|b| [b'!', b'/', b'\'', 0, 0xff, 0xff, b'a', b'1'][usize::from(b % 8)]).collect::<Vec<_>>());
         let _ = attributes::matches(s.as_bytes(), b"Recent Purchases");
         let _ = crate::chs::Name::parse(&s, &crate::chs::Name::default());
         let _ = crate::chs::matches(&s, "Debbie M. Jansen");
