@@ -193,6 +193,24 @@ fn an_update_naming_property_all_or_all_ones_is_an_illegal_first_property() {
     }
 }
 
+#[test]
+fn version_2_lists_property_numbers_low_word_first_and_version_3_high_word_first() {
+    let dir = directory();
+    let mut w = Writer::default();
+    name("Tom Sawyer").write(&mut w);
+    let args = w.word(0).word(0).word(0).done();
+    let listed = |version| {
+        let Outcome::Return(r) = call(&dir, version, 15, &args) else { panic!("ListProperties returns") };
+        let mut r = Reader::new(&r);
+        Name::read(&mut r).unwrap();
+        let n = usize::from(r.word().unwrap());
+        (0..n).map(|_| (r.word().unwrap(), r.word().unwrap())).collect::<Vec<_>>()
+    };
+    let user = property::USER as u16;
+    assert!(listed(2).contains(&(user, 0)));
+    assert!(listed(3).contains(&(0, user)));
+}
+
 fn retrieve(dir: &Arc<Directory>, o: &str, prop: u32) -> Vec<u8> {
     let Outcome::Return(r) = call_as(dir, 16, |w| { name(o).write(w); w.long(prop); }, "", "") else { panic!("RetrieveItem returns") };
     let mut r = Reader::new(&r);

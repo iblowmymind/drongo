@@ -308,8 +308,20 @@ fn result_name(r: chs::Result<Name>) -> Outcome {
     }
 }
 
+/// A property number as ListProperties' results carry it: version 2 sends
+/// each low word first, which is how its clients read them (Services 11.2
+/// `CHMUXer.7`, SDS 14 `DescribeOldResult`).  Everywhere else, and in
+/// version 3, a property is a LONG CARDINAL like any other.
+pub fn listed_property(version: u16, p: u32) -> u32 {
+    if version == VERSIONS.0 {
+        p.rotate_left(16)
+    } else {
+        p
+    }
+}
+
 /// The procedures, by number; Err for a malformed argument.
-fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     // The agent comes last; read the arguments before it.
     let agent = |r: &mut Reader| -> Result<Result<Agent, Outcome>, Malformed> {
         let c = Credentials::read(r)?;
@@ -480,7 +492,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
                     let shown: Vec<u32> = props.into_iter().filter(|p| *p != property::AUTH_KEYS).collect();
                     w.word(shown.len() as u16);
                     for p in shown {
-                        w.long(p);
+                        w.long(listed_property(version, p));
                     }
                     Outcome::Return(w.done())
                 }
@@ -568,7 +580,7 @@ pub fn call(dir: &Arc<Directory>, version: u16, procedure: u16, args: &[u8]) -> 
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
     dir.counters.clearinghouse_calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    serve(dir, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+    serve(dir, version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
 /// The access-list procedures (CHACLOps1, 30 to 41).

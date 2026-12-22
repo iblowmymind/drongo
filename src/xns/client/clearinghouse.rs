@@ -5,6 +5,7 @@
 
 use super::{simple_credentials, Courier, Endpoint, Error, Reply, Who};
 use crate::chs::{property, Database, Name};
+use crate::xns::clearinghouse;
 use crate::xns::courier::{Reader, Writer, PEX_EXPEDITED_COURIER, VERSION};
 use crate::xns::idp::Addr;
 use std::collections::VecDeque;
@@ -12,6 +13,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub const PROGRAM: u32 = 2;
+/// The version asked for first, and the one asked for when a Clearinghouse
+/// (before Services 10) refuses it: Services 11.2 `CHMUXer.3`.
+const NEW: u16 = clearinghouse::VERSIONS.1;
+const OLD: u16 = clearinghouse::VERSIONS.0;
 const CLEARINGHOUSE_SOCKET: u16 = 20;
 /// How long a broadcast for Clearinghouses waits for answers.
 const LISTEN: Duration = Duration::from_millis(1500);
@@ -39,15 +44,28 @@ const RINGS: [u16; 2] = [3, 6];
 const MAX_NETWORKS: usize = 64;
 
 /// The Clearinghouses that answer a broadcast, on this network and those
-/// around it, the nearest ring that has one.
+/// around it: the nearest ring that has one, or else those that speak only
+/// the old version.
 pub fn find_clearinghouses(ep: &Arc<Endpoint>) -> Vec<Addr> {
-    RINGS.iter().map(|&hops| ring(ep, hops)).find(|v| !v.is_empty()).unwrap_or_default()
+    let mut asked = Vec::new();
+    for hops in RINGS {
+        let nets = ep.networks(hops);
+        if hops != RINGS[0] && nets == asked {
+            continue;
+        }
+        let found = ring(ep, &nets, NEW);
+        if !found.is_empty() {
+            return found;
+        }
+        asked = nets;
+    }
+    ring(ep, &asked, OLD)
 }
 
-fn ring(ep: &Arc<Endpoint>, hops: u16) -> Vec<Addr> {
+fn ring(ep: &Arc<Endpoint>, nets: &[[u8; 4]], version: u16) -> Vec<Addr> {
     let Some(here) = ep.here() else { return Vec::new() };
-    let call = Writer::default().word(VERSION).word(VERSION).word(0).word(1).long(PROGRAM).word(3).word(0).done();
-    let nets = std::iter::once(here.net).chain(ep.networks(hops)).take(MAX_NETWORKS);
+    let call = Writer::default().word(VERSION).word(VERSION).word(0).word(1).long(PROGRAM).word(version).word(0).done();
+    let nets = std::iter::once(here.net).chain(nets.iter().copied()).take(MAX_NETWORKS);
     let to: Vec<Addr> = nets.map(|net| Addr { net, host: [0xff; 6], socket: CLEARINGHOUSE_SOCKET }).collect();
     let mut found = Vec::new();
     for (_, body) in ep.exchange(&to, PEX_EXPEDITED_COURIER, &call, LISTEN) {
@@ -130,6 +148,8 @@ pub fn locate(ep: &Arc<Endpoint>, db: &Database, name: &Name, who: Option<&Who>)
 pub struct Remote {
     c: Courier,
     who: Option<Who>,
+    /// The version it speaks, as far as is known.
+    version: u16,
     /// What the last WrongServer error named: the entry whose members are
     /// the Clearinghouses that keep the domain asked about.
     hint: Option<Name>,
@@ -149,6 +169,9 @@ pub enum Answer {
 /// noSuchObject.
 const ARGUMENT_ERROR: u16 = 2;
 const NO_SUCH: std::ops::RangeInclusive<u16> = 14..=16;
+
+/// Courier's rejection for a version not served.
+const NO_SUCH_VERSION: u16 = 1;
 
 /// CHOps3's WrongServer [hint: ObjectName].
 const WRONG_SERVER: u16 = 5;
@@ -178,21 +201,38 @@ fn read_stream<T>(b: &[u8], mut item: impl FnMut(&mut Reader) -> Option<T>) -> O
     }
 }
 
+/// Make a call in `version`, and in the old version, from then on, if the
+/// new one is refused.
+fn in_a_version_spoken(version: &mut u16, mut call: impl FnMut(u16) -> Result<Reply, Error>) -> Result<Reply, Error> {
+    let r = call(*version)?;
+    if *version == NEW && matches!(r, Reply::Reject { reason: NO_SUCH_VERSION, .. }) {
+        *version = OLD;
+        return call(OLD);
+    }
+    Ok(r)
+}
+
 /// ListProperties' results: the distinguished name and the properties.
-fn read_properties(results: &[u8]) -> Result<Vec<u32>, Error> {
+fn read_properties(version: u16, results: &[u8]) -> Result<Vec<u32>, Error> {
     let mut r = Reader::new(results);
     Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
     let n = r.word().map_err(|_| Error::Protocol("bad properties"))?;
-    (0..n.min(250)).map(|_| r.long().map_err(|_| Error::Protocol("bad properties"))).collect()
+    (0..n.min(250)).map(|_| r.long().map(|p| clearinghouse::listed_property(version, p)).map_err(|_| Error::Protocol("bad properties"))).collect()
 }
 
 impl Remote {
     pub fn open(ep: &Arc<Endpoint>, at: Addr, who: Option<Who>) -> Result<Remote, Error> {
-        Ok(Remote { c: Courier::open(ep, at)?, who, hint: None })
+        Ok(Remote { c: Courier::open(ep, at)?, who, version: NEW, hint: None })
     }
 
     pub fn close(self) {
         self.c.close();
+    }
+
+    /// Call `procedure`, in the version this Clearinghouse speaks.
+    fn ask(&mut self, procedure: u16, args: &[u8], source: Option<&[u8]>) -> Result<Reply, Error> {
+        let c = &mut self.c;
+        in_a_version_spoken(&mut self.version, |v| c.call(PROGRAM, v, procedure, args, source))
     }
 
     /// Call `procedure` with `args` then the agent; the results and any
@@ -200,7 +240,7 @@ impl Remote {
     fn call(&mut self, procedure: u16, args: Writer, source: Option<&[u8]>) -> Result<Option<(Vec<u8>, Vec<u8>)>, Error> {
         let mut w = args;
         simple_credentials(&mut w, self.who.as_ref());
-        Ok(match self.c.call(PROGRAM, 3, procedure, &w.done(), source)? {
+        Ok(match self.ask(procedure, &w.done(), source)? {
             Reply::Return { results, bulk } => Some((results, bulk.unwrap_or_default())),
             Reply::Abort { error, args } => {
                 self.note(error, &args);
@@ -266,8 +306,8 @@ impl Remote {
         let mut w = Writer::default();
         name.write(&mut w);
         simple_credentials(&mut w, self.who.as_ref());
-        Ok(match self.c.call(PROGRAM, 3, 15, &w.done(), None)? {
-            Reply::Return { results, .. } => Answer::Known(read_properties(&results)?),
+        Ok(match self.ask(15, &w.done(), None)? {
+            Reply::Return { results, .. } => Answer::Known(read_properties(self.version, &results)?),
             Reply::Abort { error: ARGUMENT_ERROR, args } if Reader::new(&args).word().is_ok_and(|p| NO_SUCH.contains(&p)) => Answer::NoSuchName,
             Reply::Abort { error, args } => {
                 self.note(error, &args);
@@ -282,7 +322,7 @@ impl Remote {
         let mut w = Writer::default();
         name.write(&mut w);
         let Some((results, _)) = self.call(15, w, None)? else { return Ok(Vec::new()) };
-        read_properties(&results)
+        read_properties(self.version, &results)
     }
 
     /// RetrieveItem: the item, or None if the property is not an item.
@@ -366,5 +406,24 @@ mod tests {
         let mut lost = 0;
         assert_eq!(walk(vec![at(1)], Ok, |c| { lost += usize::from(c.is_err()); None::<()> }, |_| Some(Vec::new())), None);
         assert_eq!(lost, 1);
+    }
+
+    #[test]
+    fn a_clearinghouse_that_refuses_the_new_version_is_asked_in_the_old_one_from_then_on() {
+        let mut version = NEW;
+        let mut asked = Vec::new();
+        for _ in 0..2 {
+            let r = in_a_version_spoken(&mut version, |v| {
+                asked.push(v);
+                Ok(if v == NEW { Reply::Reject { reason: NO_SUCH_VERSION, args: vec![0, 1, 0, 2] } } else { Reply::Return { results: Vec::new(), bulk: None } })
+            });
+            assert!(matches!(r, Ok(Reply::Return { .. })));
+        }
+        assert_eq!(asked, [3, 2, 2]);
+        // Its property numbers come low word first.
+        let mut w = Writer::default();
+        Name::new("Files", "Old", "Xerox").write(&mut w);
+        w.word(1).word(4).word(0);
+        assert_eq!(read_properties(version, &w.done()).ok(), Some(vec![property::ADDRESS_LIST]));
     }
 }
