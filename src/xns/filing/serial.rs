@@ -403,21 +403,28 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
         spool.write(&[b])?;
     }
     let node = me.create(dir, &attrs, session, None)?;
+    let filled = fill(me, &node, i, spool, session, depth, form);
+    me.or_nothing(&node, filled)?;
+    Ok(node)
+}
+
+/// Give a file just made its content and its children.
+fn fill(me: &Service, node: &Node, i: &mut In, spool: Spool, session: u32, depth: usize, form: Version) -> Result<()> {
+    let is_dir = me.tree().is_dir(node);
     // A directory's content goes to its content file (SDS
     // deserialize_directory: `.XNSDirContent`).
-    if !me.tree().is_dir(&node) || !spool.is_empty() {
-        spool.keep(&me.tree().data_path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+    if !is_dir || !spool.is_empty() {
+        spool.keep(&me.content_path(node)?)?;
     }
-    let n = i.word().map_err(bad)?;
-    let is_dir = me.tree().is_dir(&node);
+    let n = i.word().map_err(|_| Fail::Transfer(TransferProblem::FormatIncorrect))?;
     for k in 0..n {
         if is_dir {
-            make(me, &node, i, &[], session, depth + 1, form, Some(k))?;
+            make(me, node, i, &[], session, depth + 1, form, Some(k))?;
         } else {
             skip(i, depth + 1)?;
         }
     }
-    Ok(node)
+    Ok(())
 }
 
 #[cfg(test)]

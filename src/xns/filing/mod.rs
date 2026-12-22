@@ -1581,7 +1581,7 @@ impl Service {
     /// convert_buffer_to_cr); a file stored through Filing has a type of
     /// its own and goes as it was stored.
     fn content_source(&self, n: &Node) -> Result<FileSource> {
-        let path = self.tree().data_path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let path = self.content_path(n)?;
         // A directory with no content yet has none (an empty content file).
         if self.tree().is_dir(n) && !path.exists() {
             std::fs::File::create(&path)?;
@@ -1759,17 +1759,35 @@ impl Service {
     /// the rest go, and then the call fails with AccessError
     /// [accessRightsInsufficient] (SDS delete_file1).
     fn delete(&self, n: &Node, session: u32) -> Result<()> {
-        let path = self.tree().path(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
         if matches!(self.tree().parent(n), Some(Node::Root(_))) {
             return self.delete_drawer(n);
         }
-        if path.is_dir() && !self.delete_contents(n, session, 0)? {
+        if self.tree().is_dir(n) && !self.delete_contents(n, session, 0)? {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
+        self.take_away(n)
+    }
+
+    /// Take a file and all under it off the disk, whoever it is asking.
+    fn take_away(&self, n: &Node) -> Result<()> {
+        let path = self.tree().path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         if path.is_dir() { std::fs::remove_dir_all(&path)? } else { std::fs::remove_file(&path)? }
         self.tree().set_meta(n, Meta::default())?;
         self.moved(n, None);
         Ok(())
+    }
+
+    /// Fill the file just made at `n`; if that fails, what was made of it
+    /// goes again (SDS DeletePartiallyCreatedFiles) and the failure stands.
+    fn or_nothing(&self, n: &Node, fill: Result<()>) -> Result<()> {
+        fill.inspect_err(|_| {
+            let _ = if matches!(self.tree().parent(n), Some(Node::Root(_))) { self.delete_drawer(n) } else { self.take_away(n) };
+        })
+    }
+
+    /// The path a file's content goes to.
+    fn content_path(&self, n: &Node) -> Result<PathBuf> {
+        self.tree().data_path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))
     }
 
     /// Delete a volume's drawer, which only an administrator may (SDS 14
@@ -2428,7 +2446,7 @@ impl Service {
                         // A directory's content goes in its content file
                         // (SDS FS_Store writes to get_data_filename).
                         if !me.tree().is_dir(&n) || !spool.is_empty() {
-                            spool.keep(&me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+                            me.or_nothing(&n, me.content_path(&n).and_then(|p| Ok(spool.keep(&p)?)))?;
                         }
                         me.created_handle(n, s, controls)
                     }

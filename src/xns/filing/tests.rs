@@ -282,6 +282,33 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
     assert!(matches!(give_bulk(f, &[0, 0, 0, 3, 0xff]), Outcome::Abort { error: 14, args } if args == [0, 2]), "formatIncorrect");
 }
 
+/// A folder whose second file cannot be made is not left behind with its
+/// first (SDS DeletePartiallyCreatedFiles).
+#[test]
+fn a_deserialize_that_fails_part_way_leaves_nothing() {
+    let (s, dir) = service("serial-part");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    let file = |w: &mut Writer, attrs: &[Attribute], children: u16| {
+        write_sequence(w, attrs);
+        serial::write_stream(w, &[]);
+        w.word(0).word(children);
+    };
+    w.long(3);
+    file(&mut w, &[attr(NAME, string_value(b"Proj")), attr(IS_DIRECTORY, bool_value(true))], 2);
+    file(&mut w, &[attr(NAME, string_value(b"First"))], 0);
+    file(&mut w, &[attr(TYPE, long_value(2))], 0);
+    let bulk = w.done();
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[]);
+    w.word(0).word(1).bytes(&sess);
+    // AttributeTypeError [missing, name].
+    assert_eq!(aborted(give_bulk(s.call(5, 16, &w.done()), &bulk)), (0, vec![0, 5, 0, 0, 0, 9]));
+    assert!(!dir.join("Proj").exists());
+}
+
 /// SDS p10.v4 FS_Serialize writes version 2: its attribute list
 /// (GetSerInterpretedAttributes) adds storedSize and subtreeSize, in
 /// Filing 4's form (sizes in pages); p10.v5 writes version 3. Either reads

@@ -76,7 +76,7 @@ impl Local {
         let tree = self.tree();
         let s = self.session.unwrap_or(0);
         self.filing.implicit(&[Some(n), tree.parent(n).as_ref()], s, true)?;
-        let path = tree.data_path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let path = self.filing.content_path(n)?;
         let growth = (data.len() as u64).saturating_sub(path.metadata().map_or(0, |m| m.len()));
         self.filing.room(n, growth, None)?;
         let mut meta = tree.meta(n);
@@ -100,13 +100,7 @@ impl Local {
             Some(s) => self.filing.delete(n, s),
             // The server's own jobs work on what is in the drawers.
             None if matches!(tree.parent(n), Some(Node::Root(_)) | None) => Err(Fail::Access(AccessProblem::AccessRightsInsufficient)),
-            None => {
-                let path = tree.path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-                if path.is_dir() { std::fs::remove_dir_all(&path)? } else { std::fs::remove_file(&path)? }
-                tree.set_meta(n, super::tree::Meta::default())?;
-                self.filing.moved(n, None);
-                Ok(())
-            }
+            None => self.filing.take_away(n),
         }
     }
 
