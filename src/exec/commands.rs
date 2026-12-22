@@ -495,6 +495,9 @@ fn run_service(s: &mut Session) -> Outcome {
         match s.server.run_service(svc) {
             Ok(()) => {
                 s.say(&format!("{} run.", svc.name()))?;
+                if svc == Service::Mail {
+                    s.say("Opening Mail Service database.")?;
+                }
                 if svc == Service::Clearinghouse {
                     s.say("Done.  Clearinghouse database open.")?;
                     s.say(super::chs::AVAILABLE)?;
@@ -515,7 +518,10 @@ fn begin(s: &mut Session, svc: Service) -> Outcome {
         Service::Gateway => super::gws::on_start(s),
         Service::CommunicationsMonitoring => super::cms::on_start(s),
         Service::Print => super::ps::on_start(s),
-        Service::Mail => s.say("Mail Service started.").map_err(Stop::from),
+        Service::Mail => {
+            s.say(&format!("Mail Service name is {}.", s.server.name()))?;
+            s.say("Mail Service started.").map_err(Stop::from)
+        }
         _ => Ok(()),
     }
 }

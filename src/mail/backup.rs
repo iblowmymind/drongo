@@ -233,9 +233,7 @@ impl Store {
             c.execute("DETACH DATABASE b", [])?;
             r.map_err(damaged)?;
         }
-        let msg = self.root().join("msg");
-        std::fs::remove_dir_all(&msg)?;
-        std::fs::create_dir_all(&msg)?;
+        self.remove_parts()?;
         let mut q = b.prepare("SELECT message, part, bytes FROM content")?;
         let mut rows = q.query([])?;
         while let Some(r) = rows.next()? {
@@ -248,11 +246,33 @@ impl Store {
         }
         Ok(())
     }
+
+    /// Delete all the service keeps, for Expunge Service: mailboxes, queued
+    /// mail, the gateway's setting and the backup parameters
+    /// (`MSScavengeImpl` entry 5 deletes the whole database).
+    pub fn erase(&self) -> Result<()> {
+        {
+            let c = self.db().lock();
+            if let Err(e) = begin_empty(&c).and_then(|_| c.execute_batch("DELETE FROM main.backup; COMMIT;")) {
+                let _ = c.execute_batch("ROLLBACK;");
+                return Err(e.into());
+            }
+        }
+        self.backup.reset();
+        self.remove_parts()
+    }
+
+    fn remove_parts(&self) -> Result<()> {
+        let msg = self.root().join("msg");
+        std::fs::remove_dir_all(&msg)?;
+        std::fs::create_dir_all(&msg)?;
+        Ok(())
+    }
 }
 
-/// Replace the rows of every table of the Mail Service's but `backup` with
-/// those of the attached backup `b`.
-fn copy_tables(c: &Connection) -> rusqlite::Result<()> {
+/// Begin by emptying every table of the Mail Service's but `backup`: the
+/// tables' names.
+fn begin_empty(c: &Connection) -> rusqlite::Result<Vec<String>> {
     let tables: Vec<String> = c
         .prepare("SELECT name FROM main.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'backup'")?
         .query_map([], |r| r.get(0))?
@@ -261,6 +281,13 @@ fn copy_tables(c: &Connection) -> rusqlite::Result<()> {
     for t in &tables {
         c.execute(&format!("DELETE FROM main.\"{t}\""), [])?;
     }
+    Ok(tables)
+}
+
+/// Replace the rows of every table of the Mail Service's but `backup` with
+/// those of the attached backup `b`.
+fn copy_tables(c: &Connection) -> rusqlite::Result<()> {
+    let tables = begin_empty(c)?;
     for t in &tables {
         c.execute(&format!("INSERT INTO main.\"{t}\" SELECT * FROM b.\"{t}\""), [])?;
     }

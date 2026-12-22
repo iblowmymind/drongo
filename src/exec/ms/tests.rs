@@ -284,7 +284,7 @@ fn starting_the_mail_service_says_so() {
     srv.stop_service(Service::Mail).ok();
     let i = srv.contexts().iter().filter(|x| srv.state(**x) == Some(Run::Stopped)).position(|x| *x == Service::Mail).unwrap() + 1;
     let out = run(&srv, &format!("start service\r{i}\r"));
-    assert!(out.contains("Starting Mail Service.\nMail Service started.\n"), "{out}");
+    assert!(out.contains("Starting Mail Service.\nMail Service name is Drongo:Drongo:Xerox.\nMail Service started.\n"), "{out}");
 }
 
 #[test]

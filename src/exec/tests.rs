@@ -422,6 +422,31 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     assert!(out.contains("Cannot install any services.\nOne or more services have already been run or loaded.\nPlease re-boot the server and attempt installation\nbefore running any services.\n"), "{out}");
 }
 
+/// `MSRestartImpl.Expunge` deletes the whole database: queued mail and the
+/// backup parameters with the mailboxes.
+#[test]
+fn an_expunged_mail_service_leaves_no_queued_mail_and_no_backup_parameters() {
+    use crate::mail::routing::{Destination, Recipient, Report};
+    let d = std::env::temp_dir().join(format!("drongo-exec-expunge-mail-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
+    srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
+    let id = srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &["Smith:Drongo:Xerox".into(), Destination::Pending(Recipient { name: Name::new("Gone", "Drongo", "Xerox"), id: 0, report: Report::Never })]).unwrap();
+    srv.mail.set_backup_parameters(&crate::mail::backup::Parameters { file_service: "FS:Drongo:Xerox".into(), drawer: "Backup".into(), automatic: None }).unwrap();
+    assert_eq!(srv.mail.pending_queue_length(), 1);
+    let listed = session(&srv, "expunge service\r", false);
+    let n = listed.lines().find(|l| l.ends_with("Mail Service")).and_then(|l| l.split_whitespace().next()).unwrap().to_string();
+    let out = session(&srv, &format!("expunge service\r{n}\ry\r"), false);
+    assert!(out.contains("Expunging Mail Service.\nMail Service expunged."), "{out}");
+    assert!(srv.mail.mailboxes().unwrap().is_empty());
+    assert_eq!(srv.mail.pending_queue_length(), 0);
+    assert_eq!(srv.mail.backup_parameters(), None);
+    assert!(!srv.prefix.path("mail").join("msg").join(id.to_string()).exists());
+}
+
 #[test]
 fn install_service_at_the_interrupt_puts_an_expunged_service_back() {
     let d = std::env::temp_dir().join(format!("drongo-exec-install-{}", std::process::id()));

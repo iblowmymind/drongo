@@ -605,11 +605,7 @@ impl Server {
                         self.spool.delete_printer(&p.name)?;
                     }
                 }
-                Service::Mail => {
-                    for m in self.mail.mailboxes()? {
-                        self.mail.delete_mailbox(&m)?;
-                    }
-                }
+                Service::Mail => self.mail.erase()?,
                 Service::ExternalCommunication => {
                     for p in self.ecs.ports()? {
                         let _ = self.delete_port(&p.name);
@@ -768,6 +764,9 @@ impl Server {
             }
             Service::Mail => {
                 self.mail.policy.open_all();
+                // MSRestartImpl entry 9.
+                self.log(MailLog::SOURCE, &format!("Xerox NS Mail Service {}", self.name()));
+                self.log(MailLog::SOURCE, &format!("Version of {}", env!("CARGO_PKG_VERSION")));
                 if let Some(me) = self.me.upgrade() {
                     crate::mail::gateway::listen(&me);
                 }
