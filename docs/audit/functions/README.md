@@ -24,6 +24,10 @@ lines have the same note as others of their ledger: they were read and judged to
 group. The table counts them apart ("In groups", part of Match, Fixed and Differs); `grouped FILE` lists them,
 to be compared one by one. `set` takes one function at a time.
 
+The functions the Courier compiler made to write and read a type (`externalize_*`, `internalize_*`, `BDTread_*`,
+`BDTwrite_*` in unix-filing) were compared by the layout each one's own code gives, taken out of the decompile by a
+script and set against the other directions, the other release and Drongo's reader or writer; the note says the layout.
+
 Not listed, because they are no part of the Services: the CD's document filters, database access, help
 viewer, installer and the GlobalView workstation software.
 
@@ -39,7 +43,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**6828 of 23881 functions compared by themselves. 2736 more were judged in groups and are to be gone back over, 14317 are left; 7771 are glue and 152 out of scope.**
+**8320 of 23734 functions compared by themselves. 1097 more were judged in groups and are to be gone back over, 14317 are left; 7771 are glue and 299 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -71,11 +75,11 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 2 | 3 | 0 | 0 | 666 | 0 |
 | [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 14 | 0 | 0 | 455 | 0 |
-| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 2720 | 2095 | 102 | 548 | 1213 | 0 |
+| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 1081 | 2095 | 106 | 397 | 1213 | 147 |
 | [unix-gap](unix-gap.tsv) | 206 | 165 | 0 | 8 | 0 | 0 | 33 | 0 |
 | [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 0 | 21 | 0 |
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31804 | 14317 | 2736 | 5276 | 537 | 3751 | 7771 | 152 |
+| Total | 31804 | 14317 | 1097 | 5276 | 541 | 3600 | 7771 | 299 |

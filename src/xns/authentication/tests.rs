@@ -291,6 +291,18 @@ fn check_simple_credentials_answers_false_for_a_wrong_password_and_an_error_for_
 }
 
 #[test]
+fn version_3_of_check_simple_credentials_also_tells_the_distinguished_name() {
+    let dir = directory();
+    let mut args = Writer::default();
+    put(&mut args, &simple("john smith", "secret"));
+    let args = args.done();
+    let mut results = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(results.bool(true));
+    assert_eq!(call(&dir, 3, 2, &args), Outcome::Return(results.done()));
+    assert_eq!(call(&dir, 2, 2, &args), Outcome::Return(Writer::default().bool(true).done()));
+}
+
+#[test]
 fn credentials_whose_conversation_key_is_not_of_odd_parity_are_refused() {
     let dir = directory();
     let sealed = |key: Block| {

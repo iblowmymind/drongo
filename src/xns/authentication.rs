@@ -5,8 +5,10 @@
 //! stamp sealed with the conversation key), and the keys themselves, kept
 //! in the Clearinghouse database.
 //!
-//! Versions 1 to 3 are answered alike: version 1 defines the types only,
-//! and the procedures did not change.
+//! Versions 1 to 3 are answered alike but for CheckSimpleCredentials, which
+//! in version 3 also tells the caller's distinguished name (SDS 14
+//! `Authentication3_CheckSimpleCredentialsResults`); version 1 defines the
+//! types only.
 
 use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
@@ -557,7 +559,7 @@ fn change_key(dir: &Directory, a: &Agent, name: &Name, kind: Key, op: KeyOp, key
     }
 }
 
-fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+fn serve(dir: &Directory, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     Ok(match procedure {
         // The expanding ring broadcast asks every program for procedure 0.
         0 => Outcome::Return(dir.addresses()),
@@ -582,7 +584,12 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
                 let ok = verifier == Some(key);
                 let counter = if ok { &dir.counters.credentials_accepted } else { &dir.counters.credentials_refused };
                 counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                Outcome::Return(Writer::default().bool(ok).done())
+                let mut results = Writer::default();
+                results.bool(ok);
+                if version >= 3 {
+                    dir.db.distinguished(&n).unwrap_or(n).write(&mut results);
+                }
+                Outcome::Return(results.done())
             }
         },
         // CreateStrongKey, ChangeStrongKey, DeleteStrongKey; CreateSimpleKey,
@@ -621,7 +628,7 @@ pub fn call(dir: &Directory, version: u16, procedure: u16, args: &[u8]) -> Outco
     if !(VERSIONS.0..=VERSIONS.1).contains(&version) {
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
-    serve(dir, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+    serve(dir, version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
 #[cfg(test)]
