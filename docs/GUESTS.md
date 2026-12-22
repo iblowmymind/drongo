@@ -25,7 +25,7 @@ Drongo running separately. A cell says what was seen on the guest's screen.
 | VT100 | passed | passed | not tried | not tried | not tried | n/a | passed | not tried |
 | IBM 3270 | passed | passed | passed | not tried | not tried | n/a | the host connects; Medley has no 3270 screen | n/a |
 | Interactive Terminal Service | not tried | not tried | not tried | not tried | not tried | passed | passed | not tried |
-| Drongo commit | 03ddf70 | c004bdc | 03ddf70 | 42965ba | 42965ba, c004bdc for the forms | 03ddf70 and later | 744ddc1 | 744ddc1 |
+| Drongo commit | 6d60f4b | c004bdc | 6d60f4b | 42965ba | 42965ba, c004bdc for the forms | 6d60f4b and later | b9fb240 | b9fb240 |
 
 ViewPoint 1.0 starts, takes the time and logs on. The rest was not tested,
 because its NetCom disks are not at hand.
@@ -34,11 +34,11 @@ because its NetCom disks are not at hand.
 
 | Machine | Reached | Drongo |
 |---|---|---|
-| Alto II XM, no disk | Net Executive | a45eca1 |
-| Dorado, no disk | Net Executive | a45eca1 |
-| Dolphin | Net Executive; Othello 11 with the AlphaMesa boot | a45eca1 |
-| 6085 | Network Executive | f13716b |
-| 8010 | Network Executive | f13716b |
+| Alto II XM, no disk | Net Executive | 0133723 |
+| Dorado, no disk | Net Executive | 0133723 |
+| Dolphin | Net Executive; Othello 11 with the AlphaMesa boot | 0133723 |
+| 6085 | Network Executive | bb600d5 |
+| 8010 | Network Executive | bb600d5 |
 | 6085 | ViewPoint 2.0 Installer, installing from an Installation Drawer | c004bdc |
 | 8010, SA4000 and Trident | Installer, listing the scripts of an Installation Drawer | 711eeb7 |
 
