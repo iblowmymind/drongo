@@ -8,7 +8,7 @@ use crate::xns::gap::{Caller, Gate, Refusal};
 use std::io::{Read, Write};
 use std::sync::Arc;
 
-fn run(srv: &Arc<Server>, typed: &str) -> String {
+pub(super) fn run(srv: &Arc<Server>, typed: &str) -> String {
     let mut t = Script::typing(typed);
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
@@ -182,7 +182,7 @@ fn verify_leaves_the_entries_that_say_what_they_should_unless_all_are_asked_for(
     assert!(out.contains("RS232C port, Vax:") && !out.contains("RS232C port, Dial:"), "dial-in ports have no entry: {out}");
 }
 
-fn server(tag: &str) -> Arc<Server> {
+pub(super) fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-ecs-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();

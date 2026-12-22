@@ -1141,14 +1141,15 @@ impl Server {
         self.chs.says(&Name::parse(&p.name, &Name::default()), &self.port_items(p))
     }
 
-    /// Give the ports and hosts registered in the Clearinghouse this
+    /// Give the ports, hosts and TCP-IP Services entry registered in the Clearinghouse this
     /// server's address, which may have changed since they were added: a
     /// terminal emulator looks for a port where its entry says it is.
     fn register_lines(&self) {
         let here = crate::xns::address_item(self.courier_address());
         let ports = self.ecs.ports().unwrap_or_default().into_iter().map(|p| p.name);
         let hosts = crate::ecs::hosts::Family::ALL.into_iter().flat_map(|f| self.ecs.hosts(f).unwrap_or_default()).map(|h| h.name);
-        for name in ports.chain(hosts) {
+        let tcp = self.ecs.tcp_entry().ok().flatten().map(|e| e.name);
+        for name in ports.chain(hosts).chain(tcp) {
             // One whose entry was deleted stays deleted.
             let _ = self.chs.set_item(&Name::parse(&name, &Name::default()), crate::chs::property::ADDRESS_LIST, &here);
         }
@@ -1181,6 +1182,32 @@ impl Server {
         let _ = self.ecs.move_default_host(name, None);
         let _ = self.ecs.delete(name);
         r
+    }
+
+    /// Keep the TCP-IP Services entry and register it in the
+    /// Clearinghouse; a renamed entry's old one goes.  The error is what
+    /// an administrator is told.
+    pub fn put_tcp_entry(&self, e: &crate::ecs::tcp::Entry) -> Result<(), String> {
+        let was = self.ecs.tcp_entry().map_err(|e| e.to_string())?.map(|w| Name::parse(&w.name, &Name::default()));
+        let n = Name::parse(&e.name, &Name::default());
+        // Another object by that name is not taken over.
+        if self.chs.distinguished(&n).is_some() && !was.as_ref().is_some_and(|w| w.same(&n)) {
+            return Err("Duplicate name.  Try again.".into());
+        }
+        self.chs.enter(&n, &crate::ecs::tcp::items(e, self.courier_address())).map_err(|e| format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))?;
+        self.ecs.put_tcp_entry(e).map_err(|e| e.to_string())?;
+        if let Some(w) = was.filter(|w| !w.same(&n)) {
+            let _ = self.chs.delete_object(&w);
+        }
+        Ok(())
+    }
+
+    /// Delete the TCP-IP Services entry, here and in the Clearinghouse.
+    pub fn delete_tcp_entry(&self) -> Result<(), String> {
+        if let Some(e) = self.ecs.tcp_entry().map_err(|e| e.to_string())? {
+            let _ = self.chs.delete_object(&Name::parse(&e.name, &Name::default()));
+        }
+        self.ecs.delete_tcp_entry().map_err(|e| e.to_string())
     }
 
     /// What the started services offer now.
@@ -1484,6 +1511,23 @@ impl crate::xns::gap::Gateway for Gateway {
                     .spawn(move || {
                         let mut t = crate::exec::term::Channels { keys: key_rx, out: out_tx };
                         crate::its::run(server, &mut t);
+                    })
+                    .map_err(|_| Refusal::ServiceTooBusy)?;
+                Ok(Terminal::bytes(keys, output))
+            }
+            Gate::Tcp => {
+                if server.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) || !matches!(server.ecs.tcp_entry(), Ok(Some(_))) {
+                    return Err(Refusal::ServiceNotFound);
+                }
+                let (keys, key_rx) = std::sync::mpsc::channel();
+                let (out_tx, output) = std::sync::mpsc::channel();
+                let from = from.to_string();
+                std::thread::Builder::new()
+                    .name("gap tcp".into())
+                    .spawn(move || {
+                        crate::ecs::tcp::run(crate::exec::term::Channels { keys: key_rx, out: out_tx }, |host| {
+                            server.log("External Communication Service", &format!("{from} connected to {host}"));
+                        });
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal::bytes(keys, output))

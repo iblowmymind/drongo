@@ -343,6 +343,7 @@ impl<'a> Session<'a> {
             .chain(chs::COMMANDS)
             .chain(ecs::COMMANDS)
             .chain(ecs::hosts::COMMANDS.iter())
+            .chain(ecs::tcp::COMMANDS)
             .chain(irs::COMMANDS)
             .chain(sms::COMMANDS)
             .chain(sds::COMMANDS)

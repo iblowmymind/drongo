@@ -300,6 +300,7 @@ impl Statistics {
 }
 
 pub mod hosts;
+pub mod tcp;
 pub mod tn3270;
 
 pub struct Ports {
@@ -362,7 +363,7 @@ pub fn ciu_slot(line: u16) -> Option<(u16, u8)> {
 impl Ports {
     pub fn open(dir: &Path) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
-        let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}", hosts::SCHEMA))?;
+        let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA))?;
         {
             // Prefixes made before dial-in addresses and synchronous lines
             // lack the columns.
@@ -507,17 +508,31 @@ impl Ports {
     }
 }
 
-/// Bridge a terminal session to a host: keys go to it, what it sends comes
-/// back, counted in `stats` and passed through `tap` (the host is on the
-/// line: what goes to it is put, what comes from it is got).  A host that can't be reached is said so,
-/// as the Communication Services messages word it.
+/// Call a TCP host, `host:port`, at each of its addresses in turn (a name
+/// may have an IPv6 address nothing listens on before its IPv4 one).
+fn dial(host: &str) -> Option<std::net::TcpStream> {
+    let addresses = std::net::ToSocketAddrs::to_socket_addrs(host).ok()?;
+    addresses.take(MAX_ADDRESSES).find_map(|a| std::net::TcpStream::connect_timeout(&a, std::time::Duration::from_secs(10)).ok())
+}
+
+/// The most of a host's addresses called.
+const MAX_ADDRESSES: usize = 4;
+
+/// Bridge a terminal session to a host.  A host that can't be reached is
+/// said so, as the Communication Services messages word it.
 pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
-    let addr = std::net::ToSocketAddrs::to_socket_addrs(&host.as_str()).ok().and_then(|mut a| a.next());
-    let conn = addr.and_then(|a| std::net::TcpStream::connect_timeout(&a, std::time::Duration::from_secs(10)).ok());
-    let Some(conn) = conn else {
-        let _ = out.send(b"\r\nmedium connection failed (bad phone number or no answer)\r\n".to_vec());
-        return;
-    };
+    match dial(&host) {
+        Some(conn) => carry(conn, keys, out, stats, tap),
+        None => {
+            let _ = out.send(b"\r\nmedium connection failed (bad phone number or no answer)\r\n".to_vec());
+        }
+    }
+}
+
+/// Carry a terminal session to a host called: keys go to it, what it sends
+/// comes back, counted in `stats` and passed through `tap` (the host is on
+/// the line: what goes to it is put, what comes from it is got).
+fn carry(conn: std::net::TcpStream, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
     stats.connections.fetch_add(1, Ordering::Relaxed);
     stats.in_use.store(1, Ordering::Relaxed);
     let _ = conn.set_nodelay(true);

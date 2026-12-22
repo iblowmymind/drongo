@@ -50,6 +50,9 @@ pub const SERVICE_ANY: u32 = 0;
 pub const SERVICE_ADMINISTRATOR: u32 = 1;
 pub const SERVICE_EXECUTIVE: u32 = 2;
 pub const SERVICE_ITS: u32 = 3;
+/// What VP TCP 2.0.7's terminal asks for (Telnet's port number); no
+/// Services release has it.
+pub const SERVICE_TCP: u32 = 23;
 /// An RS-232-C line numbered at or above this names the service whose
 /// number is the rest: Services 11.2 GateStubImpl matches a registered
 /// service key K against a service transport K and an rs232c line
@@ -106,6 +109,8 @@ pub enum Gate {
     Executive,
     /// The Interactive Terminal Service.
     Its,
+    /// A TCP host, to be asked for.
+    Tcp,
     /// An RS-232C line by its line number.
     Line(u16),
     /// A device of an emulated cluster controller (a 3270 terminal or
@@ -377,6 +382,7 @@ fn create_request(args: &[u8], version: u16, dir: &Directory) -> Result<(Gate, O
     let gate = match transports.as_slice() {
         [Transport::Service(SERVICE_ANY | SERVICE_ADMINISTRATOR | SERVICE_EXECUTIVE), Transport::Teletype] => Ok(Gate::Executive),
         [Transport::Service(SERVICE_ITS), Transport::Teletype] => Ok(Gate::Its),
+        [Transport::Service(SERVICE_TCP), Transport::Teletype] => Ok(Gate::Tcp),
         [Transport::Service(_), Transport::Teletype] => Err(Refusal::ServiceNotFound),
         [Transport::Line(n), Transport::Teletype] => Ok(Gate::Line(*n)),
         [Transport::Reserved, Transport::Teletype] => Err(Refusal::TransmissionMediumUnavailable),

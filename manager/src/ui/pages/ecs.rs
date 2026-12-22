@@ -3,12 +3,13 @@
 //! changes only while the service is stopped.
 
 use super::super::grid::{Col, Grid};
-use super::super::kit::{self, Here, Sort};
+use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use super::services::Health;
-use crate::model::{Port, RunState};
+use crate::model::{Port, RunState, TcpEntry};
 use eframe::egui;
 use serde_json::{json, Value};
+use std::time::Duration;
 
 const USES: &[&str] = &["Asynchronous Terminal Emulation", "Asynchronous Dial-in", "Asynchronous Terminal Emulation and Dial-in"];
 const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
@@ -133,20 +134,38 @@ pub struct State {
     /// The chosen port's settings.
     edit: kit::Draft<Edit>,
     adding: Option<Edit>,
+    /// The TCP-IP Services entry, None when there is none.
+    tcp: Fetch<Option<TcpEntry>>,
+    tcp_edit: Option<TcpEntry>,
+    tcp_stale: bool,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let service = here.snap.service("ECS").cloned();
     let running = service.as_ref().is_some_and(|s| s.state == RunState::Started);
+    if here.may("ecs.tcp") {
+        if st.tcp_stale && here.settled() {
+            st.tcp.expire();
+            st.tcp_stale = false;
+        }
+        st.tcp.keep_fresh(here.conn, "ecs.tcp", json!({}), Duration::from_secs(10));
+    }
     super::services::title(ui, here, "ECS", &t!("ecs-title"), |ui, here| {
         ui.add_enabled_ui(!running, |ui| {
             if here.button(ui, "ecs.port.put", &t!("ecs-add-port")) {
                 st.adding = Some(Edit::default());
             }
+            let known = st.tcp.ok().is_some();
+            if here.button_when(ui, known, "ecs.tcp.put", &t!("ecs-tcp-entry")) {
+                let mut e = st.tcp.ok().cloned().flatten().unwrap_or_default();
+                e.name = short(&e.name).to_string();
+                st.tcp_edit = Some(e);
+            }
         })
         .response
         .on_disabled_hover_text(t!("ecs-stop-to-change"));
     });
+    tcp_dialog(ui.ctx(), here, st);
     let Some(ports) = here.snap.ports.clone() else {
         frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Ports, here.allowed("ecs.ports")));
         return;
@@ -311,6 +330,42 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     });
     if close || !open {
         st.adding = None;
+    }
+}
+
+/// The TCP-IP Services entry's name and description.
+fn tcp_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let Some(e) = &mut st.tcp_edit else { return };
+    let set = st.tcp.ok().is_some_and(Option::is_some);
+    let mut open = true;
+    let mut close = false;
+    widgets::dialog(&t!("ecs-tcp-title"), &mut open).default_width(420.).show(ctx, |ui| {
+        widgets::form(ui, "tcp-entry", |ui| {
+            widgets::row(ui, &t!("ecs-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
+            widgets::row(ui, &t!("ecs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
+        });
+        ui.add_space(8.);
+        // One row, however tall the space left is.
+        let row = egui::vec2(ui.available_width(), style::CONTROL);
+        ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let name = e.name.trim();
+            match widgets::dialog_buttons_here(ui, &t!("ecs-tcp-save"), !name.is_empty(), false) {
+                Some(true) => {
+                    here.change(t!("ecs-tcp-saved", name = name), "ecs.tcp.put", json!({"name": name, "description": e.description.trim()}));
+                    close = true;
+                }
+                Some(false) => close = true,
+                None => {}
+            }
+            if set && here.button(ui, "ecs.tcp.delete", &t!("ecs-delete-button")) {
+                here.change(t!("ecs-tcp-deleted"), "ecs.tcp.delete", json!({}));
+                close = true;
+            }
+        });
+    });
+    if close || !open {
+        st.tcp_edit = None;
+        st.tcp_stale = true;
     }
 }
 

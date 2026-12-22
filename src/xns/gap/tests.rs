@@ -152,6 +152,9 @@ fn create_reports_what_it_cannot_give_by_the_versions_error_numbers() {
     let line4: &[u16] = &[0, 0, 0, 2, 12, 0, 0, 0, 1, 4];
     assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[line4, &[2]])), Outcome::Stream { .. }));
     assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Line(4)));
+    // VP TCP's terminal names Telnet's port as its service.
+    let _ = call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[7, 0, 23], &[2]]));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Tcp));
     // The Interactive Terminal Service (service 3) is a gate of its own;
     // a service type there is none of is serviceNotFound; a lone
     // teletype is an illegal transport.

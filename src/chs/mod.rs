@@ -88,6 +88,10 @@ pub mod property {
     pub const HITACHI_560_HOST: u32 = 10030;
     pub const NEC_6300_HOST: u32 = 10031;
     pub const UNIVAC_50_HOST: u32 = 10032;
+    /// A TCP-IP service: VP TCP 2.0.7 lists the objects that have it in
+    /// the Directory's TCP-IP Services divider.  No CHEntries file names
+    /// it.
+    pub const TCP_IP_SERVICE: u32 = 10041;
     /// Those hosts' controllers, in ibm3270HostData's layout
     /// (FujiHostSvcUtilitiesImpl entries 11 and 13 write property 60 with
     /// CHEntries[7]).  No CHEntries file names it.

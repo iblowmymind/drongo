@@ -102,6 +102,7 @@ fn the_reads_the_pages_make_parse_too() {
     model::parse::<Vec<model::Token>>("tokens.list", call(&mut c, "tokens.list", json!({}))).unwrap();
     model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     model::parse::<Vec<model::MethodInfo>>("system.methods", call(&mut c, "system.methods", json!({}))).unwrap();
+    assert_eq!(model::parse::<Option<model::TcpEntry>>("ecs.tcp", call(&mut c, "ecs.tcp", json!({}))).unwrap(), None);
     let names = model::parse::<Vec<String>>("chs.objects", call(&mut c, "chs.objects", json!({"pattern": "*"}))).unwrap();
     let name = names.first().expect("the server's own object").clone();
     model::parse::<model::ChObject>("chs.object", call(&mut c, "chs.object", json!({"name": name}))).unwrap();

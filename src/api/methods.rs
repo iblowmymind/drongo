@@ -222,6 +222,9 @@ pub static METHODS: &[Method] = &[
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
     m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
     m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),
+    m("ecs.tcp", Scope::Read, "The TCP-IP Services entry {name, description}, or null.", ecs_tcp),
+    m("ecs.tcp.put", Scope::Admin, "Set the TCP-IP Services entry while the service is stopped {name, description}.", ecs_tcp_put),
+    m("ecs.tcp.delete", Scope::Admin, "Delete the TCP-IP Services entry while the service is stopped.", ecs_tcp_delete),
     m("ecs.hosts", Scope::Read, "The emulated hosts of every family, with their controllers, default ports and whether each family's emulation runs.", ecs_hosts),
     m("irs.circuits", Scope::Read, "Internetwork Routing Service circuits, their state and traffic.", irs_circuits),
     m("irs.routes", Scope::Read, "Networks reached through circuits.", irs_routes),
@@ -1003,6 +1006,27 @@ fn ecs_port_delete(c: &Call) -> Result<Value, Fault> {
         return Err(refused(format!("No port {n}.")));
     }
     c.server.delete_port(&n).map_err(|e| ch(&e))?;
+    Ok(Value::Null)
+}
+
+fn tcp_json(e: &crate::ecs::tcp::Entry) -> Value {
+    json!({"name": e.name, "description": e.description})
+}
+
+fn ecs_tcp(c: &Call) -> Result<Value, Fault> {
+    Ok(c.server.ecs.tcp_entry().map_err(|e| refused(e.to_string()))?.as_ref().map_or(Value::Null, tcp_json))
+}
+
+fn ecs_tcp_put(c: &Call) -> Result<Value, Fault> {
+    ecs_stopped(c)?;
+    let e = crate::ecs::tcp::Entry { name: c.name("name")?.to_string(), description: c.text_or("description", "")?.trim().to_string() };
+    c.server.put_tcp_entry(&e).map_err(refused)?;
+    Ok(tcp_json(&e))
+}
+
+fn ecs_tcp_delete(c: &Call) -> Result<Value, Fault> {
+    ecs_stopped(c)?;
+    c.server.delete_tcp_entry().map_err(refused)?;
     Ok(Value::Null)
 }
 

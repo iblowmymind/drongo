@@ -17,6 +17,7 @@ mod ask;
 mod cius;
 pub mod hosts;
 mod show;
+pub mod tcp;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::ExternalCommunication), access, when, run }
@@ -203,6 +204,12 @@ fn verify(s: &mut Session) -> Outcome {
             if let Err(e) = crate::ecs::hosts::register(&s.server.chs, &h, bsc, s.server.courier_address()) {
                 s.say(&not_updated(&e))?;
             }
+        }
+    }
+    if let Ok(Some(e)) = s.server.ecs.tcp_entry() {
+        s.say(&format!("Attempting to update entry for TCP-IP Services, {}.", e.name))?;
+        if let Err(why) = s.server.put_tcp_entry(&e) {
+            s.say(&why)?;
         }
     }
     s.say("Clearinghouse entry verification complete.").map_err(Stop::from)

@@ -165,6 +165,19 @@ fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopp
 }
 
 #[test]
+fn the_tcp_ip_services_entry_is_set_and_deleted_through_the_api() {
+    let s = server("ecs-tcp");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let _ = s.stop_service(crate::catalog::Service::ExternalCommunication);
+    assert_eq!(call(&s, &admin, "ecs.tcp", json!({}))["result"], json!(null));
+    let set = json!({"name": "Internet:Drongo:Xerox", "description": "TCP hosts"});
+    assert_eq!(call(&s, &admin, "ecs.tcp.put", json!({"name": "Internet", "description": "TCP hosts"}))["result"], set);
+    assert_eq!(call(&s, &admin, "ecs.tcp", json!({}))["result"], set);
+    call(&s, &admin, "ecs.tcp.delete", json!({}));
+    assert_eq!(call(&s, &admin, "ecs.tcp", json!({}))["result"], json!(null));
+}
+
+#[test]
 fn executive_commands_run_through_the_api_as_an_enabled_administrator() {
     let s = server("exec");
     let admin = token(&s, "Admin", Scope::Admin);

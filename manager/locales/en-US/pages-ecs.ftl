@@ -4,6 +4,13 @@ ecs-title = External Communication Service
 ecs-add-port = Add Port…
 ecs-stop-to-change = Stop the service to change ports
 
+## The TCP-IP Services entry, by which VP TCP reaches TCP hosts.
+ecs-tcp-entry = TCP-IP Services…
+ecs-tcp-title = TCP-IP Services Entry
+ecs-tcp-save = Save
+ecs-tcp-saved = Saved TCP-IP Services entry { $name }
+ecs-tcp-deleted = Deleted TCP-IP Services entry
+
 ## What a port is used for.
 ecs-use-terminal = Asynchronous Terminal Emulation
 ecs-use-dial-in = Asynchronous Dial-in

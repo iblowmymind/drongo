@@ -622,6 +622,14 @@ pub struct Port {
     pub statistics: PortStatistics,
 }
 
+/// `ecs.tcp`, when there is one: the entry VP TCP's terminals reach TCP
+/// hosts through.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct TcpEntry {
+    pub name: String,
+    pub description: String,
+}
+
 /// Where an IRS circuit is.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(tag = "state", rename_all = "lowercase")]
