@@ -423,7 +423,7 @@ fn forwarded_mail_keeps_its_postmark_and_message_id() {
     assert_eq!(super::super::envelope_items(&s.dir.server, &mail_of(&s, "John Smith")[1])[..2], sent[..2]);
     m.id = 0x1235;
     let sent = super::super::envelope_items(&there, &m);
-    let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).0;
+    let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).file;
     s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old)).unwrap();
     let got = mail_of(&s, "John Smith");
     assert_eq!(got.len(), 3);
@@ -438,7 +438,7 @@ fn an_old_mail_services_problem_arrives_as_a_report() {
     send(&s, &[], &[to("Ghost", Report::NonDelivery)]);
     let m = mail_of(&s, "Tom Sawyer").remove(0);
     let parts = (0..m.parts.len()).map(|n| s.store.part(&m, n).unwrap()).collect();
-    let stream = super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &super::super::old::content(&s.dir.db, &m, parts).0);
+    let stream = super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &super::super::old::content(&s.dir.db, &m, parts).file);
     s.accept_forwarded_old(&arrival(), &stream).unwrap();
     let got = mail_of(&s, "John Smith").remove(0);
     assert_eq!(read_report(&got).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 0, 0)] });
@@ -448,7 +448,7 @@ fn an_old_mail_services_problem_arrives_as_a_report() {
 
     let id = send(&s, &[], &[to("John Smith", Report::Never)]);
     let m = s.store.message(id).unwrap().unwrap();
-    let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).0;
+    let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).file;
     s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &old)).unwrap();
     let got = mail_of(&s, "John Smith").pop().unwrap();
     assert_eq!((got.contents_type, optional_item(&got.optional, report::TRANSPORT_OPTIONS)), (heading::STANDARD_MESSAGE, Some(vec![0, 1, 0, 1])));

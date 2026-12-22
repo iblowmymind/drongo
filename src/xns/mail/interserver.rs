@@ -149,7 +149,7 @@ fn read_forwarded(data: &[u8]) -> Result<Forwarded, Malformed> {
         }
     }
     let (mut originator, mut return_to, mut contents_type, mut toc, mut optional) = (None, None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
-    for _ in 0..r.word()?.min(100) {
+    for _ in 0..r.count(super::MAX_ITEMS)? {
         let (kind, v) = (r.long()?, r.words()?);
         let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
         let mut vr = Reader::new(&v);
@@ -157,7 +157,7 @@ fn read_forwarded(data: &[u8]) -> Result<Forwarded, Malformed> {
             4 => {}
             2 => contents_type = vr.long()?,
             3 => {
-                for _ in 0..vr.word()?.min(crate::mail::MAX_PARTS as u16) {
+                for _ in 0..vr.count(super::MAX_PARTS)? {
                     toc.push((vr.long()?, vr.long()? as usize));
                 }
             }

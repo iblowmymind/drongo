@@ -286,12 +286,12 @@ MSScavengeImpl.5	DistSvcConfig	todo	module n/a: Mail Service file check and rebu
 MSScavengeImpl.8	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
 MSScavengeImpl.7	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
 MSScavengeImpl.1	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSStatsImpl.0	DistSvcConfig	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.2	DistSvcConfig	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.5	DistSvcConfig	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.3	DistSvcConfig	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.4	DistSvcConfig	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.1	DistSvcConfig	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
+MSStatsImpl.0	DistSvcConfig	match	table of limits 2, 10, 60 minutes, 3, 8, 24 hours, 3, 7 days and longer: `DELAYS`
+MSStatsImpl.2	DistSvcConfig	match	one more in the first row whose limit is not exceeded: `Stats::waited`
+MSStatsImpl.5	DistSvcConfig	match	whole pages, first row that holds them, 1, 2, 4 and so on: `Stats::received`; SDS's 16 rows are `LENGTH_ROWS`
+MSStatsImpl.3	DistSvcConfig	match	each row's share of its column in percent: `delay_percents`
+MSStatsImpl.4	DistSvcConfig	match	each row's share of all messages: `length_percents` joins SDS's last seven as 11.2's one
+MSStatsImpl.1	DistSvcConfig	match	times 100, half the total added, divided, 0 of nothing: `percent`
 MailboxConversionImpl.0	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
 MailboxConversionImpl.28	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
 MailboxConversionImpl.33	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
@@ -673,110 +673,110 @@ MSSiteCacheInternalImpl.11	DistSvcConfig	todo	module n/a: site cache storage (wi
 MSSiteCacheInternalImpl.12	DistSvcConfig	todo	module n/a: site cache storage (within MSSiteCacheImpl)
 MSSiteCacheInternalImpl.10	DistSvcConfig	todo	module n/a: site cache storage (within MSSiteCacheImpl)
 MSSiteCacheInternalImpl.14	DistSvcConfig	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-InbasketOldCourierImpl.0	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.11	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.8	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.13	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.14	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.12	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.1	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.4	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.9	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.10	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.6	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.5	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.3	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.2	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.7	DistSvcConfig	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldServerImpl.0	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.29	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.1	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.16	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.43	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.6	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.9	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.14	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.47	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.4	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.17	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.18	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.38	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.31	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.7	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.3	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.23	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.5	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.10	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.45	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.46	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.22	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.48	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.35	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.37	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.13	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.32	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.21	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.34	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.28	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.30	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.25	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.2	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.33	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.15	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.12	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.36	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.19	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.51	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.39	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.40	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.41	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.42	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.24	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.44	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.8	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.26	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.27	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.11	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.49	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.50	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.20	DistSvcConfig	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketServerImpl.0	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.7	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.16	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.12	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.31	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.29	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.1	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.22	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.3	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.10	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.2	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.24	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.28	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.14	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.30	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.26	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.13	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.35	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.9	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.20	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.17	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.33	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.11	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.8	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.21	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.4	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.23	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.15	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.25	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.5	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.34	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.19	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.32	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.6	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.27	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.18	DistSvcConfig	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-MailErrorsForBackwardCompatibilityImpl.0	DistSvcConfig,MailStubConfig	todo	module n/a: signals only (empty main body): Services 8 mail errors raised by MailStubSvs8vs10Impl
+InbasketOldCourierImpl.0	DistSvcConfig	glue	the version 1 tables of error numbers and argument layouts
+InbasketOldCourierImpl.11	DistSvcConfig	match	index in the version's error list: Access 0, Authentication 1, ContentsTypeMismatch 3, InvalidIndex 4, Session 5, Service 6, Transfer 7 (`mod inbasket1`)
+InbasketOldCourierImpl.8	DistSvcConfig	match	procedures 0 to 8, others NoSuchProcedure: `inbasket1`
+InbasketOldCourierImpl.13	DistSvcConfig	match	each element after a word 0 and a count 1, then the last segment 1, 0: procedure 2 of `inbasket1`
+InbasketOldCourierImpl.14	DistSvcConfig	match	one element per segment: the words 0, 1 before each position in procedure 2
+InbasketOldCourierImpl.12	DistSvcConfig	fixed	credentials and name, or session, then each procedure's own; more than 500 attributes asked of List is refused by `Reader::count` where it was cut short and misread (`MAX_SEQUENCE`; test an_inbasket_1_list_for_too_many_attributes_is_refused)
+InbasketOldCourierImpl.1	DistSvcConfig	match	at most 500 items of a long type and a sequence of words: `sequence` and `transport4`'s envelope
+InbasketOldCourierImpl.4	DistSvcConfig	match	the status word of item 1000: `inbasket_envelope`
+InbasketOldCourierImpl.9	DistSvcConfig	match	a plain name and the time: `old_items` takes the RName's first word off
+InbasketOldCourierImpl.10	DistSvcConfig	match	Logon session and cacheStatus, Logoff 8 bytes, MailCheck state and continuance, MailPoll state, Retrieve two envelopes: the writers in `inbasket1`
+InbasketOldCourierImpl.6	DistSvcConfig	match	UndeliverableNames' or names' list of at most 500, checked beside `MAX_SEQUENCE` in `transport4`
+InbasketOldCourierImpl.5	DistSvcConfig	match	index, transport envelope, inbasket envelope, attributes: procedure 2's loop
+InbasketOldCourierImpl.3	DistSvcConfig	match	the two words before each segment of List's stream
+InbasketOldCourierImpl.2	DistSvcConfig	glue	a bulk data sink after a word of its own
+InbasketOldCourierImpl.7	DistSvcConfig	match	ContentsTypeMismatch carries the right type as a long: procedure 8
+InbasketOldServerImpl.0	DistSvcConfig	glue	main body of the version 1 server: zones and the Mail Service's data
+InbasketOldServerImpl.29	DistSvcConfig	match	version 1 call: arguments and results by the version's own layouts, malformed ones rejected (`call_inbasket` to `inbasket1`)
+InbasketOldServerImpl.1	DistSvcConfig	match	busy is version 1's ServiceError 1, closed 2 (`inbasket1` through `refused`)
+InbasketOldServerImpl.16	DistSvcConfig	fixed	a range that ends before it starts is InvalidIndex with its last (test an_inbasket_1_change_or_delete_whose_range_ends_before_it_starts_is_refused)
+InbasketOldServerImpl.43	DistSvcConfig	match	received sets bit 4000 beside what is there, any other status only makes the message known: procedure 0 of `inbasket1`
+InbasketOldServerImpl.6	DistSvcConfig	match	received before known before new: `OldStatus::of`
+InbasketOldServerImpl.9	DistSvcConfig	match	the contents type out of the old envelope's item 2: `contents_type` and `old_contents_type`
+InbasketOldServerImpl.14	DistSvcConfig	fixed	its range too must not end before it starts (test an_inbasket_1_change_or_delete_whose_range_ends_before_it_starts_is_refused)
+InbasketOldServerImpl.47	DistSvcConfig	fixed	a message the client was not given whole only gets the invisible bit (test a_message_an_old_client_could_not_read_whole_stays_for_newer_ones_when_it_deletes_it)
+InbasketOldServerImpl.4	DistSvcConfig	match	at most 500 plain names; Drongo writes From, To and cc so in `name_list` of mail/old.rs
+InbasketOldServerImpl.17	DistSvcConfig	glue	reads a long from a stream for version 1's envelope scan
+InbasketOldServerImpl.18	DistSvcConfig	differs	session entered, then the nine procedures as in `inbasket1`; a stored message that can't be decoded is given as far as it can be read, not OtherError malformedMessage
+InbasketOldServerImpl.38	DistSvcConfig	match	leaves the session when a call fails: a `Sessions::with` holds it no longer than its closure
+InbasketOldServerImpl.31	DistSvcConfig	match	no such session is SessionError 0; every call but MailCheck counts as use, as Drongo's `with` does for all
+InbasketOldServerImpl.7	DistSvcConfig	match	the Inbasket envelope of one item 1000 holding the status: `inbasket_envelope`
+InbasketOldServerImpl.3	DistSvcConfig	match	the six kinds of version 1 with their numbers: the constants of `mod inbasket1`
+InbasketOldServerImpl.23	DistSvcConfig	fixed	bit 8000 of the user status, `INVISIBLE_BIT` (test a_message_an_old_client_could_not_read_whole_stays_for_newer_ones_when_it_deletes_it)
+InbasketOldServerImpl.5	DistSvcConfig	match	bit 4000 of the user status: `RECEIVED_BIT`
+InbasketOldServerImpl.10	DistSvcConfig	match	operation 6 over the range, whose last 0 means the first alone: procedure 2 with `Seen::range`
+InbasketOldServerImpl.45	DistSvcConfig	fixed	an empty item for each attribute asked for, filled from nine mail attributes of a standard message only (test an_inbasket_1_list_has_empty_items_for_contents_that_are_not_a_standard_message)
+InbasketOldServerImpl.46	DistSvcConfig	glue	frees one list element's envelopes and attributes
+InbasketOldServerImpl.22	DistSvcConfig	match	the list goes out as bulk data: `Outcome::ReturnWithBulk`
+InbasketOldServerImpl.48	DistSvcConfig	match	opens the stream for the list; a broken one is TransferError 0
+InbasketOldServerImpl.35	DistSvcConfig	glue	closes the list's stream
+InbasketOldServerImpl.37	DistSvcConfig	glue	hands SerializeListStream the element writer and runs List
+InbasketOldServerImpl.13	DistSvcConfig	match	first message of the session with the status asked for, 0 when there is none or the mailbox is empty: procedure 3
+InbasketOldServerImpl.32	DistSvcConfig	match	stops at the first whose old status is the same (`OldStatus::of`)
+InbasketOldServerImpl.21	DistSvcConfig	differs	results and errors as version 1's (no mailbox 3, in use 2, not allowed 0, cacheStatus 2); the log line is written once the logon succeeds, not also for one refused
+InbasketOldServerImpl.34	DistSvcConfig	differs	the mailbox's list decides, as `Service::mailbox`; accessRightsIndeterminate 1 can't happen with the Clearinghouse in the program
+InbasketOldServerImpl.28	DistSvcConfig	match	adds what came since to the session's messages and answers their count, 0, primary and up, and the 300 s continuance
+InbasketOldServerImpl.30	DistSvcConfig	glue	finds the sink in the arguments of List and Retrieve
+InbasketOldServerImpl.25	DistSvcConfig	match	credentials checked before the session is made, wrong ones are AuthenticationError with Auth's problem: `credentials`
+InbasketOldServerImpl.2	DistSvcConfig	match	first must be there, last 0 means first alone, deleted ones passed over but refused when asked for alone: `Seen::range`
+InbasketOldServerImpl.33	DistSvcConfig	match	finds the block of 16 (SDS 32) positions; `Seen` is one list indexed by position
+InbasketOldServerImpl.15	DistSvcConfig	fixed	says 0 when nothing is new and asks nothing about the caller (test an_inbasket_1_mailpoll_does_not_ask_who_asks)
+InbasketOldServerImpl.12	DistSvcConfig	match	posting time for Show Delays' read and deleted columns: `Store::set_status` and `Store::delete` use `Message::posted`
+InbasketOldServerImpl.36	DistSvcConfig	match	time out of the postmark, the item 0 version 1 also scans for; `Message::posted`
+InbasketOldServerImpl.19	DistSvcConfig	match	starts Retrieve's stream; a null sink still gives the envelopes (procedure 8 of `inbasket1`)
+InbasketOldServerImpl.51	DistSvcConfig	match	any contents type when FFFFFFFF is asked for, else ContentsTypeMismatch with the right one; contents size in the envelope is that of the converted file
+InbasketOldServerImpl.39	DistSvcConfig	glue	frees Retrieve's envelopes when it fails
+InbasketOldServerImpl.40	DistSvcConfig	glue	frees the new envelope Retrieve converted from
+InbasketOldServerImpl.41	DistSvcConfig	match	runs Retrieve over the one index once the stream is open; that index missing is InvalidIndex
+InbasketOldServerImpl.42	DistSvcConfig	glue	ends operation 5 and closes Retrieve's stream
+InbasketOldServerImpl.24	DistSvcConfig	glue	walks an envelope's items for version 1's postmark search
+InbasketOldServerImpl.44	DistSvcConfig	glue	reads one item for version 1's postmark search
+InbasketOldServerImpl.8	DistSvcConfig	differs	keeps the last message's stream for a retry; Drongo converts it again by its index
+InbasketOldServerImpl.26	DistSvcConfig	fixed	known, with bit 8000 beside the status it had (test a_message_an_old_client_could_not_read_whole_stays_for_newer_ones_when_it_deletes_it)
+InbasketOldServerImpl.27	DistSvcConfig	match	known, with bit 4000 beside the status it had: `RECEIVED_BIT` in procedure 0
+InbasketOldServerImpl.11	DistSvcConfig	match	continues after the last message mapped: `Seen::update`
+InbasketOldServerImpl.49	DistSvcConfig	fixed	leaves out invisible messages: `visible` (test a_message_an_old_client_could_not_read_whole_stays_for_newer_ones_when_it_deletes_it)
+InbasketOldServerImpl.50	DistSvcConfig	glue	grows the table of position blocks by ten
+InbasketOldServerImpl.20	DistSvcConfig	match	frees the mailbox and the map: `Sessions::end` drops `Seen` with the session
+InbasketServerImpl.0	DistSvcConfig	glue	main body: fills the frame with zones and the Mail Service's data
+InbasketServerImpl.7	DistSvcConfig	match	a call on a connection: malformed arguments are Reject InvalidArguments, an unknown procedure NoSuchProcedure (`call_inbasket`)
+InbasketServerImpl.16	DistSvcConfig	match	only procedures 6 and 7 go without a connection; others get OtherError 0 (`inbasket_needs_courier`)
+InbasketServerImpl.12	DistSvcConfig	match	the packet-exchange call answers from the same `call_inbasket` as a connection (`Dispatch` of xns/mod.rs)
+InbasketServerImpl.31	DistSvcConfig	glue	hands the packet's words to Courier's describer
+InbasketServerImpl.29	DistSvcConfig	glue	puts the results back in the packet by Courier's describer
+InbasketServerImpl.1	DistSvcConfig	match	CheckOperation busy or no more is ServiceError 1, closed 2: `Service::inbasket` through `refused`
+InbasketServerImpl.22	DistSvcConfig	glue	reads a long from a stream (`Reader::long`)
+InbasketServerImpl.3	DistSvcConfig	match	AccessError 0, AuthenticationError 1, SessionError 5, ServiceError 6, TransferError 7, OtherError 8, IndexError 9, InbasketInUse 10: the constants of `mod inbasket`
+InbasketServerImpl.10	DistSvcConfig	match	procedures 0 to 9 in this order, 9 being GetSize; Drongo takes 10 for GetSize too, as Inbasket2.cr numbers it
+InbasketServerImpl.2	DistSvcConfig	glue	the conversation key out of the session's record, for Auth
+InbasketServerImpl.24	DistSvcConfig	fixed	range checked before any change, each made known and its status set if asked; a new one counts as read (test a_message_counts_as_read_once_when_it_becomes_known_or_is_deleted_new)
+InbasketServerImpl.28	DistSvcConfig	match	ends operation 11 after ChangeMessageStatus: `Running` is dropped with the call
+InbasketServerImpl.14	DistSvcConfig	fixed	range checked first; a message still new counts as read and then as deleted (test a_message_counts_as_read_once_when_it_becomes_known_or_is_deleted_new); the owner wants the deletion made at Logoff
+InbasketServerImpl.30	DistSvcConfig	match	ends operation 11 after Delete: `Running` is dropped with the call
+InbasketServerImpl.26	DistSvcConfig	match	this or next message, its user status, known or new, a mark for each deleted part, its index; empty with index 0 after the last, IndexError 0 for one that is not there
+InbasketServerImpl.13	DistSvcConfig	match	operation 5, the session kept busy, ServiceError before and TransferError 0 if the stream breaks
+InbasketServerImpl.35	DistSvcConfig	match	no part numbers means the whole contents, else those parts in the order asked, IndexError 1 past the last: `Store::content`; Drongo finds a bad number before it sends anything
+InbasketServerImpl.9	DistSvcConfig	match	keep FALSE deletes a part, with the parts deleted before; all deleted deletes the message and answers TRUE: procedure 3
+InbasketServerImpl.20	DistSvcConfig	match	SessionError 0 for no such session, else it is ended: `log_off`
+InbasketServerImpl.17	DistSvcConfig	differs	same checks in the same order (no mailbox 2, not allowed 0, in use with the holder's name) and results; the log line "is retrieving" is written once the logon succeeds, not also for one refused
+InbasketServerImpl.33	DistSvcConfig	differs	access through the mailbox's list (`Service::mailbox`); cannotAuthenticate when no Clearinghouse answers can't happen, Drongo's is in the program
+InbasketServerImpl.11	DistSvcConfig	match	new and total of the session's mailbox, operation 12: procedure 6
+InbasketServerImpl.8	DistSvcConfig	fixed	asks nothing about the caller and does not mind an open session (test an_inbasket_poll_or_size_does_not_ask_who_asks_and_the_size_needs_the_mailbox_free)
+InbasketServerImpl.21	DistSvcConfig	fixed	no operation counted, no caller checked; the mailbox must be free, else InbasketInUse with the inbasket's own name (test an_inbasket_poll_or_size_does_not_ask_who_asks_and_the_size_needs_the_mailbox_free)
+InbasketServerImpl.4	DistSvcConfig	differs	keeps the last envelope's stream open for the next RetrieveBodyParts; Drongo finds the message again by its index
+InbasketServerImpl.23	DistSvcConfig	match	ends the Logon's operation and frees the mailbox: `Sessions::end` and an idle session's `drop_idle`
+InbasketServerImpl.15	DistSvcConfig	match	body part lengths of the envelope's item 3; Drongo has each part's size in `Message::parts`
+InbasketServerImpl.25	DistSvcConfig	match	where a part starts and how long it is, IndexError 1 past the last: `Store::content` reads each part's own file
+InbasketServerImpl.5	DistSvcConfig	match	a message's posting time for Show Delays: `Message::posted`
+InbasketServerImpl.34	DistSvcConfig	match	the time out of item 0, the postmark; Drongo keeps it as `Message::posted`
+InbasketServerImpl.19	DistSvcConfig	glue	walks an envelope's items until the callback has what it wants
+InbasketServerImpl.32	DistSvcConfig	glue	reads one item's words into a block for the callback
+InbasketServerImpl.6	DistSvcConfig	glue	swaps the two words of a length out of the table
+InbasketServerImpl.27	DistSvcConfig	match	program 18 version 2 is exported by `Programs` through `Service::call_inbasket`, beside version 1
+InbasketServerImpl.18	DistSvcConfig	glue	registers ExportInbasket with the module that starts the mail programs
+MailErrorsForBackwardCompatibilityImpl.0	DistSvcConfig,MailStubConfig	glue	only exports the version 1 and 4 error signals
 MailServerDispatcherImpl.0	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
 MailServerDispatcherImpl.1	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
 MailServerDispatcherImpl.2	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
@@ -820,34 +820,34 @@ MailTransportServerImpl.25	DistSvcConfig	fixed	None of the Mail Service's own it
 MailTransportServerImpl.26	DistSvcConfig	match	Only an XNS name is looked at, all three parts; `Router::refusal` after `Database::complete`. 11.2 looks in the function itself, SDS 14 through HasWildcard
 MailTransportServerImpl.27	DistSvcConfig	match	Program 17, versions 4 to 5, on Courier and on the mail socket; `Programs::exported` and `MailPolls`
 MailTransportServerImpl.19	DistSvcConfig	glue	Registers the exporter with the service's start
-MailTransportServerInternalImpl.0	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.10	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.16	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.17	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.18	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.19	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.13	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.21	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.22	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.23	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.24	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.25	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.26	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.27	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.14	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.15	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.3	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.6	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.4	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.9	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.20	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.11	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.12	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.1	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.2	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.8	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.5	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.7	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
+MailTransportServerInternalImpl.0	DistSvcConfig	glue	Module start: heaps and the kind of session version 4 keeps beside version 5's
+MailTransportServerInternalImpl.10	DistSvcConfig	fixed	Version 4's eight procedures, each one checked against the step its session is at; `transport4`, test `a_message_retrieved_with_mailtransport_4_leaves_unless_it_is_to_be_kept`
+MailTransportServerInternalImpl.16	DistSvcConfig	glue	Frees converted arguments and bad names after a version 4 call
+MailTransportServerInternalImpl.17	DistSvcConfig	match	A version 5 error as version 4 says it: access problems up to 3 as they are and any later one 4, a broken transfer always 0, the bad names by the caller's own list; `transport4`
+MailTransportServerInternalImpl.18	DistSvcConfig	glue	Frees the bad names of an error
+MailTransportServerInternalImpl.19	DistSvcConfig	differs	Reads the serialized file, posts its heading, note and body as parts in turn, then ends the post; `old::to_new` and `Router::post`, test `lafite_posts_with_mailtransport_4_and_reads_with_inbasket_1`. Drongo checks password and recipients before it takes the contents, and does not ask another contents type to be a serialized file
+MailTransportServerInternalImpl.13	DistSvcConfig	glue	Frees names, credentials, streams and attributes of a post
+MailTransportServerInternalImpl.21	DistSvcConfig	match	The old attributes as the new heading, with the caller as originator; `old::to_new`, test `an_old_note_becomes_a_heading_and_a_multinational_note`
+MailTransportServerInternalImpl.22	DistSvcConfig	glue	Frees the new heading's attributes
+MailTransportServerInternalImpl.23	DistSvcConfig	match	The old note's bytes as a body part of their own, type 5; `old::to_new` with MULTINATIONAL_NOTE
+MailTransportServerInternalImpl.24	DistSvcConfig	glue	Closes the memory stream over the note
+MailTransportServerInternalImpl.25	DistSvcConfig	glue	Copies one stream to another through a buffer
+MailTransportServerInternalImpl.26	DistSvcConfig	match	The body as a serialized file with its own attributes, not the mail's; `write_file` in `old::to_new`, test `an_old_body_keeps_its_own_attributes_and_content_in_a_file_body_part`
+MailTransportServerInternalImpl.27	DistSvcConfig	match	Gives RetrieveContent a sink that turns the message old as it goes; `Service::old_content`
+MailTransportServerInternalImpl.14	DistSvcConfig	glue	Frees the envelope kept for the conversion and closes the stream
+MailTransportServerInternalImpl.15	DistSvcConfig	differs	Only a standard message or a report can be turned old, any other is malformedMessage after which the client may go on; Drongo hands it over as it is (`content`)
+MailTransportServerInternalImpl.3	DistSvcConfig	match	Finds the session and keeps it from timing out in the call; `Sessions::with`
+MailTransportServerInternalImpl.6	DistSvcConfig	match	Ends version 4's part of a session with its envelope; `Session::Retrieve` holds both
+MailTransportServerInternalImpl.4	DistSvcConfig	glue	Frees a list of bad names
+MailTransportServerInternalImpl.9	DistSvcConfig	glue	Keeps the envelope until the contents are asked for; Drongo has the message itself
+MailTransportServerInternalImpl.20	DistSvcConfig	glue	Copies an envelope item's words
+MailTransportServerInternalImpl.11	DistSvcConfig	glue	Reads a block of a stream into words
+MailTransportServerInternalImpl.12	DistSvcConfig	match	Types 5, 6 and 11 are notes; `old::to_old` puts them in the old note, test `every_note_goes_into_the_old_note_a_blank_line_apart`
+MailTransportServerInternalImpl.1	DistSvcConfig	fixed	An envelope comes first or after a disposition, contents after an envelope, a disposition after either, the end always; `Service::step`, test `a_message_retrieved_with_mailtransport_4_leaves_unless_it_is_to_be_kept`
+MailTransportServerInternalImpl.2	DistSvcConfig	glue	The next verifier for the calls it makes to itself
+MailTransportServerInternalImpl.8	DistSvcConfig	match	Keeps the session and the bad names BeginPost found, to be answered with the message ID; `list` in `transport4` procedure 1
+MailTransportServerInternalImpl.5	DistSvcConfig	match	Bad recipients' numbers back into the names the caller gave; `transport4` numbers them by their place, test `an_unknown_recipient_comes_back_with_its_old_reason_and_name`
+MailTransportServerInternalImpl.7	DistSvcConfig	match	No such recipient and no mailbox are 0, illegal name 2, report not allowed 4, lists not allowed 6; `old_reason`
 MSFormatConversionImplA.0	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
 MSFormatConversionImplA.26	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
 MSFormatConversionImplA.28	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
@@ -1086,27 +1086,27 @@ MSInterserverBCImpl.1	DistSvcConfig	todo	module checked: program 126 v2 served, 
 MSInterserverBCImpl.3	DistSvcConfig	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
 MSInterserverBCImpl.8	DistSvcConfig	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
 MSInterserverBCImpl.20	DistSvcConfig	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MTBCImpl.0	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.14	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.15	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.3	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.13	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.2	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.9	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.5	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.1	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.19	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.6	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.4	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.17	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.10	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.16	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.11	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.18	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.8	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.12	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.7	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.20	DistSvcConfig	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
+MTBCImpl.0	DistSvcConfig	glue	Module start: a table of which procedures take credentials, a session or a name
+MTBCImpl.14	DistSvcConfig	match	Version 4's calls start with the credentials or the session, then their own arguments; `transport4` reads them in that order, test `lafite_posts_with_mailtransport_4_and_reads_with_inbasket_1`
+MTBCImpl.15	DistSvcConfig	match	One willingness, the addresses, a verifier and the name for ServerPoll; bad names and message ID for Post; two Booleans for MailPoll; `transport4`
+MTBCImpl.3	DistSvcConfig	match	Up to 500 items of a long type and words; `transport4` procedure 1 with MAX_SEQUENCE. 11.2 allows 32,765
+MTBCImpl.13	DistSvcConfig	match	Its table of errors 0, 1, 2, 4, 5, 7, 8, 6 gives them the numbers 0 to 7 on the wire, the same as version 5's; `transport4` uses `mod transport`
+MTBCImpl.2	DistSvcConfig	match	Bad names: the old reason, then the name, up to 500; the `invalid` list of `transport4` procedure 1, test `an_unknown_recipient_comes_back_with_its_old_reason_and_name`
+MTBCImpl.9	DistSvcConfig	match	A bulk source after a type word; `Reader::bulk`
+MTBCImpl.5	DistSvcConfig	match	A bulk sink after a type word; `Reader::bulk`
+MTBCImpl.1	DistSvcConfig	match	An error's argument is its one problem word; `abort`
+MTBCImpl.19	DistSvcConfig	match	Each version 4 call as version 5's: names become numbered recipients, no size declared, lists and posting-anyway as given; `transport4`
+MTBCImpl.6	DistSvcConfig	differs	0 is the standard message and 1 to 3 themselves; any other becomes "none" there, where Drongo keeps the number (`new_contents_type`)
+MTBCImpl.4	DistSvcConfig	differs	A standard message is posted as heading, note and file, any other without parts named; Drongo posts another contents type as one part, as it came
+MTBCImpl.17	DistSvcConfig	glue	Answers an empty list, always
+MTBCImpl.10	DistSvcConfig	glue	Copies a verifier's words
+MTBCImpl.16	DistSvcConfig	glue	Frees what the conversion of the arguments made
+MTBCImpl.11	DistSvcConfig	glue	Frees a post's names and items
+MTBCImpl.18	DistSvcConfig	match	ServerPoll's willingness is 11 less the fourth of version 5's, 10 when there are fewer than three; MailPoll adds TRUE; `transport4`, test `version_4_server_poll_gives_one_willingness_from_version_5s`
+MTBCImpl.8	DistSvcConfig	glue	Copies the service's addresses into the answer
+MTBCImpl.12	DistSvcConfig	glue	Copies the bad names into the answer
+MTBCImpl.7	DistSvcConfig	match	The willingness turned round: 11 less it; `transport4` procedure 0
+MTBCImpl.20	DistSvcConfig	glue	Not called by the module: hands its two arguments on
 XStreamImpl.0	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
 XStreamImpl.4	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
 XStreamImpl.21	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
@@ -1188,31 +1188,31 @@ RNameExtrasImpl.1	MailStubConfig	todo	module n/a: RName to and from strings for 
 RNameExtrasImpl.5	MailStubConfig	todo	module n/a: RName to and from strings for the client library
 RNameExtrasImpl.6	MailStubConfig	todo	module n/a: RName to and from strings for the client library
 RNameExtrasImpl.7	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-MailCommonCourierImpl.0	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.3	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.2	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.6	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.4	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.5	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.1	MailStubConfig	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailTransportCourierImpl.0	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.15	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.16	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.17	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.1	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.6	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.7	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.8	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.9	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.5	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.4	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.3	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.2	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.10	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.11	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.12	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.13	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.14	MailStubConfig	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
+MailCommonCourierImpl.0	MailStubConfig	glue	Module start; sets the mail socket, 26
+MailCommonCourierImpl.3	MailStubConfig	match	The socket for expedited mail calls is 26; MAIL_SOCKET
+MailCommonCourierImpl.2	MailStubConfig	match	Credentials, then the verifier; `Service::credentials`
+MailCommonCourierImpl.6	MailStubConfig	match	The mailbox's name before the credentials; `transport` procedures 2 and 7, `inbasket` procedures 5, 7 and 9
+MailCommonCourierImpl.4	MailStubConfig	match	The token, two longs or a long and a word pair, then the verifier; `Service::read_session`
+MailCommonCourierImpl.5	MailStubConfig	match	A user's mailboxes property: a time, then at most five Mail Services; `read_servers` with MAX_SERVERS
+MailCommonCourierImpl.1	MailStubConfig	glue	Makes the mail heap by the machine's size and asks for the streams' usual times
+MailTransportCourierImpl.0	MailStubConfig	glue	Module start, empty
+MailTransportCourierImpl.15	MailStubConfig	match	The arguments of MailTransport 5 by procedure, ServerPoll having none; `Service::transport`
+MailTransportCourierImpl.16	MailStubConfig	match	Results for ServerPoll, BeginPost, BeginRetrieval, RetrieveEnvelope, MailPoll and EndPost only; `Service::transport`
+MailTransportCourierImpl.17	MailStubConfig	match	invalidRecipients (3) carries the list of names, every other error one word; `abort` and INVALID_RECIPIENTS
+MailTransportCourierImpl.1	MailStubConfig	fixed	At most 100 items, a longer list is refused; MAX_ITEMS, test `a_post_with_too_many_items_or_body_parts_is_refused_and_not_misread`. Drongo read the first 100 and lost its place
+MailTransportCourierImpl.6	MailStubConfig	match	A message ID is five words; `message_id`
+MailTransportCourierImpl.7	MailStubConfig	match	An RName, a number and which report is wanted; BeginPost in `transport`, `Report::from_word`
+MailTransportCourierImpl.8	MailStubConfig	fixed	As many recipients as a sequence holds; test `a_post_takes_more_than_two_thousand_recipients`. Drongo read only 2,000 and lost its place
+MailTransportCourierImpl.9	MailStubConfig	match	The session, then the bad recipients; `transport` procedure 1
+MailTransportCourierImpl.5	MailStubConfig	match	The sink before the session, unlike version 4; `transport` procedure 4
+MailTransportCourierImpl.4	MailStubConfig	match	The session, then whether to give the post up; `transport` procedure 9
+MailTransportCourierImpl.3	MailStubConfig	match	Whether the slot is empty, then the envelope's items; `transport` procedure 5
+MailTransportCourierImpl.2	MailStubConfig	match	A list of any length; the `list` of BeginPost
+MailTransportCourierImpl.10	MailStubConfig	match	An error's one problem word; `abort`
+MailTransportCourierImpl.11	MailStubConfig	match	The posting data, posting anyway, lists allowed, the items, then the credentials; `transport` procedure 1
+MailTransportCourierImpl.12	MailStubConfig	fixed	Recipients, contents type, size and at most 500 body part types; MAX_PARTS, test `a_post_with_too_many_items_or_body_parts_is_refused_and_not_misread`
+MailTransportCourierImpl.13	MailStubConfig	match	The session, the type, then the source; `transport` procedure 8
+MailTransportCourierImpl.14	MailStubConfig	match	Up to twelve willingnesses, the addresses, then the server's name; `transport` procedure 0
 MailTransportEnvelopeFormatImpl.0	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
 MailTransportEnvelopeFormatImpl.23	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
 MailTransportEnvelopeFormatImpl.24	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
@@ -1256,24 +1256,24 @@ MailTransportEnvelopeFormatImpl.8	MailStubConfig	todo	module read: envelope and 
 MailTransportEnvelopeFormatImpl.11	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
 MailTransportEnvelopeFormatImpl.40	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
 MailTransportEnvelopeFormatImpl.32	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-InbasketCourierImpl.0	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.13	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.15	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.16	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.17	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.14	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.7	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.11	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.10	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.5	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.4	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.3	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.8	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.9	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.6	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.12	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.2	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.1	MailStubConfig	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
+InbasketCourierImpl.0	MailStubConfig	glue	Module start, empty
+InbasketCourierImpl.13	MailStubConfig	match	The arguments of Inbasket 2's procedures 0 to 9; `Service::inbasket`
+InbasketCourierImpl.15	MailStubConfig	differs	Results for RetrieveEnvelope, ChangeBodyPartsStatus (whether the message was deleted, in SDS 14), Logon, MailCheck, MailPoll and GetSize; `Service::inbasket` as SDS 14
+InbasketCourierImpl.16	MailStubConfig	match	inbasketInUse (10) carries the name of who has it, every other error one word; IN_USE in `Service::inbasket`, test `a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder`
+InbasketCourierImpl.17	MailStubConfig	match	Envelope items, status, then one Boolean a body part; `inbasket` procedure 2
+InbasketCourierImpl.14	MailStubConfig	glue	The client's reading of an inbasket envelope
+InbasketCourierImpl.7	MailStubConfig	match	Low and high index, whether to change the user status, the status, the session; `inbasket` procedure 0
+InbasketCourierImpl.11	MailStubConfig	match	Low and high index and the session; `inbasket` procedure 1
+InbasketCourierImpl.10	MailStubConfig	match	The last index, this or next, the session; `inbasket` procedure 2
+InbasketCourierImpl.5	MailStubConfig	fixed	The index, at most 500 changes, the session; a longer list is refused with MAX_PARTS where Drongo read its first 500 and lost its place. Same check as in test `a_post_with_too_many_items_or_body_parts_is_refused_and_not_misread`
+InbasketCourierImpl.4	MailStubConfig	fixed	The index, at most 500 part numbers, the sink, the session; a longer list is refused with MAX_PARTS. The check is the one of test `a_post_with_too_many_items_or_body_parts_is_refused_and_not_misread`
+InbasketCourierImpl.3	MailStubConfig	match	The envelope, its status, which parts are deleted, the message's index; `inbasket` procedure 2
+InbasketCourierImpl.8	MailStubConfig	match	The session, how much is new and there, the anchor; `inbasket` procedure 5
+InbasketCourierImpl.9	MailStubConfig	match	An anchor is five words; `Service::anchor`
+InbasketCourierImpl.6	MailStubConfig	match	A name's three parts as strings; `Name::write`
+InbasketCourierImpl.12	MailStubConfig	match	Inbasket's error argument, one word; `abort`
+InbasketCourierImpl.2	MailStubConfig	match	Two words: new messages, then all; `Service::state`. 11.2 has one routine for this and for a message's status
+InbasketCourierImpl.1	MailStubConfig	match	Up to 500 Booleans; a message has no more parts than MAX_PARTS
 MailStubDispatcherImpl.0	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
 MailStubDispatcherImpl.3	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
 MailStubDispatcherImpl.6	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut

@@ -90,9 +90,10 @@ fn mail_for_a_mailbox_on_another_mail_service_is_sent_there() {
     here.send(mail, &[Recipient { name: john.clone(), id: 3, report: Report::Never }]).unwrap();
     assert_eq!((a.mail.pending_queue_length(), a.mail.forward_queue_length()), (1, 0));
     b.mail.policy.set(Op::ServerInput, true, 3);
-    a.mail.forward.ask_next.store(1, Ordering::Relaxed);
     let end = std::time::Instant::now() + Duration::from_secs(20);
     while b.mail.deliveries(&john.to_string()).unwrap().len() < 2 {
+        // Asked each time round: a loaded machine may miss an answer.
+        a.mail.forward.ask_next.store(1, Ordering::Relaxed);
         assert!(std::time::Instant::now() < end, "the message did not go once B was up");
         let now = crate::store::now_unix();
         ask_due(&a, now);

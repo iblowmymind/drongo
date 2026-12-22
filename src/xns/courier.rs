@@ -231,6 +231,11 @@ impl<'a> Reader<'a> {
         Ok(self.word()? != 0)
     }
 
+    /// The length of a SEQUENCE that may have no more than `most`.
+    pub fn count(&mut self, most: u16) -> Result<u16, Malformed> {
+        self.word().and_then(|n| if n > most { Err(Malformed) } else { Ok(n) })
+    }
+
     /// A STRING: its byte count, the bytes, a pad byte to a word.
     pub fn string(&mut self) -> Result<String, Malformed> {
         let n = usize::from(self.word()?);

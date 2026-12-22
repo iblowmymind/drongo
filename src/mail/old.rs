@@ -21,7 +21,7 @@ mod from_new;
 
 use super::heading::{HEADING_PART, MULTINATIONAL_NOTE, STANDARD_MESSAGE};
 use crate::xns::courier::{Malformed, Reader, Writer};
-pub use from_new::{to_old, NewMessage, UNDELIVERABLE};
+pub use from_new::{to_old, NewMessage, OldForm, UNDELIVERABLE};
 
 /// The old mail attributes (Lafite's \NSMAIL.ATTRIBUTES; the SDS
 /// `DecodeAttribute` table).

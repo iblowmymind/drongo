@@ -36,6 +36,11 @@ mod transport {
     pub const SESSION: u16 = 7;
 }
 
+/// The most body parts and envelope items a call may name
+/// (`MailTransportCourierImpl`, `InbasketCourierImpl`).
+const MAX_PARTS: u16 = crate::mail::MAX_PARTS as u16;
+const MAX_ITEMS: u16 = 100;
+
 /// ServiceError's mediumFull.
 const MEDIUM_FULL: u16 = 3;
 
@@ -399,7 +404,7 @@ impl Service {
             1 => {
                 let n = r.word()?;
                 let mut recipients = Vec::new();
-                for _ in 0..n.min(2000) {
+                for _ in 0..n {
                     let name = RName::read(r)?.addressee();
                     let id = r.word()?;
                     let report = Report::from_word(r.word()?);
@@ -407,11 +412,10 @@ impl Service {
                 }
                 let contents_type = r.long()?;
                 let size = Some(r.long()?).filter(|n| *n != u32::MAX);
-                let kinds = (0..r.word()?.min(500)).map(|_| r.long()).collect::<Result<Vec<_>, _>>()?;
+                let kinds = (0..r.count(MAX_PARTS)?).map(|_| r.long()).collect::<Result<Vec<_>, _>>()?;
                 let (post_anyway, lists) = (r.bool()?, r.bool()?);
                 let start = r.rest();
-                let k = r.word()?;
-                for _ in 0..k.min(100) {
+                for _ in 0..r.count(MAX_ITEMS)? {
                     r.long()?;
                     r.words()?;
                 }
@@ -645,26 +649,33 @@ impl Service {
             // a comment, and no server or client read has it, so Drongo
             // does not either: 9 with a session is not a GetSize and is
             // refused.
+            // Only a Logon asks who the caller is: MailPoll and GetSize look
+            // at the name alone.
             5 | 7 | 9 | 10 => {
                 let slot = Name::read(r)?;
-                let who = match self.credentials(r)? {
-                    Ok(n) => n,
-                    Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
-                };
-                let mailbox = match self.mailbox(&slot, &who) {
-                    // AccessProblem: deliverySlot numbers differ here (noSuchInbasket 2).
-                    Ok(m) => m,
-                    Err(3) => return Ok(abort(ACCESS, &[2])),
-                    Err(p) => return Ok(abort(ACCESS, &[p])),
+                let who = self.credentials(r)?;
+                // AccessProblem: noSuchInbasket is 2 here.
+                let missing = || abort(ACCESS, &[2]);
+                let in_use = |holder: &Name| {
+                    let mut e = Writer::default();
+                    holder.write(&mut e);
+                    Outcome::Abort { error: IN_USE, args: e.done() }
                 };
                 let mut w = Writer::default();
                 match procedure {
                     5 => {
+                        let who = match who {
+                            Ok(n) => n,
+                            Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
+                        };
+                        let mailbox = match self.mailbox(&slot, &who) {
+                            Ok(m) => m,
+                            Err(3) => return Ok(missing()),
+                            Err(p) => return Ok(abort(ACCESS, &[p])),
+                        };
                         // InbasketInUse [user] while another session holds the mailbox.
                         if let Some(holder) = self.store.sessions.holder(&mailbox) {
-                            let mut e = Writer::default();
-                            holder.write(&mut e);
-                            return Ok(Outcome::Abort { error: IN_USE, args: e.done() });
+                            return Ok(in_use(&holder));
                         }
                         let session = Session::Inbasket { mailbox: mailbox.clone(), deleted: BTreeSet::new() };
                         let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
@@ -676,9 +687,16 @@ impl Service {
                         w.bytes(&self.anchor(&mailbox));
                     }
                     7 => {
+                        let Ok((_, mailbox)) = self.slot(&slot) else { return Ok(missing()) };
                         state(&mut w, self.state(&mailbox));
                     }
                     _ => {
+                        let Ok((_, mailbox)) = self.slot(&slot) else { return Ok(missing()) };
+                        // GetSize must have the mailbox to itself, and names
+                        // the inbasket, not who holds it.
+                        if self.store.sessions.holder(&mailbox).is_some() {
+                            return Ok(in_use(&slot));
+                        }
                         let size: u32 = self.store.deliveries(&mailbox).unwrap_or_default().iter().map(|d| d.message.parts.iter().map(|p| p.1).sum::<u32>()).sum();
                         w.long(size);
                     }
@@ -737,8 +755,8 @@ impl Service {
             // workstation that stops half way finds it new again.
             8 => {
                 let index = r.long()?;
-                let n = r.word()?;
-                let parts: Vec<usize> = (0..n.min(500)).map(|_| r.word().map(usize::from)).collect::<Result<_, _>>()?;
+                let n = r.count(MAX_PARTS)?;
+                let parts: Vec<usize> = (0..n).map(|_| r.word().map(usize::from)).collect::<Result<_, _>>()?;
                 let sink = r.bulk()?;
                 let t = Self::read_session(r)?;
                 let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
@@ -779,8 +797,8 @@ impl Service {
             // at Logoff, as Delete's is.
             3 => {
                 let index = r.long()?;
-                let n = r.word()?;
-                let changes: Vec<(u16, bool)> = (0..n.min(500)).map(|_| Ok((r.word()?, r.bool()?))).collect::<Result<_, Malformed>>()?;
+                let n = r.count(MAX_PARTS)?;
+                let changes: Vec<(u16, bool)> = (0..n).map(|_| Ok((r.word()?, r.bool()?))).collect::<Result<_, Malformed>>()?;
                 let t = Self::read_session(r)?;
                 let Some((m, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
                 let Some(d) = all.into_iter().find(|d| d.index == index) else {

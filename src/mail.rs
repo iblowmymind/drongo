@@ -401,7 +401,6 @@ impl Store {
 
     /// The body parts `which` (all if empty) of a message, one after another.
     pub fn content(&self, m: &Message, which: &[usize]) -> Result<Vec<u8>> {
-        self.stats.waited(stats::Fate::Read, crate::store::now_unix() - m.posted);
         let all: Vec<usize> = (0..m.parts.len()).collect();
         let mut out = Vec::new();
         for &n in if which.is_empty() { &all } else { which } {
@@ -412,13 +411,22 @@ impl Store {
         Ok(out)
     }
 
+    /// Change a message's status.  A new message made known counts as read
+    /// in Show Delays (`InbasketServerImpl.ChangeMessageStatus`).
     pub fn set_status(&self, mailbox: &str, index: u32, user_status: Option<u16>, known: bool) -> Result<()> {
-        let c = self.db.lock();
-        if let Some(s) = user_status {
-            c.execute("UPDATE deliveries SET user_status = ?3 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index, s])?;
-        }
-        if known {
-            c.execute("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index])?;
+        let read: Option<i64> = {
+            let c = self.db.lock();
+            if let Some(s) = user_status {
+                c.execute("UPDATE deliveries SET user_status = ?3 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index, s])?;
+            }
+            if known {
+                c.query_row("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2 AND known = 0 RETURNING message", params![mailbox, index], |r| r.get(0)).optional()?
+            } else {
+                None
+            }
+        };
+        if let Some(m) = read.map(|id| self.message(id)).transpose()?.flatten() {
+            self.stats.waited(stats::Fate::Read, crate::store::now_unix() - m.posted);
         }
         Ok(())
     }
@@ -436,17 +444,20 @@ impl Store {
         Ok(())
     }
 
-    /// Take messages `low..=high` out of a mailbox.
+    /// Take messages `low..=high` out of a mailbox.  One that is still new
+    /// counts as read too (`InbasketServerImpl.Delete`).
     pub fn delete(&self, mailbox: &str, low: u32, high: u32) -> Result<()> {
-        let gone: Vec<Message> = self.deliveries(mailbox)?.into_iter().filter(|d| (low..=high).contains(&d.index)).map(|d| d.message).collect();
+        let gone: Vec<Delivery> = self.deliveries(mailbox)?.into_iter().filter(|d| (low..=high).contains(&d.index)).collect();
         self.db.lock().execute("DELETE FROM deliveries WHERE mailbox = ?1 AND idx BETWEEN ?2 AND ?3", params![mailbox, low, high])?;
         let now = crate::store::now_unix();
-        for m in &gone {
-            self.stats.waited(stats::Fate::Deleted, now - m.posted);
+        for d in &gone {
+            if !d.known {
+                self.stats.waited(stats::Fate::Read, now - d.message.posted);
+            }
+            self.stats.waited(stats::Fate::Deleted, now - d.message.posted);
         }
-        let ids: Vec<i64> = gone.into_iter().map(|m| m.id).collect();
-        for id in ids {
-            self.collect(id)?;
+        for d in gone {
+            self.collect(d.message.id)?;
         }
         Ok(())
     }

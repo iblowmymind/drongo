@@ -21,6 +21,10 @@ mod inbasket1 {
     pub const TRANSFER: u16 = 7;
 }
 
+/// The most recipients, and the most envelope items, a post may have
+/// (`MTBCImpl`).
+const MAX_SEQUENCE: u16 = 500;
+
 /// The disposition of MailTransport 4's procedure 3 that leaves the message
 /// in the mailbox.
 const KEEP: u16 = 2;
@@ -49,6 +53,10 @@ fn old_reason(why: Invalid) -> u16 {
 /// A message's status as Inbasket 1 says it (`ConvertToOldStatus`): the
 /// received mark (user status bit 0x4000) first, then known, else new.
 const RECEIVED_BIT: u16 = 0x4000;
+/// The user status bit of a message an old client deleted without having
+/// been given all of it: it stays for newer clients, and version 1
+/// sessions no longer see it (`DeleteIt`, `SetInvisibleStatus`).
+const INVISIBLE_BIT: u16 = 0x8000;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum OldStatus {
     New = 0,
@@ -148,12 +156,17 @@ fn problem(report: &report::Report) -> Option<Vec<u8>> {
     Some(w.done())
 }
 
-/// A message's body parts as an old client or Mail Service takes them: the
-/// serialized file and its attributes; a message that is not a standard one
+/// The messages a version 1 session may see (`MakeMapEnumProc`).
+fn visible(all: &[Delivery]) -> impl Iterator<Item = u32> + '_ {
+    all.iter().filter(|d| d.user_status & INVISIBLE_BIT == 0).map(|d| d.index)
+}
+
+/// A message's body parts as an old client or Mail Service takes them; a
+/// message that is not a standard one
 /// goes as it is.
-pub(super) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> (Vec<u8>, Vec<old::Attribute>) {
+pub(super) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> old::OldForm {
     if contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
-        return (parts.concat(), Vec::new());
+        return old::OldForm { file: parts.concat(), attributes: Vec::new(), whole: true };
     }
     let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().map(|p| p.0).zip(parts).collect();
     let report = (m.contents_type == crate::mail::heading::REPORT).then(|| optional_item(&m.optional, report::ITEM)).flatten();
@@ -169,7 +182,7 @@ pub(super) fn reports_deliveries(m: &crate::mail::Message) -> bool {
 
 impl Service {
     /// The message as an old client sees it.
-    fn old_content(&self, d: &Delivery) -> (Vec<u8>, Vec<old::Attribute>) {
+    fn old_content(&self, d: &Delivery) -> old::OldForm {
         let parts = (0..d.message.parts.len()).map(|n| self.store.part(&d.message, n).unwrap_or_default()).collect();
         content(&self.dir.db, &d.message, parts)
     }
@@ -227,12 +240,12 @@ impl Service {
                     Err(why) => return Ok(refused(SERVICE, why)),
                 };
                 let who = self.credentials(r)?;
-                let n = r.word()?;
-                let recipients: Vec<Name> = (0..n.min(500)).map(|_| Name::read(r)).collect::<Result<_, _>>()?;
+                let n = r.count(MAX_SEQUENCE)?;
+                let recipients: Vec<Name> = (0..n).map(|_| Name::read(r)).collect::<Result<_, _>>()?;
                 let (post_anyway, lists) = (r.bool()?, r.bool()?);
                 let contents_type = old::new_contents_type(r.long()?);
                 let mut optional = Writer::default();
-                let k = r.word()?.min(100);
+                let k = r.count(MAX_SEQUENCE)?;
                 optional.word(k);
                 for _ in 0..k {
                     optional.long(r.long()?).words(&r.words()?);
@@ -334,7 +347,7 @@ impl Service {
                         w.bool(true).word(0);
                     }
                     Some(d) => {
-                        let size = self.old_content(&d).0.len();
+                        let size = self.old_content(&d).file.len();
                         w.bool(false).bytes(&envelope(&self.dir.server, &d.message, size));
                     }
                 }
@@ -349,7 +362,7 @@ impl Service {
                     Ok(d) => d,
                     Err(p) => return Ok(abort(SESSION, &[p])),
                 };
-                let data = d.map(|d| self.old_content(&d).0).unwrap_or_default();
+                let data = d.map(|d| self.old_content(&d).file).unwrap_or_default();
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -382,8 +395,6 @@ impl Service {
         })
     }
 
-    /// The Inbasket 1 mailbox a session holds, its messages, and the
-    /// range read before it (which must not run backwards).
     /// The mailbox of a version 1 session, and what the session sees there.
     fn session1(&self, r: &mut Reader) -> Result<Option<(u32, String, Seen)>, Malformed> {
         let t = Self::read_session(r)?;
@@ -435,12 +446,17 @@ impl Service {
             5 | 7 => {
                 let who = self.credentials(r)?;
                 let slot = Name::read(r)?;
-                if procedure == 5 {
-                    for _ in 0..4 {
-                        r.word()?;
-                    }
-                    r.bool()?;
+                if procedure == 7 {
+                    // Only whether the mailbox is here; and no message at
+                    // all is told when none is new (`Poll`).
+                    let Ok((_, mailbox)) = self.slot(&slot) else { return Ok(abort(ACCESS, &[access::NO_SUCH_RECIPIENT])) };
+                    let (new, total) = self.state(&mailbox);
+                    return Ok(Outcome::Return(Self::old_state(if new == 0 { 0 } else { total })));
                 }
+                for _ in 0..4 {
+                    r.word()?;
+                }
+                r.bool()?;
                 let who = match who {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
@@ -450,16 +466,11 @@ impl Service {
                     Err(3) => return Ok(abort(ACCESS, &[access::NO_SUCH_RECIPIENT])),
                     Err(_) => return Ok(abort(ACCESS, &[access::INSUFFICIENT])),
                 };
-                if procedure == 7 {
-                    // No message at all is told when none is new (`Poll`).
-                    let (new, total) = self.state(&mailbox);
-                    return Ok(Outcome::Return(Self::old_state(if new == 0 { 0 } else { total })));
-                }
                 if self.store.sessions.holder(&mailbox).is_some() {
                     return Ok(abort(ACCESS, &[access::IN_USE]));
                 }
                 let mut seen = Seen::default();
-                seen.update(self.store.deliveries(&mailbox).unwrap_or_default().iter().map(|d| d.index));
+                seen.update(visible(&self.store.deliveries(&mailbox).unwrap_or_default()));
                 let session = Session::OldInbasket { mailbox: mailbox.clone(), seen };
                 let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
@@ -484,7 +495,7 @@ impl Service {
                 let Some((t, m, _)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let there = self.store.deliveries(&m).unwrap_or_default();
                 let last = self.in_old_inbasket(t, |_, seen| {
-                    seen.update(there.iter().map(|d| d.index));
+                    seen.update(visible(&there));
                     seen.last()
                 });
                 let Some(last) = last else { return Ok(abort(SESSION, &[0])) };
@@ -493,11 +504,15 @@ impl Service {
                 Outcome::Return(w.done())
             }
             // ChangeStatus [session, range, status]; Delete [session, range],
-            // which is done at once.
+            // which is done at once.  Unlike List's, their range names its
+            // last message always: 0 there is before the first.
             0 | 1 => {
                 let Some((t, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let (first, last) = Self::range(r)?;
                 let status = if procedure == 0 { Some(OldStatus::read(r)?) } else { None };
+                if last < first {
+                    return Ok(abort(INVALID_INDEX, &[last]));
+                }
                 let chosen = match seen.range(first, last) {
                     Ok(chosen) => chosen,
                     Err(NoSuchPosition(p)) => return Ok(abort(INVALID_INDEX, &[p])),
@@ -505,7 +520,13 @@ impl Service {
                 let done = match status {
                     None => {
                         self.in_old_inbasket(t, |_, seen| seen.delete(first, last));
-                        chosen.iter().try_for_each(|&(_, index)| self.store.delete(&m, index, index))
+                        self.at(&m, &chosen).iter().try_for_each(|(p, d)| {
+                            if seen.partial(*p) {
+                                self.store.set_status(&m, d.index, Some(d.user_status | INVISIBLE_BIT), true)
+                            } else {
+                                self.store.delete(&m, d.index, d.index)
+                            }
+                        })
                     }
                     // Any status makes the message known, and only
                     // "received" is kept beside that: nothing makes a
@@ -531,11 +552,11 @@ impl Service {
             // [index, transport envelope, inbasket envelope, the mail
             // attributes asked for], one per segment (`SerializeListStream`).
             2 => {
-                let Some((_, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let Some((t, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let (first, last) = Self::range(r)?;
                 let (transport, inbasket) = (r.bool()?, r.bool()?);
-                let n = r.word()?;
-                let wanted: Vec<u32> = (0..n.min(500)).map(|_| r.long()).collect::<Result<_, _>>()?;
+                let n = r.count(MAX_SEQUENCE)?;
+                let wanted: Vec<u32> = (0..n).map(|_| r.long()).collect::<Result<_, _>>()?;
                 let sink = r.bulk()?;
                 let chosen = match seen.range(first, last) {
                     Ok(chosen) => chosen,
@@ -543,10 +564,13 @@ impl Service {
                 };
                 let mut w = Writer::default();
                 for (position, d) in self.at(&m, &chosen) {
-                    let (content, attributes) = self.old_content(&d);
+                    let form = self.old_content(&d);
+                    if !form.whole {
+                        self.in_old_inbasket(t, |_, seen| seen.note_partial(position));
+                    }
                     w.word(0).word(1).word(position);
                     if transport {
-                        w.bytes(&envelope(&self.dir.server, &d.message, content.len()));
+                        w.bytes(&envelope(&self.dir.server, &d.message, form.file.len()));
                     } else {
                         w.word(0);
                     }
@@ -556,12 +580,10 @@ impl Service {
                         w.word(0);
                     }
                     // One item for each attribute asked for, empty when
-                    // the message lacks it; none for other contents.
-                    let standard = contents_type(&d.message) == crate::mail::heading::STANDARD_MESSAGE;
-                    let asked = if standard { wanted.as_slice() } else { &[] };
-                    w.word(asked.len() as u16);
-                    for t in asked {
-                        old_item(&mut w, *t, attributes.iter().find(|a| a.0 == *t).map_or(&[], |a| a.1.as_slice()));
+                    // the message lacks it, as other contents lack all.
+                    w.word(n);
+                    for t in &wanted {
+                        old_item(&mut w, *t, form.attributes.iter().find(|a| a.0 == *t).map_or(&[], |a| a.1.as_slice()));
                     }
                 }
                 w.word(1).word(0);
@@ -574,7 +596,7 @@ impl Service {
             // Retrieve [session, index, contentsType, sink] -> [transport
             // envelope, inbasket envelope], the message as bulk data.
             8 => {
-                let Some((_, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let Some((t, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let position = r.word()?;
                 let asked = r.long()?;
                 let sink = r.bulk()?;
@@ -586,7 +608,10 @@ impl Service {
                     w.long(kind);
                     return Ok(Outcome::Abort { error: CONTENTS_TYPE_MISMATCH, args: w.done() });
                 }
-                let (content, _) = self.old_content(&d);
+                let old::OldForm { file: content, whole, .. } = self.old_content(&d);
+                if !whole {
+                    self.in_old_inbasket(t, |_, seen| seen.note_partial(position));
+                }
                 let mut w = Writer::default();
                 w.bytes(&envelope(&self.dir.server, &d.message, content.len())).bytes(&Self::inbasket_envelope(&d));
                 match sink {

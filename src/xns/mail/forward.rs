@@ -243,7 +243,7 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
             line.close();
             return Err(Failure::TooComplex);
         }
-        let content = super::old::content(&server.chs, m, parts).0;
+        let content = super::old::content(&server.chs, m, parts).file;
         let args = old_arguments(&me, &them, m, content.len(), &credentials);
         reply = line.call(PROGRAM, 2, FORWARD_MESSAGE, &args, Some(&old_stream(&me, m, &w.recipients, &content)));
     }

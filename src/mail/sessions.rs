@@ -44,6 +44,8 @@ pub struct Seen(Vec<Seat>);
 struct Seat {
     index: u32,
     deleted: bool,
+    /// The client was given less than the whole message.
+    partial: bool,
 }
 
 /// The position InvalidIndex names.
@@ -54,7 +56,7 @@ impl Seen {
     /// Add the messages that came after the last one seen.
     pub fn update(&mut self, indices: impl IntoIterator<Item = u32>) {
         let last = self.0.last().map_or(0, |s| s.index);
-        self.0.extend(indices.into_iter().filter(|&index| index > last).map(|index| Seat { index, deleted: false }));
+        self.0.extend(indices.into_iter().filter(|&index| index > last).map(|index| Seat { index, deleted: false, partial: false }));
     }
 
     /// The last position.
@@ -84,6 +86,19 @@ impl Seen {
     /// Every message left, as `range` gives them.
     pub fn all(&self) -> Vec<(u16, u32)> {
         self.range(1, self.last()).unwrap_or_default()
+    }
+
+    /// The client was given less of the message at `position` than there is
+    /// (`OperateOnRange` keeps a bit for each).
+    pub fn note_partial(&mut self, position: u16) {
+        if let Some(s) = usize::from(position).checked_sub(1).and_then(|p| self.0.get_mut(p)) {
+            s.partial = true;
+        }
+    }
+
+    /// Whether the client was given less than the whole message.
+    pub fn partial(&self, position: u16) -> bool {
+        usize::from(position).checked_sub(1).and_then(|p| self.0.get(p)).is_some_and(|s| s.partial)
     }
 
     pub fn delete(&mut self, first: u16, last: u16) {

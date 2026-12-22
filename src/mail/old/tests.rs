@@ -6,7 +6,8 @@ use crate::mail::heading::IA5_NOTE;
 const TOM: &str = "Tom Sawyer:Dunnock:Xerox";
 
 fn converted(parts: &[(u32, Vec<u8>)]) -> (Vec<u8>, Vec<Attribute>) {
-    to_old(&NewMessage { parts, originator: TOM, report: None, owners: &|_| Vec::new() })
+    let form = to_old(&NewMessage { parts, originator: TOM, report: None, owners: &|_| Vec::new() });
+    (form.file, form.attributes)
 }
 
 /// A note as Lafite's \NSMAIL.SEND.MESSAGE.CONTENT sends it: version 2,
@@ -260,9 +261,12 @@ fn a_body_file_keeps_its_own_size_and_type_but_not_its_name() {
     let heading = heading_part(&[(new::SUBJECT, string("Plan"))]);
     let body = own(vec![(attr::SUBJECT, string("File")), (attr::BODY_SIZE, long(3)), (attr::BODY_TYPE, long(4353))]);
     let (file, attributes) = converted(&[(HEADING_PART, heading.clone()), (OTHER_NS_FILE, body)]);
-    let h = decode(&attributes);
+    let tree = read_file(&file).unwrap();
+    let h = decode(&tree.attributes);
     assert_eq!((h.subject.as_str(), h.body_size, h.body_type), ("Plan", 3, 4353));
-    assert_eq!(read_file(&file).unwrap().version, 3);
+    assert_eq!(tree.version, 3);
+    let listed = decode(&attributes);
+    assert_eq!((listed.body_size, listed.body_type), (50, 3), "List tells what the message says, not the file");
     let body = own(Vec::new());
     let size = body.len() as u32;
     let h = decode(&converted(&[(HEADING_PART, heading), (OTHER_NS_FILE, body)]).1);
@@ -293,7 +297,7 @@ fn failed(w: &mut Writer, names: &[(&str, u16)]) {
 
 fn read_report(report: &[u8]) -> OldHeading {
     let owners = |list: &Name| vec![Name::new("Owner", &list.domain, &list.organization)];
-    decode(&to_old(&NewMessage { parts: &[], originator: "Mail:Dunnock:Xerox", report: Some(report), owners: &owners }).1)
+    decode(&to_old(&NewMessage { parts: &[], originator: "Mail:Dunnock:Xerox", report: Some(report), owners: &owners }).attributes)
 }
 
 /// `MakeOldReportAttributes`, `GetBadGroupText`.
@@ -368,6 +372,6 @@ fn a_heading_whose_forwarded_messages_are_missing_is_left_out() {
     failed(&mut kind, &[("Ghost:Dunnock:Xerox", 0)]);
     let report = report_item(&kind.done());
     let parts = [(HEADING_PART, heading_with_forwards(&[forwarded("Al:Dunnock:Xerox", 0x9d00_0000, &[], &[2], None)]))];
-    let h = decode(&to_old(&NewMessage { parts: &parts, originator: "Mail:Dunnock:Xerox", report: Some(&report), owners: &|_| Vec::new() }).1);
+    let h = decode(&to_old(&NewMessage { parts: &parts, originator: "Mail:Dunnock:Xerox", report: Some(&report), owners: &|_| Vec::new() }).attributes);
     assert_eq!((h.from[0].as_str(), h.subject.as_str(), h.note.as_str()), ("Al:Dunnock:Xerox", UNDELIVERABLE, ""));
 }

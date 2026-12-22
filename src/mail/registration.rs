@@ -13,8 +13,8 @@ use crate::xns::courier::{Malformed, Reader, Writer};
 /// The contents type of the mail one Mail Service sends another about a
 /// mailbox that moved (`SendMailboxUpdate`, `HandleUpdate`).
 pub const MAILBOX_UPDATE: u32 = 3;
-/// How many Mail Services of a mailboxes property are looked at.
-const MAX_SERVERS: u16 = 10;
+/// How many Mail Services a mailboxes property names at most.
+const MAX_SERVERS: u16 = 5;
 
 /// Why a mailbox could not be given or taken.
 #[derive(Debug)]

@@ -561,7 +561,7 @@ fn report_heading(m: &NewMessage, r: &report::Report) -> OldHeading {
 /// (`AppendForwardedMessagesToNote`), and last a line for each cause of
 /// something being left out (`PrependTooComplexMessage`, which in spite of
 /// its name appends).
-fn old_message(m: &NewMessage) -> (OldHeading, Option<Tree>) {
+fn old_message(m: &NewMessage) -> (OldHeading, Option<Tree>, LeftOut) {
     let report = m.report.and_then(report::Report::read);
     let mut left_out = LeftOut { part: !fits_old_envelope(report.as_ref()), ..LeftOut::default() };
     let parts = if is_bare_forwarding(m.parts) { &[] } else { m.parts };
@@ -626,7 +626,7 @@ fn old_message(m: &NewMessage) -> (OldHeading, Option<Tree>) {
         note.push_str(&format!("[{}].\r\r", words::TOO_COMPLEX));
     }
     h.note = note;
-    (h, body)
+    (h, body, left_out)
 }
 
 /// A heading's old attributes, those it has, in the order SDS writes them
@@ -648,14 +648,26 @@ fn attributes_of(h: &OldHeading) -> Vec<Attribute> {
     a
 }
 
-/// A MailFormat 3 message as an old client reads it: the serialized file,
-/// and its attributes (for Inbasket 1's List).  The heading's attributes
-/// take the place of the body file's of the same type, but the file's own
+/// A message in an old client's form.
+pub struct OldForm {
+    /// The serialized file.
+    pub file: Vec<u8>,
+    /// The mail attributes Inbasket 1's List may ask for.
+    pub attributes: Vec<Attribute>,
+    /// Whether the message is all there: false when a part, an attribute or
+    /// a report's news is left out (`MSFormatConversion`'s signal, which
+    /// notes in a character set or of a length that don't fit don't raise).
+    pub whole: bool,
+}
+
+/// A MailFormat 3 message as an old client reads it.  The heading's
+/// attributes take the place of the body file's of the same type, but the file's own
 /// size and type stay (`MergeMailingAndFilingAttributes`).
-pub fn to_old(m: &NewMessage) -> (Vec<u8>, Vec<Attribute>) {
-    let (h, body) = old_message(m);
+pub fn to_old(m: &NewMessage) -> OldForm {
+    let (h, body, left_out) = old_message(m);
     let mut body = body.unwrap_or_default();
-    let mut attributes = attributes_of(&h);
+    let own = attributes_of(&h);
+    let mut attributes = own.clone();
     for (kind, value) in std::mem::take(&mut body.attributes) {
         match attributes.iter_mut().find(|a| a.0 == kind) {
             Some(a) if kind == attr::BODY_SIZE || kind == attr::BODY_TYPE => a.1 = value,
@@ -663,6 +675,6 @@ pub fn to_old(m: &NewMessage) -> (Vec<u8>, Vec<Attribute>) {
             None => attributes.push((kind, value)),
         }
     }
-    body.attributes.clone_from(&attributes);
-    (write_file(&body), attributes)
+    body.attributes = attributes;
+    OldForm { file: write_file(&body), attributes: own, whole: !left_out.part }
 }

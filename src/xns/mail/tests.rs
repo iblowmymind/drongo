@@ -162,6 +162,44 @@ fn get_size_answers_as_procedure_9_and_10() {
     }
 }
 
+#[test]
+fn an_inbasket_poll_or_size_does_not_ask_who_asks_and_the_size_needs_the_mailbox_free() {
+    let s = service("inbasket-poll");
+    post_hello(&s, &["John Smith"]);
+    let ask = |inbox: &str, procedure: u16, who: &str, password: &str| {
+        let mut w = Writer::default();
+        Name::new(inbox, "Dunnock", "Xerox").write(&mut w);
+        agent(&mut w, who, password);
+        s.call_inbasket(2, procedure, &w.done())
+    };
+    assert_eq!(returned(ask("John Smith", 7, "Tom Sawyer", "not it")), [0, 1, 0, 1]);
+    assert_eq!(returned(ask("John Smith", 9, "Tom Sawyer", "not it")), [0, 0, 0, 5]);
+    assert_eq!(ask("Nobody", 7, "Tom Sawyer", "fence"), Outcome::Abort { error: inbasket::ACCESS, args: vec![0, 2] });
+    returned(ask("John Smith", 5, "John Smith", "secret"));
+    assert_eq!(returned(ask("John Smith", 7, "John Smith", "secret")), [0, 1, 0, 1], "a poll does not mind the session");
+    assert!(matches!(ask("John Smith", 9, "John Smith", "secret"), Outcome::Abort { error: inbasket::IN_USE, .. }));
+}
+
+/// Show Delays: a message is read when it stops being new
+/// (`InbasketServerImpl.ChangeMessageStatus`, `Delete`), not when its
+/// contents are fetched.
+#[test]
+fn a_message_counts_as_read_once_when_it_becomes_known_or_is_deleted_new() {
+    const MAILBOX: &str = "John Smith:Dunnock:Xerox";
+    let s = service("read-counts");
+    post_hello(&s, &["John Smith"]);
+    post_hello(&s, &["John Smith"]);
+    let counts = || s.store.stats.snapshot().delays.map(|f| f.iter().sum::<u64>());
+    let first = s.store.deliveries(MAILBOX).unwrap().remove(0);
+    s.store.content(&first.message, &[]).unwrap();
+    assert_eq!(counts(), [2, 0, 0], "delivered, read, deleted");
+    s.store.set_status(MAILBOX, 1, None, true).unwrap();
+    s.store.set_status(MAILBOX, 1, Some(5), true).unwrap();
+    assert_eq!(counts(), [2, 1, 0]);
+    s.store.delete(MAILBOX, 1, 2).unwrap();
+    assert_eq!(counts(), [2, 2, 2]);
+}
+
 /// GlobalView's New Mail: Logon, RetrieveEnvelopes for the next message,
 /// RetrieveBodyParts, ChangeBodyPartsStatus deleting every body part, then
 /// RetrieveEnvelopes again until an empty envelope says there is no more.
@@ -652,7 +690,7 @@ fn the_version_2_stream_sent_is_the_one_read() {
     let s = service("old-sent");
     let id = s.store.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(5, vec![0, 2, b'H', b'i'])], &["Tom Sawyer:Dunnock:Xerox".into()]).unwrap();
     let m = s.store.message(id).unwrap().unwrap();
-    let stream = super::forward::old_stream(&s.dir.server, &m, &[wants(&Name::new("John Smith", "Dunnock", "Xerox"), 0, Report::Never)], &super::old::content(&s.dir.db, &m, vec![vec![0, 2, b'H', b'i']]).0);
+    let stream = super::forward::old_stream(&s.dir.server, &m, &[wants(&Name::new("John Smith", "Dunnock", "Xerox"), 0, Report::Never)], &super::old::content(&s.dir.db, &m, vec![vec![0, 2, b'H', b'i']]).file);
     let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&s.dir.server.clone(), 100, true)) else { panic!("ForwardMessage takes the stream") };
     assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
     let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();
@@ -912,4 +950,39 @@ fn a_range_with_a_missing_message_is_an_index_error_and_changes_nothing() {
 fn message_ids_of_two_mail_services_differ() {
     let [a, b] = ["A", "B"].map(|n| message_id(&Name::new(n, "Dunnock", "Xerox"), 1));
     assert_ne!(a, b);
+}
+
+/// The describers of `MailTransportCourierImpl` and `MTBCImpl` refuse a
+/// sequence that is too long; the rest of the call must not be read out of
+/// step behind the part of it that would fit.
+#[test]
+fn a_post_with_too_many_items_or_body_parts_is_refused_and_not_misread() {
+    let s = service("too-many");
+    let post = |parts: u16, items: u16| {
+        let mut w = Writer::default();
+        w.word(1).word(0);
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        w.word(1).word(0).long(4).long(u32::MAX).word(parts);
+        for _ in 0..parts {
+            w.long(0);
+        }
+        w.bool(false).bool(true).word(items);
+        for _ in 0..items {
+            w.long(1000).word(0);
+        }
+        agent(&mut w, "Tom Sawyer", "fence");
+        s.call_transport(5, 1, &w.done())
+    };
+    returned(post(500, 100));
+    for o in [post(501, 0), post(0, 101)] {
+        assert!(matches!(o, Outcome::Reject(Reject::InvalidArguments)), "{o:?}");
+    }
+}
+
+/// A post may name as many recipients as a sequence holds.
+#[test]
+fn a_post_takes_more_than_two_thousand_recipients() {
+    let s = service("many");
+    let to = vec!["John Smith"; 2500];
+    returned(begin_post(&s, &to, false));
 }

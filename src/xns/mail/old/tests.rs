@@ -207,8 +207,8 @@ fn an_inbasket_1_session_counts_positions_from_its_own_logon() {
     for (range, wrong) in [([0, 1], 0), ([4, 4], 4), ([1, 4], 4)] {
         assert_eq!(call1(&s, 1, &ib, &words(&range)), bad(wrong));
     }
-    returned(call1(&s, 1, &ib, &words(&[1, 0])));
-    assert_eq!(call1(&s, 1, &ib, &words(&[1, 0])), bad(1), "one message, already deleted");
+    returned(call1(&s, 1, &ib, &words(&[1, 1])));
+    assert_eq!(call1(&s, 2, &ib, &words(&[1, 0, 0, 0, 0, 1])), bad(1), "one message, already deleted");
     returned(call1(&s, 1, &ib, &words(&[1, 1])));
     assert_eq!(returned(call1(&s, 3, &ib, &words(&[0]))), [0, 2], "the others keep their positions");
 
@@ -260,4 +260,78 @@ fn an_inbasket_1_mailpoll_tells_no_message_when_none_is_new() {
     assert_eq!(poll(), [0, 1, 0, 0, 0, 1, 0, 1]);
     s.store.set_status("John Smith:Dunnock:Xerox", 1, None, true).unwrap();
     assert_eq!(poll(), [0, 0, 0, 0, 0, 1, 0, 1]);
+}
+
+/// `DeleteIt`: a message that an old client was given without all its parts
+/// must not be lost by its Delete.
+#[test]
+fn a_message_an_old_client_could_not_read_whole_stays_for_newer_ones_when_it_deletes_it() {
+    const MAILBOX: &str = "John Smith:Dunnock:Xerox";
+    let s = service("partial");
+    let heading = Writer::default().word(0).done();
+    let john = Recipient { name: Name::new("John Smith", "Dunnock", "Xerox"), id: 0, report: Report::NonDelivery };
+    let tom = Name::new("Tom Sawyer", "Dunnock", "Xerox");
+    let post = |parts: &[(u32, Vec<u8>)]| {
+        s.router().post(Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: crate::mail::heading::STANDARD_MESSAGE, optional: &[0, 0], parts }, std::slice::from_ref(&john)).unwrap();
+    };
+    post(&[(0, heading.clone()), (9999, vec![1, 2])]);
+    post(&[(0, heading.clone()), (9999, vec![1, 2])]);
+    let ib = logon1(&s);
+    // The first is retrieved, the second not.
+    assert!(matches!(call1(&s, 8, &ib, &Writer::default().word(1).long(0).word(1).done()), Outcome::ReturnWithBulk { .. }));
+    returned(call1(&s, 1, &ib, &Writer::default().word(1).word(2).done()));
+    assert_eq!(returned(call1(&s, 3, &ib, &[0, 1])), [0, 0], "neither is left in the session");
+    let left = s.store.deliveries(MAILBOX).unwrap();
+    assert_eq!(left.iter().map(|d| (d.index, d.user_status, d.known)).collect::<Vec<_>>(), [(1, 0x8000, true)]);
+    returned(call1(&s, 4, &ib, &[]));
+    let ib = logon1(&s);
+    assert_eq!(returned(call1(&s, 6, &ib, &[]))[..2], [0, 0], "old clients see it no more");
+}
+
+#[test]
+fn an_inbasket_1_change_or_delete_whose_range_ends_before_it_starts_is_refused() {
+    let s = service("backwards");
+    returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", "a", "b")));
+    let ib = logon1(&s);
+    assert!(matches!(call1(&s, 1, &ib, &[0, 1, 0, 0]), Outcome::Abort { error: 4, args } if args == [0, 0]));
+    assert!(matches!(call1(&s, 0, &ib, &[0, 1, 0, 0, 0, 1]), Outcome::Abort { error: 4, args } if args == [0, 0]));
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1);
+}
+
+#[test]
+fn an_inbasket_1_list_has_empty_items_for_contents_that_are_not_a_standard_message() {
+    let s = service("other-contents");
+    let john = Recipient { name: Name::new("John Smith", "Dunnock", "Xerox"), id: 0, report: Report::NonDelivery };
+    s.router().post(Mail { originator: None, return_to: None, contents_type: 77, optional: &[0, 0], parts: &[(0, vec![1, 2])] }, &[john]).unwrap();
+    let ib = logon1(&s);
+    let mut w = Writer::default();
+    w.word(1).word(0).bool(false).bool(false).word(1).long(9).word(1);
+    let Outcome::ReturnWithBulk { bulk, .. } = call1(&s, 2, &ib, &w.done()) else { panic!("List sends a stream") };
+    assert_eq!(bulk, Writer::default().word(0).word(1).word(1).word(0).word(0).word(1).long(9).word(0).word(1).word(0).done());
+}
+
+#[test]
+fn an_inbasket_1_mailpoll_does_not_ask_who_asks() {
+    let s = service("poll1-anyone");
+    let mut w = Writer::default();
+    agent(&mut w, "Tom Sawyer", "not it");
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    assert_eq!(returned(s.call_inbasket(1, 7, &w.done())), [0, 0, 0, 0, 0, 1, 0, 1]);
+}
+
+#[test]
+fn an_inbasket_1_list_for_too_many_attributes_is_refused() {
+    let s = service("too-many");
+    let ib = logon1(&s);
+    let ask = |n: u16| {
+        let mut w = Writer::default();
+        w.word(1).word(0).bool(false).bool(false).word(n);
+        for _ in 0..n {
+            w.long(9);
+        }
+        w.word(0);
+        call1(&s, 2, &ib, &w.done())
+    };
+    assert!(matches!(ask(500), Outcome::Abort { error: 4, .. }), "an empty mailbox has no message 1");
+    assert_eq!(ask(501), Outcome::Reject(Reject::InvalidArguments));
 }
