@@ -213,11 +213,14 @@ fn medium(v: &Value) -> Option<Medium> {
     Some(Medium { name, size: millimeters(x).zip(millimeters(y)) })
 }
 
-/// A paper's name as an identifier can spell it: "usletter", "isob4".
+/// A paper's name as an identifier can spell it: "usletter", "isob4".  The
+/// names other Xerox printers give Letter and Legal are the same paper to
+/// SDS 14's.
 fn spelled(name: &str) -> String {
     let plain: String = name.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase()).collect();
     match plain.as_str() {
-        "letter" | "legal" => format!("us{plain}"),
+        "letter" | "officeletter" | "4020letterwhite" => "usletter".into(),
+        "legal" | "officelegal" | "4020legalwhite" => "uslegal".into(),
         _ => plain,
     }
 }
@@ -472,12 +475,15 @@ mod tests {
     }
 
     #[test]
-    fn a_medium_is_found_by_its_name_or_its_size_and_2_1_describes_it_in_turn() {
+    fn a_medium_is_found_by_any_of_its_names_or_its_size_and_2_1_describes_it_in_turn() {
         let paper = |v| medium(&v).unwrap().paper(&held()).map(|p| p.name);
         let named = |name: Value| vector(vec![id("mediumname"), name]);
         assert_eq!(paper(named(id("defaultmedium"))), Some("Letter"));
         assert_eq!(paper(named(vector(vec![id("xerox"), id("uslegal")]))), Some("Legal"));
         assert_eq!(paper(named(id("a3"))), None);
+        for (other, held) in [("officeLetter", "Letter"), ("4020letterwhite", "Letter"), ("officeLegal", "Legal"), ("4020legalwhite", "Legal")] {
+            assert_eq!(paper(named(vector(vec![id("xerox"), id(other)]))), Some(held), "{other}");
+        }
         let old = |name: &str, x, y| vector(vec![vector(vec![id("xerox"), id(name)]), Value::Num(x), Value::Num(y)]);
         assert_eq!(paper(old("invoice", 0.21, 0.297)), Some("A4"));
         assert_eq!(paper(vector(vec![id("default"), Value::Num(0.2159), Value::Num(0.2794)])), Some("Letter"));
