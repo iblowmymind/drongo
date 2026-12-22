@@ -127,6 +127,8 @@ chs-workaround-hide-clearinghouse = This machine's searches for a Clearinghouse 
 chs-workaround-fix-color-canvas = Color canvases this machine prints have each two neighboring pixels exchanged. For GlobalView for Windows.
 chs-password-label = Password
 chs-aliases-title = Aliases
+# Under a volume's aliases. "Installation Server" is the name workstations look for: never translate it.
+chs-aliases-installation-hint = To use an Installation Drawer from a volume, give it the alias "Installation Server".
 chs-members-title = Members
 chs-no-members = No members
 chs-add-member-button = Add Member…

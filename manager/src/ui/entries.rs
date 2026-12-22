@@ -37,7 +37,7 @@ impl Tab {
 
     /// The kinds of object on it, as the server names them; none is every
     /// kind.
-    fn kinds(self) -> &'static [&'static str] {
+    pub fn kinds(self) -> &'static [&'static str] {
         match self {
             Tab::All => &[],
             Tab::Users => &["User"],

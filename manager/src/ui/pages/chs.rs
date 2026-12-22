@@ -896,6 +896,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             );
         }
         Dialog::Aliases { alias } => {
+            let volume = object.as_ref().and_then(|o| o.kind.as_deref()).is_some_and(|k| Tab::Volumes.kinds().contains(&k));
             let aliases = object.map(|o| o.aliases).unwrap_or_default();
             widgets::dialog(&t!("chs-aliases-title"), &mut open).default_width(420.).show(ctx, |ui| {
                 for a in &aliases {
@@ -921,6 +922,10 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                         }
                     });
                 });
+                if volume {
+                    ui.add_space(4.);
+                    widgets::hint(ui, &t!("chs-aliases-installation-hint"));
+                }
             });
         }
         Dialog::Join { names, group } => {
