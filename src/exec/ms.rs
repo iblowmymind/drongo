@@ -297,14 +297,15 @@ fn list_mailboxes(s: &mut Session) -> Outcome {
             continue;
         }
         out.push_str(&m);
-        if sizes {
-            match srv.mail.deliveries(&m) {
-                Ok(d) => {
+        match srv.mail.deliveries(&m) {
+            Ok(d) => {
+                out.push_str(&format!(";   Messages: {}", d.len()));
+                if sizes {
                     let pages: u64 = d.iter().map(|d| d.message.parts.iter().map(|p| u64::from(p.1)).sum::<u64>().div_ceil(512)).sum();
-                    out.push_str(&format!(";   Messages: {}  size: {pages}", d.len()));
+                    out.push_str(&format!("  size: {pages}"));
                 }
-                Err(_) => out.push_str(&format!("  {CANNOT_ACCESS}")),
             }
+            Err(_) => out.push_str(&format!("  {CANNOT_ACCESS}")),
         }
         out.push('\n');
     }
@@ -312,19 +313,6 @@ fn list_mailboxes(s: &mut Session) -> Outcome {
         return s.say("None found.").map_err(Stop::from);
     }
     s.term.put(&out).map_err(Stop::from)
-}
-
-/// A number of disk pages with commas ("15,400").
-fn pages_text(n: u64) -> String {
-    let d = n.to_string();
-    let mut out = String::new();
-    for (i, c) in d.chars().enumerate() {
-        if i > 0 && (d.len() - i).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    out
 }
 
 /// The pages the mail takes, and all that are the prefix's.
@@ -340,7 +328,7 @@ fn show_status(s: &mut Session) -> Outcome {
     let m = &srv.mail;
     let c = m.stats.snapshot();
     let (pages, all) = database(&srv);
-    let mut out = format!("Database: {} disk pages used out of {} total; {}% full\n", pages_text(pages), pages_text(all), percent(pages, all));
+    let mut out = format!("Database: {} disk pages used out of {} total; {}% full\n", pages, all, percent(pages, all));
     out.push_str(&format!("Booted: {}\nUptime: {}\n", super::commands::local_date(srv.started), format::uptime(crate::store::now_unix() - srv.started)));
     out.push_str(&format!("Messages Received: {}\nLocal Deliveries: {}\nMailboxes: {}\n", c.received, c.local_deliveries, users_mailboxes(&srv).len()));
     out.push_str("Queue Status:\n");
@@ -467,7 +455,8 @@ fn show_history(s: &mut Session) -> Outcome {
     row(&mut out, &at(0, "Database Used: ", d.map(|n| n.to_string())));
     row(&mut out, &at(0, "% Database Used: ", d.map(|n| format!("{}%", percent(n, all)))));
     out.push_str("Queue History:\n");
-    for (name, q) in [("Input: ", c.input), ("Forward: ", c.forward), ("Pending: ", c.pending)] {
+    let gateway = srv.mail.is_gateway().then_some(("Gateway: ", c.gateway));
+    for (name, q) in [("Input: ", c.input), ("Forward: ", c.forward), ("Pending: ", c.pending)].into_iter().chain(gateway) {
         row(&mut out, &at(IN, name, [q.current, q.min, q.max].map(|n| n.to_string())));
     }
     s.term.put(&out).map_err(Stop::from)

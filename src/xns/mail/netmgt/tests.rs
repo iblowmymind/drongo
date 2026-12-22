@@ -177,7 +177,7 @@ fn the_other_servers_the_statistics_and_the_processes_are_told() {
     assert_eq!((&b[..2], &b[b.len() - 2..]), (&[0u8, 1][..], &[0u8, 1][..]), "one, down");
     s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20])], &[JOHN.into()]).unwrap();
     s.store.stats.routed(3, 2);
-    s.store.stats.queues(0, 5, 6);
+    s.store.stats.queues(0, 5, 6, 0);
     let b = tom(&s, 4, |_| ());
     let r = &mut Reader::new(&b);
     let rows: std::collections::BTreeMap<u16, (bool, bool, u32)> = (0..r.word().unwrap())

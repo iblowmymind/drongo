@@ -94,6 +94,7 @@ pub struct Counts {
     pub input: Level,
     pub forward: Level,
     pub pending: Level,
+    pub gateway: Level,
     /// None until it is first measured.
     pub database: Option<Level>,
 }
@@ -149,11 +150,12 @@ impl Stats {
         c.delays[f][row] += 1;
     }
 
-    pub fn queues(&self, input: u64, forward: u64, pending: u64) {
+    pub fn queues(&self, input: u64, forward: u64, pending: u64, gateway: u64) {
         let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
         c.input.set(input);
         c.forward.set(forward);
         c.pending.set(pending);
+        c.gateway.set(gateway);
     }
 
     /// The database was measured to take `pages`.

@@ -712,3 +712,13 @@ fn show_backstop_log_says_there_is_none_and_ends_with_done() {
     let out = session(&srv, "show backstop log\r", false);
     assert!(out.contains("No Backstop log exists.\ndone\n"), "{out}");
 }
+
+#[test]
+fn list_services_says_after_a_blank_line_that_none_is_running() {
+    let srv = server("none-running");
+    for _ in 0..srv.contexts().len() {
+        session(&srv, "unload service\r1\ry\r", false);
+    }
+    let out = session(&srv, "list services\r", false);
+    assert!(srv.contexts().is_empty() && out.contains("\n\nNo services running\n"), "{out}");
+}

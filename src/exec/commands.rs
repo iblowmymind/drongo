@@ -187,18 +187,17 @@ fn list_services(s: &mut Session) -> Outcome {
     out.push_str(&format!("Installed services: {}\n", names(&Service::ALL)));
     let active = srv.prefix.active();
     out.push_str(&format!("Activated services: {}\n", if active.is_empty() { "None".into() } else { names(&active) }));
+    out.push('\n');
     let running = srv.contexts();
     if running.is_empty() {
         out.push_str("No services running\n");
-    } else {
-        out.push('\n');
-        for svc in running {
-            let status = match srv.state(svc) {
-                Some(Run::Started) => "Started",
-                Some(Run::Stopped) | None => "Stopped",
-            };
-            out.push_str(&format!("{}: {} Status: {status}\n", svc.name(), srv.name()));
-        }
+    }
+    for svc in running {
+        let status = match srv.state(svc) {
+            Some(Run::Started) => "Started",
+            Some(Run::Stopped) | None => "Stopped",
+        };
+        out.push_str(&format!("{}: {} Status: {status}\n", svc.name(), srv.name()));
     }
     s.term.put(&out).map_err(Stop::from)
 }

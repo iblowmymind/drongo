@@ -364,7 +364,7 @@ impl Store {
     /// Say the queues' lengths to the counts Show Status and Show History
     /// give.
     fn count_queues(&self) {
-        self.stats.queues(0, self.forward_queue_length(), self.pending_queue_length());
+        self.stats.queues(0, self.forward_queue_length(), self.pending_queue_length(), self.gateway_queue_length());
     }
 
     /// Post a MailFormat 3 note with heading `h`, its text a note of

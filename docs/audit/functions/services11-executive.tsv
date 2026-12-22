@@ -594,7 +594,7 @@ ServerCmdsImpl.37	ServicesBaseConfig	glue	frees the name typed for the new volum
 ServerCmdsImpl.29	ServicesBaseConfig	match	List Volumes: name at 0, "Used/available (%)" at 17, "Status" at 40: `list_volumes`
 ServerCmdsImpl.45	ServicesBaseConfig	differs	a volume's line, the name without the server's domain, pages used and free in percent, status; Drongo's folders have no size of their own, so `list_volumes` shows `?` as Services does for a closed one
 ServerCmdsImpl.26	ServicesBaseConfig	differs	Open Volume opens a drive's system; `open_volume` follows the File Service's command, and no volume of Drongo's is the primary one that needs a restart
-ServerCmdsImpl.23	ServicesBaseConfig	match	List Services: herald, network, processor, name, installed and activated services, then each running one or "No services running": `list_services`
+ServerCmdsImpl.23	ServicesBaseConfig	fixed	List Services: the lines of entry 46, a blank line always, then each running service or "No services running", which Drongo put with no blank line before it: `list_services`, test `list_services_says_after_a_blank_line_that_none_is_running`
 ServerCmdsImpl.38	ServicesBaseConfig	glue	prints one piece of the herald for List Services
 ServerCmdsImpl.43	ServicesBaseConfig	match	a running service's line, its name, ": ", the name it serves under and its status: `list_services`
 ServerCmdsImpl.44	ServicesBaseConfig	match	the name it serves under and a blank: `list_services`

@@ -320,6 +320,7 @@ impl Store {
         self.db
             .lock()
             .execute("INSERT OR IGNORE INTO gateway_queue (message, recipient, id, report, since, phone) VALUES (?1, ?2, ?3, ?4, ?5, ?6)", params![id, to.name.to_string(), to.id, to.report as u16, since, phone])?;
+        self.count_queues();
         Ok(())
     }
 
@@ -351,6 +352,7 @@ impl Store {
 
     fn sent(&self, phone: &str, id: i64) -> Result<()> {
         self.db.lock().execute("DELETE FROM gateway_queue WHERE phone = ?1 AND message = ?2", params![phone, id])?;
+        self.count_queues();
         self.collect(id)
     }
 

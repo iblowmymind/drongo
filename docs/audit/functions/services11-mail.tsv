@@ -61,7 +61,7 @@ MSExtInterfaceImpl.20	DistSvcConfig	fixed	Yes is offered for each; both, the sec
 MSExtInterfaceImpl.67	DistSvcConfig	glue	frees the two server names
 MSExtInterfaceImpl.28	DistSvcConfig	fixed	No is offered for the sizes; a name that finds none is looked up as an alias: `list_mailboxes` (test add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse)
 MSExtInterfaceImpl.61	DistSvcConfig	glue	frees the names of List Mailboxes
-MSExtInterfaceImpl.62	DistSvcConfig	match	name, messages, pages of 512 bytes, or "Cannot access the mailbox."; the server's own and the Clearinghouses' are passed over by organization: `list_mailboxes` with `users_mailboxes`
+MSExtInterfaceImpl.62	DistSvcConfig	fixed	name and messages always, pages of 512 bytes only when sizes are asked for, or "Cannot access the mailbox."; Drongo left the messages out without sizes: `list_mailboxes`, test `add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse`
 MSExtInterfaceImpl.30	DistSvcConfig	fixed	the heads stand at columns 25, 40 and 55, over what they head: `show_delays` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.64	DistSvcConfig	fixed	nine spans of time, each with three percentages at the heads' columns: `row` in `show_delays` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.32	DistSvcConfig	match	no head, then a line per span of lengths: `show_message_lengths`
@@ -70,7 +70,7 @@ MSExtInterfaceImpl.35	DistSvcConfig	match	"None found." or a line for each: `sho
 MSExtInterfaceImpl.59	DistSvcConfig	differs	Up or Down; "Invalid" is not given, as Drongo keeps only servers it has called: `contacted`
 MSExtInterfaceImpl.27	DistSvcConfig	fixed	the heads stand at columns 30 to 60: `show_usage` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.50	DistSvcConfig	fixed	now, highest, refused and total in that order under the heads: `row` in `show_usage` (test the_statistics_count_what_was_posted_and_how_long_it_was)
-MSExtInterfaceImpl.29	DistSvcConfig	fixed	heads at columns 30, 40 and 50, and the queues at column 8: `show_history` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.29	DistSvcConfig	fixed	heads at columns 30, 40 and 50, the database, and the queues at column 8, the gateway's among them when there is a gateway, which Drongo left out: `show_history` (tests the_statistics_count_what_was_posted_and_how_long_it_was, mail_for_a_foreign_domain_is_carried_to_the_foreign_gateway_in_its_calling_interval)
 MSExtInterfaceImpl.63	DistSvcConfig	differs	11.2 counts the pages in use from the free ones; Drongo keeps the pages themselves: `Stats::database`
 MSExtInterfaceImpl.48	DistSvcConfig	match	now, smallest, largest, with a percent sign where it is one: the closure `at` in `show_history`
 MSExtInterfaceImpl.24	DistSvcConfig	fixed	"None found." without sessions, as SDS; the heads at columns 44 and 57; Drongo had SDS's 64: `show_activity` (test show_activity_puts_the_times_under_their_heads)
@@ -93,7 +93,7 @@ MSExtInterfaceImpl.4	DistSvcConfig	match	anyone logged on may see the lists: `Ac
 MSExtInterfaceImpl.7	DistSvcConfig	match	rounded to the nearest, 0 of nothing: `percent`
 MSExtInterfaceImpl.33	DistSvcConfig	match	the eight operations' names, as the 11.2 terminal has them: `USAGE`
 MSExtInterfaceImpl.9	DistSvcConfig	fixed	A date in full, or for Show Activity the time alone, which Drongo gave in full there too: `local_date` and `local_clock`, test `show_activity_puts_the_times_under_their_heads`
-MSExtInterfaceImpl.3	DistSvcConfig	match	a number with no blanks before it: `to_string` in each `row`
+MSExtInterfaceImpl.3	DistSvcConfig	match	a number with no blanks before it and no commas in it: `to_string` in each `row` and in `show_status`, which wrote commas as the manual prints them until it was looked at again (no test of its own)
 MSExtInterfaceImpl.11	DistSvcConfig	glue	writes a text with strings put in
 MSExtInterfaceImpl.5	DistSvcConfig	match	a name in full, object first: `Name::to_string`
 MSExtInterfaceImpl.36	DistSvcConfig	match	pages used, all pages, percent full: the first line of `show_status`; the commas are the Maintenance Guide's

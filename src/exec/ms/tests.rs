@@ -25,6 +25,8 @@ fn add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse() {
     let out = t.out.replace('\x07', "");
     assert!(out.contains("Creating primary mailbox... Mailbox created.\nDone."), "{out}");
     assert!(out.contains("James Q. Thomas:Drongo:Xerox;   Messages: 0  size: 0"), "{out}");
+    let out = run(&srv, "mail\rlist mailboxes\r\rn\r");
+    assert!(out.contains("James Q. Thomas:Drongo:Xerox;   Messages: 0\n"), "the messages are counted without sizes too: {out}");
     let u = Name::new("James Q. Thomas", "Drongo", "Xerox");
     assert!(srv.chs.retrieve_item(&u, property::MAILBOXES).is_ok());
     let _: &Arc<Server> = &srv;

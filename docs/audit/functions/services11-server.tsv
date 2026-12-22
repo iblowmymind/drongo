@@ -244,7 +244,7 @@ XTimeImpl.1	ServicesBaseConfig	match	Whether a date is past the Sunday summer ti
 XTimeImpl.11	ServicesBaseConfig	match	Year to second back to seconds, refusing a date that is none; `DateTime::unix_seconds` after `Reader::date` has checked it
 XTimeImpl.10	ServicesBaseConfig	match	Entry 7 for a string's end; `format::date`
 XTimeImpl.7	ServicesBaseConfig	fixed	Writes a date by a template of numbered fields, 14 being the zone (`PST`, `GMT`, `+3`), which Drongo never wrote: `format::date` with `HostZone::name`, test `dates_have_their_zone_and_show_time_gives_its_offset_without_daylight_time`
-XTimeImpl.5	ServicesBaseConfig	match	Writes a zone by its name or as `+h:mm`; only Show Time gives a zone, `format::show_time`
+XTimeImpl.5	ServicesBaseConfig	fixed	Writes a zone as `PST` or `PDT` from 4 to 10 hours west, `NST`, `GMT`, else hours and minutes east or west, for every date; Drongo gave Show Time alone an offset: `HostZone::name`, test `dates_have_their_zone_and_show_time_gives_its_offset_without_daylight_time`
 XTimeImpl.4	ServicesBaseConfig	differs	"noon" and "midnight" for a template's field 13, which no Services text uses; `format::date` has no such field
 XTimeImpl.6	ServicesBaseConfig	glue	Reads AM, PM and the templates from the messages
 XTimeImpl.0	ServicesBaseConfig	glue	Module start: the three templates for date, time, and both
