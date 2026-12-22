@@ -492,7 +492,7 @@ impl Messages {
     /// takes none.
     pub fn open(ep: &Arc<client::Endpoint>, to: Addr, caller: Caller, handle: u32) -> client::Result<Option<Messages>> {
         let Some(program) = caller.program() else { return Ok(None) };
-        let line = client::Courier::open(ep, Addr { socket: super::COURIER_SOCKET, ..to })?;
+        let line = client::Courier::open(ep, to)?;
         Ok(Some(Messages { line, program, handle }))
     }
 

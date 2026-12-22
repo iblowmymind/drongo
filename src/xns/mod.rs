@@ -103,7 +103,7 @@ impl std::fmt::Debug for Refusals {
 impl Directory {
     /// RetrieveAddresses' results: this server's address list.
     pub fn addresses(&self) -> Vec<u8> {
-        Writer::default().word(1).bytes(&self.address.bytes()).done()
+        address_list(self.address)
     }
 }
 
@@ -118,8 +118,16 @@ pub struct Offered {
     pub terminal: bool,
 }
 
+/// A machine's address list, naming no socket: Services 11.2 stores and
+/// answers 0. Interlisp-D sends its expedited Clearinghouse calls to the
+/// socket an address names, so with the Courier socket there each waited
+/// 8 seconds for an answer before it went as an ordinary call.
+fn address_list(a: Addr) -> Vec<u8> {
+    Writer::default().word(1).bytes(&Addr { socket: 0, ..a }.bytes()).done()
+}
+
 pub(crate) fn address_item(a: Addr) -> Vec<u16> {
-    let b = Writer::default().word(1).bytes(&a.bytes()).done();
+    let b = address_list(a);
     b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 

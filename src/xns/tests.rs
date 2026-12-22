@@ -48,7 +48,7 @@ fn the_expanding_ring_broadcast_finds_this_server() {
     let mut r = Reader::new(&reply);
     assert_eq!((r.long().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (0x1234, 2, 3, 3));
     assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (2, 0, 1), "a return with one address");
-    assert_eq!(r.rest(), &Addr { net: idp::Here::default().net, host: idp::Here::default().host, socket: COURIER_SOCKET }.bytes());
+    assert_eq!(r.rest(), &Addr { net: idp::Here::default().net, host: idp::Here::default().host, socket: 0 }.bytes(), "no socket, as Services 11.2 answers");
 }
 
 /// GlobalView finds a Mail Service to post to by an expedited

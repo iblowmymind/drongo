@@ -593,7 +593,7 @@ enum Versions {
 impl Courier {
     /// Open a session with the Courier server at `remote` (socket 5).
     pub fn open(ep: &Arc<Endpoint>, remote: Addr) -> Result<Courier> {
-        let mut spp = Spp::connect(ep, remote)?;
+        let mut spp = Spp::connect(ep, Addr { socket: super::COURIER_SOCKET, ..remote })?;
         spp.send(SST_COURIER, &Writer::default().word(VERSION).word(VERSION).done(), false)?;
         Ok(Courier { spp, tid: 0, input: Vec::new(), versions: Versions::Awaited })
     }

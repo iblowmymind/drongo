@@ -246,7 +246,7 @@ fn an_old_service_property_number_answers_address_then_description() {
     let server = Name::new("Files", "Dunnock", "Xerox");
     dir.db.create_object(&server).unwrap();
     dir.db.set_item(&server, property::FILE_SERVICE, &chs::string_item("Big disk")).unwrap();
-    let address = Addr { net: [0, 0, 0, 7], host: [2, 0, 0, 0, 0, 9], socket: 5 };
+    let address = Addr { net: [0, 0, 0, 7], host: [2, 0, 0, 0, 0, 9], socket: 0 };
     dir.db.set_item(&server, property::ADDRESS_LIST, &crate::xns::address_item(address)).unwrap();
     // 10 was the file service property before Services 10.
     let v = retrieve(&dir, "Files", 10);
