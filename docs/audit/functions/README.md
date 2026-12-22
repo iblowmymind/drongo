@@ -56,7 +56,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [gvds-common-software](gvds-common-software.tsv) | 2807 | 23 | 0 | 997 | 198 | 769 | 820 | 0 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [gvds-print-service](gvds-print-service.tsv) | 715 | 26 | 0 | 202 | 5 | 116 | 365 | 1 |
+| [gvds-print-service](gvds-print-service.tsv) | 715 | 26 | 0 | 214 | 32 | 77 | 365 | 1 |
 | [gvds-se-core](gvds-se-core.tsv) | 789 | 766 | 0 | 13 | 1 | 3 | 6 | 0 |
 | [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [gvds-time-service](gvds-time-service.tsv) | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,4 +87,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31275 | 10717 | 16 | 6466 | 569 | 4297 | 8692 | 534 |
+| Total | 31275 | 10717 | 16 | 6478 | 596 | 4258 | 8692 | 534 |

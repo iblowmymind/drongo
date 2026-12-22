@@ -260,7 +260,7 @@ impl Server {
         let default = Name::parse(&name, &Name::default());
         let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
         let fs = Arc::new(crate::volumes::Volumes::open(&prefix.path("fs"))?);
-        let spool = crate::print::spooler::Spooler::open(&prefix.path("print"))?;
+        let spool = crate::print::spooler::Spooler::open(&prefix.path("print"), prefix.sealer.clone())?;
         spool.run();
         let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
         let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
@@ -321,6 +321,10 @@ impl Server {
                 if let Some(s) = me.upgrade() {
                     s.log("Print Service", m);
                 }
+            }),
+            Box::new({
+                let me = Arc::downgrade(&s);
+                move |from, folder, name| crate::exec::remote::printer_file(&*me.upgrade()?, from, folder, name)
             }),
         );
         {
@@ -765,6 +769,9 @@ impl Server {
                 }
             }
             Service::Print => {
+                if let Err(e) = self.spool.on_run() {
+                    self.log("Print Service", &e.to_string());
+                }
                 // A Formatting Print Service asks its Target Print Service
                 // for its paper handling as it starts.
                 let spool = self.spool.clone();

@@ -26,6 +26,7 @@
 
 pub mod color;
 pub mod font;
+pub mod insert;
 pub mod path;
 pub mod pixels;
 pub mod printer_font;
@@ -43,6 +44,8 @@ use std::rc::Rc;
 /// The printer's resolution, dots per inch.
 pub const DPI: f64 = 300.0;
 const METERS_PER_INCH: f64 = 0.0254;
+/// The most dots a page has: an A2 sheet's at `DPI`.
+const MAX_DOTS: f64 = 36e6;
 /// What one master may cost.
 const MAX_STEPS: u64 = 60_000_000;
 const MAX_STACK: usize = 100_000;
@@ -80,6 +83,83 @@ impl std::fmt::Display for Error {
 
 type Result<T> = std::result::Result<T, Error>;
 
+/// The kinds of trouble an error page tells apart (XNSS 048601 §5.2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Class {
+    MasterError,
+    MasterWarning,
+    AppearanceError,
+    AppearanceWarning,
+    Comment,
+}
+
+impl Class {
+    /// As the error page of GVX's printers abbreviates it.
+    pub fn text(self) -> &'static str {
+        match self {
+            Class::MasterError => "ME",
+            Class::MasterWarning => "MW",
+            Class::AppearanceError => "AE",
+            Class::AppearanceWarning => "AW",
+            Class::Comment => "C",
+        }
+    }
+}
+
+/// Something a master got wrong, or the printer could not do as asked.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Warning {
+    /// The page it is on, counted from 1; 0 for a preamble.
+    pub page: usize,
+    pub class: Class,
+    pub text: String,
+}
+
+impl std::fmt::Display for Warning {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match (self.class, self.page) {
+            (Class::AppearanceWarning | Class::Comment, _) => f.write_str(&self.text),
+            (_, 0) => write!(f, "preamble: {}", self.text),
+            (_, n) => write!(f, "page {n}: {}", self.text),
+        }
+    }
+}
+
+/// How many warnings are kept of one master.
+const MAX_WARNINGS: usize = 50;
+
+/// Which of the printer's operators asks: `[Xerox, GetInstructionValue]`
+/// for what came with the job, `[Xerox, GetPrinterValue]` for what the
+/// printer knows (GVX's break page is made with both).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Asked {
+    Instruction,
+    Printer,
+}
+
+/// A value the printer gives a master that asks for it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Answer {
+    Number(f64),
+    Text(String),
+    Identifier(&'static str),
+}
+
+/// What a master is imaged with: the sheet, the printer's fonts and
+/// colors, how the master holds a color canvas, the files it may insert
+/// and the values it may ask for.
+pub struct Environment<'a> {
+    pub fonts: &'a FontLibrary,
+    pub medium: Medium,
+    pub colors: Colors,
+    pub canvas: CanvasPixels,
+    pub files: insert::Files<'a>,
+    pub values: Values<'a>,
+}
+
+pub type Values<'a> = &'a dyn Fn(Asked, &str) -> Option<Answer>;
+
+
 fn master<T>(s: impl Into<String>) -> Result<T> {
     Err(Error::Master(s.into()))
 }
@@ -95,6 +175,20 @@ impl Medium {
     pub const LETTER: Medium = Medium { width: 0.2159, height: 0.2794 };
     pub const LEGAL: Medium = Medium { width: 0.2159, height: 0.3556 };
     pub const A4: Medium = Medium { width: 0.210, height: 0.297 };
+
+    /// The dots an inch it is imaged at: `DPI`, less on a sheet so large
+    /// that it would come to more than `MAX_DOTS`.
+    pub fn dpi(self) -> f64 {
+        let inches = self.width * self.height / (METERS_PER_INCH * METERS_PER_INCH);
+        DPI.min((MAX_DOTS / inches).sqrt())
+    }
+}
+
+impl From<super::Paper> for Medium {
+    fn from(p: super::Paper) -> Medium {
+        let meters = |points: f32| f64::from(points) / 72.0 * METERS_PER_INCH;
+        Medium { width: meters(p.width), height: meters(p.height) }
+    }
 }
 
 /// A transformation: (x, y) goes to (a x + b y + c, d x + e y + f).
@@ -213,6 +307,8 @@ impl Color {
 
 #[derive(Debug)]
 pub enum Operator {
+    /// A name in, the printer's value for it out.
+    Ask(Asked),
     Composed { body: Rc<Body>, frame: Rc<Vec<Value>> },
     /// A pixel vector's words in, its samples out.
     Decompress(Decompressor),
@@ -454,6 +550,7 @@ pub mod seq {
     pub const LARGE_VECTOR: u8 = 8;
     pub const PACKED_PIXEL_VECTOR: u8 = 9;
     pub const COMPRESSED_PIXEL_VECTOR: u8 = 10;
+    pub const INSERT_FILE: u8 = 11;
     /// Encrypted licensed font data ("Xerox/LCE"), as the GlobalView CD's
     /// PostScript-compatible and other licensed printer fonts carry their
     /// character masks.
@@ -597,7 +694,7 @@ fn literal(kind: u8, d: Vec<u8>) -> Result<Option<Ins>> {
         }
         seq::PACKED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Packed, words(&d)),
         seq::COMPRESSED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Compressed, words(&d)),
-        seq::INSERT_MASTER | 11 => return Err(Error::Master("a master that inserts files from the printer's environment".into())),
+        seq::INSERT_MASTER | seq::INSERT_FILE => return Err(Error::Master("a font that inserts files".into())),
         seq::ENCRYPTED => return Err(Error::Encrypted),
         12 | 13 => return Err(Error::Master("a compressed pixel vector the printer cannot decompress".into())),
         _ => return Ok(None),
@@ -673,7 +770,11 @@ impl Parser {
 
 /// A master's skeleton.
 pub fn parse(b: &[u8]) -> Result<Skeleton> {
-    let mut p = Parser { toks: tokens(b)?.into_iter(), peeked: None };
+    skeleton(tokens(b)?)
+}
+
+fn skeleton(toks: Vec<Tok>) -> Result<Skeleton> {
+    let mut p = Parser { toks: toks.into_iter(), peeked: None };
     let instructions = match p.peek() {
         Some(Tok::Op(op::LBRACE)) => Some(p.body(0)?),
         _ => None,
@@ -784,7 +885,10 @@ struct Interp<'a> {
     page: Option<Raster>,
     fonts: &'a FontLibrary,
     faces: font::Cache,
-    warnings: Vec<String>,
+    warnings: Vec<Warning>,
+    /// The page being imaged, counted from 1; 0 for a preamble.
+    at: usize,
+    values: Option<Values<'a>>,
     colors: Colors,
     canvas: CanvasPixels,
     correct: Correct,
@@ -792,11 +896,19 @@ struct Interp<'a> {
 
 impl<'a> Interp<'a> {
     fn new(fonts: &'a FontLibrary) -> Interp<'a> {
-        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default() }
+        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), at: 0, values: None, colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default() }
     }
 
-    fn warn(&mut self, w: String) {
-        if !self.warnings.contains(&w) && self.warnings.len() < 50 {
+    /// The printer could not do as asked, and did the nearest thing.
+    fn warn(&mut self, text: String) {
+        self.report(Class::AppearanceWarning, text);
+    }
+
+    /// Keep a warning, once however often it comes.
+    fn report(&mut self, class: Class, text: String) {
+        let w = Warning { page: self.at, class, text };
+        let known = |k: &Warning| k.class == w.class && k.text == w.text && (k.page == w.page || class == Class::AppearanceWarning);
+        if self.warnings.len() < MAX_WARNINGS && !self.warnings.iter().any(known) {
             self.warnings.push(w);
         }
     }
@@ -1042,6 +1154,26 @@ impl<'a> Interp<'a> {
 
     fn call(&mut self, o: &Rc<Operator>, save: Save) -> Result<()> {
         match &**o {
+            Operator::Ask(asked) => {
+                let name = match self.pop()? {
+                    Value::Id(name) => name,
+                    v => return master(format!("expected an identifier, found {}", kind(&v))),
+                };
+                let answer = self.values.and_then(|v| v(*asked, &name)).map(|a| match a {
+                    Answer::Number(n) => Value::Num(n),
+                    Answer::Text(s) => vector(crate::xns::xchar::codes(&s).map(|c| Value::Num(f64::from(c))).collect()),
+                    Answer::Identifier(s) => Value::Id(s.into()),
+                });
+                // An instruction's value comes with 1 on top, or only 0.
+                match (asked, answer) {
+                    (Asked::Printer, a) => self.push(a.unwrap_or(Value::Num(0.0))),
+                    (Asked::Instruction, None) => self.push(Value::Num(0.0)),
+                    (Asked::Instruction, Some(a)) => {
+                        self.push(a)?;
+                        self.push(Value::Num(1.0))
+                    }
+                }
+            }
             Operator::Composed { body, frame } => {
                 let (body, mut frame) = (body.clone(), (**frame).clone());
                 self.saved(save, |me| me.run(&body, &mut frame))
@@ -1153,7 +1285,12 @@ impl<'a> Interp<'a> {
             }
             FINDOPERATOR => {
                 let v = self.vec()?;
-                return master(format!("no operator {}", name_of(&v)));
+                let asked = match name_of(&v).as_str() {
+                    "xerox/getinstructionvalue" => Asked::Instruction,
+                    "xerox/getprintervalue" => Asked::Printer,
+                    name => return master(format!("no operator {name}")),
+                };
+                self.push(Value::Op(Rc::new(Operator::Ask(asked))))?;
             }
             FINDDECOMPRESSOR => {
                 let v = self.vec()?;
@@ -1188,6 +1325,10 @@ impl<'a> Interp<'a> {
             ROLL => {
                 let first = self.card()?;
                 let depth = self.card()?;
+                // Xerox's own LIB>ILF rolls one of none under an old picture.
+                if depth == 0 {
+                    return Ok(());
+                }
                 if first > depth {
                     return master("ROLL past its depth");
                 }
@@ -1227,7 +1368,7 @@ impl<'a> Interp<'a> {
             ERROR => {
                 let code = self.num()?;
                 self.pop()?;
-                self.warn(format!("the master reported error {code}"));
+                self.report(Class::Comment, format!("the master reported error {code}"));
             }
             // Tests and arithmetic.
             EQ => {
@@ -1914,12 +2055,24 @@ pub fn name_of(v: &Vector) -> String {
 }
 
 /// Image a master's pages on `medium` in `colors`, giving each to `page` as
-/// it is done; `canvas` is how the master holds a color canvas.  What is returned is what the printer had to approximate.
-pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors, canvas: CanvasPixels, page: &mut dyn FnMut(Raster)) -> Result<Vec<String>> {
-    let sk = parse(master)?;
-    let mut ip = Interp::new(fonts);
-    ip.colors = colors;
-    ip.canvas = canvas;
+/// it is done, for a printer without files of its own; `canvas` is how the
+/// master holds a color canvas.
+pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors, canvas: CanvasPixels, page: &mut dyn FnMut(Raster)) -> Result<Vec<Warning>> {
+    image(master, &Environment { fonts, medium, colors, canvas, files: &|_| None, values: &|_, _| None }, page)
+}
+
+/// Image a master's pages, giving each to `page` as it is done.  What is
+/// returned is what the master got wrong and what the printer had to
+/// approximate.
+pub fn image(master: &[u8], env: &Environment, page: &mut dyn FnMut(Raster)) -> Result<Vec<Warning>> {
+    let mut warnings = Vec::new();
+    let sk = skeleton(insert::expand(tokens(master)?, env.files, &mut warnings)?)?;
+    let mut ip = Interp::new(env.fonts);
+    ip.warnings = warnings;
+    ip.values = Some(env.values);
+    ip.colors = env.colors;
+    ip.canvas = env.canvas;
+    let medium = env.medium;
     if let Some(b) = &sk.instructions {
         // Printing instructions: run for their errors, the results unused.
         let mut frame = vec![Value::Num(0.0); TOP_FRAME];
@@ -1956,8 +2109,9 @@ struct Pages<'a> {
 
 fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages: &mut Pages) -> Result<()> {
     let mut frame = initial;
+    ip.at = 0;
     if let Err(e) = protected(ip, &b.preamble, &mut frame) {
-        ip.warn(format!("preamble: {e}"));
+        ip.report(Class::MasterError, e.to_string());
         if matches!(e, Error::Limit(_)) {
             return Err(e);
         }
@@ -1969,7 +2123,8 @@ fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages:
         match n {
             Node::Block(inner) => block(ip, inner, frame.clone(), medium, pages)?,
             Node::Page(body) => {
-                let k = DPI / METERS_PER_INCH;
+                let k = medium.dpi() / METERS_PER_INCH;
+                ip.at = pages.done + 1;
                 let (w, h) = ((medium.width * k).round() as usize, (medium.height * k).round() as usize);
                 ip.page = Some(Raster::new(w, h, ip.colors));
                 let start = ip.st.clone();
@@ -1987,7 +2142,7 @@ fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages:
                 match r {
                     Ok(()) => {}
                     Err(e @ Error::Limit(_)) => return Err(e),
-                    Err(e) => ip.warn(format!("page {}: {e}", pages.done)),
+                    Err(e) => ip.report(Class::MasterError, e.to_string()),
                 }
             }
         }

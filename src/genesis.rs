@@ -270,7 +270,7 @@ pub fn for_tests(p: &Prefix) {
     let volumes = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
     volumes.create(NAME).unwrap();
     volumes.set_state(NAME, crate::volumes::State::Online).unwrap();
-    crate::print::spooler::Spooler::open(&p.path("print")).unwrap().add_printer(NAME).unwrap();
+    crate::print::spooler::Spooler::open(&p.path("print"), p.sealer.clone()).unwrap().add_printer(NAME).unwrap();
     for s in crate::catalog::Service::ALL {
         p.set_active(s, true).unwrap();
     }

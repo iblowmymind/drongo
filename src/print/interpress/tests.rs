@@ -16,7 +16,7 @@ fn render_in(colors: Colors, master: &[u8], fonts: &FontLibrary, medium: Medium)
 
 fn render_canvas(colors: Colors, canvas: CanvasPixels, master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
     let mut pages = Vec::new();
-    super::render(master, fonts, medium, colors, canvas, &mut |p| pages.push(p)).map(|warnings| Rendered { pages, warnings })
+    super::render(master, fonts, medium, colors, canvas, &mut |p| pages.push(p)).map(|warnings| Rendered { pages, warnings: warnings.iter().map(Warning::to_string).collect() })
 }
 
 fn render(master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
@@ -510,4 +510,97 @@ fn a_canvas_sent_with_its_neighbours_exchanged_prints_in_order_and_nothing_else_
     for (other, what) in [(small_picture(1, 0, 1), "black and white"), (small_picture(8, 1, 1), "a canvas of GlobalView for UNIX"), (small_picture(8, 0, -1), "a picture in a document")] {
         assert_eq!(column(CanvasPixels::Exchanged, &other), sent, "{what}");
     }
+}
+
+/// `master` imaged on a printer that has `files`.
+fn with_files(master: &[u8], files: &[(&str, Vec<u8>)]) -> Result<Rendered> {
+    let find = |name: &str| files.iter().find(|f| f.0 == name).map(|f| f.1.clone());
+    let env = Environment { fonts: &FontLibrary::default(), medium: Medium::LETTER, colors: Colors::Black, canvas: CanvasPixels::AsSent, files: &find, values: &|_, _| None };
+    let mut pages = Vec::new();
+    image(master, &env, &mut |p| pages.push(p)).map(|w| Rendered { pages, warnings: w.iter().map(Warning::to_string).collect() })
+}
+
+fn one_page(body: impl FnOnce(Master) -> Master) -> Vec<u8> {
+    use op::*;
+    body(Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE)).op(RBRACE).op(END).0
+}
+
+/// A square inch at (`x`, 1) inches.
+fn inch(m: Master, x: i32) -> Master {
+    m.r(254 * x, 10000).r(254, 10000).r(254, 10000).r(254, 10000).op(op::MASKRECTANGLE)
+}
+
+#[test]
+fn an_inserted_file_stands_for_its_tokens_and_a_whole_master_for_its_first_page() {
+    use op::*;
+    let fragment = inch(Master::new().op(BEGIN), 2).op(END).0;
+    // Its preamble sets the frame its page uses.
+    let whole = Master::new().op(BEGIN).op(LBRACE).r(254 * 5, 10000).n(1).op(FSET).op(RBRACE).op(LBRACE).n(1).op(FGET).r(254, 10000).r(254, 10000).r(254, 10000).op(MASKRECTANGLE).op(RBRACE).op(LBRACE);
+    let whole = inch(whole, 7).op(RBRACE).op(END).0;
+    let r = with_files(&one_page(|m| m.seq(seq::INSERT_FILE, b"FRM>A").seq(seq::INSERT_FILE, b"XCS>B")), &[("FRM>A", fragment), ("XCS>B", whole)]).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    let y = (3300 - 600, 3300 - 300);
+    let at = |x: usize| black(&r.pages[0], x * 300, y.0, x * 300 + 300, y.1);
+    assert_eq!((r.pages.len(), at(2), at(5), at(7)), (1, 90_000, 90_000, 0));
+}
+
+#[test]
+fn an_inserted_master_adds_its_pages_and_one_not_there_is_a_master_error() {
+    use op::*;
+    let around = |name: &[u8]| Master::new().op(BEGIN).op(LBRACE).op(RBRACE).seq(seq::INSERT_MASTER, name).op(LBRACE).op(RBRACE).op(END).0;
+    let files = [("XCS>Cover", one_page(|m| inch(m, 1)))];
+    assert_eq!(with_files(&around(b"XCS>Cover"), &files).unwrap().pages.len(), 2);
+    assert!(matches!(with_files(&around(b"XCS>None"), &files), Err(Error::Master(_))));
+    assert!(matches!(with_files(&one_page(|m| m.seq(seq::INSERT_MASTER, b"XCS>Cover")), &files), Err(Error::Master(_))));
+}
+
+#[test]
+fn a_file_that_inserts_itself_or_ends_the_page_it_is_in_is_refused() {
+    use op::*;
+    let page = one_page(|m| m.seq(seq::INSERT_FILE, b"A"));
+    let itself = Master::new().op(BEGIN).seq(seq::INSERT_FILE, b"A").op(END).0;
+    assert!(matches!(with_files(&page, &[("A", itself)]), Err(Error::Limit(_))));
+    let ends = Master::new().op(BEGIN).op(RBRACE).op(LBRACE).op(END).0;
+    assert!(matches!(with_files(&page, &[("A", ends)]), Err(Error::Malformed(_))));
+}
+
+#[test]
+fn an_image_file_is_imaged_by_the_printing_utility_that_follows_it() {
+    use op::*;
+    // A picture 32 by 32, all black, an inch square two inches in: what an
+    // IMG file leaves on the stack, then LIB>ILF.
+    let img = |m: Master| {
+        let m = m.r(254, 10000).op(SCALE).r(508, 10000).r(254, 10000).op(TRANSLATE).op(CONCAT);
+        let m = m.n(32).n(32).n(0).n(0).n(0).n(300).n(1);
+        let mut packed = vec![0, 1, 0, 32];
+        packed.extend([0xff; 128]);
+        m.seq(seq::PACKED_PIXEL_VECTOR, &packed).n(4837)
+    };
+    let img = img(Master::new().op(BEGIN)).op(END).0;
+    let master = one_page(|m| m.seq(seq::INSERT_FILE, b"IMG>P").seq(seq::INSERT_FILE, b"LIB>ILF"));
+    let r = with_files(&master, &[("IMG>P", img), ("LIB>ILF", crate::print::pages::image_utility())]).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    assert!(black(&r.pages[0], 600, 2700, 900, 3000) > 89_000, "{}", black(&r.pages[0], 0, 0, 2550, 3300));
+    // After a form, only the transformation is there to drop.
+    let form = one_page(|m| m.n(1).seq(seq::INSERT_FILE, b"LIB>ILF"));
+    assert!(with_files(&form, &[("LIB>ILF", crate::print::pages::image_utility())]).unwrap().warnings.is_empty());
+}
+
+#[test]
+fn a_sheet_too_large_for_300_dots_an_inch_is_imaged_at_fewer() {
+    let dpi = |name| Medium::from(crate::print::Paper::parse(name).unwrap()).dpi();
+    assert_eq!((dpi("Letter"), dpi("A2")), (DPI, DPI));
+    let a0 = Medium::from(crate::print::Paper::parse("A0").unwrap());
+    let dots = a0.width * a0.height / (METERS_PER_INCH * METERS_PER_INCH) * a0.dpi() * a0.dpi();
+    assert!(a0.dpi() < DPI && dots <= MAX_DOTS * 1.001);
+}
+
+#[test]
+fn rolling_none_does_nothing_and_rolling_past_the_depth_is_an_error() {
+    // Xerox's LIB>ILF rolls `count - 10` things by one, none under an old picture.
+    let with = |depth| with_files(&one_page(|m| m.n(7).n(depth).n(1).op(op::ROLL).op(op::POP)), &[]).unwrap().warnings;
+    assert!(with(0).is_empty(), "{:?}", with(0));
+    assert!(with(1).is_empty());
+    let two = with_files(&one_page(|m| m.n(7).n(1).n(2).op(op::ROLL).op(op::POP)), &[]).unwrap().warnings;
+    assert_eq!(two, ["page 1: master error: ROLL past its depth"]);
 }

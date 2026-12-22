@@ -451,7 +451,7 @@ fn a_connection_ends_when_the_workstation_says_it_has_no_such_socket() {
 fn only_print_jobs_from_a_workstation_with_fix_color_canvas_are_printed_so() {
     let dir = std::env::temp_dir().join(format!("drongo-canvas-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let spooler = crate::print::spooler::Spooler::open(&dir).unwrap();
+    let spooler = crate::print::spooler::Spooler::open(&dir, std::sync::Arc::new(crate::prefix::secret::Sealer::from_key([7; 32]))).unwrap();
     spooler.add_printer("Iris:Dunnock:Xerox").unwrap();
     let x = Xns::for_services(&Services { clearinghouse: true, xns_organization: "Xerox".into(), xns_domain: "Dunnock".into(), spooler: Some(spooler.clone()), ..Default::default() }).unwrap();
     let db = &x.programs.dir.db;

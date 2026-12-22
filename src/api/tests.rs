@@ -441,11 +441,11 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     let admin = token(&s, "Admin", Scope::Admin);
     let r = call(&s, &admin, "print.printer.add", json!({"name": "Laser"}));
     assert!(r.get("error").is_none(), "{r}");
-    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Junk", "data": methods::base64(b"not a font")}));
+    let r = call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Junk", "data": methods::base64(b"not a font")}));
     assert_eq!(r["error"]["message"], "Please check if the file is a font file.", "{r}");
-    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Junk", "data": "***"}));
+    let r = call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Junk", "data": "***"}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
-    assert_eq!(call(&s, &admin, "print.fonts", json!({"printer": "Laser"}))["result"], json!([]));
+    assert_eq!(call(&s, &admin, "print.files", json!({"printer": "Laser", "folder": "FNT"}))["result"], json!([]));
     let r = call(&s, &admin, "print.document.pdf", json!({"id": 999}));
     assert_eq!(r["error"]["message"], "No document 999.");
     assert!(call(&s, &admin, "print.printer.delete", json!({"name": "Laser"})).get("error").is_none());
@@ -662,19 +662,19 @@ fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
     let mut raster = vec![0x10, 0x0c, 0x00, 0x01, 5];
     raster.extend_from_slice(b"ELITE");
     let wrapped = crate::pcfa::write(&crate::pcfa::Item { name: b"Xerox.XC1-1-1.Elite.Printwheel".to_vec(), file_type: 4298, data: raster.clone(), ..Default::default() }, 3_000_000_000);
-    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Xerox.XC1:e1:e1.Elite.Printwheel", "data": methods::base64(&wrapped)}));
+    let r = call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Xerox.XC1:e1:e1.Elite.Printwheel", "data": methods::base64(&wrapped)}));
     assert_eq!(r["result"]["name"], "Xerox.XC1-1-1.Elite.Printwheel", "{r}");
     // A raw Interpress master: its PC file name gives its name.
     let master = b"Interpress/Xerox/3.0 BEGIN {} END";
-    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Xerox.XC1:e3:e3.Modern.ip", "data": methods::base64(master)}));
+    let r = call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Xerox.XC1:e3:e3.Modern.ip", "data": methods::base64(master)}));
     assert_eq!(r["result"]["name"], "Xerox.XC1-3-3.Modern", "{r}");
     // A wrapped file of another type is not a font.
     let doc = crate::pcfa::write(&crate::pcfa::Item { name: b"Memo".to_vec(), file_type: 2, data: raster, ..Default::default() }, 3_000_000_000);
-    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Memo", "data": methods::base64(&doc)}));
+    let r = call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Memo", "data": methods::base64(&doc)}));
     assert_eq!(r["error"]["message"], "Please check if the file is a font file.", "{r}");
-    let fonts = call(&s, &admin, "print.fonts", json!({"printer": "Laser"}));
+    let fonts = call(&s, &admin, "print.files", json!({"printer": "Laser", "folder": "FNT"}));
     let names: Vec<&str> = fonts["result"].as_array().unwrap().iter().filter_map(|f| f["name"].as_str()).collect();
-    assert_eq!(names, ["Xerox/XC1-1-1/Elite/Printwheel", "Xerox/XC1-3-3/Modern"], "{fonts}");
+    assert_eq!(names, ["Xerox.XC1-1-1.Elite.Printwheel", "Xerox.XC1-3-3.Modern"], "{fonts}");
 }
 
 /// Rule: server.stop is the Executive's Stop Server: admin only, refused
@@ -1209,4 +1209,37 @@ fn what_the_log_tells_of_a_call_is_words_and_never_how_the_method_answers() {
         let told = methods::in_words(m, &Value::Null, "Operator");
         assert!(!told.contains("->") && !told.contains('{'), "{}: {told}", m.name);
     }
+}
+
+/// Rule: what a printer can be set to is checked before anything is
+/// changed, and every setting reads back as it was given.
+#[test]
+fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
+    let s = server("printersettings");
+    let admin = token(&s, "Admin", Scope::Admin);
+    s.spool.add_printer("Laser:Drongo:Xerox").unwrap();
+    let ask = |method: &str, mut p: Value, key: &str| {
+        p[key] = json!("Laser:Drongo:Xerox");
+        call(&s, &admin, method, p)
+    };
+    let set = json!({"paper": "A4", "papers": ["Legal", "100x215.9"], "bannerDetail": "terse", "bannerPaper": "Letter", "errorPage": "none", "plex": "tumble", "onRun": "wait", "power": "low"});
+    let r = ask("print.printer.set", set.clone(), "name");
+    assert_eq!(r["result"], Value::Null, "{r}");
+    let shown = || call(&s, &admin, "print.printers", Value::Null)["result"].as_array().unwrap().iter().find(|p| p["name"] == "Laser:Drongo:Xerox").unwrap().clone();
+    for (k, v) in set.as_object().unwrap() {
+        assert_eq!(shown()[k], *v, "{k}");
+    }
+    let r = ask("print.printer.set", json!({"plex": "simplex", "paper": "A0"}), "name");
+    assert!(r["error"].is_object() && shown()["plex"] == "tumble", "{r}");
+    let master = methods::base64(b"Interpress/Xerox/3.0 ");
+    assert_eq!(ask("print.file.add", json!({"folder": "FRM", "name": "Invoice.ip", "data": master}), "printer")["result"]["name"], "Invoice");
+    assert_eq!(ask("print.files", json!({"folder": "FRM"}), "printer")["result"][0]["name"], "Invoice");
+    assert_eq!(ask("print.file.delete", json!({"folder": "FRM", "name": "invoice"}), "printer")["result"], Value::Null);
+    assert!(ask("print.file.delete", json!({"folder": "FRM", "name": "Invoice"}), "printer")["error"].is_object());
+    assert_eq!(ask("print.statistics", json!({}), "printer")["result"]["counts"][6]["name"], "Pages Printed");
+    s.spool.set_printing("Laser:Drongo:Xerox", &crate::print::spooler::Switch::Stopped { by: "Tom".into(), reason: String::new() }).unwrap();
+    let id = s.spool.submit("Laser:Drongo:Xerox", b"Interpress/Xerox/3.0 ", "Memo", "Tom", 1).unwrap();
+    assert_eq!(call(&s, &admin, "print.job.priority", json!({"id": id, "priority": "SAHigh"}))["result"], Value::Null);
+    assert_eq!(ask("print.jobs", json!({}), "printer")["result"][0]["priority"], "SAHigh");
+    assert!(call(&s, &admin, "print.job.delete", json!({"id": id}))["error"].is_object(), "still in the queue");
 }

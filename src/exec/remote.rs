@@ -418,6 +418,17 @@ pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, p
     resolve_as(server, Caller::User(user), path)
 }
 
+/// The file `name` in a folder of a printer's Remote Alternate directory
+/// (`FRM/name`), its highest version.
+pub fn printer_file(server: &crate::server::Server, from: &crate::print::spooler::RemoteDirectory, folder: &str, name: &str) -> Option<Vec<u8>> {
+    let user = (!from.user.is_empty()).then(|| super::User { name: from.user.clone(), admin: false, key: from.key });
+    let path = if from.path.trim_end().ends_with(')') { format!("{}{folder}", from.path) } else { format!("{}/{folder}", from.path) };
+    let mut place = resolve_for(server, user.as_ref(), &path).ok()?;
+    let data = place.highest(name).and_then(|e| place.read(&e).ok());
+    place.finish();
+    data
+}
+
 fn as_user(name: &str) -> As {
     let n = Name::parse(name, &Name::default());
     As::User([n.organization, n.domain, n.object])

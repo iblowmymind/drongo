@@ -6,10 +6,10 @@
 //! going in the history, or imaged in every color it asks for on the true
 //! color printer.
 
-use super::interpress::{self, font::FontLibrary, raster::Colors, CanvasPixels, Medium};
-use super::laser4045::{self, Laser4045};
-use super::Page;
-use crate::prefix::{Db, Error};
+use super::interpress::CanvasPixels;
+use super::Paper;
+pub use super::settings::*;
+use crate::prefix::{secret::Sealer, Db, Error};
 use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
@@ -18,6 +18,11 @@ use std::sync::{Arc, Condvar, Mutex, Weak};
 use crate::xns::client::{printing, Endpoint};
 use crate::xns::idp::Addr;
 use std::time::Duration;
+
+mod folders;
+mod render;
+
+pub use folders::{DataFile, Fetch, Folder, FontKind, RemoteDirectory};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -78,118 +83,6 @@ impl Status {
     }
 }
 
-/// Whether a printer takes documents (queuing) and prints them.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Switch {
-    Started,
-    /// Stopped by whom, and why.
-    Stopped { by: String, reason: String },
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Printer {
-    /// "object:domain:organization".
-    pub name: String,
-    pub queuing: Switch,
-    pub printing: Switch,
-    /// The paper loaded: "Letter", "Legal" or "A4".
-    pub paper: String,
-    /// The face for fonts the printer lacks: "Modern" or "Classic".
-    pub substitution: String,
-    pub banner: Banner,
-    pub power: Power,
-    pub model: Model,
-}
-
-/// The printer a Print Service prints on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Model {
-    /// Black only, on the 4045's bitmap mode (as before printers had a
-    /// model).
-    Laser4045,
-    /// Every color a master asks for.  The model is Drongo's own; full
-    /// color Interpress printers existed (Pro Illustrator's manual lists
-    /// the Versatec 2700 Color Printer).
-    TrueColor,
-}
-
-impl Model {
-    pub const ALL: [Model; 2] = [Model::Laser4045, Model::TrueColor];
-
-    /// As Show Status names the printing option.
-    pub fn text(self) -> &'static str {
-        match self {
-            Model::Laser4045 => "4045 Laser CP",
-            Model::TrueColor => "True Color Laser Printer",
-        }
-    }
-
-    /// Whether it prints in color (its Clearinghouse entry says so).
-    pub fn has_color(self) -> bool {
-        self.colors() == Colors::Full
-    }
-
-    pub fn colors(self) -> Colors {
-        match self {
-            Model::Laser4045 => Colors::Black,
-            Model::TrueColor => Colors::Full,
-        }
-    }
-
-    /// How config.db keeps it.
-    pub fn code(self) -> &'static str {
-        match self {
-            Model::Laser4045 => "4045",
-            Model::TrueColor => "color",
-        }
-    }
-
-    pub fn parse(s: &str) -> Option<Model> {
-        Model::ALL.into_iter().find(|m| m.code().eq_ignore_ascii_case(s.trim()))
-    }
-}
-
-/// When a banner page goes before a document (Set Banner).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Banner {
-    EveryCopy,
-    EverySet,
-    Suppressed,
-}
-
-impl Banner {
-    pub const ALL: [Banner; 3] = [Banner::EveryCopy, Banner::EverySet, Banner::Suppressed];
-
-    pub fn text(self) -> &'static str {
-        match self {
-            Banner::EveryCopy => "For every copy of a document",
-            Banner::EverySet => "For every set of copies of a document",
-            Banner::Suppressed => "Suppressed",
-        }
-    }
-
-    /// As the management API names it.
-    pub fn code(self) -> &'static str {
-        match self {
-            Banner::EveryCopy => "copy",
-            Banner::EverySet => "set",
-            Banner::Suppressed => "none",
-        }
-    }
-
-    fn parse(s: &str) -> Banner {
-        Banner::ALL.into_iter().find(|b| b.code() == s).unwrap_or(Banner::EverySet)
-    }
-}
-
-/// The printer's power (Shutdown Printer puts it in low power; Wakeup
-/// Printer or the next document brings it back).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Power {
-    Full,
-    Low,
-}
-
 /// The Print Service's statistics, as Show Status shows them to an
 /// enabled user: each since boot and in all (since Reset Statistics).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -200,9 +93,20 @@ pub enum Stat {
     TestPatterns,
     RecoveryRetries,
     PurgedAtRecovery,
+    /// The pages of every copy (Show Statistics gives them).
+    Pages,
+}
+
+/// A statistic's counts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Count {
+    pub since_reset: u64,
+    pub since_boot: u64,
+    pub total: u64,
 }
 
 impl Stat {
+    /// Those Show Status shows.
     pub const ALL: [Stat; 6] = [Stat::Printed, Stat::Aborted, Stat::QueueFailures, Stat::TestPatterns, Stat::RecoveryRetries, Stat::PurgedAtRecovery];
 
     pub fn text(self) -> &'static str {
@@ -213,6 +117,7 @@ impl Stat {
             Stat::TestPatterns => "Test Pattern Requests",
             Stat::RecoveryRetries => "Recovery Retry Requests",
             Stat::PurgedAtRecovery => "Documents Purged at Recovery",
+            Stat::Pages => "Pages Printed",
         }
     }
 
@@ -224,11 +129,12 @@ impl Stat {
             Stat::TestPatterns => "test_patterns",
             Stat::RecoveryRetries => "recovery_retries",
             Stat::PurgedAtRecovery => "purged",
+            Stat::Pages => "pages",
         }
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Document {
     pub id: i64,
     pub printer: String,
@@ -247,31 +153,55 @@ pub struct Document {
 impl Document {
     /// A test pattern has no banner page and is counted by itself.
     fn is_test_pattern(&self) -> bool {
-        self.sender == "Test Pattern"
+        self.sender == TEST_PATTERN
     }
 }
 
-/// A request's priority (Printing's priorityHint): higher prints first.
+/// A document's priority, higher printing first: Printing's priorityHint
+/// gives the middle three, an enabled user the outer two (Change Job
+/// Priority).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Priority {
+    SaLow = -1,
     Low = 0,
     #[default]
     Normal = 1,
     High = 2,
+    SaHigh = 3,
 }
 
 impl Priority {
+    pub const ALL: [Priority; 5] = [Priority::SaLow, Priority::Low, Priority::Normal, Priority::High, Priority::SaHigh];
+    /// Those a user may give their own documents.
+    pub const USER: [Priority; 3] = [Priority::Low, Priority::Normal, Priority::High];
+
+    pub fn text(self) -> &'static str {
+        match self {
+            Priority::SaLow => "SALow",
+            Priority::Low => "Low",
+            Priority::Normal => "Normal",
+            Priority::High => "High",
+            Priority::SaHigh => "SAHigh",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Priority> {
+        Priority::ALL.into_iter().find(|p| p.text().eq_ignore_ascii_case(s))
+    }
+
     fn from_code(c: i64) -> Priority {
         match c {
+            -1 => Priority::SaLow,
             0 => Priority::Low,
             2 => Priority::High,
+            3 => Priority::SaHigh,
             _ => Priority::Normal,
         }
     }
 }
 
 /// What a request asks of its printing beyond the copies.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Options {
     /// The pages to print, first and last, counted from 1 (Printing's
     /// pagesToPrint); all when none.
@@ -289,10 +219,13 @@ pub struct Options {
     /// What the sender says to go on the banner page (Printing's message;
     /// SDS 14 `NSPrintImpl.Print` makes it the job's comment).
     pub message: String,
-    /// Finishing only a Target Print Service may have: its copies stapled,
-    /// and printed on both sides.
+    /// Its copies stapled (only a Target Print Service may), and printed
+    /// on both sides.
     pub staple: bool,
     pub two_sided: bool,
+    /// The paper asked for (Printing's mediumHint); the printer's default
+    /// when none.
+    pub paper: Option<Paper>,
     /// How the workstation it came from sends a color canvas.
     pub canvas: CanvasPixels,
 }
@@ -327,6 +260,12 @@ CREATE TABLE IF NOT EXISTS stats (
     k TEXT NOT NULL,
     total INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (printer, k)
+);
+CREATE TABLE IF NOT EXISTS directories (
+    printer TEXT PRIMARY KEY COLLATE NOCASE,
+    path TEXT NOT NULL,
+    user TEXT NOT NULL,
+    key BLOB NOT NULL
 );
 CREATE TABLE IF NOT EXISTS targets (
     printer TEXT PRIMARY KEY COLLATE NOCASE,
@@ -363,6 +302,10 @@ pub struct Spooler {
     /// What becomes of printers and documents, for the server log
     /// (Executives show it).
     log: Mutex<Option<Logger>>,
+    /// Fetches a file from a printer's Remote Alternate directory.
+    fetch: Mutex<Option<Fetch>>,
+    /// Seals the password keys kept for those directories.
+    sealer: Arc<Sealer>,
     /// How far the server's clock is from the host's, in seconds.
     clock_offset: AtomicI64,
 }
@@ -397,6 +340,34 @@ impl Target {
     }
 }
 
+/// The columns added since the tables were first made.
+const ADDED: [(&str, &str, &str); 24] = [
+    ("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"),
+    ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"),
+    ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"),
+    ("printers", "papers", "TEXT NOT NULL DEFAULT ''"),
+    ("printers", "banner_detail", "TEXT NOT NULL DEFAULT 'verbose'"),
+    ("printers", "banner_master", "TEXT NOT NULL DEFAULT ''"),
+    ("printers", "banner_paper", "TEXT NOT NULL DEFAULT ''"),
+    ("printers", "error_page", "TEXT NOT NULL DEFAULT 'none'"),
+    ("printers", "error_paper", "TEXT NOT NULL DEFAULT ''"),
+    ("printers", "plex", "TEXT NOT NULL DEFAULT 'simplex'"),
+    ("printers", "on_run", "TEXT NOT NULL DEFAULT 'start'"),
+    ("stats", "at_reset", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"),
+    ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"),
+    ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"),
+    ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "comment", "TEXT NOT NULL DEFAULT ''"),
+    ("documents", "staple", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "two_sided", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "paper", "TEXT NOT NULL DEFAULT ''"),
+];
+
 /// The Print Service's words for a paper size: "8.5\" x 11\"".
 pub fn paper_text(n: u16) -> &'static str {
     match n {
@@ -406,6 +377,11 @@ pub fn paper_text(n: u16) -> &'static str {
         _ => "other",
     }
 }
+
+/// The sender a test pattern is kept under.
+const TEST_PATTERN: &str = "Test Pattern";
+/// The row of `stats` that says when they were last reset.
+const RESET_AT: &str = "reset_at";
 
 /// The file a queued document's master is in.
 fn spool_name(id: i64) -> String {
@@ -451,20 +427,20 @@ pub fn selected((first, last): (u16, u16), n: usize) -> std::ops::Range<usize> {
 
 impl Spooler {
     /// Open `print/config.db` under the prefix folder `root` (`print/`).
-    pub fn open(root: &Path) -> Result<Arc<Spooler>> {
+    pub fn open(root: &Path, sealer: Arc<Sealer>) -> Result<Arc<Spooler>> {
         std::fs::create_dir_all(root)?;
         let db = Db::open(&root.join("config.db"), SCHEMA)?;
         {
             // Prefixes made before these columns lack them.
             let c = db.lock();
-            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"), ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"), ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0"), ("documents", "comment", "TEXT NOT NULL DEFAULT ''"), ("documents", "staple", "INTEGER NOT NULL DEFAULT 0"), ("documents", "two_sided", "INTEGER NOT NULL DEFAULT 0")] {
+            for (table, column, kind) in ADDED {
                 let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
                 if !has {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
                 }
             }
         }
-        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), clock_offset: AtomicI64::new(0) });
+        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), sealer, clock_offset: AtomicI64::new(0) });
         // A document found in progress at restart is tried once more; one
         // found in progress again is aborted.
         let found: Vec<(i64, String, bool)> = {
@@ -483,7 +459,7 @@ impl Spooler {
             }
         }
         for p in s.printers()? {
-            s.install_test_patterns(&p.name)?;
+            s.make_folders(&p.name)?;
         }
         Ok(s)
     }
@@ -493,57 +469,51 @@ impl Spooler {
         self.root.join(host_name(printer.as_bytes()))
     }
 
-    /// The printer's test patterns: Interpress masters, `<name>.ip`.
-    pub fn test_patterns_dir(&self, printer: &str) -> PathBuf {
-        self.dir(printer).join("tp")
-    }
-
-    /// Give a printer the built-in test patterns the first time.
-    fn install_test_patterns(&self, printer: &str) -> Result<()> {
-        let dir = self.test_patterns_dir(printer);
-        if dir.exists() {
-            return Ok(());
-        }
-        std::fs::create_dir_all(&dir)?;
-        for name in super::pages::TEST_PATTERNS {
-            if let Some(m) = super::pages::test_pattern(name) {
-                crate::fs::write_atomic(&dir.join(format!("{name}.ip")), &m)?;
-            }
-        }
-        Ok(())
-    }
-
-    /// The installed test patterns: name and file.
-    pub fn test_patterns(&self, printer: &str) -> Vec<(String, PathBuf)> {
-        let mut v: Vec<(String, PathBuf)> = std::fs::read_dir(self.test_patterns_dir(printer))
-            .map(|r| r.flatten().filter_map(|e| e.file_name().to_str()?.strip_suffix(".ip").map(|n| (n.to_string(), e.path()))).take(500).collect())
-            .unwrap_or_default();
-        v.sort();
-        v
-    }
-
     /// Count one of a statistic.
     pub fn count(&self, printer: &str, stat: Stat) {
-        *self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).entry((printer.to_ascii_lowercase(), stat.key())).or_default() += 1;
-        let _ = self.db.lock().execute("INSERT INTO stats (printer, k, total) VALUES (?1, ?2, 1) ON CONFLICT DO UPDATE SET total = total + 1", params![printer, stat.key()]);
+        self.count_all(printer, stat, 1);
     }
 
-    /// A statistic since boot, and in all.
-    pub fn stat(&self, printer: &str, stat: Stat) -> (u64, u64) {
-        let boot = self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).get(&(printer.to_ascii_lowercase(), stat.key())).copied().unwrap_or(0);
-        let total: i64 = self.db.lock().query_row("SELECT total FROM stats WHERE printer = ?1 AND k = ?2", params![printer, stat.key()], |r| r.get(0)).optional().ok().flatten().unwrap_or(0);
-        (boot, total as u64)
+    fn count_all(&self, printer: &str, stat: Stat, n: u64) {
+        *self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).entry((printer.to_ascii_lowercase(), stat.key())).or_default() += n;
+        let _ = self.db.lock().execute("INSERT INTO stats (printer, k, total) VALUES (?1, ?2, ?3) ON CONFLICT DO UPDATE SET total = total + ?3", params![printer, stat.key(), n as i64]);
     }
 
-    /// Reset Statistics: every count back to zero.
+    /// A statistic's counts.
+    pub fn stat(&self, printer: &str, stat: Stat) -> Count {
+        let since_boot = self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).get(&(printer.to_ascii_lowercase(), stat.key())).copied().unwrap_or(0);
+        let (total, at_reset): (i64, i64) = self.db.lock().query_row("SELECT total, at_reset FROM stats WHERE printer = ?1 AND k = ?2", params![printer, stat.key()], |r| Ok((r.get(0)?, r.get(1)?))).optional().ok().flatten().unwrap_or((0, 0));
+        Count { since_reset: total.saturating_sub(at_reset) as u64, since_boot, total: total as u64 }
+    }
+
+    /// Reset Statistics: every count since boot and since the last reset
+    /// back to zero; the totals stay.
     pub fn reset_statistics(&self, printer: &str) -> Result<()> {
         self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).retain(|(p, _), _| !p.eq_ignore_ascii_case(printer));
-        self.db.lock().execute("DELETE FROM stats WHERE printer = ?1", [printer])?;
+        let c = self.db.lock();
+        c.execute("UPDATE stats SET at_reset = total WHERE printer = ?1", [printer])?;
+        c.execute("INSERT INTO stats (printer, k, total) VALUES (?1, ?2, ?3) ON CONFLICT DO UPDATE SET total = ?3", params![printer, RESET_AT, crate::store::now_unix()])?;
         Ok(())
     }
 
-    pub fn set_banner(&self, name: &str, b: Banner) -> Result<()> {
-        self.db.lock().execute("UPDATE printers SET banner = ?2 WHERE name = ?1", params![name, b.code()])?;
+    /// When the statistics were last reset.
+    pub fn statistics_reset(&self, printer: &str) -> Option<i64> {
+        self.db.lock().query_row("SELECT total FROM stats WHERE printer = ?1 AND k = ?2", params![printer, RESET_AT], |r| r.get(0)).optional().ok().flatten()
+    }
+
+    /// Change how a printer is set; what its model cannot do is dropped
+    /// (`Settings::fit`).
+    pub fn change(&self, name: &str, change: impl FnOnce(&mut Settings)) -> Result<()> {
+        let Some(p) = self.printer(name)? else { return Ok(()) };
+        let mut s = p.settings;
+        change(&mut s);
+        s.fit(p.model);
+        let code = |p: Option<Paper>| p.map_or(String::new(), |p| p.code());
+        let papers: Vec<String> = s.papers.iter().map(Paper::code).collect();
+        self.db.lock().execute(
+            "UPDATE printers SET paper = ?2, papers = ?3, substitution = ?4, banner = ?5, banner_detail = ?6, banner_master = ?7, banner_paper = ?8, error_page = ?9, error_paper = ?10, plex = ?11, on_run = ?12 WHERE name = ?1",
+            params![name, s.paper.code(), papers.join(","), s.substitution, s.banner.code(), s.banner_detail.code(), s.banner_master.unwrap_or_default(), code(s.banner_paper), s.error_page.code(), code(s.error_paper), s.plex.code(), if s.on_run == OnRun::Wait { "wait" } else { "start" }],
+        )?;
         Ok(())
     }
 
@@ -566,19 +536,19 @@ impl Spooler {
         c.execute("UPDATE documents SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
         c.execute("UPDATE stats SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
         c.execute("UPDATE targets SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
+        c.execute("UPDATE directories SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
         Ok(true)
     }
 
     /// Print a test pattern now, whether or not printing and queuing are
     /// started; the document's ID.
     pub fn print_test_pattern(self: &Arc<Self>, printer: &str, name: &str, copies: u32) -> Result<i64> {
-        let file = self.test_patterns_dir(printer).join(format!("{name}.ip"));
-        let master = std::fs::read(&file)?;
+        let master = self.data_file(printer, Folder::TestPatterns, name).ok_or_else(|| Error::Io(std::io::ErrorKind::NotFound.into()))?;
         let id = {
             let c = self.db.lock();
             c.execute(
                 "INSERT INTO documents (printer, name, sender, submitted, status, copies) VALUES (?1, ?2, ?3, ?4, 1, ?5)",
-                params![printer, name, "Test Pattern", crate::store::now_unix(), copies.clamp(1, MAX_COPIES)],
+                params![printer, name, TEST_PATTERN, crate::store::now_unix(), copies.clamp(1, MAX_COPIES)],
             )?;
             c.last_insert_rowid()
         };
@@ -597,10 +567,6 @@ impl Spooler {
         Ok(id)
     }
 
-    pub fn fonts_dir(&self, printer: &str) -> PathBuf {
-        self.dir(printer).join("fnt")
-    }
-
     fn spool_file(&self, d: &Document) -> PathBuf {
         self.dir(&d.printer).join("spool").join(spool_name(d.id))
     }
@@ -612,18 +578,29 @@ impl Spooler {
 
     pub fn printers(&self) -> Result<Vec<Printer>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power, model FROM printers ORDER BY name")?;
+        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power, model, papers, banner_detail, banner_master, banner_paper, error_page, error_paper, plex, on_run FROM printers ORDER BY name")?;
         let v = q
             .query_map([], |r| {
+                let text = |i: usize| r.get::<_, String>(i);
                 Ok(Printer {
                     name: r.get(0)?,
                     queuing: switch(r.get(1)?, r.get(2)?),
                     printing: switch(r.get(3)?, r.get(4)?),
-                    paper: r.get(5)?,
-                    substitution: r.get(6)?,
-                    banner: Banner::parse(&r.get::<_, String>(7)?),
-                    power: if r.get::<_, String>(8)? == "low" { Power::Low } else { Power::Full },
-                    model: Model::parse(&r.get::<_, String>(9)?).unwrap_or(Model::Laser4045),
+                    power: if text(8)? == "low" { Power::Low } else { Power::Full },
+                    model: Model::parse(&text(9)?).unwrap_or(Model::Laser4045),
+                    settings: Settings {
+                        paper: Paper::parse(&text(5)?).unwrap_or(Paper::LETTER),
+                        papers: text(10)?.split(',').filter_map(Paper::parse).take(MAX_PAPERS).collect(),
+                        substitution: text(6)?,
+                        banner: Banner::parse(&text(7)?).unwrap_or(Banner::EverySet),
+                        banner_detail: Detail::parse(&text(11)?).unwrap_or(Detail::Verbose),
+                        banner_master: Some(text(12)?).filter(|m| !m.is_empty()),
+                        banner_paper: Paper::parse(&text(13)?),
+                        error_page: ErrorPage::parse(&text(14)?).unwrap_or(ErrorPage::Suppressed),
+                        error_paper: Paper::parse(&text(15)?),
+                        plex: Plex::parse(&text(16)?).unwrap_or(Plex::Simplex),
+                        on_run: if text(17)? == "wait" { OnRun::Wait } else { OnRun::Start },
+                    },
                 })
             })?
             .collect::<std::result::Result<_, _>>()?;
@@ -639,11 +616,12 @@ impl Spooler {
         if self.printer(name)?.is_some() {
             return Ok(false);
         }
-        for d in ["fnt", "spool", "hist"] {
+        for d in ["spool", "hist"] {
             std::fs::create_dir_all(self.dir(name).join(d))?;
         }
-        self.db.lock().execute("INSERT INTO printers (name) VALUES (?1)", [name])?;
-        self.install_test_patterns(name)?;
+        // A new Print Service of SDS 14 prints its error page.
+        self.db.lock().execute("INSERT INTO printers (name, error_page) VALUES (?1, 'verbose')", [name])?;
+        self.make_folders(name)?;
         Ok(true)
     }
 
@@ -656,6 +634,7 @@ impl Spooler {
             c.execute("DELETE FROM documents WHERE printer = ?1", [&p.name])?;
             c.execute("DELETE FROM stats WHERE printer = ?1", [&p.name])?;
             c.execute("DELETE FROM targets WHERE printer = ?1", [&p.name])?;
+            c.execute("DELETE FROM directories WHERE printer = ?1", [&p.name])?;
             c.execute("DELETE FROM printers WHERE name = ?1", [&p.name])?;
         }
         let d = self.dir(&p.name);
@@ -663,52 +642,6 @@ impl Spooler {
             std::fs::remove_dir_all(d)?;
         }
         Ok(true)
-    }
-
-    /// Install a font on a printer, as the Print Service's Install Font
-    /// does: an NSInterop (PC File Access) file is unwrapped and installed
-    /// under the name inside it; any other file under `file_name` (a PC
-    /// name such as `Xerox.XC1:e1:e1.Modern` reads `Xerox.XC1-1-1.Modern`).
-    /// Like Services, it checks only that the file is a font (an Interpress
-    /// font master, NS type 4499, or a printer font, 4298 or 4500) and
-    /// stores it.  Returns the name installed; Err says why it was refused.
-    pub fn install_font(&self, printer: &str, file_name: &str, data: &[u8]) -> std::result::Result<String, String> {
-        const NOT_A_FONT: &str = "Please check if the file is a font file.";
-        if data.len() > crate::print::interpress::font::MAX_FONT_BYTES {
-            return Err("The font file is too large.".into());
-        }
-        let (name, data, kind) = match crate::pcfa::parse(data) {
-            Ok(item) if !item.is_dir => {
-                let kind = match item.file_type {
-                    4499 => FontKind::Interpress,
-                    4298 | 4500 => FontKind::Printer,
-                    _ => return Err(NOT_A_FONT.into()),
-                };
-                (String::from_utf8_lossy(&item.name).into_owned(), item.data, kind)
-            }
-            Ok(_) => return Err("A folder is not a font file; install the fonts in it one by one.".into()),
-            Err(_) => {
-                let kind = FontKind::of(data).ok_or(NOT_A_FONT)?;
-                let stem = [".ipfont", ".interpress", ".ip", ".font"].iter().find_map(|x| file_name.to_ascii_lowercase().ends_with(x).then(|| &file_name[..file_name.len() - x.len()])).unwrap_or(file_name);
-                (String::from_utf8_lossy(&crate::pcfa::name_from_pc(stem.trim().as_bytes())).into_owned(), data.to_vec(), kind)
-            }
-        };
-        if FontKind::of(&data) != Some(kind) {
-            return Err(NOT_A_FONT.into());
-        }
-        let file = format!("{name}.{}", kind.extension());
-        if name.is_empty() || file.contains(['/', '\\']) || file.starts_with('.') || file.len() > 200 {
-            return Err(format!("{name} is not a font name."));
-        }
-        let dir = self.fonts_dir(printer);
-        std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(file), &data)).map_err(|e| e.to_string())?;
-        Ok(name)
-    }
-
-    /// The fonts installed on a printer: their names (`Xerox/XC1-1-1/Modern`)
-    /// and files.
-    pub fn fonts(&self, printer: &str) -> Vec<(String, PathBuf)> {
-        crate::print::interpress::font::font_files(&self.fonts_dir(printer))
     }
 
     pub fn set_queuing(&self, name: &str, to: &Switch) -> Result<()> {
@@ -734,18 +667,29 @@ impl Spooler {
         Ok(())
     }
 
-    pub fn set_substitution(&self, name: &str, face: &str) -> Result<()> {
-        self.db.lock().execute("UPDATE printers SET substitution = ?2 WHERE name = ?1", params![name, face])?;
-        Ok(())
-    }
-
     pub fn set_model(&self, name: &str, model: Model) -> Result<()> {
         self.db.lock().execute("UPDATE printers SET model = ?2 WHERE name = ?1", params![name, model.code()])?;
+        self.change(name, |_| {})
+    }
+
+    /// The Print Service is run: a printer set to wait has queuing and
+    /// printing stopped until they are started.
+    pub fn on_run(&self) -> Result<()> {
+        for p in self.printers()?.iter().filter(|p| p.settings.on_run == OnRun::Wait) {
+            for (what, now) in [("queuing", &p.queuing), ("printing", &p.printing)] {
+                if *now == Switch::Started {
+                    self.db.lock().execute(&format!("UPDATE printers SET {what}_by = 'Print Service', {what}_reason = 'Not started after running' WHERE name = ?1"), [&p.name])?;
+                }
+            }
+        }
         Ok(())
     }
 
-    pub fn set_paper(&self, name: &str, paper: &str) -> Result<()> {
-        self.db.lock().execute("UPDATE printers SET paper = ?2 WHERE name = ?1", params![name, paper])?;
+    /// Stop printing without letting the document in hand finish: it goes
+    /// back in the queue.
+    pub fn stop_printing_now(&self, name: &str, by: Switch) -> Result<()> {
+        self.set_printing(name, &by)?;
+        self.db.lock().execute("UPDATE documents SET status = 0 WHERE printer = ?1 AND status = 1 AND sender <> ?2", [name, TEST_PATTERN])?;
         Ok(())
     }
 
@@ -775,12 +719,13 @@ impl Spooler {
                 message: r.get(16)?,
                 staple: r.get(17)?,
                 two_sided: r.get(18)?,
+                paper: Paper::parse(&r.get::<_, String>(19)?),
                 canvas: if r.get(15)? { CanvasPixels::Exchanged } else { CanvasPixels::AsSent },
             },
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -788,12 +733,13 @@ impl Spooler {
     }
 
     /// A printer's documents, oldest first: the queue (pending and in
-    /// progress) or, with `done`, those finished too.
+    /// progress) or, with `done`, the newest finished too.
     pub fn documents(&self, printer: &str, done: bool) -> Result<Vec<Document>> {
         let c = self.db.lock();
         let filter = if done { "" } else { "AND status IN (0, 1, 8)" };
-        let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE printer = ?1 {filter} ORDER BY id LIMIT ?2", Self::COLUMNS))?;
-        let v = q.query_map(params![printer, HISTORY], Self::row)?.collect::<std::result::Result<_, _>>()?;
+        let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE printer = ?1 {filter} ORDER BY id DESC LIMIT ?2", Self::COLUMNS))?;
+        let mut v: Vec<Document> = q.query_map(params![printer, HISTORY], Self::row)?.collect::<std::result::Result<_, _>>()?;
+        v.reverse();
         Ok(v)
     }
 
@@ -820,7 +766,7 @@ impl Spooler {
             let mut c = self.db.lock();
             let t = c.transaction()?;
             t.execute(
-                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15)",
+                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16)",
                 params![
                     printer,
                     name,
@@ -836,7 +782,8 @@ impl Spooler {
                     o.canvas == CanvasPixels::Exchanged,
                     o.message,
                     o.staple,
-                    o.two_sided
+                    o.two_sided,
+                    o.paper.map_or(String::new(), |p| p.code())
                 ],
             )?;
             let id = t.last_insert_rowid();
@@ -875,6 +822,21 @@ impl Spooler {
         Ok(n > 0)
     }
 
+    /// Take a finished document out of the history, with its printed copy;
+    /// false if it is still in the queue.
+    pub fn delete(&self, id: i64) -> Result<bool> {
+        let Some(d) = self.document(id)?.filter(|d| d.status.is_final()) else { return Ok(false) };
+        self.db.lock().execute("DELETE FROM documents WHERE id = ?1", [id])?;
+        let _ = std::fs::remove_file(self.history_file(&d));
+        Ok(true)
+    }
+
+    /// Give a queued document another priority; false if it is no longer
+    /// waiting.
+    pub fn set_priority(&self, id: i64, p: Priority) -> Result<bool> {
+        Ok(self.db.lock().execute("UPDATE documents SET priority = ?2 WHERE id = ?1 AND status IN (0, 8)", params![id, p as i64])? > 0)
+    }
+
     fn set_status(&self, id: i64, s: Status, message: &str, pages: u32) -> Result<()> {
         let message: String = message.chars().take(500).collect();
         if let Some(d) = self.document(id)?.filter(|d| !d.is_test_pattern()) {
@@ -890,10 +852,12 @@ impl Spooler {
     }
 
     /// Where this server's connections to a Target Print Service start,
-    /// and where what becomes of printers and documents is reported.
-    pub fn set_client(&self, client: &Arc<Endpoint>, log: Logger) {
+    /// where what becomes of printers and documents is reported, and how a
+    /// Remote Alternate directory is read.
+    pub fn set_client(&self, client: &Arc<Endpoint>, log: Logger, fetch: Fetch) {
         *self.client.lock().unwrap_or_else(|p| p.into_inner()) = Arc::downgrade(client);
         *self.log.lock().unwrap_or_else(|p| p.into_inner()) = Some(log);
+        *self.fetch.lock().unwrap_or_else(|p| p.into_inner()) = Some(fetch);
     }
 
     /// Set the server's clock against the host's (Clock Offset).
@@ -901,9 +865,9 @@ impl Spooler {
         self.clock_offset.store(seconds, Relaxed);
     }
 
-    /// The local time by the server's clock, for banner pages.
-    fn local_time(&self) -> crate::time::DateTime {
-        crate::time::DateTime::from_unix(crate::store::now_unix() + self.clock_offset.load(Relaxed) + crate::time::host_utc_offset())
+    /// `unix` as local time by the server's clock, for banner pages.
+    fn local(&self, unix: i64) -> crate::time::DateTime {
+        crate::time::DateTime::from_unix(unix + self.clock_offset.load(Relaxed) + crate::time::host_utc_offset())
     }
 
     /// The printer's Target Print Service, if it is a Formatting Print
@@ -1069,90 +1033,6 @@ impl Spooler {
         self.render(d).map(|()| true)
     }
 
-    fn render(&self, d: &Document) -> Result<()> {
-        let p = self.printer(&d.printer)?.ok_or_else(|| Error::Io(std::io::Error::other("no such printer")))?;
-        if p.power == Power::Low {
-            // A printer in low power wakes for the next document.
-            self.set_power(&p.name, Power::Full)?;
-        }
-        let master = std::fs::read(self.spool_file(d));
-        let medium = match p.paper.as_str() {
-            "Legal" => Medium::LEGAL,
-            "A4" => Medium::A4,
-            _ => Medium::LETTER,
-        };
-        let fonts = FontLibrary::load_dir(&self.fonts_dir(&d.printer)).with_substitution(&p.substitution);
-        let render = |m: &[u8]| {
-            let mut pages = Vec::new();
-            interpress::render(m, &fonts, medium, p.model.colors(), d.options.canvas, &mut |r| pages.push(r.into_page(interpress::DPI as f32))).map(|warnings| (pages, warnings))
-        };
-        let outcome = match master {
-            Err(e) => Err(("cannot be processed and has been aborted", e.to_string())),
-            Ok(m) => render(&m).map_err(|e: interpress::Error| ("is a badly structured Interpress master and has been aborted", e.to_string())),
-        };
-        let _ = std::fs::remove_file(self.spool_file(d));
-        if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
-            return Ok(());
-        }
-        match outcome {
-            Err((what, why)) => self.abort(d, what, &why),
-            Ok((pages, warnings)) => {
-                let chosen = d.options.pages.map_or(0..pages.len(), |range| selected(range, pages.len()));
-                let when = self.local_time();
-                let banner = match p.banner {
-                    _ if d.is_test_pattern() => None,
-                    Banner::Suppressed => None,
-                    b => {
-                        let to = if d.options.recipient.is_empty() { &d.sender } else { &d.options.recipient };
-                        let m = super::pages::banner(&d.name, to, &d.options.message, &when.date_string(), p.name.split(':').next().unwrap_or(""));
-                        render(&m).ok().map(|(pages, _)| (b, pages))
-                    }
-                };
-                // The page sets in the order they print.
-                let mut sets: Vec<&[Page]> = Vec::new();
-                let banner_set = banner.as_ref().map(|(_, pages)| pages.as_slice());
-                if let (Some((Banner::EverySet, _)), Some(b)) = (&banner, banner_set) {
-                    sets.push(b);
-                }
-                for _ in 0..d.copies.min(MAX_COPIES) {
-                    if let (Some((Banner::EveryCopy, _)), Some(b)) = (&banner, banner_set) {
-                        sets.push(b);
-                    }
-                    sets.push(&pages[chosen.clone()]);
-                }
-                let pdf = match p.model {
-                    Model::Laser4045 => {
-                        let mut engine = Laser4045::keeping(&d.name);
-                        for set in &sets {
-                            let set: Vec<(usize, usize, &[u8])> = set
-                                .iter()
-                                .filter_map(|p| if let Page::Raster { width, height, bits, .. } = p { Some((*width as usize, *height as usize, bits.as_slice())) } else { None })
-                                .collect();
-                            engine.write(&laser4045::bitmap_stream(&set));
-                        }
-                        let jobs = engine.take_jobs();
-                        let mut pdf = Vec::new();
-                        if let Some(j) = jobs.first() {
-                            let mut all = j.clone();
-                            all.pages = jobs.iter().flat_map(|j| j.pages.clone()).collect();
-                            pdf = all.to_pdf();
-                        }
-                        pdf
-                    }
-                    Model::TrueColor => {
-                        let paper = super::Paper::by_name(&p.paper).unwrap_or(super::Paper::LETTER);
-                        let pages = sets.concat().into_iter().take(super::MAX_JOB_PAGES).collect();
-                        super::Job { title: d.name.clone(), paper, pages }.to_pdf()
-                    }
-                };
-                std::fs::create_dir_all(self.dir(&d.printer).join("hist"))?;
-                crate::fs::write_atomic(&self.history_file(d), &pdf)?;
-                let (s, m) = if warnings.is_empty() { (Status::Completed, String::new()) } else { (Status::CompletedWithWarning, warnings.join("; ")) };
-                self.set_status(d.id, s, &m, chosen.len() as u32)
-            }
-        }
-    }
-
     /// Print queued documents on a thread of their own until the spooler
     /// is dropped.
     pub fn run(self: &Arc<Self>) -> std::thread::JoinHandle<()> {
@@ -1186,33 +1066,3 @@ impl Spooler {
 
 #[cfg(test)]
 mod tests;
-
-/// The fonts a printer takes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FontKind {
-    /// An Interpress font master (`Interpress/Xerox/…`).
-    Interpress,
-    /// A printer font of character bitmaps (the 0x0C00 header GlobalView's
-    /// InterpressPrinterFonts printer fonts carry), drawn as
-    /// `interpress::printer_font` reads it.
-    Printer,
-}
-
-impl FontKind {
-    pub fn of(data: &[u8]) -> Option<FontKind> {
-        if data.starts_with(b"Interpress/") {
-            Some(FontKind::Interpress)
-        } else if matches!(data.get(..4), Some([0x00 | 0x10, 0x0c, 0x00, 0x01])) {
-            Some(FontKind::Printer)
-        } else {
-            None
-        }
-    }
-
-    fn extension(self) -> &'static str {
-        match self {
-            FontKind::Interpress => "ip",
-            FontKind::Printer => "font",
-        }
-    }
-}

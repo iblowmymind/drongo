@@ -139,9 +139,15 @@ pub fn print_args(d: &Document) -> Vec<u8> {
         n += 1;
         options.word(4).word(first).word(last);
     }
-    if o.priority != Priority::Normal {
+    if let Some(p) = &o.paper {
         n += 1;
-        options.word(6).word(o.priority as u16);
+        crate::xns::printing::write_medium(options.word(5), p);
+    }
+    // Printing knows no priority beyond low and high.
+    let hint = o.priority.clamp(Priority::Low, Priority::High);
+    if hint != Priority::Normal {
+        n += 1;
+        options.word(6).word(hint as u16);
     }
     for (option, asked) in [(8, o.staple), (9, o.two_sided)] {
         if asked {

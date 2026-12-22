@@ -21,6 +21,7 @@ mod its;
 mod librarian;
 mod lists;
 pub(crate) mod more;
+mod print;
 mod rbs;
 mod sms;
 pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
@@ -194,15 +195,26 @@ pub static METHODS: &[Method] = &[
     m("fs.backup.increment.delete", Scope::Admin, "Delete a backup and its archive {id}.", backups::fs_backup_increment_delete),
     m("fs.backup.inspect", Scope::Read, "What a backup holds {path | id}, how many backups before it are restored with it, and which of those are missing.", backups::fs_backup_inspect),
     m("fs.restore", Scope::Admin, "Restore a backup onto a volume {path | id, volume, container? (drawer/folder/file), existing: newer | overwrite | version}.", backups::fs_restore),
-    m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
-    m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
-    m("print.cancel", Scope::Operate, "Cancel a document {id}.", print_cancel),
-    m("print.printer.set", Scope::Operate, "Start or stop queuing and printing, change paper, substitution, banner page or printer model {name, queuing?, printing?, reason?, paper?, substitution?, banner? (copy: for every copy, set: for every set of copies, none), model? (4045, color)}.", print_printer_set),
-    m("print.printer.add", Scope::Admin, "Add a printer {name}.", more::print_printer_add),
-    m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", more::print_printer_delete),
-    m("print.fonts", Scope::Read, "A printer's Interpress fonts {printer}.", more::print_fonts),
-    m("print.font.install", Scope::Admin, "Install a font, raw or NSInterop-wrapped {printer, name (its file name), data (base64)} -> {name installed}.", more::print_font_install),
-    m("print.document.pdf", Scope::Read, "A printed document as PDF {id}; pdf is base64.", more::print_document_pdf),
+    m("print.printers", Scope::Read, "Printers: their state, queue, settings, and the papers and substitution fonts each can have.", print::printers),
+    m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print::jobs),
+    m("print.cancel", Scope::Operate, "Cancel a document {id}.", print::cancel),
+    m("print.job.delete", Scope::Operate, "Take a finished document and its printed copy out of the history {id}.", print::job_delete),
+    m("print.job.priority", Scope::Operate, "Change a waiting document's priority {id, priority (SALow, Low, Normal, High, SAHigh)}.", print::job_priority),
+    m("print.job.release", Scope::Operate, "Release a held document {id, password}.", print::job_release),
+    m("print.printer.set", Scope::Operate, "Change a printer; what is left out stays {name, queuing? (start, stop), printing? (start, stop, stopNow: the document in hand goes back in the queue), reason?, paper?, papers? (the others it holds), substitution?, banner? (copy: for every copy, set: for every set of copies, none), bannerDetail? (terse, verbose), bannerMaster? (a file of the BP folder, or empty), bannerPaper? (empty: the document's), errorPage? (terse, verbose, none), errorPaper?, plex? (simplex, duplex, tumble), onRun? (start, wait), model? (4045, color), power? (full, low)}. A paper is a name or width x length in millimeters.", print::printer_set),
+    m("print.printer.rename", Scope::Admin, "Rename a printer while the Print Service is stopped, its description kept {name, newName}.", print::printer_rename),
+    m("print.printer.directory", Scope::Admin, "Where a printer looks for files it lacks {name, path? (a File Service directory; empty: nowhere), user?, password? (left out: the one it has)}.", print::printer_directory),
+    m("print.printer.target", Scope::Admin, "Make a printer send its documents to another Print Service {name, target (a Clearinghouse name or network address; empty: print them itself)} -> {reached}.", print::printer_target),
+    m("print.printer.diagnostic", Scope::Operate, "Test a printer's interface {name} -> {passed}.", print::printer_diagnostic),
+    m("print.printer.add", Scope::Admin, "Add a printer {name}.", print::printer_add),
+    m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", print::printer_delete),
+    m("print.statistics", Scope::Read, "A printer's counts since the last reset, since the server started and in all {printer}.", print::statistics),
+    m("print.statistics.reset", Scope::Operate, "Set a printer's counts back to zero, the totals kept {printer}.", print::statistics_reset),
+    m("print.files", Scope::Read, "The files in a printer's folder {printer, folder (BP, FNT, FRM, IMG, LIB, LGO, SEQ, SPL, TP, XCS)}.", print::files),
+    m("print.file.add", Scope::Admin, "Put a file in a printer's folder, raw or NSInterop-wrapped {printer, folder, name, data (base64)} -> {name it has there}.", print::file_add),
+    m("print.file.delete", Scope::Admin, "Delete a file from a printer's folder {printer, folder, name}.", print::file_delete),
+    m("print.testPattern", Scope::Operate, "Print a test pattern {printer, name (a file of the TP folder), copies? (1 to 100)} -> {id}.", print::test_pattern),
+    m("print.document.pdf", Scope::Read, "A printed document as PDF {id}; pdf is base64.", print::document_pdf),
     m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
     m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
@@ -805,91 +817,6 @@ fn fs_drawer_delete(c: &Call) -> Result<Value, Fault> {
     }
     c.server.fs.delete_drawer(&volume, name).map_err(|e| refused(e.to_string()))?;
     c.server.volumes_changed();
-    Ok(Value::Null)
-}
-
-// --- Print Service ---
-
-fn switch(s: &crate::print::spooler::Switch) -> Value {
-    match s {
-        crate::print::spooler::Switch::Started => json!({"state": "started"}),
-        crate::print::spooler::Switch::Stopped { by, reason } => json!({"state": "stopped", "by": by, "reason": reason}),
-    }
-}
-
-fn print_printers(c: &Call) -> Result<Value, Fault> {
-    let sp = &c.server.spool;
-    let printers = sp.printers().map_err(|e| refused(e.to_string()))?;
-    Ok(Value::Array(
-        printers
-            .iter()
-            .map(|p| {
-                let waiting = sp.documents(&p.name, false).unwrap_or_default();
-                json!({"name": p.name, "queuing": switch(&p.queuing), "printing": switch(&p.printing), "paper": p.paper, "substitution": p.substitution, "model": p.model.code(), "banner": p.banner.code(), "pending": waiting.len(), "oldest": waiting.iter().map(|d| d.submitted).min()})
-            })
-            .collect(),
-    ))
-}
-
-fn print_jobs(c: &Call) -> Result<Value, Fault> {
-    let printer = c.name("printer")?.to_string();
-    let docs = c.server.spool.documents(&printer, c.flag("done")?.unwrap_or(false)).map_err(|e| refused(e.to_string()))?;
-    Ok(Value::Array(
-        docs.iter()
-            .map(|d| json!({"id": d.id, "name": d.name, "sender": d.sender, "submitted": d.submitted, "status": d.status.text(), "message": d.message, "pages": d.pages, "copies": d.copies}))
-            .collect(),
-    ))
-}
-
-fn print_cancel(c: &Call) -> Result<Value, Fault> {
-    let id = c.number("id")?.and_then(|i| i64::try_from(i).ok()).ok_or_else(|| bad("\"id\" (a document number) is required"))?;
-    if !c.server.spool.cancel(id).map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("Document {id} cannot be canceled.")));
-    }
-    Ok(Value::Null)
-}
-
-fn print_printer_set(c: &Call) -> Result<Value, Fault> {
-    use crate::print::spooler::Switch;
-    let name = c.name("name")?.to_string();
-    let sp = &c.server.spool;
-    if sp.printer(&name).map_err(|e| refused(e.to_string()))?.is_none() {
-        return Err(refused(format!("No printer {name}.")));
-    }
-    let reason = c.text_or("reason", "")?.to_string();
-    let to = |key: &str| -> Result<Option<Switch>, Fault> {
-        match c.text_or(key, "")? {
-            "" => Ok(None),
-            v if v.eq_ignore_ascii_case("start") => Ok(Some(Switch::Started)),
-            v if v.eq_ignore_ascii_case("stop") => Ok(Some(Switch::Stopped { by: c.token.name.clone(), reason: reason.clone() })),
-            _ => Err(bad(format!("\"{key}\" is start or stop"))),
-        }
-    };
-    let fail = |e: crate::prefix::Error| refused(e.to_string());
-    if let Some(s) = to("queuing")? {
-        sp.set_queuing(&name, &s).map_err(fail)?;
-    }
-    if let Some(s) = to("printing")? {
-        sp.set_printing(&name, &s).map_err(fail)?;
-    }
-    if let Some(p) = c.params.get("paper").and_then(Value::as_str) {
-        let p = ["Letter", "Legal", "A4"].into_iter().find(|x| x.eq_ignore_ascii_case(p)).ok_or_else(|| bad("\"paper\" is Letter, Legal or A4"))?;
-        sp.set_paper(&name, p).map_err(fail)?;
-    }
-    if let Some(f) = c.params.get("substitution").and_then(Value::as_str) {
-        let f = ["Modern", "Classic"].into_iter().find(|x| x.eq_ignore_ascii_case(f)).ok_or_else(|| bad("\"substitution\" is Modern or Classic"))?;
-        sp.set_substitution(&name, f).map_err(fail)?;
-    }
-    if let Some(b) = c.params.get("banner").and_then(Value::as_str) {
-        let b = crate::print::spooler::Banner::ALL.into_iter().find(|x| x.code().eq_ignore_ascii_case(b)).ok_or_else(|| bad("\"banner\" is copy, set or none"))?;
-        sp.set_banner(&name, b).map_err(fail)?;
-    }
-    if let Some(m) = c.params.get("model").and_then(Value::as_str) {
-        let m = crate::print::spooler::Model::parse(m).ok_or_else(|| bad("\"model\" is 4045 or color"))?;
-        sp.set_model(&name, m).map_err(fail)?;
-        let server = crate::chs::Name::parse(&c.server.name(), &crate::chs::Name::default());
-        let _ = crate::xns::set_print_color(&c.server.chs, &crate::chs::Name::parse(&name, &server), m.has_color());
-    }
     Ok(Value::Null)
 }
 

@@ -7,6 +7,7 @@ use super::{Its, Outcome, Stop};
 use crate::catalog::Service;
 use crate::exec::remote::resolve_for;
 use crate::print::pages::{self, TextFont};
+use crate::print::Paper;
 use crate::server::Run;
 use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 
@@ -70,15 +71,15 @@ fn printing_options(its: &mut Its) -> Outcome {
             _ => its.say("Type a number from 1 to 999.")?,
         }
     }
-    let paper = its.server.spool.printer(its.profile.get_or("printer", "")).ok().flatten().map(|p| p.paper.clone()).unwrap_or_default();
-    its.say(&format!("Paper Size set to: {}", paper_name(&paper)))
+    let paper = its.server.spool.printer(its.profile.get_or("printer", "")).ok().flatten().map_or(Paper::LETTER, |p| p.settings.paper);
+    its.say(&format!("Paper Size set to: {}", paper_name(paper)))
 }
 
-fn paper_name(p: &str) -> &str {
+fn paper_name(p: Paper) -> String {
     match p {
-        "Letter" | "" => "US Letter",
-        "Legal" => "US Legal",
-        other => other,
+        Paper::LETTER => "US Letter".into(),
+        Paper::LEGAL => "US Legal".into(),
+        other => other.text(),
     }
 }
 

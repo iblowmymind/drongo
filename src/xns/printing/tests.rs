@@ -4,7 +4,7 @@ use crate::xns::courier::Finish;
 fn service(tag: &str) -> Arc<Service> {
     let d = std::env::temp_dir().join(format!("drongo-printing-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    let spooler = Spooler::open(&d).unwrap();
+    let spooler = Spooler::open(&d, Arc::new(crate::prefix::secret::Sealer::from_key([7; 32]))).unwrap();
     spooler.add_printer("Dover:Drongo:Xerox").unwrap();
     Arc::new(Service::new(spooler, "Dover:Drongo:Xerox".into()))
 }
@@ -202,4 +202,34 @@ fn a_target_s_refusals_are_named_by_the_errors_this_service_gives() {
     assert_eq!(forwarding_text(&Failure::Remote(SERVICE_UNAVAILABLE)), "Target Print Service unavailable.");
     assert_eq!(Failure::Remote(MEDIUM_UNAVAILABLE).text(), "medium unavailable");
     assert_eq!(Failure::Remote(SERVICE_UNAVAILABLE).text(), "service unavailable");
+}
+
+/// Print [immediate source, [], [mediumHint paper]].
+fn on_paper(paper: &[u16]) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.word(1).word(0).word(1).word(5).word(0);
+    for &x in paper {
+        w.word(x);
+    }
+    w.done()
+}
+
+#[test]
+fn a_printer_lists_every_paper_it_holds_and_a_request_prints_on_the_one_it_asks_for() {
+    let s = service("papers");
+    let p = "Dover:Drongo:Xerox";
+    let own = Paper::other(100.0, 215.9).unwrap();
+    s.spooler.change(p, |x| x.papers = vec![Paper::A4, own]).unwrap();
+    let Outcome::Return(r) = s.call(CanvasPixels::AsSent, 3, 1, &[]) else { panic!("properties") };
+    // [media [usLetter, a4, other 100 by 216], staple FALSE, twoSided TRUE].
+    assert_eq!(words(&r), [3, 0, 3, 0, 1, 1, 0, 1, 7, 0, 2, 100, 216, 1, 0, 2, 1]);
+    let asked = |paper: &[u16]| {
+        let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &on_paper(paper)) else { return None };
+        assert!(matches!((f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())), Outcome::Return(_)));
+        Some(s.spooler.documents(p, false).unwrap().pop().unwrap().options.paper)
+    };
+    assert_eq!(asked(&[1, 7]), Some(Some(Paper::A4)));
+    assert_eq!(asked(&[2, 100, 216]).unwrap().map(|p| p.code()), Some("100x215.9".into()));
+    assert_eq!(asked(&[0]), Some(None));
+    assert_eq!(asked(&[1, 2]), None, "a known size it doesn't hold is refused");
 }

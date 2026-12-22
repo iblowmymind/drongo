@@ -292,6 +292,18 @@ impl Laser4045 {
     }
 }
 
+/// Whether a page sent through the printer's bitmap mode comes out.
+pub fn interface_test() -> bool {
+    let (w, h) = (2560, 3300);
+    let mut bits = vec![0u8; w / 8 * h];
+    for (i, b) in bits.iter_mut().enumerate() {
+        *b = if (i / (w / 8)) % 64 < 32 { 0xAA } else { 0x55 };
+    }
+    let mut engine = Laser4045::keeping("Diagnostic");
+    engine.write(&bitmap_stream(&[(w, h, &bits)]));
+    matches!(engine.take_jobs().as_slice(), [job] if matches!(job.pages.as_slice(), [Page::Raster { bits: out, .. }] if *out == bits))
+}
+
 impl Drop for Laser4045 {
     fn drop(&mut self) {
         // A page the host never finished is not printed.

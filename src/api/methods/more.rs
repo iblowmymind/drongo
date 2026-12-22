@@ -1,6 +1,6 @@
 //! Methods the management GUI asked for: a live log tail, a metrics
 //! snapshot, open sessions, Clearinghouse domains and typed object lists,
-//! file drawer and volume changes, printers and fonts, mail headers and
+//! file drawer and volume changes, mail headers and
 //! boot files.
 
 use super::{bad, ch, refused, Call, Fault};
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use std::sync::atomic::Ordering::Relaxed;
 
 /// The API's version: it goes up when a method changes shape.
-pub const API_VERSION: u32 = 2;
+pub const API_VERSION: u32 = 3;
 
 /// The largest binary payload a call carries or returns (before base64).
 pub const MAX_PAYLOAD: usize = 16 << 20;
@@ -115,8 +115,8 @@ pub fn server_metrics(c: &Call) -> Result<Value, Fault> {
     for p in s.spool.printers().unwrap_or_default() {
         let mut m = serde_json::Map::new();
         for st in crate::print::spooler::Stat::ALL {
-            let (since_boot, total) = s.spool.stat(&p.name, st);
-            m.insert(st.text().to_string(), json!({"sinceStart": since_boot, "total": total}));
+            let count = s.spool.stat(&p.name, st);
+            m.insert(st.text().to_string(), json!({"sinceStart": count.since_boot, "total": count.since_reset}));
         }
         m.insert("pending".into(), json!(s.spool.documents(&p.name, false).map(|d| d.len()).unwrap_or(0)));
         print.insert(p.name.clone(), Value::Object(m));
@@ -310,54 +310,6 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
 }
 
 // --- Print Service ---
-
-pub fn print_printer_add(c: &Call) -> Result<Value, Fault> {
-    let name = c.name("name")?.to_string();
-    if !c.server.spool.add_printer(&name).map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("Printer {name} already exists.")));
-    }
-    c.server.refresh_services();
-    Ok(Value::Null)
-}
-
-pub fn print_printer_delete(c: &Call) -> Result<Value, Fault> {
-    let name = c.name("name")?.to_string();
-    if !c.server.spool.delete_printer(&name).map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("No printer {name}.")));
-    }
-    c.server.refresh_services();
-    Ok(Value::Null)
-}
-
-pub fn print_fonts(c: &Call) -> Result<Value, Fault> {
-    let printer = c.name("printer")?.to_string();
-    Ok(Value::Array(
-        c.server.spool.fonts(&printer).into_iter().map(|(n, f)| json!({"name": n, "bytes": std::fs::metadata(f).map_or(0, |m| m.len())})).collect(),
-    ))
-}
-
-/// print.font.install {printer, name, data}: data is the font master, base64.
-pub fn print_font_install(c: &Call) -> Result<Value, Fault> {
-    let printer = c.name("printer")?.to_string();
-    if c.server.spool.printer(&printer).map_err(|e| refused(e.to_string()))?.is_none() {
-        return Err(refused(format!("No printer {printer}.")));
-    }
-    let data = payload(c, "data")?;
-    let name = c.server.spool.install_font(&printer, c.text("name")?, &data).map_err(refused)?;
-    Ok(json!({"name": name}))
-}
-
-/// print.document.pdf {id}: a printed document's PDF, base64.
-pub fn print_document_pdf(c: &Call) -> Result<Value, Fault> {
-    let id = c.number("id")?.and_then(|i| i64::try_from(i).ok()).ok_or_else(|| bad("\"id\" (a document number) is required"))?;
-    let d = c.server.spool.document(id).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No document {id}.")))?;
-    let f = c.server.spool.history_file(&d);
-    let data = std::fs::read(&f).map_err(|_| refused(format!("Document {id} has no printed copy.")))?;
-    if data.len() > MAX_PAYLOAD {
-        return Err(refused(format!("The PDF is over {MAX_PAYLOAD} bytes.")));
-    }
-    Ok(json!({"id": id, "name": d.name, "pdf": base64(&data)}))
-}
 
 // --- Mail Service ---
 

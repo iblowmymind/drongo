@@ -6,6 +6,7 @@
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use crate::print::interpress::CanvasPixels;
 use crate::print::spooler::{Options, Priority, Spooler, Status, Submitted, Switch};
+use crate::print::Paper;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -39,13 +40,16 @@ fn status_message(d: &crate::print::spooler::Document, printing: bool) -> String
     }
 }
 
-/// The paper sizes Printing knows, by its KnownPaperSize numbers.
-fn paper_number(paper: &str) -> u16 {
-    match paper {
-        "Legal" => 2,
-        "A4" => 7,
-        _ => 1,
-    }
+/// Media: paper (0) of a known size (1) or of another (2), its width and
+/// length in millimeters.
+pub fn write_medium(w: &mut Writer, p: &Paper) {
+    match p.number() {
+        Some(n) => w.word(0).word(1).word(n),
+        None => {
+            let (width, length) = p.millimeters();
+            w.word(0).word(2).word(width.round() as u16).word(length.round() as u16)
+        }
+    };
 }
 
 pub struct Service {
@@ -89,6 +93,32 @@ fn abort(error: u16) -> Outcome {
     Outcome::Abort { error, args: Vec::new() }
 }
 
+/// The paper a Print call asks for (mediumHint).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum Medium {
+    #[default]
+    Unknown,
+    /// A KnownPaperSize.
+    Known(u16),
+    /// Width and length in millimeters.
+    Other(u16, u16),
+}
+
+impl Medium {
+    /// The paper among `held` it asks for: one of its own size may be a
+    /// millimeter off, as it was rounded.
+    fn among(self, held: &[Paper]) -> Option<Paper> {
+        held.iter().copied().find(|p| match self {
+            Medium::Unknown => false,
+            Medium::Known(n) => p.number() == Some(n),
+            Medium::Other(w, h) => {
+                let (pw, ph) = p.millimeters();
+                (pw - f32::from(w)).abs() <= 1.0 && (ph - f32::from(h)).abs() <= 1.0
+            }
+        })
+    }
+}
+
 /// What a Print call asked for.
 #[derive(Debug, Default, PartialEq)]
 struct Request {
@@ -96,8 +126,7 @@ struct Request {
     sender: String,
     copies: u32,
     options: Options,
-    /// mediumHint's paper, when it is a known size.
-    medium: Option<u16>,
+    medium: Medium,
 }
 
 fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
@@ -136,11 +165,8 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                 }
                 match r.word()? {
                     0 => {}
-                    1 => q.medium = Some(r.word()?),
-                    2 => {
-                        r.word()?;
-                        r.word()?;
-                    }
+                    1 => q.medium = Medium::Known(r.word()?),
+                    2 => q.medium = Medium::Other(r.word()?, r.word()?),
                     _ => return Ok(None),
                 }
             }
@@ -186,15 +212,17 @@ impl Service {
             }
             return;
         }
-        let paper = self.spooler.printer(&self.printer).ok().flatten().map_or_else(|| "Letter".to_string(), |p| p.paper);
-        // Media: one medium, paper of a known size.
-        w.word(1).word(0).word(1).word(paper_number(&paper));
+        let papers = self.spooler.printer(&self.printer).ok().flatten().map_or_else(|| vec![Paper::LETTER], |p| p.papers());
+        w.word(papers.len() as u16);
+        for p in &papers {
+            write_medium(w, p);
+        }
     }
 
-    /// Stapling and two-sided copies: a Formatting Print Service's
-    /// target's; the 4045 has neither.
+    /// Stapling and two-sided copies: a Formatting Print Service has its
+    /// target's; a printer of Drongo's prints both sides and doesn't staple.
     fn finishing(&self) -> (bool, bool) {
-        self.spooler.target(&self.printer).ok().flatten().map_or((false, false), |t| (t.staple, t.two_sided))
+        self.spooler.target(&self.printer).ok().flatten().map_or((false, true), |t| (t.staple, t.two_sided))
     }
 
     /// A call from a machine whose color canvases come as `canvas` says.
@@ -223,14 +251,13 @@ impl Service {
                 }
                 // A known paper size the printer doesn't have: MediumUnavailable
                 // (SDS 14 `NSPrintImpl.Print` maps the Print Service's code 2 to it).
-                if let Some(m) = q.medium {
-                    let papers = match self.spooler.target(&self.printer) {
-                        Ok(Some(t)) => t.papers.clone(),
-                        _ => vec![paper_number(&printer.paper)],
-                    };
-                    if !papers.contains(&m) {
-                        return Ok(abort(MEDIUM_UNAVAILABLE));
-                    }
+                let forwarded = self.spooler.target(&self.printer).ok().flatten();
+                q.options.paper = match &forwarded {
+                    Some(t) => q.medium.among(&t.papers.iter().filter_map(|&n| Paper::from_number(n)).collect::<Vec<_>>()),
+                    None => q.medium.among(&printer.papers()),
+                };
+                if matches!(q.medium, Medium::Known(_)) && q.options.paper.is_none() {
+                    return Ok(abort(MEDIUM_UNAVAILABLE));
                 }
                 let me = self.clone();
                 let queue = move |master: Vec<u8>| -> Outcome {

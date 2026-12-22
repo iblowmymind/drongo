@@ -47,7 +47,7 @@ fn a_queued_document_is_listed_and_canceled() {
 #[test]
 fn an_installed_font_is_listed_with_dots_and_deleted() {
     let srv = server("fonts");
-    let dir = srv.spool.fonts_dir(&srv.name());
+    let dir = srv.spool.folder_dir(&srv.name(), crate::print::spooler::Folder::Fonts);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("Xerox.XC1-1-1.Classic.ip"), [0u8; 1000]).unwrap();
     let out = session(&srv, "print\rlist fonts\rdelete font\ry\r");
@@ -111,7 +111,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     session(&target, "print\rstop printing\rTest\rset parameters\r1\r3\r3\r");
     let out = session(&fps, "print\rset target print service\r1.0AA00002BH\rshow status\r");
     assert!(out.contains("Enter Clearinghouse name or network address:  1.0AA00002BH\nDone."), "{out}");
-    assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0\nPaper size = A4\nTwo-sided copy = unavailable\nStapling = unavailable\n"), "{out}");
+    assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0\nPaper size = A4\nTwo-sided copy = available\nStapling = unavailable\n"), "{out}");
     let id = fps.spool.submit(&fps.name(), b"Interpress/Xerox/3.0 ", "Quarterly Plan", "Ada", 2).unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
     while fps.spool.document(id).unwrap().unwrap().status != crate::print::spooler::Status::Completed {
@@ -204,4 +204,45 @@ fn renaming_a_print_service_to_its_own_name_says_it_is_the_same() {
     let out = session(&srv, "print\rstop service\r3\ry\rrename print service\rDRONGO\r");
     assert!(out.contains("The new service name is the same as the current name."), "{out}");
     assert!(!out.contains("already exists"), "{out}");
+}
+
+#[test]
+fn interpress_parameters_are_asked_in_order_and_shown_in_the_service_profile() {
+    let srv = server("parameters");
+    // Classic; A4 (the third of the 4045's papers); printed per copy,
+    // terse, on the document's paper; error page suppressed; Local Only.
+    let out = session(&srv, "print\rchange interpress parameters\r2\r3\r1\r2\r1\r1\r2\r1\rchange service profile\rn\rshow service profile\r");
+    assert!(out.contains("Interpress parameters changed."), "{out}");
+    assert!(out.contains("The service will not start after running."), "{out}");
+    assert!(out.contains("Substitution Font = Classic\nSubstitution Medium = A4\n"), "{out}");
+    assert!(out.contains("Break Page = Printed, Per Copy, Terse\nError Page = Suppressed\nPrinter Data Directory = Local Only\n"), "{out}");
+}
+
+#[test]
+fn data_files_are_added_to_a_folder_from_the_host_listed_and_deleted() {
+    let srv = server("datafiles");
+    let host = std::env::temp_dir().join(format!("drongo-ps-forms-{}", std::process::id()));
+    std::fs::create_dir_all(&host).unwrap();
+    std::fs::write(host.join("Invoice.ip"), b"Interpress/Xerox/3.0 ").unwrap();
+    std::fs::write(host.join("Notes.txt"), b"plain text").unwrap();
+    // FRM (Forms) is the third folder.
+    let out = session(&srv, &format!("print\radd data files\r3\r1\r{}\r\rlist data files\r3\r\rdelete data files\r3\rinv*\r1\ry\rlist data files\r3\r\r", host.display()));
+    let _ = std::fs::remove_dir_all(&host);
+    assert!(out.contains("Adding Invoice.ip ... done\nAdding Notes.txt ... failed.  \"Notes.txt\" is not an Interpress master."), "{out}");
+    assert!(out.contains("Listing of the FRM (Forms) directory.\nInvoice (1 disk pages, created "), "{out}");
+    assert!(out.contains("Deleting Invoice ... done\n") && out.contains("No file found."), "{out}");
+}
+
+#[test]
+fn jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it() {
+    let srv = server("jobs");
+    session(&srv, "print\rstop printing\rTest\r");
+    for name in ["First", "Second"] {
+        srv.spool.submit(&srv.name(), b"Interpress/Xerox/3.0 ", name, "Tom", 1).unwrap();
+    }
+    let out = session(&srv, "print\rchange job priority\r2\r5\rlist jobs\r4\r2\rcancel all jobs\ry\rdelete job\r1\ry\rdelete all jobs\ry\rdelete job\r");
+    assert!(out.contains("The job priority for Second has been changed to SAHigh."), "{out}");
+    assert!(out.contains("Second\t(Sender: Tom\tStatus: Queued\tPriority: SAHigh)\nFirst\t(Sender: Tom\tStatus: Queued\tPriority: Normal)\n\n2 job(s) listed."), "{out}");
+    assert!(out.contains("First is being canceled.\nSecond is being canceled."), "{out}");
+    assert!(out.contains("First is being deleted.") && out.contains("Second is being deleted.") && out.contains("There are no jobs to delete."), "{out}");
 }

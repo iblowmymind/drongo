@@ -161,6 +161,16 @@ fn bisync_characters_from_a_line_are_framed_or_refused_never_a_panic() {
     }
 }
 
+/// A document that takes in `file`, as a file and as a master.
+fn inserted(file: &[u8]) {
+    use crate::print::interpress::{font::FontLibrary, image, op::*, raster::Colors, seq, writer::Master, CanvasPixels, Environment, Medium};
+    let head = Master::new().op(BEGIN).op(LBRACE).op(RBRACE);
+    let env = Environment { fonts: &FontLibrary::default(), medium: Medium { width: 0.01, height: 0.01 }, colors: Colors::Black, canvas: CanvasPixels::AsSent, files: &|_| Some(file.to_vec()), values: &|_, _| None };
+    for m in [head.op(LBRACE).seq(seq::INSERT_FILE, b"A").op(RBRACE), Master::new().op(BEGIN).op(LBRACE).op(RBRACE).seq(seq::INSERT_MASTER, b"A")] {
+        let _ = image(&m.op(END).0, &env, &mut |_| {});
+    }
+}
+
 #[test]
 fn files_from_a_prefix_are_refused_or_read_never_a_panic() {
     let mut random = Random(0x1357_9bdf_2468_ace0);
@@ -176,6 +186,7 @@ fn files_from_a_prefix_are_refused_or_read_never_a_panic() {
         b.splice(0..0, head.iter().copied());
         let _ = crate::print::interpress::parse(&b);
         let _ = crate::print::interpress::decode_string(&b);
+        inserted(&b);
         let _ = crate::mail::format::Heading::decode(&b);
         let _ = crate::mail::format::note_text(&b);
         let _ = crate::mail::old::to_new(&b, "a:b:c", "1", "");

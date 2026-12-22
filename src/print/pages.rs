@@ -1,10 +1,13 @@
 //! The pages the Print Service makes itself, as Interpress masters: the
-//! banner page before a document, and the test patterns Print Test
-//! Pattern prints.  They go through the same interpreter and 4045 as any
-//! master.
+//! break page before a document, the error page after it, the test patterns
+//! Print Test Pattern prints and the LIB file that images IMG files.  They
+//! go through the same interpreter and 4045 as any master.
 
 use super::interpress::op::*;
 use super::interpress::writer::Master;
+use super::interpress::{Answer, Asked, Class, Warning};
+use super::settings::Detail;
+use super::Paper;
 
 /// Hundredths of an inch, in meters.
 fn len(m: Master, hundredths: i32) -> Master {
@@ -30,18 +33,181 @@ fn page(body: impl FnOnce(Master) -> Master) -> Vec<u8> {
     body(m).op(RBRACE).op(END).0
 }
 
-/// The banner page: who sent what, when, to which Print Service, and the
-/// message the sender gave.
-pub fn banner(document: &str, sender: &str, message: &str, when: &str, printer: &str) -> Vec<u8> {
-    page(|m| {
+/// A page laid out for Letter, made smaller or larger where `paper` is not
+/// near it.
+fn page_on(paper: Paper, body: impl FnOnce(Master) -> Master) -> Vec<u8> {
+    let fit = (paper.width / 594.0).min(paper.height / 792.0);
+    page(|m| body(if (0.99..1.3).contains(&fit) { m } else { m.r((fit * 1000.0) as i32, 1000).op(SCALE).op(CONCATT) }))
+}
+
+/// What the pages around a document tell of it.
+#[derive(Clone, Debug)]
+pub struct Sheet<'a> {
+    pub document: &'a str,
+    pub sender: &'a str,
+    pub recipient: &'a str,
+    /// What the sender said to go with it.
+    pub message: &'a str,
+    pub submitted: String,
+    pub printed: String,
+    pub printer: &'a str,
+    pub copies: u32,
+    /// The pages of a copy.
+    pub pages: usize,
+    pub warnings: &'a [Warning],
+    pub detail: Detail,
+}
+
+/// Drongo's own break page: whom a document is for and what it is called
+/// (terse), and when, where and how much was printed (verbose), over the
+/// sender's message.
+pub fn break_page(s: &Sheet, paper: Paper) -> Vec<u8> {
+    let mut lines = vec![format!("Document: {}", s.document)];
+    if s.detail == Detail::Verbose {
+        if s.sender != s.recipient {
+            lines.push(format!("Sender: {}", s.sender));
+        }
+        lines.extend([
+            format!("Submitted: {}", s.submitted),
+            format!("Printed: {}", s.printed),
+            format!("Print Service: {}", s.printer),
+            format!("Copies: {}", s.copies),
+            format!("Pages per copy: {}", s.pages),
+        ]);
+    }
+    page_on(paper, |m| {
         let m = rect(m, 75, 950, 700, 6);
-        let m = text(m, "Modern", 36, 100, 850, if sender.is_empty() { "Unknown sender" } else { sender });
-        let m = text(m, "Modern", 14, 100, 760, &format!("Document: {document}"));
-        let m = text(m, "Modern", 14, 100, 720, &format!("Printed: {when}"));
-        let m = text(m, "Modern", 14, 100, 680, &format!("Print Service: {printer}"));
-        let m = if message.is_empty() { m } else { text(m, "Modern", 14, 100, 590, message) };
-        rect(m, 75, 640, 700, 6)
+        let mut m = text(m, "Modern", 36, 100, 850, if s.recipient.is_empty() { "Unknown sender" } else { s.recipient });
+        let mut y = 760;
+        for l in &lines {
+            m = text(m, "Modern", 14, 100, y, l);
+            y -= 40;
+        }
+        let m = rect(m, 75, y, 700, 6);
+        if s.message.is_empty() { m } else { text(m, "Modern", 14, 100, y - 50, s.message) }
     })
+}
+
+/// The width of the break page's longest label in ems, about.
+const LONGEST_LABEL: f64 = 10.5;
+
+/// What a break page master of the Break Pages folder learns when it asks:
+/// GVX's own (`BreakPage.interpress`) uses every one of these.
+pub fn value(s: &Sheet, paper: Paper, asked: Asked, name: &str) -> Option<Answer> {
+    let text = |t: &str| (!t.is_empty()).then(|| Answer::Text(t.to_string()));
+    let label = |t: &str| Some(Answer::Text(format!("{t}:  ")));
+    let meters = |points: f32| Some(Answer::Number(f64::from(points) / 72.0 * 0.0254));
+    match (asked, name) {
+        (Asked::Instruction, "breakpagetype") => Some(Answer::Identifier(s.detail.code())),
+        (Asked::Instruction, "jobname" | "docname") => text(s.document),
+        (Asked::Instruction, "jobsender") => text(s.sender),
+        (Asked::Instruction, "jobcomment") => text(s.message),
+        (Asked::Instruction, _) => None,
+        (Asked::Printer, "mediumxsize") => meters(paper.width),
+        (Asked::Printer, "mediumysize") => meters(paper.height),
+        (Asked::Printer, "longestbreakpagemessage") => Some(Answer::Number(LONGEST_LABEL)),
+        (Asked::Printer, "jobrecipient") => Some(Answer::Text(s.recipient.to_string())),
+        (Asked::Printer, "herald") => Some(Answer::Text(format!("Drongo Print Service on:  {}", s.printer))),
+        (Asked::Printer, "printingdate") => Some(Answer::Text(s.printed.clone())),
+        (Asked::Printer, "numberofcopies") => Some(Answer::Text(s.copies.to_string())),
+        (Asked::Printer, "pagespercopy") => Some(Answer::Text(s.pages.to_string())),
+        (Asked::Printer, "totalpagesprinted") => Some(Answer::Text((s.pages as u64 * u64::from(s.copies)).to_string())),
+        (Asked::Printer, "errormessage") if !s.warnings.is_empty() => Some(Answer::Text("The document has errors.".into())),
+        (Asked::Printer, "stringjobname") => label("Job name"),
+        (Asked::Printer, "stringjobsender") => label("Job sender"),
+        (Asked::Printer, "stringjobcomment") => label("Job comment"),
+        (Asked::Printer, "stringdocname") => label("Document name"),
+        (Asked::Printer, "stringdoccreator") => label("Document creator"),
+        (Asked::Printer, "stringdoccreationdate") => label("Creation date"),
+        (Asked::Printer, "stringdoccomment") => label("Document comment"),
+        (Asked::Printer, "stringprintingdate") => label("Printing date"),
+        (Asked::Printer, "stringnumberofcopies") => label("Number of copies"),
+        (Asked::Printer, "stringpagespercopy") => label("Pages per copy"),
+        (Asked::Printer, "stringtotalpagesprinted") => label("Total pages printed"),
+        (Asked::Printer, "stringmessage") => label("Message"),
+        (Asked::Printer, _) => None,
+    }
+}
+
+/// The most lines an error page has room for, and characters in one.
+const ERROR_LINES: usize = 48;
+const ERROR_WIDTH: usize = 95;
+
+/// The error page: what went wrong in a document, each trouble with its
+/// page and class (verbose), or the first of each class and how many more
+/// there are (terse).
+pub fn error_page(s: &Sheet, detail: Detail, paper: Paper) -> Vec<u8> {
+    let of = |c: Class| s.warnings.iter().filter(move |w| w.class == c);
+    let place = |w: &Warning| if w.page == 0 { "*/*".to_string() } else { format!("1/{}", w.page) };
+    let classes = [Class::MasterError, Class::MasterWarning, Class::AppearanceError, Class::AppearanceWarning, Class::Comment];
+    let entries: Vec<(Class, String)> = classes
+        .into_iter()
+        .flat_map(|c| -> Vec<(Class, String)> {
+            match (detail, of(c).next()) {
+                (_, None) => Vec::new(),
+                (Detail::Verbose, _) => of(c).map(|w| (c, format!("{}  {};  {}", place(w), c.text(), w.text))).collect(),
+                (Detail::Terse, Some(w)) => {
+                    let more = of(c).count() - 1;
+                    vec![(c, if more == 0 { format!("{}  {};  {}", place(w), c.text(), w.text) } else { format!("{}  {};  \"{}\" and {more} more.", place(w), c.text(), w.text) })]
+                }
+            }
+        })
+        .collect();
+    let mut lines: Vec<String> = Vec::new();
+    let mut unreported = [0usize; 5];
+    for (c, e) in entries {
+        let chars: Vec<char> = e.chars().collect();
+        let wrapped = chars.chunks(ERROR_WIDTH).map(|c| c.iter().collect::<String>());
+        if lines.len() + wrapped.len() > ERROR_LINES {
+            unreported[c as usize] += 1;
+        } else {
+            lines.extend(wrapped);
+        }
+    }
+    for (c, n) in classes.into_iter().zip(unreported).filter(|(_, n)| *n > 0) {
+        lines.push(format!("{n} message(s) are unreported in Error-Class {}.", c.text()));
+    }
+    page_on(paper, |m| {
+        let m = text(m, "Modern", 24, 100, 1000, "Error Sheet");
+        let m = text(m, "Modern", 10, 100, 970, &format!("{}  ({})", s.document, s.printed));
+        let m = text(m, "Modern", 8, 100, 945, "Error-Class: ME Master Error, MW Master Warning, AE Appearance Error, AW Appearance Warning, C Comment");
+        let mut m = text(m, "Modern", 8, 100, 930, "Message format: Copy/Page  Error-Class;  Message");
+        let mut y = 895;
+        for l in &lines {
+            m = text(m, "Modern", 10, 100, y, l);
+            y -= 16;
+        }
+        m
+    })
+}
+
+/// `LIB>ILF`: images the picture an IMG file left on the stack.  Under its
+/// signature, 4837, an IMG file leaves a compressed pixel vector, five
+/// numbers a printer does without and the picture's pixels in x and in y,
+/// over the transformation that places it; any other signature has the
+/// vector's length under it.  With only the transformation there, the file
+/// before was a form or a logo that imaged itself, and it is dropped.
+pub fn image_utility() -> Vec<u8> {
+    const SIGNATURE: i32 = 4837;
+    // The frame's variables.
+    const COUNTED: i32 = 0;
+    const VECTOR: i32 = 1;
+    const Y: i32 = 2;
+    const X: i32 = 3;
+    const PLACE: i32 = 4;
+    let get = |m: Master, i: i32| m.n(i).op(FGET);
+    let set = |m: Master, i: i32| m.n(i).op(FSET);
+    let m = Master::new().op(BEGIN).op(COUNT).op(DOSAVESIMPLEBODY).op(LBRACE);
+    let m = get(set(m, COUNTED), COUNTED).n(1).op(GT).op(IFELSE).op(LBRACE);
+    let m = m.n(SIGNATURE).op(EQ).op(NOT).op(IF).op(LBRACE).op(POP).op(RBRACE);
+    let m = (0..5).fold(set(m, VECTOR), |m, _| m.op(POP));
+    let m = set(set(set(m, X), Y), PLACE);
+    let m = get(get(m, Y), X).n(1).n(1).n(1);
+    let m = get(m.n(1), Y).op(DIV).n(1);
+    let m = get(get(m, X).op(DIV).op(SCALE2), PLACE).op(CONCAT);
+    let m = get(m, VECTOR).op(MAKEPIXELARRAY).op(MASKPIXEL).op(RBRACE);
+    let m = get(m.op(IF).op(LBRACE), COUNTED).op(IF).op(LBRACE).op(POP).op(RBRACE).op(RBRACE);
+    m.op(RBRACE).op(END).0
 }
 
 /// A typewriter font of a terminal's text: its Xerox family and how
@@ -133,13 +299,43 @@ mod tests {
         pages.len()
     }
 
+    fn sheet<'a>(message: &'a str, warnings: &'a [Warning], detail: Detail) -> Sheet<'a> {
+        Sheet { document: "Memo", sender: "Tom Sawyer", recipient: "Becky Thatcher", message, submitted: "today".into(), printed: "today".into(), printer: "Dover", copies: 2, pages: 3, warnings, detail }
+    }
+
+    fn says(m: &[u8], what: &str) -> bool {
+        m.windows(what.len()).any(|w| w == what.as_bytes())
+    }
+
     #[test]
-    fn the_sender_s_message_is_printed_on_the_banner_page() {
-        let page = |message| banner("Memo", "Tom Sawyer", message, "today", "Dover");
-        assert_ne!(page("Read this first"), page(""));
-        assert_eq!(pages_with_ink(&page("Read this first")), 1);
-        let has = |m: &[u8]| m.windows(15).any(|w| w == b"Read this first");
-        assert!(has(&page("Read this first")));
+    fn the_break_page_says_more_when_verbose_and_carries_the_sender_s_message() {
+        let page = |detail, message| break_page(&sheet(message, &[], detail), Paper::LETTER);
+        let (terse, verbose) = (page(Detail::Terse, "Read this first"), page(Detail::Verbose, ""));
+        assert!(says(&terse, "Read this first") && says(&terse, "Becky Thatcher") && !says(&terse, "Pages per copy"));
+        assert!(says(&verbose, "Pages per copy: 3") && says(&verbose, "Copies: 2") && !says(&verbose, "Read this first"));
+        assert_eq!((pages_with_ink(&terse), pages_with_ink(&verbose)), (1, 1));
+    }
+
+    #[test]
+    fn the_error_page_lists_every_trouble_or_the_first_of_each_class() {
+        let trouble = |page, class, text: String| Warning { page, class, text };
+        let mut all: Vec<Warning> = (1..=3).map(|n| trouble(n, Class::AppearanceWarning, format!("font {n}"))).collect();
+        all.push(trouble(0, Class::MasterError, "stack underflow".into()));
+        let page = |detail| error_page(&sheet("", &all, Detail::Verbose), detail, Paper::LETTER);
+        let (verbose, terse) = (page(Detail::Verbose), page(Detail::Terse));
+        assert!(["*/*  ME;  stack underflow", "1/1  AW;  font 1", "1/3  AW;  font 3"].iter().all(|l| says(&verbose, l)));
+        assert!(says(&terse, "1/1  AW;  \"font 1\" and 2 more.") && !says(&terse, "1/3"));
+        assert_eq!((pages_with_ink(&verbose), pages_with_ink(&terse)), (1, 1));
+        let many: Vec<Warning> = (0..50).map(|n| trouble(1, Class::MasterError, format!("{n} {}", "long ".repeat(40)))).collect();
+        assert!(says(&error_page(&sheet("", &many, Detail::Verbose), Detail::Verbose, Paper::LETTER), "message(s) are unreported in Error-Class ME."));
+    }
+
+    #[test]
+    fn a_page_for_small_paper_is_made_to_fit_it() {
+        let envelope = Paper::parse("Monarch").unwrap();
+        let s = sheet("", &[], Detail::Verbose);
+        assert_ne!(break_page(&s, envelope), break_page(&s, Paper::LETTER));
+        assert_eq!(break_page(&s, Paper::A4), break_page(&s, Paper::LETTER));
     }
 
     #[test]
@@ -152,9 +348,9 @@ mod tests {
     }
 
     #[test]
-    fn the_banner_and_every_test_pattern_image_as_one_page_with_ink_on_it() {
+    fn the_break_page_and_every_test_pattern_image_as_one_page_with_ink_on_it() {
         let mut masters: Vec<Vec<u8>> = TEST_PATTERNS.iter().map(|n| test_pattern(n).unwrap()).collect();
-        masters.push(banner("Memo", "Smith:PARC:Xerox", "", "6-Apr-87 14:01:51", "Daisy"));
+        masters.push(break_page(&sheet("", &[], Detail::Verbose), Paper::LETTER));
         for m in masters {
             assert_eq!(pages_with_ink(&m), 1);
         }

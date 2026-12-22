@@ -1,9 +1,19 @@
+use crate::print::laser4045::{self, Laser4045};
 use super::*;
+
+/// A count since boot and since the last reset.
+fn both(c: Count) -> (u64, u64) {
+    (c.since_boot, c.since_reset)
+}
+
+fn sealer() -> Arc<Sealer> {
+    Arc::new(Sealer::from_key([7; 32]))
+}
 
 fn spooler(tag: &str) -> Arc<Spooler> {
     let d = std::env::temp_dir().join(format!("drongo-spooler-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    Spooler::open(&d).unwrap()
+    Spooler::open(&d, sealer()).unwrap()
 }
 
 /// A one-page master: a half-inch black square an inch from the corner.
@@ -100,35 +110,35 @@ fn a_banner_goes_before_every_copy_or_none_as_set() {
     let s = spooler("banner");
     s.add_printer("Dover:Drongo:Xerox").unwrap();
     for (b, pages) in [(Banner::EveryCopy, 4), (Banner::Suppressed, 2)] {
-        s.set_banner("Dover:Drongo:Xerox", b).unwrap();
+        s.change("Dover:Drongo:Xerox", |x| x.banner = b).unwrap();
         let id = s.submit("Dover:Drongo:Xerox", &square(), "Square", "Tom", 2).unwrap();
         let d = s.document(id).unwrap().unwrap();
         s.print(&d).unwrap();
         assert!(pages_in(&std::fs::read(s.history_file(&d)).unwrap(), pages), "{b:?}");
     }
-    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::Printed), (2, 2));
+    assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::Printed)), (2, 2));
 }
 
 #[test]
 fn a_document_found_printing_at_restart_is_retried_once_then_purged() {
     let d = std::env::temp_dir().join(format!("drongo-spooler-recover-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    let s = Spooler::open(&d).unwrap();
+    let s = Spooler::open(&d, sealer()).unwrap();
     s.add_printer("Dover:Drongo:Xerox").unwrap();
     let id = s.submit("Dover:Drongo:Xerox", &square(), "Square", "Tom", 1).unwrap();
     let crash = |s: &Spooler| s.db.lock().execute("UPDATE documents SET status = 1 WHERE id = ?1", [id]).unwrap();
     crash(&s);
     drop(s);
-    let s = Spooler::open(&d).unwrap();
+    let s = Spooler::open(&d, sealer()).unwrap();
     assert_eq!(s.document(id).unwrap().unwrap().status, Status::Pending);
-    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::RecoveryRetries), (1, 1));
+    assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::RecoveryRetries)), (1, 1));
     crash(&s);
     drop(s);
-    let s = Spooler::open(&d).unwrap();
+    let s = Spooler::open(&d, sealer()).unwrap();
     assert_eq!(s.document(id).unwrap().unwrap().status, Status::Aborted);
-    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::PurgedAtRecovery).1, 1);
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::PurgedAtRecovery).total, 1);
     s.reset_statistics("Dover:Drongo:Xerox").unwrap();
-    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::RecoveryRetries), (0, 0));
+    assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::RecoveryRetries)), (0, 0));
 }
 
 #[test]
@@ -136,7 +146,7 @@ fn a_test_pattern_prints_with_printing_stopped_and_is_counted() {
     let s = spooler("pattern");
     s.add_printer("Dover:Drongo:Xerox").unwrap();
     s.set_printing("Dover:Drongo:Xerox", &Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
-    let names: Vec<String> = s.test_patterns("Dover:Drongo:Xerox").into_iter().map(|t| t.0).collect();
+    let names: Vec<String> = s.data_files("Dover:Drongo:Xerox", Folder::TestPatterns).into_iter().map(|t| t.name).collect();
     assert_eq!(names, ["Alignment Grid", "Font Sample", "Solid Areas"]);
     let id = s.print_test_pattern("Dover:Drongo:Xerox", "Alignment Grid", 1).unwrap();
     let mut done = None;
@@ -152,8 +162,8 @@ fn a_test_pattern_prints_with_printing_stopped_and_is_counted() {
     // Without installed fonts the built-in face draws the caption, with a warning.
     assert!(matches!(d.status, Status::Completed | Status::CompletedWithWarning), "{}", d.message);
     assert!(pages_in(&std::fs::read(s.history_file(&d)).unwrap(), 1));
-    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::TestPatterns), (1, 1));
-    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::Printed), (0, 0));
+    assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::TestPatterns)), (1, 1));
+    assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::Printed)), (0, 0));
 }
 
 #[test]
@@ -258,7 +268,7 @@ fn a_banner_page_is_dated_by_the_server_s_clock() {
     let s = spooler("banner-clock");
     s.set_clock_offset(-28 * 365 * 86_400);
     let host = crate::time::DateTime::from_unix(crate::store::now_unix());
-    assert!((27..=29).contains(&(host.year - s.local_time().year)));
+    assert!((27..=29).contains(&(host.year - s.local(crate::store::now_unix()).year)));
 }
 
 /// SDS 14 tells every Executive when a printer stops, starts or prints a
@@ -272,8 +282,8 @@ fn a_printer_that_stops_starts_or_prints_a_test_pattern_is_told_in_the_log() {
     s.add_printer("Dover:D:O").unwrap();
     s.set_printing("Dover:D:O", &Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
     s.set_printing("Dover:D:O", &Switch::Started).unwrap();
-    std::fs::create_dir_all(s.test_patterns_dir("Dover:D:O")).unwrap();
-    std::fs::write(s.test_patterns_dir("Dover:D:O").join("Square.ip"), square()).unwrap();
+    std::fs::create_dir_all(s.folder_dir("Dover:D:O", Folder::TestPatterns)).unwrap();
+    std::fs::write(s.folder_dir("Dover:D:O", Folder::TestPatterns).join("Square.ip"), square()).unwrap();
     s.print_test_pattern("Dover:D:O", "Square", 1).unwrap();
     let want = ["**Dover has stopped.", "**Dover has started processing jobs.", "**Dover has started printing a test pattern.", "**Dover has finished printing a test pattern."];
     for _ in 0..500 {
@@ -291,5 +301,191 @@ fn a_document_a_user_cancels_is_counted_with_the_aborted_ones_once() {
     let id = queued(&s, "Report", &Options::default());
     assert!(s.cancel(id).unwrap());
     assert!(!s.cancel(id).unwrap());
-    assert_eq!(s.stat("P:D:O", Stat::Aborted), (1, 1));
+    assert_eq!(both(s.stat("P:D:O", Stat::Aborted)), (1, 1));
+}
+
+const P: &str = "P:D:O";
+
+/// A printer set as `change` says.
+fn set(tag: &str, change: impl FnOnce(&mut Settings)) -> Arc<Spooler> {
+    let s = spooler(tag);
+    s.add_printer(P).unwrap();
+    s.change(P, change).unwrap();
+    s
+}
+
+/// `master` printed with options: its document, and the PDF as text.
+fn printed(s: &Spooler, master: &[u8], copies: u32, o: &Options) -> (Document, String) {
+    let Submitted::Queued(id) = s.submit_with(P, master, "Memo", "Tom", copies, o).unwrap() else { panic!("the queue is full") };
+    s.print(&s.document(id).unwrap().unwrap()).unwrap();
+    let d = s.document(id).unwrap().unwrap();
+    let pdf = std::fs::read(s.history_file(&d)).map_or(String::new(), |b| String::from_utf8_lossy(&b).into_owned());
+    (d, pdf)
+}
+
+/// The sizes of a PDF's pages, in points.
+fn sheets(pdf: &str) -> Vec<&str> {
+    pdf.split("/MediaBox [0 0 ").skip(1).map(|p| p.split(']').next().unwrap()).collect()
+}
+
+/// A one-page master whose page is `body`.
+fn page_of(body: impl FnOnce(crate::print::interpress::writer::Master) -> crate::print::interpress::writer::Master) -> Vec<u8> {
+    use crate::print::interpress::{op, writer::Master};
+    body(Master::new().op(op::BEGIN).op(op::LBRACE).op(op::RBRACE).op(op::LBRACE)).op(op::RBRACE).op(op::END).0
+}
+
+#[test]
+fn how_a_printer_is_set_is_kept_and_what_its_model_cannot_take_is_dropped() {
+    let a0 = Paper::parse("A0").unwrap();
+    let s = set("settings", |x| {
+        x.paper = Paper::A4;
+        x.papers = vec![Paper::LEGAL, a0, Paper::A4];
+        x.banner = Banner::EveryCopy;
+        x.banner_detail = Detail::Terse;
+        x.banner_master = Some("Ours".into());
+        x.banner_paper = Paper::parse("100x215.9");
+        x.error_page = ErrorPage::Printed(Detail::Terse);
+        x.error_paper = Some(a0);
+        x.plex = Plex::TumbleDuplex;
+        x.on_run = OnRun::Wait;
+        x.substitution = "Classic".into();
+    });
+    let p = s.printer(P).unwrap().unwrap();
+    assert_eq!(p.papers(), [Paper::A4, Paper::LEGAL], "the 4045 takes no A0");
+    let x = &p.settings;
+    assert_eq!((x.banner, x.banner_detail, x.banner_master.as_deref(), x.banner_paper.map(|p| p.code())), (Banner::EveryCopy, Detail::Terse, Some("Ours"), Some("100x215.9".into())));
+    assert_eq!((x.error_page, x.error_paper, x.plex, x.on_run, x.substitution.as_str()), (ErrorPage::Printed(Detail::Terse), None, Plex::TumbleDuplex, OnRun::Wait, "Classic"));
+    s.set_model(P, Model::TrueColor).unwrap();
+    s.change(P, |x| x.paper = a0).unwrap();
+    s.set_model(P, Model::Laser4045).unwrap();
+    assert_eq!(s.printer(P).unwrap().unwrap().settings.paper, Paper::LETTER);
+}
+
+#[test]
+fn a_document_prints_on_the_paper_it_asks_for_and_its_banner_on_its_own() {
+    let s = set("papers", |x| {
+        x.papers = vec![Paper::A4];
+        x.banner_paper = Some(Paper::LEGAL);
+    });
+    let on = |paper| Options { paper, ..Options::default() };
+    assert_eq!(sheets(&printed(&s, &square(), 1, &on(Some(Paper::A4))).1), ["612.00 1008.00", "595.28 841.89"]);
+    assert_eq!(sheets(&printed(&s, &square(), 1, &on(None)).1), ["612.00 1008.00", "612.00 792.00"]);
+}
+
+#[test]
+fn two_sided_every_copy_begins_a_sheet_and_the_pdf_asks_to_be_printed_so() {
+    let s = set("plex", |x| x.banner = Banner::Suppressed);
+    let (_, pdf) = printed(&s, &square(), 2, &Options::default());
+    assert!(sheets(&pdf).len() == 2 && !pdf.contains("/Duplex"));
+    let (_, pdf) = printed(&s, &square(), 2, &Options { two_sided: true, ..Options::default() });
+    assert!(sheets(&pdf).len() == 4 && pdf.contains("/Duplex /DuplexFlipLongEdge"), "asked by the document");
+    s.change(P, |x| x.plex = Plex::TumbleDuplex).unwrap();
+    assert!(printed(&s, &square(), 1, &Options::default()).1.contains("/Duplex /DuplexFlipShortEdge"), "set for the printer");
+}
+
+#[test]
+fn an_error_page_follows_the_first_copy_of_a_document_with_errors_when_set() {
+    use crate::print::interpress::op;
+    let s = set("errors", |x| x.banner = Banner::Suppressed);
+    assert_eq!(s.printer(P).unwrap().unwrap().settings.error_page, ErrorPage::Printed(Detail::Verbose), "a new printer prints it");
+    let bad = page_of(|m| m.op(op::POP));
+    let (d, pdf) = printed(&s, &bad, 2, &Options::default());
+    assert_eq!((d.status, sheets(&pdf).len()), (Status::CompletedWithWarning, 3), "{}", d.message);
+    assert_eq!(sheets(&printed(&s, &square(), 2, &Options::default()).1).len(), 2, "none without errors");
+    s.change(P, |x| x.error_page = ErrorPage::Suppressed).unwrap();
+    assert_eq!(sheets(&printed(&s, &bad, 2, &Options::default()).1).len(), 2);
+}
+
+#[test]
+fn a_document_takes_in_the_files_it_names_from_the_printer_or_its_remote_directory() {
+    use crate::print::interpress::{op, seq, writer::Master};
+    let s = set("inserts", |x| x.banner = Banner::Suppressed);
+    let logo = Master::new().op(op::BEGIN).n(0).n(0).r(1, 100).r(1, 100).op(op::MASKRECTANGLE).op(op::END).0;
+    assert_eq!(s.add_data_file(P, Folder::Logos, "Company.ip", &logo).unwrap(), "Company");
+    assert!(s.add_data_file(P, Folder::Logos, "Notes", b"not a master").is_err());
+    let with = |name: &str| page_of(|m| m.seq(seq::INSERT_FILE, name.as_bytes()));
+    assert_eq!(printed(&s, &with("LGO>company"), 1, &Options::default()).0.status, Status::Completed);
+    assert_eq!(printed(&s, &with("Company"), 1, &Options::default()).0.status, Status::Completed, "looked for in every folder");
+    let far = with("FRM>Far");
+    let (d, _) = printed(&s, &far, 1, &Options::default());
+    assert_eq!((d.status, d.message.as_str()), (Status::CompletedWithWarning, "page 1: file FRM>Far is not on the printer"));
+    let directory = RemoteDirectory { path: "(FS:D:O)Printer".into(), user: "Tom:D:O".into(), key: Some(77) };
+    s.set_remote_directory(P, Some(&directory)).unwrap();
+    assert_eq!(s.remote_directory(P).unwrap(), Some(directory.clone()));
+    let asked = directory.clone();
+    *s.fetch.lock().unwrap() = Some(Box::new(move |from, folder, name| (*from == asked && (folder, name) == ("FRM", "Far")).then(|| logo.clone())));
+    assert_eq!(printed(&s, &far, 1, &Options::default()).0.status, Status::Completed);
+}
+
+#[test]
+fn a_break_page_of_the_break_pages_folder_is_printed_in_place_of_drongo_s_own() {
+    use crate::print::interpress::op;
+    let s = set("design", |x| x.banner_master = Some("Ours".into()));
+    // It marks the page only if it is told the job's name.
+    let ask = page_of(|m| m.id("jobName").id("Xerox").id("GetInstructionValue").n(2).op(op::MAKEVEC).op(op::FINDOPERATOR).op(op::DO).op(op::IF).op(op::LBRACE).op(op::POP).n(0).n(0).r(1, 10).r(1, 10).op(op::MASKRECTANGLE).op(op::RBRACE));
+    let (_, own) = printed(&s, &square(), 1, &Options::default());
+    s.add_data_file(P, Folder::BreakPages, "Ours", &ask).unwrap();
+    let (_, designed) = printed(&s, &square(), 1, &Options::default());
+    assert_eq!((sheets(&own).len(), sheets(&designed).len()), (2, 2));
+    assert_ne!(own, designed);
+    s.add_data_file(P, Folder::BreakPages, "ours", &page_of(|m| m)).unwrap();
+    assert_eq!(s.data_files(P, Folder::BreakPages).len(), 1, "the same name in another case is the same file");
+    assert_ne!(designed, printed(&s, &square(), 1, &Options::default()).1);
+}
+
+#[test]
+fn stopped_immediately_the_document_in_hand_goes_back_in_the_queue() {
+    let s = set("stopnow", |_| {});
+    let id = queued(&s, "Memo", &Options::default());
+    s.set_status(id, Status::InProgress, "", 0).unwrap();
+    s.stop_printing_now(P, Switch::Stopped { by: "Tom".into(), reason: "Jam".into() }).unwrap();
+    let d = s.document(id).unwrap().unwrap();
+    assert_eq!(d.status, Status::Pending);
+    s.render(&d).unwrap();
+    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Pending, "what was made of it is dropped");
+    assert!(s.spool_file(&d).exists() && !s.history_file(&d).exists());
+}
+
+#[test]
+fn a_printer_set_to_wait_is_stopped_when_the_service_runs() {
+    let s = set("wait", |x| x.on_run = OnRun::Wait);
+    s.add_printer("Q:D:O").unwrap();
+    s.on_run().unwrap();
+    let started = |p: &str| s.printer(p).unwrap().map(|p| (p.queuing == Switch::Started, p.printing == Switch::Started));
+    assert_eq!((started(P), started("Q:D:O")), (Some((false, false)), Some((true, true))));
+}
+
+#[test]
+fn a_waiting_document_takes_another_priority_and_only_a_finished_one_is_deleted() {
+    let s = set("priority", |_| {});
+    let (first, second) = (queued(&s, "First", &Options::default()), queued(&s, "Second", &Options::default()));
+    assert!(s.set_priority(second, Priority::SaHigh).unwrap());
+    assert_eq!(s.next().unwrap().id, second);
+    s.set_priority(second, Priority::SaLow).unwrap();
+    assert_eq!(s.next().unwrap().id, first);
+    assert!(!s.delete(first).unwrap());
+    s.print(&s.document(first).unwrap().unwrap()).unwrap();
+    let pdf = s.history_file(&s.document(first).unwrap().unwrap());
+    assert!(pdf.exists() && !s.set_priority(first, Priority::High).unwrap());
+    assert!(s.delete(first).unwrap() && s.document(first).unwrap().is_none() && !pdf.exists());
+}
+
+#[test]
+fn pages_of_every_copy_are_counted_and_a_reset_leaves_the_total() {
+    let s = set("pages", |_| {});
+    assert_eq!(s.statistics_reset(P), None);
+    printed(&s, &square(), 3, &Options::default());
+    s.reset_statistics(P).unwrap();
+    printed(&s, &square(), 2, &Options::default());
+    assert_eq!(s.stat(P, Stat::Pages), Count { since_reset: 2, since_boot: 2, total: 5 });
+    assert!(s.statistics_reset(P).is_some());
+}
+
+#[test]
+fn a_printer_substitutes_the_families_of_its_fonts() {
+    let s = set("families", |_| {});
+    for f in ["Xerox.XC1-3-3.Optima", "Xerox.XC1-3-3.Optima-Bold-Italic", "Xerox.XC1-1-1.Modern-Bold"] {
+        std::fs::write(s.folder_dir(P, Folder::Fonts).join(format!("{f}.ip")), b"Interpress/Xerox/3.0 ").unwrap();
+    }
+    assert_eq!(s.families(P), ["Modern", "Classic", "Optima"]);
 }

@@ -2,7 +2,9 @@
 //! color pages 24-bit images, text pages use the standard Courier font (no embedding
 //! needed).
 
-use super::{Job, Page};
+use super::settings::Plex;
+use super::{Job, Page, Paper};
+use std::borrow::Borrow;
 
 struct Writer {
     out: Vec<u8>,
@@ -58,22 +60,34 @@ fn image(width: u32, height: u32, dpi: f32, sheet: f32) -> String {
 
 /// The PDF for `job`.
 pub fn write(job: &Job) -> Vec<u8> {
+    let sheets: Vec<(Paper, &Page)> = job.pages.iter().map(|p| (job.paper, p)).collect();
+    write_sheets(&job.title, &sheets, Plex::Simplex)
+}
+
+/// The PDF of pages each on its own paper; two-sided, a viewer is asked
+/// to print it so.
+pub fn write_sheets<P: Borrow<Page>>(title: &str, sheets: &[(Paper, P)], plex: Plex) -> Vec<u8> {
     let mut w = Writer { out: b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n".to_vec(), offsets: vec![0] };
     // 1 catalog, 2 pages, 3 font, then three objects per page:
     // page, contents, image (unused for text pages).
-    let n = job.pages.len();
+    let n = sheets.len();
     let page_id = |i: usize| 4 + 3 * i;
-    let (pw, ph) = (job.paper.width, job.paper.height);
-    w.obj(1, b"<< /Type /Catalog /Pages 2 0 R >>");
+    let duplex = match plex {
+        Plex::Simplex => "",
+        Plex::Duplex => " /ViewerPreferences << /Duplex /DuplexFlipLongEdge >>",
+        Plex::TumbleDuplex => " /ViewerPreferences << /Duplex /DuplexFlipShortEdge >>",
+    };
+    w.obj(1, format!("<< /Type /Catalog /Pages 2 0 R{duplex} >>").as_bytes());
     let kids: Vec<String> = (0..n).map(|i| format!("{} 0 R", page_id(i))).collect();
     w.obj(2, format!("<< /Type /Pages /Kids [{}] /Count {n} >>", kids.join(" ")).as_bytes());
     w.obj(3, b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
     let bold_id = page_id(n);
     w.obj(bold_id, b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>");
-    for (i, page) in job.pages.iter().enumerate() {
+    for (i, (paper, page)) in sheets.iter().enumerate() {
+        let (pw, ph) = (paper.width, paper.height);
         let (pid, cid, iid) = (page_id(i), page_id(i) + 1, page_id(i) + 2);
         let mut resources = format!("/Font << /F1 3 0 R /F2 {bold_id} 0 R >>");
-        let content = match page {
+        let content = match page.borrow() {
             Page::Raster { width, height, dpi, bits } => {
                 w.stream(
                     iid,
@@ -138,7 +152,7 @@ pub fn write(job: &Job) -> Vec<u8> {
     for off in &w.offsets[1..] {
         x.push_str(&format!("{off:010} 00000 n \n"));
     }
-    x.push_str(&format!("trailer\n<< /Size {count} /Root 1 0 R /Info << /Producer (Drongo) /Title {} >> >>\nstartxref\n{xref}\n%%EOF\n", pdf_string(&job.title)));
+    x.push_str(&format!("trailer\n<< /Size {count} /Root 1 0 R /Info << /Producer (Drongo) /Title {} >> >>\nstartxref\n{xref}\n%%EOF\n", pdf_string(title)));
     w.out.extend_from_slice(x.as_bytes());
     w.out
 }

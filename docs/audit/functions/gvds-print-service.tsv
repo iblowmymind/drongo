@@ -108,13 +108,13 @@ PSExecAImpl.StartQueueing	sds14,sds12~	match	Starts taking documents alone and s
 PSExecAImpl.Cleanup#3	sds14,sds12~	glue	Unlocks after Start Spooling
 PSExecAImpl.StartService	sds14	differs	Starts printing, spooling and the network together after a swap space check; `start_both` starts the two for one printer, and the network goes with the service's run state
 PSExecAImpl.Cleanup#4	sds14,sds12~	glue	Unlocks after Start Service
-PSExecAImpl.StopPrinting	sds14	differs	Asks Immediately or After Current Job Completes; `stop_printing` lets the current document finish (owner's choice pending)
+PSExecAImpl.StopPrinting	sds14	differs	`stop` asks Immediately or After Current Job Completes as SDS does, but only with a document in hand, since otherwise both do the same; the reason comes from Services 10
 PSExecAImpl.Cleanup#5	sds14,sds12~	glue	Unlocks after Stop Printing
 PSExecAImpl.StopQueueing	sds14	match	Stops taking documents and keeps those it has: `stop_queuing`
 PSExecAImpl.Cleanup#6	sds14,sds12~	glue	Unlocks after Stop Spooling
-PSExecAImpl.StopService	sds14	differs	Asks Immediately or After Current Job for all three parts at once; `stop_both` asks for a reason, which Show Status gives (owner's choice pending)
+PSExecAImpl.StopService	sds14	differs	Both parts go through `stop` with the same question as Stop Printing; SDS stops a third part, notification, which Drongo has not
 PSExecAImpl.Cleanup#7	sds14,sds12~	glue	Unlocks after Stop Service
-PSExecAImpl.StopPrintingInternal	sds14,sds12~	differs	Turns the chosen item into stop now or stop after the job; Drongo's `set_printing` knows only the second
+PSExecAImpl.StopPrintingInternal	sds14,sds12~	fixed	The item chosen is stop now, `stop_printing_now`, or stop after the job, `set_printing`: test `stopped_immediately_the_document_in_hand_goes_back_in_the_queue`
 PSExecAImpl.StopQueueingInternal	sds14,sds12~	match	Either answer refuses new documents at once, as `set_queuing` does
 PSExecAImpl.RemoveServiceFromNetworkInternal	sds14,sds12~	match	The Printing program goes with the service: Drongo answers it only while the Print Service runs
 PSExecAImpl.PutMessageToInfo	sds14,sds12~	glue	One-line wrapper that puts a message in the Executive's information area
@@ -130,16 +130,16 @@ PSExecAImpl.RegisterCommands	sds14,sds12~	match	Rename needs an enabled user and
 PSExecAImpl.RegisterZones	sds14,sds12~	glue	Names the heap for the heap checker
 PSExecCImpl.PSExecCImpl	sds14	glue	Makes the job commands' heap and registers them
 PSExecCImpl.CancelJob	sds14,sds12~	match	Cancels chosen documents: `cancel_document`
-PSExecCImpl.CancelAllJobs	sds14,sds12~	differs	The same with all chosen beforehand; in Drongo each is picked, several at a time (owner's choice pending)
+PSExecCImpl.CancelAllJobs	sds14,sds12~	fixed	Lists every unfinished document one may touch, confirms, cancels each: `cancel_all`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
 PSExecCImpl.CancelJobInternal	sds14	match	A user's own documents, everyone's when enabled; pick, confirm, and each is said to be canceled: `cancel_document`
 PSExecCImpl.Cleanup	sds14,sds12~	glue	Frees the lists of Cancel Job
-PSExecCImpl.ChangeJobPriority	sds14	differs	Low, Normal and High for one's own documents, SALow and SAHigh too when enabled; Drongo has no such command (owner's choice pending)
+PSExecCImpl.ChangeJobPriority	sds14	fixed	Low, Normal and High for one's own documents, SALow and SAHigh too when enabled; the same priority says so: `change_priority`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
 PSExecCImpl.Cleanup#2	sds14,sds12~	glue	Frees the lists of Change Job Priority
-PSExecCImpl.DeleteAllJobs	sds14,sds12~	differs	Takes all finished documents out of the list; Drongo has no such command (owner's choice pending)
-PSExecCImpl.DeleteJob	sds14,sds12~	differs	Takes chosen finished documents out; Drongo drops the oldest past 2,000 (owner's choice pending)
-PSExecCImpl.DeleteJobInternal	sds14	differs	One's own, everyone's when enabled, confirmed; to be built with Delete Job if the owner wants it (owner's choice pending)
+PSExecCImpl.DeleteAllJobs	sds14,sds12~	fixed	Lists the finished documents, confirms and takes them out: `delete_all`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
+PSExecCImpl.DeleteJob	sds14,sds12~	fixed	Finished documents to choose from, several at a time: `delete_job`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
+PSExecCImpl.DeleteJobInternal	sds14	fixed	One's own, everyone's when enabled, confirmed once, each named as it goes: `delete`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
 PSExecCImpl.Cleanup#3	sds14,sds12~	glue	Frees the lists of Delete Job
-PSExecCImpl.ListJobs	sds14	differs	All, processing, completed or uncompleted, in either order, as columns; `list_documents` gives the queue in the Services 10 form
+PSExecCImpl.ListJobs	sds14	fixed	All, processing, completed or uncompleted, oldest or newest first, then the number listed: `list_jobs`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`. List Documents keeps the Services 10 form
 PSExecCImpl.AppendHeader	sds14	differs	The columns' heading, which the Services 10 list doesn't have
 PSExecCImpl.Cleanup#4	sds14,sds12~	glue	Frees the text of List Jobs
 PSExecCImpl.ReleaseJob	sds14	match	Only at the print server; own held documents, one picked, a hidden password, right or wrong said: `release_job`
@@ -175,7 +175,7 @@ PSExecDImpl.SizeToString	sds14	glue	A number as text
 PSExecDImpl.PackedToString	sds14,sds12~	match	A time as day-month-year hours:minutes:seconds; `format::date`
 PSExecDImpl.ResetStatistics	sds14,sds12~	match	Confirms, then clears: `reset_statistics`
 PSExecDImpl.Cleanup#2	sds14,sds12~	glue	Unlocks after Reset Statistics
-PSExecDImpl.ShowStatistics	sds14	differs	A command of its own with date, reset date, jobs, pages and jams; in Services 10 it is part of Show Status for an enabled user, as `show_status` has it. A canceled document wasn't counted; it is now
+PSExecDImpl.ShowStatistics	sds14	differs	`show_statistics` gives date, reset date, jobs and pages since reset, since boot and in total (test `pages_of_every_copy_are_counted_and_a_reset_leaves_the_total`); jams are left out, a printer without paper has none
 PSExecDImpl.Cleanup#3	sds14,sds12~	glue	Frees the text of Show Statistics
 PSExecDImpl.PrintTestPatternHelpProc	sds14,sds12~	todo	module read: Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
 PSExecDImpl.ResetStatisticsHelpProc	sds14,sds12~	todo	module read: Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
@@ -185,12 +185,12 @@ PSExecDImpl.PutMessageToInfo	sds14,sds12~	glue	One-line wrapper for messages of 
 PSExecDImpl.RegisterCommands	sds14,sds12~	match	Statistics for enabled users, Show Status for all: `show_status` and `COMMANDS`
 PSExecDImpl.RegisterZones	sds14,sds12~	glue	Names the status commands' heap for the checker
 PSExecEImpl.PSExecEImpl	sds14	glue	Makes the file commands' heap
-PSExecEImpl.AddPrinterFiles	sds14	differs	Copies picked files from the desktop or a File Service into a folder, printing stopped; `install_font` takes one host file (owner's choice pending)
+PSExecEImpl.AddPrinterFiles	sds14	differs	Folder, source, then the files that match: `add` in ps/files.rs, test `data_files_are_added_to_a_folder_from_the_host_listed_and_deleted`. The desktop is the host's folders, and printing need not be stopped, since a file is read when a document begins
 PSExecEImpl.ApplyProc	sds14	glue	Builds "name (created date)" for the choice of files to add
 PSExecEImpl.Cleanup	sds14	glue	Closes files and unlocks after Add
 PSExecEImpl.PrivatePutMessageToInfo	sds14,sds12~	glue	Puts Add's messages on its Executive
 PSExecEImpl.GetLocalDirectory	sds14	differs	A desktop folder to add from; Drongo asks for a host file's path
-PSExecEImpl.GetRemoteDirectoryAndHandle	sds14,sds12~	differs	A File Service folder to add from, logged on as the user (owner's choice pending)
+PSExecEImpl.GetRemoteDirectoryAndHandle	sds14,sds12~	match	A File Service folder to add from, opened as the user logged on: `from_file_service`
 PSExecEImpl.ApplyProc#2	sds14,sds12~	glue	Always goes on; used to test that the folder answers
 PSExecEImpl.GetSourceLocation	sds14	differs	Desktop or File Service, only at the server itself; Drongo has one source, the host
 PSExecEImpl.GetAttributesAndMakeSeqs	sds14,sds12~	glue	Reads the files' names, types and dates to choose from, for Add
@@ -208,7 +208,7 @@ PSExecEImpl.PrivatePutMessageToText	sds14,sds12~	glue	Puts List's lines in its t
 PSExecEImpl.ApplyProc#4	sds14	match	"name (n disk pages, created date)" for each; `list_test_patterns` in columns
 PSExecEImpl.SizeToString	sds14	glue	A page count as text, for List
 PSExecEImpl.Cleanup#3	sds14,sds12~	glue	Frees the text of List
-PSExecEImpl.SelectPrinterFileFolder	sds14	differs	Asks which of the ten folders; Drongo has a command for each of its two (owner's choice pending)
+PSExecEImpl.SelectPrinterFileFolder	sds14	match	A numbered choice of the ten folders, code and name: `choose_folder`
 PSExecEImpl.GetFileNamePattern	sds14,sds12~	differs	A name with * for the files wanted; Drongo lists all
 PSExecEImpl.PutMessageToInfo	sds14,sds12~	glue	One-line wrapper for the information area, file commands
 PSExecEImpl.PutMessageToText	sds14,sds12~	glue	One-line wrapper for the text area
@@ -232,7 +232,7 @@ PSCommandAImpl.StartPrintingInternal	sds14,sds12~	match	Tells the print core to 
 PSCommandAImpl.StartQueueingInternal	sds14,sds12~	match	Tells the print core to take documents; `set_queuing` with Started
 PSCommandAImpl.RegisterPSWithNWInternal	sds14,sds12~	match	Asks the protocol module to export the program; here a started Print Service answers program 4 by itself
 PSCommandAImpl.StopServiceInternal	sds14,sds12~	match	Stops each part asked for in turn: printing, spooling, network; `stop_both` stops the first two
-PSCommandAImpl.StopPrintingInternal	sds14,sds12~	differs	Codes 2 and 4 stop now, 5 after the current job; `set_printing` always lets the document in hand finish
+PSCommandAImpl.StopPrintingInternal	sds14,sds12~	fixed	Codes 2 and 4 stop at once and leave the document queued, 5 lets it finish: `stop_printing_now` beside `set_printing`, test `stopped_immediately_the_document_in_hand_goes_back_in_the_queue`
 PSCommandAImpl.StopQueueingInternal	sds14,sds12~	match	Both ways only refuse what comes after, as `submit_with` does once queuing is stopped
 PSCommandAImpl.RemovePSFromNWInternal	sds14,sds12~	match	Asks the protocol module to withdraw the program; done here by the run state
 PSCommandAImpl.GetQueueingInfo	sds14,sds12~	match	Asks the core if it takes documents: the printer's `queuing` switch
@@ -256,22 +256,22 @@ PSCommandBImpl.GetCurrentSvcIDAndSetProps	sds14,sds12~	glue	Finds the service, t
 PSCommandBImpl.GetCurrentSysParms	sds14,sds12~	match	Reads the parameters fresh each time; `printer` does so for each command
 PSCommandBImpl.PruneByBuildingNew	sds14,sds12~	glue	Drops the parameters the printer option doesn't have from the answer
 PSCommandBImpl.GetDesiredSystemParameters	sds14,sds12~	glue	Builds the list of parameter names to ask for
-PSCommandBImpl.GetDefaultFontInfo	sds14,sds12~	differs	The default font and the families installed; here `substitution` is Modern or Classic only (owner's choice pending)
+PSCommandBImpl.GetDefaultFontInfo	sds14,sds12~	fixed	The family drawn for a missing font, chosen from those installed: `families`, test `a_printer_substitutes_the_families_of_its_fonts`
 PSCommandBImpl.GetBreakPageEnabledInfo	sds14,sds12~	match	Banner page on or off: `Banner::Suppressed` is off
 PSCommandBImpl.GetBreakPageFreqInfo	sds14,sds12~	match	One for each job or each copy: `Banner::EverySet` and `Banner::EveryCopy`
-PSCommandBImpl.GetBreakPageFormatInfo	sds14,sds12~	differs	Terse or verbose banner; Drongo prints one form (owner's choice pending)
-PSCommandBImpl.GetBreakPageMediumInfo	sds14,sds12~	differs	A paper for the banner by itself; Drongo prints it on the printer's `paper` (owner's choice pending)
-PSCommandBImpl.GetBreakPageMasterInfo	sds14,sds12~	differs	The banner's design from the BreakPages folder; Drongo's is built in, `pages::banner` (owner's choice pending)
-PSCommandBImpl.GetErrorPageEnabledInfo	sds14,sds12~	differs	Error page on or off; Drongo keeps the warnings with the document instead of printing them (owner's choice pending)
-PSCommandBImpl.GetErrorPageFormatInfo	sds14,sds12~	differs	Terse or verbose error page, which Drongo doesn't print (owner's choice pending)
-PSCommandBImpl.GetErrorPageMediumInfo	sds14,sds12~	differs	A paper for the error page, which Drongo doesn't print (owner's choice pending)
-PSCommandBImpl.GetCopyModeInfo	sds14,sds12~	differs	Simplex or duplex as the printer's default; Drongo keeps only a request's own `two_sided` (owner's choice pending)
+PSCommandBImpl.GetBreakPageFormatInfo	sds14,sds12~	fixed	Terse or verbose: `banner_detail`, test `the_break_page_says_more_when_verbose_and_carries_the_sender_s_message`
+PSCommandBImpl.GetBreakPageMediumInfo	sds14,sds12~	fixed	The banner's own paper, or the document's: `banner_paper`, test `a_document_prints_on_the_paper_it_asks_for_and_its_banner_on_its_own`
+PSCommandBImpl.GetBreakPageMasterInfo	sds14,sds12~	fixed	A design from the BP folder, or none for the built in one: `banner_master`, test `a_break_page_of_the_break_pages_folder_is_printed_in_place_of_drongo_s_own`
+PSCommandBImpl.GetErrorPageEnabledInfo	sds14,sds12~	fixed	Printed or suppressed: `error_page`, test `an_error_page_follows_the_first_copy_of_a_document_with_errors_when_set`
+PSCommandBImpl.GetErrorPageFormatInfo	sds14,sds12~	fixed	Terse gives the first message of each class, verbose all: `Detail`, test `the_error_page_lists_every_trouble_or_the_first_of_each_class`
+PSCommandBImpl.GetErrorPageMediumInfo	sds14,sds12~	fixed	The error page's own paper, kept with the printer: `error_paper`, test `how_a_printer_is_set_is_kept_and_what_its_model_cannot_take_is_dropped`
+PSCommandBImpl.GetCopyModeInfo	sds14,sds12~	fixed	Simplex, duplex or tumble duplex as the printer's default: `plex`, test `two_sided_every_copy_begins_a_sheet_and_the_pdf_asks_to_be_printed_so`
 PSCommandBImpl.GetOutPutModeInfo	sds14,sds12~	differs	How the engine stacks sheets; a PDF has no stacker
-PSCommandBImpl.GetWhichPFDirInfo	sds14,sds12~	differs	Local or remote printer files; Drongo's are local (owner's choice pending)
-PSCommandBImpl.GetRemoteDirectoryInfo	sds14,sds12~	differs	The File Service folder of the remote printer files, which Drongo doesn't have (owner's choice pending)
+PSCommandBImpl.GetWhichPFDirInfo	sds14,sds12~	fixed	Local Only, or Remote Alternate when a directory is set: `remote_directory`, test `a_document_takes_in_the_files_it_names_from_the_printer_or_its_remote_directory`
+PSCommandBImpl.GetRemoteDirectoryInfo	sds14,sds12~	fixed	Path, user and password of the remote files, tried before they are kept: `ask_directory` and `valid`; a document reads them through `fetched`, test `a_document_takes_in_the_files_it_names_from_the_printer_or_its_remote_directory`
 PSCommandBImpl.GetCurrentValuesPair	sds14,sds12~	glue	Looks a property up, none if missing
 PSCommandBImpl.GetMediumName	sds14,sds12~	glue	Picks the name out of a medium's record
-PSCommandBImpl.ReadBreakPageDir	sds14,sds12~	differs	Lists the banner designs of the BreakPages folder; there is no such folder here (owner's choice pending)
+PSCommandBImpl.ReadBreakPageDir	sds14,sds12~	match	The names in the BP folder, offered after None: `change_interpress` over `data_files`
 PSCommandBImpl.MakeSequenceOfFilenamesTemp	sds14	glue	Turns a folder listing into an array of names
 PSCommandBImpl.attrProc	sds14,sds12~	glue	Adds one file name while listing
 PSCommandBImpl.MakeDefaultSystemParameters	sds14	differs	A new service has the banner on for each job, verbose, and the error page on; `add_printer` starts with the banner for each set and no error page
@@ -281,8 +281,8 @@ PSCommandBImpl.Init	sds14,sds12~	glue	Calls Initialize with no service
 PSCommandBImpl.RegisterZones	sds14,sds12~	glue	Names the three heaps for the checker
 PSCommandCImpl.PSCommandCImpl	sds14,sds12~	glue	Makes the atoms of document states
 PSCommandCImpl.CancelJobsInternal	sds14,sds12~	match	Cancels one document in the core: `cancel`
-PSCommandCImpl.ChangeJobPriorityInternal	sds14,sds12~	differs	Gives a queued document another priority; Drongo's keeps the one it came with, `Priority` (owner's choice pending)
-PSCommandCImpl.DeleteJobInternal	sds14,sds12~	differs	Takes a finished document out of the list; Drongo keeps the last 2,000 (owner's choice pending)
+PSCommandCImpl.ChangeJobPriorityInternal	sds14,sds12~	fixed	A queued document takes another priority and its place with it: `set_priority`, test `a_waiting_document_takes_another_priority_and_only_a_finished_one_is_deleted`
+PSCommandCImpl.DeleteJobInternal	sds14,sds12~	fixed	A finished document leaves the list with its PDF: `Spooler::delete`, test `a_waiting_document_takes_another_priority_and_only_a_finished_one_is_deleted`
 PSCommandCImpl.ReleaseJobInternal	sds14,sds12~	match	Gives the password to the core and says if it was right: `release`, compared by its hash
 PSCommandCImpl.FreeJobInfo	sds14,sds12~	glue	Frees one line of the job list
 PSCommandCImpl.MakeJobList	sds14,sds12~	glue	Allocates the job list
@@ -312,7 +312,7 @@ PSCommandDImpl.ShowStatusInternal	sds14,sds12~	match	The counters since the star
 PSCommandDImpl.ResetStatisticsInternal	sds14,sds12~	differs	Clears the counters kept over starts, not those since boot, and notes when; `reset_statistics` clears them and Show Status gives no reset date
 PSCommandDImpl.OpenOrCreateFile	sds14	glue	Opens or makes Statistics/ShowStatusFile; Drongo's counters are in its database
 PSCommandDImpl.DiagStatusProc	sds14,sds12~	differs	Counts paper jams, which need a real engine
-PSCommandDImpl.DiagJobStatusProc	sds14,sds12~	differs	Counts pages printed and documents completed; `count` takes documents printed and aborted, not pages (owner's choice pending)
+PSCommandDImpl.DiagJobStatusProc	sds14,sds12~	differs	Counts pages and documents of a diagnostic job; Drongo counts pages of every document, `Stat::Pages`, and test patterns under their own statistic
 PSCommandDImpl.PrinterStatusProc	sds14,sds12~	match	Keeps the printer's last state for Show Status; `show_status` works it out from the queue
 PSCommandDImpl.GetMessage	sds14,sds12~	match	Words that state with the status texts; `show_status` says Busy or Idle
 PSCommandDImpl.GetPrinterStatusProc	sds14,sds12~	glue	Copies the worded state for the caller
@@ -323,8 +323,8 @@ PSCommandEImpl.AddPrinterFilesInternal	sds14,sds12	glue	Empty body for Add
 PSCommandEImpl.DeletePrinterFileInternal	sds14,sds12~	match	Deletes one file; `delete_font` and `delete_test_pattern` do
 PSCommandEImpl.Delete	sds14,sds12~	match	Deletes it if nothing holds it open, and says if it could not; `delete_font` says failed
 PSCommandEImpl.ListPrinterFilesInternal	sds14,sds12	glue	Empty body for List
-PSCommandEImpl.GetSupportedPrinterFile	sds14	differs	Which of the ten folders a printer model shows; Drongo has fonts and test patterns (owner's choice pending)
-PSCommandEImpl.SetPFArray	sds14	differs	Makes the ten folders for the model; `add_printer` makes the two Drongo has (owner's choice pending)
+PSCommandEImpl.GetSupportedPrinterFile	sds14	differs	Which folders a printer model shows; Drongo's models are all Interpress printers and show the same ten, `Folder::ALL`
+PSCommandEImpl.SetPFArray	sds14	match	Makes the ten folders: `make_folders`
 PSCommandEImpl.CheckAddableFontFileAndMakeNewFileName	sds14,sds12~	match	Takes only font files, named as fonts: `FontKind::of` and `install_font`. The product factoring check is software licensing, out of scope
 PSCommandEImpl.KnownFontFileType	sds14,sds12	differs	By file type 4298, 4499 or 4500; Drongo looks into the file, `FontKind::of`, since host files carry no type
 PSCommandEImpl.LockedFontDir	sds14,sds12~	differs	Whether the core is using the fonts; Drongo loads a document's fonts at its start, so nothing needs the lock
@@ -332,15 +332,15 @@ PSCommandEImpl.LockFontDirAndReturnHandle	sds14,sds12~	differs	Keeps the core fr
 PSCommandEImpl.UnlockFontDirAndCloseHandle	sds14,sds12~	glue	Lets the core read the fonts again
 PSCommandEImpl.CopyFontAndRename	sds14,sds12~	match	Copies the font in under the name in it: `install_font` gives the name installed
 PSCommandEImpl.OpenPFDir	sds14,sds12~	glue	Opens a printer folder by its number
-PSCommandEImpl.CopyFileToPFDir	sds14,sds12~	differs	Copies any file to a printer folder; `store_test_pattern` takes test patterns (owner's choice pending)
+PSCommandEImpl.CopyFileToPFDir	sds14,sds12~	fixed	Copies a file in under its name without the extension; anything but a font must be Interpress: `add_data_file`, test `data_files_are_added_to_a_folder_from_the_host_listed_and_deleted`
 PSCommandEImpl.GetMarkerType	sds14,sds12~	match	The printer's model, for the commands: `Model`
 PSCommandEImpl.MakeVPNAndDirFromXString	sds14,sds12~	glue	Splits "(server)folder" for the remote folder
 PSCommandEImpl.PackedToString	sds14,sds12~	glue	Formats a time by a message's template
 PSCommandEImpl.SizeToString	sds14	match	Bytes as pages of 512, rounded up: `div_ceil` in `delete_font`
 PSCommandEImpl.FreeString	sds14,sds12~	glue	Frees one string of this module
 PSCommandEImpl.MakeFilter	sds14,sds12~	glue	Fills in a file filter for a folder and a name
-PSCommandEImpl.GetAlternateRemoteDir	sds14	differs	The remote printer folder when that is chosen (owner's choice pending)
-PSCommandEImpl.WhichPFDir	sds14,sds12~	differs	Local or remote printer files, read from the parameters (owner's choice pending)
+PSCommandEImpl.GetAlternateRemoteDir	sds14	match	The remote directory when Remote Alternate is chosen, nothing otherwise: `remote_directory`
+PSCommandEImpl.WhichPFDir	sds14,sds12~	differs	Local or remote for every folder; `fetched` looks in the printer's own folder first, then in the remote one, and never there for fonts, which are read once at the start
 PSCommandEImpl.GetCurrentValuesPair	sds14,sds12~	glue	Property lookup that gives none if missing, for the remote folder
 PSCommandEImpl.RegisterZones	sds14,sds12~	glue	Names the printer files' heap for the checker
 PSExecInitImpl.PSExecInitImpl	sds14,sds12~	glue	Makes the heaps and events of the start
@@ -449,7 +449,7 @@ PSChoicesImpl.StartUpDirReader	sds14,sds12~	glue	Reads the fonts again after a c
 PSChoicesImpl.ReadFontDir	sds14,sds12~	match	The families installed, read again after each change; `load_dir` reads the folder for each document
 PSChoicesImpl.MakeSequenceOfFilenames	sds14	glue	The folder's file names as an array
 PSChoicesImpl.attrProc	sds14,sds12~	glue	Adds one font file's name
-PSChoicesImpl.ReduceFilenamesToFamilies	sds14	differs	The families whose patterns match a file, each once, for the default's choice; Drongo offers two (owner's choice pending)
+PSChoicesImpl.ReduceFilenamesToFamilies	sds14	match	Each family of the installed font files once: `families`
 PSChoicesImpl.RecordStartOfEdit	sds14,sds12~	glue	A change of the folder began
 PSChoicesImpl.SetWriteInProgress	sds14,sds12~	glue	Marks the folder as changing
 PSChoicesImpl.ClearWriteInProgress	sds14,sds12~	glue	Marks it as done
@@ -519,13 +519,13 @@ PSExecStatusImpl.UserSAAndQueueingStopped	sds14,sds12~	differs	Start Spooling fo
 PSExecStatusImpl.Always	sds14,sds12	match	For everyone: `Access::Anyone`
 PSExecStatusImpl.Never	sds14,sds12	glue	A predicate no command uses
 PSExecSvcProfileImpl.PSExecSvcProfileImpl	sds14	glue	Makes the texts of the profile commands
-PSExecSvcProfileImpl.ChangeProfile	sds14	differs	Asks if the service starts after running, the present answer offered; Drongo starts what is active, `set_active`, for the service and not each printer (owner's choice pending)
+PSExecSvcProfileImpl.ChangeProfile	sds14	fixed	Start Service After Running?, the present answer offered: `change_profile` and `OnRun`, test `a_printer_set_to_wait_is_stopped_when_the_service_runs`
 PSExecSvcProfileImpl.Cleanup	sds14	glue	Closes the profile after Change
-PSExecSvcProfileImpl.ShowProfile	sds14,sds12~	differs	Says if the service will start after running; Drongo has it for the whole service, not a printer (owner's choice pending)
+PSExecSvcProfileImpl.ShowProfile	sds14,sds12~	fixed	Says if the service will start, then the Interpress parameters: `show_profile`, test `interpress_parameters_are_asked_in_order_and_shown_in_the_service_profile`
 PSExecSvcProfileImpl.Cleanup#2	sds14,sds12~	glue	Closes the profile after Show
 PSExecSvcProfileImpl.ChangeProfileHelpProc	sds14,sds12~	todo	module read: Show/Change Service Profile (texts 6, 18, 240, 245, 246, 256: description, start after running); SDS's own commands; Drongo keeps Services 10's
 PSExecSvcProfileImpl.ShowProfileHelpProc	sds14,sds12~	todo	module read: Show/Change Service Profile (texts 6, 18, 240, 245, 246, 256: description, start after running); SDS's own commands; Drongo keeps Services 10's
-PSExecSvcProfileImpl.RegisterCommands	sds14	differs	Change for enabled users, Show for all; Drongo's printers have neither command (owner's choice pending)
+PSExecSvcProfileImpl.RegisterCommands	sds14	match	Change for enabled users, Show for all: `COMMANDS` in exec/ps.rs
 PSExecSvcProfileImpl.RegisterZones	sds14,sds12~	glue	Names the profile commands' heap for the checker
 PSExecSwapSpaceMonitorImpl.PSExecSwapSpaceMonitorImpl	sds14,sds12~	glue	Calls the monitor's Init
 PSExecSwapSpaceMonitorImpl.InitClientID	sds14,sds12~	glue	Remembers the service's number for its warning
@@ -619,14 +619,14 @@ PSExecMsgUtilitiesImpl.ExpandMsgFromReadersToReader@sds12	sds12	glue	The same ca
 PSExecMsgUtilitiesImpl.ExpandMsgFromCardinalToReader@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 0.88). Fills up to six numbers in a message
 PSExecAImpl.RenameService@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (83 steps, order 0.93). Same name refused, old entry deleted, description passed to the new one; name and description are both offered for change there, only the name here: tests `renaming_a_print_service_to_its_own_name_says_it_is_the_same`, `a_print_service_keeps_its_description_when_restarted_and_renamed`
 PSExecAImpl.StartService@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (97 steps, order 0.99). Starts printing, spooling and the network together after a swap space check; `start_both` starts the two for one printer, and the network goes with the service's run state
-PSExecAImpl.StopPrinting@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (36 steps, order 1.00). Asks Immediately or After Current Job Completes; `stop_printing` lets the current document finish (owner's choice pending)
+PSExecAImpl.StopPrinting@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (36 steps, order 1.00); `stop` asks its question only with a document in hand
 PSExecAImpl.StopQueueing@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (36 steps, order 1.00). Stops taking documents and keeps those it has: `stop_queuing`
-PSExecAImpl.StopService@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (77 steps, order 0.99). Asks Immediately or After Current Job for all three parts at once; `stop_both` asks for a reason, which Show Status gives (owner's choice pending)
+PSExecAImpl.StopService@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (77 steps, order 0.99); `stop_both` has two of its three parts
 PSExecCImpl.PSExecCImpl@sds12	sds12	glue	The same atoms and column headings (messages 4, 8, 90, 45, 72, 44, 111, 50) as in SDS 14. Makes the job commands' heap and registers them
 PSExecCImpl.CancelJobInternal@sds12	sds12	match	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise. A user's own documents, everyone's when enabled; pick, confirm, and each is said to be canceled: `cancel_document`
-PSExecCImpl.ChangeJobPriority@sds12	sds12	differs	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise for each priority. Low, Normal and High for one's own documents, SALow and SAHigh too when enabled; Drongo has no such command (owner's choice pending)
-PSExecCImpl.DeleteJobInternal@sds12	sds12	differs	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise, for one document or several. One's own, everyone's when enabled, confirmed; to be built with Delete Job if the owner wants it (owner's choice pending)
-PSExecCImpl.ListJobs@sds12	sds12	differs	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise, with the same columns. All, processing, completed or uncompleted, in either order, as columns; `list_documents` gives the queue in the Services 10 form
+PSExecCImpl.ChangeJobPriority@sds12	sds12	fixed	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise for each priority: `change_priority`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
+PSExecCImpl.DeleteJobInternal@sds12	sds12	fixed	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise, for one document or several: `delete`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
+PSExecCImpl.ListJobs@sds12	sds12	fixed	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise, with the same columns: `list_jobs`, test `jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it`
 PSExecCImpl.AppendHeader@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). The columns' heading, which the Services 10 list doesn't have
 PSExecCImpl.ReleaseJob@sds12	sds12	match	The same dialogue, message numbers and commands as in SDS 14, read side by side; only the way messages are expanded and freed is compiled otherwise, password included. Only at the print server; own held documents, one picked, a hidden password, right or wrong said: `release_job`
 PSExecCImpl.FormatLine@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 0.90). Lays a line of List Jobs out on tab stops; `list_documents` writes "name (state) sent by"
@@ -640,9 +640,9 @@ PSExecDImpl.DecodeParms@sds12	sds12	glue	The same calls, tested numbers and cons
 PSExecDImpl.PrintPrinterSpecificMiscParms@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). Writes the option's lines
 PSExecDImpl.PrintParms@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (23 steps, order 1.00). "name = value" lines, as `show_status` writes them
 PSExecDImpl.SizeToString@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). A number as text
-PSExecDImpl.ShowStatistics@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (49 steps, order 1.00). A command of its own with date, reset date, jobs, pages and jams; in Services 10 it is part of Show Status for an enabled user, as `show_status` has it. A canceled document wasn't counted; it is now
+PSExecDImpl.ShowStatistics@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (49 steps, order 1.00); `show_statistics` has all of it but the jams
 PSExecEImpl.PSExecEImpl@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). Makes the file commands' heap
-PSExecEImpl.AddPrinterFiles@sds12	sds12	differs	The same questions in the same order, the same lock and busy checks (messages 97 and 202) as in SDS 14, which only frees the path name and pattern sooner. Copies picked files from the desktop or a File Service into a folder, printing stopped; `install_font` takes one host file (owner's choice pending)
+PSExecEImpl.AddPrinterFiles@sds12	sds12	differs	The same questions in the same order, the same lock and busy checks (messages 97 and 202) as in SDS 14, which only frees the path name and pattern sooner; `add` in ps/files.rs asks for no stopped printing
 PSExecEImpl.ApplyProc@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Builds "name (created date)" for the choice of files to add
 PSExecEImpl.Cleanup@sds12	sds12	glue	It frees the same handles; SDS 14 frees one message more. Closes files and unlocks after Add
 PSExecEImpl.GetLocalDirectory@sds12	sds12	differs	The same question (messages 87 and 88), directory and check as in SDS 14. A desktop folder to add from; Drongo asks for a host file's path
@@ -656,7 +656,7 @@ PSExecEImpl.ClosePFD@sds12	sds12	glue	The same calls, tested numbers and constan
 PSExecEImpl.ListPrinterFiles@sds12	sds12	match	The same folder and pattern questions, heading (175) and totals line (176) as in SDS 14, which only frees the pattern sooner. Name, pages and date of each file, then a total: `list_test_patterns`; `list_fonts` gives names alone, as the Services 10 booklet does
 PSExecEImpl.ApplyProc#4@sds12	sds12	match	The same line for each file (message 106, name and size) as in SDS 14. "name (n disk pages, created date)" for each; `list_test_patterns` in columns
 PSExecEImpl.SizeToString@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). A page count as text, for List
-PSExecEImpl.SelectPrinterFileFolder@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Asks which of the ten folders; Drongo has a command for each of its two (owner's choice pending)
+PSExecEImpl.SelectPrinterFileFolder@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00): `choose_folder`
 PSExecEImpl.ReportNSFileError@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 0.94). Words a file error and gives up; here "Problem:" with the host's reason, `install_font`
 PSExecEImpl.Init@sds12	sds12	glue	The same ten folders with the same names (messages 59, 108, 110, 115, 172, 171, 238, 251, 282, 291) as in SDS 14. Builds the list of folders for the model, then registers the commands
 PSExecEImpl.RegisterCommands@sds12	sds12	match	The same three commands (messages 3, 10 and 13), two of them for administrators with printing stopped, as in SDS 14. Add and Delete for enabled users, List for all, as `COMMANDS` has for fonts and patterns
@@ -673,10 +673,10 @@ PSCommandDImpl.PrintTestPatternInternal@sds12	sds12	match	The same calls, tested
 PSCommandDImpl.CallbackProc@sds12	sds12	glue	The same file is written as in SDS 14; one more test of the result tag. Copies the file to the core a part at a time
 PSCommandDImpl.OpenOrCreateFile@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (3 steps, order 1.00). Opens or makes Statistics/ShowStatusFile; Drongo's counters are in its database
 PSCommandEImpl.PSCommandEImpl@sds12	sds12	glue	The same file types (4298, 4361, 4499, 4500) and messages (114 and 160) as in SDS 14. Makes the atoms of printer models and folders
-PSCommandEImpl.GetSupportedPrinterFile@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Which of the ten folders a printer model shows; Drongo has fonts and test patterns (owner's choice pending)
-PSCommandEImpl.SetPFArray@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Makes the ten folders for the model; `add_printer` makes the two Drongo has (owner's choice pending)
+PSCommandEImpl.GetSupportedPrinterFile@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00); `Folder::ALL` for every model
+PSCommandEImpl.SetPFArray@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00): `make_folders`
 PSCommandEImpl.SizeToString@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Bytes as pages of 512, rounded up: `div_ceil` in `delete_font`
-PSCommandEImpl.GetAlternateRemoteDir@sds12	sds12	differs	The same remote directory is asked for as in SDS 14. The remote printer folder when that is chosen (owner's choice pending)
+PSCommandEImpl.GetAlternateRemoteDir@sds12	sds12	match	The same remote directory is asked for as in SDS 14: `remote_directory`
 PSExecInitImpl.Initialize@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (52 steps, order 1.00). Name, description and key from the profile; enters the service, or asks for a name when it has none: `on_start` and `register_service`
 PSExecInitializeImpl.EnumerateInitProcs@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Calls each once, then tells the Executives
 PSSvcUtilitiesImpl.ProcessorProc@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (17 steps, order 0.94). Copies an answer of any of thirteen kinds to its command
@@ -690,7 +690,7 @@ PSSvcDefsImpl.FlushEntireEntry@sds12	sds12	glue	The same calls, tested numbers a
 PSSvcProfileImpl.GetKey@sds12	sds12	glue	Copies the same four words as SDS 14. Callback that copies the four words of the key
 PSChoicesImpl.CheckAndSetDefaultFont@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Takes the first family when the default font was deleted; Drongo's defaults, `with_substitution`, are built in and can't be
 PSChoicesImpl.MakeSequenceOfFilenames@sds12	sds12	glue	The same listing, refused while files are being written, as in SDS 14. The folder's file names as an array
-PSChoicesImpl.ReduceFilenamesToFamilies@sds12	sds12	differs	File names are matched against the families and collected as in SDS 14, read side by side. The families whose patterns match a file, each once, for the default's choice; Drongo offers two (owner's choice pending)
+PSChoicesImpl.ReduceFilenamesToFamilies@sds12	sds12	match	File names are matched against the families and collected as in SDS 14, read side by side: `families`
 PSChoicesImpl.GetFamilyName@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Copies a family's name
 PSChoicesImpl.GetBaseSetPattern@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Copies a family's file pattern
 PSChoicesImpl.Match@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (16 steps, order 0.97). File names by # for one character and * for any
@@ -698,9 +698,9 @@ PSExecContextImpl.CreateContextData@sds12	sds12	glue	The same calls, tested numb
 PSExecClientDataImpl.CreateClientData@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). Keeps the service's name for all commands once
 PSExecStatusImpl.UserSAAndStopped@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (3 steps, order 1.00). Enabled and stopped, for Rename; `rename_print_service` checks the state and says why
 PSExecSvcProfileImpl.PSExecSvcProfileImpl@sds12	sds12	glue	It also fetches message 43, the choices ChangeProfile offers in SDS 12. Makes the texts of the profile commands
-PSExecSvcProfileImpl.ChangeProfile@sds12	sds12	differs	It offers a list of choices where SDS 14 asks yes or no; the answer sets the same thing. Asks if the service starts after running, the present answer offered; Drongo starts what is active, `set_active`, for the service and not each printer (owner's choice pending)
+PSExecSvcProfileImpl.ChangeProfile@sds12	sds12	fixed	It offers a list of choices where SDS 14 asks yes or no; the answer sets the same thing: `change_profile`, test `a_printer_set_to_wait_is_stopped_when_the_service_runs`
 PSExecSvcProfileImpl.Cleanup@sds12	sds12	glue	It frees the list of choices that only SDS 12 has. Closes the profile after Change
-PSExecSvcProfileImpl.RegisterCommands@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Change for enabled users, Show for all; Drongo's printers have neither command (owner's choice pending)
+PSExecSvcProfileImpl.RegisterCommands@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00): `COMMANDS` in exec/ps.rs
 PSExecTestPatternImpl.CreateMediumChoices@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). One choice for each paper in the trays; a Drongo printer has one paper, so nothing is asked, as here with one tray
 PSExecTestPatternImpl.CreatePaperSizeMsg@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (39 steps, order 1.00). Names a paper with its size in inches or millimeters; no Drongo command shows sizes
 PSExecTestPatternImpl.FreeMediumChoices@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (3 steps, order 1.00). Frees the papers' names
