@@ -267,8 +267,10 @@ fn xerox_time(t: std::time::SystemTime) -> u32 {
     (unix + XEROX_EPOCH).clamp(0, u32::MAX as i64) as u32
 }
 
-pub fn now() -> u32 {
-    xerox_time(std::time::SystemTime::now())
+/// The File Service's time: the host's moved by the server's Clock Offset,
+/// so that dates agree with the clock workstations take from it.
+pub fn now(clock_offset: i64) -> u32 {
+    (crate::store::now_unix() + clock_offset + XEROX_EPOCH).clamp(0, u32::MAX as i64) as u32
 }
 
 /// A stable ID from a place: the drawer's name and the host path.
@@ -289,6 +291,8 @@ pub struct Tree {
     pub volumes: Vec<String>,
     /// Each share's policy, if it has one.
     pub policy: Vec<Option<crate::services::DrawerPolicy>>,
+    /// Seconds the server's clock is ahead of the host's.
+    pub clock_offset: i64,
 }
 
 impl Tree {
@@ -303,7 +307,19 @@ impl Tree {
             }
         }
         let policy = vec![None; shares.len()];
-        Tree { shares, volumes, policy }
+        Tree { shares, volumes, policy, clock_offset: 0 }
+    }
+
+    /// The tree dating what is put in it by a clock this far ahead of the
+    /// host's.
+    pub fn with_clock(mut self, clock_offset: i64) -> Tree {
+        self.clock_offset = clock_offset;
+        self
+    }
+
+    /// The time files are dated by now.
+    pub fn now(&self) -> u32 {
+        now(self.clock_offset)
     }
 
     /// The tree with these volumes too, drawers or not: an empty volume

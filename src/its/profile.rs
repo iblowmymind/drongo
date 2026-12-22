@@ -40,7 +40,7 @@ pub fn store(server: &Server, user: &User, p: &Profile) {
             let n = Name::parse(&user.name, &Name::default());
             Some([n.organization, n.domain, n.object])
         };
-        let r = place.store_version(&file, p.text().as_bytes(), crate::xns::filing::tree::now(), who, 1);
+        let r = place.store_version(&file, p.text().as_bytes(), server.file_time(), who, 1);
         place.finish();
         if r.is_ok() {
             return;

@@ -465,13 +465,18 @@ impl Server {
         parts.join(":")
     }
 
-    /// Where workstations reach this server's Courier programs.
     /// The server's clock as an offset from host time (seconds), as the
     /// XNS services keep it.
     pub fn clock_offset(&self) -> i64 {
         crate::server_clock_offset(ClockOffset::parse(&self.profile(TIME, "Clock Offset")).unwrap_or_default())
     }
 
+    /// What the File Service dates a file made now.
+    pub fn file_time(&self) -> u32 {
+        crate::xns::filing::tree::now(self.clock_offset())
+    }
+
+    /// Where workstations reach this server's Courier programs.
     pub fn courier_address(&self) -> crate::xns::idp::Addr {
         crate::xns::idp::Addr { net: self.network_number().to_be_bytes(), host: self.processor(), socket: crate::xns::COURIER_SOCKET }
     }

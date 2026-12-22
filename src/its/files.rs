@@ -360,7 +360,7 @@ fn from_file(data: &[u8]) -> String {
 fn store_text(its: &mut Its, p: &Path, content: &str) -> Outcome {
     let mut place = reach(its, &p.dir)?;
     let who = filing_user(its);
-    let r = place.store_typed(&p.name, &to_file(content), tree::now(), who, Some(T_TEXT));
+    let r = place.store_typed(&p.name, &to_file(content), its.server.file_time(), who, Some(T_TEXT));
     place.finish();
     match r {
         Ok(()) => its.say(&format!("{} has been created.", p.name)),
@@ -577,7 +577,7 @@ fn store(its: &mut Its) -> Outcome {
     }
     let mut place = reach(its, &p.dir)?;
     let who = filing_user(its);
-    let r = place.store_typed(&p.name, &data, tree::now(), who, Some(store_type(kind)));
+    let r = place.store_typed(&p.name, &data, its.server.file_time(), who, Some(store_type(kind)));
     place.finish();
     match r {
         Ok(()) => its.say(&format!("{} has been created.", p.name)),

@@ -1487,7 +1487,7 @@ fn files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept() {
     assert_eq!(value(&a, CHECKSUM), [0xffff]);
     let on = value(&a, FILED_ON);
     assert_eq!(on.len(), 2, "filed on is a time");
-    assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now()) < 60);
+    assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now(0)) < 60);
     assert!(!value(&a, FILED_BY).is_empty(), "filed by the caller");
     let kids = list(&s, 5, &sess, top, &[NAME, FILED_ON]);
     assert_eq!(value(&kids[0], FILED_ON), long_value(2_900_000_000), "a carried filed on is kept");
@@ -1810,3 +1810,22 @@ fn filing_4_controls_scope_and_null_file_id_work_for_installer() {
     assert_eq!(names, ["DLion.script"]);
 }
 
+
+#[test]
+fn a_file_is_dated_by_the_clock_workstations_take_from_the_server() {
+    // With a Clock Offset of 28 years back, Star showed a document stored a
+    // moment ago as modified 28 years later.
+    let offset = -28 * 365 * 86_400;
+    let (s, dir) = service("clock-offset");
+    let mut directory = Arc::into_inner(s).unwrap().dir;
+    Arc::get_mut(&mut directory).unwrap().clock_offset = offset;
+    let s = Arc::new(Service::new(Tree::new(vec![Share { server: String::new(), volume: "Drawer".into(), dir }]), directory));
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored"))], b"x");
+    let a = get_attributes(&s, 5, &sess, f, &[CREATED_ON, FILED_ON, MODIFIED_ON]);
+    for kind in [CREATED_ON, FILED_ON, MODIFIED_ON] {
+        let on = value(&a, kind);
+        assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now(offset)) < 60, "attribute {kind}");
+    }
+}

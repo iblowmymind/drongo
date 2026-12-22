@@ -464,7 +464,7 @@ fn edit_ars(s: &mut Session, x: &System, edit: &dyn Fn(&mut Vec<(String, String)
         let Ok(data) = place.read(&e) else { continue };
         let mut pairs = parse_ar(&data);
         edit(&mut pairs);
-        if let Err(why) = place.store_version(&ar_file(ar), &write_ar(&pairs), crate::xns::filing::tree::now(), who.clone(), 0) {
+        if let Err(why) = place.store_version(&ar_file(ar), &write_ar(&pairs), s.server.file_time(), who.clone(), 0) {
             place.finish();
             s.say("")?;
             s.say(if why.contains("full") { "File server containing ARs is full" } else { "Adobe service doesn't have correct access to edit ARs." })?;
@@ -718,7 +718,7 @@ fn save(s: &mut Session, x: &System, path: &str, parts: Parts) -> Outcome {
         Err(why) => return say(s, why),
     };
     let who = super::remote::filing_user(s);
-    let now = crate::xns::filing::tree::now();
+    let now = s.server.file_time();
     let store = &s.server.adobe;
     let user = store.default_user(&x.name);
     let updates: String = store.update_list(&x.name).iter().map(|n| format!("{n}\n")).collect();

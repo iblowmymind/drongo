@@ -343,7 +343,7 @@ fn run_tasks(server: &Arc<Server>, p: &Partner, st: &mut Station<'_>) -> Result<
                 let mut s = server.rbs.stats();
                 s.counts.send_seconds += (now_unix() - t1).max(0) as u64;
                 s.counts.send_waits += 1;
-                s.counts.send_wait_seconds += u64::from(crate::xns::filing::tree::now().saturating_sub(entry.created));
+                s.counts.send_wait_seconds += u64::from(server.file_time().saturating_sub(entry.created));
                 for ((how, _), size) in task.items.iter().zip(&sizes) {
                     s.counts.sent(*how, *size);
                 }
@@ -532,9 +532,9 @@ fn file_received(server: &Server, p: &Partner, files: Vec<bsc::Received>) {
         });
         let stored = place(server, p, &p.output).and_then(|mut dir| {
             let r = if how == Interp::Xns {
-                dir.deserialize(server, None, &data).or_else(|_| dir.store_typed(&name, &data, crate::xns::filing::tree::now(), None, Some(file_type)))
+                dir.deserialize(server, None, &data).or_else(|_| dir.store_typed(&name, &data, server.file_time(), None, Some(file_type)))
             } else {
-                dir.store_typed(&name, &data, crate::xns::filing::tree::now(), None, Some(file_type))
+                dir.store_typed(&name, &data, server.file_time(), None, Some(file_type))
             };
             dir.finish();
             r

@@ -180,7 +180,7 @@ impl<'a> Restore<'a> {
     /// A tree of the one directory `parent`, for its children's names.
     fn tree(&self, dir: &[String], parent: &Path) -> (Tree, Node) {
         let share = Share { server: self.volume.to_string(), volume: dir.join("/"), dir: parent.to_path_buf() };
-        (Tree { volumes: vec![self.volume.to_string()], policy: vec![None], shares: vec![share] }, Node::In { share: 0, rel: PathBuf::new() })
+        (Tree { volumes: vec![self.volume.to_string()], policy: vec![None], shares: vec![share], clock_offset: 0 }, Node::In { share: 0, rel: PathBuf::new() })
     }
 
     /// The drawer whose folder in a backup is `folder`, by name.

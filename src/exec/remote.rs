@@ -205,7 +205,7 @@ impl Place {
                 let host = f.tree.new_host_name(&f.dir, name.as_bytes(), 1).ok_or("A file by that name already exists in the directory.")?;
                 let dir = f.tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
                 std::fs::create_dir(dir.join(&host)).map_err(|e| e.to_string())?;
-                let now = tree::now();
+                let now = f.tree.now();
                 let meta = Meta { name: (host != name).then(|| name.as_bytes().to_vec()), version: Some(1), file_type: Some(T_DIRECTORY), created_on: Some(now), modified_on: Some(now), created_by: who.clone(), modified_by: who, ..Meta::default() };
                 let node = f.tree.child_node(&f.dir, &host).ok_or("File not found.")?;
                 f.tree.set_meta(&node, meta).map_err(|e| e.to_string())
@@ -294,7 +294,7 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
         version: Some(version),
         file_type,
         created_on: Some(created),
-        modified_on: Some(tree::now()),
+        modified_on: Some(f.tree.now()),
         created_by: who.clone(),
         modified_by: who,
         ..Meta::default()
@@ -316,7 +316,7 @@ pub(crate) fn filing_over(server: &crate::server::Server, tree: Tree) -> crate::
         db: server.chs.clone(),
         server: Name::parse(&server.name(), &Name::default()),
         address: server.courier_address(),
-        clock_offset: 0,
+        clock_offset: server.clock_offset(),
         counters: std::sync::Arc::default(),
     };
     crate::xns::filing::Service::new(tree, std::sync::Arc::new(dir))
@@ -341,7 +341,7 @@ pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, p
         return Err("Illegal pathname specified.");
     }
     let full = format!("{}:{}:{}", name.object, name.domain, name.organization);
-    let tree = Tree::new(server.fs.shares());
+    let tree = Tree::new(server.fs.shares()).with_clock(server.clock_offset());
     if let Some(v) = tree.volumes.iter().position(|v| v.eq_ignore_ascii_case(&full)) {
         if server.state(Service::File) != Some(Run::Started) {
             return Err("Service unavailable.");
@@ -513,7 +513,7 @@ fn store(s: &mut Session) -> Outcome {
     }
     let who = filing_user(s);
     for (name, t, _) in files {
-        let created = u32::try_from(t + tree::XEROX_EPOCH).unwrap_or_else(|_| tree::now());
+        let created = u32::try_from(t + tree::XEROX_EPOCH).unwrap_or_else(|_| s.server.file_time());
         let r = std::fs::read(s.server.boot.dir().join(&name)).map_err(|e| e.to_string()).and_then(|data| f.store_version(&name, &data, created, who.clone(), 0));
         match r {
             Ok(()) => s.say(&format!("{name} ... stored"))?,

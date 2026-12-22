@@ -123,3 +123,21 @@ fn changing_the_clock_offset_keeps_the_hosted_nethub_and_its_stations() {
     srv.reconfigure();
     assert_eq!(srv.attachment(), before, "an unchanged address keeps it too");
 }
+
+#[test]
+fn what_the_server_files_itself_is_dated_by_its_own_clock() {
+    let srv = server("filetime");
+    srv.prefix.set(TIME, "Clock Offset", "-28y").unwrap();
+    let volume = "Cyan:Drongo:Xerox";
+    srv.fs.create(volume).unwrap();
+    srv.fs.add_drawer(volume, "Reports", "", 0).unwrap();
+    srv.fs.set_state(volume, crate::volumes::State::Online).unwrap();
+    let _ = srv.run_service(Service::File);
+    let path = format!("({volume})Reports");
+    let mut place = crate::exec::remote::resolve_for(&srv, None, &path).unwrap();
+    place.make_dir("Old", None).unwrap();
+    let crate::exec::remote::Place::Local(found) = place else { panic!("a volume of this server") };
+    let old = found.tree.children(&found.dir).into_iter().find(|c| c.name() == b"Old").unwrap();
+    assert!(old.meta.modified_on.unwrap().abs_diff(srv.file_time()) < 60);
+    assert!(srv.file_time() < crate::xns::filing::tree::now(-27 * 365 * 86_400));
+}

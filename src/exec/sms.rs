@@ -349,7 +349,7 @@ fn backup(s: &mut Session) -> Outcome {
     };
     let Some(mut place) = location(s)? else { return Ok(()) };
     let who = super::remote::filing_user(s);
-    let r = place.store_version(BACKUP_FILE, &data, crate::xns::filing::tree::now(), who, 1);
+    let r = place.store_version(BACKUP_FILE, &data, s.server.file_time(), who, 1);
     place.finish();
     match r {
         Ok(()) => say(s, "Done"),

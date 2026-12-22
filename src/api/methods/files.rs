@@ -15,7 +15,7 @@ use crate::xns::courier::Writer;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::serial;
 use crate::xns::filing::{Fail, InsertionProblem, Relocation};
-use crate::xns::filing::tree::{self, Child, Node, Tree, User, XEROX_EPOCH};
+use crate::xns::filing::tree::{Child, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
@@ -145,7 +145,7 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
     }
     let mut budget = MAX_PAYLOAD;
     let it = item(&d.tree, &node, &entry, &mut budget, 0)?;
-    let bytes = pcfa::write(&it, tree::now());
+    let bytes = pcfa::write(&it, c.server.file_time());
     if bytes.len() > MAX_PAYLOAD + (1 << 20) {
         return Err(refused(format!("That is more than {} MB to copy at once.", MAX_PAYLOAD >> 20)));
     }
@@ -225,7 +225,7 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     let mut it = if as_pcfa {
         pcfa::parse(&data).map_err(refused)?
     } else {
-        let now = tree::now();
+        let now = c.server.file_time();
         Item { name: c.text("name")?.as_bytes().to_vec(), created: now, modified: now, data, ..Item::default() }
     };
     if as_pcfa {
@@ -253,7 +253,7 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
 /// fs.folder.add {volume, path, name}: a new folder in the folder at path.
 pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
-    let now = tree::now();
+    let now = c.server.file_time();
     let it = Item { name: c.text("name")?.as_bytes().to_vec(), file_type: fa::T_DIRECTORY, is_dir: true, created: now, modified: now, ..Item::default() };
     let (name, version) = store(c, &d, &parts, &it, None)?;
     Ok(json!({"name": name, "version": version}))

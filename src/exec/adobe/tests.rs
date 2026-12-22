@@ -34,7 +34,7 @@ fn personnel(srv: &Arc<Server>) -> String {
     srv.boot.put("Personnel.desc", text.as_bytes()).unwrap();
     let mut place = super::super::remote::resolve_for(srv, None, &format!("({vol})Personnel")).unwrap();
     for (n, ar) in [(1, "Number: 1\rLast Name: Smith\rSection: Services Software\rOther Notes: none\r"), (2, "Number: 2\rLast Name: Jones\rSection: Other\r")] {
-        place.store_version(&crate::adobe::ar_file(n), ar.as_bytes(), crate::xns::filing::tree::now(), None, 0).unwrap();
+        place.store_version(&crate::adobe::ar_file(n), ar.as_bytes(), crate::xns::filing::tree::now(0), None, 0).unwrap();
     }
     place.finish();
     vol

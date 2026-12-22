@@ -476,7 +476,7 @@ pub fn file_remote(server: &crate::server::Server, p: &Profile, remote: &Remote,
             let n = crate::chs::Name::parse(&u.name, &crate::chs::Name::default());
             [n.organization, n.domain, n.object]
         });
-        let r = place.store_typed(&file, text.as_bytes(), crate::xns::filing::tree::now(), filing_who, None);
+        let r = place.store_typed(&file, text.as_bytes(), server.file_time(), filing_who, None);
         place.finish();
         r
     });

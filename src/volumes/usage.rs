@@ -213,14 +213,13 @@ impl Volumes {
     }
 
     /// Put a report in the directory `container` names: a file of type
-    /// unspecified named `name`, holding `text`.
-    pub fn write_report(&self, volume: &str, container: &str, name: &str, text: &str) -> Option<()> {
+    /// unspecified named `name`, holding `text`, made at `now`.
+    pub fn write_report(&self, volume: &str, container: &str, name: &str, text: &str, now: u32) -> Option<()> {
         let (t, node, _) = self.container(volume, container)?;
         let host = crate::xns::filing::tree::host_name(name.as_bytes());
         let path = t.path(&node)?.join(&host);
         std::fs::write(&path, text.replace('\n', "\r")).ok()?;
         let child = t.child_node(&node, &host)?;
-        let now = crate::xns::filing::tree::now();
         t.set_meta(&child, Meta { name: Some(name.as_bytes().to_vec()), version: Some(1), created_on: Some(now), modified_on: Some(now), ..Meta::default() }).ok()
     }
 }

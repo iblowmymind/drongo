@@ -556,6 +556,7 @@ fn host_times(path: &Path, mtime: u32) -> (u32, u32) {
 
 impl Service {
     pub fn new(tree: Tree, dir: Arc<Directory>) -> Service {
+        let tree = tree.with_clock(dir.clock_offset);
         Service { tree, dir, state: Mutex::new(State { next: (crate::store::now_unix() as u32) << 8, ..State::default() }), activity: Arc::default() }
     }
 
@@ -1213,7 +1214,7 @@ impl Service {
         // isDirectory alone decides (SDS FS_Create); the type is a type.
         let is_dir = attrs.iter().find(|a| a.kind == IS_DIRECTORY).is_some_and(|a| a.value.first().is_some_and(|w| *w != 0));
         let user = self.user(session);
-        let now = tree::now();
+        let now = self.tree.now();
         // SDS defaults under the client's attributes: created and modified
         // now by the caller, never read (the null name, time 0), type 0.
         let mut meta = Meta {
@@ -1305,13 +1306,13 @@ impl Service {
     /// The file was read now by the caller (SDS get_read_attributes).
     fn mark_read(&self, n: &Node, session: u32) {
         let mut meta = self.tree.meta(n);
-        meta.read_on = Some(tree::now());
+        meta.read_on = Some(self.tree.now());
         meta.read_by = Some(self.user(session));
         let _ = self.tree.set_meta(n, meta);
     }
 
     fn touch_content(&self, meta: &mut Meta, session: u32) {
-        let (now, user) = (tree::now(), self.user(session));
+        let (now, user) = (self.tree.now(), self.user(session));
         meta.created_on = Some(now);
         meta.created_by = Some(user.clone());
         meta.modified_on = Some(now);
@@ -1363,7 +1364,7 @@ impl Service {
         } else {
             let mut meta = self.tree.meta(n);
             self.apply(&mut meta, &attrs, Applied::Change)?;
-            meta.modified_on = Some(tree::now());
+            meta.modified_on = Some(self.tree.now());
             meta.modified_by = Some(self.user(s));
             self.tree.set_meta(n, meta)?;
         }
@@ -1385,7 +1386,7 @@ impl Service {
                 let Some(k) = self.tree.child_node(&d, &c.host) else { continue };
                 let mut meta = c.meta.clone();
                 if meta.extra.remove(&ACCESS_LIST).is_some() {
-                    meta.modified_on = Some(tree::now());
+                    meta.modified_on = Some(self.tree.now());
                     meta.modified_by = Some(self.user(session));
                     self.tree.set_meta(&k, meta)?;
                 }
@@ -1454,7 +1455,7 @@ impl Service {
         let old_version = *meta.version.get_or_insert(1);
         // Move and ChangeAttributes make the file modified now by the
         // caller, under what the client gives.
-        meta.modified_on = Some(tree::now());
+        meta.modified_on = Some(self.tree.now());
         meta.modified_by = Some(self.user(session));
         if copy {
             // A copy is modified now by the caller, unread, not temporary,
@@ -1462,7 +1463,7 @@ impl Service {
             meta.version = None;
             meta.seq = None;
             meta.extra.remove(&POSITION);
-            meta.modified_on = Some(tree::now());
+            meta.modified_on = Some(self.tree.now());
             meta.modified_by = Some(self.user(session));
             meta.read_on = None;
             meta.read_by = None;

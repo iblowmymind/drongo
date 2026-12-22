@@ -609,7 +609,7 @@ fn report_disk_usage(s: &mut Session) -> Outcome {
             u.drawer, u.files, u.pages, u.old_files, u.old_pages, u.by_age[0], u.by_age[1], u.by_age[2], u.by_age[3], u.by_age[4]
         ));
     }
-    match s.server.fs.write_report(&service, container, &format!("Disk Usage Report {when}"), &text) {
+    match s.server.fs.write_report(&service, container, &format!("Disk Usage Report {when}"), &text, s.server.file_time()) {
         Some(()) => s.say("Done.").map_err(Stop::from),
         None => s.say("The specified file drawer was not found.").map_err(Stop::from),
     }

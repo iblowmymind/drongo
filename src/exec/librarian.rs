@@ -202,7 +202,7 @@ pub fn backup_failed(d: &Database, why: &str) -> String {
 pub fn back_up(server: &crate::server::Server, d: &Database) -> Result<(), String> {
     let data = server.librarian.snapshot(&d.name).map_err(|e| e.to_string())?;
     let mut place = super::remote::resolve_for(server, None, &d.backup_path).map_err(str::to_string)?;
-    let r = place.store_version(&backup_file(&d.name), &data, crate::xns::filing::tree::now(), None, d.versions as usize);
+    let r = place.store_version(&backup_file(&d.name), &data, server.file_time(), None, d.versions as usize);
     place.finish();
     if r.is_ok() {
         server.log("Librarian Service", &format!("{}: backup completed.", d.name));
