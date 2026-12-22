@@ -8,6 +8,7 @@ use super::routing::{Recipient, Report, PENDING_WAIT};
 use super::{Message, Result, Store};
 use crate::chs::Name;
 use rusqlite::params;
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicI64};
 use std::sync::Mutex;
 
@@ -28,6 +29,14 @@ CREATE TABLE IF NOT EXISTS forward_queue (
 /// (`MSQueueReaderImpl`'s `delayForwarding`).
 const BUSY_WAIT: i64 = 60;
 
+/// How often one server sends on the same forwarded message for the same
+/// recipient: servers that each name another would else pass it round for
+/// ever.  More than once, as a server that did not hear that it was taken
+/// sends it again.
+const MAX_RELAYS: usize = 3;
+/// How many of the last messages sent on are remembered for that.
+const RELAYS_KEPT: usize = 1000;
+
 /// What the sender keeps while the server runs.
 #[derive(Default)]
 pub struct Runtime {
@@ -39,6 +48,11 @@ pub struct Runtime {
     /// asked next (Unix seconds; 0 is not yet set).
     pub asking: AtomicBool,
     pub ask_next: AtomicI64,
+    /// The last forwarded messages sent on: recipient and message.
+    relayed: Mutex<VecDeque<(String, Vec<u8>)>>,
+    /// Servers to tell that they no longer know where a user's mailbox is:
+    /// [server, user].
+    stale: Mutex<Vec<(Name, Name)>>,
 }
 
 /// How another Mail Service last answered (`MSServerCache`'s status).
@@ -151,6 +165,28 @@ impl Store {
     /// until it is asked again and answers.
     pub fn is_down(&self, server: &str) -> bool {
         self.contacted().iter().any(|(s, how)| s.eq_ignore_ascii_case(server) && *how == Contact::Down)
+    }
+
+    /// Whether a message that `from` forwarded here for a recipient whose
+    /// mailbox is on another server may go on there.  If so, `from` is to
+    /// be told (`MSQueueReaderImpl.Deliver`'s SendCacheFlush).
+    pub fn relay(&self, from: &Name, to: &Name, message: Vec<u8>) -> bool {
+        let relay = (to.to_string(), message);
+        let mut done = self.forward.relayed.lock().unwrap_or_else(|p| p.into_inner());
+        if done.iter().filter(|r| **r == relay).count() >= MAX_RELAYS {
+            return false;
+        }
+        if done.len() >= RELAYS_KEPT {
+            done.pop_front();
+        }
+        done.push_back(relay);
+        self.forward.stale.lock().unwrap_or_else(|p| p.into_inner()).push((from.clone(), to.clone()));
+        true
+    }
+
+    /// The servers to tell of a user's mailbox, each once.
+    pub fn take_stale(&self) -> Vec<(Name, Name)> {
+        std::mem::take(&mut self.forward.stale.lock().unwrap_or_else(|p| p.into_inner()))
     }
 
     /// The other Mail Services this one has called since boot.

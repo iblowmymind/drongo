@@ -658,10 +658,11 @@ fn interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_
 }
 
 /// A user whose mailboxes property names another Mail Service gets their
-/// mail put on the forward queue with that server; a message forwarded
-/// here for them is not passed on again but left with its sender (2).
+/// mail put on the forward queue with that server, a message another
+/// server forwarded here for them too (`MSInterserverImpl.Accept` puts it
+/// on the queue like one posted here).
 #[test]
-fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_and_is_not_passed_back() {
+fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_also_when_it_was_forwarded_here() {
     let s = service("elsewhere");
     let bob = Name::new("Bob", "Dunnock", "Xerox");
     let other = Name::new("Other Mail", "Dunnock", "Xerox");
@@ -680,8 +681,8 @@ fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_and_is_not_passed_bac
     let m = &due[0].message;
     let content: Vec<u8> = (0..m.parts.len()).flat_map(|n| s.store.part(m, n).unwrap()).collect();
     let stream = super::forward::stream(&other, m, &[wants(&bob, 1, Report::Never)], &content);
-    assert_eq!(returned((f.0)(Ok(stream))), [0, 2]);
-    assert_eq!(s.store.forward_queue_length(), 1, "nothing was added");
+    assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
+    assert_eq!(s.store.forward_queue_length(), 2);
 }
 
 /// What Drongo sends an older Mail Service, Drongo's own version 2 reads.

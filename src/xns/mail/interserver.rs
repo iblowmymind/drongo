@@ -354,7 +354,7 @@ impl Service {
                 r.report = Report::NonDelivery;
             }
         }
-        self.deliver_forwarded(&f)
+        self.deliver_forwarded(arrival, &f)
     }
 
     /// Take version 3's stream.
@@ -377,36 +377,29 @@ impl Service {
         })
     }
 
-    /// Deliver a forwarded message to the recipients here, its sender
-    /// hearing of those that can't have it.  A recipient this server would
-    /// forward too is not sent on: two servers that each name the other
-    /// would pass it back and forth.  A message for nobody else is not
-    /// taken, so the other server keeps it.
-    fn deliver_forwarded(&self, f: &Forwarded) -> Result<(), u16> {
+    /// Deliver a forwarded message, its sender hearing of the recipients
+    /// that can't have it.  One whose mailbox has moved to another server
+    /// is sent on there, unless it has come round here before.
+    fn deliver_forwarded(&self, arrival: &Arrival, f: &Forwarded) -> Result<(), u16> {
         let router = self.router();
         let mut routes = router.routes(f.return_to.as_ref(), &f.to);
-        // The other server could not reach the first: the second mailbox,
-        // here, takes it.
-        for d in &mut routes.to {
-            let Destination::Elsewhere { to, .. } = &*d else { continue };
+        for d in std::mem::take(&mut routes.to) {
+            let Destination::Elsewhere { to, .. } = &d else {
+                routes.to.push(d);
+                continue;
+            };
+            // The other server could not reach the first: the second
+            // mailbox, here, takes it.
             let mailbox = to.name.to_string();
             if self.store.has_mailbox(&mailbox) {
                 if to.report == Report::All {
                     routes.good.push(Delivered { recipient: to.clone(), at: now_unix() });
                 }
-                *d = Destination::Mailbox(mailbox);
-            }
-        }
-        let (elsewhere, here): (Vec<_>, Vec<_>) = routes.to.into_iter().partition(|d| matches!(d, Destination::Elsewhere { .. }));
-        if f.to.is_empty() || (here.is_empty() && !elsewhere.is_empty()) {
-            return Err(REFUSED);
-        }
-        routes.to = here;
-        for d in elsewhere {
-            if let Destination::Elsewhere { to: recipient, .. } = d {
-                if recipient.report != Report::Never {
-                    routes.bad.push(NonDelivered { recipient, reason: Reason::NoMailbox });
-                }
+                routes.to.push(Destination::Mailbox(mailbox));
+            } else if self.store.relay(&arrival.from, &to.name, arrival.id.clone()) {
+                routes.to.push(d);
+            } else if to.report != Report::Never {
+                routes.bad.push(NonDelivered { recipient: to.clone(), reason: Reason::NoMailbox });
             }
         }
         let mail = Mail { originator: f.originator.as_ref(), return_to: f.return_to.as_ref(), contents_type: f.contents_type, optional: &f.optional, parts: &f.parts };

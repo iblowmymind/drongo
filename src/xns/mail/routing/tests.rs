@@ -202,6 +202,34 @@ fn a_second_mailbox_here_gets_mail_only_while_the_first_server_is_down() {
     assert_eq!(lines.take(), ["Up server, Name: One:Dunnock:Xerox"]);
 }
 
+/// `MSQueueReaderImpl.Deliver`: the first server did not yet know that
+/// Bob's mailbox had moved.
+#[test]
+fn mail_forwarded_here_after_a_mailbox_moved_follows_it_and_the_sender_is_told() {
+    let s = service("route-relay");
+    user(&s, "Bob", &[name("Two")]);
+    let hour_ago = crate::store::now_unix() - 3600;
+    let mut postmark = Writer::default();
+    write_rname(&mut postmark, &name("One"));
+    let posted = postmark.long(crate::xns::netmgt::xerox_time(hour_ago)).done();
+    let optional = super::super::sequence(&[(super::super::POSTMARK, posted)]);
+    let m = s.store.message(send(&s, &optional, &[to("John Smith", Report::Never)])).unwrap().unwrap();
+    let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
+    let stream = super::super::forward::stream(&s.dir.server, &m, &[to("Bob", Report::NonDelivery)], &content);
+    s.accept_forwarded(&arrival(), &stream).unwrap();
+    let due = s.store.due_to_forward(crate::store::now_unix()).unwrap();
+    assert_eq!((due.len(), due[0].server.as_str(), due[0].since), (1, "Two:Dunnock:Xerox", hour_ago), "its time runs from the first posting");
+    assert_eq!(s.store.take_stale(), [(name("Elsewhere"), name("Bob"))]);
+    // Two servers that each name the other don't pass it round for ever.
+    for _ in 0..2 {
+        s.accept_forwarded(&arrival(), &stream).unwrap();
+    }
+    assert!(mail_of(&s, "Tom Sawyer").is_empty());
+    s.accept_forwarded(&arrival(), &stream).unwrap();
+    assert_eq!(s.store.due_to_forward(crate::store::now_unix()).unwrap().len(), 3);
+    assert_eq!(mail_of(&s, "Tom Sawyer").len(), 1, "the sender hears that it can't be delivered");
+}
+
 /// `MailboxMgrImpl.LookupMailbox`.
 #[test]
 fn mail_makes_a_mailbox_the_clearinghouse_has_here_and_the_server_lost() {

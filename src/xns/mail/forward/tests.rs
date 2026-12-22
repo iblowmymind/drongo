@@ -32,6 +32,12 @@ pub(crate) fn server(tag: &str, name: &str, processor: &str, hub: Option<&str>) 
     s
 }
 
+fn mailbox_args(user: &Name) -> Vec<u8> {
+    let mut w = Writer::default();
+    user.write(&mut w);
+    w.done()
+}
+
 /// MailboxesValue naming one server.
 pub(crate) fn mailboxes(at: &Name) -> Vec<u16> {
     let mut w = Writer::default();
@@ -78,6 +84,9 @@ fn mail_for_a_mailbox_on_another_mail_service_is_sent_there() {
     assert_eq!((m.originator.as_str(), m.contents_type, m.parts.as_slice()), ("Tom Sawyer:Drongo:Xerox", 4, &[(0, 2), (5, 4)][..]));
     assert_eq!(b.mail.part(m, 1).unwrap(), b"\0\x02Hi");
     assert_eq!(a.mail.contacted(), [(bn.to_string(), Contact::Up)]);
+
+    // B may be told to forget where John's mailbox is.
+    assert_eq!(ask(&a, &bn, SEND_CACHE_FLUSH, |_| (mailbox_args(&john), mailbox_args(&john))), Some(vec![0, 0]));
 
     // B stops taking mail: a QueryUp says so, and what is posted for it
     // waits until another says it is up.

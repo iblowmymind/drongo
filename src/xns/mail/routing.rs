@@ -413,7 +413,7 @@ impl Router<'_> {
     }
 
     fn deliver(&self, m: &crate::mail::Message, routes: &Routes) -> Result<i64, Error> {
-        self.store.place(m, &routes.to)?;
+        self.store.place_from(m, sent(m), &routes.to)?;
         self.settled(m, [routes].into_iter().collect());
         self.report(m, routes)?;
         self.store.collect(m.id)?;
@@ -503,6 +503,18 @@ fn with_return_to(optional: &[u8], name: Option<&Name>) -> Vec<u8> {
         items.push((RETURN_TO, w.done()));
     }
     super::sequence(&items)
+}
+
+/// When a message was first posted, from which its time to be delivered
+/// runs: its postmark's time, which it keeps from server to server.
+fn sent(m: &crate::mail::Message) -> i64 {
+    let postmark = crate::mail::routing::optional_item(&m.optional, super::POSTMARK);
+    let time = postmark.and_then(|v| {
+        let r = &mut Reader::new(&v);
+        super::read_rname(r).ok()?;
+        r.long().ok()
+    });
+    time.map_or(m.posted, |t| crate::xns::netmgt::unix_time(t).min(m.posted))
 }
 
 /// Who hears what became of a message.

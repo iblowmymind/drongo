@@ -24,6 +24,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 const QUERY_UP: u16 = 0;
+const SEND_CACHE_FLUSH: u16 = 1;
 const FORWARD_MESSAGE: u16 = 2;
 /// How often the other Mail Services are asked if they are up
 /// (`MSPolicyImpl`'s `prodServersWait`).
@@ -114,6 +115,27 @@ fn too_complex(server: &Server, me: &Name, w: &Waiting) -> Result<(), crate::pre
     router.give_up(&w.message, &w.recipients, Reason::TooComplex)
 }
 
+/// Tell the servers that forwarded mail here for users whose mailboxes are
+/// elsewhere to look those up again (`MSSiteCacheImpl.SendCacheFlush`).
+pub fn flush_stale(server: &Arc<Server>) {
+    let stale = server.mail.take_stale();
+    if stale.is_empty() {
+        return;
+    }
+    let s = server.clone();
+    std::thread::spawn(move || {
+        for (them, user) in stale {
+            let to = them.to_string();
+            let mut args = Writer::default();
+            user.write(&mut args);
+            let args = args.done();
+            if !s.mail.is_down(&to) && ask(&s, &them, SEND_CACHE_FLUSH, |_| (args.clone(), args.clone())).is_none() {
+                s.mail.heard_from(&to, Contact::Down);
+            }
+        }
+    });
+}
+
 /// Ask the Mail Services spoken to since boot if they are up, when it is
 /// time (`ProdServers`).
 pub fn ask_due(server: &Arc<Server>, now: i64) {
@@ -135,25 +157,37 @@ pub fn ask_due(server: &Arc<Server>, now: i64) {
     });
 }
 
+/// Call another Mail Service with the arguments of versions 3 and 2 that
+/// `args` gives for its distinguished name: its results, if it answers.
+fn ask(server: &Server, them: &Name, procedure: u16, args: impl Fn(&Name) -> (Vec<u8>, Vec<u8>)) -> Option<Vec<u8>> {
+    let (name, at) = clearinghouse::locate(&server.client, &server.chs, them, None)?;
+    let (new, old) = args(&name);
+    let mut line = Courier::open(&server.client, at).ok()?;
+    let mut reply = line.call(PROGRAM, 3, procedure, &new, None);
+    if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
+        reply = line.call(PROGRAM, 2, procedure, &old, None);
+    }
+    line.close();
+    match reply {
+        Ok(Reply::Return { results, .. }) => Some(results),
+        Ok(Reply::Abort { .. } | Reply::Reject { .. }) | Err(_) => None,
+    }
+}
+
 /// Whether a Mail Service is up and takes forwarded mail
 /// (`MSInterserverImpl.QueryUp`): version 3 [server, asker, whether the
 /// asker takes mail], or version 2 [server].
 fn is_up(server: &Server, name: &str) -> bool {
     let me = Name::parse(&server.name(), &Name::default());
-    let Some((them, at)) = clearinghouse::locate(&server.client, &server.chs, &Name::parse(name, &me), None) else { return false };
-    let Ok(mut line) = Courier::open(&server.client, at) else { return false };
-    let mut old = Writer::default();
-    them.write(&mut old);
-    let mut args = Writer::default();
-    them.write(&mut args);
-    me.write(&mut args);
-    args.bool(server.mail.policy.would_allow(Op::ServerInput).is_ok());
-    let mut reply = line.call(PROGRAM, 3, QUERY_UP, &args.done(), None);
-    if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
-        reply = line.call(PROGRAM, 2, QUERY_UP, &old.done(), None);
-    }
-    line.close();
-    matches!(reply, Ok(Reply::Return { results, .. }) if Reader::new(&results).bool() == Ok(true))
+    let results = ask(server, &Name::parse(name, &me), QUERY_UP, |them| {
+        let (mut new, mut old) = (Writer::default(), Writer::default());
+        them.write(&mut old);
+        them.write(&mut new);
+        me.write(&mut new);
+        new.bool(server.mail.policy.would_allow(Op::ServerInput).is_ok());
+        (new.done(), old.done())
+    });
+    results.is_some_and(|r| Reader::new(&r).bool() == Ok(true))
 }
 
 /// Where another Mail Service is, by its distinguished name, and this
