@@ -59,6 +59,10 @@ fn lafite_posts_with_mailtransport_4_and_reads_with_inbasket_1() {
     let s = service("lafite");
     let b = returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", "Fence", "Paint it.")));
     assert_eq!(&b[..4], &[0, 0, 0x4d, 0x53], "no invalid names, then the message ID");
+    // A reply names the message by its unique string: a date to read.
+    let posted = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().remove(0).message;
+    let heading = s.store.part(&posted, 0).unwrap();
+    assert!(String::from_utf8_lossy(&heading).contains(" GMT"), "{heading:?}");
 
     let ib = logon1(&s);
     // MailCheck: last index 1, new count 0 (as SDS), primary and up, then

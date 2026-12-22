@@ -175,7 +175,10 @@ impl Service {
                 let post = move |data: Vec<u8>| -> Outcome {
                     let poster = who.to_string();
                     let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
-                        match old::to_new(&data, &poster, &format!("{:x}", crate::store::now_unix())) {
+                        // The unique string is the date and time, as a workstation
+                        // writes its own; it shows it in a reply.
+                        let now = crate::time::DateTime::from_unix(crate::store::now_unix() + me.dir.clock_offset);
+                        match old::to_new(&data, &poster, &format!("{} GMT", crate::exec::format::date(now))) {
                             Ok(p) => p,
                             Err(Malformed) => return abort(TRANSFER, &[0]),
                         }
