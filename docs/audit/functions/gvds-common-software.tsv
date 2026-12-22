@@ -717,136 +717,136 @@ MSHelpImpl.Shutdown	sds14,sds12~	todo	module read: help for the 21 SDS Mail Serv
 MSHelpImpl.ChangeParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.ShowParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 SharedKeysKeysImpl.SharedKeysKeysImpl	sds14,sds12	glue	empty: B-tree key types only
-MailboxImpl.MailboxImpl	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.RestartFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.RestartMailbox	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.FinishCompaction	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.RemoveDupEntry	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.RestoreFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.NewPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.NextEntry	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.FlushPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.CreateHandle	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.MakeLeaderPage	sds14	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.DestroyHandle	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.ReapMailbox	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.EnumProc	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.CheckOut	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.CheckIn	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.CheckInInternal	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.Kill	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.Purge	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetStats	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetName	sds14,sds12	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetSize	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.EachMsg	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.OldToNewIndex	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.OldToNewIndexInternal	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.Delete	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.DeleteInternal	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.ZapOneNode	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.EachMessage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetMessage	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.QuickGetEntry	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.SetBodyPartsStatus	sds14	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.SetStatus	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.SetStatusInternal	sds14	fixed	src/mail.rs, src/xns/mail.rs
-MailboxImpl.EachMessage#2	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.SetBigStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.Cleanup	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.SetSmallStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetOldStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.SetOldStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.Compactor	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.FlushToPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.EnumerateNodes	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.Enumerate	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.MergeNodes	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.EnumerateOld	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.MergeNodes#2	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.EnumerateWithOldStatus	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.MergeNodes#3	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.AddMessage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.AddMessageInternal	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.WriteSmallRoot	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.WriteExtension	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.WriteLargeRoot	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.MakeStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetMailboxPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.MakeMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.RebuildMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.PruneMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.ExtendRestartMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.ExtendPageMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.AddToMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.EnumerateMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.FreeMap	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.IndexToMapPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.OpenMailboxFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.CloseMailboxFile	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.FreeMailboxPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.PoisonPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.AllocatePage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.AllocatePageInternal	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.ClaimPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.ClaimPageInternal	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.DeallocatePage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.DeallocatePageInternal	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.GetPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.CommitPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxImpl.ReleasePage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
-MailboxMgrImpl.MailboxMgrImpl	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.Restart	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.FindMailbox	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.GetValue	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.BackupMailboxes	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.BackupMailbox	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.NoteMsg	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.RestoreMailboxes	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.NextMbxProc	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.CreateMailbox	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.RemoteCreateMailbox	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.CheckMailboxName	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DestroyMailbox	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.ListMailboxes	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.ShowUser	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.HereIsHandle	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.LookupMailbox	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.TakeThisOne	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.ValidateMailbox	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.IsAnOldCoresidentCH	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.ActOnACL	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.EnumerateACL	sds14,sds12	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.IncDulicateSuppression	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.SizeDuplicateMapPerMbx	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.BuildHash	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.HashIt	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.DoHash	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.Instantiate	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.TakeThisOne#2	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.CompareName	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.AntiEntropyProcess	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.Check	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.DeleteIt	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.DaemonProcess	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.EnumerateHandles	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.TakeThemAll	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.Reaper	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.Confirm	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.LogMailboxChange	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.SendMailboxUpdate	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.WriteIt	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.WatchForUpdates	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.HandleUpdate	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
-MailboxMgrImpl.RQDequeue	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.RQEnqueue	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.RQFetch	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DescribeHeader	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DescribeMbxRep	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DescribeArray	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DescribeMsgRep	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DescribeArray#2	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
-MailboxMgrImpl.DescribeMSMessage	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxImpl.MailboxImpl	sds14,sds12~	glue	module start: the mailbox file's zone, monitor and empty page tables
+MailboxImpl.RestartFile	sds14	differs	finds every mailbox by reading the mailbox file's pages at start; `Store::open` opens a database that lists them
+MailboxImpl.RestartMailbox	sds14	differs	finishes a compaction cut short and counts new and all messages again; `deliveries` counts them when asked, so nothing can be out of step
+MailboxImpl.FinishCompaction	sds14	differs	the page both old and new after a crash in a compaction; one SQLite transaction leaves no such page
+MailboxImpl.RemoveDupEntry	sds14	differs	drops the entry that a compaction cut short left twice; `deliveries` has one row per mailbox and index
+MailboxImpl.RestoreFile	sds14	differs	a mailbox read back page by page from a backup; `restore_from` brings the whole database and its messages back
+MailboxImpl.NewPage	sds14	glue	the next page while a mailbox is restored, filled from the backup stream
+MailboxImpl.NextEntry	sds14	glue	the next message entry of the backup stream, on a new page when this one is full
+MailboxImpl.FlushPage	sds14,sds12~	glue	writes the page filled so far while a mailbox is restored
+MailboxImpl.CreateHandle	sds14	match	a mailbox by its name with a creation time that tells it from an earlier one of that name: `add_mailbox`, `created`
+MailboxImpl.MakeLeaderPage	sds14	match	the leader page's name, creation time and first index 1: the row `add_mailbox` makes
+MailboxImpl.DestroyHandle	sds14,sds12~	glue	frees the memory of a mailbox that is gone
+MailboxImpl.ReapMailbox	sds14,sds12~	match	each message left is sent on or dropped, then the mailbox goes with its statuses: `registration::empty`, `delete_mailbox`
+MailboxImpl.EnumProc	sds14,sds12~	match	sends one message on, only when the mailbox moved: the loop in `registration::empty`
+MailboxImpl.CheckOut	sds14,sds12~	match	one user at a time in a mailbox, others are told it is in use: `Sessions::holder`
+MailboxImpl.CheckIn	sds14,sds12~	differs	a mailbox given back; messages deleted meanwhile are freed at the last one, in Drongo by `delete` at once
+MailboxImpl.CheckInInternal	sds14,sds12~	differs	the last user's check-in starts the compaction of pages with deleted entries; SQLite reuses the room of deleted rows
+MailboxImpl.Kill	sds14,sds12~	glue	frees a page that holds no live entry any more
+MailboxImpl.Purge	sds14,sds12~	differs	gives up a deleted entry's message when the page is compacted; `delete` calls `collect` for each message at once
+MailboxImpl.GetStats	sds14	match	messages held, new ones and the mailbox's creation time: `Service::state` and `anchor`
+MailboxImpl.GetName	sds14,sds12	match	the mailbox's name as it was made: the name column `mailboxes` lists
+MailboxImpl.GetSize	sds14,sds12~	match	a mailbox's size is the sum of its messages' sizes, not of its pages: `mailbox_sizes`
+MailboxImpl.EachMsg	sds14	match	adds the size item of one message's envelope; Drongo adds the lengths of its parts in `mailbox_sizes`
+MailboxImpl.OldToNewIndex	sds14,sds12~	differs	index numbers of a mailbox from before Services 10 turned to new ones; Drongo has never had old ones
+MailboxImpl.OldToNewIndexInternal	sds14	differs	the walk that finds the new index of an old mailbox position; no such positions here
+MailboxImpl.Delete	sds14,sds12~	match	takes a range out, the total and the count of new ones falling with it: `Store::delete`
+MailboxImpl.DeleteInternal	sds14,sds12~	match	a range that ends before it starts is an error: `whole_range` refuses it before `Store::delete`
+MailboxImpl.ZapOneNode	sds14,sds12~	glue	marks one entry on its page deleted and writes the page
+MailboxImpl.EachMessage	sds14,sds12~	match	one deleted message, which counts as read if it was new: the loop in `Store::delete`
+MailboxImpl.GetMessage	sds14,sds12~	match	the message of an index, or the next one after it when a client asks for the next envelope: RetrieveEnvelope in `call_inbasket`
+MailboxImpl.QuickGetEntry	sds14	glue	finds an entry on the page last used before it walks the map
+MailboxImpl.SetBodyPartsStatus	sds14	match	body parts marked deleted, which makes the message known: `delete_parts`
+MailboxImpl.SetStatus	sds14,sds12~	match	the user's status of a range, which makes each message known: `set_status`
+MailboxImpl.SetStatusInternal	sds14	match	changes the count of new messages only when one was new: `set_status` counts rows that were not known
+MailboxImpl.EachMessage#2	sds14,sds12~	glue	one entry of the range whose status is set, on its page
+MailboxImpl.SetBigStatus	sds14	differs	the status with a deleted mark for each part, for a message of many parts; `deleted_parts` holds one row a part whatever their number
+MailboxImpl.Cleanup	sds14,sds12~	glue	unlocks the entry's page when the big status can't be written
+MailboxImpl.SetSmallStatus	sds14	differs	the same marks in one word for a message of few parts; `deleted_parts` again
+MailboxImpl.GetOldStatus	sds14	differs	the status word of clients before Inbasket 2, kept on its own; Drongo works it out from `known` and `RECEIVED_BIT`
+MailboxImpl.SetOldStatus	sds14	differs	writes that old status word; an old client's change sets `RECEIVED_BIT` or `INVISIBLE_BIT` through `set_status`
+MailboxImpl.Compactor	sds14	differs	moves live entries together over fewer pages; left to SQLite
+MailboxImpl.FlushToPage	sds14	glue	writes the page a compaction filled
+MailboxImpl.EnumerateNodes	sds14	glue	walks the entries of all pages in index order
+MailboxImpl.Enumerate	sds14,sds12~	match	a mailbox's messages in index order with status: `deliveries`
+MailboxImpl.MergeNodes	sds14	match	joins an entry with its extension into one status with the deleted parts: `deliveries` reads both tables
+MailboxImpl.EnumerateOld	sds14,sds12~	differs	the walk for a mailbox of the old kind, positions counted from 1; Drongo's old clients get positions from `Seen`
+MailboxImpl.MergeNodes#2	sds14,sds12~	differs	one entry of that walk without its part marks; `deliveries` gives every caller the marks
+MailboxImpl.EnumerateWithOldStatus	sds14,sds12~	differs	the walk a backup makes, with old and new status; `write_backup` copies the tables whole
+MailboxImpl.MergeNodes#3	sds14	differs	one entry with both statuses for the backup stream; the copied tables hold them
+MailboxImpl.AddMessage	sds14	match	a message added gets the next index, never used before, as new; one the mailbox took lately is not added twice: `add_delivery`, `has_taken`
+MailboxImpl.AddMessageInternal	sds14	match	among the last 20 messages taken (11.2: only the last one) a second is dropped and told as added: `has_taken`, `note_taken`; SDS's counts 113 and 114 of those are not kept
+MailboxImpl.WriteSmallRoot	sds14	glue	writes an entry whose status fits in it
+MailboxImpl.WriteExtension	sds14,sds12~	glue	writes the part of an entry that did not fit
+MailboxImpl.WriteLargeRoot	sds14	glue	writes an entry whose part marks go in an extension
+MailboxImpl.MakeStatus	sds14	match	a new message starts new, with no user status and no part deleted: the columns' defaults in `add_delivery`
+MailboxImpl.GetMailboxPage	sds14	glue	a page with room for an entry of a size
+MailboxImpl.MakeMap	sds14	glue	the map from indexes to pages, made when a mailbox is opened
+MailboxImpl.RebuildMap	sds14	glue	that map again from the pages' own headers
+MailboxImpl.PruneMap	sds14	glue	takes empty pages out of the map
+MailboxImpl.ExtendRestartMap	sds14	glue	lengthens the table used while the file is read at start
+MailboxImpl.ExtendPageMap	sds14	glue	lengthens a mailbox's page map by one block
+MailboxImpl.AddToMap	sds14	glue	puts a page in the map in index order
+MailboxImpl.EnumerateMap	sds14	glue	calls a procedure for each page of the map
+MailboxImpl.FreeMap	sds14,sds12~	glue	frees the map
+MailboxImpl.IndexToMapPage	sds14	glue	finds the map page of an index
+MailboxImpl.OpenMailboxFile	sds14	glue	opens or makes the mailbox file and maps its page table
+MailboxImpl.CloseMailboxFile	sds14,sds12~	glue	unmaps the mailbox file
+MailboxImpl.FreeMailboxPage	sds14,sds12~	glue	gives a mailbox's page back to the file
+MailboxImpl.PoisonPage	sds14,sds12~	glue	marks a page as holding nothing before it is freed
+MailboxImpl.AllocatePage	sds14,sds12~	glue	a free page of the file, the file lengthened when there is none
+MailboxImpl.AllocatePageInternal	sds14	glue	looks for the free page in the page table
+MailboxImpl.ClaimPage	sds14,sds12~	glue	marks a page as used while the file is read at start
+MailboxImpl.ClaimPageInternal	sds14,sds12~	glue	sets that page's bit in the page table
+MailboxImpl.DeallocatePage	sds14,sds12~	glue	puts a page back in the page table
+MailboxImpl.DeallocatePageInternal	sds14,sds12~	glue	clears that page's bit
+MailboxImpl.GetPage	sds14,sds12~	glue	maps a page in memory
+MailboxImpl.CommitPage	sds14,sds12~	glue	forces a changed page out to the disk
+MailboxImpl.ReleasePage	sds14,sds12~	glue	unmaps a page
+MailboxMgrImpl.MailboxMgrImpl	sds14,sds12~	glue	module start: two memory zones
+MailboxMgrImpl.Restart	sds14	match	start: mailboxes found, the reaper, update watcher and daily check started, the count of mailboxes registered as statistic 106; Drongo's run from the server's clock (`check_due`), and SDS's 113 and 114 of duplicates are not kept
+MailboxMgrImpl.FindMailbox	sds14,sds12~	glue	the handle of a mailbox found in the file at start
+MailboxMgrImpl.GetValue	sds14	differs	a number from the MS profile (site cache size 300 and life a day, 20 duplicates remembered); fixed in Drongo, the last as `DUPLICATE_CACHE`
+MailboxMgrImpl.BackupMailboxes	sds14,sds12~	differs	writes every mailbox to a backup stream; `write_backup` copies the database and message files
+MailboxMgrImpl.BackupMailbox	sds14	differs	one mailbox's record in the backup, left out when it holds nothing; Drongo's backup keeps an empty mailbox
+MailboxMgrImpl.NoteMsg	sds14	differs	one message's index, statuses and ID in that record; the copied `deliveries` table has them
+MailboxMgrImpl.RestoreMailboxes	sds14	differs	makes the mailboxes from a backup stream and tells a stream that is no backup; `restore_from` refuses such a folder
+MailboxMgrImpl.NextMbxProc	sds14,sds12~	glue	the next mailbox record of the backup stream
+MailboxMgrImpl.CreateMailbox	sds14	fixed	the mailboxes property is written, and the other Mail Service told, only when it doesn't name this server already: `registration::give` (making_a_lost_primary_mailbox_again_keeps_the_secondary_one)
+MailboxMgrImpl.RemoteCreateMailbox	sds14,sds12~	match	makes a mailbox when the property names this server first or second; done, not here and no such user are told apart: `remote_create_mailbox`
+MailboxMgrImpl.CheckMailboxName	sds14,sds12~	match	whether a Mail Service named in the property is this one: `is_this_server`
+MailboxMgrImpl.DestroyMailbox	sds14	match	the property goes only when the mailbox is still here, and the mail follows when the primary is elsewhere: `registration::take`, `left`
+MailboxMgrImpl.ListMailboxes	sds14,sds12~	match	mailboxes that match a pattern, sorted by name: `Service::mailboxes` in netmgt
+MailboxMgrImpl.ShowUser	sds14,sds12~	match	stops the list when the caller has enough; Drongo cuts it at `MAILBOXES_A_CALL`
+MailboxMgrImpl.HereIsHandle	sds14,sds12~	match	organization, domain and object each match their pattern: `chs::covers`
+MailboxMgrImpl.LookupMailbox	sds14,sds12~	match	a mailbox by name, or that there is none: `has_mailbox`
+MailboxMgrImpl.TakeThisOne	sds14,sds12~	glue	checks out the handle whose name matches the one looked for
+MailboxMgrImpl.ValidateMailbox	sds14	match	sent on when its user is served elsewhere, removed when nobody's and empty, left when the Clearinghouse can't be asked: `check_mailbox`; SDS's wait of 20 minutes for an update that has not reached a Clearinghouse copy is not needed with one copy
+MailboxMgrImpl.IsAnOldCoresidentCH	sds14,sds12~	differs	a mailbox in domain CHServers goes even with mail in it; Drongo makes no mailboxes there
+MailboxMgrImpl.ActOnACL	sds14	match	the mailbox's owner, an alias of the owner or a member of the group it is named after: `Service::mailbox` in xns/mail.rs
+MailboxMgrImpl.EnumerateACL	sds14,sds12	glue	does nothing in SDS, and only calls its argument in 11.2
+MailboxMgrImpl.IncDulicateSuppression	sds14	differs	counts a duplicate that was dropped, statistic 113; not kept
+MailboxMgrImpl.SizeDuplicateMapPerMbx	sds14	match	how many messages each mailbox remembers against duplicates, 20: `DUPLICATE_CACHE`
+MailboxMgrImpl.BuildHash	sds14,sds12~	glue	a hash of a name's domain and organization, or of a pattern, for the lock table
+MailboxMgrImpl.HashIt	sds14,sds12~	glue	the hash of one part of a name
+MailboxMgrImpl.DoHash	sds14	glue	one character into that hash, a star matching all
+MailboxMgrImpl.Instantiate	sds14	glue	the handle for a name, made if there is none
+MailboxMgrImpl.TakeThisOne#2	sds14,sds12~	glue	checks out the handle another call made meanwhile
+MailboxMgrImpl.CompareName	sds14,sds12~	match	two mailbox names are the same whatever their capitals: the NOCASE name column
+MailboxMgrImpl.AntiEntropyProcess	sds14	match	at start and at 11 PM every day; the server's own name gets its mailboxes property first: `check_due`, `next_check`, `check_all`. Drongo makes no mailbox for the server itself or a co-resident Clearinghouse, whose update mail is read on arrival
+MailboxMgrImpl.Check	sds14,sds12~	match	one mailbox of the daily check, with no wait for an update: the loop in `check_all`
+MailboxMgrImpl.DeleteIt	sds14,sds12~	differs	takes old mailboxes of domain CHServers away once no Clearinghouse runs beside; Drongo has none
+MailboxMgrImpl.DaemonProcess	sds14,sds12~	differs	waits for mailboxes to remove; `registration::empty` removes at once
+MailboxMgrImpl.EnumerateHandles	sds14,sds12~	glue	all mailbox handles under the table's lock
+MailboxMgrImpl.TakeThemAll	sds14,sds12~	glue	calls the caller's procedure for one handle
+MailboxMgrImpl.Reaper	sds14,sds12~	fixed	removes the mailbox and then logs "Removed": `registration::empty` (the_log_tells_when_a_mailbox_is_made_goes_and_is_gone)
+MailboxMgrImpl.Confirm	sds14	glue	lets the lock table drop the handle and counts one mailbox less
+MailboxMgrImpl.LogMailboxChange	sds14,sds12~	fixed	"Created", "Destroyed", "Remailed" or "Removed", then " mailbox " and the name: `log::Mailbox` (the_log_tells_when_a_mailbox_is_made_goes_and_is_gone)
+MailboxMgrImpl.SendMailboxUpdate	sds14,sds12~	match	mail of contents type 3 from this server to the one that had the mailbox: `registration::tell`
+MailboxMgrImpl.WriteIt	sds14,sds12~	match	what that mail says: 0, the time of the change and the user's name, as `tell` writes it
+MailboxMgrImpl.WatchForUpdates	sds14,sds12~	differs	looks for such mail in the server's own mailbox now and then; Drongo reads it as it arrives
+MailboxMgrImpl.HandleUpdate	sds14	match	the mailbox named is checked at once: `mailbox_moved` (a_mail_service_told_that_a_mailbox_moved_sends_on_what_it_holds)
+MailboxMgrImpl.RQDequeue	sds14,sds12~	glue	the first of the mailboxes to remove leaves the queue
+MailboxMgrImpl.RQEnqueue	sds14	glue	a mailbox joins that queue unless it is in it
+MailboxMgrImpl.RQFetch	sds14,sds12~	glue	the first of that queue and whether its mail is sent on
+MailboxMgrImpl.DescribeHeader	sds14,sds12~	glue	the backup stream's header, a version and a count
+MailboxMgrImpl.DescribeMbxRep	sds14,sds12~	glue	a mailbox's record in the backup stream
+MailboxMgrImpl.DescribeArray	sds14	glue	the message records after it
+MailboxMgrImpl.DescribeMsgRep	sds14,sds12~	glue	a message's record in the backup stream
+MailboxMgrImpl.DescribeArray#2	sds14	glue	the words of its deleted-part marks
+MailboxMgrImpl.DescribeMSMessage	sds14	match	the layout of an update between Mail Services: `read_update`, which passes over a kind it doesn't know
 MSBackDoorImpl.MSBackDoorImpl	sds14,sds12~	match	test posting and reading by command; no counterpart needed: src/mail.rs post
 MSBackDoorImpl.PostMail	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
 MSBackDoorImpl.NoteRecps	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post

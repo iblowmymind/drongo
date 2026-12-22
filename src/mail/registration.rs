@@ -5,6 +5,7 @@
 //! and the messages left in a mailbox whose user went elsewhere follow
 //! (`DestroyMailbox`, `ValidateMailbox`, `ReapMailbox`).
 
+use super::log::Mailbox;
 use super::routing::{Destination, Recipient, Report};
 use super::Store;
 use crate::chs::{property, Database, Name};
@@ -77,11 +78,15 @@ pub fn record(db: &Database, user: &Name, servers: &[Name]) -> Result<(), Troubl
 }
 
 /// Give a registered user (by distinguished name) their mailbox on the
-/// server `here`, and only there.  A mailbox with no property takes mail
+/// server `here`, and only there unless it is already their primary one.
+/// A mailbox with no property takes mail
 /// but no workstation finds it.
 pub fn give(store: &Store, db: &Database, here: &Name, user: &Name) -> Result<(), Trouble> {
     let was = servers_of(db, user);
     store.add_mailbox(&user.to_string()).map_err(Trouble::Store)?;
+    if was.first().is_some_and(|s| same_server(db, s, here)) {
+        return Ok(());
+    }
     record(db, user, std::slice::from_ref(here))?;
     moved(store, db, here, user, &was).map_err(Trouble::Store)
 }
@@ -161,6 +166,14 @@ pub fn keep(store: &Store, db: &Database, here: &Name, user: &Name, was: &[Name]
 /// (`ReapMailbox`, `Remail`).
 pub fn empty(store: &Store, here: &Name, user: &Name, left: &Left) -> super::Result<()> {
     let mailbox = user.to_string();
+    if !store.has_mailbox(&mailbox) {
+        return Ok(());
+    }
+    let change = match left {
+        Left::Forwarded(_) => Mailbox::Remailed,
+        Left::Lost => Mailbox::Destroyed,
+    };
+    store.log.write(|| change.line(&mailbox));
     if let Left::Forwarded(server) = left {
         // Its time runs from now, not from when it was posted: a message
         // that has been here a week is not given up when the other server
@@ -172,5 +185,7 @@ pub fn empty(store: &Store, here: &Name, user: &Name, left: &Left) -> super::Res
             store.log.write(|| crate::xns::mail::log::remailed(here, &d.message, user));
         }
     }
-    store.delete_mailbox(&mailbox)
+    store.delete_mailbox(&mailbox)?;
+    store.log.write(|| Mailbox::Removed.line(&mailbox));
+    Ok(())
 }

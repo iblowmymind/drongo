@@ -329,134 +329,134 @@ MailboxConversionImpl.9	DistSvcConfig	todo	module n/a: converts an older Mail Se
 MailboxConversionImpl.7	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
 MailboxConversionImpl.2	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
 MailboxConversionImpl.1	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxImpl.0	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.42	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.40	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.28	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.64	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.48	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.61	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.59	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.69	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.49	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.16	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.41	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.39	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.63	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.32	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.54	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.22	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.9	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.52	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.20	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.66	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.62	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.65	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.46	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.26	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.55	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.67	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.56	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.23	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.57	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.71	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.72	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.73	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.43	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.75	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.58	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.44	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.77	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.79	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.38	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.81	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.31	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.45	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.47	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.14	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.70	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.4	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.7	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.68	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.50	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.80	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.51	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.60	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.53	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.29	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.12	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.24	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.18	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.30	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.11	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.37	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.35	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.17	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.25	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.19	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.36	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.6	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.27	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.5	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.15	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.34	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.21	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.10	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.13	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.74	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.33	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.76	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.8	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.78	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.2	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.3	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.1	DistSvcConfig	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxMgrImpl.0	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.26	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.30	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.23	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.31	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.29	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.25	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.41	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.7	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.27	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.17	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.18	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.35	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.33	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.10	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.37	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.11	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.40	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.28	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.22	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.2	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.44	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.45	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.6	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.34	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.5	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.15	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.32	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.39	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.21	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.8	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.42	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.16	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.38	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.1	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.13	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.36	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.12	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.43	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.19	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.3	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.14	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.24	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.4	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.20	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.9	DistSvcConfig	todo	module checked: ActOnACL: owner, alias, group members
+MailboxImpl.0	DistSvcConfig	glue	module start: the mailbox file's zone, monitor and empty page tables
+MailboxImpl.42	DistSvcConfig	differs	finds every mailbox by reading the mailbox file's pages at start; `Store::open` opens a database that lists them
+MailboxImpl.40	DistSvcConfig	differs	finishes a compaction cut short and counts new and all messages again; `deliveries` counts them when asked, so nothing can be out of step
+MailboxImpl.28	DistSvcConfig	differs	the page both old and new after a crash in a compaction; one SQLite transaction leaves no such page
+MailboxImpl.64	DistSvcConfig	differs	drops the entry that a compaction cut short left twice; `deliveries` has one row per mailbox and index
+MailboxImpl.48	DistSvcConfig	differs	a mailbox read back page by page from a backup; `restore_from` brings the whole database and its messages back
+MailboxImpl.61	DistSvcConfig	glue	the next page while a mailbox is restored, filled from the backup stream
+MailboxImpl.59	DistSvcConfig	glue	the next message entry of the backup stream, on a new page when this one is full
+MailboxImpl.69	DistSvcConfig	glue	writes the page filled so far while a mailbox is restored
+MailboxImpl.49	DistSvcConfig	match	a mailbox by its name with a creation time that tells it from an earlier one of that name: `add_mailbox`, `created`
+MailboxImpl.16	DistSvcConfig	match	the leader page's name, creation time and first index 1: the row `add_mailbox` makes
+MailboxImpl.41	DistSvcConfig	glue	frees the memory of a mailbox that is gone
+MailboxImpl.39	DistSvcConfig	match	each message left is sent on or dropped, then the mailbox goes with its statuses: `registration::empty`, `delete_mailbox`
+MailboxImpl.63	DistSvcConfig	match	sends one message on, only when the mailbox moved: the loop in `registration::empty`
+MailboxImpl.32	DistSvcConfig	match	one user at a time in a mailbox, others are told it is in use: `Sessions::holder`
+MailboxImpl.54	DistSvcConfig	match	the exclusive check-out; Drongo asks `Sessions::holder` before it opens a session
+MailboxImpl.22	DistSvcConfig	glue	waits for the monitor and counts the users of a mailbox handle
+MailboxImpl.9	DistSvcConfig	differs	a mailbox given back; messages deleted meanwhile are freed at the last one, in Drongo by `delete` at once
+MailboxImpl.52	DistSvcConfig	match	the exclusive user gives the mailbox back: `Sessions::end`
+MailboxImpl.20	DistSvcConfig	glue	check-in under the monitor
+MailboxImpl.66	DistSvcConfig	differs	the last user's check-in starts the compaction of pages with deleted entries; SQLite reuses the room of deleted rows
+MailboxImpl.62	DistSvcConfig	glue	frees a page that holds no live entry any more
+MailboxImpl.65	DistSvcConfig	differs	gives up a deleted entry's message when the page is compacted; `delete` calls `collect` for each message at once
+MailboxImpl.46	DistSvcConfig	match	messages held, new ones and the mailbox's creation time: `Service::state` and `anchor`
+MailboxImpl.26	DistSvcConfig	match	the mailbox's name as it was made: the name column `mailboxes` lists
+MailboxImpl.55	DistSvcConfig	match	a mailbox's size is the sum of its messages' sizes, not of its pages: `mailbox_sizes`
+MailboxImpl.67	DistSvcConfig	match	adds the size item of one message's envelope; Drongo adds the lengths of its parts in `mailbox_sizes`
+MailboxImpl.56	DistSvcConfig	differs	index numbers of a mailbox from before Services 10 turned to new ones; Drongo has never had old ones
+MailboxImpl.23	DistSvcConfig	differs	the walk that finds the new index of an old mailbox position; no such positions here
+MailboxImpl.57	DistSvcConfig	match	takes a range out, the total and the count of new ones falling with it: `Store::delete`
+MailboxImpl.71	DistSvcConfig	match	a range that ends before it starts is an error: `whole_range` refuses it before `Store::delete`
+MailboxImpl.72	DistSvcConfig	glue	marks one entry on its page deleted and writes the page
+MailboxImpl.73	DistSvcConfig	match	one deleted message, which counts as read if it was new: the loop in `Store::delete`
+MailboxImpl.43	DistSvcConfig	match	the message of an index, or the next one after it when a client asks for the next envelope: RetrieveEnvelope in `call_inbasket`
+MailboxImpl.75	DistSvcConfig	glue	finds an entry on the page last used before it walks the map
+MailboxImpl.58	DistSvcConfig	match	body parts marked deleted, which makes the message known: `delete_parts`
+MailboxImpl.44	DistSvcConfig	match	the user's status of a range, which makes each message known: `set_status`
+MailboxImpl.77	DistSvcConfig	match	changes the count of new messages only when one was new: `set_status` counts rows that were not known
+MailboxImpl.79	DistSvcConfig	glue	one entry of the range whose status is set, on its page
+MailboxImpl.38	DistSvcConfig	differs	the status with a deleted mark for each part, for a message of many parts; `deleted_parts` holds one row a part whatever their number
+MailboxImpl.81	DistSvcConfig	glue	unlocks the entry's page when the big status can't be written
+MailboxImpl.31	DistSvcConfig	differs	the same marks in one word for a message of few parts; `deleted_parts` again
+MailboxImpl.45	DistSvcConfig	differs	the status word of clients before Inbasket 2, kept on its own; Drongo works it out from `known` and `RECEIVED_BIT`
+MailboxImpl.47	DistSvcConfig	differs	writes that old status word; an old client's change sets `RECEIVED_BIT` or `INVISIBLE_BIT` through `set_status`
+MailboxImpl.14	DistSvcConfig	differs	moves live entries together over fewer pages; left to SQLite
+MailboxImpl.70	DistSvcConfig	glue	writes the page a compaction filled
+MailboxImpl.4	DistSvcConfig	glue	walks the entries of all pages in index order
+MailboxImpl.7	DistSvcConfig	match	a mailbox's messages in index order with status: `deliveries`
+MailboxImpl.68	DistSvcConfig	match	joins an entry with its extension into one status with the deleted parts: `deliveries` reads both tables
+MailboxImpl.50	DistSvcConfig	differs	the walk for a mailbox of the old kind, positions counted from 1; Drongo's old clients get positions from `Seen`
+MailboxImpl.80	DistSvcConfig	differs	one entry of that walk without its part marks; `deliveries` gives every caller the marks
+MailboxImpl.51	DistSvcConfig	differs	the walk a backup makes, with old and new status; `write_backup` copies the tables whole
+MailboxImpl.60	DistSvcConfig	differs	one entry with both statuses for the backup stream; the copied tables hold them
+MailboxImpl.53	DistSvcConfig	match	a message added gets the next index, never used before, as new; one the mailbox took lately is not added twice: `add_delivery`, `has_taken`
+MailboxImpl.29	DistSvcConfig	match	among the last 20 messages taken (11.2: only the last one) a second is dropped and told as added: `has_taken`, `note_taken`; SDS's counts 113 and 114 of those are not kept
+MailboxImpl.12	DistSvcConfig	glue	writes an entry whose status fits in it
+MailboxImpl.24	DistSvcConfig	glue	writes the part of an entry that did not fit
+MailboxImpl.18	DistSvcConfig	glue	writes an entry whose part marks go in an extension
+MailboxImpl.30	DistSvcConfig	match	a new message starts new, with no user status and no part deleted: the columns' defaults in `add_delivery`
+MailboxImpl.11	DistSvcConfig	glue	a page with room for an entry of a size
+MailboxImpl.37	DistSvcConfig	glue	the map from indexes to pages, made when a mailbox is opened
+MailboxImpl.35	DistSvcConfig	glue	that map again from the pages' own headers
+MailboxImpl.17	DistSvcConfig	glue	takes empty pages out of the map
+MailboxImpl.25	DistSvcConfig	glue	lengthens the table used while the file is read at start
+MailboxImpl.19	DistSvcConfig	glue	lengthens a mailbox's page map by one block
+MailboxImpl.36	DistSvcConfig	glue	puts a page in the map in index order
+MailboxImpl.6	DistSvcConfig	glue	calls a procedure for each page of the map
+MailboxImpl.27	DistSvcConfig	glue	frees the map
+MailboxImpl.5	DistSvcConfig	glue	finds the map page of an index
+MailboxImpl.15	DistSvcConfig	glue	opens or makes the mailbox file and maps its page table
+MailboxImpl.34	DistSvcConfig	glue	unmaps the mailbox file
+MailboxImpl.21	DistSvcConfig	glue	gives a mailbox's page back to the file
+MailboxImpl.10	DistSvcConfig	glue	marks a page as holding nothing before it is freed
+MailboxImpl.13	DistSvcConfig	glue	a free page of the file, the file lengthened when there is none
+MailboxImpl.74	DistSvcConfig	glue	looks for the free page in the page table
+MailboxImpl.33	DistSvcConfig	glue	marks a page as used while the file is read at start
+MailboxImpl.76	DistSvcConfig	glue	sets that page's bit in the page table
+MailboxImpl.8	DistSvcConfig	glue	puts a page back in the page table
+MailboxImpl.78	DistSvcConfig	glue	clears that page's bit
+MailboxImpl.2	DistSvcConfig	glue	maps a page in memory
+MailboxImpl.3	DistSvcConfig	glue	forces a changed page out to the disk
+MailboxImpl.1	DistSvcConfig	glue	unmaps a page
+MailboxMgrImpl.0	DistSvcConfig	glue	module start: two memory zones
+MailboxMgrImpl.26	DistSvcConfig	match	start: mailboxes found, the reaper, update watcher and daily check started, the count of mailboxes registered as statistic 106; Drongo's run from the server's clock (`check_due`), and SDS's 113 and 114 of duplicates are not kept
+MailboxMgrImpl.30	DistSvcConfig	glue	the handle of a mailbox found in the file at start
+MailboxMgrImpl.23	DistSvcConfig	differs	writes every mailbox to a backup stream; `write_backup` copies the database and message files
+MailboxMgrImpl.31	DistSvcConfig	differs	one mailbox's record in the backup, left out when it holds nothing; Drongo's backup keeps an empty mailbox
+MailboxMgrImpl.29	DistSvcConfig	differs	one message's index, statuses and ID in that record; the copied `deliveries` table has them
+MailboxMgrImpl.25	DistSvcConfig	differs	makes the mailboxes from a backup stream and tells a stream that is no backup; `restore_from` refuses such a folder
+MailboxMgrImpl.41	DistSvcConfig	glue	the next mailbox record of the backup stream
+MailboxMgrImpl.7	DistSvcConfig	fixed	the mailboxes property is written, and the other Mail Service told, only when it doesn't name this server already: `registration::give` (making_a_lost_primary_mailbox_again_keeps_the_secondary_one)
+MailboxMgrImpl.27	DistSvcConfig	match	makes a mailbox when the property names this server first or second; done, not here and no such user are told apart: `remote_create_mailbox`
+MailboxMgrImpl.17	DistSvcConfig	match	the property goes only when the mailbox is still here, and the mail follows when the primary is elsewhere: `registration::take`, `left`
+MailboxMgrImpl.18	DistSvcConfig	match	mailboxes that match a pattern, sorted by name: `Service::mailboxes` in netmgt
+MailboxMgrImpl.35	DistSvcConfig	match	stops the list when the caller has enough; Drongo cuts it at `MAILBOXES_A_CALL`
+MailboxMgrImpl.33	DistSvcConfig	match	organization, domain and object each match their pattern: `chs::covers`
+MailboxMgrImpl.10	DistSvcConfig	match	a mailbox by name, or that there is none: `has_mailbox`
+MailboxMgrImpl.37	DistSvcConfig	glue	checks out the handle whose name matches the one looked for
+MailboxMgrImpl.11	DistSvcConfig	match	sent on when its user is served elsewhere, removed when nobody's and empty, left when the Clearinghouse can't be asked: `check_mailbox`; SDS's wait of 20 minutes for an update that has not reached a Clearinghouse copy is not needed with one copy
+MailboxMgrImpl.40	DistSvcConfig	differs	a mailbox in domain CHServers goes even with mail in it; Drongo makes no mailboxes there
+MailboxMgrImpl.28	DistSvcConfig	match	the mailbox's owner, an alias of the owner or a member of the group it is named after: `Service::mailbox` in xns/mail.rs
+MailboxMgrImpl.22	DistSvcConfig	glue	does nothing in SDS, and only calls its argument in 11.2
+MailboxMgrImpl.2	DistSvcConfig	glue	a hash of a name's domain and organization, or of a pattern, for the lock table
+MailboxMgrImpl.44	DistSvcConfig	glue	the hash of one part of a name
+MailboxMgrImpl.45	DistSvcConfig	glue	one character into that hash, a star matching all
+MailboxMgrImpl.6	DistSvcConfig	glue	the handle for a name, made if there is none
+MailboxMgrImpl.34	DistSvcConfig	glue	checks out the handle another call made meanwhile
+MailboxMgrImpl.5	DistSvcConfig	match	two mailbox names are the same whatever their capitals: the NOCASE name column
+MailboxMgrImpl.15	DistSvcConfig	match	at start and at 11 PM every day; the server's own name gets its mailboxes property first: `check_due`, `next_check`, `check_all`. Drongo makes no mailbox for the server itself or a co-resident Clearinghouse, whose update mail is read on arrival
+MailboxMgrImpl.32	DistSvcConfig	match	one mailbox of the daily check, with no wait for an update: the loop in `check_all`
+MailboxMgrImpl.39	DistSvcConfig	differs	takes old mailboxes of domain CHServers away once no Clearinghouse runs beside; Drongo has none
+MailboxMgrImpl.21	DistSvcConfig	differs	waits for mailboxes to remove; `registration::empty` removes at once
+MailboxMgrImpl.8	DistSvcConfig	glue	all mailbox handles under the table's lock
+MailboxMgrImpl.42	DistSvcConfig	glue	calls the caller's procedure for one handle
+MailboxMgrImpl.16	DistSvcConfig	fixed	removes the mailbox and then logs "Removed": `registration::empty` (the_log_tells_when_a_mailbox_is_made_goes_and_is_gone)
+MailboxMgrImpl.38	DistSvcConfig	glue	lets the lock table drop the handle and counts one mailbox less
+MailboxMgrImpl.1	DistSvcConfig	fixed	"Created", "Destroyed", "Remailed" or "Removed", then " mailbox " and the name: `log::Mailbox` (the_log_tells_when_a_mailbox_is_made_goes_and_is_gone)
+MailboxMgrImpl.13	DistSvcConfig	match	mail of contents type 3 from this server to the one that had the mailbox: `registration::tell`
+MailboxMgrImpl.36	DistSvcConfig	match	what that mail says: 0, the time of the change and the user's name, as `tell` writes it
+MailboxMgrImpl.12	DistSvcConfig	differs	looks for such mail in the server's own mailbox now and then; Drongo reads it as it arrives
+MailboxMgrImpl.43	DistSvcConfig	match	the mailbox named is checked at once: `mailbox_moved` (a_mail_service_told_that_a_mailbox_moved_sends_on_what_it_holds)
+MailboxMgrImpl.19	DistSvcConfig	glue	the first of the mailboxes to remove leaves the queue
+MailboxMgrImpl.3	DistSvcConfig	glue	a mailbox joins that queue unless it is in it
+MailboxMgrImpl.14	DistSvcConfig	glue	the first of that queue and whether its mail is sent on
+MailboxMgrImpl.24	DistSvcConfig	glue	the backup stream's header, a version and a count
+MailboxMgrImpl.4	DistSvcConfig	glue	a mailbox's record in the backup stream
+MailboxMgrImpl.20	DistSvcConfig	glue	a message's record in the backup stream
+MailboxMgrImpl.9	DistSvcConfig	match	the layout of an update between Mail Services: `read_update`, which passes over a kind it doesn't know
 MSBackDoorImpl.0	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
 MSBackDoorImpl.1	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
 MSBackDoorImpl.3	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)

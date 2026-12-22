@@ -208,3 +208,21 @@ fn the_other_servers_the_statistics_and_the_processes_are_told() {
     assert_eq!(s.store.policy.begin(Op::Statistics).err(), None::<Refusal>, "each call's operation ended");
     assert_eq!(s.store.policy.read(Op::Statistics).current, 0);
 }
+
+/// `MailboxMgrImpl.LogMailboxChange`.
+#[test]
+fn the_log_tells_when_a_mailbox_is_made_goes_and_is_gone() {
+    use crate::mail::registration::{empty, Left};
+    let s = service("netmgt-log");
+    let lines = Lines::of(&s);
+    let (here, john) = (&s.dir.server, name("John Smith"));
+    empty(&s.store, here, &john, &Left::Lost).unwrap();
+    assert_eq!(lines.take(), [format!("Destroyed mailbox {JOHN}"), format!("Removed mailbox {JOHN}")]);
+    empty(&s.store, here, &john, &Left::Lost).unwrap();
+    assert_eq!(lines.take(), [""; 0], "it is gone already");
+    assert!(s.store.add_mailbox(JOHN).unwrap());
+    assert!(!s.store.add_mailbox(JOHN).unwrap());
+    assert_eq!(lines.take(), [format!("Created mailbox {JOHN}")]);
+    empty(&s.store, here, &john, &Left::Forwarded(name("There"))).unwrap();
+    assert_eq!(lines.take(), [format!("Remailed mailbox {JOHN}"), format!("Removed mailbox {JOHN}")]);
+}

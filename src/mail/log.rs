@@ -4,6 +4,24 @@
 
 use std::sync::OnceLock;
 
+/// What became of a mailbox (`MailboxMgrImpl.LogMailboxChange`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mailbox {
+    Created,
+    /// It is to go, with what is in it.
+    Destroyed,
+    /// It is to go, its messages to the user's mailbox elsewhere.
+    Remailed,
+    /// It is gone.
+    Removed,
+}
+
+impl Mailbox {
+    pub fn line(self, name: &str) -> String {
+        format!("{self:?} mailbox {name}")
+    }
+}
+
 /// Where the lines go: the server, once it runs.
 pub trait Sink: Send + Sync {
     fn logging(&self) -> bool;

@@ -125,6 +125,19 @@ fn the_daily_check_keeps_mailboxes_named_here_or_holding_mail_and_removes_the_em
     assert_eq!(router.check_mailbox("Bob:Far:Xerox").unwrap(), Checked::Stays);
 }
 
+/// `CreateMailbox` leaves the property alone when it names this server first.
+#[test]
+fn making_a_lost_primary_mailbox_again_keeps_the_secondary_one() {
+    let a = server("again", "A:Drongo:Xerox", "00-00-AA-00-0B-0A", None);
+    let [here, there] = [a.name(), "There:Drongo:Xerox".into()].map(|n| Name::parse(&n, &Name::default()));
+    a.chs.create_object(&john()).unwrap();
+    registration::record(&a.chs, &john(), &[here.clone(), there.clone()]).unwrap();
+    registration::give(&a.mail, &a.chs, &here, &john()).unwrap();
+    assert!(a.mail.has_mailbox(JOHN));
+    assert_eq!(registration::servers_of(&a.chs, &john()), [here, there]);
+    assert_eq!(a.mail.forward_queue_length(), 0, "the other Mail Service is told nothing");
+}
+
 #[test]
 fn the_next_check_is_at_eleven_in_the_evening_local_time() {
     let day = 20_000 * DAY;

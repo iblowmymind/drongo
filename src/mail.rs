@@ -216,6 +216,7 @@ impl Store {
             return Ok(false);
         }
         self.db.lock().execute("INSERT INTO mailboxes (name, created) VALUES (?1, ?2)", params![name, crate::store::now_unix()])?;
+        self.log.write(|| log::Mailbox::Created.line(name));
         Ok(true)
     }
 

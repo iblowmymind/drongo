@@ -110,11 +110,8 @@ fn check_all(server: &Server) {
     }
     let router = Router { store: &server.mail, db: &server.chs, here: &here, network: Some(&server.client) };
     for m in server.mail.mailboxes().unwrap_or_default() {
-        match router.check_mailbox(&m) {
-            Ok(Checked::Stays) => {}
-            Ok(Checked::Remailed(to)) => server.log("Mail Service", &format!("Remailed mailbox {m} to {to}.")),
-            Ok(Checked::Removed) => server.log("Mail Service", &format!("Removed mailbox {m}: it was empty and is not in the Clearinghouse.")),
-            Err(e) => server.log_failure("Mail Service", &format!("Mailbox {m} could not be checked: {e}.")),
+        if let Err(e) = router.check_mailbox(&m) {
+            server.log_failure("Mail Service", &format!("Mailbox {m} could not be checked: {e}."));
         }
     }
 }
