@@ -294,48 +294,48 @@ MSMsgsImpl.MsgHandle	sds14,sds12	glue	loads the message file
 MSMsgsImpl.HelpMsgHandle	sds14,sds12	glue	loads the message file
 MSMsgsImpl.MCHMsgHandle	sds14,sds12	glue	loads the message file
 MSMsgsImpl.MGWMsgHandle	sds14,sds12	glue	loads the message file
-MSBackupImpl.MSBackupImpl	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.DescribeBackupData	sds14	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.GetCurrentData	sds14,sds12	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.ForceBackup	sds14	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.CleanUp	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.PutStatus	sds14	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.GetStatus	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.RestoreMS	sds14,sds12~	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
-MSBackupImpl.SetParameters	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
-MSBackupImpl.CleanUp#2	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.processor	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.verifyFS	sds14,sds12~	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
-MSBackupImpl.verifyFD	sds14,sds12~	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
-MSBackupImpl.Confirm	sds14,sds12	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.GetTime	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
-MSBackupImpl.GetHowOften	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
-MSBackupImpl.ShowParameters	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
-MSBackupImpl.CleanUp#3	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.StartMSBackups	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.StopAutoBackups	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.BackupInternal	sds14	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.GetStrings	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.SetStatus	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.BroadcastMessage	sds14,sds12~	differs	SDS also tells every Executive 'MS: <text>'; Drongo writes the server log only, until the Executive's broadcasts are built (NSExec TextIO.BroadcastMessage)
-MSBackupImpl.ErrorTransient	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.ForceBackupInternal	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.GetParameters	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.GetParametersFromHeap	sds14	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.SetParametersInternal	sds14,sds12~	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
-MSBackupImpl.AssignNewValues	sds14	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
-MSBackupImpl.WriteParametersToHeap	sds14	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.Keep	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
-MSBackupImpl.BackupProcess	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.BackupDone	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
-MSBackupImpl.DoIt	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.GetWait	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
-MSBackupImpl.TranslateNSFileError	sds14,sds12~	fixed	src/xns/mail/backup.rs Problem
-MSBackupImpl.TranslateCourierError	sds14,sds12~	fixed	src/xns/mail/backup.rs Problem
-MSBackupImpl.DoActualWork	sds14	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
-MSBackupImpl.BackUpCallBack	sds14,sds12~	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
-MSBackupImpl.RestoreCallBack	sds14	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
-MSBackupImpl.DeleteOlderCopies	sds14,sds12~	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
+MSBackupImpl.MSBackupImpl	sds14,sds12~	glue	the module's start: zones, the monitor and the description of the stored parameters
+MSBackupImpl.DescribeBackupData	sds14	glue	how the parameters lie in the object heap; Drongo keeps them as rows of the table `backup`
+MSBackupImpl.GetCurrentData	sds14,sds12	glue	hands the object heap the global that holds the parameters
+MSBackupImpl.ForceBackup	sds14	differs	both only wake the backup process; Drongo's `force_backup` makes it at once and says how it went (test a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held)
+MSBackupImpl.CleanUp	sds14,sds12~	glue	frees the strings of the Force Backup dialogue
+MSBackupImpl.PutStatus	sds14	fixed	"Backup in progress" and "Start Time" while one is made, which were missing, then last attempt with its reason, and last success: `backup_status` (test show_status_says_since_when_a_backup_is_being_made)
+MSBackupImpl.GetStatus	sds14,sds12~	match	copies the status under the monitor: `Store::backup_status`
+MSBackupImpl.RestoreMS	sds14,sds12~	fixed	asks service, File Service and drawer, warns, confirms; the log now names the copy's date and place, and a full disk here has its own sentence instead of "damaged": `restore` (test a_backup_on_another_server_brings_back_the_mail_and_the_queues)
+MSBackupImpl.SetParameters	sds14	fixed	the automatic question offers the present setting, hour 0 and each day are the first defaults, and No at Confirm asks again with the answers given: `set_backup_parameters` (test set_backup_parameters_asks_again_with_the_answers_given_until_they_are_confirmed)
+MSBackupImpl.CleanUp#2	sds14,sds12~	glue	frees the strings of the Set Backup Parameters dialogue
+MSBackupImpl.processor	sds14,sds12~	glue	an empty TextIO call-back
+MSBackupImpl.verifyFS	sds14,sds12~	match	an unknown File Service is refused: `Problem::NoSuchService` out of `drawer`
+MSBackupImpl.verifyFD	sds14,sds12~	match	a drawer that is not there or not a drawer is refused: `Problem::NoDrawer` and `Problem::NotADrawer` out of `admit`
+MSBackupImpl.Confirm	sds14,sds12	match	the answer of the Confirm question, taken by `confirm`
+MSBackupImpl.GetTime	sds14	fixed	the hour, 0 to 23, was offered as 2 and is offered as 0: `set_backup_parameters` (test set_backup_parameters_asks_again_with_the_answers_given_until_they_are_confirmed)
+MSBackupImpl.GetHowOften	sds14	fixed	1 to 30 days, asked with the range's own refusal instead of a sentence of ours: `ask_number` (test set_backup_parameters_asks_again_with_the_answers_given_until_they_are_confirmed)
+MSBackupImpl.ShowParameters	sds14	match	File Service, drawer, then Yes with hour and frequency or No: `show_backup_parameters`
+MSBackupImpl.CleanUp#3	sds14,sds12~	glue	frees the strings of Show Backup Parameters
+MSBackupImpl.StartMSBackups	sds14,sds12~	match	reads the parameters and starts the process: `back_up_due` is called from the server's timer and `Next::Unset` finds the first hour
+MSBackupImpl.StopAutoBackups	sds14,sds12~	match	no automatic backup while the service is stopped, as `back_up_due` runs only for a started one
+MSBackupImpl.BackupInternal	sds14	match	copies the parameters, does the work, notes how it went: `back_up`
+MSBackupImpl.GetStrings	sds14,sds12~	match	the copy of the parameters taken before the work: the first line of `back_up`
+MSBackupImpl.SetStatus	sds14,sds12~	match	time, result and, if it went well, last success: `backed_up`
+MSBackupImpl.BroadcastMessage	sds14,sds12~	differs	SDS tells every Executive and the log; Drongo tells the server's log and whoever asked for it
+MSBackupImpl.ErrorTransient	sds14,sds12~	match	which failures are worth a second try: `Problem::passes` (test an_automatic_backup_that_failed_in_passing_is_tried_once_more)
+MSBackupImpl.ForceBackupInternal	sds14,sds12~	match	marks one as asked for and wakes the process: `Why::Forced` out of `backup_due`
+MSBackupImpl.GetParameters	sds14,sds12~	match	a copy under the monitor: `backup_parameters`
+MSBackupImpl.GetParametersFromHeap	sds14	match	read when the service starts; a status lost with the server is "Unknown", which cannot happen to rows on disk: `backup_parameters`
+MSBackupImpl.SetParametersInternal	sds14,sds12~	match	tries the drawer, puts the Mail Service on its access list, and only then stores: `admit` before `set_backup_parameters`
+MSBackupImpl.AssignNewValues	sds14	match	replaces the parameters and works out the next time afresh: `reset` in `set_backup_parameters`
+MSBackupImpl.WriteParametersToHeap	sds14	match	puts the new ones on disk and drops the old, "Database too full" if there is no room: `Store::set_backup_parameters`
+MSBackupImpl.Keep	sds14,sds12~	glue	keeps the handle of the new heap object
+MSBackupImpl.BackupProcess	sds14,sds12~	match	waits, works, tries an automatic one that failed in passing once more, never one asked for: `backed_up` and `Next::Again` (test an_automatic_backup_that_failed_in_passing_is_tried_once_more)
+MSBackupImpl.BackupDone	sds14,sds12~	match	clears that one is under way: `set_started` with None after `store`
+MSBackupImpl.DoIt	sds14,sds12~	match	whether one was asked for or its hour has come: `backup_due`
+MSBackupImpl.GetWait	sds14,sds12~	match	20 minutes to a second try, else until the hour set, whole days on: `RETRY` and `Automatic::next`
+MSBackupImpl.TranslateNSFileError	sds14,sds12~	differs	the same sentences for access, room, transfer and connection troubles; the finer ones for a single problem of a kind share the kind's: `From<Failure>` for `Problem`
+MSBackupImpl.TranslateCourierError	sds14,sds12~	differs	no answer or busy, lost, and all others: Drongo's client tells fewer Courier troubles apart than the 16 sentences of SDS
+MSBackupImpl.DoActualWork	sds14	match	opens the drawer as the service or the user, checks its type and access, then stores or reads `file_name`: `drawer`, `store`, `restore` (test a_backup_on_another_server_brings_back_the_mail_and_the_queues)
+MSBackupImpl.BackUpCallBack	sds14,sds12~	match	writes the database as the file's content: `write_backup` handed to the store in `store`
+MSBackupImpl.RestoreCallBack	sds14	match	takes the file's content as the new database, and refuses what is none: `restore_from` (test a_restore_brings_back_deleted_body_parts_and_refuses_what_is_no_backup)
+MSBackupImpl.DeleteOlderCopies	sds14,sds12~	match	every version but the newest goes, once the new one is stored: `keep_newest` with 1
 MSExtInterfaceImpl.MSExtInterfaceImpl	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.ClientName	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.IsServerInited	sds14,sds12	match	message texts, prompts and when each command is offered: src/exec/ms.rs
@@ -509,82 +509,82 @@ MSLookupsImpl.OperateWithIdentity	sds14,sds12~	glue	a conversation in the name o
 MSLookupsImpl.MyCode	sds14,sds12~	match	what a Clearinghouse's answer means for mail: done, no such name, bad name, no property, not now: `Router::look`, `ask`
 MSLookupsImpl.SetRHs	sds14,sds12~	match	changes the item, or adds the property when it was missing or of the other kind: `Database::set_item`
 MSLookupsImpl.Add#2	sds14	glue	the two calls of SetRHs
-MSNetMgtCourierImpl.MSNetMgtCourierImpl	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.CreateMailbox	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DeleteMailbox	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.NetMgtFlushCHUpdates	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.ForceActivation	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.FreeDelays	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.FreeMessageLengths	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.FreePolicyControls	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.FreeServers	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.FreeStatistics	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetDelays	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetMailboxes	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.ClearWriter	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetMailboxesNew	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetMailboxesOld	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetMessageLengths	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetPolicyControls	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetServers	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetStatistics	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetStatisticsNew	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetStatisticsOld	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.SetPolicy	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.SetLogging	sds14,sds12~	fixed	the log's own setting, shared with LogWatch (src/mail/log.rs)
-MSNetMgtCourierImpl.GetLogging	sds14,sds12~	fixed	the log's own setting, shared with LogWatch (src/mail/log.rs)
-MSNetMgtCourierImpl.ExportMSNetMgtProgram	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.UnexportMSNetMgtProgram	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.Call	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.CourierDispatcher	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.Cleanup	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DelaysProc	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.MailboxProc	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.MessageLengthsProc	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.CountServers	sds14,sds12	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetServerStatus	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.FillMostOfArray	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetDelayCaption	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetDistSvcConfigVersion	sds14,sds12~	differs	GetStatistics leaves out the version and date of SDS's own program files
-MSNetMgtCourierImpl.GetProcInfo	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.NullDescription	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetMessageLengthsCaption	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetNumberOfMailboxes	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.proc	sds14,sds12	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetServicesDate	sds14,sds12~	differs	GetStatistics leaves out the version and date of SDS's own program files
-MSNetMgtCourierImpl.GetServicesRelease	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.RunningUnderTajo	sds14,sds12	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.SetPseudoconstants	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.CountStatistics	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeAuthPair	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeCreateMailboxArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeCreateMailboxRslt	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeDelays	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeDeleteMailboxArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeDeleteMailboxRslt	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeForceActivationArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeForceActivationResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeFlushCHUpdatesArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeGetMailboxesArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeGetMailboxesResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#2	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeMessageLengths	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#3	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeNewGetMailboxesArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeNewGetMailboxesResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#4	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribePolicyControls	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#5	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeServers	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#6	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeSetLoggingArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeGetStatisticsResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#7	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeNewGetStatisticsResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeArray#8	sds14	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeGetLoggingResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.DescribeSetPolicyArgs	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.MSNetMgtCourierImpl	sds14,sds12~	glue	module start: at most 100 mailboxes a call, and SDS's name for the servers of the Clearinghouse
+MSNetMgtCourierImpl.CreateMailbox	sds14	glue	a manager's tool asks for a mailbox and turns the answers 1 to 4 into its errors 4, 3, 2 and 7; Drongo has no such tool
+MSNetMgtCourierImpl.DeleteMailbox	sds14,sds12~	glue	the tool's side of deleting a mailbox, with answers 1 to 4 as its errors 3, 2, 5 and 6
+MSNetMgtCourierImpl.NetMgtFlushCHUpdates	sds14,sds12~	glue	the tool's side of clearing updates off a queue
+MSNetMgtCourierImpl.ForceActivation	sds14,sds12~	glue	the tool's side of waking a process, false raised as error 8
+MSNetMgtCourierImpl.FreeDelays	sds14,sds12~	glue	frees what GetDelays returned to the tool
+MSNetMgtCourierImpl.FreeMessageLengths	sds14,sds12~	glue	frees what GetMessageLengths returned to the tool
+MSNetMgtCourierImpl.FreePolicyControls	sds14,sds12~	glue	frees what GetPolicyControls returned to the tool
+MSNetMgtCourierImpl.FreeServers	sds14,sds12~	glue	frees what GetServers returned to the tool
+MSNetMgtCourierImpl.FreeStatistics	sds14,sds12~	glue	frees what GetStatistics returned to the tool
+MSNetMgtCourierImpl.GetDelays	sds14,sds12~	glue	the tool's call of procedure 1
+MSNetMgtCourierImpl.GetMailboxes	sds14	glue	the tool tries version 2 and falls back to version 1's form
+MSNetMgtCourierImpl.ClearWriter	sds14,sds12~	glue	empties the three parts of a name being built
+MSNetMgtCourierImpl.GetMailboxesNew	sds14	match	the tool asks again after the last name while the answer says there are more: what `mailboxes` pages for (test get_mailboxes_says_there_are_more_after_a_hundred)
+MSNetMgtCourierImpl.GetMailboxesOld	sds14	glue	the same against a version 1 server, which gives no sizes
+MSNetMgtCourierImpl.GetMessageLengths	sds14,sds12~	glue	the tool's call of procedure 5
+MSNetMgtCourierImpl.GetPolicyControls	sds14,sds12~	glue	the tool's call of procedure 2
+MSNetMgtCourierImpl.GetServers	sds14,sds12~	glue	the tool's call of procedure 3
+MSNetMgtCourierImpl.GetStatistics	sds14	glue	the tool tries version 2's statistics, then version 1's
+MSNetMgtCourierImpl.GetStatisticsNew	sds14,sds12~	glue	the tool's call of procedure 4, with the release
+MSNetMgtCourierImpl.GetStatisticsOld	sds14,sds12~	glue	the same against version 1, with an empty release
+MSNetMgtCourierImpl.SetPolicy	sds14,sds12~	glue	the tool's call of procedure 11
+MSNetMgtCourierImpl.SetLogging	sds14,sds12~	glue	the tool's call of procedure 9
+MSNetMgtCourierImpl.GetLogging	sds14,sds12~	glue	the tool's call of procedure 10
+MSNetMgtCourierImpl.ExportMSNetMgtProgram	sds14,sds12~	match	program 135 in version 2 only, and its operation allowed from the start: `VERSION` in `call_netmgt`
+MSNetMgtCourierImpl.UnexportMSNetMgtProgram	sds14,sds12~	match	withdrawn when the Mail Service stops: the program answers only while it runs, `Programs` in xns/mod.rs
+MSNetMgtCourierImpl.Call	sds14	glue	the tool's call: version 2, then version 1 for the first ten procedures, and errors renumbered
+MSNetMgtCourierImpl.CourierDispatcher	sds14	differs	strong credentials, the operation's place, then the procedure and its answer: `manage`; SDS lets any user in, Drongo only an administrator (test only_an_administrator_with_strong_credentials_manages_the_mail_service)
+MSNetMgtCourierImpl.Cleanup	sds14,sds12~	glue	frees the caller's identity, the arguments and the name of one call
+MSNetMgtCourierImpl.DelaysProc	sds14	match	one row of delays: its caption's key and three percents, arm 1 of `manage`
+MSNetMgtCourierImpl.MailboxProc	sds14	match	a mailbox after the name given: name, messages, pages of 512 bytes, or all ones when not asked for or in use: `mailboxes` (tests get_mailboxes_lists_those_after_a_name_with_their_messages_and_pages, a_mailbox_in_use_gives_no_size)
+MSNetMgtCourierImpl.MessageLengthsProc	sds14	match	one row of lengths: its caption's key and a percent, arm 5 of `manage`
+MSNetMgtCourierImpl.CountServers	sds14,sds12	glue	counts the servers to size the answer
+MSNetMgtCourierImpl.GetServerStatus	sds14	match	a server's name and 0 for up or 1 for down: arm 3 of `manage`, `Contact`
+MSNetMgtCourierImpl.FillMostOfArray	sds14	match	a statistic's key, whether a percent, whether a count, then smallest, largest and now: `statistics` with `Figure`
+MSNetMgtCourierImpl.GetDelayCaption	sds14	match	450, 454, 451, 453, 456, 457, 452, 455, 458 for the nine rows: `DELAY_KEYS`
+MSNetMgtCourierImpl.GetDistSvcConfigVersion	sds14,sds12~	differs	the date of SDS's own program file, as statistic 506, which Drongo leaves out with 501, 502 and 507 to 510
+MSNetMgtCourierImpl.GetProcInfo	sds14,sds12~	match	thirteen procedures in version 2, each with its arguments and results, anything else no such procedure: `call_netmgt`
+MSNetMgtCourierImpl.NullDescription	sds14,sds12~	glue	describes no arguments or no results
+MSNetMgtCourierImpl.GetMessageLengthsCaption	sds14	match	550 upwards in order for the ten rows: `FIRST_LENGTH_KEY`
+MSNetMgtCourierImpl.GetNumberOfMailboxes	sds14,sds12~	match	reads statistic 106 to size the answer: `store.mailboxes` gives them at once
+MSNetMgtCourierImpl.proc	sds14,sds12	glue	keeps that statistic's value
+MSNetMgtCourierImpl.GetServicesDate	sds14,sds12~	differs	the date Services was built, as statistic 507, which has no counterpart here
+MSNetMgtCourierImpl.GetServicesRelease	sds14,sds12~	match	the release as a string at the end of GetStatistics, SDS 14's "12.2": `RELEASE`
+MSNetMgtCourierImpl.RunningUnderTajo	sds14,sds12	glue	whether a developer runs the server under Tajo; never in SDS
+MSNetMgtCourierImpl.SetPseudoconstants	sds14,sds12~	glue	fetches the server's shared data and counts its statistics
+MSNetMgtCourierImpl.CountStatistics	sds14,sds12~	glue	one more statistic
+MSNetMgtCourierImpl.DescribeAuthPair	sds14,sds12~	match	credentials and verifier, all the arguments of six procedures: `manager` reads them first
+MSNetMgtCourierImpl.DescribeCreateMailboxArgs	sds14,sds12~	match	after them a user and whether to move the mailbox: arm 6 of `manage`
+MSNetMgtCourierImpl.DescribeCreateMailboxRslt	sds14,sds12~	match	one enumeration: `Created` written as a word
+MSNetMgtCourierImpl.DescribeDelays	sds14,sds12~	match	a counted list with no limit: arm 1 writes its length first
+MSNetMgtCourierImpl.DescribeArray	sds14	match	each row a word and three LONGs: arm 1 of `manage`, its key first
+MSNetMgtCourierImpl.DescribeDeleteMailboxArgs	sds14,sds12~	match	a user and whether only an empty mailbox goes: arm 7 of `manage`
+MSNetMgtCourierImpl.DescribeDeleteMailboxRslt	sds14,sds12~	match	one enumeration: `Deleted` written as a word
+MSNetMgtCourierImpl.DescribeForceActivationArgs	sds14,sds12~	match	a process's key as a word: arm 8 of `manage`
+MSNetMgtCourierImpl.DescribeForceActivationResults	sds14,sds12~	match	a BOOLEAN: `woken` in arm 8
+MSNetMgtCourierImpl.DescribeFlushCHUpdatesArgs	sds14,sds12~	match	a choice of queue as a word: the last arm of `manage`
+MSNetMgtCourierImpl.DescribeGetMailboxesArgs	sds14,sds12~	differs	version 1's pattern and name to go on after; only version 2 is served, as SDS's server does
+MSNetMgtCourierImpl.DescribeGetMailboxesResults	sds14,sds12~	differs	version 1's list and whether there are more, not served either
+MSNetMgtCourierImpl.DescribeArray#2	sds14	differs	version 1's row of name and messages, with no size
+MSNetMgtCourierImpl.DescribeMessageLengths	sds14,sds12~	match	a counted list: arm 5 writes its length first
+MSNetMgtCourierImpl.DescribeArray#3	sds14	match	each row a word and a LONG: arm 5 of `manage`
+MSNetMgtCourierImpl.DescribeNewGetMailboxesArgs	sds14,sds12~	match	a pattern, a name to go on after, and whether sizes are wanted: arm 0 of `manage`
+MSNetMgtCourierImpl.DescribeNewGetMailboxesResults	sds14,sds12~	match	the list and whether there are more: `mailboxes`
+MSNetMgtCourierImpl.DescribeArray#4	sds14	match	each row a name, a word and a LONG: the loop in `mailboxes`
+MSNetMgtCourierImpl.DescribePolicyControls	sds14,sds12~	match	a counted list: `policy_controls` with `POLICY_ENTRIES`
+MSNetMgtCourierImpl.DescribeArray#5	sds14	match	each row a word, a BOOLEAN, three words and two LONGs: `policy_controls` (test set_policy_closes_the_operation_whose_key_get_policy_controls_gave)
+MSNetMgtCourierImpl.DescribeServers	sds14,sds12~	match	a counted list: arm 3 writes the number of servers first
+MSNetMgtCourierImpl.DescribeArray#6	sds14	match	each row a name and a word: arm 3 of `manage`
+MSNetMgtCourierImpl.DescribeSetLoggingArgs	sds14,sds12~	match	whether to log: arm 9 of `manage`
+MSNetMgtCourierImpl.DescribeGetStatisticsResults	sds14,sds12~	differs	version 1's statistics without the release, not served
+MSNetMgtCourierImpl.DescribeArray#7	sds14	differs	version 1's row, the same as version 2's
+MSNetMgtCourierImpl.DescribeNewGetStatisticsResults	sds14,sds12~	match	the list, then the release as a string: `statistics` (test the_other_servers_the_statistics_and_the_processes_are_told)
+MSNetMgtCourierImpl.DescribeArray#8	sds14	match	each row a word, two BOOLEANs and three LONGs: the last loop of `statistics`
+MSNetMgtCourierImpl.DescribeGetLoggingResults	sds14,sds12~	match	a BOOLEAN: arm 10 of `manage`
+MSNetMgtCourierImpl.DescribeSetPolicyArgs	sds14	match	a key, whether allowed, the limit, and six words that are not used: arm 11 of `manage`
 MSRestartImpl.MSRestartImpl	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
 MSRestartImpl.InUse	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
 MSRestartImpl.ResetInUse	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
@@ -953,8 +953,8 @@ MSQueueImpl.IncrQCount	sds14	match	one more on a queue and in its statistic, exp
 MSQueueImpl.DecrQCount	sds14	match	SDS drops the length when a read starts and the statistic when it ends; `count_queues` after each change gives the second
 MSQueueImpl.ResetQCount	sds14	match	the counts are made again when the queues are read back at start: `count_queues`
 MSQueueImpl.GetCount	sds14,sds12~	match	how many messages a queue holds: `forward_queue_length`, `pending_queue_length`
-MSQueueImpl.FlushMessagesFromQ	sds14	differs	moves or drops messages of one queue by hand; nothing in either version calls it, and no command does it here
-MSQueueImpl.eachMsg	sds14,sds12~	differs	the flush's choice for each message, by its recipient; unused with it
+MSQueueImpl.FlushMessagesFromQ	sds14	fixed	takes the mail for the Clearinghouse's servers off one queue, for program 135's procedure 12, which did nothing before; 11.2 empties the queue: `discard_queued` (test clearinghouse_updates_are_taken_off_the_queue_asked_for)
+MSQueueImpl.eachMsg	sds14,sds12~	fixed	SDS drops a message with any such recipient, Drongo only those recipients, so nobody else's mail is lost: `discard_queued` (test clearinghouse_updates_are_taken_off_the_queue_asked_for)
 MSQueueImpl.InnerWaitNonEmpty	sds14	match	a reader sleeps until its queue holds something and is told of a stop; Drongo looks at the queue each 15 seconds: `send_due`
 MSQueueImpl.MSPendingQFull	sds14	differs	says the pending queue is stuck in a full object heap; nothing in SDS calls it, and Drongo's store grows with the disk
 MSQueueImpl.WaitForNonEmpty	sds14,sds12~	glue	the same wait, entered from outside the monitor
@@ -1076,11 +1076,11 @@ MSSiteCacheImpl.ProvideCacheEntryData	sds14	match	the entry's properties say mai
 MSSiteCacheImpl.GetMBXs	sds14	fixed	the servers are taken in the order of the mailboxes property, this one's mailbox too, and a missing one here is made; a mailbox here took all mail before: `Router::site` (tests a_second_mailbox_here_gets_mail_only_while_the_first_server_is_down, mail_makes_a_mailbox_the_clearinghouse_has_here_and_the_server_lost)
 MSSiteCacheImpl.ResolveAlias	sds14,sds12~	match	an alias's own name, or that it is unknown or can't be asked now: `distinguished`
 MSSiteCacheImpl.NameFoundProc#3	sds14,sds12~	glue	copies the distinguished name out
-MSSiteCacheImpl.SingleFlush	sds14,sds12~	differs	forgets one name after its mailbox changed; Drongo keeps no names, so SendCacheFlush has nothing to forget in `call_interserver`
-MSSiteCacheImpl.ClearNameInfo	sds14	differs	marks the name's entry as not looked up, for that flush only
+MSSiteCacheImpl.SingleFlush	sds14,sds12~	differs	forgets one name after its mailbox changed; Drongo keeps no names, so a SendCacheFlush that comes in has nothing to forget in `call_interserver`
+MSSiteCacheImpl.ClearNameInfo	sds14	differs	marks the name's entry as not looked up, for a flush only; `call_interserver` has nothing to mark
 MSSiteCacheImpl.ValidateName	sds14	match	a post's recipient: no such name, no mailbox, a list, or good; one that can't be asked is good: `refusal`
 MSSiteCacheImpl.NameFoundProc#4	sds14	match	a name with servers, all down or not, is a valid recipient, and a list is told apart: the end of `refusal`
-MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	differs	tells another server that is not down to forget a name, and logs it; Drongo sends none, see MSInterserverImpl
+MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	fixed	tells a server that is not down to forget a name, and takes one that does not answer as down: `flush_stale`, by schedule (test mail_forwarded_here_after_a_mailbox_moved_follows_it_and_the_sender_is_told)
 MSSiteCacheImpl.MakeXNSNameFromGatewayName	sds14	fixed	a gateway name with this organization and one unit is the user of that name, domain and organization: `addressee` (test a_gateway_name_with_one_unit_reaches_the_user_it_names_here)
 MSSiteCacheInternalImpl.MSSiteCacheInternalImpl	sds14,sds12~	glue	module start: zones and the monitor of the name cache
 MSSiteCacheInternalImpl.ChangeCacheTimeLimit	sds14,sds12~	glue	how long a cached name holds, called by nothing in SDS
@@ -1181,52 +1181,52 @@ MailTransportServerImpl.HasWildcard	sds14	match	The character 052 (an asterisk) 
 MailTransportServerImpl.ExportMailTransport	sds14,sds12~	match	Program 17, versions 4 to 5, on Courier and on the mail socket; `Programs::exported` and `MailPolls`
 MailTransportServerImpl.IncStats	sds14	differs	Counts broadcasts by version and messages posted, for the statistics 200 and 211 to 213; Drongo's mail/stats.rs counts messages, not broadcasts
 MailTransportServerImpl.StartTrap	sds14	differs	Registers the exporter and four statistics: messages 200, broadcasts of version 4, version 5 and both 211 to 213; Drongo does not count broadcasts
-MSInterserverImpl.MSInterserverImpl	sds14	glue	module start, statistics registration and clean-up
-MSInterserverImpl.ForwardMsg	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.SendData	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.SendObject	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.Cleanup	sds14,sds12~	glue	module start, statistics registration and clean-up
-MSInterserverImpl.CleanupLocals	sds14,sds12~	glue	module start, statistics registration and clean-up
-MSInterserverImpl.QueryUp	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.SendCacheFlush	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.RemoteCreateMailbox	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.IncStat	sds14,sds12~	glue	module start, statistics registration and clean-up
-MSInterserverImpl.LogBad	sds14,sds12~	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.LogReceived	sds14,sds12~	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.LogReceivedInternal	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.Call	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.DoesRemoteWantOldVersion	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.NewVerifier	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.Dispatcher	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.ExpeditedDispatcher	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.Arguments	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.Results	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.ExpeditedCheck	sds14	match	versions 2 and 3, procedures 0 and 1 pass, others raise Courier's noSuchProcedure: interserver::expedited and MailPolls
-MSInterserverImpl.DoQueryUp	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.DoSendCacheFlush	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.DoRemoteCreateMailbox	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.Cleanup#2	sds14,sds12~	glue	module start, statistics registration and clean-up
-MSInterserverImpl.DoForwardMessage	sds14,sds12~	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.Cleanup#3	sds14,sds12~	glue	module start, statistics registration and clean-up
-MSInterserverImpl.DoForward	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.ReceiveForwardedMsg	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
-MSInterserverImpl.Accept	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.CopyStream	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.Cleanup#4	sds14,sds12~	glue	module start, statistics registration and clean-up
-MSInterserverImpl.SetOldParamRecord	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.SetInterserverQUsage	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.GetInterserverQUsage	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.ExportMSInterServer	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.GetValue	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.StartTrap	sds14	glue	module start, statistics registration and clean-up
-MSInterserverImpl.ValidProcedureNumber	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverCourierImpl.MSInterserverCourierImpl	sds14,sds12	match	descriptions of program 126 arguments and results
-MSInterserverCourierImpl.DescribeArguments	sds14	match	descriptions of program 126 arguments and results
-MSInterserverCourierImpl.DescribeResults	sds14,sds12	match	descriptions of program 126 arguments and results
-MSInterserverCourierImpl.DescribeQueryUpArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
-MSInterserverCourierImpl.DescribeForwardArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
-MSInterserverCourierImpl.DescribeSLInfo	sds14,sds12~	match	descriptions of program 126 arguments and results
-MSInterserverCourierImpl.DescribeRemoteCreateArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
+MSInterserverImpl.MSInterserverImpl	sds14	glue	module start: takes the server's name, heap and log handles
+MSInterserverImpl.ForwardMsg	sds14	fixed	version 3, and 2 when only that is offered; refusals keep their numbers and an unreachable server is down; a stream is sent once a call where SDS tries three times: `send_one` (test mail_for_a_mailbox_on_another_mail_service_is_sent_there)
+MSInterserverImpl.SendData	sds14	match	each recipient, then an empty name, the envelope and the content as stored: `stream` in xns/mail/forward.rs, read back by `read_forwarded` (test interserver_forward_message_delivers_the_forwarded_stream_here)
+MSInterserverImpl.SendObject	sds14,sds12~	match	the envelope and content copied out unchanged to the end: `stream` puts `envelope` and the parts one after another
+MSInterserverImpl.Cleanup	sds14,sds12~	glue	aborts the stream and frees what a stopped send holds
+MSInterserverImpl.CleanupLocals	sds14,sds12~	glue	closes the reader and gives back the buffer
+MSInterserverImpl.QueryUp	sds14,sds12~	match	asks with this server's name and whether it takes mail itself, version 2 if need be, and no answer is no: `is_up` (test mail_for_a_mailbox_on_another_mail_service_is_sent_there); Courier only, no first try on the Packet Exchange
+MSInterserverImpl.SendCacheFlush	sds14	fixed	tells another server a user's mailbox is no longer where it thought: `flush_stale`, which Drongo did not send before (test mail_forwarded_here_after_a_mailbox_moved_follows_it_and_the_sender_is_told)
+MSInterserverImpl.RemoteCreateMailbox	sds14,sds12~	match	name, a network address and credentials; 0 made, 1 not made, anything else as 2: `create_elsewhere`
+MSInterserverImpl.IncStat	sds14,sds12~	differs	one more of six counts of calls in and out, statistics 216 to 219 among them; Drongo keeps none of them
+MSInterserverImpl.LogBad	sds14,sds12~	match	"Illegal mail input request from host" and the sender's server: `log::illegal`, written by `take` when the stream can't be read (test the_log_says_what_other_mail_services_forward)
+MSInterserverImpl.LogReceived	sds14,sds12~	glue	calls the next one with no count of recipients
+MSInterserverImpl.LogReceivedInternal	sds14	match	"Received", the message ID, the server, the bytes and the priority in words: `log::received` (test the_log_says_what_other_mail_services_forward)
+MSInterserverImpl.Call	sds14	differs	QueryUp and SendCacheFlush go by Packet Exchange first and over a connection when that fails; Drongo always opens the connection, `ask`; no other procedure differs
+MSInterserverImpl.DoesRemoteWantOldVersion	sds14,sds12~	match	version 2 is used when the range offered holds 2 and not 3: `wants_old_version`
+MSInterserverImpl.NewVerifier	sds14,sds12~	match	fresh credentials and verifier for each call that carries them, ForwardMessage and RemoteCreateMailbox: `own_credentials` through `peer`
+MSInterserverImpl.Dispatcher	sds14,sds12~	match	version 3's four procedures and version 2's three, each with its own arguments and results: `call_interserver` (test interserver_query_up_answers_for_this_mail_service_only)
+MSInterserverImpl.ExpeditedDispatcher	sds14,sds12~	match	the same procedures from a Packet Exchange packet on the mail socket: `expedited` and `call_interserver` (test a_mail_service_answers_interserver_query_up_on_the_mail_socket)
+MSInterserverImpl.Arguments	sds14,sds12~	glue	reads the packet's arguments through a memory stream
+MSInterserverImpl.Results	sds14,sds12~	glue	writes the answer in the reply packet
+MSInterserverImpl.ExpeditedCheck	sds14	match	only program 126, versions 2 and 3, procedures 0 and 1 by packet: `expedited` in interserver.rs
+MSInterserverImpl.DoQueryUp	sds14,sds12~	differs	yes when this server is the one named and its policy takes server input; SDS also says no with 85% of its heap in use, and Drongo has no such heap: `query_up` (test interserver_query_up_answers_for_this_mail_service_only)
+MSInterserverImpl.DoSendCacheFlush	sds14,sds12~	match	forgets where the name's mailbox was and answers 0; Drongo looks names up afresh each time, so the answer is all: `call_interserver`
+MSInterserverImpl.DoRemoteCreateMailbox	sds14	match	a session with the caller's credentials, then the mailbox if this is one of the user's first two servers; answers 0, 1 or 2: `remote_create_mailbox` (test interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names)
+MSInterserverImpl.Cleanup#2	sds14,sds12~	glue	ends the caller's session after RemoteCreateMailbox
+MSInterserverImpl.DoForwardMessage	sds14,sds12~	fixed	policy closed 2 or busy 3, then what went wrong on the way as 1, 11, 12, 20 or 30: `take_forwarded`, `finish_forwarded`, `refused_credentials` (test forward_message_says_what_went_wrong)
+MSInterserverImpl.Cleanup#3	sds14,sds12~	glue	gives the policy's place back, as dropping `Running` does
+MSInterserverImpl.DoForward	sds14	fixed	another server's name is 10, a length past the limit 23, no room 22, before the credentials are looked at: `forward3` (test interserver_forward_message_reads_slinfo_with_a_message_id)
+MSInterserverImpl.ReceiveForwardedMsg	sds14	fixed	takes the stream, logs it with the message ID, server, size and priority, and hands it on for its recipients: `take` (test interserver_forward_message_delivers_the_forwarded_stream_here)
+MSInterserverImpl.Accept	sds14	fixed	puts the message on the input queue like one posted here, so a mailbox that moved again is followed: `deliver_forwarded` refused those (test mail_forwarded_here_after_a_mailbox_moved_follows_it_and_the_sender_is_told)
+MSInterserverImpl.CopyStream	sds14	match	recipients up to an empty name, and the rest of the stream as envelope and content: `read_forwarded` (test a_damaged_forwarded_stream_is_refused_without_a_panic)
+MSInterserverImpl.Cleanup#4	sds14,sds12~	glue	closes the writer and gives back the buffer after a stream
+MSInterserverImpl.SetOldParamRecord	sds14,sds12~	glue	puts version 2's procedure number in the record the old descriptions use
+MSInterserverImpl.SetInterserverQUsage	sds14	differs	chooses whether forwarded mail goes ahead on the express queue; Drongo routes forwarded mail as it arrives and has no such queue
+MSInterserverImpl.GetInterserverQUsage	sds14	differs	says whether forwarded mail goes on the express queue, for that choice only
+MSInterserverImpl.ExportMSInterServer	sds14,sds12~	match	program 126, versions 2 to 3, by Courier and on the mail socket: `PROGRAM` in xns/mod.rs's `Programs`
+MSInterserverImpl.GetValue	sds14	differs	gives those counts of calls to the statistics (216 to 219), which Drongo leaves out of GetStatistics
+MSInterserverImpl.StartTrap	sds14	glue	a trap for a module not started yet
+MSInterserverImpl.ValidProcedureNumber	sds14	match	0 to 3 in version 3 and 0 to 2 in version 2, else no such procedure: the last arm of `call_interserver`
+MSInterserverCourierImpl.MSInterserverCourierImpl	sds14,sds12	glue	module start, nothing in it
+MSInterserverCourierImpl.DescribeArguments	sds14	match	a procedure's arguments by its number: QueryUp, a name alone for the flush, ForwardMessage, RemoteCreateMailbox: the arms of `call_interserver`
+MSInterserverCourierImpl.DescribeResults	sds14,sds12	match	one word for every procedure of version 3: `Writer::word` or `bool` in each answer
+MSInterserverCourierImpl.DescribeQueryUpArgs	sds14,sds12~	match	the server asked, the server asking, and whether that one takes mail: `query_up`, written the same by `is_up`
+MSInterserverCourierImpl.DescribeForwardArgs	sds14,sds12~	match	the server's name, the message's particulars, credentials with verifier, and a bulk data source: `forward3` and `arguments`
+MSInterserverCourierImpl.DescribeSLInfo	sds14,sds12~	match	the sending server, length, postmark, message ID, number of parts, priority and whether to report all: `forward3`, `arguments` (test interserver_forward_message_reads_slinfo_with_a_message_id)
+MSInterserverCourierImpl.DescribeRemoteCreateArgs	sds14,sds12~	match	user, a network address of six words, credentials with verifier: `remote_create_mailbox`, `create_elsewhere`
 InbasketOldCourierImpl.InbasketOldCourierImpl	sds14,sds12	glue	the version 1 tables of error numbers and argument layouts
 InbasketOldCourierImpl.GetError	sds14	match	index in the version's error list: Access 0, Authentication 1, ContentsTypeMismatch 3, InvalidIndex 4, Session 5, Service 6, Transfer 7 (`mod inbasket1`)
 InbasketOldCourierImpl.LookupProcedure	sds14	match	procedures 0 to 8, others NoSuchProcedure: `inbasket1`
@@ -1495,41 +1495,41 @@ MSFormatConversionImplD.EachOwner	sds14	match	nine owners at most: `routing::own
 MSFormatConversionImplD.MakeOldReportAttributes	sds14	fixed	subject "Delivery Report", from the message's sender (an_old_client_reads_a_report_without_contents_as_mail_from_the_messages_sender); body type stays 4 where SDS leaves 0: `report_heading`
 MSFormatConversionImplD.GetBadGroupText	sds14	match	the group, then each member with why: `report_heading`, `words::bad_member`
 MSFormatConversionImplD.MakeRecipientInfoNote	sds14,sds12	glue	the note for a report on recipients, which does nothing
-MSInterserverBCImpl.MSInterserverBCImpl	sds14	glue	module start and clean-up
-MSInterserverBCImpl.DoForwardMessage	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
-MSInterserverBCImpl.DoSendCacheFlush	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DoQueryUp	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.ForwardMsgToOldServer	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
-MSInterserverBCImpl.CleanUp	sds14,sds12~	glue	module start and clean-up
-MSInterserverBCImpl.SendData	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.EachName	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.Cleanup	sds14,sds12~	glue	module start and clean-up
-MSInterserverBCImpl.CleanupLocals	sds14,sds12~	glue	module start and clean-up
-MSInterserverBCImpl.QueryUpOldServer	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeArguments	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeResults	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.Call	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.ReceiveForwardedMsg	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
-MSInterserverBCImpl.Accept	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.CalculateNumberOfBodyParts	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.CopyStream	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.Cleanup#2	sds14,sds12~	glue	module start and clean-up
-MSInterserverBCImpl.NewVerifier	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.CopyTOC	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.CheckForDeliveryReport	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
-MSInterserverBCImpl.CheckOutTOC	sds14	glue	no caller in the object
-MSInterserverBCImpl.DescribeOldEncodedList	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeEncodedAttribute	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeWords	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.ConstructInbasketEnv	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.FreeInbasketEnv	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeBulkData	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeSource	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.DescribeSink	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.CopyData	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
-MSInterserverBCImpl.IsNote	sds14,sds12~	glue	no caller in the object
-MSInterserverBCImpl.IsNSFile	sds14	glue	no caller in the object
-MSInterserverBCImpl.StartTrap	sds14	glue	module start and clean-up
+MSInterserverBCImpl.MSInterserverBCImpl	sds14	glue	module start: name, heap and the word lengths of version 2's records
+MSInterserverBCImpl.DoForwardMessage	sds14	fixed	version 2's answers are version 3's numbers, with the name checked before the length: `forward2` (test interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_message)
+MSInterserverBCImpl.DoSendCacheFlush	sds14,sds12~	match	version 2's flush answers nothing at all: arm (2, 1) of `call_interserver`
+MSInterserverBCImpl.DoQueryUp	sds14	differs	version 2 names only the server asked and gets the same yes or no; SDS's check of its heap has no counterpart: `query_up`
+MSInterserverBCImpl.ForwardMsgToOldServer	sds14	fixed	the old form in arguments and stream, and a report of deliveries is too complex for it: `send_one`, `old_arguments`, `reports_deliveries` (test what_an_old_mail_service_has_no_form_for_goes_back_to_its_sender)
+MSInterserverBCImpl.CleanUp	sds14,sds12~	glue	frees the arguments made for an old server
+MSInterserverBCImpl.SendData	sds14	match	names in segments, the old envelope, and the content turned into the old form for standard messages and reports or left as it is: `old_stream` (test the_version_2_stream_sent_is_the_one_read)
+MSInterserverBCImpl.EachName	sds14,sds12~	match	each recipient's plain name, one after another: the loop at the top of `old_stream`
+MSInterserverBCImpl.Cleanup	sds14,sds12~	glue	aborts the stream to an old server and frees the rest
+MSInterserverBCImpl.CleanupLocals	sds14,sds12~	glue	closes the readers and temporary streams of that send
+MSInterserverBCImpl.QueryUpOldServer	sds14,sds12~	match	asks with the server's name alone and reads one BOOLEAN: the old arguments in `is_up`
+MSInterserverBCImpl.DescribeArguments	sds14	match	a name for QueryUp and the flush; for ForwardMessage credentials, two names, length, postmark, message ID, old envelope, source: `forward2`, `old_arguments`
+MSInterserverBCImpl.DescribeResults	sds14,sds12~	match	a word for QueryUp and ForwardMessage and none for the flush: version 2's arms in `call_interserver`
+MSInterserverBCImpl.Call	sds14	differs	QueryUp by Packet Exchange first in version 2 too, then over a connection; Drongo asks over the connection it already has, `ask`
+MSInterserverBCImpl.ReceiveForwardedMsg	sds14	fixed	a stream in the old form becomes a new message with the postmark and message ID it came with: `accept_forwarded_old` (test forwarded_mail_keeps_its_postmark_and_message_id); SDS gives it normal priority, Drongo leaves it unspecified as the message says
+MSInterserverBCImpl.Accept	sds14	match	the converted message goes on the input queue: `take` hands both versions to `deliver_forwarded`
+MSInterserverBCImpl.CalculateNumberOfBodyParts	sds14	differs	counts parts for the log's particulars; Drongo's log line gives no such number and `parts` has its own length
+MSInterserverBCImpl.CopyStream	sds14	match	the names' segments up to an empty one, then the old envelope and content converted, each name a recipient told of failures: `read_forwarded_old` (test interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message)
+MSInterserverBCImpl.Cleanup#2	sds14,sds12~	glue	closes the two temporary streams of an incoming old message
+MSInterserverBCImpl.NewVerifier	sds14,sds12~	match	fresh credentials for ForwardMessage, the only call of version 2 that has them: `peer` before `old_arguments`
+MSInterserverBCImpl.CopyTOC	sds14	glue	a table of contents copied for the conversion
+MSInterserverBCImpl.CheckForDeliveryReport	sds14	fixed	a report that names deliveries can't be put in the old form: `reports_deliveries` (test what_an_old_mail_service_has_no_form_for_goes_back_to_its_sender)
+MSInterserverBCImpl.CheckOutTOC	sds14	differs	would refuse contents that are not a note, a file or both for an old server; nothing calls it in either version, and `old_stream` sends other contents as they are
+MSInterserverBCImpl.DescribeOldEncodedList	sds14,sds12~	match	a list of LONG types with word values, bounded: `read_old_envelope`, `OLD_ENVELOPE_ITEMS`
+MSInterserverBCImpl.DescribeEncodedAttribute	sds14	match	one item, its LONG type then its value: the closure in `read_old_envelope`
+MSInterserverBCImpl.DescribeWords	sds14,sds12~	match	a value as a counted sequence of words: `Reader::words` in `read_old_envelope`
+MSInterserverBCImpl.ConstructInbasketEnv	sds14	match	the call's old envelope holds one item, type 1000, one word 0: `OLD_STATUS` in `old_arguments`
+MSInterserverBCImpl.FreeInbasketEnv	sds14	glue	frees that one-item envelope
+MSInterserverBCImpl.DescribeBulkData	sds14	glue	picks the source or the sink description
+MSInterserverBCImpl.DescribeSource	sds14,sds12~	match	where the content comes from, immediate in ForwardMessage: `Reader::bulk` in `forward2`
+MSInterserverBCImpl.DescribeSink	sds14,sds12~	glue	a bulk data sink; no procedure of version 2 has one
+MSInterserverBCImpl.CopyData	sds14	match	the names' segments with a length word before each and 0 last, plain bytes after: `old_stream` with `SEGMENT`, `read_forwarded_old`
+MSInterserverBCImpl.IsNote	sds14,sds12~	glue	types 5 and 6 for that check
+MSInterserverBCImpl.IsNSFile	sds14	glue	types 1 to 4 and 21 for that check
+MSInterserverBCImpl.StartTrap	sds14	glue	a trap for the old-version module not started yet
 MTBCImpl.MTBCImpl	sds14,sds12~	glue	Module start: a table of which procedures take credentials, a session or a name
 MTBCImpl.DescribeArguments	sds14	match	Version 4's calls start with the credentials or the session, then their own arguments; `transport4` reads them in that order, test `lafite_posts_with_mailtransport_4_and_reads_with_inbasket_1`
 MTBCImpl.DescribeNameArray	sds14	match	The recipients of version 4 are plain names, up to 500; `transport4` procedure 1 with MAX_SEQUENCE
