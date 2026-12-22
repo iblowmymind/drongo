@@ -30,7 +30,8 @@
 //! - 5 CheckLogging [credentials, verifier, log: CARDINAL, BOOLEAN] →
 //!   [status, logging: BOOLEAN, CARDINAL].
 //! - 6 SetLogging [credentials, verifier, log: CARDINAL, on: BOOLEAN] →
-//!   [status, CARDINAL, CARDINAL]: the log's lines are kept, or not.
+//!   [status, CARDINAL, CARDINAL]: the log's lines are kept, or not (lines
+//!   that tell of a failure always are: nobody proves who they are here).
 //!
 //! Status: 0 done, 5 no such log here.  Services 11.2 describes the
 //! arguments of 5 and 6 as eight words (one after the BOOLEAN), so a word

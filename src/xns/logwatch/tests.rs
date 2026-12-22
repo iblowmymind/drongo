@@ -502,6 +502,9 @@ fn the_server_serves_logwatch_and_turning_a_logs_logging_off_keeps_its_lines_out
     a.log("Server", "another source");
     assert!(!log_has(&a, CH_SOURCE, "while off"));
     assert!(log_has(&a, "Server", "another source"));
+    // No credentials are checked, so what failed is written all the same.
+    a.log_failure(CH_SOURCE, "failed while off");
+    assert!(log_has(&a, CH_SOURCE, "failed while off"));
     let on = x.programs.call(&Call { tid: 0, program: PROGRAM, version: 1, procedure: SET_LOGGING, args: logging_args(CH, true) });
     assert_eq!(on, Outcome::Return(vec![0; 6]));
     a.log(CH_SOURCE, "while on");

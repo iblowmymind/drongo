@@ -300,7 +300,7 @@ impl Server {
         let me = Arc::downgrade(&s);
         s.directory_counters.refusals.set(Arc::new(move |m: &str| {
             if let Some(s) = me.upgrade() {
-                s.log("Authentication", m);
+                s.log_failure("Authentication", m);
             }
         }));
         let me = Arc::downgrade(&s);
@@ -446,12 +446,12 @@ impl Server {
         }
     }
 
-    /// `log` a line that says something failed, marked so.
+    /// `log` a line that says something failed, marked so.  It is written
+    /// even while logging is off: SetLogging asks for no credentials, and in
+    /// Services turns off a log of the service's own, never the server's.
     pub fn log_failure(&self, source: &str, message: &str) {
-        if self.logwatch.keeps(source) {
-            self.prefix.log_failure(source, message);
-            self.logwatch.written();
-        }
+        self.prefix.log_failure(source, message);
+        self.logwatch.written();
     }
 
     /// An entry of the profile, or its default.
