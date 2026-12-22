@@ -1152,275 +1152,275 @@ CHMiscPolicyControls.1	DistSvcConfig	differs	Date the program was made, as a val
 CHMiscPolicyControls.4	DistSvcConfig	differs	Date of the boot file, as a value of program 142
 CHMiscPolicyControls.0	DistSvcConfig	glue	Module start, registers the values
 CHMiscPolicyControls.5	DistSvcConfig	differs	Registers those values and the call counts of the client stub under their names for program 142
-NSFileSystem.7	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.28	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.1	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.11	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.9	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.12	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.3	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.20	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.26	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.27	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.16	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.5	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.13	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.8	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.19	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.22	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.23	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.4	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.6	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.21	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.18	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.2	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.14	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.17	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.10	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.24	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.25	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.15	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-NSFileSystem.0	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
-FileCommon.1	DistSvcConfig	todo	module n/a: file helpers
-FileCommon.2	DistSvcConfig	todo	module n/a: file helpers
-FileCommon.0	DistSvcConfig	todo	module n/a: file helpers
-VMCacheOps.11	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.9	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.13	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.2	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.14	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.1	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.8	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.7	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.4	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.6	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.3	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.16	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.17	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.18	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.12	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.5	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.15	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.19	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.10	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.0	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheOps.20	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.2	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.1	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.17	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.10	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.22	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.11	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.5	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.3	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.9	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.20	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.21	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.12	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.4	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.14	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.15	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.19	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.16	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.13	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.7	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.18	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.8	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.6	DistSvcConfig	todo	module n/a: virtual memory cache
-VMCacheMgr.0	DistSvcConfig	todo	module n/a: virtual memory cache
-VMFile.0	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.5	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.7	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.4	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.14	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.6	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.2	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.22	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.1	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.23	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.12	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.10	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.8	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.9	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.18	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.20	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.19	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.13	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.3	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.21	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.15	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.16	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.11	DistSvcConfig	todo	module n/a: virtual memory files
-VMFile.17	DistSvcConfig	todo	module n/a: virtual memory files
-VMIO.6	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.1	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.2	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.8	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.3	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.9	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.10	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.4	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.11	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.5	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.12	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.7	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMIO.0	DistSvcConfig	todo	module n/a: virtual-memory file page input and output
-VMPageOps.5	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.1	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.2	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.4	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.7	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.3	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.8	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.6	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageOps.0	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageMgr.3	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageMgr.4	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageMgr.5	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageMgr.1	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageMgr.2	DistSvcConfig	todo	module n/a: virtual memory pages
-VMPageMgr.0	DistSvcConfig	todo	module n/a: virtual memory pages
-VMControl.1	DistSvcConfig	todo	module n/a: virtual memory for the heap files
-VMControl.2	DistSvcConfig	todo	module n/a: virtual memory for the heap files
-VMControl.0	DistSvcConfig	todo	module n/a: virtual memory for the heap files
-Compactor.11	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.1	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.14	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.6	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.10	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.7	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.8	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.5	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.9	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.3	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.4	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.2	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.13	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.17	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.18	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.15	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.16	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.12	DistSvcConfig	todo	module n/a: heap compactor of the object store
-Compactor.0	DistSvcConfig	todo	module n/a: heap compactor of the object store
-ObjectDirImpl.3	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.1	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.2	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.16	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.8	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.4	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.5	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.14	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.9	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.13	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.15	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.7	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.12	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.18	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.17	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.19	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.10	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.6	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.11	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.20	DistSvcConfig	todo	module n/a: heap object directory
-ObjectDirImpl.0	DistSvcConfig	todo	module n/a: heap object directory
-Reader.3	DistSvcConfig	todo	module n/a: heap reader
-Reader.7	DistSvcConfig	todo	module n/a: heap reader
-Reader.4	DistSvcConfig	todo	module n/a: heap reader
-Reader.2	DistSvcConfig	todo	module n/a: heap reader
-Reader.5	DistSvcConfig	todo	module n/a: heap reader
-Reader.1	DistSvcConfig	todo	module n/a: heap reader
-Reader.6	DistSvcConfig	todo	module n/a: heap reader
-Reader.8	DistSvcConfig	todo	module n/a: heap reader
-Reader.9	DistSvcConfig	todo	module n/a: heap reader
-Reader.0	DistSvcConfig	todo	module n/a: heap reader
-ReaderAlloc.2	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.6	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.4	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.5	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.1	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.3	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.12	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.13	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.9	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.10	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.14	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.11	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.7	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.8	DistSvcConfig	todo	module n/a: heap reader allocation
-ReaderAlloc.0	DistSvcConfig	todo	module n/a: heap reader allocation
-Writer.1	DistSvcConfig	todo	module n/a: heap writer
-Writer.2	DistSvcConfig	todo	module n/a: heap writer
-Writer.7	DistSvcConfig	todo	module n/a: heap writer
-Writer.25	DistSvcConfig	todo	module n/a: heap writer
-Writer.3	DistSvcConfig	todo	module n/a: heap writer
-Writer.13	DistSvcConfig	todo	module n/a: heap writer
-Writer.12	DistSvcConfig	todo	module n/a: heap writer
-Writer.14	DistSvcConfig	todo	module n/a: heap writer
-Writer.6	DistSvcConfig	todo	module n/a: heap writer
-Writer.5	DistSvcConfig	todo	module n/a: heap writer
-Writer.8	DistSvcConfig	todo	module n/a: heap writer
-Writer.28	DistSvcConfig	todo	module n/a: heap writer
-Writer.10	DistSvcConfig	todo	module n/a: heap writer
-Writer.9	DistSvcConfig	todo	module n/a: heap writer
-Writer.4	DistSvcConfig	todo	module n/a: heap writer
-Writer.11	DistSvcConfig	todo	module n/a: heap writer
-Writer.24	DistSvcConfig	todo	module n/a: heap writer
-Writer.21	DistSvcConfig	todo	module n/a: heap writer
-Writer.15	DistSvcConfig	todo	module n/a: heap writer
-Writer.27	DistSvcConfig	todo	module n/a: heap writer
-Writer.19	DistSvcConfig	todo	module n/a: heap writer
-Writer.20	DistSvcConfig	todo	module n/a: heap writer
-Writer.16	DistSvcConfig	todo	module n/a: heap writer
-Writer.22	DistSvcConfig	todo	module n/a: heap writer
-Writer.23	DistSvcConfig	todo	module n/a: heap writer
-Writer.18	DistSvcConfig	todo	module n/a: heap writer
-Writer.26	DistSvcConfig	todo	module n/a: heap writer
-Writer.17	DistSvcConfig	todo	module n/a: heap writer
-Writer.0	DistSvcConfig	todo	module n/a: heap writer
-StableStorageImpl.2	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.1	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.4	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.9	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.12	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.3	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.10	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.13	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.6	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.15	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.16	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.5	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.18	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.19	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.14	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.7	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.17	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.11	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.21	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.22	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.8	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.20	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.23	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.24	DistSvcConfig	todo	module n/a: stable storage
-StableStorageImpl.0	DistSvcConfig	todo	module n/a: stable storage
-StableStorageRestart.1	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.3	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.2	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.4	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.5	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.9	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.10	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.11	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.6	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.7	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.8	DistSvcConfig	todo	module n/a: stable storage restart
-StableStorageRestart.0	DistSvcConfig	todo	module n/a: stable storage restart
-MCHBitmapImpl.1	DistSvcConfig	todo	module n/a: volume page bitmap
-MCHBitmapImpl.2	DistSvcConfig	todo	module n/a: volume page bitmap
-MCHBitmapImpl.5	DistSvcConfig	todo	module n/a: volume page bitmap
-MCHBitmapImpl.3	DistSvcConfig	todo	module n/a: volume page bitmap
-MCHBitmapImpl.4	DistSvcConfig	todo	module n/a: volume page bitmap
-MCHBitmapImpl.6	DistSvcConfig	todo	module n/a: volume page bitmap
-MCHBitmapImpl.0	DistSvcConfig	todo	module n/a: volume page bitmap
+NSFileSystem.7	DistSvcConfig	differs	One of two processes that read and write heap pages for the others, a request at a time; SQLite reads and writes in the caller's thread
+NSFileSystem.28	DistSvcConfig	differs	Takes the next request from the ring, waiting for one; no ring of requests
+NSFileSystem.1	DistSvcConfig	differs	Refuses a file that is not among the open ones; one file per database, open as long as `Db`
+NSFileSystem.11	DistSvcConfig	differs	Tells how long a heap file is, for the cache; nobody asks the length of chs/config.db
+NSFileSystem.9	DistSvcConfig	differs	Reads the length from the file's attributes and keeps it; as above, SQLite keeps its own
+NSFileSystem.12	DistSvcConfig	differs	Puts a request to read pages into the ring; a query reads
+NSFileSystem.3	DistSvcConfig	differs	Fills a place in the ring of four requests, waiting while all are taken; no ring
+NSFileSystem.20	DistSvcConfig	differs	Puts a request to write pages into the ring; a commit writes
+NSFileSystem.26	DistSvcConfig	differs	Writes one page and waits until it is on the disk, as the chain's double copies need; the commit's own wait
+NSFileSystem.27	DistSvcConfig	differs	Wakes the one waiting for that write; not needed without other processes
+NSFileSystem.16	DistSvcConfig	differs	Opens the server's drawer "Clearinghouse Database" for the heap files or makes it, seen by nobody else; the database lies in the prefix's chs folder, in no volume, so no file client can meet it
+NSFileSystem.5	DistSvcConfig	differs	Stands in the table for two calls a file system may lack and only raises an error; no table of file systems
+NSFileSystem.13	DistSvcConfig	differs	Counts the opened drawer down again; no drawer opened
+NSFileSystem.8	DistSvcConfig	differs	Refuses another drawer than the one opened; as above
+NSFileSystem.19	DistSvcConfig	differs	Opens a heap file, or makes it as asked (must be new, must be old, either); `Connection::open` makes chs/config.db when it is missing
+NSFileSystem.22	DistSvcConfig	differs	Looks an open file up by its name; one connection per file
+NSFileSystem.23	DistSvcConfig	differs	Puts an opened file into the list; no list
+NSFileSystem.4	DistSvcConfig	differs	Closes a file with its last user; the connection closes when `Database` is dropped
+NSFileSystem.6	DistSvcConfig	differs	Takes a file out of the list and frees it; no list of files
+NSFileSystem.21	DistSvcConfig	differs	Deletes a file nobody else has open; nothing deletes chs/config.db but the administrator
+NSFileSystem.18	DistSvcConfig	differs	Splits a length in bytes into pages and rest; lengths are not used
+NSFileSystem.2	DistSvcConfig	differs	Makes a file longer or shorter; SQLite does as it needs
+NSFileSystem.14	DistSvcConfig	differs	Makes a file longer and writes its new last page, refusing one that would shorten it; as above
+NSFileSystem.17	DistSvcConfig	differs	The date of a file, not carried out in 11.2 either: it only raises an error
+NSFileSystem.10	DistSvcConfig	differs	Setting a file's date, only an error in 11.2 as well
+NSFileSystem.24	DistSvcConfig	differs	Starts the two processes, the ring and the table of its calls; none here
+NSFileSystem.25	DistSvcConfig	differs	Ends the processes, refusing while a drawer is open; none here
+NSFileSystem.15	DistSvcConfig	differs	Takes a page of memory for a file's new last page; its catch phrases turn a full volume or a missing file into the cache's errors, as `Error::Database` carries SQLite's
+NSFileSystem.0	DistSvcConfig	glue	Module start of the heap files
+FileCommon.1	DistSvcConfig	differs	Compares two places in a file by page and byte; places in files are SQLite's matter
+FileCommon.2	DistSvcConfig	differs	Adds two places in a file, 512 bytes to a page; as before, none is worked out in chs
+FileCommon.0	DistSvcConfig	glue	Module start of the file places
+VMCacheOps.11	DistSvcConfig	differs	Gives several empty pages in a row; memory is Rust's
+VMCacheOps.9	DistSvcConfig	differs	Gives one empty page to fill; a `Vec` does
+VMCacheOps.13	DistSvcConfig	differs	Lets a page go, refusing one not held; done by scope in Rust
+VMCacheOps.2	DistSvcConfig	differs	Finds the entry of a page from its address; no addresses of pages
+VMCacheOps.14	DistSvcConfig	differs	Lets a page go and out of the cache early, as the compactor does with pages it has read; SQLite's cache keeps what is used
+VMCacheOps.1	DistSvcConfig	differs	Takes a page out of the table of cached ones; inside SQLite
+VMCacheOps.8	DistSvcConfig	differs	Gives a cached page of a file for writing without reading it first; an INSERT needs no page from chs
+VMCacheOps.7	DistSvcConfig	differs	Refuses a closed file and a page past the largest; inside SQLite
+VMCacheOps.4	DistSvcConfig	differs	Looks for a page of a file in the table; inside SQLite, `objects` has its own index for names
+VMCacheOps.6	DistSvcConfig	differs	Enters a page into the table; as the lookup, SQLite's
+VMCacheOps.3	DistSvcConfig	differs	Marks a page used lately and unlocks it; SQLite chooses which pages stay
+VMCacheOps.16	DistSvcConfig	differs	Gives a page's contents the place of another, so that a new version is written beside the old; the write-ahead log keeps both
+VMCacheOps.17	DistSvcConfig	differs	Drops a page without writing it; a rollback does
+VMCacheOps.18	DistSvcConfig	differs	Tells which file and page an address belongs to; no addresses
+VMCacheOps.12	DistSvcConfig	differs	Tells the address of an entry's page; no addresses here either
+VMCacheOps.5	DistSvcConfig	differs	Works out where in the table of 97 a page belongs; no such table
+VMCacheOps.15	DistSvcConfig	differs	Forgets what an entry held; no entries
+VMCacheOps.19	DistSvcConfig	differs	Makes the table of 64 pages, all the memory the heaps share; SQLite's cache has 2 MB for each connection
+VMCacheOps.10	DistSvcConfig	differs	Gives the table back at the end; closing the connection does
+VMCacheOps.0	DistSvcConfig	glue	Module start of the page table
+VMCacheOps.20	DistSvcConfig	differs	A check for its makers that every entry is found where it should be; SQLite has PRAGMA integrity_check, which Drongo does not run
+VMCacheMgr.2	DistSvcConfig	differs	Locks the page table, waiting for whoever has it; `Db::lock`
+VMCacheMgr.1	DistSvcConfig	differs	Unlocks it and wakes the next; the guard's end
+VMCacheMgr.17	DistSvcConfig	differs	Clears several pages in a row for a long read, writing changed ones first; SQLite's cache makes room by itself
+VMCacheMgr.10	DistSvcConfig	differs	Looks for such a run of pages; as above, no runs needed
+VMCacheMgr.22	DistSvcConfig	differs	Whether one run is free or soon will be; no runs needed either
+VMCacheMgr.11	DistSvcConfig	differs	Takes a page for something new; inside SQLite
+VMCacheMgr.5	DistSvcConfig	differs	Empties the page chosen, writing it first if changed and choosing again if someone took it; inside SQLite
+VMCacheMgr.3	DistSvcConfig	differs	Goes round the 64 entries from the last place on; no entries
+VMCacheMgr.9	DistSvcConfig	differs	Chooses the page to throw out by how lately it was used and how many its file has, waiting 100 ms when all are held; SQLite throws out the one longest unused
+VMCacheMgr.20	DistSvcConfig	differs	Rates one entry for that choice; no rating here
+VMCacheMgr.21	DistSvcConfig	differs	Takes the "used lately" mark off an entry; no marks here
+VMCacheMgr.12	DistSvcConfig	differs	Starts the cache's own storage; Rust's allocator
+VMCacheMgr.4	DistSvcConfig	differs	Makes the two heaps of storage for entries and names; not needed with Rust's allocator
+VMCacheMgr.14	DistSvcConfig	differs	Sets the cache up and puts its size on the terminal's log display; no such display
+VMCacheMgr.15	DistSvcConfig	differs	Refuses to end while a page is held and frees the entries; the connection is closed by its owner alone
+VMCacheMgr.19	DistSvcConfig	differs	Goes through the pages of one file, again while some are busy; no caller, commits know their pages
+VMCacheMgr.16	DistSvcConfig	differs	Forgets all pages of a file being thrown away; closing does
+VMCacheMgr.13	DistSvcConfig	differs	Starts storage and pages in order; `Connection::open` does
+VMCacheMgr.7	DistSvcConfig	differs	Takes 64 pages of memory; SQLite's own
+VMCacheMgr.18	DistSvcConfig	differs	Ends pages and storage in order; closing the connection does it
+VMCacheMgr.8	DistSvcConfig	differs	Frees the two heaps of storage; Rust frees
+VMCacheMgr.6	DistSvcConfig	differs	Gives the pages' memory back; so does SQLite
+VMCacheMgr.0	DistSvcConfig	glue	Module start of the page cache
+VMFile.0	DistSvcConfig	glue	Module start of the open files
+VMFile.5	DistSvcConfig	differs	Opens a drawer through the file system of its kind; the only place is the prefix's chs folder
+VMFile.7	DistSvcConfig	differs	Closes a drawer once no file of it is open; no drawer
+VMFile.4	DistSvcConfig	differs	Refuses that while files are open or closing; no drawer
+VMFile.14	DistSvcConfig	differs	Opens a file once and counts its users, waiting for one that is just closing; one connection, shared by all through the server
+VMFile.6	DistSvcConfig	differs	Writes the changed pages and closes for one user; every commit has written already
+VMFile.2	DistSvcConfig	differs	Starts writing all changed pages of a file; a commit writes its own
+VMFile.22	DistSvcConfig	differs	Writes one of them; as above, inside SQLite
+VMFile.1	DistSvcConfig	differs	Closes, gives up or deletes a file with its last user and takes its pages out of the cache; closing the connection does
+VMFile.23	DistSvcConfig	differs	Refuses to close a file with pages still held or changed; Rust's borrows keep a guard from outliving the connection
+VMFile.12	DistSvcConfig	differs	Tells which drawer a file is in; the callers of `Database::open` give the path
+VMFile.10	DistSvcConfig	differs	Deletes a heap file after a failed restore; a failed `restore_from` leaves the file as it was
+VMFile.8	DistSvcConfig	differs	Closes without writing what is changed, for a heap being thrown away; a rollback forgets changes
+VMFile.9	DistSvcConfig	differs	Tells a file's length; not asked of chs/config.db
+VMFile.18	DistSvcConfig	differs	Makes a file longer or shorter, dropping the pages cut off from the cache; SQLite's file grows by itself
+VMFile.20	DistSvcConfig	differs	Drops a page beyond the new end, refusing one in use; no pages here
+VMFile.19	DistSvcConfig	differs	Starts writing without waiting, by request; no use beside commits
+VMFile.13	DistSvcConfig	differs	Writes all changed pages and waits; the end of each commit
+VMFile.3	DistSvcConfig	differs	Waits for each page of a file; inside the commit too
+VMFile.21	DistSvcConfig	differs	Waits for one page; the same
+VMFile.15	DistSvcConfig	differs	Tells a heap file's dates; the Executive shows none for the database
+VMFile.16	DistSvcConfig	differs	Sets a file's date; Drongo leaves the host's
+VMFile.11	DistSvcConfig	differs	Starts the heap's file system and its drawer; the prefix is there before the Clearinghouse is
+VMFile.17	DistSvcConfig	differs	Ends it, refusing while files are open; nothing of its own to end
+VMIO.6	DistSvcConfig	differs	Makes a page being written the page of another place, for a file moved in the cache; not done with chs/config.db
+VMIO.1	DistSvcConfig	differs	Refuses a file that is closed and a page past the largest; SQLite checks its page numbers
+VMIO.2	DistSvcConfig	differs	Notes that a read has ended, well or not, and unlocks the page; reads are not left running
+VMIO.8	DistSvcConfig	differs	Reads a page, with the pages after it, through the cache and counts how often it was there; SQLite's cache, with no figures shown
+VMIO.3	DistSvcConfig	differs	Starts reading a page and those after it that are not in the cache; SQLite reads what a query needs
+VMIO.9	DistSvcConfig	differs	Reads pages that lie one after another in the cache; blobs come out in one piece
+VMIO.10	DistSvcConfig	differs	Reads pages ahead without waiting; not needed, a Clearinghouse fits in memory
+VMIO.4	DistSvcConfig	differs	Tells how much of a file's last page counts and refuses a page past the end; SQLite knows its file's length
+VMIO.11	DistSvcConfig	differs	Writes a page, once more if it was changed while being written; pages are written under the lock
+VMIO.5	DistSvcConfig	differs	Notes that a write has ended and whether the page is still changed; writes return when done
+VMIO.12	DistSvcConfig	differs	Shows the cache's hit rate on the terminal's log display; Drongo has no such display
+VMIO.7	DistSvcConfig	glue	Stops nothing: empty procedure of the page reads
+VMIO.0	DistSvcConfig	glue	Module start of the page reads and writes
+VMPageOps.5	DistSvcConfig	differs	Waits until a page is read or written; the read calls of SQLite return when done
+VMPageOps.1	DistSvcConfig	differs	Finds a page's entry and refuses one nobody holds; no pages are held by hand
+VMPageOps.2	DistSvcConfig	differs	Refuses to write a page of a file open only for reading; SQLite is opened for both
+VMPageOps.4	DistSvcConfig	differs	Writes a changed page without waiting; commits write the log and wait
+VMPageOps.7	DistSvcConfig	differs	Lets a page be thrown out if no one else holds it; SQLite's cache decides
+VMPageOps.3	DistSvcConfig	differs	Writes a changed page and waits; so does each commit
+VMPageOps.8	DistSvcConfig	differs	Marks a page changed and starts to write it; done by SQLite at commit
+VMPageOps.6	DistSvcConfig	differs	Marks a page changed and waits until it is on the disk, as an update's order needs; the write-ahead log is written in order
+VMPageOps.0	DistSvcConfig	glue	Module start of the page calls
+VMPageMgr.3	DistSvcConfig	differs	Locks one page of the cache, waiting for whoever has it; one lock for the whole database, `Db::lock`
+VMPageMgr.4	DistSvcConfig	differs	Unlocks a page; the guard's end unlocks the database
+VMPageMgr.5	DistSvcConfig	differs	Waits for a page's reading or writing and raises what went wrong, with file and page; an SQLite error comes back from the call as `Error::Database`
+VMPageMgr.1	DistSvcConfig	glue	Starts nothing: empty procedure of the page locks
+VMPageMgr.2	DistSvcConfig	glue	Stops nothing: empty procedure of the page locks
+VMPageMgr.0	DistSvcConfig	glue	Module start of the page locks
+VMControl.1	DistSvcConfig	differs	Starts the page cache once, in order; SQLite's starts with the connection in `Db::open`
+VMControl.2	DistSvcConfig	differs	Stops the page cache in the other order, its files first; closing the connection does
+VMControl.0	DistSvcConfig	glue	Module start: sees whether a log display is there and starts the cache
+Compactor.11	DistSvcConfig	differs	Tells the compactor of a heap that something was freed, waking it; nothing has to be woken, SQLite uses freed pages again
+Compactor.1	DistSvcConfig	differs	Finds a heap's compactor in the list; there is none for chs/config.db
+Compactor.14	DistSvcConfig	differs	Tells how much of the heap is used and how large it is, for the fullness line of Show Status; a database without fixed size is never full, and the line is left out (docs/COVERAGE.md)
+Compactor.6	DistSvcConfig	differs	The compactor's process: copies living objects from the chain's front to its end, page by page, logging start and stop; no process compacts chs/config.db
+Compactor.10	DistSvcConfig	differs	Stops the process between rounds until there is work or it is told to go; no process
+Compactor.7	DistSvcConfig	differs	Works out how long to wait between pages, from 3 s when there is room to none when the heap is nearly full; no pace needed
+Compactor.8	DistSvcConfig	differs	Starts a round at the chain's first block; no rounds
+Compactor.5	DistSvcConfig	differs	Empties the pages left over at a round's end and notes how many are in use; VACUUM only runs into a backup
+Compactor.9	DistSvcConfig	differs	Finds the next living piece on the pages being emptied, passing dead and unfinished ones; dead rows are gone at commit
+Compactor.3	DistSvcConfig	differs	Starts a piece on the page being filled; SQLite defragments pages itself
+Compactor.4	DistSvcConfig	differs	Ends a page: points the directory to the moved objects, sends their readers on and frees the old blocks; no object moves
+Compactor.2	DistSvcConfig	differs	Lets the readers of the object being moved go on; readers never stop for it
+Compactor.13	DistSvcConfig	differs	Runs a procedure with the compactor stopped, as Backup and Expand need; `backup_to` needs only the lock
+Compactor.17	DistSvcConfig	differs	Asks the compactor to stop and waits until it has; nothing to stop
+Compactor.18	DistSvcConfig	differs	Lets it go on; nothing to go on
+Compactor.15	DistSvcConfig	differs	Ends a heap's compactor when the Clearinghouse stops and waits for its process; stopping Drongo's leaves the database open and idle
+Compactor.16	DistSvcConfig	differs	Tells it to end and takes it off the list; as above, without a list
+Compactor.12	DistSvcConfig	differs	Starts a compactor for a heap, refusing one without free blocks (3 s between pages, 97 % its goal); none started
+Compactor.0	DistSvcConfig	glue	Module start of the compactor
+ObjectDirImpl.3	DistSvcConfig	differs	Brings the page of the object directory that an ID falls on into memory; SQLite finds a row of `objects` by its key
+ObjectDirImpl.1	DistSvcConfig	differs	Marks the directory page in memory as changed; SQLite's own page cache does it
+ObjectDirImpl.2	DistSvcConfig	differs	Splits an object ID into page and place and refuses a page beyond the end; chs `rows` finds objects by name, no ID leaves Drongo
+ObjectDirImpl.16	DistSvcConfig	differs	Where an object's newest version starts in the heap file; no versions, a row of `objects` and its `properties` are the object
+ObjectDirImpl.8	DistSvcConfig	differs	A reader holds an object's version so that it is not freed; a reader in chs/mod.rs works under the connection's lock and copies out
+ObjectDirImpl.4	DistSvcConfig	differs	Lets go of an object's version and frees its pages with the last holder; SQLite frees pages when `delete_object` commits
+ObjectDirImpl.5	DistSvcConfig	differs	Puts a directory place on the chain of free ones; a deleted row's place is SQLite's to use again
+ObjectDirImpl.14	DistSvcConfig	differs	A new version of an object takes the old one's place in the directory, the moment an update counts; the commit of the chs transaction is that moment
+ObjectDirImpl.9	DistSvcConfig	differs	Gives a new object a place in the directory, from the free chain or a new page of 63; the row ID SQLite gives in `create_object`
+ObjectDirImpl.13	DistSvcConfig	differs	Notes how many pages the last compaction left in use, for the fullness figures no command of Drongo's shows
+ObjectDirImpl.15	DistSvcConfig	differs	Tells the compactor whether a version it meets is the living one, an old one still read or a dead one; there is no compactor
+ObjectDirImpl.7	DistSvcConfig	differs	Makes a fresh directory page of 63 free places, chained; tables grow by themselves
+ObjectDirImpl.12	DistSvcConfig	differs	A second holder for a version already held, failing past 65,534 holders; chs readers hold no versions
+ObjectDirImpl.18	DistSvcConfig	differs	At restart, enters an object found in the heap file into the directory again, growing it as needed; the directory is not kept apart here, so it is not rebuilt
+ObjectDirImpl.17	DistSvcConfig	differs	Opens or makes the file "<heap>.objectDir" and empties it at restart; one file, chs/config.db, holds all
+ObjectDirImpl.19	DistSvcConfig	differs	At restart, chains every place no object took as free, page by page; nothing to chain in a table
+ObjectDirImpl.10	DistSvcConfig	differs	Whether an object ID still names the version it was made for; no IDs are kept across calls, chs looks names up again
+ObjectDirImpl.6	DistSvcConfig	differs	Goes through all living objects from a place on, 63 to a page, and calls a procedure for each; chs `list_objects` asks SQLite for the rows
+ObjectDirImpl.11	DistSvcConfig	differs	Finds the object with the newest root record of a kind by going through all; the tables `organizations` and `domains` are the root
+ObjectDirImpl.20	DistSvcConfig	differs	Reads each object's first words to see if it is the root and keeps the newest; as above, tables need no root to be found
+ObjectDirImpl.0	DistSvcConfig	glue	Module start of the object directory
+Reader.3	DistSvcConfig	differs	Reads bytes of an object across the pages its pieces lie on, checking that each piece carries the object's ID; `retrieve_item` reads the blob whole
+Reader.7	DistSvcConfig	differs	The same for whole words, used by the compactor; no compactor, and SQLite moves blobs itself
+Reader.4	DistSvcConfig	differs	A second reader at the first one's place; reads copy the value out and need no second one
+Reader.2	DistSvcConfig	differs	Sets the place to read from, going back to the first page when it lies behind; a value read whole has no place
+Reader.5	DistSvcConfig	differs	Tells the place a reader is at; no place is kept, see `value_of`
+Reader.1	DistSvcConfig	differs	Goes back to an object's first page; SQLite follows a long blob's pages itself
+Reader.6	DistSvcConfig	differs	Tells the object a reader reads; `Found` in chs/mod.rs carries the row and name
+Reader.8	DistSvcConfig	differs	Holds a reader still while the compactor moves the object it reads; the connection's lock keeps writers away while chs reads
+Reader.9	DistSvcConfig	differs	Lets a held reader go on from the object's new place; nothing moves under a reader here
+Reader.0	DistSvcConfig	glue	Module start of the readers
+ReaderAlloc.2	DistSvcConfig	differs	Makes a byte stream over an object, from a free one if there is one, counting the readers for the log; `value_of` returns the words themselves
+ReaderAlloc.6	DistSvcConfig	differs	The stream's get procedure: the object's bytes, then end of stream; a copied value simply ends
+ReaderAlloc.4	DistSvcConfig	differs	The stream's delete procedure; nothing to close after a read
+ReaderAlloc.5	DistSvcConfig	differs	The stream's place in bytes; no stream over stored objects
+ReaderAlloc.1	DistSvcConfig	differs	Sets the stream's place in bytes, odd ones too; the item codec works on the copied words
+ReaderAlloc.3	DistSvcConfig	differs	Closes a reader, lets the object's version go and keeps the stream for the next one; a statement of SQLite's ends with its scope
+ReaderAlloc.12	DistSvcConfig	differs	A stream for one object for the callers outside; chs answers values, not streams
+ReaderAlloc.13	DistSvcConfig	differs	Gives the same stream as another type; no such types here
+ReaderAlloc.9	DistSvcConfig	differs	Sets a stream's place if there is one and gives it back; no places in a copied value
+ReaderAlloc.10	DistSvcConfig	differs	Reads names, strings, times and numbers from a stored object with Courier's descriptions; `Name` and `Value` come out of columns
+ReaderAlloc.14	DistSvcConfig	differs	Describes the seven kinds of stored piece (words, long numbers, strings, names) to Courier; the columns of the chs tables have their types
+ReaderAlloc.11	DistSvcConfig	differs	Frees what the reading of a string, a name or another piece allocated; Rust frees them
+ReaderAlloc.7	DistSvcConfig	differs	After the compactor moved an object, sends its readers to the new place; nothing is moved while chs reads
+ReaderAlloc.8	DistSvcConfig	differs	Before the compactor moves an object, stops its readers; the lock of `Db` does it for every change
+ReaderAlloc.0	DistSvcConfig	glue	Module start of the reader streams
+Writer.1	DistSvcConfig	differs	Takes the page a writer writes next, checks it is the one expected and starts a piece with the object's ID; SQLite lays out its pages
+Writer.2	DistSvcConfig	differs	Goes to the next heap page when the current one has no room for a piece; a blob's overflow pages are SQLite's
+Writer.7	DistSvcConfig	differs	Starts a new version of an object at the heap's end, counting writers for the log; an INSERT or UPDATE in a chs transaction
+Writer.25	DistSvcConfig	differs	Sets the writer up, from a free one if there is one, and takes a directory place; no writer objects
+Writer.3	DistSvcConfig	differs	Keeps a finished writer for the next; a transaction is dropped
+Writer.13	DistSvcConfig	differs	Writes bytes into the object across pages, an odd byte too; `item_blob` makes the whole value first
+Writer.12	DistSvcConfig	differs	The writing stream's delete: gives the update up; a transaction dropped without commit does
+Writer.14	DistSvcConfig	differs	The writing stream's place in bytes; values are written whole
+Writer.6	DistSvcConfig	differs	Sets the writing stream's place in bytes; `change_item` replaces the value instead
+Writer.5	DistSvcConfig	fixed	Ends an update: writes the rest, commits and gives a reader on the new version. Adding a group, deleting a property, an object or a domain took several steps that a stop could leave half done; each is one transaction now (an_update_that_fails_halfway_changes_nothing)
+Writer.8	DistSvcConfig	differs	Fills the page's rest with an empty piece and writes the pages in an order that leaves the old version until the new one is whole; SQLite's write-ahead log keeps that order
+Writer.28	DistSvcConfig	fixed	The moment of commit, under the monitor: the directory points to the new version, or, when anything failed, the new pages are freed and the old version stays; the same for the chs updates since they are transactions (an_update_that_fails_halfway_changes_nothing)
+Writer.10	DistSvcConfig	differs	On giving up, marks the pieces already written as belonging to no object; the rollback leaves none
+Writer.9	DistSvcConfig	differs	Checks that every piece on the pages written adds up, with an error if not; SQLite checks its own page layout
+Writer.4	DistSvcConfig	differs	Moves the writing place forward or back, 249 words to a page; no writing at places
+Writer.11	DistSvcConfig	differs	Gives an update up: frees its pages and its directory place; leaving a chs function by `?` rolls its transaction back
+Writer.24	DistSvcConfig	differs	Writes whole words, for the compactor's copies; VACUUM would do it, and only `backup_to` uses that
+Writer.21	DistSvcConfig	differs	Tells how long the object is so far; the lengths are checked before writing (`MAX_ITEM_WORDS`)
+Writer.15	DistSvcConfig	differs	Commits and gives back a reader for what was written; the chs updates give back the object's name
+Writer.27	DistSvcConfig	differs	Makes that reader while the new version is held; no reader is needed after an update
+Writer.19	DistSvcConfig	differs	Starts a new object at the end of the heap; `create_object` inserts the row
+Writer.20	DistSvcConfig	differs	Commits with a procedure called at the moment it counts, so that memory changes with the file; nothing about objects is held in memory in chs/mod.rs
+Writer.16	DistSvcConfig	differs	Gives the same stream as another type for the writers' callers; no such types here
+Writer.22	DistSvcConfig	differs	Commits and gives back a reader set to its start; values are read again by name
+Writer.23	DistSvcConfig	differs	Sets the writing stream's place if there is one, filling with zero words up to it; nothing is written beyond a value's end
+Writer.18	DistSvcConfig	differs	Writes names, strings and times to an object with Courier's descriptions; the columns are written as they are
+Writer.26	DistSvcConfig	differs	Describes the seven kinds of piece for writing; the types of the columns in the chs schema
+Writer.17	DistSvcConfig	differs	Waits, looking every 2 s, until no update is under way and runs a procedure then (before a compaction or a new size); the lock of `Db` waits by itself
+Writer.0	DistSvcConfig	glue	Module start of the writers
+StableStorageImpl.2	DistSvcConfig	differs	Works out the file pages of a block of six from its number, leaving room for the chain's own pages; page numbers are SQLite's
+StableStorageImpl.1	DistSvcConfig	differs	Works out the block from a file page, the other way round; no blocks in chs/config.db
+StableStorageImpl.4	DistSvcConfig	differs	Finds a free block after the last one used, never the last three; SQLite's free list
+StableStorageImpl.9	DistSvcConfig	differs	Tells where the chain of blocks begins, for the compactor; a table needs no chain
+StableStorageImpl.12	DistSvcConfig	differs	Tells the next page of the chain and the end; SQLite's pages are linked in its trees
+StableStorageImpl.3	DistSvcConfig	differs	Writes a link of the chain, twice in two places with a rising number so that one good copy always stays; the write-ahead log does that for all pages
+StableStorageImpl.10	DistSvcConfig	differs	Puts a new block at the head of the chain for the compactor's copies; nothing is copied in the background
+StableStorageImpl.13	DistSvcConfig	differs	Gives a new block at the heap's end for a writer; SQLite gives pages as rows need them
+StableStorageImpl.6	DistSvcConfig	differs	Takes the next block, waiting while only two are free for the compactor to make room; a chs database has no fixed size, so an update never waits for room
+StableStorageImpl.15	DistSvcConfig	differs	The page after a writer's current one, in the same block or a new one, waiting for room alike; see `Db::lock`, the only wait there is
+StableStorageImpl.16	DistSvcConfig	differs	Hangs the blocks an update wrote into the chain, which makes them last; the commit does
+StableStorageImpl.5	DistSvcConfig	differs	Marks a block free and counts it; SQLite's free list again, on commit
+StableStorageImpl.18	DistSvcConfig	differs	Marks where the living chain ends before an update commits, one at a time; one connection commits one transaction at a time
+StableStorageImpl.19	DistSvcConfig	differs	Lets the next update commit and moves the end of the chain; the lock is let go when the guard is dropped
+StableStorageImpl.14	DistSvcConfig	differs	Takes the blocks the compactor emptied out of the chain and wakes the writers waiting for room; no compaction
+StableStorageImpl.7	DistSvcConfig	differs	Writes an empty page: one piece of 250 words belonging to no object; SQLite initialises its pages
+StableStorageImpl.17	DistSvcConfig	differs	Frees the blocks of an update given up and wakes the waiting writers; rolled back by SQLite
+StableStorageImpl.11	DistSvcConfig	differs	Makes the heap larger from the Executive's Expand Database, with no update under way; the database grows by itself, and the command is not built (docs/COVERAGE.md)
+StableStorageImpl.21	DistSvcConfig	differs	Runs the new size and keeps its result for the caller; no new sizes
+StableStorageImpl.22	DistSvcConfig	differs	Waits for the writers before the new size; as above, nothing to wait for
+StableStorageImpl.8	DistSvcConfig	differs	Makes the chain and data files longer, writes the new links twice and empties the new pages, or puts the old size back when the disk is full; a full disk is an SQLite error here, `Error::Database`, and nothing changes
+StableStorageImpl.20	DistSvcConfig	differs	Copies the whole heap to a stream for Backup, with updates stopped only while the chain is copied; `backup_to` writes a whole consistent database with VACUUM INTO
+StableStorageImpl.23	DistSvcConfig	differs	Copies the chain while nobody writes; VACUUM INTO reads in one transaction
+StableStorageImpl.24	DistSvcConfig	differs	Writes the size, the chain and the six pages of each block to the backup; the backup is a database file of Drongo's, not the 11.2 stream, and only Drongo restores it
+StableStorageImpl.0	DistSvcConfig	glue	Module start of the stable storage
+StableStorageRestart.1	DistSvcConfig	differs	Makes a string of a file name's ending for the heap's files; one file name, chs/config.db
+StableStorageRestart.3	DistSvcConfig	differs	Opens "<heap>.chain" and takes the better of the two copies of each page, or makes it new; SQLite recovers from its write-ahead log on opening
+StableStorageRestart.2	DistSvcConfig	differs	Counts the free blocks by following the chain, and refuses a chain that crosses itself; an SQLite file that is damaged gives an error when opened
+StableStorageRestart.4	DistSvcConfig	differs	Opens "<heap>.data", makes it as long as asked, and refuses one longer than that; no size is asked, and Genesis does not ask one either
+StableStorageRestart.5	DistSvcConfig	differs	At restart reads all pages, enters each object's newest version in the directory and cuts off an update that was not finished; the log's unfinished transactions are left out when it is opened
+StableStorageRestart.9	DistSvcConfig	differs	Starts a heap, saying "Initializing Heap for client ..." in the service log when it is new; Drongo makes an empty database in no time and logs no line for it
+StableStorageRestart.10	DistSvcConfig	differs	Fills a heap from a backup stream, saying "Restoring heap for client ..." and telling three kinds of failure; `restore_from` does it in one transaction and the Executive says why it failed
+StableStorageRestart.11	DistSvcConfig	differs	Throws a half restored heap away and closes its files; `restore_from` rolls back and the old entries stay
+StableStorageRestart.6	DistSvcConfig	differs	Reads the size and chain back from a backup and writes them twice; the tables are copied row by row
+StableStorageRestart.7	DistSvcConfig	differs	Reads the pages back from a backup and fails when the stream ends early; a backup cut short is no database and ATTACH refuses it
+StableStorageRestart.8	DistSvcConfig	differs	Closes a heap's files and takes its three figures off the terminal's log display; `Database` closes when dropped and shows no figures
+StableStorageRestart.0	DistSvcConfig	glue	Module start of the restart
+MCHBitmapImpl.1	DistSvcConfig	differs	Finds a free bit through a tree of 16-bit words, for the free blocks; SQLite's free list
+MCHBitmapImpl.2	DistSvcConfig	differs	Marks a bit used, and in the word above when all 16 are; no free block map is kept
+MCHBitmapImpl.5	DistSvcConfig	differs	Whether a bit is used, beyond the end too; no caller in chs
+MCHBitmapImpl.3	DistSvcConfig	differs	Marks a bit free again up through the tree; pages are freed by SQLite on commit
+MCHBitmapImpl.4	DistSvcConfig	differs	Makes a map for so many blocks with the words above it; no fixed number of blocks
+MCHBitmapImpl.6	DistSvcConfig	differs	Gives the map's storage back when the heap closes; none held
+MCHBitmapImpl.0	DistSvcConfig	glue	Module start of the bit map
 HeapStringImpl.10	DistSvcConfig	glue	Appends a number to a heap string, made if there is none
 HeapStringImpl.13	DistSvcConfig	glue	Appends a long number in a base
 HeapStringImpl.12	DistSvcConfig	glue	Appends a number in a base

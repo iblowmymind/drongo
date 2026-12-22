@@ -368,7 +368,8 @@ CREATE TABLE IF NOT EXISTS acl (
 CREATE TABLE IF NOT EXISTS keys (
     object INTEGER PRIMARY KEY REFERENCES objects(id) ON DELETE CASCADE,
     simple BLOB,
-    strong BLOB
+    strong BLOB,
+    grapevine BLOB
 );
 CREATE INDEX IF NOT EXISTS objects_by_alias ON objects (alias_of);
 ";
@@ -448,16 +449,12 @@ struct Found {
 
 impl Database {
     pub fn open(path: &std::path::Path, sealer: Arc<Sealer>, default: Name) -> std::result::Result<Database, crate::prefix::Error> {
-        let d = Database { db: Db::open(path, SCHEMA)?, sealer, default };
-        d.upgrade();
-        Ok(d)
+        Ok(Database { db: Db::open(path, SCHEMA)?, sealer, default })
     }
 
     pub fn memory(default: Name) -> Database {
         let key = crate::prefix::secret::random::<32>().unwrap_or([7; 32]);
-        let d = Database { db: Db::memory(SCHEMA).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default };
-        d.upgrade();
-        d
+        Database { db: Db::memory(SCHEMA).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default }
     }
 
     /// Write the whole database to `path` (a new file), as Backup does.
@@ -479,27 +476,14 @@ impl Database {
             for table in ["members", "acl", "keys", "properties", "objects", "domains", "organizations"] {
                 t.execute(&format!("DELETE FROM main.{table}"), [])?;
             }
-            for table in ["organizations", "domains", "objects", "properties", "members", "acl"] {
+            for table in ["organizations", "domains", "objects", "properties", "members", "acl", "keys"] {
                 t.execute(&format!("INSERT INTO main.{table} SELECT * FROM backup.{table}"), [])?;
-            }
-            // A backup from before the Grapevine key has no such column.
-            if t.execute("INSERT INTO main.keys (object, simple, strong, grapevine) SELECT object, simple, strong, grapevine FROM backup.keys", []).is_err() {
-                t.execute("INSERT INTO main.keys (object, simple, strong) SELECT object, simple, strong FROM backup.keys", [])?;
             }
             t.commit()
         })();
         let _ = c.execute("DETACH DATABASE backup", []);
         r?;
         Ok(())
-    }
-
-    /// Columns later versions added: the Grapevine key.
-    fn upgrade(&self) {
-        let c = self.db.lock();
-        let has = c.prepare("SELECT grapevine FROM keys LIMIT 0").is_ok();
-        if !has {
-            let _ = c.execute_batch("ALTER TABLE keys ADD COLUMN grapevine BLOB");
-        }
     }
 
     /// A name as given, empty domain and organization made the default's.
@@ -542,13 +526,15 @@ impl Database {
         if !self.domain_exists(org, domain) {
             return Err(Error::Argument(ArgumentProblem::NoSuchDomain, Which::First));
         }
-        let c = self.db.lock();
-        c.execute("DELETE FROM objects WHERE organization = ?1 AND domain = ?2", params![org, domain])?;
-        c.execute("DELETE FROM domains WHERE organization = ?1 AND name = ?2", params![org, domain])?;
-        c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Domain(org.into(), domain.into()).key()])?;
+        let mut c = self.db.lock();
+        let t = c.transaction()?;
+        t.execute("DELETE FROM objects WHERE organization = ?1 AND domain = ?2", params![org, domain])?;
+        t.execute("DELETE FROM domains WHERE organization = ?1 AND name = ?2", params![org, domain])?;
+        t.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Domain(org.into(), domain.into()).key()])?;
         // The access lists of its objects' properties go too, or a group
         // made later under the same name would have the old administrators.
-        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:", small(org), small(domain))])?;
+        t.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:", small(org), small(domain))])?;
+        t.commit()?;
         drop(c);
         self.delete_empty_organization(org)
     }
@@ -685,9 +671,11 @@ impl Database {
 
     pub fn delete_object(&self, name: &Name) -> Result<Name> {
         let f = self.exact(name, Which::First)?;
-        let c = self.db.lock();
-        c.execute("DELETE FROM objects WHERE id = ?1 OR alias_of = ?1", params![f.id])?;
-        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:{}:", small(&f.name.organization), small(&f.name.domain), small(&f.name.object))])?;
+        let mut c = self.db.lock();
+        let t = c.transaction()?;
+        t.execute("DELETE FROM objects WHERE id = ?1 OR alias_of = ?1", params![f.id])?;
+        t.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:{}:", small(&f.name.organization), small(&f.name.domain), small(&f.name.object))])?;
+        t.commit()?;
         Ok(f.name)
     }
 
@@ -892,11 +880,14 @@ impl Database {
     pub fn delete_property(&self, name: &Name, prop: u32) -> Result<Name> {
         let f = self.exact(name, Which::First)?;
         check_update_property(prop)?;
-        let n = self.db.lock().execute("DELETE FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop])?;
+        let mut c = self.db.lock();
+        let t = c.transaction()?;
+        let n = t.execute("DELETE FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop])?;
         if n == 0 {
             return Err(Error::Property(PropertyProblem::Missing, f.name));
         }
-        self.db.lock().execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Property(f.name.clone(), prop).key()])?;
+        t.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Property(f.name.clone(), prop).key()])?;
+        t.commit()?;
         Ok(f.name)
     }
 
@@ -909,11 +900,13 @@ impl Database {
         if members.iter().any(|m| check_member(m).is_err()) {
             return Err(Error::Other("a member's name is illegal".into()));
         }
-        let c = self.db.lock();
-        c.execute("INSERT INTO properties (object, property, item) VALUES (?1, ?2, NULL)", params![f.id, prop])?;
+        let mut c = self.db.lock();
+        let t = c.transaction()?;
+        t.execute("INSERT INTO properties (object, property, item) VALUES (?1, ?2, NULL)", params![f.id, prop])?;
         for m in members {
-            c.execute("INSERT OR IGNORE INTO members (object, property, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![f.id, prop, m.organization, m.domain, m.object])?;
+            t.execute("INSERT OR IGNORE INTO members (object, property, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![f.id, prop, m.organization, m.domain, m.object])?;
         }
+        t.commit()?;
         Ok(f.name)
     }
 
@@ -1131,18 +1124,19 @@ impl Database {
     }
 
     /// Set a user's password: its simple and strong keys, and the key
-    /// Grapevine checks (GVBasics.MakeKey), sealed.
+    /// Grapevine checks (GVBasics.MakeKey), sealed. All three or none.
     pub fn set_password(&self, name: &Name, password: &str) -> Result<()> {
-        self.set_simple_key(name, Some(crate::xns::authentication::hash(password)))?;
-        self.set_strong_key(name, Some(crypto::strong_key(password)))?;
         let (id, _, _) = self.key_row(name)?;
         let gv: Vec<u8> = crate::gv::make_key(password).iter().flat_map(|w| w.to_be_bytes()).collect();
-        self.db.lock().execute("UPDATE keys SET grapevine = ?2 WHERE object = ?1", params![id, self.sealer.seal(&gv)])?;
+        let simple = self.sealer.seal(&crate::xns::authentication::hash(password).to_be_bytes());
+        let strong = self.sealer.seal(&crypto::strong_key(password));
+        self.db.lock().execute("INSERT OR REPLACE INTO keys (object, simple, strong, grapevine) VALUES (?1, ?2, ?3, ?4)", params![id, simple, strong, self.sealer.seal(&gv)])?;
         Ok(())
     }
 
-    /// The key Grapevine checks for a user, if their password was set
-    /// since Drongo kept one.
+    /// The key Grapevine checks for a user, if their password was set here:
+    /// a client that changes its own sends keys no Grapevine key can be made
+    /// from, and the old password then no longer opens Grapevine either.
     pub fn grapevine_key(&self, name: &Name) -> Option<[u16; 4]> {
         let f = self.exact(name, Which::First).ok()?;
         let sealed: Vec<u8> = self.db.lock().query_row("SELECT grapevine FROM keys WHERE object = ?1", params![f.id], |r| r.get(0)).optional().ok()??;
@@ -1152,20 +1146,22 @@ impl Database {
     }
 
     pub fn set_simple_key(&self, name: &Name, key: Option<u16>) -> Result<()> {
-        let (id, _, _) = self.key_row(name)?;
-        let sealed = key.map(|k| self.sealer.seal(&k.to_be_bytes()));
-        let c = self.db.lock();
-        c.execute("INSERT OR IGNORE INTO keys (object) VALUES (?1)", params![id])?;
-        c.execute("UPDATE keys SET simple = ?2 WHERE object = ?1", params![id, sealed])?;
-        Ok(())
+        let old = self.simple_key(name);
+        self.set_key(name, "simple", key.map(|k| k.to_be_bytes()).as_ref().map(<[u8; 2]>::as_slice), old != key)
     }
 
     pub fn set_strong_key(&self, name: &Name, key: Option<crypto::Block>) -> Result<()> {
+        let old = self.strong_key(name);
+        self.set_key(name, "strong", key.as_ref().map(<[u8; 8]>::as_slice), old != key)
+    }
+
+    fn set_key(&self, name: &Name, column: &str, key: Option<&[u8]>, changed: bool) -> Result<()> {
         let (id, _, _) = self.key_row(name)?;
-        let sealed = key.map(|k| self.sealer.seal(&k));
-        let c = self.db.lock();
-        c.execute("INSERT OR IGNORE INTO keys (object) VALUES (?1)", params![id])?;
-        c.execute("UPDATE keys SET strong = ?2 WHERE object = ?1", params![id, sealed])?;
+        let sealed = key.map(|k| self.sealer.seal(k));
+        self.db.lock().execute(
+            &format!("INSERT INTO keys (object, {column}) VALUES (?1, ?2) ON CONFLICT (object) DO UPDATE SET {column} = ?2, grapevine = iif(?3, NULL, grapevine)"),
+            params![id, sealed, changed],
+        )?;
         Ok(())
     }
 

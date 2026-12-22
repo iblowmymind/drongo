@@ -202,3 +202,42 @@ fn a_pattern_matches_any_run_for_each_star_and_many_stars_take_no_longer() {
     assert!(!matches(&format!("{}*b", "*a".repeat(19)), &"a".repeat(40)));
     assert!(start.elapsed().as_secs() < 5);
 }
+
+/// As the store of Services 11.2 does (`Writer`: an object's new version
+/// takes the old one's place in one step): a change that fails halfway
+/// leaves everything as it was.
+#[test]
+fn an_update_that_fails_halfway_changes_nothing() {
+    let d = db();
+    for o in ["Gang", "Tom Sawyer"] {
+        d.create_object(&n(o)).unwrap();
+    }
+    d.db.lock()
+        .execute_batch(
+            "CREATE TRIGGER broken_acl BEFORE DELETE ON acl BEGIN SELECT RAISE(ABORT, 'disk'); END;
+             CREATE TRIGGER broken_member BEFORE INSERT ON members WHEN NEW.name = 'Huck Finn' BEGIN SELECT RAISE(ABORT, 'disk'); END;",
+        )
+        .unwrap();
+    let gang = n("Gang");
+    assert!(d.add_group(&gang, property::MEMBERS, &[n("Tom Sawyer"), n("Huck Finn")]).is_err());
+    assert_eq!(d.properties(&gang).unwrap().1, Vec::<u32>::new());
+    d.add_group(&gang, property::MEMBERS, &[n("Tom Sawyer")]).unwrap();
+    let p = Scope::Property(gang.clone(), property::MEMBERS);
+    d.set_acl(&p, AccessList::Administrators, &n("Tom Sawyer"), true).unwrap();
+    assert!(d.delete_property(&gang, property::MEMBERS).is_err());
+    assert!(d.delete_object(&gang).is_err());
+    assert!(d.delete_domain(&gang.organization, &gang.domain).is_err());
+    assert_eq!(d.retrieve_members(&gang, property::MEMBERS).unwrap().1, [n("Tom Sawyer")]);
+}
+
+#[test]
+fn a_password_a_client_changed_no_longer_opens_grapevine_with_the_old_one() {
+    let d = db();
+    let tom = n("Tom Sawyer");
+    d.create_object(&tom).unwrap();
+    d.set_password(&tom, "Fence").unwrap();
+    d.set_strong_key(&tom, Some(crypto::strong_key("Fence"))).unwrap();
+    assert!(d.grapevine_key(&tom).is_some());
+    d.set_strong_key(&tom, Some(crypto::strong_key("Paint"))).unwrap();
+    assert_eq!(d.grapevine_key(&tom), None);
+}
