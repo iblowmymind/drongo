@@ -1594,143 +1594,143 @@ MailStreamImpl.SendFilingAttributes	sds14,sds12~	differs	lets the client put a f
 MailStreamImpl.SerializeBoolean	sds14	match	0 or 1 as a word: `Writer::bool`
 MailStreamImpl.SerializeLongCardinal	sds14,sds12~	match	the high word first: `Writer::long`
 MailStreamImpl.Init	sds14,sds12~	glue	makes the heap for the older mail client
-MGWControlImplA.MGWControlImplA	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.GetWellKnownName	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.IsGatewayObject	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.RecipientIsWellKnown	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.WellKnownNameDestination	sds14,sds12	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.ConstructWellKnownName	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.Init	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MGWControlImplA.S	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
-MailGatewayImpl.MailGatewayImpl	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.CHChecker	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.CodeNameInUse	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.CompareIntervals	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.CopyAddress	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.CopyConnectionInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.CopyIndirectPartner	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.EquivalentIndirectPartners	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.FindDirectPartner	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.FindThisIndirectPartner	sds14	fixed	a domain another Mail Service serves is refused, and each is kept in the Clearinghouse
-MailGatewayImpl.IsValidDirectPartner	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.NullLocalGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.SuitableIndirectPartner	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.InitGatewayDatabase	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.AddDirectPartner	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.AddIndirectPartner	sds14	fixed	a domain another Mail Service serves is refused, and each is kept in the Clearinghouse
-MailGatewayImpl.AddInterval	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.AddIntervalLocked	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.AddOneInterval	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.ChangeCodeName	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.ChangeConnectionInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.ChangeLocked	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.CheckIn	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.DeletePartner	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.DeleteIndirectPartnerInternal	sds14,sds12~	fixed	a domain another Mail Service serves is refused, and each is kept in the Clearinghouse
-MailGatewayImpl.DescribeIndirectPartnerNode	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.DeleteDirectPartnerInternal	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.DeleteDirectPartnerLocked	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.DeleteInterval	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.DeleteIntervalLocked	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.DirectPartnerFromRName	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.EnumerateDirectPartners	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.EnumerateIndirectPartners	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.GetPartnerInfo	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.HandleFromDestination	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.LookupDirectPartner	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.LookupIndirectPartner	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.LookupLocalGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.SetLocalGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.AddPort	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.ChangePort	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.DeletePort	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.GetCombinedPortUsage	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.GetPortUsage	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.GetX400Port	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.LookupParameters	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
-MailGatewayImpl.SetParameters	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MailGatewayImpl.SaveGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
-MGWDescriptionsImpl.MGWDescriptionsImpl	sds14,sds12	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeConnectionInfo	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeRoute	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeDirectPartnerRecord	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeIndirectPartnerNode	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeScheduleNode	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeGatewayInfo	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeIndirectPartnerRecord	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeLocalGatewayInfo	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeX400DomainName	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeAddress	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeArray	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeDirectPartnerList	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeArray#2	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeDirectPartnerStatistics	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeDirectPartnerStatus	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeIndirectPartner	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeNetworkAddress	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeParameters	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWDescriptionsImpl.DescribeRTSAddress	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
-MGWCHImplA.MGWCHImplA	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.Init	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.ReallyAnXNSName	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.SiteFromRName	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.SiteFromRNameInternal	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.ValidateRName	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.ValidateRNameInternal	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.ValidateIndirectPartner	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.ValidXNSName	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.CheckLocalGDI	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.EachName	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.ClearSquashedName	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.DoubleCheckX400RoutingInfo	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.DoubleCheckXNSRoutingInfo	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.GetDefaultGateway	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.CleanUpAndRestore	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.EachName#2	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.GetX400DomainIdentifier	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.LookupRoutingInfo	sds14	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.MakeSquashedName	sds14	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.MatchingForeignOrg	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.Ok	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
-MGWCHImplA.OrgIDFromName	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.OrgInX400OrgList	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.SearchForOrg	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.Pad	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.SearchX400OrgList	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.SearchForOrg#2	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.SearchX400OrgListForAnything	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplA.SearchForOrg#3	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
-MGWCHImplB.MGWCHImplB	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.AddMapping	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.DeleteMapping	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.SearchForOurName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.UpdateMta	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.ValidateMapping	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.X400GatewayFromOriginator	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.Cleanup	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.EachMS	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.EvalRC	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.EvalChRC	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.AddMember	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.Enum	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.ClearSquashedName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.ExpandMsg	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.FreeSquashedName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.HasProtectedProperty	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.MakeSquashedNameFromIndirectPartner	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.MatchingForeignOrg	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.MSLookupsCode	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.Pad	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.PurgeNameFromGroup	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.CheckName	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.PurgeAllOrPartOfObject	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
-MGWCHImplB.SetX400DomainIdentifier	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.FindOrAddOrgListEntry	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.SearchForLocalServer	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.MakeOrgListElementName	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.OrgNameFromName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.OrgIDFromName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
-MGWCHImplB.AppendUniqueID	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWControlImplA.MGWControlImplA	sds14,sds12~	glue	module start: zone, then Init
+MGWControlImplA.GetWellKnownName	sds14,sds12~	differs	the recipient "Mail Gateway" that mail for the gateway itself goes to; nothing is sent to Drongo's gateway
+MGWControlImplA.IsGatewayObject	sds14,sds12~	differs	whether a queued object is of type 24, the gateway's; Drongo's are the rows of gateway_queue
+MGWControlImplA.RecipientIsWellKnown	sds14,sds12~	differs	whether a recipient is that name, all three parts; such mail has no user in Drongo and returns
+MGWControlImplA.WellKnownNameDestination	sds14,sds12	differs	the number under which the queue keeps it; phone numbers name our destinations
+MGWControlImplA.ConstructWellKnownName	sds14,sds12~	glue	makes that name out of its texts once
+MGWControlImplA.Init	sds14,sds12~	glue	a number from the clock for that destination, then the name
+MGWControlImplA.S	sds14,sds12~	glue	a text of the program as a string in the heap
+MailGatewayImpl.MailGatewayImpl	sds14,sds12~	differs	starts with 10 tries, 900 seconds between calls, 120 seconds' limit and an empty gateway; `RETRY` is the 900
+MailGatewayImpl.CHChecker	sds14	differs	while partners are missing from the Clearinghouse writes them again at intervals; Drongo refuses the domain at once if that fails
+MailGatewayImpl.CodeNameInUse	sds14	match	a name used by a partner of either kind; a gateway's number and a domain are each looked up: `Refused::Known`, `Refused::DomainServed`
+MailGatewayImpl.CompareIntervals	sds14,sds12~	match	before, same, after or overlapping, touching ends allowed: the two comparisons in `add_intervals`
+MailGatewayImpl.CopyAddress	sds14	glue	copies one of the three kinds of address
+MailGatewayImpl.CopyConnectionInfo	sds14,sds12~	glue	copies how a partner is reached
+MailGatewayImpl.CopyIndirectPartner	sds14,sds12~	glue	copies a partner's domain
+MailGatewayImpl.EquivalentIndirectPartners	sds14,sds12~	match	the same domain and organization in either case; the key of `foreign_domains`, compared as the Clearinghouse does
+MailGatewayImpl.FindDirectPartner	sds14	match	a foreign gateway by its name: `foreign_gateway` by its number
+MailGatewayImpl.FindThisIndirectPartner	sds14	match	a foreign domain already behind some gateway: `foreign_domain`
+MailGatewayImpl.IsValidDirectPartner	sds14,sds12~	differs	a dial-up partner serves one kind of foreign domain and an X.25 partner the other; Drongo has one kind of each
+MailGatewayImpl.NullLocalGatewayInfo	sds14,sds12~	glue	this side's data, all empty
+MailGatewayImpl.SuitableIndirectPartner	sds14,sds12~	differs	how well a partner fits an X.400 address, field by field; a domain fits or doesn't
+MailGatewayImpl.InitGatewayDatabase	sds14,sds12~	glue	fetches the server's own name when the Mail Service starts
+MailGatewayImpl.AddDirectPartner	sds14	match	refused if the name is in use, then empty intervals and counts: `add_foreign_gateway`; no check of the port, the number is an address
+MailGatewayImpl.AddIndirectPartner	sds14	fixed	gateway must exist, the domain not be behind one or registered by another Mail Service; then registered: `add_foreign_domain` (overlapping_intervals_are_refused_and_a_renumbered_gateway_keeps_its_domains)
+MailGatewayImpl.AddInterval	sds14,sds12~	match	start and stop in minutes: `add_intervals`
+MailGatewayImpl.AddIntervalLocked	sds14	match	stop 0 is midnight, equal ends are refused, one past midnight is two and none is kept if the second overlaps: `intervals`
+MailGatewayImpl.AddOneInterval	sds14	match	kept in order of time, an overlap is an error: ORDER BY start and `Refused::Overlaps`
+MailGatewayImpl.ChangeCodeName	sds14	differs	a partner's new code name; Drongo has no code names, a new number is `renumber_foreign_gateway`
+MailGatewayImpl.ChangeConnectionInfo	sds14,sds12~	match	a new number or line for a gateway, its domains and mail stay: `renumber_foreign_gateway`
+MailGatewayImpl.ChangeLocked	sds14	differs	an error when the new line is of another kind; Drongo has one kind
+MailGatewayImpl.CheckIn	sds14,sds12~	glue	one user of the gateway's data fewer, and changes may go on
+MailGatewayImpl.DeletePartner	sds14	differs	a gateway or a domain by code name, with one command; `delete_foreign_gateway` and `delete_foreign_domain`, a name for each
+MailGatewayImpl.DeleteIndirectPartnerInternal	sds14,sds12~	differs	out of the Clearinghouse first, if that is not reachable the domain stays; Drongo's `unregister` writes its own Clearinghouse and goes on
+MailGatewayImpl.DescribeIndirectPartnerNode	sds14,sds12~	glue	which describer frees that record
+MailGatewayImpl.DeleteDirectPartnerInternal	sds14,sds12~	match	a gateway with its domains and its queue: `delete_foreign_gateway`
+MailGatewayImpl.DeleteDirectPartnerLocked	sds14	match	each domain behind it leaves the Clearinghouse too: Delete Foreign Gateway goes through its domains
+MailGatewayImpl.DeleteInterval	sds14,sds12~	match	by its start, `delete_interval`
+MailGatewayImpl.DeleteIntervalLocked	sds14	match	no such interval is an error of its own: `Refused::NoSuchInterval`
+MailGatewayImpl.DirectPartnerFromRName	sds14	match	a domain's gateway by exact name; an X.400 address by the partner that fits best: `queue_for_gateway` for the first
+MailGatewayImpl.EnumerateDirectPartners	sds14	match	every gateway to a caller, last first; List Foreign Gateways sorts: `foreign_gateways`
+MailGatewayImpl.EnumerateIndirectPartners	sds14,sds12~	match	every domain behind one: `Foreign::domains`
+MailGatewayImpl.GetPartnerInfo	sds14	differs	what a code name stands for; no code names to ask for
+MailGatewayImpl.HandleFromDestination	sds14	differs	a gateway by the number the queue has for it; the queue has its phone number
+MailGatewayImpl.LookupDirectPartner	sds14,sds12~	match	one gateway's data, held so that it stays: `foreign_gateway` returns a copy
+MailGatewayImpl.LookupIndirectPartner	sds14	differs	one domain and its gateway by code name; `foreign_domain` goes by the domain
+MailGatewayImpl.LookupLocalGatewayInfo	sds14,sds12~	differs	this side's data, held while used; `local_gateway` returns a copy
+MailGatewayImpl.SetLocalGatewayInfo	sds14,sds12~	differs	this side's X.400 names, addresses and passwords anew; `set_local_gateway` has number and dialer
+MailGatewayImpl.AddPort	sds14	differs	notes that one of eight ports is for X.400 or dial-up; Drongo's line is an address
+MailGatewayImpl.ChangePort	sds14	differs	moves the dial-up partners to another port; there is one line
+MailGatewayImpl.DeletePort	sds14	differs	deletes the partners of that port's kind with it; Expunge Mail Gateway deletes all: `expunge_gateway`
+MailGatewayImpl.GetCombinedPortUsage	sds14	differs	none, dial-up, X.400 or both; `is_gateway` knows yes or no
+MailGatewayImpl.GetPortUsage	sds14	differs	what one port is for; no ports
+MailGatewayImpl.GetX400Port	sds14	differs	the first X.400 port, an error without one; no X.400 port
+MailGatewayImpl.LookupParameters	sds14,sds12~	match	tries, wait and limit; the wait of 900 seconds is `RETRY`, a call ends at its first failure
+MailGatewayImpl.SetParameters	sds14,sds12~	differs	sets the wait and the limit; fixed in Drongo
+MailGatewayImpl.SaveGatewayInfo	sds14,sds12~	differs	empty in SDS, which loses the gateway at a restart; Drongo's is in its database
+MGWDescriptionsImpl.MGWDescriptionsImpl	sds14,sds12	glue	an empty start of the descriptions
+MGWDescriptionsImpl.DescribeConnectionInfo	sds14	differs	how a partner is reached: a port, speed, two phone numbers and passwords, or an X.25 address; `foreign_gateways` has the number only
+MGWDescriptionsImpl.DescribeRoute	sds14,sds12~	differs	a line, a network address of six words and its delay; TCP finds the way
+MGWDescriptionsImpl.DescribeDirectPartnerRecord	sds14	differs	code name, partners behind it, connection, calling intervals, failures and counts; rows of three tables in Drongo
+MGWDescriptionsImpl.DescribeIndirectPartnerNode	sds14,sds12~	differs	one partner behind another as a chained record; a row of `foreign_domains`
+MGWDescriptionsImpl.DescribeScheduleNode	sds14,sds12~	differs	one interval as a chained record; a row of `calling_intervals`
+MGWDescriptionsImpl.DescribeGatewayInfo	sds14,sds12~	differs	the whole gateway: version, date, own name, own data, partners, ports; no such record in Drongo
+MGWDescriptionsImpl.DescribeIndirectPartnerRecord	sds14,sds12~	differs	a code name and the domain; Drongo keeps no code names
+MGWDescriptionsImpl.DescribeLocalGatewayInfo	sds14,sds12~	differs	this side's X.400 domains, addresses and passwords; Drongo has a number and a dialer: `local_gateway`
+MGWDescriptionsImpl.DescribeX400DomainName	sds14,sds12~	differs	country, administration, private domain and organization; not kept
+MGWDescriptionsImpl.DescribeAddress	sds14,sds12~	differs	a digit string, an X.25 address or network addresses; one `host:port` in Drongo
+MGWDescriptionsImpl.DescribeArray	sds14,sds12~	glue	the digits of the first kind, one by one
+MGWDescriptionsImpl.DescribeDirectPartnerList	sds14,sds12~	differs	all partners as an array; `foreign_gateways` lists them
+MGWDescriptionsImpl.DescribeArray#2	sds14	glue	each partner of that array
+MGWDescriptionsImpl.DescribeDirectPartnerStatistics	sds14,sds12~	differs	eight counts a partner; Drongo counts messages, bytes and link failures for the line: `Runtime`
+MGWDescriptionsImpl.DescribeDirectPartnerStatus	sds14,sds12~	differs	the last call's time and how it went; `record_call` also keeps the last good one
+MGWDescriptionsImpl.DescribeIndirectPartner	sds14	differs	a foreign Clearinghouse domain, or an X.400 domain and organization; Drongo has the first kind
+MGWDescriptionsImpl.DescribeNetworkAddress	sds14,sds12~	glue	the twelve words of an address as they are
+MGWDescriptionsImpl.DescribeParameters	sds14,sds12~	differs	tries, seconds between them and a time limit; constants in Drongo
+MGWDescriptionsImpl.DescribeRTSAddress	sds14,sds12~	differs	an X.400 session address of two selectors; no X.400 session in Drongo
+MGWCHImplA.MGWCHImplA	sds14	glue	module start: the reserved names and the zone
+MGWCHImplA.Init	sds14,sds12~	glue	fetches the server's own name when the gateway starts
+MGWCHImplA.ReallyAnXNSName	sds14	differs	a mail user of X.400 whose address turns out to be a Clearinghouse name with a mailbox here; Drongo has no X.400 addresses to turn back
+MGWCHImplA.SiteFromRName	sds14,sds12~	fixed	which server a name's mail goes to when no Clearinghouse has its domain: `look_anywhere` (mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent)
+MGWCHImplA.SiteFromRNameInternal	sds14,sds12~	fixed	a Clearinghouse name by its domain's entry, found only if the entry is really that domain's: `gateways` (a_foreign_domain_is_registered_as_sds_lays_it_out); X.400 names have nowhere to go in Drongo
+MGWCHImplA.ValidateRName	sds14,sds12~	fixed	a recipient abroad is good when its domain is registered, or can't be checked now: `refusal` (mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent)
+MGWCHImplA.ValidateRNameInternal	sds14,sds12~	fixed	found is good, nobody's is bad, anything else is "can't tell" and taken: `look_anywhere`'s three answers (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplA.ValidateIndirectPartner	sds14,sds12~	differs	whether an X.400 partner is registered; for a domain Add Foreign Domain asks `gateways` itself
+MGWCHImplA.ValidXNSName	sds14,sds12~	glue	whether a name can be looked up at all, for a caller outside
+MGWCHImplA.CheckLocalGDI	sds14,sds12~	differs	whether an X.400 address is in this internetwork's own management domain, by property 20019; none is kept in Drongo
+MGWCHImplA.EachName	sds14	differs	compares one such domain's country, administration and private names; none kept
+MGWCHImplA.ClearSquashedName	sds14,sds12~	glue	frees the object part of an entry's name
+MGWCHImplA.DoubleCheckX400RoutingInfo	sds14,sds12~	differs	property 20016 must hold the same X.400 domain as the entry's shortened name; no X.400 entries are written
+MGWCHImplA.DoubleCheckXNSRoutingInfo	sds14,sds12~	fixed	property 20007 must name the same domain and organization, in either case: `is_of` (a_foreign_domain_with_an_accented_name_is_found_in_either_case)
+MGWCHImplA.GetDefaultGateway	sds14	differs	for an X.400 address nobody serves: the gateway of its administration domain, whatever private domain; Drongo returns such mail
+MGWCHImplA.CleanUpAndRestore	sds14,sds12~	glue	puts the address back as it was after GetDefaultGateway tried variants
+MGWCHImplA.EachName#2	sds14,sds12~	differs	tries one entry of such an administration domain; no such entries
+MGWCHImplA.GetX400DomainIdentifier	sds14	differs	reads country, administration and private domain out of a property; nothing in Drongo writes one
+MGWCHImplA.LookupRoutingInfo	sds14	fixed	the group in 20006 widened to servers, this one first by its own lines, another by its address, else "unknown now": `gateways` and `abroad` (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplA.MakeSquashedName	sds14	fixed	domain and organization in one object, cut to 40; X.400 fields padded to 3, 19 and 35: `entry` for the first (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplA.MatchingForeignOrg	sds14	differs	whether an entry's name begins with an X.400 domain and organization; no such entries to match
+MGWCHImplA.Ok	sds14,sds12~	glue	found here or found elsewhere
+MGWCHImplA.OrgIDFromName	sds14,sds12~	differs	the 16 last characters of an X.400 organization's entry; Drongo makes none
+MGWCHImplA.OrgInX400OrgList	sds14	differs	whether an X.400 domain lists an organization in 20018; not written by Drongo
+MGWCHImplA.SearchForOrg	sds14,sds12~	glue	one member of that list, for OrgInX400OrgList
+MGWCHImplA.Pad	sds14	glue	spaces to a fixed width in an X.400 entry's name
+MGWCHImplA.SearchX400OrgList	sds14	differs	the gateway for an X.400 organization, by the same list; no X.400 partner to send to
+MGWCHImplA.SearchForOrg#2	sds14,sds12~	differs	one member for that, checked by its own 20016; no X.400 partner either
+MGWCHImplA.SearchX400OrgListForAnything	sds14	differs	any organization's gateway of that domain, when the address has none; Drongo returns the mail
+MGWCHImplA.SearchForOrg#3	sds14,sds12~	glue	takes the first member that leads to a server
+MGWCHImplB.MGWCHImplB	sds14,sds12~	glue	module start: own zone and the texts of entries
+MGWCHImplB.AddMapping	sds14,sds12~	fixed	the comment, this Mail Service in the group, then the domain's own name: `add` (a_foreign_domain_is_registered_as_sds_lays_it_out); for an X.400 partner properties 20016 to 20019, not written
+MGWCHImplB.DeleteMapping	sds14	fixed	this Mail Service leaves the group and the entry goes with the last: `delete` (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplB.SearchForOurName	sds14,sds12~	differs	which organizations of an X.400 domain have this server, before they are taken away; no such entries
+MGWCHImplB.UpdateMta	sds14	differs	a new transfer agent name for an X.400 partner in 20019; Drongo has no transfer agent
+MGWCHImplB.ValidateMapping	sds14	fixed	a mapping that is missing is made again, as at start; Add Foreign Domain makes it once and takes the domain back if that fails: `add_foreign_domain` in `ms::gateway` (a_foreign_domain_is_registered_as_sds_lays_it_out for what is written)
+MGWCHImplB.X400GatewayFromOriginator	sds14	differs	the Mail Service through which a sender without X.400 address sends there; no X.400 in Drongo
+MGWCHImplB.Cleanup	sds14,sds12~	glue	frees that search's lists
+MGWCHImplB.EachMS	sds14,sds12~	differs	asks each Mail Service of a domain if it has an X.400 port; ours has none
+MGWCHImplB.EvalRC	sds14,sds12~	glue	no entry or not reachable is one error, others another
+MGWCHImplB.EvalChRC	sds14,sds12~	glue	the same for a Clearinghouse's own answers
+MGWCHImplB.AddMember	sds14,sds12~	fixed	adds to the group, or makes the group when there is none yet: `add` (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplB.Enum	sds14,sds12~	glue	hands that new group its one member
+MGWCHImplB.ClearSquashedName	sds14,sds12~	glue	frees the object part of an entry's name made here
+MGWCHImplB.ExpandMsg	sds14,sds12~	glue	puts up to four texts into the comment's places
+MGWCHImplB.FreeSquashedName	sds14,sds12~	glue	frees an entry's name made here, with its record
+MGWCHImplB.HasProtectedProperty	sds14	differs	an entry that is also something else, with one of given properties, is not deleted whole; `delete` looks only at the gateways, as Drongo writes nothing else there
+MGWCHImplB.MakeSquashedNameFromIndirectPartner	sds14	fixed	the entry for a domain or an X.400 partner; the domain and the organization, cut to 40: `entry` (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplB.MatchingForeignOrg	sds14,sds12~	differs	the comparison of MGWCHImplA again, for this module's X.400 searches; no such entries
+MGWCHImplB.MSLookupsCode	sds14,sds12~	glue	a Clearinghouse's answer in the Mail Service's own numbers
+MGWCHImplB.Pad	sds14	glue	spaces to a width, for this module's X.400 names
+MGWCHImplB.PurgeNameFromGroup	sds14,sds12~	fixed	if others are in the group only this server is taken out, else the entry goes: `delete` (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplB.CheckName	sds14,sds12~	fixed	whether a member is another than this server: the `all` over the gateways in `delete` (a_foreign_domain_is_registered_as_sds_lays_it_out)
+MGWCHImplB.PurgeAllOrPartOfObject	sds14	differs	the whole entry, or only the gateway's properties when HasProtectedProperty says so; `delete` always takes the entry
+MGWCHImplB.SetX400DomainIdentifier	sds14	differs	writes this internetwork's own X.400 domain; Drongo has none to write
+MGWCHImplB.FindOrAddOrgListEntry	sds14,sds12~	differs	an entry for an X.400 organization and its place in the domain's list 20018; none made
+MGWCHImplB.SearchForLocalServer	sds14,sds12~	differs	finds an organization's entry that has this server already; none made either
+MGWCHImplB.MakeOrgListElementName	sds14	differs	such an entry's name with 16 unlike characters at its end; none made in Drongo
+MGWCHImplB.OrgNameFromName	sds14,sds12~	glue	the organization part out of such a name
+MGWCHImplB.OrgIDFromName	sds14,sds12~	glue	the 16 characters out of it, for this module
+MGWCHImplB.AppendUniqueID	sds14	glue	a processor's unique number in letters and digits, five bits each, for those 16
 MGWUtilitiesImpl.MGWUtilitiesImpl	sds14,sds12~	glue	string helpers
 MGWUtilitiesImpl.LEN	sds14,sds12~	glue	string helpers
 MGWUtilitiesImpl.LocalNameFromRName	sds14,sds12~	match	gateway names as objects (src/mail/rname.rs)
