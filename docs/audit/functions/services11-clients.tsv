@@ -990,257 +990,257 @@ NSFileStreamImpl.1	ServicesBaseConfig	glue	a Pilot stream over an open file's pa
 NSFileStreamImpl.7	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
 NSFileStreamImpl.9	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
 NSFileStreamImpl.0	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
-AuthInitiatorImpl.10	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.11	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.12	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.1	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.7	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.8	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.9	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.2	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.3	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.0	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.6	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.4	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorImpl.5	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
-AuthInitiatorInternalImpl.12	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.2	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.11	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.18	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.6	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.1	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.24	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.21	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.3	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.7	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.28	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.20	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.4	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.13	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.25	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.17	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.19	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.8	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.5	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.9	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.27	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.14	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.23	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.15	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.0	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.16	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.26	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.10	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthInitiatorInternalImpl.22	ServicesBaseConfig	todo	module read: strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
-AuthRecipientImpl.8	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.9	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.12	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.14	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.4	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.13	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.3	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.7	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.6	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.10	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.11	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.15	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.2	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.1	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.5	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthRecipientImpl.0	ServicesBaseConfig	todo	module checked: verifier window 600 s, invalid ahead or past two days, expired behind
-AuthTalkToServerImpl.4	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.8	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.21	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.7	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.19	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.2	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.15	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.18	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.3	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.20	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.14	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.12	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.25	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.6	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.24	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.9	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.17	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.11	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.16	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.5	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.13	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.22	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.1	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.0	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.10	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthTalkToServerImpl.23	ServicesBaseConfig	todo	module n/a: locating and calling an Authentication Service (expedited Courier); in-process in Drongo
-AuthUtilitiesImpl.5	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.15	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.4	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.8	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.9	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.10	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.11	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.3	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.2	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.1	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.14	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.16	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.18	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.6	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.17	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.13	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.0	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.12	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthUtilitiesImpl.7	ServicesBaseConfig	todo	module read: server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
-AuthInternalImpl.12	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.1	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.7	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.9	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.11	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.2	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.15	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.8	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.6	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.10	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.34	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.19	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.26	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.4	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.5	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.3	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.16	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.17	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.27	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.28	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.13	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.30	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.31	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.32	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.18	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.20	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.21	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.33	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.22	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.23	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.29	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.0	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.14	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.24	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthInternalImpl.25	ServicesBaseConfig	todo	module read: lifetime global 86400 s
-AuthProtocolImpl.1	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.2	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.23	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.6	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.17	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.18	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.4	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.19	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.20	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.25	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.26	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.15	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.16	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.5	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.22	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.24	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.28	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.21	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.8	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.9	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.10	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.11	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.12	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.0	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.7	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.13	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.3	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.14	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProtocolImpl.27	ServicesBaseConfig	todo	module read: Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
-AuthProxyImpl.0	ServicesBaseConfig	todo	module n/a: proxy hookup for local Authentication
-AuthProxyImpl.1	ServicesBaseConfig	todo	module n/a: proxy hookup for local Authentication
-AuthServerCacheImpl.7	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.8	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.6	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.4	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.1	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.3	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.11	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.2	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.5	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.0	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.9	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthServerCacheImpl.10	ServicesBaseConfig	todo	module n/a: cache of Authentication Service addresses; Drongo's Authentication is in-process
-AuthStubOpsImpl.12	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.2	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.1	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.14	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.4	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.15	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.16	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.17	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.18	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.19	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.20	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.5	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.11	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.7	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.8	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.9	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.10	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.0	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.21	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.6	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.13	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-AuthStubOpsImpl.3	ServicesBaseConfig	todo	module read: credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
-CredsCacheStubImpl.6	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.7	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.8	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.9	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.3	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.4	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.5	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.1	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.0	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.10	ServicesBaseConfig	todo	module n/a: credentials cache client
-CredsCacheStubImpl.2	ServicesBaseConfig	todo	module n/a: credentials cache client
-DESAux.1	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.4	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.2	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.3	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.5	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.0	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.6	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESAux.7	ServicesBaseConfig	todo	module n/a: DES key schedule helpers
-DESSoft.6	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.7	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.1	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.3	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.5	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.10	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.8	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.4	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.9	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.2	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-DESSoft.0	ServicesBaseConfig	todo	module read: software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
-SharedKeysNamesImpl.0	ServicesBaseConfig	todo	module n/a: names of shared keys (one entry)
-CredsCacheServerImpl.10	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.2	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.16	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.9	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.15	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.6	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.1	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.5	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.4	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.8	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.12	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.14	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.3	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.11	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.13	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.0	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
-CredsCacheServerImpl.7	ServicesBaseConfig	todo	module n/a: credentials cache shared by local services
+AuthInitiatorImpl.10	ServicesBaseConfig	match	Gives a conversation's credentials for a call; Conversation::credentials
+AuthInitiatorImpl.11	ServicesBaseConfig	match	Gives the next verifier, for the recipient's processor; Conversation::verifier
+AuthInitiatorImpl.12	ServicesBaseConfig	match	Gives credentials and next verifier together; own_credentials returns the two one after the other
+AuthInitiatorImpl.1	ServicesBaseConfig	differs	Closes a client's identity and frees it at the last user; Drongo's Conversation is a value that is dropped
+AuthInitiatorImpl.7	ServicesBaseConfig	match	Starts a conversation from an identity and a recipient, whose credentials last a day; Conversation::own does it with CREDENTIALS_LIFE
+AuthInitiatorImpl.8	ServicesBaseConfig	differs	Ends a conversation and returns it to the cache; a Conversation is not cached
+AuthInitiatorImpl.9	ServicesBaseConfig	differs	Refreshes a conversation's credentials in place; Drongo's connections end long before a day, so a new Conversation serves
+AuthInitiatorImpl.2	ServicesBaseConfig	differs	Makes a client identity with hashed and strong keys from a typed password and may check it; Drongo calls as itself and reads its keys from its own database (Conversation::own)
+AuthInitiatorImpl.3	ServicesBaseConfig	differs	Makes a client identity from a strong key, refused as badKey when not of odd parity; Drongo's own keys are made by crypto::odd_parity
+AuthInitiatorImpl.0	ServicesBaseConfig	glue	Module start: names its two signals
+AuthInitiatorImpl.6	ServicesBaseConfig	differs	Makes a proxy for another service; SDS 14's server has no proxies (procedure 9), nor has Drongo
+AuthInitiatorImpl.4	ServicesBaseConfig	differs	Forbids refreshing an identity's credentials; Conversation::own makes new ones for each connection
+AuthInitiatorImpl.5	ServicesBaseConfig	differs	Allows refreshing again; as entry 4, Drongo has no cached identity to refresh
+AuthInitiatorInternalImpl.12	ServicesBaseConfig	match	Next verifier: same second gives the last ticks plus one, a clock behind the last time by little waits, one far behind is refused; Conversation::verifier keeps the last time and adds a tick, never earlier than the last
+AuthInitiatorInternalImpl.2	ServicesBaseConfig	match	Ticks for a verifier: a clock value under 10,000; Conversation::verifier starts at 0 in each second and counts up, equally unique
+AuthInitiatorInternalImpl.11	ServicesBaseConfig	match	Makes a conversation: strong ones get their package, simple ones the hashed password; Conversation::own makes the strong kind, which is the only one Drongo sends
+AuthInitiatorInternalImpl.18	ServicesBaseConfig	differs	Body of entry 11 under the identity's lock, with the cache lookup; own makes a fresh conversation each time
+AuthInitiatorInternalImpl.6	ServicesBaseConfig	differs	Makes an empty conversation record and its verifier block; Conversation holds them by value
+AuthInitiatorInternalImpl.1	ServicesBaseConfig	differs	Deletes a conversation or returns it to its identity's cache, wiping the key; Conversation is dropped and not cached
+AuthInitiatorInternalImpl.24	ServicesBaseConfig	differs	Takes a conversation out of its identity's list; there is no list
+AuthInitiatorInternalImpl.21	ServicesBaseConfig	differs	Puts a still good conversation back in the list, unless well-known or expiring; there is no list
+AuthInitiatorInternalImpl.3	ServicesBaseConfig	match	Refuses a name with parts over 20, 20 or 40 characters or a name reserved to services; chs::check_name holds the limits, and Drongo only calls as registered names
+AuthInitiatorInternalImpl.7	ServicesBaseConfig	differs	Finds a cached conversation with the same recipient; Drongo makes one for each connection
+AuthInitiatorInternalImpl.28	ServicesBaseConfig	differs	Drops cached conversations with under 12 hours left; none are cached
+AuthInitiatorInternalImpl.20	ServicesBaseConfig	differs	Search of the cached list for the recipient, not for well-known names; there is no list
+AuthInitiatorInternalImpl.4	ServicesBaseConfig	differs	Whether cached credentials have less than 12 hours left; none are kept long enough to need it
+AuthInitiatorInternalImpl.13	ServicesBaseConfig	differs	Asks the Authentication Service for new credentials for a conversation; Conversation::own seals them itself from the recipient's key in its database
+AuthInitiatorInternalImpl.25	ServicesBaseConfig	differs	Body of entry 13 under the lock: the remote GetStrongCredentials
+AuthInitiatorInternalImpl.17	ServicesBaseConfig	differs	Counts an identity's users down and frees its cached conversations at the last; no identities are kept
+AuthInitiatorInternalImpl.19	ServicesBaseConfig	differs	Body of entry 17 under the lock, wiping name and hashed password
+AuthInitiatorInternalImpl.8	ServicesBaseConfig	match	Whether a name is one of the three well-known services; authentication::is_well_known knows the same three
+AuthInitiatorInternalImpl.5	ServicesBaseConfig	differs	Seals a cached conversation in simple form for the check of one's own password; Drongo checks its users in its database
+AuthInitiatorInternalImpl.9	ServicesBaseConfig	differs	Checks a typed simple password by a Clearinghouse call and maps the answer (11 to 16 wrong name, 60 wrong password); Drongo's Executive checks against its own database
+AuthInitiatorInternalImpl.27	ServicesBaseConfig	differs	Body of entry 9: the Clearinghouse call with simple credentials and its error table
+AuthInitiatorInternalImpl.14	ServicesBaseConfig	differs	Lets a server call on behalf of its caller with the credentials it got; no Drongo service calls out as its caller
+AuthInitiatorInternalImpl.23	ServicesBaseConfig	differs	Body of entry 14: opens the caller's credentials and takes over the conversation key; not needed, see entry 14
+AuthInitiatorInternalImpl.15	ServicesBaseConfig	differs	Checks a new identity's password, strong by a conversation with oneself; Drongo's own keys need no check
+AuthInitiatorInternalImpl.0	ServicesBaseConfig	match	Module start: takes the machine's own address, used to open replies; check_credentials uses dir.address.host the same way
+AuthInitiatorInternalImpl.16	ServicesBaseConfig	differs	Marks an identity as to be refreshed; counterpart of entry 10
+AuthInitiatorInternalImpl.26	ServicesBaseConfig	differs	Body of entry 16 under the lock
+AuthInitiatorInternalImpl.10	ServicesBaseConfig	differs	Marks an identity as not to be refreshed; no identities are kept
+AuthInitiatorInternalImpl.22	ServicesBaseConfig	differs	Body of entry 10 under the lock
+AuthRecipientImpl.8	ServicesBaseConfig	glue	Strength of an identity, read under its lock
+AuthRecipientImpl.9	ServicesBaseConfig	glue	Flavor of an identity, read under its lock
+AuthRecipientImpl.12	ServicesBaseConfig	match	Strength by flavor for a conversation; Credentials is Simple or Strong
+AuthRecipientImpl.14	ServicesBaseConfig	glue	Reads the flavor of a conversation
+AuthRecipientImpl.4	ServicesBaseConfig	match	Next verifier time: ticks plus one, carrying into the time; Agent::reply_verifier adds one to the 64-bit value
+AuthRecipientImpl.13	ServicesBaseConfig	match	The whole check: nobody passes, simple goes to the password check and a wrong one is verifierInvalid, strong is opened, then expiration, then verifier; check_credentials keeps that order
+AuthRecipientImpl.3	ServicesBaseConfig	match	Opens credentials of either kind, and gives the name, key and expiration; check_credentials; the credentials cache is entry 5's matter
+AuthRecipientImpl.7	ServicesBaseConfig	match	Checks credentials against the server's own key and gives a reply verifier; authentication::check and reply_verifier
+AuthRecipientImpl.6	ServicesBaseConfig	glue	Reads an identity's strong key under its lock
+AuthRecipientImpl.10	ServicesBaseConfig	match	Gives the parts of opened credentials; Agent holds the name, key and stamp
+AuthRecipientImpl.11	ServicesBaseConfig	match	Whether a reply's verifier is the one sent plus one tick; simple credentials always pass; Drongo's own calls do not check the reply, and reply_verifier produces what this expects
+AuthRecipientImpl.15	ServicesBaseConfig	differs	Body of entry 11: opens the reply's verifier and compares it; Drongo's calls to other servers trust the reply on the connection they opened
+AuthRecipientImpl.2	ServicesBaseConfig	match	Expired when the expiration time is now or earlier; check_credentials with Freshness::Around
+AuthRecipientImpl.1	ServicesBaseConfig	match	Checks a strong verifier: over two days off, or ahead by more than the window, is verifierInvalid, behind is verifierExpired; Freshness::Around, which also forgives whole hours of a wrong time zone
+AuthRecipientImpl.5	ServicesBaseConfig	differs	Whether a verifier is not later than the last seen, which is verifierReused; SDS 14's servers keep no cache of conversations and take it, and so does check_credentials
+AuthRecipientImpl.0	ServicesBaseConfig	match	Module start: the window of 600 s and the machine's address; VERIFIER_WINDOW and dir.address
+AuthTalkToServerImpl.4	ServicesBaseConfig	differs	Calls an action with the address of an Authentication Service, searching for one the first time; Drongo is one
+AuthTalkToServerImpl.8	ServicesBaseConfig	differs	Asks for strong credentials with a random nonce, opens them and refuses a key not of odd parity; Conversation::own makes them itself
+AuthTalkToServerImpl.21	ServicesBaseConfig	differs	Body of entry 8: the remote call; on a server too busy or unreachable another is tried once
+AuthTalkToServerImpl.7	ServicesBaseConfig	differs	Asks whether a simple password is right (CheckSimpleCredentials); check_credentials compares with the database
+AuthTalkToServerImpl.19	ServicesBaseConfig	differs	Body of entry 7: the remote call with the credentials
+AuthTalkToServerImpl.2	ServicesBaseConfig	differs	Client side of ChangeSimpleKey, then the new hashed password in the identity; no identity to update, see entry 1
+AuthTalkToServerImpl.15	ServicesBaseConfig	differs	Body of entry 2: puts the new hashed password in the identity
+AuthTalkToServerImpl.18	ServicesBaseConfig	differs	Body of entry 2: the remote call with the new hashed password
+AuthTalkToServerImpl.3	ServicesBaseConfig	differs	Client side of ChangeStrongKey, refused with simple credentials (5), then the new key in the identity; serve gives the same 5 when such a call arrives
+AuthTalkToServerImpl.20	ServicesBaseConfig	differs	Body of entry 3: puts the new strong key in the identity
+AuthTalkToServerImpl.14	ServicesBaseConfig	differs	Body of entry 3: seals the new key with the conversation key in one block; serve opens it with ecb_decrypt
+AuthTalkToServerImpl.12	ServicesBaseConfig	differs	Client side of CreateSimpleKey; Add User sets the key in the database
+AuthTalkToServerImpl.25	ServicesBaseConfig	differs	Body of entry 12: the remote call
+AuthTalkToServerImpl.6	ServicesBaseConfig	differs	Client side of CreateStrongKey, refused with simple credentials; serve refuses the same with inappropriateCredentials
+AuthTalkToServerImpl.24	ServicesBaseConfig	differs	Body of entry 6: seals the new key with the conversation key, then the remote call; serve opens it with ecb_decrypt
+AuthTalkToServerImpl.9	ServicesBaseConfig	differs	Client side of DeleteSimpleKey; the Executive deletes through the database
+AuthTalkToServerImpl.17	ServicesBaseConfig	differs	Body of entry 9: the remote call
+AuthTalkToServerImpl.11	ServicesBaseConfig	differs	Client side of DeleteStrongKey, refused with simple credentials; serve refuses the same
+AuthTalkToServerImpl.16	ServicesBaseConfig	differs	Body of entry 11: the remote call
+AuthTalkToServerImpl.5	ServicesBaseConfig	differs	Changes both keys from a new typed password, strong first; the Executive's password change sets both in one step
+AuthTalkToServerImpl.13	ServicesBaseConfig	differs	Both keys of an identity's typed password, read under its lock; there are no identities
+AuthTalkToServerImpl.22	ServicesBaseConfig	differs	Body of entry 5: puts the new password in the identity
+AuthTalkToServerImpl.1	ServicesBaseConfig	differs	Frame of a key change: a conversation with the Authentication Service, a verifier, the call, the end; Drongo's Executive changes keys in its own database through set_strong_key and set_simple_key
+AuthTalkToServerImpl.0	ServicesBaseConfig	match	Module start: one retry with another server and a pause of 15 s after a search; Drongo needs no search for its own keys
+AuthTalkToServerImpl.10	ServicesBaseConfig	differs	Asks for a proxy to be traded for credentials (procedure 9), which SDS 14's server does not have
+AuthTalkToServerImpl.23	ServicesBaseConfig	differs	Body of entry 10: the remote call
+AuthUtilitiesImpl.5	ServicesBaseConfig	match	Strength of credentials from their flavor: simple, strong or unknown; Credentials is an enum of the two, and from_parts refuses another type
+AuthUtilitiesImpl.15	ServicesBaseConfig	match	A new random DES key, with parity corrected; conversation_key sets odd parity on eight random bytes
+AuthUtilitiesImpl.4	ServicesBaseConfig	match	Compares two credentials: type, length, words; Credentials derives PartialEq over the same
+AuthUtilitiesImpl.8	ServicesBaseConfig	match	The hashed password of a simple verifier: its one word; from_parts keeps the first word
+AuthUtilitiesImpl.9	ServicesBaseConfig	match	Hashed password: lower case, remainder modulo 65357 of the value so far times 65536 plus the character; authentication::hash computes the same
+AuthUtilitiesImpl.10	ServicesBaseConfig	differs	Frees copied credentials; Rust drops them
+AuthUtilitiesImpl.11	ServicesBaseConfig	differs	Frees a copied name; Rust drops it
+AuthUtilitiesImpl.3	ServicesBaseConfig	differs	Copies a caller's credentials into a zone; Credentials is cloned by Rust
+AuthUtilitiesImpl.2	ServicesBaseConfig	differs	Copies an identity, or nothing for none; see entry 1
+AuthUtilitiesImpl.1	ServicesBaseConfig	differs	Copies an identity with its keys under its lock; Drongo has no shared identities
+AuthUtilitiesImpl.14	ServicesBaseConfig	differs	Gives a tool the parts of an identity: flavor, name, hashed password; there are no identities
+AuthUtilitiesImpl.16	ServicesBaseConfig	match	Strong key of a password: lower case, four characters a block, zeros after, each block sealed with the key so far; crypto::strong_key does the same
+AuthUtilitiesImpl.18	ServicesBaseConfig	match	One step of entry 16: corrects the parity of the value so far, seals the block with it; crypto::strong_key's loop
+AuthUtilitiesImpl.6	ServicesBaseConfig	differs	Lists an identity's cached conversations; there are none to list
+AuthUtilitiesImpl.17	ServicesBaseConfig	differs	Step through an identity's cached conversations under the lock; see entry 6
+AuthUtilitiesImpl.13	ServicesBaseConfig	differs	Gives a tool the parts of a conversation; its fields are private in Conversation
+AuthUtilitiesImpl.0	ServicesBaseConfig	glue	Module start: remembers that identities may share a lock
+AuthUtilitiesImpl.12	ServicesBaseConfig	differs	Frees a copied sealed package; Rust drops it
+AuthUtilitiesImpl.7	ServicesBaseConfig	differs	Finds a package by its type, a hook for a debugging tool
+AuthInternalImpl.12	ServicesBaseConfig	match	Seals a verifier: time and ticks, exclusive-or with the recipient's processor, one DES block with the conversation key; Conversation::verifier
+AuthInternalImpl.1	ServicesBaseConfig	glue	Writes a record through a Courier description into memory, with a check for deferred fields
+AuthInternalImpl.7	ServicesBaseConfig	match	Exclusive-or of a time stamp with the recipient's processor number, first four bytes then two; Conversation::verifier and check_credentials do it over the six bytes
+AuthInternalImpl.9	ServicesBaseConfig	match	Whether two names are the same, none equal to none; chs Name::same
+AuthInternalImpl.11	ServicesBaseConfig	match	Opens a package: a multiple of four words, at most 156, checksum mode, then nonce and recipient must be those asked; strong_credentials writes both back as asked
+AuthInternalImpl.2	ServicesBaseConfig	glue	Reads a record through a Courier description from memory; bytes left over are an error
+AuthInternalImpl.15	ServicesBaseConfig	match	Simple verifier: a sequence of one word, the hashed password; from_parts reads the first word of the sequence
+AuthInternalImpl.8	ServicesBaseConfig	match	Whether a name is empty in all three parts, a call from nobody; check_credentials takes an empty object part as nobody
+AuthInternalImpl.6	ServicesBaseConfig	differs	Frees a name and its three parts; Rust drops it
+AuthInternalImpl.10	ServicesBaseConfig	match	Copies a name; Name is cloned
+AuthInternalImpl.34	ServicesBaseConfig	differs	Frees credentials; Rust drops them
+AuthInternalImpl.19	ServicesBaseConfig	differs	Frees a sealed verifier; Rust drops it
+AuthInternalImpl.26	ServicesBaseConfig	differs	Makes a name with room for 20, 20 and 40 characters to be filled in; Name::new takes the parts ready
+AuthInternalImpl.4	ServicesBaseConfig	match	Copies a string, extending it by its last byte; a Rust String holds the password and is zeroed by nobody, as here
+AuthInternalImpl.5	ServicesBaseConfig	differs	Frees a string; Rust drops it
+AuthInternalImpl.3	ServicesBaseConfig	match	Words a name takes: three counts and the parts, each to a whole word; Name::write pads the same way
+AuthInternalImpl.16	ServicesBaseConfig	match	Seals strong credentials: key, expiration, initiator, filled up to blocks with room for the checksum, type 1; strong_credentials and Conversation::own through crypto::cbcc_encrypt
+AuthInternalImpl.17	ServicesBaseConfig	match	Makes simple credentials: type 0 with the name, no words for nobody; from_parts reads both forms
+AuthInternalImpl.27	ServicesBaseConfig	match	Opens strong credentials: at most 52 words, a multiple of four, sealed with checksum, then key, expiration and name; check_credentials, where a failed checksum is credentialsInvalid too
+AuthInternalImpl.28	ServicesBaseConfig	differs	Frees opened credentials' name; Rust drops it
+AuthInternalImpl.13	ServicesBaseConfig	match	Name inside simple credentials, empty for none; Credentials::from_parts gives Name::default for no words
+AuthInternalImpl.30	ServicesBaseConfig	differs	Frees the name of opened simple credentials; Rust drops it
+AuthInternalImpl.31	ServicesBaseConfig	match	Opens a verifier: exactly four words, one DES block, exclusive-or with the recipient's processor; check_credentials
+AuthInternalImpl.32	ServicesBaseConfig	match	Hashed password of a verifier: exactly one word, anything else is refused; Credentials::from_parts takes the first word, and a longer one with the right first word also passes on SDS 14
+AuthInternalImpl.18	ServicesBaseConfig	differs	Copies a sealed verifier into a zone; Rust clones the vector
+AuthInternalImpl.20	ServicesBaseConfig	match	Strength of an identity by its flavor (0 and 4 simple, 1 and 5 strong); Credentials names the two kinds the wire has, 0 and 1
+AuthInternalImpl.21	ServicesBaseConfig	glue	Reads the flavor field of credentials
+AuthInternalImpl.33	ServicesBaseConfig	differs	Copies credentials into a zone; Rust clones them
+AuthInternalImpl.22	ServicesBaseConfig	glue	Makes an identity's lock
+AuthInternalImpl.23	ServicesBaseConfig	glue	Frees an identity's lock
+AuthInternalImpl.29	ServicesBaseConfig	differs	Makes an empty string of a given size; Rust strings grow
+AuthInternalImpl.0	ServicesBaseConfig	match	Module start: heaps, and the 86,400 s that credentials last; authentication::CREDENTIALS_LIFE is a day
+AuthInternalImpl.14	ServicesBaseConfig	differs	Seals a proxy; no proxies in SDS 14 or Drongo
+AuthInternalImpl.24	ServicesBaseConfig	differs	Copies a sealed proxy; no proxies
+AuthInternalImpl.25	ServicesBaseConfig	differs	Frees a sealed proxy; no proxies
+AuthProtocolImpl.1	ServicesBaseConfig	match	Credentials by reference; authentication.rs Credentials::read takes them in line, as they travel
+AuthProtocolImpl.2	ServicesBaseConfig	match	Verifier: a sequence of at most 12 words; Credentials::read takes the first four of a strong one and the first of a simple one
+AuthProtocolImpl.23	ServicesBaseConfig	match	Unsealed strong verifier: time and ticks, two long words; check_credentials reads the first as the time, Conversation::verifier writes both
+AuthProtocolImpl.6	ServicesBaseConfig	match	Names the remote program: 14, the version asked, transport; PROGRAM is 14
+AuthProtocolImpl.17	ServicesBaseConfig	match	GetStrongCredentials arguments: initiator, recipient, 32-bit nonce; serve reads the same for procedure 1
+AuthProtocolImpl.18	ServicesBaseConfig	match	GetStrongCredentials result: the sealed package as a sequence; strong_credentials returns it so
+AuthProtocolImpl.4	ServicesBaseConfig	match	Sealed package, at most 156 words; strong_credentials writes the count and the blocks, never near the limit
+AuthProtocolImpl.19	ServicesBaseConfig	match	CheckSimpleCredentials arguments: credentials, verifier; serve reads them with Credentials::read for procedure 2
+AuthProtocolImpl.20	ServicesBaseConfig	match	CheckSimpleCredentials result: one BOOLEAN; serve answers one word
+AuthProtocolImpl.25	ServicesBaseConfig	match	Simple verifier: the one-word hashed password; from_parts takes the first word
+AuthProtocolImpl.26	ServicesBaseConfig	match	Unsealed package: credentials, nonce, recipient, conversation key; strong_credentials writes them in that order
+AuthProtocolImpl.15	ServicesBaseConfig	match	CallError: problem and which, two words; call_error writes both
+AuthProtocolImpl.16	ServicesBaseConfig	match	AuthenticationError: one word; auth_error writes it
+AuthProtocolImpl.5	ServicesBaseConfig	differs	Credentials: type word and at most 52 words; Credentials::read sets no limit but the packet's
+AuthProtocolImpl.22	ServicesBaseConfig	match	Unsealed strong credentials: conversation key, expiration time, initiator; read by check_credentials and written by strong_credentials in that order
+AuthProtocolImpl.24	ServicesBaseConfig	match	Simple credentials: the name alone; Credentials::from_parts reads a Name
+AuthProtocolImpl.28	ServicesBaseConfig	match	RetrieveAddresses result: a list of network addresses; procedure 0 returns dir.addresses()
+AuthProtocolImpl.21	ServicesBaseConfig	match	CreateStrongKey arguments: credentials, verifier, name, sealed key of four words; serve reads the same for procedure 3
+AuthProtocolImpl.8	ServicesBaseConfig	match	ChangeStrongKey arguments: credentials, verifier, sealed key of four words; serve reads the same for procedure 4
+AuthProtocolImpl.9	ServicesBaseConfig	match	DeleteStrongKey arguments: credentials, verifier, name; serve reads the same for procedure 5
+AuthProtocolImpl.10	ServicesBaseConfig	match	CreateSimpleKey arguments: credentials, verifier, name, one-word key; serve reads the same for procedure 6
+AuthProtocolImpl.11	ServicesBaseConfig	match	ChangeSimpleKey arguments: credentials, verifier, one-word key; serve reads the same for procedure 7
+AuthProtocolImpl.12	ServicesBaseConfig	match	DeleteSimpleKey arguments: credentials, verifier, name; serve reads the same for procedure 8
+AuthProtocolImpl.0	ServicesBaseConfig	match	Sets the version pair (2, 2) the client asks for; authentication.rs VERSIONS 1 to 3 contains it
+AuthProtocolImpl.7	ServicesBaseConfig	differs	Lets a test program ask for one version only; Drongo's Conversation makes its own credentials and calls no Authentication Service
+AuthProtocolImpl.13	ServicesBaseConfig	differs	TradeProxyForCredentials arguments (procedure 9); neither the SDS 14 server nor serve has the procedure: NoSuchProcedure
+AuthProtocolImpl.3	ServicesBaseConfig	differs	Sealed strong credentials, at most 52 words; Credentials::Strong takes a longer sequence too, which then fails to unseal
+AuthProtocolImpl.14	ServicesBaseConfig	differs	TradeProxyForCredentials results; not sent, the procedure is refused as SDS 14 refuses it
+AuthProtocolImpl.27	ServicesBaseConfig	differs	Unsealed proxy: key, expiration time, name; proxies belong to procedure 9, which SDS 14 and Drongo do not have
+AuthProxyImpl.0	ServicesBaseConfig	glue	Module start, nothing of its own
+AuthProxyImpl.1	ServicesBaseConfig	glue	Reads the flavor of credentials
+AuthServerCacheImpl.7	ServicesBaseConfig	differs	Address of an Authentication Service: a fixed one, the local one, one asked for by name, or the first found; Drongo is its own
+AuthServerCacheImpl.8	ServicesBaseConfig	differs	Drops a server that did not answer from the list; there is no list
+AuthServerCacheImpl.6	ServicesBaseConfig	glue	Starts a search in its own process
+AuthServerCacheImpl.4	ServicesBaseConfig	glue	Allows one search at a time
+AuthServerCacheImpl.1	ServicesBaseConfig	differs	Closes up the list of known Authentication Services; Drongo keeps none
+AuthServerCacheImpl.3	ServicesBaseConfig	match	Expanding ring search with procedure 0 of program 14; serve answers procedure 0 with this server's addresses
+AuthServerCacheImpl.11	ServicesBaseConfig	match	Takes a found server's nearest address from its answer; dir.addresses() gives the addresses it reads
+AuthServerCacheImpl.2	ServicesBaseConfig	differs	Adds a found server to the list of two; Drongo keeps none
+AuthServerCacheImpl.5	ServicesBaseConfig	glue	Ends the search
+AuthServerCacheImpl.0	ServicesBaseConfig	match	Module start: no server known, a search of six hops; client/clearinghouse.rs RINGS ends at six too
+AuthServerCacheImpl.9	ServicesBaseConfig	glue	Notes that the service runs on this machine
+AuthServerCacheImpl.10	ServicesBaseConfig	differs	Fixes the server to use, for tests
+AuthStubOpsImpl.12	ServicesBaseConfig	glue	Jumps to the local or remote GetStrongCredentials and copies the result to the caller's zone
+AuthStubOpsImpl.2	ServicesBaseConfig	differs	Remote procedure 1, GetStrongCredentials; Drongo answers it and does not call it
+AuthStubOpsImpl.1	ServicesBaseConfig	differs	Sends one remote call and turns its failures into the client's errors (0 tooBusy, 1 cannot reach, the 13 call problems renumbered); CallProblem has the wire's own numbers, which this table confirms
+AuthStubOpsImpl.14	ServicesBaseConfig	glue	Jumps to the local or remote CheckSimpleCredentials
+AuthStubOpsImpl.4	ServicesBaseConfig	differs	Remote procedure 2, CheckSimpleCredentials; answered by serve, not called
+AuthStubOpsImpl.15	ServicesBaseConfig	glue	Jumps to the local or remote CreateStrongKey
+AuthStubOpsImpl.16	ServicesBaseConfig	glue	Jumps to the local or remote ChangeStrongKey
+AuthStubOpsImpl.17	ServicesBaseConfig	glue	Jumps to the local or remote DeleteStrongKey
+AuthStubOpsImpl.18	ServicesBaseConfig	glue	Jumps to the local or remote CreateSimpleKey
+AuthStubOpsImpl.19	ServicesBaseConfig	glue	Jumps to the local or remote ChangeSimpleKey
+AuthStubOpsImpl.20	ServicesBaseConfig	glue	Jumps to the local or remote DeleteSimpleKey
+AuthStubOpsImpl.5	ServicesBaseConfig	differs	Remote procedure 3, CreateStrongKey; answered by serve, not called
+AuthStubOpsImpl.11	ServicesBaseConfig	differs	Remote procedure 4, ChangeStrongKey; answered by serve, not called
+AuthStubOpsImpl.7	ServicesBaseConfig	differs	Remote procedure 5, DeleteStrongKey; answered by serve, not called
+AuthStubOpsImpl.8	ServicesBaseConfig	differs	Remote procedure 6, CreateSimpleKey; answered by serve, not called
+AuthStubOpsImpl.9	ServicesBaseConfig	differs	Remote procedure 7, ChangeSimpleKey; answered by serve, not called
+AuthStubOpsImpl.10	ServicesBaseConfig	differs	Remote procedure 8, DeleteSimpleKey; answered by serve, not called
+AuthStubOpsImpl.0	ServicesBaseConfig	match	Module start: 180 s for a call to the Authentication Service; Drongo makes none
+AuthStubOpsImpl.21	ServicesBaseConfig	match	Points the calls at this machine's own service once it runs one, without a remote call; Drongo's services call check directly
+AuthStubOpsImpl.6	ServicesBaseConfig	differs	Points the calls at the remote versions, for a machine without the service
+AuthStubOpsImpl.13	ServicesBaseConfig	glue	Jumps to the local or remote TradeProxyForCredentials
+AuthStubOpsImpl.3	ServicesBaseConfig	differs	Remote procedure 9, TradeProxyForCredentials, not in SDS 14's server
+CredsCacheStubImpl.6	ServicesBaseConfig	glue	Jumps to the cache's lookup
+CredsCacheStubImpl.7	ServicesBaseConfig	glue	Jumps to the cache's last-verifier update
+CredsCacheStubImpl.8	ServicesBaseConfig	glue	Jumps to the cache's add
+CredsCacheStubImpl.9	ServicesBaseConfig	glue	Jumps to the cache's clearing
+CredsCacheStubImpl.3	ServicesBaseConfig	match	Empty cache: every lookup misses, so the credentials are opened; check_credentials always opens them
+CredsCacheStubImpl.4	ServicesBaseConfig	match	Empty cache: a last verifier is not kept, so none is found reused; as check_credentials
+CredsCacheStubImpl.5	ServicesBaseConfig	match	Empty cache: nothing is added; as check_credentials
+CredsCacheStubImpl.1	ServicesBaseConfig	match	Empty cache: nothing to clear; nor in Drongo
+CredsCacheStubImpl.0	ServicesBaseConfig	match	Module start: the empty cache is the one in use; Drongo has none either
+CredsCacheStubImpl.10	ServicesBaseConfig	glue	Installs another cache's four procedures
+CredsCacheStubImpl.2	ServicesBaseConfig	match	Points the cache calls at the empty versions, the state SDS 14's servers stay in
+DESAux.1	ServicesBaseConfig	match	Sets each byte's low bit for odd parity; crypto::odd_parity
+DESAux.4	ServicesBaseConfig	match	Whether every byte has odd parity; authentication::odd_parity
+DESAux.2	ServicesBaseConfig	differs	Random block from a seed and the clock, sealed with itself; crypto uses the operating system's random numbers (prefix::secret::random)
+DESAux.3	ServicesBaseConfig	differs	A random start value; none is needed, the modes in use start from zero
+DESAux.5	ServicesBaseConfig	match	A random key with its parity set; authentication::conversation_key
+DESAux.0	ServicesBaseConfig	glue	Module start: lock and seed
+DESAux.6	ServicesBaseConfig	differs	Checks the DES code against 21 published vectors at start; the des crate's own tests do that
+DESAux.7	ServicesBaseConfig	glue	Compares two blocks for entry 6
+DESSoft.6	ServicesBaseConfig	match	DES initial permutation; the des crate
+DESSoft.7	ServicesBaseConfig	match	DES final permutation; the des crate
+DESSoft.1	ServicesBaseConfig	match	Sixteen DES rounds over a block, forwards or backwards; the des crate, whose published test vectors DESAux.6 checks here
+DESSoft.3	ServicesBaseConfig	glue	Keeps the last key's schedule for the next call
+DESSoft.5	ServicesBaseConfig	match	Key schedule: sixteen 48-bit keys by the standard shifts; the des crate's KeyInit
+DESSoft.10	ServicesBaseConfig	match	Entry for all modes, refusing a key not of odd parity (CryptError); check_credentials refuses such a conversation key, and the keys Drongo makes go through odd_parity
+DESSoft.8	ServicesBaseConfig	match	Each block sealed by itself; crypto::ecb_encrypt and ecb_decrypt
+DESSoft.4	ServicesBaseConfig	match	Cipher block chaining both ways, first block with the start value; the chaining in crypto::cbcc_encrypt and cbcc_decrypt
+DESSoft.9	ServicesBaseConfig	match	Chaining with a checksum: all but the last block chained, the last mixed with the checksum too; crypto::cbcc_encrypt, one block alone is plain chaining there too
+DESSoft.2	ServicesBaseConfig	match	Exclusive-or of the blocks before the last with a fixed start value; crypto::cbcc_encrypt's checksum
+DESSoft.0	ServicesBaseConfig	glue	Module start: lock and an empty key schedule
+SharedKeysNamesImpl.0	ServicesBaseConfig	match	The three well-known names, Authentication, Clearinghouse and Mail Service, each in CHServers:CHServers; authentication::well_known, clearinghouse_well_known and mail_well_known
+CredsCacheServerImpl.10	ServicesBaseConfig	differs	Looks up under the cache's lock; no cache
+CredsCacheServerImpl.2	ServicesBaseConfig	differs	Looks up opened credentials by the sealed ones; check_credentials opens them again, with the same result
+CredsCacheServerImpl.16	ServicesBaseConfig	differs	Body of entry 2: copies the entry out
+CredsCacheServerImpl.9	ServicesBaseConfig	differs	Remembers a caller's last verifier, for the reuse check that SDS 14 does not make
+CredsCacheServerImpl.15	ServicesBaseConfig	differs	Body of entry 9: copies the verifier into the entry
+CredsCacheServerImpl.6	ServicesBaseConfig	differs	Compares sealed credentials word by word; no cache
+CredsCacheServerImpl.1	ServicesBaseConfig	differs	Frees a cache entry; no cache
+CredsCacheServerImpl.5	ServicesBaseConfig	differs	Makes an entry: the sealed credentials, and the opened ones; no cache
+CredsCacheServerImpl.4	ServicesBaseConfig	differs	Drops the oldest entry when the cache is over its size; no cache
+CredsCacheServerImpl.8	ServicesBaseConfig	differs	Adds a caller to the cache; no cache
+CredsCacheServerImpl.12	ServicesBaseConfig	differs	Drops all entries past their time; no cache
+CredsCacheServerImpl.14	ServicesBaseConfig	differs	Body of entry 12 for one entry
+CredsCacheServerImpl.3	ServicesBaseConfig	differs	Whether an entry is 600 s unused or its credentials have expired; no cache
+CredsCacheServerImpl.11	ServicesBaseConfig	differs	Counts how long an entry lived; statistics of a cache Drongo lacks
+CredsCacheServerImpl.13	ServicesBaseConfig	differs	Running mean of entries' lives; statistics only
+CredsCacheServerImpl.0	ServicesBaseConfig	differs	Module start: a cache of 20 callers and its statistics; SDS 14's services run without one, and check_credentials opens the credentials each time
+CredsCacheServerImpl.7	ServicesBaseConfig	differs	Installs the cache in place of the empty one; SDS 14 has only the empty one
 LKAMImpl.2	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
 LKAMImpl.3	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
 LKAMImpl.14	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
@@ -1272,10 +1272,10 @@ LKAMImpl.4	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, k
 LKAMImpl.15	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
 LKAMImpl.25	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
 LKAMImpl.13	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-CHStatsHot.1	ServicesBaseConfig	todo	module n/a: client statistics counters
-CHStatsHot.2	ServicesBaseConfig	todo	module n/a: client statistics counters
-CHStatsHot.3	ServicesBaseConfig	todo	module n/a: client statistics counters
-CHStatsHot.0	ServicesBaseConfig	todo	module n/a: client statistics counters
+CHStatsHot.1	ServicesBaseConfig	differs	Counts an event if a table is installed; Drongo counts calls in dir.counters
+CHStatsHot.2	ServicesBaseConfig	differs	Adds to a count if a table is installed; as entry 1
+CHStatsHot.3	ServicesBaseConfig	differs	Reads a count, 0 without a table; dir.counters is read by the Executive
+CHStatsHot.0	ServicesBaseConfig	glue	Module start: no statistics table
 NSAddrImpl.5	ServicesBaseConfig	todo	module n/a: network address formatting helpers
 NSAddrImpl.1	ServicesBaseConfig	todo	module n/a: network address formatting helpers
 NSAddrImpl.9	ServicesBaseConfig	todo	module n/a: network address formatting helpers
@@ -1503,14 +1503,14 @@ CHCommonLookupsImpl.3	ServicesBaseConfig	todo	module read: lookups of a service'
 CHCommonLookupsImpl.4	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
 CHCommonLookupsImpl.2	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
 CHCommonLookupsImpl.0	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
-CHEntriesImpl.4	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.6	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.7	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.8	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.1	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.2	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.3	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.5	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-CHEntriesImpl.0	ServicesBaseConfig	todo	module checked: Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ActivateStubsImpl.0	ServicesBaseConfig	todo	module n/a: activates the client stubs at boot
-ActivateStubsImpl.1	ServicesBaseConfig	todo	module n/a: activates the client stubs at boot
+CHEntriesImpl.4	ServicesBaseConfig	match	An item that is a string, such as a description; chs::string_item and item_string
+CHEntriesImpl.6	ServicesBaseConfig	match	User data: a word and the home file service's name; exec::chs::home_of skips the word and reads the name
+CHEntriesImpl.7	ServicesBaseConfig	match	Address list: at most 40 addresses of six words; client::clearinghouse::read_addresses, which takes up to 64
+CHEntriesImpl.8	ServicesBaseConfig	match	Authentication level: two BOOLEANs, simple and strong; set as [1, 1] or [1, 0] in xns/mod.rs
+CHEntriesImpl.1	ServicesBaseConfig	match	Terminal controllers of a host: at most 32 records of entry 2; ecs::hosts::data_item writes the count and the records
+CHEntriesImpl.2	ServicesBaseConfig	match	One controller: address, number of ports, link type, language, then at most 32 ports; ecs::hosts::data_item in the same order
+CHEntriesImpl.3	ServicesBaseConfig	match	One port of a controller: a word and the group allowed on it; ecs::hosts::data_item writes both
+CHEntriesImpl.5	ServicesBaseConfig	match	RS232C port: sixteen words, the group with access, then at most 32 line speeds; ecs::data_item writes sixteen, the name and one speed
+CHEntriesImpl.0	ServicesBaseConfig	glue	Module start, nothing of its own
+ActivateStubsImpl.0	ServicesBaseConfig	glue	Module start, links the client modules
+ActivateStubsImpl.1	ServicesBaseConfig	glue	Empty procedure that keeps the modules linked

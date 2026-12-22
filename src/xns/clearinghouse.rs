@@ -583,9 +583,34 @@ pub fn call(dir: &Arc<Directory>, version: u16, procedure: u16, args: &[u8]) -> 
     serve(dir, version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
+/// GetDomainSize: the bytes a domain's objects take, as an item of one
+/// long.  Services' Executive shows it in pages.
+const GET_DOMAIN_SIZE: u16 = 42;
+
+fn domain_size(dir: &Directory, r: &mut Reader) -> Result<Outcome, Malformed> {
+    let n = dir.db.complete(&Name::read(r)?);
+    if let Err(p) = authentication::check(dir, &Credentials::read(r)?) {
+        return Ok(authentication::auth_error(p));
+    }
+    if !dir.db.domain_exists(&n.organization, &n.domain) {
+        return Ok(error(Error::Argument(chs::ArgumentProblem::NoSuchDomain, chs::Which::First)));
+    }
+    Ok(match dir.db.domain_size(&n.organization, &n.domain) {
+        Ok(bytes) => {
+            let mut w = Writer::default();
+            w.word(2).long(bytes);
+            Outcome::Return(w.done())
+        }
+        Err(e) => error(e),
+    })
+}
+
 /// The access-list procedures (CHACLOps1, 30 to 41).
 fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     let db = &dir.db;
+    if procedure == GET_DOMAIN_SIZE {
+        return domain_size(dir, r);
+    }
     // Each names its scope first: an object's property, a domain or an organization.
     let (scope, admin_of): (Scope, Name) = match procedure {
         30..=33 => {

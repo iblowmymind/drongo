@@ -161,6 +161,21 @@ impl Database {
         Ok(v)
     }
 
+    /// The bytes the objects of a domain take: their names, and each
+    /// property with its value, as Courier writes them.
+    pub fn domain_size(&self, organization: &str, domain: &str) -> Result<u32> {
+        // A string is its length and its bytes, made even.
+        const SIZE: &str = "WITH o AS (SELECT * FROM objects WHERE organization = ?1 AND domain = ?2),
+             s(bytes) AS (
+                 SELECT 6 + (LENGTH(CAST(organization AS BLOB)) + 1) / 2 * 2 + (LENGTH(CAST(domain AS BLOB)) + 1) / 2 * 2 + (LENGTH(CAST(name AS BLOB)) + 1) / 2 * 2 FROM o
+                 UNION ALL SELECT 6 + COALESCE(LENGTH(p.item), 0) FROM properties p JOIN o ON o.id = p.object
+                 UNION ALL SELECT 6 + (LENGTH(CAST(m.organization AS BLOB)) + 1) / 2 * 2 + (LENGTH(CAST(m.domain AS BLOB)) + 1) / 2 * 2 + (LENGTH(CAST(m.name AS BLOB)) + 1) / 2 * 2
+                     FROM members m JOIN o ON o.id = m.object)
+             SELECT COALESCE(SUM(bytes), 0) FROM s";
+        let bytes: i64 = self.db.lock().query_row(SIZE, [organization, domain], |r| r.get(0))?;
+        Ok(u32::try_from(bytes).unwrap_or(u32::MAX))
+    }
+
     /// Every object that has an item property, with the item.
     pub fn items(&self, prop: u32) -> Result<Vec<(Name, Vec<u16>)>> {
         let c = self.db.lock();

@@ -102,8 +102,9 @@ impl Store {
     /// The server took a message: it leaves the queue, and goes when
     /// nothing else here holds it.
     pub fn forwarded(&self, w: &Waiting) -> Result<()> {
-        self.off_forward_queue(w)?;
+        // Up first: who sees the queue empty also sees the server as up.
         self.heard_from(&w.server, Contact::Up);
+        self.off_forward_queue(w)?;
         self.collect(w.message.id)
     }
 

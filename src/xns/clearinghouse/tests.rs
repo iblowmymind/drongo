@@ -140,6 +140,28 @@ fn domain_administrators_are_listed_and_changed_through_the_acl_program() {
 }
 
 #[test]
+fn a_domain_tells_the_bytes_its_objects_take_as_one_long() {
+    let dir = directory();
+    let size = |domain: &str| {
+        let mut w = Writer::default();
+        Name::new("", domain, "Xerox").write(&mut w);
+        agent(&mut w, "Tom Sawyer", "fence");
+        call_acl(&dir, 1, 42, &w.done())
+    };
+    let bytes = |o: Outcome| {
+        let Outcome::Return(b) = o else { panic!("GetDomainSize returns") };
+        let mut r = Reader::new(&b);
+        assert_eq!(r.word().unwrap(), 2);
+        r.long().unwrap()
+    };
+    let before = bytes(size("dunnock"));
+    dir.db.create_object(&name("Printer")).unwrap();
+    // Three strings: a length each, and "Xerox", "Dunnock" and "Printer" made even.
+    assert_eq!(bytes(size("Dunnock")), before + 6 + 6 + 8 + 8);
+    assert_eq!(size("Nowhere"), error(Error::Argument(chs::ArgumentProblem::NoSuchDomain, chs::Which::First)));
+}
+
+#[test]
 fn arbitrary_arguments_never_panic_any_procedure() {
     let dir = directory();
     let mut seed = 0x1234_5678u32;

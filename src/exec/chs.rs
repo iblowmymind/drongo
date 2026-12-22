@@ -385,11 +385,12 @@ fn show_domain(s: &mut Session) -> Outcome {
     if !db.domain_exists(&n.organization, &n.domain) {
         return s.say(&format!("Domain {}:{} does not exist.", n.domain, n.organization)).map_err(Stop::from);
     }
-    let objects = db.list_objects(&Name::new("*", &n.domain, &n.organization), property::ALL).map(|v| v.len()).unwrap_or(0);
+    // Services counts the domain's own files (5000 bytes) with its objects.
+    let pages = db.domain_size(&n.organization, &n.domain).unwrap_or(0).saturating_add(5000).div_ceil(512);
     let admins = db.acl(&Scope::Domain(n.organization.clone(), n.domain.clone()), AccessList::Administrators).unwrap_or_default();
     let text = format!(
         "Size = {} pages.\nAdministered by:\n{}Served by CHSs:\n    {} (UP)",
-        objects.div_ceil(4).max(1),
+        pages,
         names_list(&admins),
         s.server.name().split(':').next().unwrap_or("")
     );

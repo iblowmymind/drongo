@@ -330,12 +330,12 @@ CHDomainAccessImpl.GotOne#3	sds14,sds12~	differs	compared: lookup, enumeration a
 CHDomainAccessImpl.SameObject	sds14	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
 CHDomainAccessImpl.CheckOkay	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
 CHDomainAccessImpl.ActualInsert	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineSize	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
+CHDomainAccessImpl.DetermineSize	sds14,sds12~	differs	Adds an inserted object's bytes to the domain's running total; chs/search.rs domain_size sums names, items and members when asked, without SDS's per-object overhead
 CHDomainAccessImpl.MakeAccessKeys	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
 CHDomainAccessImpl.PropertyAdder	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineSize#2	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
+CHDomainAccessImpl.DetermineSize#2	sds14,sds12~	differs	Bytes of the object being replaced, taken off the running total by Keep; Drongo keeps no total, so nothing to take off
 CHDomainAccessImpl.Keep	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineNewObjectSize	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
+CHDomainAccessImpl.DetermineNewObjectSize	sds14,sds12~	differs	Bytes of the replacing object, added to the running total by Keep; summed on demand in domain_size instead
 CHDomainAccessImpl.GotOne#4	sds14,sds12	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
 CHDomainAccessImpl.PropertyAdder#2	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
 CHDomainAccessImpl.DetermineSize#3	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
@@ -578,8 +578,8 @@ CHReader.ExtractAliasNoChecking	sds14,sds12~	match	chs/mod.rs find, value_of, re
 CHReader.ExtractAlias	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
 CHReader.DumpObject	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
 CHReader.NewDumpObject	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.GetDomainSize	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.SizeDescribe	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.GetDomainSize	sds14	fixed	Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
+CHReader.SizeDescribe	sds14,sds12~	match	Describes the reply's one LONG CARDINAL; domain_size writes the item as [2, high, low]
 CHReader.LookupDistinguishedName	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
 CHReader.Cleanup	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
 CHReader.Lookup	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
@@ -1090,7 +1090,7 @@ ChSvcShow.Cleanup	sds14,sds12~	differs	form set-up and storage release
 ChSvcShow.ShowUser	sds14	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
 ChSvcShow.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
 ChSvcShow.AliasPrintProc	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.ShowDomain	sds14	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.ShowDomain	sds14	fixed	Pages were a quarter of the object count; now (bytes + 5000) over 512 rounded up as ShowDomain_P360 adds 0x1587 and shifts by 9; the page sum itself has no test. Administrators and servers as before
 ChSvcShow.Cleanup#3	sds14,sds12~	differs	form set-up and storage release
 ChSvcShow.AdminProc	sds14,sds12~	match	exec/chs.rs show_domain, show_organization
 ChSvcShow.EachServer	sds14	match	exec/chs.rs show_domain, show_organization
