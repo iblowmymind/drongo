@@ -28,6 +28,7 @@ pub mod mail;
 pub mod netmgt;
 pub mod wsinfo;
 pub mod xchar;
+mod outgoing;
 pub mod salient;
 pub mod spp;
 pub mod spool;

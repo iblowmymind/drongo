@@ -77,6 +77,19 @@ fn create(version: u16, transports: &[&[u16]]) -> Vec<u8> {
     w.done()
 }
 
+/// `sent`, and what follows when the workstation acknowledges it: no more
+/// than five packets go without an answer.
+fn acknowledged(c: &mut Connection<Client>, mut sent: Vec<Vec<u8>>, now: Duration) -> Vec<Vec<u8>> {
+    let mut all = Vec::new();
+    while let Some(last) = sent.iter().map(|p| header(p)).filter(|h| h.0 & 0x80 == 0).map(|h| h.3).max() {
+        all.append(&mut sent);
+        let ack = from_ws(0x80, 0, (0x4321, 0x77), 0, last + 1, last + 20, &[]);
+        sent = c.receive(&Packet::parse(&ack).unwrap(), now);
+    }
+    all.append(&mut sent);
+    all
+}
+
 /// What the connection sends over the next while, each packet once and in
 /// its order: one that went out as `send` was called comes again later.
 fn settle(c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8>)> {
@@ -84,7 +97,8 @@ fn settle(c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8
     for _ in 0..40 {
         std::thread::sleep(Duration::from_millis(5));
         *now += Duration::from_millis(50);
-        for p in c.tick(*now) {
+        let sent = c.tick(*now);
+        for p in acknowledged(c, sent, *now) {
             let (cc, sst, _, seq, _, _, data) = header(&p);
             got.entry(seq).or_insert((cc, sst, data));
         }
@@ -103,7 +117,8 @@ fn create_for_the_administrator_turns_the_connection_into_a_terminal_session() {
     let mut send = |c: &mut Connection<Client>, cc: u8, sst: u8, data: &[u8]| {
         let p = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 20, data);
         seq += 1;
-        c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect::<Vec<_>>()
+        let sent = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO);
+        acknowledged(c, sent, Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect::<Vec<_>>()
     };
     let mut msg = Writer::default().word(3).word(3).done();
     msg.extend(Writer::default().word(0).word(5).long(PROGRAM).word(3).word(2).bytes(&create(3, &[&[7, 0, 1], &[2]])).done());

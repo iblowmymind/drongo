@@ -10,17 +10,16 @@
 //! numbers; system packets carry the next one without using it.
 //!
 //! Lost packets come back: the workstation's acknowledgements and probes
-//! name what it has, and anything sent and not acknowledged goes again
-//! when it probes or once a second (`tick`).
+//! name what it has, and [`super::outgoing`] sends the rest again.
 
 use super::idp::{self, Addr, Packet};
-use std::collections::VecDeque;
+use super::outgoing::{Outgoing, Why};
 use std::time::Duration;
 
 const SYSTEM: u8 = 0x80;
-const SEND_ACK: u8 = 0x40;
-const ATTENTION: u8 = 0x20;
-const EOM: u8 = 0x10;
+pub(super) const SEND_ACK: u8 = 0x40;
+pub(super) const ATTENTION: u8 = 0x20;
+pub(super) const EOM: u8 = 0x10;
 pub const SST_END: u8 = 254;
 pub const SST_END_REPLY: u8 = 255;
 const HEADER: usize = 12;
@@ -28,7 +27,6 @@ const HEADER: usize = 12;
 pub const MAX_DATA: usize = idp::MAX_PACKET - idp::HEADER - HEADER;
 /// Packets the workstation may send beyond the next one expected.
 const WINDOW: u16 = 7;
-const RESEND: Duration = Duration::from_secs(1);
 const IDLE: Duration = Duration::from_secs(300);
 /// The most packets kept for a connection before it is given up: room
 /// for the largest bulk transfer and its answer.
@@ -68,15 +66,6 @@ pub trait Client {
     }
 }
 
-/// A packet of ours, sent or waiting for the workstation's allocation.
-struct Pending {
-    seq: u16,
-    cc: u8,
-    sst: u8,
-    data: Vec<u8>,
-    sent: bool,
-}
-
 /// How far the connection has got.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum State {
@@ -98,8 +87,6 @@ pub struct Counts {
     pub ahead: u64,
     /// Data packets that came again.
     pub duplicates: u64,
-    /// Our packets sent again.
-    pub resent: u64,
 }
 
 pub struct Connection<C: Client> {
@@ -109,24 +96,18 @@ pub struct Connection<C: Client> {
     pub theirs: u16,
     /// The next sequence number expected from the workstation.
     next_in: u16,
-    /// Our next sequence number.
-    next_out: u16,
-    /// The workstation's last acknowledge and allocation numbers.
-    acked: u16,
-    alloc: u16,
-    queue: VecDeque<Pending>,
+    out: Outgoing,
     state: State,
     /// The workstation has used our connection ID.
     established: bool,
     last_heard: Duration,
-    last_sent: Duration,
     opened: Duration,
     pub counts: Counts,
     pub client: C,
 }
 
 /// Sequence numbers wrap: a is before b.
-fn before(a: u16, b: u16) -> bool {
+pub(super) fn before(a: u16, b: u16) -> bool {
     (b.wrapping_sub(a) as i16) > 0
 }
 
@@ -151,14 +132,10 @@ impl<C: Client> Connection<C> {
             mine,
             theirs,
             next_in: 0,
-            next_out: 0,
-            acked: 0,
-            alloc: 0,
-            queue: VecDeque::new(),
+            out: Outgoing::default(),
             state: State::Open,
             established: false,
             last_heard: now,
-            last_sent: now,
             opened: now,
             counts: Counts::default(),
             client,
@@ -195,7 +172,7 @@ impl<C: Client> Connection<C> {
             c.taken,
             c.ahead,
             c.duplicates,
-            c.resent
+            self.out.resent
         )
     }
 
@@ -211,15 +188,9 @@ impl<C: Client> Connection<C> {
 
     fn queue(&mut self, out: Vec<Out>) {
         for o in out {
-            let chunks: Vec<&[u8]> = if o.data.is_empty() { vec![&[]] } else { o.data.chunks(MAX_DATA).collect() };
-            let last = chunks.len() - 1;
-            for (k, chunk) in chunks.into_iter().enumerate() {
-                let cc = if o.eom && k == last { EOM } else { 0 } | if o.attention { ATTENTION } else { 0 };
-                self.queue.push_back(Pending { seq: self.next_out, cc, sst: o.sst, data: chunk.to_vec(), sent: false });
-                self.next_out = self.next_out.wrapping_add(1);
-            }
+            self.out.push(o.sst, &o.data, o.eom, o.attention);
         }
-        if self.queue.len() > MAX_QUEUE {
+        if self.out.len() > MAX_QUEUE {
             self.state = State::Closed;
         }
     }
@@ -227,7 +198,7 @@ impl<C: Client> Connection<C> {
     /// Take what the client has for the other end unasked, while there is
     /// room for it.
     fn refill(&mut self) {
-        while self.state == State::Open && self.queue.len() < POLL_ROOM {
+        while self.state == State::Open && self.out.len() < POLL_ROOM {
             let out = self.client.poll();
             if out.is_empty() {
                 break;
@@ -236,30 +207,9 @@ impl<C: Client> Connection<C> {
         }
     }
 
-    /// Send what the allocation allows; with `again`, what was sent and
-    /// not acknowledged too. The last packet asks for an acknowledgement.
-    fn transmit(&mut self, again: bool, now: Duration) -> Vec<Vec<u8>> {
-        let limit = self.alloc;
-        // In sequence order: only the head up to the allocation may go.
-        let go: Vec<usize> = (0..self.queue.len())
-            .take_while(|&i| !before(limit, self.queue[i].seq))
-            .filter(|&i| again || !self.queue[i].sent)
-            .collect();
-        let n = go.len();
-        let mut pkts = Vec::with_capacity(n);
-        for (k, i) in go.into_iter().enumerate() {
-            let p = &self.queue[i];
-            if p.sent {
-                self.counts.resent += 1;
-            }
-            let cc = p.cc | if k + 1 == n { SEND_ACK } else { 0 };
-            pkts.push(self.packet(cc, p.sst, p.seq, &p.data));
-            self.queue[i].sent = true;
-        }
-        if n > 0 {
-            self.last_sent = now;
-        }
-        pkts
+    /// The packets that may go now.
+    fn transmit(&mut self, why: Why, now: Duration) -> Vec<Vec<u8>> {
+        self.out.take(why, now).iter().map(|p| self.packet(p.cc, p.sst, p.seq, &p.data)).collect()
     }
 
     /// A packet from the workstation; the packets to send back.
@@ -272,19 +222,15 @@ impl<C: Client> Connection<C> {
         }
         self.last_heard = now;
         self.established |= dst_id == self.mine;
-        if !before(ack, self.acked) {
-            self.acked = ack;
-            self.alloc = alloc;
-        }
-        while self.queue.front().is_some_and(|p| before(p.seq, self.acked)) {
-            self.queue.pop_front();
-        }
+        self.out.heard(ack, alloc);
         let send_ack = cc & SEND_ACK != 0;
         let mut need_ack = send_ack || dst_id == 0;
-        let mut again = false;
+        let mut why = Why::Turn;
         if cc & SYSTEM != 0 {
             // A probe: anything it does not acknowledge was lost.
-            again = send_ack && self.queue.front().is_some_and(|p| p.sent);
+            if send_ack {
+                why = Why::Probed;
+            }
         } else if seq == self.next_in {
             self.next_in = self.next_in.wrapping_add(1);
             self.counts.taken += 1;
@@ -316,21 +262,18 @@ impl<C: Client> Connection<C> {
         }
         // Acknowledgements make room: fill it before sending.
         self.refill();
-        let mut pkts = self.transmit(again, now);
+        let mut pkts = self.transmit(why, now);
         if pkts.is_empty() && need_ack && self.state != State::Closed {
-            pkts.push(self.packet(SYSTEM, 0, self.next_out, &[]));
+            pkts.push(self.packet(SYSTEM, 0, self.out.next(), &[]));
         }
         pkts
     }
 
     /// Send what the client has for the other end, and resend what has
-    /// gone unacknowledged a second.
+    /// gone unacknowledged too long.
     pub fn tick(&mut self, now: Duration) -> Vec<Vec<u8>> {
         self.refill();
-        if self.queue.front().is_some_and(|p| p.sent) && now.saturating_sub(self.last_sent) >= RESEND {
-            return self.transmit(true, now);
-        }
-        self.transmit(false, now)
+        self.transmit(Why::Turn, now)
     }
 }
 
@@ -350,6 +293,7 @@ pub fn opens(pkt: &Packet) -> bool {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use super::super::outgoing::RESEND;
     use super::*;
     use crate::SERVER_MAC;
 
@@ -390,8 +334,8 @@ pub(crate) mod tests {
         assert_eq!(out.len(), 1);
         let (cc, sst, theirs, seq, ack, _, data) = header(&out[0]);
         assert_eq!((cc & !SEND_ACK, sst, theirs, seq, ack, data), (0, 0, 0x1234, 0, 1, b"HI".to_vec()));
-        // Not acknowledged: sent again after a second, not before.
-        assert!(c.tick(Duration::from_millis(500)).is_empty());
+        // Not acknowledged: sent again in a while, not before.
+        assert!(c.tick(RESEND - Duration::from_millis(1)).is_empty());
         assert_eq!(c.tick(RESEND).len(), 1);
         // Acknowledged by the next packet: nothing more to resend.
         let next = from_ws(EOM, 0, (0x1234, 0x55), 1, 1, 3, b"yo");
@@ -455,12 +399,12 @@ pub(crate) mod tests {
         for k in 0..2000 {
             c.tick(Duration::from_millis(k));
         }
-        assert!(c.queue.len() < POLL_ROOM + 10, "{} packets waiting", c.queue.len());
+        assert!(c.out.len() < POLL_ROOM + 10, "{} packets waiting", c.out.len());
         assert!(!c.closed());
         // Everything acknowledged: the acknowledgement itself brings more.
-        let ack = from_ws(SYSTEM, 0, (7, 9), 0, c.next_out, 200, &[]);
+        let ack = from_ws(SYSTEM, 0, (7, 9), 0, c.out.next(), 200, &[]);
         let out = c.receive(&Packet::parse(&ack).unwrap(), Duration::from_secs(3));
-        assert!(!out.is_empty() && c.queue.len() >= POLL_ROOM, "{} sent, {} waiting", out.len(), c.queue.len());
+        assert!(!out.is_empty() && c.out.len() >= POLL_ROOM, "{} sent, {} waiting", out.len(), c.out.len());
     }
 
     #[test]

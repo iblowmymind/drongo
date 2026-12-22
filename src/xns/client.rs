@@ -13,7 +13,8 @@
 use super::courier::{Reader, Writer, SST_BULK, SST_COURIER, VERSION};
 use super::error;
 use super::idp::{self, Addr, Here, Packet};
-use super::spp::{MAX_DATA, SST_END, SST_END_REPLY};
+use super::outgoing::{Outgoing, Why, RESEND};
+use super::spp::{SST_END, SST_END_REPLY};
 use crate::chs::Name;
 use crate::{PupNet, ET_XNS};
 use std::collections::{HashMap, VecDeque};
@@ -28,7 +29,6 @@ const EOM: u8 = 0x10;
 const HEADER: usize = 12;
 /// Packets the other end may send beyond the next one expected.
 const WINDOW: u16 = 7;
-const RESEND: Duration = Duration::from_secs(1);
 /// How long a connection waits for the other end to answer it at all.
 const CONNECT: Duration = Duration::from_secs(10);
 /// How long the other end may say nothing in an open connection.
@@ -346,20 +346,6 @@ fn about(data: &[u8], socket: u16) -> Option<&[u8]> {
     (orig.get(28..30)? == socket.to_be_bytes()).then_some(orig)
 }
 
-/// Sequence numbers wrap: a is before b.
-fn before(a: u16, b: u16) -> bool {
-    (b.wrapping_sub(a) as i16) > 0
-}
-
-/// A packet of ours not yet acknowledged.
-struct Unacked {
-    seq: u16,
-    cc: u8,
-    sst: u8,
-    data: Vec<u8>,
-    sent: bool,
-}
-
 /// What came from the other end, in order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Data {
@@ -377,12 +363,10 @@ pub struct Spp {
     pub remote: Addr,
     mine: u16,
     theirs: u16,
-    next_out: u16,
     next_in: u16,
-    alloc: u16,
-    unacked: VecDeque<Unacked>,
+    out: Outgoing,
     inbox: VecDeque<Data>,
-    last_sent: Instant,
+    opened: Instant,
     closed: bool,
 }
 
@@ -405,12 +389,10 @@ impl Spp {
             remote,
             mine,
             theirs: 0,
-            next_out: 0,
             next_in: 0,
-            alloc: 0,
-            unacked: VecDeque::new(),
+            out: Outgoing::default(),
             inbox: VecDeque::new(),
-            last_sent: Instant::now(),
+            opened: Instant::now(),
             closed: false,
         };
         let start = Instant::now();
@@ -444,7 +426,7 @@ impl Spp {
 
     /// A system packet: an acknowledgement, or with `ask` a probe.
     fn system(&mut self, ask: bool) -> Result<()> {
-        let pkt = self.packet(SYSTEM | if ask { SEND_ACK } else { 0 }, 0, self.next_out, &[]);
+        let pkt = self.packet(SYSTEM | if ask { SEND_ACK } else { 0 }, 0, self.out.next(), &[]);
         self.ep.send(&pkt)
     }
 
@@ -471,12 +453,7 @@ impl Spp {
         } else if src_id != self.theirs {
             return Ok(());
         }
-        if !before(ack, self.unacked.front().map_or(self.next_out, |u| u.seq)) {
-            self.alloc = alloc;
-        }
-        while self.unacked.front().is_some_and(|u| before(u.seq, ack)) {
-            self.unacked.pop_front();
-        }
+        self.out.heard(ack, alloc);
         if cc & SYSTEM != 0 {
             if cc & SEND_ACK != 0 {
                 self.system(false)?;
@@ -489,8 +466,8 @@ impl Spp {
             match sst {
                 SST_END => {
                     self.closed = true;
-                    self.queue(SST_END_REPLY, &[], false, false);
-                    self.transmit(false)?;
+                    self.out.push(SST_END_REPLY, &[], false, false);
+                    self.transmit()?;
                 }
                 SST_END_REPLY => self.closed = true,
                 _ => self.inbox.push_back(Data { sst, data, eom: cc & EOM != 0, attention: cc & ATTENTION != 0 }),
@@ -521,33 +498,11 @@ impl Spp {
         }
     }
 
-    fn queue(&mut self, sst: u8, data: &[u8], eom: bool, attention: bool) {
-        let chunks: Vec<&[u8]> = if data.is_empty() { vec![&[]] } else { data.chunks(MAX_DATA).collect() };
-        let last = chunks.len() - 1;
-        for (k, chunk) in chunks.into_iter().enumerate() {
-            let cc = if eom && k == last { EOM } else { 0 } | if attention { ATTENTION } else { 0 };
-            self.unacked.push_back(Unacked { seq: self.next_out, cc, sst, data: chunk.to_vec(), sent: false });
-            self.next_out = self.next_out.wrapping_add(1);
-        }
-    }
-
-    /// Send what the allocation allows; with `again`, what went and was
-    /// not acknowledged too.  The last asks for an acknowledgement.
-    fn transmit(&mut self, again: bool) -> Result<()> {
-        let alloc = self.alloc;
-        // The queue is in sequence order: only its head up to the
-        // allocation may go, however much is queued behind it.
-        let go: Vec<usize> = (0..self.unacked.len())
-            .take_while(|&i| !before(alloc, self.unacked[i].seq))
-            .filter(|&i| again || !self.unacked[i].sent)
-            .collect();
-        let n = go.len();
-        for (k, i) in go.into_iter().enumerate() {
-            let u = &self.unacked[i];
-            let pkt = self.packet(u.cc | if k + 1 == n { SEND_ACK } else { 0 }, u.sst, u.seq, &u.data);
+    /// Send the packets that may go now.
+    fn transmit(&mut self) -> Result<()> {
+        for p in self.out.take(Why::Turn, self.opened.elapsed()) {
+            let pkt = self.packet(p.cc, p.sst, p.seq, &p.data);
             self.ep.send(&pkt)?;
-            self.unacked[i].sent = true;
-            self.last_sent = Instant::now();
         }
         Ok(())
     }
@@ -560,7 +515,7 @@ impl Spp {
             if self.closed {
                 return Err(Error::Lost);
             }
-            self.transmit(false)?;
+            self.transmit()?;
             match self.rx.recv_timeout(RESEND) {
                 Ok(pkt) => {
                     heard = Instant::now();
@@ -570,9 +525,8 @@ impl Spp {
                     if heard.elapsed() > SILENCE {
                         return Err(Error::Lost);
                     }
-                    if self.unacked.iter().any(|u| u.sent) {
-                        self.transmit(true)?;
-                    } else {
+                    // What is in flight goes again as the loop turns.
+                    if !self.out.in_flight() {
                         self.system(true)?;
                     }
                 }
@@ -584,8 +538,8 @@ impl Spp {
 
     /// Send data and wait until the other end has it all.
     pub fn send(&mut self, sst: u8, data: &[u8], eom: bool) -> Result<()> {
-        self.queue(sst, data, eom, false);
-        self.pump(|c| c.unacked.is_empty())
+        self.out.push(sst, data, eom, false);
+        self.pump(|c| c.out.is_empty())
     }
 
     /// The next data from the other end.
@@ -599,9 +553,9 @@ impl Spp {
         if self.closed {
             return;
         }
-        self.queue(SST_END, &[], false, false);
+        self.out.push(SST_END, &[], false, false);
         let _ = self.pump(|c| c.closed);
-        let pkt = self.packet(0, SST_END_REPLY, self.next_out, &[]);
+        let pkt = self.packet(0, SST_END_REPLY, self.out.next(), &[]);
         let _ = self.ep.send(&pkt);
     }
 }
