@@ -29,6 +29,14 @@ fn square() -> Vec<u8> {
     m
 }
 
+/// The square queued on "P:D:O" with options: its document ID.
+fn queued(s: &Spooler, name: &str, o: &Options) -> i64 {
+    match s.submit_with("P:D:O", &square(), name, "x", 1, o).unwrap() {
+        Submitted::Queued(id) => id,
+        Submitted::QueueFull => panic!("the queue is full"),
+    }
+}
+
 #[test]
 fn a_queued_master_goes_through_the_4045_into_a_pdf_in_the_history() {
     let s = spooler("print");
@@ -47,12 +55,16 @@ fn a_queued_master_goes_through_the_4045_into_a_pdf_in_the_history() {
 }
 
 #[test]
-fn a_master_that_is_not_interpress_is_rejected_and_a_canceled_one_never_prints() {
+fn a_master_that_is_not_interpress_is_aborted_and_said_so_and_a_canceled_one_never_prints() {
     let s = spooler("reject");
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let to = said.clone();
+    *s.log.lock().unwrap() = Some(Box::new(move |l: &str| to.lock().unwrap().push(l.to_string())));
     s.add_printer("P:D:O").unwrap();
     let id = s.submit("P:D:O", b"%!PS-Adobe-2.0", "Not IP", "x", 1).unwrap();
     s.print(&s.document(id).unwrap().unwrap()).unwrap();
-    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Rejected);
+    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Aborted);
+    assert_eq!(*said.lock().unwrap(), ["**\"Not IP\" is a badly structured Interpress master and has been aborted."]);
     let id = s.submit("P:D:O", &square(), "Later", "x", 1).unwrap();
     assert!(s.cancel(id).unwrap());
     assert_eq!(s.document(id).unwrap().unwrap().status, Status::Canceled);
@@ -172,9 +184,9 @@ fn a_high_priority_request_prints_before_older_normal_ones() {
     s.set_printing("P:D:O", &Switch::Started).unwrap();
     let low = Options { priority: Priority::Low, ..Options::default() };
     let high = Options { priority: Priority::High, ..Options::default() };
-    let a = s.submit_with("P:D:O", &square(), "Low", "x", 1, &low).unwrap();
+    let a = queued(&s, "Low", &low);
     let b = s.submit("P:D:O", &square(), "Normal", "x", 1).unwrap();
-    let c = s.submit_with("P:D:O", &square(), "High", "x", 1, &high).unwrap();
+    let c = queued(&s, "High", &high);
     let order: Vec<i64> = std::iter::from_fn(|| {
         let d = s.next()?;
         s.cancel(d.id).unwrap();
@@ -230,7 +242,7 @@ fn a_request_with_a_release_key_is_held_until_released_with_its_password() {
     s.add_printer("P:D:O").unwrap();
     s.set_printing("P:D:O", &Switch::Started).unwrap();
     let o = Options { release_key: Some(crate::xns::authentication::hash("open sesame")), ..Options::default() };
-    let id = s.submit_with("P:D:O", &square(), "Payroll", "x", 1, &o).unwrap();
+    let id = queued(&s, "Payroll", &o);
     assert_eq!(s.document(id).unwrap().unwrap().status, Status::Held);
     assert!(s.next().is_none(), "a held job is not printed");
     assert_eq!(s.documents("P:D:O", false).unwrap().len(), 1, "but it is in the queue");

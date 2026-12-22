@@ -169,3 +169,37 @@ fn a_held_request_reads_held_with_no_message() {
     let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
     assert_eq!(words(&st), [2, 0, 8, 1, 0]);
 }
+
+/// A Formatting Print Service sends a document on with what its request
+/// asked: its target used to be told the copies alone, and printed every
+/// page once more at normal priority for the sender.
+#[test]
+fn a_document_sent_on_to_a_target_keeps_what_its_request_asked() {
+    let s = service("forwarded");
+    let mut w = Writer::default();
+    w.word(1);
+    w.word(2).word(0).string("Memo").word(2).string("Tom Sawyer");
+    w.word(7).word(1).string("Becky Thatcher").word(2).string("Read this first").word(3).word(4);
+    w.word(4).word(2).word(5).word(6).word(2).word(8).bool(true).word(9).bool(true);
+    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &w.done()) else { panic!("print takes bulk data") };
+    assert!(matches!((f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())), Outcome::Return(_)));
+    let d = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap().remove(0);
+    let args = crate::xns::client::printing::print_args(&d);
+    let mut r = Reader::new(&args);
+    r.bulk().unwrap();
+    let q = read_request(&mut r).unwrap().unwrap();
+    assert_eq!((q.name.as_str(), q.sender.as_str(), q.copies), ("Memo", "Tom Sawyer", 4));
+    assert_eq!(q.options, d.options);
+    let o = q.options;
+    assert_eq!((o.recipient.as_str(), o.message.as_str(), o.pages, o.priority, o.staple, o.two_sided), ("Becky Thatcher", "Read this first", Some((2, 5)), Priority::High, true, true));
+}
+
+#[test]
+fn a_target_s_refusals_are_named_by_the_errors_this_service_gives() {
+    use crate::print::spooler::forwarding_text;
+    use crate::xns::client::printing::Failure;
+    assert_eq!(forwarding_text(&Failure::Remote(MEDIUM_UNAVAILABLE)), "Requested paper size unavailable.");
+    assert_eq!(forwarding_text(&Failure::Remote(SERVICE_UNAVAILABLE)), "Target Print Service unavailable.");
+    assert_eq!(Failure::Remote(MEDIUM_UNAVAILABLE).text(), "medium unavailable");
+    assert_eq!(Failure::Remote(SERVICE_UNAVAILABLE).text(), "service unavailable");
+}

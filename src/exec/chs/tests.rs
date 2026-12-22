@@ -360,7 +360,7 @@ fn a_workstation_may_have_an_address_and_its_information_is_changed_and_shown() 
         &format!(
             "{GENESIS}{ENABLED}add workstation\rPlain\r\r\ry\ry\r\
              Daisy\r1-034\r2-852-126-854\rBy the door\ry\rn\r\
-             change workstation\rDaisy\r\r2-852-126-855\r\r\ry\r\
+             change workstation\rDaisy\r\r2-852-126-855\r\r\r\ry\r\
              show workstation\rDaisy\rlist workstations\r\r"
         ),
     );

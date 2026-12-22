@@ -5,7 +5,7 @@
 
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use crate::print::interpress::CanvasPixels;
-use crate::print::spooler::{Options, Priority, Spooler, Status, Switch};
+use crate::print::spooler::{Options, Priority, Spooler, Status, Submitted, Switch};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -13,6 +13,7 @@ pub const PROGRAM: u32 = 4;
 pub const VERSION: u16 = 3;
 
 /// Remote errors (Printing3.cr).
+const INSUFFICIENT_SPOOL_SPACE: u16 = 1;
 const INVALID_PRINT_PARAMETERS: u16 = 2;
 const MASTER_TOO_LARGE: u16 = 3;
 const MEDIUM_UNAVAILABLE: u16 = 4;
@@ -125,9 +126,7 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                 r.long()?;
             }
             1 => q.options.recipient = r.string()?,
-            2 => {
-                r.string()?;
-            }
+            2 => q.options.message = r.string()?,
             3 => q.copies = u32::from(r.word()?).max(1),
             4 => q.options.pages = Some((r.word()?, r.word()?)),
             // mediumHint: Medium (paper) of Paper (unknown, known size, other size).
@@ -160,9 +159,8 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                 let k = r.word()?;
                 q.options.release_key = (k != 0xffff).then_some(k);
             }
-            8 | 9 => {
-                r.bool()?;
-            }
+            8 => q.options.staple = r.bool()?,
+            9 => q.options.two_sided = r.bool()?,
             _ => return Ok(None),
         }
     }
@@ -242,14 +240,17 @@ impl Service {
                     }
                     let name = if q.name.is_empty() { "Untitled".to_string() } else { q.name.clone() };
                     match me.spooler.submit_with(&me.printer, &master, &name, &q.sender, q.copies, &q.options) {
-                        Ok(id) => {
+                        Ok(Submitted::Queued(id)) => {
                             let mut w = Writer::default();
                             for x in request_id(id) {
                                 w.word(x);
                             }
                             Outcome::Return(w.done())
                         }
-                        Err(crate::prefix::Error::Io(e)) if e.to_string().contains("full") => abort(SPOOLING_QUEUE_FULL),
+                        Ok(Submitted::QueueFull) => abort(SPOOLING_QUEUE_FULL),
+                        // SDS 14 `NSPrintImpl.Print` tells a full disk
+                        // from other troubles.
+                        Err(e) if e.is_full() => abort(INSUFFICIENT_SPOOL_SPACE),
                         Err(_) => abort(SYSTEM_ERROR),
                     }
                 };

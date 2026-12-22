@@ -3,6 +3,7 @@
 //! handling and status (Printing3.cr, program 4 version 3).
 
 use super::{Courier, Endpoint, Error, Reply};
+use crate::print::spooler::{Document, Priority};
 use crate::xns::courier::{Reader, Writer};
 use crate::xns::idp::Addr;
 use std::sync::Arc;
@@ -36,8 +37,8 @@ impl Failure {
                 1 => "insufficient spool space".into(),
                 2 => "invalid print parameters".into(),
                 3 => "master too large".into(),
-                4 => "service unavailable".into(),
-                5 => "medium unavailable".into(),
+                4 => "medium unavailable".into(),
+                5 => "service unavailable".into(),
                 6 => "spooling disabled".into(),
                 7 => "spooling queue full".into(),
                 8 => "system error".into(),
@@ -117,16 +118,49 @@ fn read_media(r: &mut Reader, papers: &mut Vec<u16>) -> std::result::Result<(), 
     Ok(())
 }
 
-/// Print [master, printAttributes, printOptions] -> printRequestID: the
-/// master as an immediate source, with its name, sender and copies.
-pub fn print(ep: &Arc<Endpoint>, at: Addr, master: &[u8], name: &str, sender: &str, copies: u32) -> Result<[u16; 5]> {
+/// Print's arguments for a document: the master as an immediate source,
+/// its name and sender, and every option its request gave that is not the
+/// default.  The release key stays out: a document sent on was released
+/// here.
+pub fn print_args(d: &Document) -> Vec<u8> {
+    let o = &d.options;
+    let mut n = 1;
+    let mut options = Writer::default();
+    options.word(3).word(d.copies.clamp(1, 0xffff) as u16);
+    if !o.recipient.is_empty() {
+        n += 1;
+        options.word(1).string(&o.recipient);
+    }
+    if !o.message.is_empty() {
+        n += 1;
+        options.word(2).string(&o.message);
+    }
+    if let Some((first, last)) = o.pages {
+        n += 1;
+        options.word(4).word(first).word(last);
+    }
+    if o.priority != Priority::Normal {
+        n += 1;
+        options.word(6).word(o.priority as u16);
+    }
+    for (option, asked) in [(8, o.staple), (9, o.two_sided)] {
+        if asked {
+            n += 1;
+            options.word(option).bool(true);
+        }
+    }
     let mut w = Writer::default();
-    // master: immediate source; attributes: printObjectName (0) and
-    // senderName (2); options: copyCount (3).
     w.word(1);
-    w.word(2).word(0).string(name).word(2).string(sender);
-    w.word(1).word(3).word(copies.clamp(1, 0xffff) as u16);
-    let results = call(ep, at, 0, &w.done(), Some(master))?;
+    w.word(2).word(0).string(&d.name).word(2).string(&d.sender);
+    w.word(n);
+    let mut args = w.done();
+    args.extend(options.done());
+    args
+}
+
+/// Print [master, printAttributes, printOptions] -> printRequestID.
+pub fn print(ep: &Arc<Endpoint>, at: Addr, master: &[u8], d: &Document) -> Result<[u16; 5]> {
+    let results = call(ep, at, 0, &print_args(d), Some(master))?;
     let mut r = Reader::new(&results);
     let mut id = [0u16; 5];
     for x in &mut id {

@@ -31,6 +31,7 @@ const MAX_COPIES: u32 = 100;
 const HISTORY: i64 = 2000;
 
 /// A document's status, as Printing's InterpressMasterStatus numbers it.
+/// 5, rejected, is one no Print Service of SDS gives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
     Pending = 0,
@@ -38,16 +39,15 @@ pub enum Status {
     Completed = 2,
     CompletedWithWarning = 3,
     Unknown = 4,
-    Rejected = 5,
     Aborted = 6,
     Canceled = 7,
     Held = 8,
 }
 
 impl Status {
-    /// Whether the document is done with: completed, aborted, rejected or canceled.
+    /// Whether the document is done with: completed, aborted or canceled.
     pub fn is_final(self) -> bool {
-        matches!(self, Status::Completed | Status::CompletedWithWarning | Status::Rejected | Status::Aborted | Status::Canceled)
+        matches!(self, Status::Completed | Status::CompletedWithWarning | Status::Aborted | Status::Canceled)
     }
 
     fn from_code(c: i64) -> Status {
@@ -56,7 +56,6 @@ impl Status {
             1 => Status::InProgress,
             2 => Status::Completed,
             3 => Status::CompletedWithWarning,
-            5 => Status::Rejected,
             6 => Status::Aborted,
             7 => Status::Canceled,
             8 => Status::Held,
@@ -72,7 +71,6 @@ impl Status {
             Status::Completed => "Completed",
             Status::CompletedWithWarning => "Completed with warnings",
             Status::Unknown => "Unknown",
-            Status::Rejected => "Rejected",
             Status::Aborted => "Aborted",
             Status::Canceled => "Canceled",
             Status::Held => "Held",
@@ -281,6 +279,13 @@ pub struct Options {
     /// a key other than 177777B on the job; the PS Executive's Release Job
     /// asks for the password).  None for 177777B, the default.
     pub release_key: Option<u16>,
+    /// What the sender says to go on the banner page (Printing's message;
+    /// SDS 14 `NSPrintImpl.Print` makes it the job's comment).
+    pub message: String,
+    /// Finishing only a Target Print Service may have: its copies stapled,
+    /// and printed on both sides.
+    pub staple: bool,
+    pub two_sided: bool,
     /// How the workstation it came from sends a color canvas.
     pub canvas: CanvasPixels,
 }
@@ -291,6 +296,15 @@ pub enum Release {
     Released,
     WrongPassword,
     NotHeld,
+}
+
+/// What became of a request to print.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Submitted {
+    /// It has this document ID.
+    Queued(i64),
+    /// The queue holds `MAX_QUEUE` documents already.
+    QueueFull,
 }
 
 const SCHEMA: &str = "
@@ -401,8 +415,8 @@ pub fn forwarding_text(f: &printing::Failure) -> &'static str {
         printing::Failure::Remote(0 | 9) => "Target Print Service busy.",
         printing::Failure::Remote(1) => "Insufficient space on Target Print Service.",
         printing::Failure::Remote(3) => "Document too large.",
-        printing::Failure::Remote(4) => "Target Print Service unavailable.",
-        printing::Failure::Remote(5) => "Requested paper size unavailable.",
+        printing::Failure::Remote(4) => "Requested paper size unavailable.",
+        printing::Failure::Remote(5) => "Target Print Service unavailable.",
         printing::Failure::Remote(6) => "Queuing disabled at Target Print Service.",
         printing::Failure::Remote(7) => "Target Print Service queue full.",
         printing::Failure::Remote(11) => "Connection error.",
@@ -435,7 +449,7 @@ impl Spooler {
         {
             // Prefixes made before these columns lack them.
             let c = db.lock();
-            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"), ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"), ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0")] {
+            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"), ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"), ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0"), ("documents", "comment", "TEXT NOT NULL DEFAULT ''"), ("documents", "staple", "INTEGER NOT NULL DEFAULT 0"), ("documents", "two_sided", "INTEGER NOT NULL DEFAULT 0")] {
                 let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
                 if !has {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
@@ -567,7 +581,7 @@ impl Spooler {
         let me = self.clone();
         std::thread::spawn(move || {
             if let Err(e) = me.print(&d) {
-                let _ = me.set_status(d.id, Status::Aborted, &e.to_string(), 0);
+                let _ = me.abort(&d, "was completed unsuccessfully", &e.to_string());
             }
         });
         Ok(id)
@@ -744,12 +758,15 @@ impl Spooler {
                     0xffff => None,
                     k => Some(k.clamp(0, 0xfffe) as u16),
                 },
+                message: r.get(16)?,
+                staple: r.get(17)?,
+                two_sided: r.get(18)?,
                 canvas: if r.get(15)? { CanvasPixels::Exchanged } else { CanvasPixels::AsSent },
             },
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -768,15 +785,18 @@ impl Spooler {
 
     /// Queue a master; the document's ID.
     pub fn submit(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32) -> Result<i64> {
-        self.submit_with(printer, master, name, sender, copies, &Options::default())
+        match self.submit_with(printer, master, name, sender, copies, &Options::default())? {
+            Submitted::Queued(id) => Ok(id),
+            Submitted::QueueFull => Err(Error::Io(std::io::Error::other("the queue is full"))),
+        }
     }
 
     /// Queue a master with what its request asks of the printing.
-    pub fn submit_with(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32, o: &Options) -> Result<i64> {
+    pub fn submit_with(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32, o: &Options) -> Result<Submitted> {
         let queued = self.documents(printer, false)?.len();
         if queued >= MAX_QUEUE {
             self.count(printer, Stat::QueueFailures);
-            return Err(Error::Io(std::io::Error::other("the queue is full")));
+            return Ok(Submitted::QueueFull);
         }
         let spool = self.dir(printer).join("spool");
         std::fs::create_dir_all(&spool)?;
@@ -786,7 +806,7 @@ impl Spooler {
             let mut c = self.db.lock();
             let t = c.transaction()?;
             t.execute(
-                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12)",
+                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15)",
                 params![
                     printer,
                     name,
@@ -799,7 +819,10 @@ impl Spooler {
                     o.recipient,
                     if o.release_key.is_some() { Status::Held as i64 } else { Status::Pending as i64 },
                     o.release_key.map_or(0xffff, i64::from),
-                    o.canvas == CanvasPixels::Exchanged
+                    o.canvas == CanvasPixels::Exchanged,
+                    o.message,
+                    o.staple,
+                    o.two_sided
                 ],
             )?;
             let id = t.last_insert_rowid();
@@ -808,7 +831,7 @@ impl Spooler {
             id
         };
         self.kick();
-        Ok(id)
+        Ok(Submitted::Queued(id))
     }
 
     /// Release a held document with its password: it joins the queue when
@@ -838,7 +861,7 @@ impl Spooler {
         if let Some(d) = self.document(id)?.filter(|d| d.sender != "Test Pattern") {
             match s {
                 Status::Completed | Status::CompletedWithWarning => self.count(&d.printer, Stat::Printed),
-                Status::Aborted | Status::Rejected | Status::Canceled => self.count(&d.printer, Stat::Aborted),
+                Status::Aborted | Status::Canceled => self.count(&d.printer, Stat::Aborted),
                 _ => {}
             }
         }
@@ -928,13 +951,29 @@ impl Spooler {
         Ok((t, status))
     }
 
+    /// Give a document up: `what` became of it goes to the server log, in
+    /// the words SDS 14 broadcasts it in (`StatusHandlerMsgUtilityImpl.
+    /// GetJobStatusMessage`), and `why` is kept with it.  SDS aborts a
+    /// master it cannot read (`NSPrintImpl.InternalGetRequestStatus` never
+    /// answers rejected).
+    fn abort(&self, d: &Document, what: &str, why: &str) -> Result<()> {
+        self.set_status(d.id, Status::Aborted, why, 0)?;
+        self.note(&format!("**\"{}\" {what}.", d.name));
+        Ok(())
+    }
+
+    /// Put a line in the server log, which the Executives show.
+    fn note(&self, line: &str) {
+        if let Some(log) = self.log.lock().unwrap_or_else(|p| p.into_inner()).as_ref() {
+            log(line);
+        }
+    }
+
     /// Record the forwarding status; a change goes to the server log.
     fn set_forwarding(&self, printer: &str, t: &Target, status: &str) {
         if t.forwarding != status {
             let _ = self.db.lock().execute("UPDATE targets SET forwarding = ?2 WHERE printer = ?1", params![printer, status]);
-            if let Some(log) = self.log.lock().unwrap_or_else(|p| p.into_inner()).as_ref() {
-                log(&format!("**Forwarding status = {status}"));
-            }
+            self.note(&format!("**Forwarding status = {status}"));
         }
     }
 
@@ -945,14 +984,14 @@ impl Spooler {
         let master = match std::fs::read(self.spool_file(d)) {
             Ok(m) => m,
             Err(e) => {
-                self.set_status(d.id, Status::Rejected, &e.to_string(), 0)?;
+                self.abort(d, "cannot be processed and has been aborted", &e.to_string())?;
                 return Ok(true);
             }
         };
         let client = self.client.lock().unwrap_or_else(|p| p.into_inner()).upgrade();
         let outcome = match client {
             None => Err(printing::Failure::Net(crate::xns::client::Error::Detached)),
-            Some(ep) => printing::print(&ep, t.addr(), &master, &d.name, &d.sender, d.copies),
+            Some(ep) => printing::print(&ep, t.addr(), &master, d),
         };
         if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
             let _ = std::fs::remove_file(self.spool_file(d));
@@ -1022,15 +1061,15 @@ impl Spooler {
             interpress::render(m, &fonts, medium, p.model.colors(), d.options.canvas, &mut |r| pages.push(r.into_page(interpress::DPI as f32))).map(|warnings| (pages, warnings))
         };
         let outcome = match master {
-            Err(e) => Err(e.to_string()),
-            Ok(m) => render(&m).map_err(|e: interpress::Error| e.to_string()),
+            Err(e) => Err(("cannot be processed and has been aborted", e.to_string())),
+            Ok(m) => render(&m).map_err(|e: interpress::Error| ("is a badly structured Interpress master and has been aborted", e.to_string())),
         };
         let _ = std::fs::remove_file(self.spool_file(d));
         if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
             return Ok(());
         }
         match outcome {
-            Err(e) => self.set_status(d.id, Status::Rejected, &e, 0),
+            Err((what, why)) => self.abort(d, what, &why),
             Ok((pages, warnings)) => {
                 let chosen = d.options.pages.map_or(0..pages.len(), |range| selected(range, pages.len()));
                 let when = self.local_time();
@@ -1039,7 +1078,7 @@ impl Spooler {
                     Banner::Suppressed => None,
                     b => {
                         let to = if d.options.recipient.is_empty() { &d.sender } else { &d.options.recipient };
-                        let m = super::pages::banner(&d.name, to, &when.date_string(), p.name.split(':').next().unwrap_or(""));
+                        let m = super::pages::banner(&d.name, to, &d.options.message, &when.date_string(), p.name.split(':').next().unwrap_or(""));
                         render(&m).ok().map(|(pages, _)| (b, pages))
                     }
                 };
@@ -1106,7 +1145,7 @@ impl Spooler {
                         *g = false;
                     }
                     Err(e) => {
-                        let _ = s.set_status(d.id, Status::Aborted, &e.to_string(), 0);
+                        let _ = s.abort(&d, "was completed unsuccessfully", &e.to_string());
                     }
                 },
                 None => {

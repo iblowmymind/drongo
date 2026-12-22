@@ -30,14 +30,16 @@ fn page(body: impl FnOnce(Master) -> Master) -> Vec<u8> {
     body(m).op(RBRACE).op(END).0
 }
 
-/// The banner page: who sent what, when, to which Print Service.
-pub fn banner(document: &str, sender: &str, when: &str, printer: &str) -> Vec<u8> {
+/// The banner page: who sent what, when, to which Print Service, and the
+/// message the sender gave.
+pub fn banner(document: &str, sender: &str, message: &str, when: &str, printer: &str) -> Vec<u8> {
     page(|m| {
         let m = rect(m, 75, 950, 700, 6);
         let m = text(m, "Modern", 36, 100, 850, if sender.is_empty() { "Unknown sender" } else { sender });
         let m = text(m, "Modern", 14, 100, 760, &format!("Document: {document}"));
         let m = text(m, "Modern", 14, 100, 720, &format!("Printed: {when}"));
         let m = text(m, "Modern", 14, 100, 680, &format!("Print Service: {printer}"));
+        let m = if message.is_empty() { m } else { text(m, "Modern", 14, 100, 590, message) };
         rect(m, 75, 640, 700, 6)
     })
 }
@@ -132,6 +134,15 @@ mod tests {
     }
 
     #[test]
+    fn the_sender_s_message_is_printed_on_the_banner_page() {
+        let page = |message| banner("Memo", "Tom Sawyer", message, "today", "Dover");
+        assert_ne!(page("Read this first"), page(""));
+        assert_eq!(pages_with_ink(&page("Read this first")), 1);
+        let has = |m: &[u8]| m.windows(15).any(|w| w == b"Read this first");
+        assert!(has(&page("Read this first")));
+    }
+
+    #[test]
     fn text_makes_a_page_per_page_of_lines_upright_or_turned() {
         let lines: Vec<String> = (0..100).map(|i| format!("Line {i}")).collect();
         let font = TextFont { family: "Elite", points: 10 };
@@ -143,7 +154,7 @@ mod tests {
     #[test]
     fn the_banner_and_every_test_pattern_image_as_one_page_with_ink_on_it() {
         let mut masters: Vec<Vec<u8>> = TEST_PATTERNS.iter().map(|n| test_pattern(n).unwrap()).collect();
-        masters.push(banner("Memo", "Smith:PARC:Xerox", "6-Apr-87 14:01:51", "Daisy"));
+        masters.push(banner("Memo", "Smith:PARC:Xerox", "", "6-Apr-87 14:01:51", "Daisy"));
         for m in masters {
             assert_eq!(pages_with_ink(&m), 1);
         }
