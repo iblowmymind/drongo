@@ -101,23 +101,23 @@ MSExtInterfaceImpl.31	DistSvcConfig	match	hours, minutes and seconds since the s
 MSExtInterfaceImpl.65	DistSvcConfig	match	two digits: the `{:02}` in `uptime`
 MSExtInterfaceImpl.6	DistSvcConfig	match	one operation's numbers: `policy.read`
 MSExtInterfaceImpl.10	DistSvcConfig	match	the object's own name; not found and failed are told apart: `lookup` in `user`
-MSHeapScavenger.0	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.6	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.7	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.12	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.9	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.8	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.13	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.14	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.5	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.16	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.11	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.3	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.2	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.10	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.1	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.4	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSHeapScavenger.15	DistSvcConfig	todo	module n/a: Mail Service heap file repair
+MSHeapScavenger.0	DistSvcConfig	glue	an empty record and the heap
+MSHeapScavenger.6	DistSvcConfig	differs	opens the heap's file, its chain and the express file; Drongo's one database file has no parts to put together again
+MSHeapScavenger.7	DistSvcConfig	differs	reads every page's headers and counts its fragments, "Bad hdr." for a bad one; SQLite pages are kept whole by its journal
+MSHeapScavenger.12	DistSvcConfig	differs	orders the fragments by object and level; no fragments here
+MSHeapScavenger.9	DistSvcConfig	differs	drops an object with no beginning, no end or a missing part; a Drongo message is one row with its part files
+MSHeapScavenger.8	DistSvcConfig	differs	frees one page by moving it to the last free place; SQLite reuses pages itself
+MSHeapScavenger.13	DistSvcConfig	differs	moves the page being read out of the writer's way; nothing is rewritten in place here
+MSHeapScavenger.14	DistSvcConfig	differs	finds a word of an object among its fragments; a part file is read from any byte
+MSHeapScavenger.5	DistSvcConfig	differs	writes all objects packed one after another; SQLite's VACUUM has that place and is not needed
+MSHeapScavenger.16	DistSvcConfig	differs	writes a full page and begins the next with a continuation header; no such pages
+MSHeapScavenger.11	DistSvcConfig	differs	makes MS.chain, the list of free segments, anew; SQLite keeps its own free list
+MSHeapScavenger.3	DistSvcConfig	differs	virtual memory for the repair's tables; no repair
+MSHeapScavenger.2	DistSvcConfig	differs	gives that memory back; no repair
+MSHeapScavenger.10	DistSvcConfig	differs	the four steps with their times on the console; no repair to report
+MSHeapScavenger.1	DistSvcConfig	differs	the repair's own heap size, before and after; no repair
+MSHeapScavenger.4	DistSvcConfig	differs	tells the operator there is no room to repair and waits for ever; Drongo never stops so
+MSHeapScavenger.15	DistSvcConfig	differs	"Repairing the <1> database..." and whether it could; a damaged SQLite file makes `Store::open` fail with its reason
 MSLookupsImpl.0	DistSvcConfig	glue	module start: two zones and an empty record of the service's data
 MSLookupsImpl.10	DistSvcConfig	glue	the address of that record
 MSLookupsImpl.12	DistSvcConfig	differs	decodes the two built-in keys the Mail Service asks the Clearinghouse with; Drongo asks its own Clearinghouse directly and another with the server's own key
@@ -175,12 +175,12 @@ MSLookupsImpl.2	DistSvcConfig	glue	a conversation in the name of someone given
 MSLookupsImpl.7	DistSvcConfig	match	what a Clearinghouse's answer means for mail: done, no such name, bad name, no property, not now: `Router::look`, `ask`
 MSLookupsImpl.3	DistSvcConfig	match	changes the item, or adds the property when it was missing or of the other kind: `Database::set_item`
 MSLookupsImpl.56	DistSvcConfig	glue	the two calls of SetRHs
-MSMessageKeysImpl.0	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
-MSMessageKeysImpl.5	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
-MSMessageKeysImpl.3	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
-MSMessageKeysImpl.1	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
-MSMessageKeysImpl.2	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
-MSMessageKeysImpl.4	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
+MSMessageKeysImpl.0	DistSvcConfig	match	"Show sizes (this takes longer)" in the text of the command itself: `show sizes` in ms.rs
+MSMessageKeysImpl.5	DistSvcConfig	glue	gives the message handle
+MSMessageKeysImpl.3	DistSvcConfig	glue	reads the texts from MailService.messages, else uses those built in
+MSMessageKeysImpl.1	DistSvcConfig	match	texts 0-121 built in; the ones Drongo says were compared with the commands that say them, such as `restore` and `shutdown`
+MSMessageKeysImpl.2	DistSvcConfig	match	texts 122-243 built in, "Mail Service name is <1>." and "Opening Mail Service database." the last ones added: `begin`
+MSMessageKeysImpl.4	DistSvcConfig	match	texts 244 on built in, the reports' reasons among them: `noSuchRecipient` and the rest in old/from_new.rs
 MSNetMgtCourierImpl.0	DistSvcConfig	glue	module start: at most 100 mailboxes a call, and SDS's name for the servers of the Clearinghouse
 MSNetMgtCourierImpl.43	DistSvcConfig	glue	a manager's tool asks for a mailbox and turns the answers 1 to 4 into its errors 4, 3, 2 and 7; Drongo has no such tool
 MSNetMgtCourierImpl.53	DistSvcConfig	glue	the tool's side of deleting a mailbox, with answers 1 to 4 as its errors 3, 2, 5 and 6
@@ -249,86 +249,86 @@ MSNetMgtCourierImpl.13	DistSvcConfig	differs	version 1's statistics without the 
 MSNetMgtCourierImpl.32	DistSvcConfig	match	the list, then the release as a string: `statistics` (test the_other_servers_the_statistics_and_the_processes_are_told)
 MSNetMgtCourierImpl.12	DistSvcConfig	match	a BOOLEAN: arm 10 of `manage`
 MSNetMgtCourierImpl.26	DistSvcConfig	match	a key, whether allowed, the limit, and six words that are not used: arm 11 of `manage`
-MSRestartImpl.0	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.8	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.10	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.17	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.22	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.19	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.27	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.20	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.21	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.18	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.23	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.16	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.15	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.4	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.14	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.12	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.24	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.3	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.11	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.26	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.13	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.9	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.1	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.2	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.25	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.5	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.6	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.7	DistSvcConfig	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSScavengeImpl.0	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.3	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.6	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.2	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.4	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.5	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.8	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.7	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.1	DistSvcConfig	todo	module n/a: Mail Service file check and rebuild
+MSRestartImpl.0	DistSvcConfig	glue	globals at rest; SDS also reads the private server and logging entries of its profile
+MSRestartImpl.8	DistSvcConfig	match	"Mail Service", "MS", its commands, status and start with the Executive, and service 50 with network management: `Service::Mail` in `COMMANDS` and `begin`
+MSRestartImpl.10	DistSvcConfig	match	whether the service is on the server at all: `installed` in `expunge_service`
+MSRestartImpl.17	DistSvcConfig	match	the service's own commands besides the Mail ones: `Service::Gateway` and gateway.rs commands under the Mail Service
+MSRestartImpl.22	DistSvcConfig	differs	a Mail Service that takes no posting from clients, set by another program on the server; an administrator does it with a limit of the operation, `policy.set`
+MSRestartImpl.19	DistSvcConfig	match	not running, stopped or started: `state`
+MSRestartImpl.27	DistSvcConfig	glue	hands the status on to the Executive
+MSRestartImpl.20	DistSvcConfig	differs	a small mail database beside a Clearinghouse whose server has no Mail Service, for its update mail; Drongo's Clearinghouse has one copy of a domain and mails no updates
+MSRestartImpl.21	DistSvcConfig	differs	deletes the small one's files once the Clearinghouse goes too; there are none
+MSRestartImpl.18	DistSvcConfig	fixed	enters the name, address and property, then prints and logs which service it is: `register`, `begin` (test starting_the_mail_service_says_so)
+MSRestartImpl.23	DistSvcConfig	match	the Mail Service's name can be no other than its server's; there is no question that offers another
+MSRestartImpl.16	DistSvcConfig	differs	SDS's NoteInit on the terminal: repair, restore, expand or initialize, with the texts for a broken database; Drongo starts what it has, `Store::open`
+MSRestartImpl.15	DistSvcConfig	fixed	the registration, the whole database and the settings go: `expunge_service`, `erase` (test an_expunged_mail_service_leaves_no_queued_mail_and_no_backup_parameters)
+MSRestartImpl.4	DistSvcConfig	glue	zones and the lookup module, once
+MSRestartImpl.14	DistSvcConfig	fixed	"Mail Service name is <1>." was never said: `begin` (test starting_the_mail_service_says_so)
+MSRestartImpl.12	DistSvcConfig	differs	asks for a new or enlarged database's pages within what the disk leaves; not asked here
+MSRestartImpl.24	DistSvcConfig	glue	prints a text with up to three numbers
+MSRestartImpl.3	DistSvcConfig	differs	to a multiple of six pages, a heap segment; SQLite has its own pages
+MSRestartImpl.11	DistSvcConfig	glue	goes over the kept registration to delete it
+MSRestartImpl.26	DistSvcConfig	glue	says delete for the registration found
+MSRestartImpl.13	DistSvcConfig	match	opens the database, or restores it from the drawer: "Opening Mail Service database." in `run_service`, `restore`; making and enlarging are not steps in Drongo
+MSRestartImpl.9	DistSvcConfig	fixed	"Xerox NS Mail Service <name>" and "Version of ..." in the log at each start, which Drongo did not write: `starting` in server.rs (no test)
+MSRestartImpl.1	DistSvcConfig	differs	11.2 converts an older release's database here, SDS nothing; Drongo reads no Xerox heap file
+MSRestartImpl.2	DistSvcConfig	differs	keeps start time, address and name as an object in the database; Drongo keeps the start in `opened` and the name with the server
+MSRestartImpl.25	DistSvcConfig	differs	notes where that object is; there is none
+MSRestartImpl.5	DistSvcConfig	differs	reads that object back, or an empty one of version 3; there is none
+MSRestartImpl.6	DistSvcConfig	glue	frees what was read of that object
+MSRestartImpl.7	DistSvcConfig	differs	that object's layout, in no message or file others read
+MSScavengeImpl.0	DistSvcConfig	glue	an empty record of the four files, and the name pattern "MS.*"
+MSScavengeImpl.3	DistSvcConfig	differs	which state the last start ended in; Drongo's store has no such state, SQLite finishes or undoes a cut-off change by itself
+MSScavengeImpl.6	DistSvcConfig	glue	copies the kept state out
+MSScavengeImpl.2	DistSvcConfig	differs	whether MS.data, MS.chain, MS.Mailboxes and MS.objectDir are there and the ones last used; Drongo has one file, opened by `Db::open`
+MSScavengeImpl.4	DistSvcConfig	differs	pages of MS.data, for the size question; Show Status takes the file's own size
+MSScavengeImpl.5	DistSvcConfig	fixed	every file goes when the service is expunged: `erase` (test an_expunged_mail_service_leaves_no_queued_mail_and_no_backup_parameters)
+MSScavengeImpl.8	DistSvcConfig	glue	says delete for the kept state
+MSScavengeImpl.7	DistSvcConfig	match	deletes each file listed: the emptied tables and `remove_parts`
+MSScavengeImpl.1	DistSvcConfig	differs	writes the start's state (starting, running, being repaired) for the next start to read; Drongo needs none
 MSStatsImpl.0	DistSvcConfig	match	table of limits 2, 10, 60 minutes, 3, 8, 24 hours, 3, 7 days and longer: `DELAYS`
 MSStatsImpl.2	DistSvcConfig	match	one more in the first row whose limit is not exceeded: `Stats::waited`
 MSStatsImpl.5	DistSvcConfig	match	whole pages, first row that holds them, 1, 2, 4 and so on: `Stats::received`; SDS's 16 rows are `LENGTH_ROWS`
 MSStatsImpl.3	DistSvcConfig	match	each row's share of its column in percent: `delay_percents`
 MSStatsImpl.4	DistSvcConfig	match	each row's share of all messages: `length_percents` joins SDS's last seven as 11.2's one
 MSStatsImpl.1	DistSvcConfig	match	times 100, half the total added, divided, 0 of nothing: `percent`
-MailboxConversionImpl.0	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.28	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.33	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.22	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.30	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.10	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.20	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.29	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.23	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.21	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.36	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.5	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.32	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.31	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.27	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.26	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.34	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.35	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.12	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.19	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.17	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.15	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.13	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.16	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.25	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.3	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.14	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.24	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.8	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.6	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.4	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.18	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.11	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.9	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.7	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.2	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
-MailboxConversionImpl.1	DistSvcConfig	todo	module n/a: converts an older Mail Service mailbox file (MS.Mailboxes) at restart
+MailboxConversionImpl.0	DistSvcConfig	differs	converting the mailbox file of a release before 11: an empty state; Drongo reads no Xerox database file
+MailboxConversionImpl.28	DistSvcConfig	differs	converting the mailbox file of a release before 11: the whole conversion of MS.Mailboxes to objects; Drongo reads no Xerox database file
+MailboxConversionImpl.33	DistSvcConfig	differs	converting the mailbox file of a release before 11: one mailbox found or made by name; Drongo reads no Xerox database file
+MailboxConversionImpl.22	DistSvcConfig	differs	converting the mailbox file of a release before 11: looks a name up in the tree of mailboxes; Drongo reads no Xerox database file
+MailboxConversionImpl.30	DistSvcConfig	differs	converting the mailbox file of a release before 11: notes the mailbox with the name sought; Drongo reads no Xerox database file
+MailboxConversionImpl.10	DistSvcConfig	differs	converting the mailbox file of a release before 11: compares two names; Drongo reads no Xerox database file
+MailboxConversionImpl.20	DistSvcConfig	differs	converting the mailbox file of a release before 11: adds a name to the tree; Drongo reads no Xerox database file
+MailboxConversionImpl.29	DistSvcConfig	differs	converting the mailbox file of a release before 11: notes a name added meanwhile; Drongo reads no Xerox database file
+MailboxConversionImpl.23	DistSvcConfig	differs	converting the mailbox file of a release before 11: an empty mailbox of the new layout with its page lists; Drongo reads no Xerox database file
+MailboxConversionImpl.21	DistSvcConfig	differs	converting the mailbox file of a release before 11: goes over all mailboxes of the tree; Drongo reads no Xerox database file
+MailboxConversionImpl.36	DistSvcConfig	differs	converting the mailbox file of a release before 11: calls the caller for one mailbox; Drongo reads no Xerox database file
+MailboxConversionImpl.5	DistSvcConfig	differs	converting the mailbox file of a release before 11: the letters a name can begin with, as the tree key; Drongo reads no Xerox database file
+MailboxConversionImpl.32	DistSvcConfig	differs	converting the mailbox file of a release before 11: the key of one name; Drongo reads no Xerox database file
+MailboxConversionImpl.31	DistSvcConfig	differs	converting the mailbox file of a release before 11: one letter of the key, in five bits; Drongo reads no Xerox database file
+MailboxConversionImpl.27	DistSvcConfig	differs	converting the mailbox file of a release before 11: reads every page and sorts it by first or later page of a mailbox; Drongo reads no Xerox database file
+MailboxConversionImpl.26	DistSvcConfig	differs	converting the mailbox file of a release before 11: writes one mailbox anew with its messages; Drongo reads no Xerox database file
+MailboxConversionImpl.34	DistSvcConfig	differs	converting the mailbox file of a release before 11: adds a message to the page, beginning another when full; Drongo reads no Xerox database file
+MailboxConversionImpl.35	DistSvcConfig	differs	converting the mailbox file of a release before 11: reads the messages of an old page and what of them is known or deleted; Drongo reads no Xerox database file
+MailboxConversionImpl.12	DistSvcConfig	differs	converting the mailbox file of a release before 11: a new page of the new layout; Drongo reads no Xerox database file
+MailboxConversionImpl.19	DistSvcConfig	differs	converting the mailbox file of a release before 11: marks the first page as the mailbox finished; Drongo reads no Xerox database file
+MailboxConversionImpl.17	DistSvcConfig	differs	converting the mailbox file of a release before 11: an old page as a record; Drongo reads no Xerox database file
+MailboxConversionImpl.15	DistSvcConfig	differs	converting the mailbox file of a release before 11: an empty list of pages; Drongo reads no Xerox database file
+MailboxConversionImpl.13	DistSvcConfig	differs	converting the mailbox file of a release before 11: puts a page in its place in the list; Drongo reads no Xerox database file
+MailboxConversionImpl.16	DistSvcConfig	differs	converting the mailbox file of a release before 11: makes the page list longer; Drongo reads no Xerox database file
+MailboxConversionImpl.25	DistSvcConfig	differs	converting the mailbox file of a release before 11: adds a page at the end of the list; Drongo reads no Xerox database file
+MailboxConversionImpl.3	DistSvcConfig	differs	converting the mailbox file of a release before 11: calls the caller for each page of a list; Drongo reads no Xerox database file
+MailboxConversionImpl.14	DistSvcConfig	differs	converting the mailbox file of a release before 11: empties a list of pages; Drongo reads no Xerox database file
+MailboxConversionImpl.24	DistSvcConfig	differs	converting the mailbox file of a release before 11: opens MS.Mailboxes and a map of its pages; Drongo reads no Xerox database file
+MailboxConversionImpl.8	DistSvcConfig	differs	converting the mailbox file of a release before 11: closes the file and the map; Drongo reads no Xerox database file
+MailboxConversionImpl.6	DistSvcConfig	differs	converting the mailbox file of a release before 11: frees an old page; Drongo reads no Xerox database file
+MailboxConversionImpl.4	DistSvcConfig	differs	converting the mailbox file of a release before 11: writes a page as free; Drongo reads no Xerox database file
+MailboxConversionImpl.18	DistSvcConfig	differs	converting the mailbox file of a release before 11: takes a free page from the map; Drongo reads no Xerox database file
+MailboxConversionImpl.11	DistSvcConfig	differs	converting the mailbox file of a release before 11: marks a page used; Drongo reads no Xerox database file
+MailboxConversionImpl.9	DistSvcConfig	differs	converting the mailbox file of a release before 11: marks a page free; Drongo reads no Xerox database file
+MailboxConversionImpl.7	DistSvcConfig	differs	converting the mailbox file of a release before 11: reads a page; Drongo reads no Xerox database file
+MailboxConversionImpl.2	DistSvcConfig	differs	converting the mailbox file of a release before 11: marks a page changed; Drongo reads no Xerox database file
+MailboxConversionImpl.1	DistSvcConfig	differs	converting the mailbox file of a release before 11: lets a page go; Drongo reads no Xerox database file
 MailboxImpl.0	DistSvcConfig	glue	module start: the mailbox file's zone, monitor and empty page tables
 MailboxImpl.42	DistSvcConfig	differs	finds every mailbox by reading the mailbox file's pages at start; `Store::open` opens a database that lists them
 MailboxImpl.40	DistSvcConfig	differs	finishes a compaction cut short and counts new and all messages again; `deliveries` counts them when asked, so nothing can be out of step
@@ -457,41 +457,41 @@ MailboxMgrImpl.24	DistSvcConfig	glue	the backup stream's header, a version and a
 MailboxMgrImpl.4	DistSvcConfig	glue	a mailbox's record in the backup stream
 MailboxMgrImpl.20	DistSvcConfig	glue	a message's record in the backup stream
 MailboxMgrImpl.9	DistSvcConfig	match	the layout of an update between Mail Services: `read_update`, which passes over a kind it doesn't know
-MSBackDoorImpl.0	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.1	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.3	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.2	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.4	DistSvcConfig	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSDatabaseConversionImpl.0	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.23	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.13	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.28	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.8	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.27	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.17	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.25	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.20	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.5	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.14	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.26	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.18	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.3	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.29	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.12	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.24	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.15	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.11	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.10	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.6	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.19	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.1	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.2	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.21	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.16	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.9	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.7	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.22	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSDatabaseConversionImpl.4	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
+MSBackDoorImpl.0	DistSvcConfig	glue	the courier zone
+MSBackDoorImpl.1	DistSvcConfig	match	mail the server posts itself, from the service's own name and without a client: `post` and `create` in mail.rs
+MSBackDoorImpl.3	DistSvcConfig	glue	hands its recipients on, one by one
+MSBackDoorImpl.2	DistSvcConfig	match	mail the server reads out of a mailbox and deletes, as when a mailbox is moved: `deliveries` and `delete_mailbox`; the nine at a time are 11.2's own pause
+MSBackDoorImpl.4	DistSvcConfig	glue	keeps the first message found
+MSDatabaseConversionImpl.0	DistSvcConfig	differs	converting the messages of a release before 11: an empty state; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.23	DistSvcConfig	differs	converting the messages of a release before 11: the conversion of old messages and queues in ten steps; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.13	DistSvcConfig	differs	converting the messages of a release before 11: counts each old object as used; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.28	DistSvcConfig	differs	converting the messages of a release before 11: one such object; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.8	DistSvcConfig	differs	converting the messages of a release before 11: frees the old objects of every type; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.27	DistSvcConfig	differs	converting the messages of a release before 11: one object freed; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.17	DistSvcConfig	differs	converting the messages of a release before 11: collects the messages on the old queues; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.25	DistSvcConfig	differs	converting the messages of a release before 11: one queued message with its recipients; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.20	DistSvcConfig	differs	converting the messages of a release before 11: collects the messages named by mailbox pages; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.5	DistSvcConfig	differs	converting the messages of a release before 11: adds an entry to a queue file; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.14	DistSvcConfig	differs	converting the messages of a release before 11: writes a queued message in the new form and queues it; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.26	DistSvcConfig	differs	converting the messages of a release before 11: keeps the new recipients object; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.18	DistSvcConfig	differs	converting the messages of a release before 11: points a mailbox entry at the new message; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.3	DistSvcConfig	differs	converting the messages of a release before 11: one message with all that refer to it, in a tree; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.29	DistSvcConfig	differs	converting the messages of a release before 11: finds a message in that tree; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.12	DistSvcConfig	differs	converting the messages of a release before 11: writes every message in the new form and corrects what refers to it; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.24	DistSvcConfig	differs	converting the messages of a release before 11: keeps the new message object; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.15	DistSvcConfig	differs	converting the messages of a release before 11: frees the messages the conversion made useless; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.11	DistSvcConfig	differs	converting the messages of a release before 11: makes the nine queue files, empty; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.10	DistSvcConfig	differs	converting the messages of a release before 11: closes the queue file; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.6	DistSvcConfig	differs	converting the messages of a release before 11: a new page of a queue file; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.19	DistSvcConfig	differs	converting the messages of a release before 11: reads a page of a queue file; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.1	DistSvcConfig	differs	converting the messages of a release before 11: marks a queue page changed; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.2	DistSvcConfig	differs	converting the messages of a release before 11: lets a queue page go; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.21	DistSvcConfig	differs	converting the messages of a release before 11: a mailbox page as a record; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.16	DistSvcConfig	differs	converting the messages of a release before 11: opens MS.Mailboxes; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.9	DistSvcConfig	differs	converting the messages of a release before 11: closes MS.Mailboxes; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.7	DistSvcConfig	differs	converting the messages of a release before 11: reads a mailbox page; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.22	DistSvcConfig	differs	converting the messages of a release before 11: marks a mailbox page changed; Drongo keeps no Xerox heap to convert
+MSDatabaseConversionImpl.4	DistSvcConfig	differs	converting the messages of a release before 11: lets a mailbox page go; Drongo keeps no Xerox heap to convert
 MSMessageMgtImpl.0	DistSvcConfig	glue	module start: zones and five empty buffer places
 MSMessageMgtImpl.21	DistSvcConfig	differs	registers the counts of reports sent, statistics 108 and 109; not among those `statistics` gives
 MSMessageMgtImpl.5	DistSvcConfig	glue	a 510-word buffer to copy a message body through
@@ -777,12 +777,12 @@ InbasketServerImpl.6	DistSvcConfig	glue	swaps the two words of a length out of t
 InbasketServerImpl.27	DistSvcConfig	match	program 18 version 2 is exported by `Programs` through `Service::call_inbasket`, beside version 1
 InbasketServerImpl.18	DistSvcConfig	glue	registers ExportInbasket with the module that starts the mail programs
 MailErrorsForBackwardCompatibilityImpl.0	DistSvcConfig,MailStubConfig	glue	only exports the version 1 and 4 error signals
-MailServerDispatcherImpl.0	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.1	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.2	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.3	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.4	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.5	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
+MailServerDispatcherImpl.0	DistSvcConfig	glue	an empty list of programs and sessions
+MailServerDispatcherImpl.1	DistSvcConfig	glue	has each mail program export itself; Drongo's are named in `Programs::answer`
+MailServerDispatcherImpl.2	DistSvcConfig	glue	puts a program on that list
+MailServerDispatcherImpl.3	DistSvcConfig	match	credentials checked for this service, then a session with its token, or too many: `credentials` and `open` in `call_transport`
+MailServerDispatcherImpl.4	DistSvcConfig	differs	finds the session by token and handle and checks a strong verifier again on every call; Drongo finds it by its token alone, `with`
+MailServerDispatcherImpl.5	DistSvcConfig	match	the program answers Packet Exchange on the mail socket too: `MAIL_SOCKET` and `expedited`
 MailTransportServerImpl.0	DistSvcConfig	glue	Module start: copies the two session lifetimes and the heaps, then registers its exporter
 MailTransportServerImpl.5	DistSvcConfig	match	Version 4 goes through the old protocol's conversion, 5 straight to Dispatch, any other is refused; `call_transport`, noSuchVersion 4 to 5
 MailTransportServerImpl.29	DistSvcConfig	glue	Frees version 4's arguments and results
@@ -1405,15 +1405,15 @@ InbasketExtrasImpl.8	MailStubConfig	glue	frees an envelope and its body part fla
 InbasketExtrasImpl.1	MailStubConfig	match	MailCheck and MailPoll go expedited first and over Courier when the answer is OtherError 0: `inbasket_needs_courier`
 InbasketExtrasImpl.2	MailStubConfig	match	only a Logon's result holds a session: `Service::write_session`
 InbasketExtrasImpl.4	MailStubConfig	match	each of the ten procedures carries a new verifier, a session's or a name's: `Service::read_session` and `credentials` read it where it stands
-MSPatternsImpl.0	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.6	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.3	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.2	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.1	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.8	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.7	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.4	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MSPatternsImpl.5	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
+MSPatternsImpl.0	MailStubConfig	glue	nothing to set up
+MSPatternsImpl.6	MailStubConfig	match	a string against a pattern, "*" alone at once: `matches`
+MSPatternsImpl.3	MailStubConfig	match	the same with the pattern unpacked by the caller, and the character that begins it without an accent: `matches` over `folded`
+MSPatternsImpl.2	MailStubConfig	match	the same with the string unpacked by the caller: `matches`
+MSPatternsImpl.1	MailStubConfig	fixed	a "*" takes any run but one that ends after an accent, and letters match in either case: `matches` (test a_star_does_not_part_an_accent_from_its_letter)
+MSPatternsImpl.8	MailStubConfig	match	three parts, the object first: `covers`; the answer is the same in any order
+MSPatternsImpl.7	MailStubConfig	match	the three parts with their unpacked patterns: `covers`
+MSPatternsImpl.4	MailStubConfig	match	the match over two unpacked strings, trying each place after a "*": `matches` goes back to the last star only
+MSPatternsImpl.5	MailStubConfig	match	a string as codes with its capitals made small: `folded`
 MailStreamImpl.0	MailStubConfig	glue	main body: the client's heap
 MailStreamImpl.15	MailStubConfig	match	each old recipient becomes an RName with its place in the list and a report wanted: Drongo's version 4 post does the same in src/xns/mail/old.rs
 MailStreamImpl.3	MailStubConfig	match	old names become RNames in order: `rname_list` in src/mail/old.rs

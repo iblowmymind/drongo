@@ -161,11 +161,11 @@ MailFormatImpl.SelectParameters	sds14	match	the form of each second-group type, 
 MailFormatImpl.SerializeDefinedAttributes	sds14	differs	cuts attribute 19 to 2,000 bytes on writing; Drongo composes none of these attributes
 MailFormatImpl.SerializePrimaryAttributes	sds14	fixed	13, 5, 3, 4, 7, 2, 10, 1 and none that is empty (test a_heading_leaves_out_what_is_empty_and_lists_replies_first_as_sds_does)
 MailFormatImpl.SerializeUserDefinedAttributes	sds14,sds12~	differs	users' attributes last; Drongo composes none
-XPatternsImpl.XPatternsImpl	sds14,sds12	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
-XPatternsImpl.MatchPatternAndLiteralStrings	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
-XPatternsImpl.MatchPart	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
-XPatternsImpl.GetChar	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
-XPatternsImpl.MatchPatternAndLiteralNames	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
+XPatternsImpl.XPatternsImpl	sds14,sds12	glue	nothing to set up but the names of its interface
+XPatternsImpl.MatchPatternAndLiteralStrings	sds14,sds12~	match	a whole string against a whole pattern, always without regard to case: `matches`
+XPatternsImpl.MatchPart	sds14,sds12~	differs	a "*" may end between an accent and its letter in SDS; Drongo keeps the two together as 11.2 does (`matches`, test a_star_does_not_part_an_accent_from_its_letter)
+XPatternsImpl.GetChar	sds14,sds12~	match	one code, made small unless case counts: `lower_case`
+XPatternsImpl.MatchPatternAndLiteralNames	sds14,sds12~	match	organization, domain, then object, ending at the first that differs: `covers`
 MailCommonCourierImpl.MailCommonCourierImpl	sds14,sds12~	glue	Module start; sets the mail socket, 26
 MailCommonCourierImpl.GetSocket	sds14,sds12	match	The socket for expedited mail calls is 26; MAIL_SOCKET
 MailCommonCourierImpl.DescribeAuthPair	sds14,sds12~	match	Credentials, then the verifier; `Service::credentials`
@@ -440,23 +440,23 @@ MSExtInterfaceImpl.PutStorageStatus	sds14	match	pages used, all pages, percent f
 MSExtInterfaceImpl.PutUptime	sds14	match	hours, minutes and seconds since the start: `format::uptime`
 MSExtInterfaceImpl.ReadPolicyControl	sds14,sds12~	match	one operation's numbers: `policy.read`
 MSExtInterfaceImpl.ResolveAlias	sds14	match	the object's own name; not found and failed are told apart: `lookup` in `user`
-MSHeapScavenger.MSHeapScavenger	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.OpenAndCheckLocalFiles	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.CreateDataStructure1	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.CreateDataStructure2	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.CheckObjects	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.EmptyPage	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.MoveReaderPage	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.AssignReaderValues	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.ShuffleObjects	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.WriteBuffer	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.RebuildChain	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.AllocateSpace	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.FreeSpace	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.ReconstructHeap	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.ShowSpaceUsage	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.SpaceError	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSHeapScavenger.ScavengeDatabase	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
+MSHeapScavenger.MSHeapScavenger	sds14,sds12~	glue	an empty record and the heap
+MSHeapScavenger.OpenAndCheckLocalFiles	sds14,sds12~	differs	opens the heap's file, its chain and the express file; Drongo's one database file has no parts to put together again
+MSHeapScavenger.CreateDataStructure1	sds14	differs	reads every page's headers and counts its fragments, "Bad hdr." for a bad one; SQLite pages are kept whole by its journal
+MSHeapScavenger.CreateDataStructure2	sds14	differs	orders the fragments by object and level; no fragments here
+MSHeapScavenger.CheckObjects	sds14	differs	drops an object with no beginning, no end or a missing part; a Drongo message is one row with its part files
+MSHeapScavenger.EmptyPage	sds14	differs	frees one page by moving it to the last free place; SQLite reuses pages itself
+MSHeapScavenger.MoveReaderPage	sds14	differs	moves the page being read out of the writer's way; nothing is rewritten in place here
+MSHeapScavenger.AssignReaderValues	sds14	differs	finds a word of an object among its fragments; a part file is read from any byte
+MSHeapScavenger.ShuffleObjects	sds14	differs	writes all objects packed one after another; SQLite's VACUUM has that place and is not needed
+MSHeapScavenger.WriteBuffer	sds14	differs	writes a full page and begins the next with a continuation header; no such pages
+MSHeapScavenger.RebuildChain	sds14	differs	makes MS.chain, the list of free segments, anew; SQLite keeps its own free list
+MSHeapScavenger.AllocateSpace	sds14,sds12~	differs	virtual memory for the repair's tables; no repair
+MSHeapScavenger.FreeSpace	sds14,sds12~	differs	gives that memory back; no repair
+MSHeapScavenger.ReconstructHeap	sds14	differs	the four steps with their times on the console; no repair to report
+MSHeapScavenger.ShowSpaceUsage	sds14	differs	the repair's own heap size, before and after; no repair
+MSHeapScavenger.SpaceError	sds14,sds12~	differs	tells the operator there is no room to repair and waits for ever; Drongo never stops so
+MSHeapScavenger.ScavengeDatabase	sds14,sds12~	differs	"Repairing the <1> database..." and whether it could; a damaged SQLite file makes `Store::open` fail with its reason
 MSLookupsImpl.MSLookupsImpl	sds14,sds12~	glue	module start: two zones and an empty record of the service's data
 MSLookupsImpl.GetMSData	sds14,sds12	glue	the address of that record
 MSLookupsImpl.Init	sds14,sds12~	differs	decodes the two built-in keys the Mail Service asks the Clearinghouse with; Drongo asks its own Clearinghouse directly and another with the server's own key
@@ -585,91 +585,91 @@ MSNetMgtCourierImpl.DescribeNewGetStatisticsResults	sds14,sds12~	match	the list,
 MSNetMgtCourierImpl.DescribeArray#8	sds14	match	each row a word, two BOOLEANs and three LONGs: the last loop of `statistics`
 MSNetMgtCourierImpl.DescribeGetLoggingResults	sds14,sds12~	match	a BOOLEAN: arm 10 of `manage`
 MSNetMgtCourierImpl.DescribeSetPolicyArgs	sds14	match	a key, whether allowed, the limit, and six words that are not used: arm 11 of `manage`
-MSRestartImpl.MSRestartImpl	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.InUse	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ResetInUse	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.AnnounceMailService	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.Destroy	sds14,sds12	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.Connect	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.Disconnect	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.InitMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.Cleanup	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ValidateCHEntry	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.Cleanup#2	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ShowServiceProfile	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.Cleanup#3	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.LexicalAnalyzer	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.ErrorScan	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.ChangeServiceProfile	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.Cleanup#4	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.processor	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.verify	sds14	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.confirm	sds14,sds12	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.ChangeDesc	sds14	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
-MSRestartImpl.ChangeMSName	sds14	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.SetMSName	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.GetProfileValue	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.GetNameEntry	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.GetDescEntry	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.GetKeyEntry	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.SetProfileValue	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ServiceReInitProc	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.ServiceInitProc	sds14	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.MSInstalled	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.CHSInstalled	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.RegisterSpecialCmds	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.SetPrivateServer	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.GetStatus	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.SetDegenerateMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ResetDegenerateMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.StartDegenerateMS	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.IsDegenerateMSStarted	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ExpungeDegenerateMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.SelfRegister	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.Cleanup#5	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.GetAttrs	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.NoteInit	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.PrintExpandedMsg	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.GetChoiceItem	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.GetSize	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.GetExpandSize	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.processor#2	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.verifyMS	sds14,sds12~	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
-MSRestartImpl.verifyFS	sds14,sds12~	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
-MSRestartImpl.verifyFD	sds14	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
-MSRestartImpl.CheckAccessList	sds14	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
-MSRestartImpl.Cleanup#6	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.RestoreCleanup	sds14,sds12~	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
-MSRestartImpl.DeleteProfileName	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.Expunge	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
-MSRestartImpl.Cleanup#7	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.InitVitals	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.PrintMyName	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.QueryHeapParams	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.RoundDown	sds14,sds12	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.StartHeap	sds14	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
-MSRestartImpl.Cleanup#8	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.IsEmpty	sds14,sds12~	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
-MSRestartImpl.proc	sds14,sds12	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.WriteStartedEntry	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ConvertMSData	sds14,sds12	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.WriteMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.Keep	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.ReadMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.FreeMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.DescribeNewMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.GetValue	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.EnableLogging	sds14,sds12~	fixed	src/mail/log.rs
-MSRestartImpl.DisableLogging	sds14,sds12~	fixed	src/mail/log.rs
-MSRestartImpl.LoggingEnabled	sds14,sds12~	fixed	src/mail/log.rs
-MSRestartImpl.StartTrap	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSScavengeImpl.MSScavengeImpl	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
-MSScavengeImpl.Init	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
-MSScavengeImpl.CheckMSFiles	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
-MSScavengeImpl.CurrentHeapSize	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
-MSScavengeImpl.SmashFiles	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
-MSScavengeImpl.ListProc	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
-MSScavengeImpl.WriteMSData	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSRestartImpl.MSRestartImpl	sds14	glue	globals at rest; SDS also reads the private server and logging entries of its profile
+MSRestartImpl.InUse	sds14,sds12~	differs	refuses a second start dialogue at once; Drongo's start asks nothing, and `run_service` answers `AlreadyRun`
+MSRestartImpl.ResetInUse	sds14,sds12~	differs	lets the next start dialogue in, of which Drongo has none
+MSRestartImpl.AnnounceMailService	sds14,sds12~	match	"Mail Service", "MS", its commands, status and start with the Executive, and service 50 with network management: `Service::Mail` in `COMMANDS` and `begin`
+MSRestartImpl.Destroy	sds14,sds12	match	nothing when the client goes, as in Drongo
+MSRestartImpl.Connect	sds14,sds12~	glue	allots a window's own data
+MSRestartImpl.Disconnect	sds14,sds12~	glue	frees a window's own data
+MSRestartImpl.InitMS	sds14,sds12~	match	registers the service when the server starts, under the kept name and description: `register` from the server's own start
+MSRestartImpl.Cleanup	sds14,sds12~	glue	frees InitMS's names
+MSRestartImpl.ValidateCHEntry	sds14,sds12~	match	enters the name, address and property 10004 again and is content whether made or changed: `register`
+MSRestartImpl.Cleanup#2	sds14,sds12~	glue	frees ValidateCHEntry's names and identity
+MSRestartImpl.ShowServiceProfile	sds14,sds12~	differs	lists the service's name, description and logging in a window; the 11.2 terminal shows the server's profile, whose name the service has
+MSRestartImpl.Cleanup#3	sds14,sds12~	glue	frees the window text
+MSRestartImpl.LexicalAnalyzer	sds14,sds12~	differs	scans the edited profile text for section brackets and comments; Drongo's profile is not a text file
+MSRestartImpl.ErrorScan	sds14,sds12~	differs	one character of that scan: brackets and parentheses must pair, a dash pair begins a comment
+MSRestartImpl.ChangeServiceProfile	sds14,sds12~	differs	a dialogue for the description and "msLogging"; in Drongo the server's description and `set_logging` (LogWatch, network management)
+MSRestartImpl.Cleanup#4	sds14,sds12~	glue	frees the dialogue's description
+MSRestartImpl.processor	sds14,sds12~	glue	does nothing
+MSRestartImpl.verify	sds14	differs	refuses an ill-formed description with "Malformed name"; no such dialogue on the terminal
+MSRestartImpl.confirm	sds14,sds12	glue	keeps the yes or no of the logging question
+MSRestartImpl.ChangeDesc	sds14	differs	enters a new description at once; Drongo's follows the server's at `register`
+MSRestartImpl.ChangeMSName	sds14	differs	deletes the old entry and makes one of the new name, or puts the old one back; Drongo's Mail Service has its server's name, as 11.2 refuses to rename it
+MSRestartImpl.SetMSName	sds14,sds12~	match	the service's own name in what it answers and writes: `here` in ms.rs
+MSRestartImpl.GetProfileValue	sds14	match	the kept name, description and logging choice: the server's profile and `logging`
+MSRestartImpl.GetNameEntry	sds14,sds12~	glue	copies the name entry read
+MSRestartImpl.GetDescEntry	sds14,sds12~	glue	copies the description entry read
+MSRestartImpl.GetKeyEntry	sds14	glue	copies the two words of the key read
+MSRestartImpl.SetProfileValue	sds14	differs	writes name, description, logging and key in MS.profile; Drongo's are the server's, in config.db
+MSRestartImpl.ServiceReInitProc	sds14,sds12~	match	registers again under the kept name when the server is told to: `register`, creating nothing that is there
+MSRestartImpl.ServiceInitProc	sds14	match	a new service gets a new key with its entry: `register` makes one only `strong_key` finds none
+MSRestartImpl.MSInstalled	sds14,sds12~	match	whether the service is on the server at all: `installed` in `expunge_service`
+MSRestartImpl.CHSInstalled	sds14,sds12~	differs	asked so that expunging leaves a Clearinghouse's part of the shared database; Drongo's Clearinghouse has a database of its own
+MSRestartImpl.RegisterSpecialCmds	sds14,sds12~	match	the service's own commands besides the Mail ones: `Service::Gateway` and gateway.rs commands under the Mail Service
+MSRestartImpl.SetPrivateServer	sds14,sds12~	differs	a Mail Service that takes no posting from clients, set by another program on the server; an administrator does it with a limit of the operation, `policy.set`
+MSRestartImpl.GetStatus	sds14,sds12~	match	not running, stopped or started: `state`
+MSRestartImpl.SetDegenerateMS	sds14,sds12~	differs	marks a Mail Service that only serves its server's Clearinghouse; Drongo's Clearinghouse mails nothing
+MSRestartImpl.ResetDegenerateMS	sds14,sds12~	differs	unmarks it when the real service starts; no such state here
+MSRestartImpl.StartDegenerateMS	sds14	differs	a small mail database beside a Clearinghouse whose server has no Mail Service, for its update mail; Drongo's Clearinghouse has one copy of a domain and mails no updates
+MSRestartImpl.IsDegenerateMSStarted	sds14,sds12~	differs	whether that small one runs; never here
+MSRestartImpl.ExpungeDegenerateMS	sds14,sds12~	differs	deletes the small one's files once the Clearinghouse goes too; there are none
+MSRestartImpl.SelfRegister	sds14,sds12~	fixed	enters the name, address and property, then prints and logs which service it is: `register`, `begin` (test starting_the_mail_service_says_so)
+MSRestartImpl.Cleanup#5	sds14,sds12~	glue	frees SelfRegister's names
+MSRestartImpl.GetAttrs	sds14	differs	pages the volume and the heap may take; SQLite's file grows by itself
+MSRestartImpl.NoteInit	sds14	differs	SDS's start window: new, restored, repaired or enlarged database with its size; Drongo opens the one it has and makes one when there is none (`Store::open`)
+MSRestartImpl.PrintExpandedMsg	sds14	differs	a text with one or two numbers for the size question, which is not asked
+MSRestartImpl.GetChoiceItem	sds14	differs	the choice among the four ways to start, which is not asked
+MSRestartImpl.GetSize	sds14	differs	1,500 pages unless a new database's size is given; no size here
+MSRestartImpl.GetExpandSize	sds14	differs	300 pages unless the enlargement is given; no size here
+MSRestartImpl.processor#2	sds14,sds12~	glue	does nothing for the start window
+MSRestartImpl.verifyMS	sds14,sds12~	match	the backed-up service's name: a wrong one finds no backup, `Problem::NoBackup` in `restore`
+MSRestartImpl.verifyFS	sds14,sds12~	match	a name without property 10000 is "No such File Service in Clearinghouse.": `Problem::NoSuchService`
+MSRestartImpl.verifyFD	sds14	match	opens the drawer as the user, whose failure it tells in Backup's words: `Problem::from` in `restore`
+MSRestartImpl.CheckAccessList	sds14	differs	SDS wants the user on the drawer's list with every right; in Drongo whoever may read the backup may restore it, else `Problem::NoRights`
+MSRestartImpl.Cleanup#6	sds14,sds12~	glue	frees the start window's texts
+MSRestartImpl.RestoreCleanup	sds14,sds12~	glue	frees the restore window's names and drawer
+MSRestartImpl.DeleteProfileName	sds14,sds12~	match	the name entry goes when only the Mail Service leaves: `expunge_service` removes the service's profile entries
+MSRestartImpl.Expunge	sds14,sds12~	fixed	the registration, the whole database and the settings go: `expunge_service`, `erase` (test an_expunged_mail_service_leaves_no_queued_mail_and_no_backup_parameters)
+MSRestartImpl.Cleanup#7	sds14,sds12~	glue	frees Expunge's names
+MSRestartImpl.InitVitals	sds14,sds12~	glue	zones and the lookup module, once
+MSRestartImpl.PrintMyName	sds14,sds12~	fixed	"Mail Service name is <1>." was never said: `begin` (test starting_the_mail_service_says_so)
+MSRestartImpl.QueryHeapParams	sds14	differs	asks for a new or enlarged database's pages within what the disk leaves; not asked here
+MSRestartImpl.RoundDown	sds14,sds12	differs	to a multiple of six pages, a heap segment; SQLite has its own pages
+MSRestartImpl.StartHeap	sds14	match	opens the database, or restores it from the drawer: "Opening Mail Service database." in `run_service`, `restore`; making and enlarging are not steps in Drongo
+MSRestartImpl.Cleanup#8	sds14,sds12~	glue	frees StartHeap's names and identity
+MSRestartImpl.IsEmpty	sds14,sds12~	differs	whether files of an earlier database are left before a new one is made; Drongo does not make one over another
+MSRestartImpl.proc	sds14,sds12	glue	notes that a file was listed
+MSRestartImpl.WriteStartedEntry	sds14,sds12~	fixed	"Xerox NS Mail Service <name>" and "Version of ..." in the log at each start, which Drongo did not write: `starting` in server.rs (no test)
+MSRestartImpl.ConvertMSData	sds14,sds12	differs	11.2 converts an older release's database here, SDS nothing; Drongo reads no Xerox heap file
+MSRestartImpl.WriteMSObject	sds14,sds12~	differs	keeps start time, address and name as an object in the database; Drongo keeps the start in `opened` and the name with the server
+MSRestartImpl.Keep	sds14,sds12~	differs	notes where that object is; there is none
+MSRestartImpl.ReadMSObject	sds14,sds12~	differs	reads that object back, or an empty one of version 3; there is none
+MSRestartImpl.FreeMSObject	sds14,sds12~	glue	frees what was read of that object
+MSRestartImpl.DescribeNewMSObject	sds14,sds12~	differs	that object's layout, in no message or file others read
+MSRestartImpl.GetValue	sds14,sds12~	match	one yes or no of the profile, no when missing: `logging`
+MSRestartImpl.EnableLogging	sds14,sds12~	match	on: `set_logging`
+MSRestartImpl.DisableLogging	sds14,sds12~	match	off: `set_logging` with false
+MSRestartImpl.LoggingEnabled	sds14,sds12~	match	asked before each line: `logging` in `write` of log.rs
+MSRestartImpl.StartTrap	sds14	match	reads the logging choice as the service loads: LogWatch's `keeps`; the private server entry is not kept
+MSScavengeImpl.MSScavengeImpl	sds14	glue	an empty record of the four files, and the name pattern "MS.*"
+MSScavengeImpl.Init	sds14,sds12~	differs	which state the last start ended in; Drongo's store has no such state, SQLite finishes or undoes a cut-off change by itself
+MSScavengeImpl.CheckMSFiles	sds14	differs	whether MS.data, MS.chain, MS.Mailboxes and MS.objectDir are there and the ones last used; Drongo has one file, opened by `Db::open`
+MSScavengeImpl.CurrentHeapSize	sds14,sds12~	differs	pages of MS.data, for the size question; Show Status takes the file's own size
+MSScavengeImpl.SmashFiles	sds14,sds12~	fixed	every file goes when the service is expunged: `erase` (test an_expunged_mail_service_leaves_no_queued_mail_and_no_backup_parameters)
+MSScavengeImpl.ListProc	sds14,sds12~	match	deletes each file listed: the emptied tables and `remove_parts`
+MSScavengeImpl.WriteMSData	sds14	differs	writes the start's state (starting, running, being repaired) for the next start to read; Drongo needs none
 MSStatsImpl.MSStatsImpl	sds14	match	table of limits 2, 10, 60 minutes, 3, 8, 24 hours, 3, 7 days and longer: `DELAYS`
 MSStatsImpl.NoteDelay	sds14	match	delivered, read or deleted for the caller that has no names for them: `Fate`
 MSStatsImpl.NewNoteDelay	sds14	match	one more in the first row whose limit is not exceeded: `Stats::waited`
@@ -847,11 +847,11 @@ MailboxMgrImpl.DescribeArray	sds14	glue	the message records after it
 MailboxMgrImpl.DescribeMsgRep	sds14,sds12~	glue	a message's record in the backup stream
 MailboxMgrImpl.DescribeArray#2	sds14	glue	the words of its deleted-part marks
 MailboxMgrImpl.DescribeMSMessage	sds14	match	the layout of an update between Mail Services: `read_update`, which passes over a kind it doesn't know
-MSBackDoorImpl.MSBackDoorImpl	sds14,sds12~	match	test posting and reading by command; no counterpart needed: src/mail.rs post
-MSBackDoorImpl.PostMail	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
-MSBackDoorImpl.NoteRecps	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
-MSBackDoorImpl.ReadMail	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
-MSBackDoorImpl.EnumProc	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
+MSBackDoorImpl.MSBackDoorImpl	sds14,sds12~	glue	the courier zone
+MSBackDoorImpl.PostMail	sds14	match	mail the server posts itself, from the service's own name and without a client: `post` and `create` in mail.rs
+MSBackDoorImpl.NoteRecps	sds14	glue	hands its recipients on, one by one
+MSBackDoorImpl.ReadMail	sds14	match	mail the server reads out of a mailbox and deletes, as when a mailbox is moved: `deliveries` and `delete_mailbox`; the nine at a time are 11.2's own pause
+MSBackDoorImpl.EnumProc	sds14	glue	keeps the first message found
 MSMessageMgtImpl.MSMessageMgtImpl	sds14,sds12~	glue	module start: zones and five empty buffer places
 MSMessageMgtImpl.Init	sds14,sds12~	differs	registers the counts of reports sent, statistics 108 and 109; not among those `statistics` gives
 MSMessageMgtImpl.GetBuffer	sds14	glue	a 510-word buffer to copy a message body through
@@ -1135,12 +1135,12 @@ InbasketServerImpl.ScanEncodedList	sds14,sds12~	glue	walks an envelope's items u
 InbasketServerImpl.HereIsAttribute	sds14,sds12~	glue	reads one item's words into a block for the callback
 InbasketServerImpl.ExportInbasket	sds14,sds12~	match	program 18 version 2 is exported by `Programs` through `Service::call_inbasket`, beside version 1
 InbasketServerImpl.StartTrap	sds14,sds12~	glue	registers ExportInbasket with the module that starts the mail programs
-MailServerDispatcherImpl.MailServerDispatcherImpl	sds14,sds12~	glue	Courier export and start-up order
-MailServerDispatcherImpl.InitProtocols	sds14,sds12~	glue	Courier export and start-up order
-MailServerDispatcherImpl.RegisterProtocolExporter	sds14,sds12~	glue	Courier export and start-up order
-MailServerDispatcherImpl.NewSession	sds14,sds12~	match	credentials checked, session table full is ServiceError
-MailServerDispatcherImpl.Enter	sds14,sds12~	differs	a session is known by its token; SDS checks a strong verifier again on each call
-MailServerDispatcherImpl.ExportProgram	sds14	glue	Courier export and start-up order
+MailServerDispatcherImpl.MailServerDispatcherImpl	sds14,sds12~	glue	an empty list of programs and sessions
+MailServerDispatcherImpl.InitProtocols	sds14,sds12~	glue	has each mail program export itself; Drongo's are named in `Programs::answer`
+MailServerDispatcherImpl.RegisterProtocolExporter	sds14,sds12~	glue	puts a program on that list
+MailServerDispatcherImpl.NewSession	sds14,sds12~	match	credentials checked for this service, then a session with its token, or too many: `credentials` and `open` in `call_transport`
+MailServerDispatcherImpl.Enter	sds14,sds12~	differs	finds the session by token and handle and checks a strong verifier again on every call; Drongo finds it by its token alone, `with`
+MailServerDispatcherImpl.ExportProgram	sds14	match	the program answers Packet Exchange on the mail socket too: `MAIL_SOCKET` and `expedited`
 MailTransportServerImpl.MailTransportServerImpl	sds14,sds12~	glue	Module start: copies the two session lifetimes and the heaps, then registers its exporter
 MailTransportServerImpl.Dispatcher	sds14,sds12~	match	Version 4 goes through the old protocol's conversion, 5 straight to Dispatch, any other is refused; `call_transport`, noSuchVersion 4 to 5
 MailTransportServerImpl.cleanup	sds14,sds12~	glue	Frees version 4's arguments and results
