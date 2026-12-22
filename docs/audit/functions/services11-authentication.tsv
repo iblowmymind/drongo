@@ -1,84 +1,84 @@
 # function	copies	status	note
-AuthRemoteProgramImpl.13	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.5	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.3	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.1	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.10	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.15	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.6	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.7	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.8	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.9	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.2	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.11	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.14	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.18	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.0	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.4	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.16	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.17	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.12	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthServerOpsImpl.10	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.7	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.12	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.17	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.14	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.24	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.9	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.18	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.23	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.8	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.34	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.6	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.5	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.1	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.20	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.13	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.22	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.29	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.28	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.25	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.30	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.27	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.15	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.2	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.4	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.3	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.26	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.19	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.0	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.32	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.16	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.21	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.31	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.33	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.11	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-KeyStoreImpl.17	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.12	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.19	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.20	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.15	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.11	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.10	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.14	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.2	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.3	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.13	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.9	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.16	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.1	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.18	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.5	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.8	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.26	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.4	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.27	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.6	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.21	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.22	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.7	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.23	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.24	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.25	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.0	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-SharedKeysKeysImpl.0	DistSvcConfig	todo	module n/a: shared keys holder
+AuthRemoteProgramImpl.13	DistSvcConfig	match	GetStrongCredentials' arguments: initiator, recipient, nonce; a sequence of words back; `serve` 1
+AuthRemoteProgramImpl.5	DistSvcConfig	match	CheckSimpleCredentials' arguments, and a BOOLEAN back; `serve` 2
+AuthRemoteProgramImpl.3	DistSvcConfig	match	Procedures 1 to 8, 9 refused with its switch off, NoSuchProcedure for the rest; `serve`. The refusal when too many calls run is entry 4's
+AuthRemoteProgramImpl.1	DistSvcConfig	match	CallError from the server's internal codes: 0 tooBusy, 2 to 4 as they are, 5 badKey, 6 accessRightsInsufficient, 7 and 8 already registered, 9 and 10 the domain, 11 badName, 12 databaseFull, else other; `CallProblem` and `call_error`
+AuthRemoteProgramImpl.10	DistSvcConfig	match	AuthenticationError with the problem as it is; `auth_error`
+AuthRemoteProgramImpl.15	DistSvcConfig	match	A broadcast for procedure 0 without arguments is answered with this server's address, anything else in a packet isn't; `serve` 0
+AuthRemoteProgramImpl.6	DistSvcConfig	match	CreateStrongKey's arguments: credentials, verifier, name, the key sealed with the conversation key; `serve` 3
+AuthRemoteProgramImpl.7	DistSvcConfig	match	ChangeStrongKey's arguments: credentials, verifier and the sealed key; `serve` 4
+AuthRemoteProgramImpl.8	DistSvcConfig	match	DeleteStrongKey's arguments: credentials, verifier, name; `serve` 5
+AuthRemoteProgramImpl.9	DistSvcConfig	match	CreateSimpleKey's arguments: credentials, verifier, name, the hash; `serve` 6
+AuthRemoteProgramImpl.2	DistSvcConfig	match	ChangeSimpleKey's arguments: credentials, verifier, the new hash, and no name; `serve` 7
+AuthRemoteProgramImpl.11	DistSvcConfig	match	DeleteSimpleKey's arguments: credentials, verifier, name; `serve` 8
+AuthRemoteProgramImpl.14	DistSvcConfig	differs	Logs "Rejected call from <address> (Too busy)"; Drongo refuses no call for that
+AuthRemoteProgramImpl.18	DistSvcConfig	glue	Network and host in entry 14's line
+AuthRemoteProgramImpl.0	DistSvcConfig	glue	Module start: the program's heap, and procedure 9 switched off
+AuthRemoteProgramImpl.4	DistSvcConfig	differs	"Incoming Requests" of the class "auth requests": how many calls may run at once. Drongo gives each call a thread and refuses none
+AuthRemoteProgramImpl.16	DistSvcConfig	match	Exports program 14 by Courier and by packet; `Programs` in xns/mod.rs
+AuthRemoteProgramImpl.17	DistSvcConfig	match	Withdraws both when the service stops; `Programs` asks whether the service runs
+AuthRemoteProgramImpl.12	DistSvcConfig	match	TradeProxyForCredentials' arguments; procedure 9 is switched off in every server, so `serve` answers NoSuchProcedure too
+AuthServerOpsImpl.10	DistSvcConfig	match	GetStrongCredentials: the initiator's key and distinguished name first, then the recipient's key, a day of life; `strong_credentials`
+AuthServerOpsImpl.7	DistSvcConfig	match	Makes strong credentials: conversation key, expiry and initiator sealed for the recipient; those, the nonce, the recipient and the conversation key sealed for the initiator, both padded to whole blocks; `strong_credentials`
+AuthServerOpsImpl.12	DistSvcConfig	match	CheckSimpleCredentials: strong ones are inappropriateCredentials, no key simpleKeyDoesNotExist [initiator], a wrong or malformed hash FALSE; `serve` 2, test `check_simple_credentials_answers_false_for_a_wrong_password_and_an_error_for_no_key`
+AuthServerOpsImpl.17	DistSvcConfig	match	ChangeSimpleKey: simple credentials will do, the caller's own name; `change_key`, test `a_user_changes_their_own_simple_key_with_simple_credentials`
+AuthServerOpsImpl.14	DistSvcConfig	match	ChangeStrongKey: strong credentials, the caller's own name; `change_key`, KeyOp::Change
+AuthServerOpsImpl.24	DistSvcConfig	match	CreateSimpleKey: entry 8, the hash as sent; `change_key` with KeyValue::Simple
+AuthServerOpsImpl.9	DistSvcConfig	match	CreateStrongKey: entry 8, then the key store; `change_key` with KeyValue::Strong
+AuthServerOpsImpl.18	DistSvcConfig	match	DeleteSimpleKey: entry 5, then the key store; `change_key` with Key::Simple
+AuthServerOpsImpl.23	DistSvcConfig	match	DeleteStrongKey: entry 5, then the key store; `change_key` with Key::Strong
+AuthServerOpsImpl.8	DistSvcConfig	match	A creation's caller: strong credentials always, and the caller's own conversation with the Clearinghouse so that their rights count; `serve` 3 to 8 and `change_key`
+AuthServerOpsImpl.34	DistSvcConfig	match	Entry 8's look at the initiator's strong key, with which the sealed new key's conversation is opened; `check` has already opened it in `serve`
+AuthServerOpsImpl.6	DistSvcConfig	match	A change's caller: simple credentials are inappropriate only for a strong key; the sealed key is opened with the conversation key; `serve` 3 to 8
+AuthServerOpsImpl.5	DistSvcConfig	match	A deletion's caller: strong credentials, a name that exists (else other), and the caller is that name or one of the domain's administrators (else accessRightsInsufficient); `change_key`, KeyOp::Delete
+AuthServerOpsImpl.1	DistSvcConfig	glue	Appends a text to a log line
+AuthServerOpsImpl.20	DistSvcConfig	differs	Logs each GetStrongCredentials with both names and its milliseconds; Drongo tells only of refusals, with their reason
+AuthServerOpsImpl.13	DistSvcConfig	differs	Logs a traded proxy with its milliseconds; that procedure is never on
+AuthServerOpsImpl.22	DistSvcConfig	differs	Logs each CheckSimpleCredentials with the credentials and hash; Drongo tells of a name without a key and never the hash
+AuthServerOpsImpl.29	DistSvcConfig	differs	Logs a created strong key's name. As entry 15
+AuthServerOpsImpl.28	DistSvcConfig	differs	Logs a changed strong key's name. As entry 15
+AuthServerOpsImpl.25	DistSvcConfig	differs	Logs a deleted strong key's name. As entry 15
+AuthServerOpsImpl.30	DistSvcConfig	differs	Logs a created simple key's name. As entry 15
+AuthServerOpsImpl.27	DistSvcConfig	differs	Logs a changed simple key's name. As entry 15
+AuthServerOpsImpl.15	DistSvcConfig	differs	Logs a deleted simple key's name; Drongo keeps no line for key changes, as on SDS 14
+AuthServerOpsImpl.2	DistSvcConfig	glue	Appends a number to a log line
+AuthServerOpsImpl.4	DistSvcConfig	glue	Appends a name's bytes to a log line
+AuthServerOpsImpl.3	DistSvcConfig	glue	Appends a name in quotes to a log line, or NIL
+AuthServerOpsImpl.26	DistSvcConfig	differs	Credentials in a log line, their kind and first words. Drongo names the user
+AuthServerOpsImpl.19	DistSvcConfig	differs	A verifier's words in a log line; Drongo never writes a verifier to its log
+AuthServerOpsImpl.0	DistSvcConfig	glue	Module start: opens the server's own identity with the built-in key and finds its address
+AuthServerOpsImpl.32	DistSvcConfig	glue	Service start: entries 16 and 21
+AuthServerOpsImpl.16	DistSvcConfig	glue	Gives a local client the procedures directly instead of by Courier
+AuthServerOpsImpl.21	DistSvcConfig	glue	Opens the service's "AS" log when it starts
+AuthServerOpsImpl.31	DistSvcConfig	glue	Takes entry 16's direct procedures back
+AuthServerOpsImpl.33	DistSvcConfig	glue	Closes the service's log
+AuthServerOpsImpl.11	DistSvcConfig	match	Trades a proxy for credentials, for procedure 9 only, which no server has on; `serve` refuses it
+KeyStoreImpl.17	DistSvcConfig	match	The initiator's strong key, errors about argument 1; `strong_credentials`
+KeyStoreImpl.12	DistSvcConfig	differs	A name's strong key and distinguished name; the well-known names have built-in keys, even as initiators, where Drongo has its own key and takes them as recipients only (`strong_credentials`)
+KeyStoreImpl.19	DistSvcConfig	match	The recipient's strong key, errors about argument 2; `strong_credentials`
+KeyStoreImpl.20	DistSvcConfig	match	The initiator's simple key or simpleKeyDoesNotExist; `serve` 2
+KeyStoreImpl.15	DistSvcConfig	match	A name's simple key, none if the property isn't there, and other errors apart; `Database::simple_key`
+KeyStoreImpl.11	DistSvcConfig	differs	Reads a property as the server and opens its value; `key_row` and `Sealer::open`
+KeyStoreImpl.10	DistSvcConfig	glue	Layout of property 7: time, hash, mark
+KeyStoreImpl.14	DistSvcConfig	differs	A simple key's value is right if its mark is; `Sealer::open` tells a wrong one
+KeyStoreImpl.2	DistSvcConfig	match	A key's name is no well-known one, has no pattern and its parts are at most 20, 20 and 40 bytes; `is_well_known` and `check_name`
+KeyStoreImpl.3	DistSvcConfig	differs	Opens a conversation with the Clearinghouse as the caller or the server; Drongo calls its database directly
+KeyStoreImpl.13	DistSvcConfig	match	The well-known names: Authentication, Clearinghouse and Mail Service of CHServers:CHServers; `is_well_known`
+KeyStoreImpl.9	DistSvcConfig	glue	Layout of property 6: time, key, mark, version
+KeyStoreImpl.16	DistSvcConfig	differs	A strong key's value is right if its parity, mark and version are, else the key does not exist; `Sealer::open` tells a wrong one
+KeyStoreImpl.1	DistSvcConfig	match	The Clearinghouse's answer and the operation to a CallProblem: tooBusy, keysUnavailable, databaseFull, not there, already there, badName and the domain's two, a refusal for rights as other; `change_key`, test `key_updates_answer_with_the_key_stores_errors`. Drongo's Clearinghouse is in the same program, so it is never busy or away
+KeyStoreImpl.18	DistSvcConfig	match	CreateStrongKey: parity first, else badKey; `change_key`, test `a_strong_key_with_a_byte_of_even_parity_is_bad_key`
+KeyStoreImpl.5	DistSvcConfig	differs	Seals time, key and the mark 12345 as property 6's value; a sealed column too
+KeyStoreImpl.8	DistSvcConfig	match	Creates a key's property: a name that can't have one, then a key already there, then the caller's rights; `change_key`, KeyOp::Create, test `key_updates_answer_with_the_key_stores_errors`. The access list it puts on the property is the keys table being apart
+KeyStoreImpl.26	DistSvcConfig	match	CreateSimpleKey's property and operation; `change_key` with KeyValue::Simple
+KeyStoreImpl.4	DistSvcConfig	differs	Seals time, hash and the mark 56789 as property 7's value; Drongo's keys table has a sealed column of its own
+KeyStoreImpl.27	DistSvcConfig	match	ChangeStrongKey: parity first, else badKey, then the change; `change_key`, KeyOp::Change
+KeyStoreImpl.6	DistSvcConfig	match	Changes a key's property as the service itself, so the user needs no right; a name that can't have a key counts as not there; `change_key`, KeyOp::Change
+KeyStoreImpl.21	DistSvcConfig	match	ChangeSimpleKey's property and operation; `change_key` with Key::Simple
+KeyStoreImpl.22	DistSvcConfig	match	DeleteStrongKey's property and operation; `change_key` with Key::Strong
+KeyStoreImpl.7	DistSvcConfig	match	Deletes a key's property as the service itself, after AuthServerOpsImpl.5 has checked the caller; `change_key`, KeyOp::Delete
+KeyStoreImpl.23	DistSvcConfig	match	DeleteSimpleKey's property and operation; `change_key` with Key::Simple
+KeyStoreImpl.24	DistSvcConfig	match	Property 6's value from a password for the Executive's Add User; `set_password` with `crypto::strong_key`
+KeyStoreImpl.25	DistSvcConfig	match	Property 7's value from a password for the Executive's Add User; `set_password` with `authentication::hash`
+KeyStoreImpl.0	DistSvcConfig	glue	Module start: the heap for keys read
+SharedKeysKeysImpl.0	DistSvcConfig	differs	The DES keys every Services server has built in for the well-known names and for sealing keys in the Clearinghouse; Drongo seals with the prefix's own key (`Sealer`) and has none of these
