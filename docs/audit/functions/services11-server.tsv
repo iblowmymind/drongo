@@ -645,7 +645,7 @@ FileOpsCImpl.17	ServicesBaseConfig	differs	frees attributes a program on the ser
 FileOpsCImpl.24	ServicesBaseConfig	differs	sets which refusals 9 tells of; no such watch
 FileOpsCImpl.19	ServicesBaseConfig	differs	an empty procedure; nothing to compare
 FileOpsCImpl.10	ServicesBaseConfig	differs	a session with access checks off passes everything, else 5's rights against those needed: rights (every right for an administrator of the server's domain, as SDS) and require
-FileOpsCImpl.2	ServicesBaseConfig	match	finds the access list and default list in force for a file, from the directory above when defaulted: access_entries and default_entries
+FileOpsCImpl.2	ServicesBaseConfig	fixed	finds the access list and default list in force: a directory without a default list lends its own access list before the one above is asked; Drongo went straight above, now default_entries, test a_folder_without_a_default_access_list_gives_its_files_its_own_list
 FileOpsCImpl.5	ServicesBaseConfig	match	works out the rights not yet known of a list for the session's user: rights with chs::granted
 FileOpsCImpl.1	ServicesBaseConfig	differs	counts one more user of a shared list in memory; Drongo copies lists
 FileOpsCImpl.8	ServicesBaseConfig	match	the directory above, for a list taken from there; the volume's root for a file with no parent: Tree::parent

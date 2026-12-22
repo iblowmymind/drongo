@@ -43,7 +43,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**8320 of 23734 functions compared by themselves. 1097 more were judged in groups and are to be gone back over, 14317 are left; 7771 are glue and 299 out of scope.**
+**8779 of 23734 functions compared by themselves. 638 more were judged in groups and are to be gone back over, 14317 are left; 7771 are glue and 299 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -70,16 +70,16 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-pilot](services11-pilot.tsv) | 2443 | 623 | 0 | 11 | 0 | 19 | 1790 | 0 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 137 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-server-monitor](services11-server-monitor.tsv) | 226 | 226 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 441 | 48 | 700 | 481 | 152 |
+| [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 440 | 49 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 2 | 3 | 0 | 0 | 666 | 0 |
 | [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 14 | 0 | 0 | 455 | 0 |
-| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 1081 | 2095 | 106 | 397 | 1213 | 147 |
+| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 622 | 2067 | 90 | 441 | 1213 | 147 |
 | [unix-gap](unix-gap.tsv) | 206 | 165 | 0 | 8 | 0 | 0 | 33 | 0 |
 | [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 0 | 21 | 0 |
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31804 | 14317 | 1097 | 5276 | 541 | 3600 | 7771 | 299 |
+| Total | 31804 | 14317 | 638 | 5247 | 526 | 3644 | 7771 | 299 |
