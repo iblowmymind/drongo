@@ -661,13 +661,7 @@ impl Router {
             self.report(idp, here, DESTINATION_UNREACHABLE);
             return true;
         };
-        let mut out = idp.to_vec();
-        out[4] = (idp[4] & 0xf0) | (hops + 1);
-        if u16::from_be_bytes([out[0], out[1]]) != 0xffff {
-            let len = usize::from(u16::from_be_bytes([out[2], out[3]])).clamp(idp::HEADER, out.len());
-            let cs = crate::xns_checksum(&out[2..len]);
-            out[0..2].copy_from_slice(&cs.to_be_bytes());
-        }
+        let out = one_hop_on(idp);
         if self.send(route.circuit, &out) {
             self.forwarded_packets.fetch_add(1, Relaxed);
             self.forwarded_bytes.fetch_add(out.len() as u64, Relaxed);
@@ -804,6 +798,20 @@ impl crate::services::Router for Router {
     fn attach(&self, deliver: Deliver) {
         Router::attach(self, deliver);
     }
+}
+
+/// A packet as it goes on to the next router: one more in its hop count,
+/// and the checksum, where it carries one, made anew. That covers the
+/// filler byte after an odd length.
+fn one_hop_on(idp: &[u8]) -> Vec<u8> {
+    let mut out = idp.to_vec();
+    out[4] = (idp[4] & 0xf0) | ((idp[4] & 0x0f) + 1);
+    if out[..2] != [0xff; 2] {
+        let len = usize::from(u16::from_be_bytes([out[2], out[3]])).next_multiple_of(2).clamp(idp::HEADER, out.len());
+        let cs = crate::xns_checksum(&out[2..len]);
+        out[..2].copy_from_slice(&cs.to_be_bytes());
+    }
+    out
 }
 
 #[cfg(test)]

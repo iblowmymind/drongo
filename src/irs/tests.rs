@@ -213,3 +213,16 @@ fn a_packet_the_router_cannot_take_on_goes_back_as_an_error() {
         assert_eq!(u16::from_be_bytes([p.data[0], p.data[1]]), code);
     }
 }
+
+#[test]
+fn a_packet_sent_on_keeps_a_right_checksum_over_its_filler_byte() {
+    let at = idp::Addr { net: [0, 0, 0, 2], host: [0, 0, 0xAA, 0, 0, 0x78], socket: 5 };
+    let mut pkt = idp::build(idp::SPP, at, at, b"odd");
+    // A workstation's filler is whatever was in its buffer.
+    *pkt.last_mut().unwrap() = 0x5a;
+    let cs = crate::xns_checksum(&pkt[2..]);
+    pkt[..2].copy_from_slice(&cs.to_be_bytes());
+    let out = one_hop_on(&pkt);
+    assert_eq!((out[4], out.len()), (1, pkt.len()));
+    assert!(crate::xns_checksum_ok(&out));
+}

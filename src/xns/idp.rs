@@ -75,7 +75,9 @@ impl<'a> Packet<'a> {
     }
 }
 
-/// A checksummed IDP packet.
+/// A checksummed IDP packet. It is whole words on the wire: after an odd
+/// number of bytes comes a filler, in the checksum but not in the length
+/// (XSIS 028112, "Length"). An 8010 drops a frame of odd length.
 pub fn build(ptype: u8, dst: Addr, src: Addr, body: &[u8]) -> Vec<u8> {
     let mut pkt = vec![0u8; HEADER];
     pkt[2..4].copy_from_slice(&((HEADER + body.len()) as u16).to_be_bytes());
@@ -83,6 +85,7 @@ pub fn build(ptype: u8, dst: Addr, src: Addr, body: &[u8]) -> Vec<u8> {
     pkt[6..18].copy_from_slice(&dst.bytes());
     pkt[18..30].copy_from_slice(&src.bytes());
     pkt.extend_from_slice(body);
+    pkt.resize(pkt.len().next_multiple_of(2), 0);
     let cs = xns_checksum(&pkt[2..]);
     pkt[0..2].copy_from_slice(&cs.to_be_bytes());
     pkt
@@ -106,6 +109,18 @@ pub fn error<'a>(p: &Packet<'a>) -> Option<(u16, Packet<'a>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Star OS 5.2 never took "Show " (5 bytes) from the Executive in its
+    /// TTY window: the frame was 61 bytes long.
+    #[test]
+    fn a_packet_of_an_odd_length_goes_out_with_a_filler_byte() {
+        let at = Addr { net: [0, 0, 0, 1], host: [0, 0, 0xaa, 0, 0x52, 1], socket: 5 };
+        let pkt = build(SPP, at, at, b"0123456789abShow ");
+        assert_eq!(pkt.len(), 48);
+        assert_eq!(pkt[2..4], [0, 47], "the filler is not in the length");
+        assert_eq!(Packet::parse(&pkt).unwrap().data, b"0123456789abShow ");
+        assert!(crate::xns_checksum_ok(&pkt));
+    }
 
     #[test]
     fn a_built_packet_parses_back_with_a_valid_checksum() {
