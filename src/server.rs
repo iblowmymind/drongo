@@ -38,6 +38,17 @@ pub enum Run {
     Stopped,
 }
 
+/// What Register Server found or did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Registration {
+    Validated,
+    Registered,
+    /// The server's name is an alias of another object.
+    Alias,
+    /// The server's name is another object's.
+    InUse,
+}
+
 /// How the server is on its Ethernet.
 pub enum Attachment {
     /// It hosts a NetHub; emulators and other servers join it.
@@ -682,19 +693,24 @@ impl Server {
     }
 
     /// Register Server: verify the server's Clearinghouse entry (its
-    /// object and address); if it is not right, register it again.  True
-    /// if it was validated as it was.
-    pub fn register_server(&self) -> bool {
+    /// object and address); if it is not right, register it again.
+    pub fn register_server(&self) -> Registration {
+        use crate::xns::Holder;
         let me = Name::parse(&self.name(), &Name::default());
-        let address = crate::xns::address_item(self.courier_address());
-        let valid = self.chs.retrieve_item(&me, crate::chs::property::ADDRESS_LIST).is_ok_and(|(_, item)| item == address);
-        if !valid {
-            let mut st = self.lock();
-            self.put_on_network(&mut st);
-            drop(st);
-            self.log("Server", "Server registered.");
+        match crate::xns::holder(&self.chs, &me, crate::chs::property::SERVER, &[self.processor()]) {
+            Holder::Alias => return Registration::Alias,
+            Holder::InUse => return Registration::InUse,
+            Holder::Free | Holder::Own => {}
         }
-        valid
+        let address = crate::xns::address_item(self.courier_address());
+        if self.chs.retrieve_item(&me, crate::chs::property::ADDRESS_LIST).is_ok_and(|(_, item)| item == address) {
+            return Registration::Validated;
+        }
+        let mut st = self.lock();
+        self.put_on_network(&mut st);
+        drop(st);
+        self.log("Server", "Server registered.");
+        Registration::Registered
     }
 
     pub fn run_service(&self, s: Service) -> Result<(), Refused> {
@@ -728,11 +744,7 @@ impl Server {
             Service::Librarian => self.log("Librarian Service", "Starting Librarian Service"),
             Service::Adobe => self.log("Adobe Service", "Starting Adobe Service"),
             Service::InteractiveTerminal => {
-                if let Some((name, description)) = self.its.name() {
-                    let n = Name::parse(&name, &Name::default());
-                    let _ = self.chs.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(self.courier_address()));
-                    let _ = self.chs.set_item(&n, crate::chs::property::INTERACTIVE_TERMINAL_SERVICE, &crate::chs::string_item(&description));
-                }
+                self.enter(self.its.name(), crate::exec::its::PROPERTY);
                 let (users, pages) = self.its.resources();
                 self.log("Interactive Terminal Service", &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."));
                 self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
@@ -761,14 +773,12 @@ impl Server {
             }
             Service::CommunicationsMonitoring => {
                 // Logging never starts by itself, even after a restart.
-                if let Some((name, description)) = self.cms.name() {
-                    let _ = crate::exec::cms::register(self, &Name::parse(&name, &Name::default()), &description);
-                }
+                self.enter(self.cms.name(), crate::chs::property::COMMUNICATIONS_MONITORING_SERVICE);
                 self.log(crate::cms::SOURCE, "CMS: Communications Monitoring Service is started.");
             }
             Service::Gateway => {
-                if let (Some((name, description)), Some(me)) = (self.gws.name(), self.me.upgrade()) {
-                    let _ = crate::exec::gws::register(self, &Name::parse(&name, &Name::default()), &description);
+                if let (Some(name), Some(me)) = (self.gws.name(), self.me.upgrade()) {
+                    self.enter(Some(name), crate::chs::property::GATEWAY_SERVICE);
                     self.gws.start(&me);
                 }
             }
@@ -809,17 +819,28 @@ impl Server {
         }
     }
 
+    /// Register a service that starts by itself under the name and
+    /// description it has; an entry in use is left alone and the log says
+    /// so, as nobody is there to ask.
+    fn enter(&self, has: Option<(String, String)>, prop: u32) {
+        let Some((name, description)) = has else { return };
+        let n = Name::parse(&name, &Name::default());
+        if let Err(why) = crate::exec::selfreg::enter(self, &n, &description, prop, crate::exec::selfreg::InUse::Refuse) {
+            self.log_failure("Server", &format!("{n} is not registered: {why}"));
+        }
+    }
+
     /// The Remote Batch Service starts by itself (not from an Executive,
     /// which asks): its entry registered again, and the default partner
     /// (or the only one) run with; otherwise it is idle.
     fn rbs_starting(&self) {
         let log = |m: &str| self.log("Remote Batch Service", m);
         self.rbs.starting(now_unix());
-        let Some((name, description)) = self.rbs.name() else {
+        let Some(name) = self.rbs.name() else {
             log("RBS: Remote Batch Service needs profile information.");
             return log("RBS: Remote Batch Service is idle.");
         };
-        let _ = crate::exec::rbs::register(self, &Name::parse(&name, &Name::default()), &description);
+        self.enter(Some(name), crate::chs::property::REMOTE_BATCH_SERVICE);
         let partners = self.rbs.partners();
         let pick = partners.iter().find(|p| p.default_option).or(if partners.len() == 1 { partners.first() } else { None });
         match (self.rbs.port(), pick, self.me.upgrade()) {

@@ -146,6 +146,48 @@ fn a_volume_named_as_another_object_does_not_take_its_entry_over_at_start() {
     assert_eq!(*told.lock().unwrap(), ["Ada:Dunnock:Xerox is not registered as a file service: the Clearinghouse has another object of that name."]);
 }
 
+/// `SelfRegImpl.CHEntryStatus`: an alias, another kind of object and a
+/// service at another machine are left alone.
+#[test]
+fn a_server_and_its_volumes_do_not_register_over_an_alias_or_another_machines_service() {
+    let dir = std::env::temp_dir().join(format!("drongo-xns-in-use-{}", std::process::id()));
+    let name = |o: &str| Name::new(o, "Dunnock", "Xerox");
+    let run = |db: &Arc<chs::Database>, server: &str, volumes: &[&str]| {
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let counters = Arc::new(Counters::default());
+        let t = told.clone();
+        counters.refusals.set(Arc::new(move |w: &str| t.lock().unwrap().push(w.to_string())));
+        let shares = volumes.iter().map(|v| crate::store::Share { server: format!("{v}:Dunnock:Xerox"), volume: "Drawer".into(), dir: dir.clone() }).collect();
+        let s = Services { xns_filing: true, server_object: server.into(), xns_domain: "Dunnock".into(), xns_organization: "Xerox".into(), directory: Some(db.clone()), directory_counters: Some(counters), shares, ..Default::default() };
+        drop(Xns::for_services(&s).unwrap());
+        let told = told.lock().unwrap().clone();
+        told
+    };
+    let db = Arc::new(chs::Database::memory(name("")));
+    db.create_organization("Xerox").unwrap();
+    db.create_domain("Xerox", "Dunnock").unwrap();
+    add_user(&db, &name("Ada"), "secret", None, "Ada").unwrap();
+    db.create_alias(&name("Boss"), &name("Ada")).unwrap();
+    let far = address_item(Addr { net: [0, 0, 0, 9], host: [2, 0, 0, 0, 0, 9], socket: COURIER_SOCKET });
+    db.create_object(&name("Far")).unwrap();
+    db.set_item(&name("Far"), property::FILE_SERVICE, &chs::string_item("Far")).unwrap();
+    db.set_item(&name("Far"), property::ADDRESS_LIST, &far).unwrap();
+
+    assert_eq!(run(&db, "Boss", &["Far", "Near"]), ["Boss:Dunnock:Xerox is not registered: Server name already exists as alias.", "Far:Dunnock:Xerox is not registered as a file service: the Clearinghouse has another object of that name."]);
+    assert_eq!(run(&db, "Ada", &["Near"]), ["Ada:Dunnock:Xerox is not registered: Entry already exists in Clearinghouse."]);
+    assert!(db.retrieve_item(&name("Ada"), property::SERVER).is_err(), "still only a user");
+    assert_eq!(db.retrieve_item(&name("Far"), property::ADDRESS_LIST).unwrap().1, far);
+
+    // A server that moved takes its own entry and its volumes with it.
+    assert!(run(&db, "Svc", &["Near"]).is_empty());
+    let here = db.retrieve_item(&name("Svc"), property::ADDRESS_LIST).unwrap().1;
+    for n in ["Svc", "Near"] {
+        db.set_item(&name(n), property::ADDRESS_LIST, &far).unwrap();
+    }
+    assert!(run(&db, "Svc", &["Near"]).is_empty());
+    assert_eq!(db.retrieve_item(&name("Near"), property::ADDRESS_LIST).unwrap().1, here);
+}
+
 /// SDS 14 GVDS `CHServerPacketExchanger`.
 #[test]
 fn an_expedited_clearinghouse_call_that_needs_a_connection_is_told_to_use_courier() {

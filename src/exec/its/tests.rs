@@ -69,8 +69,8 @@ fn rename_registers_the_service_under_its_new_name_and_takes_it_off_the_server()
     let srv = server("rename");
     let _ = srv.start_service(Service::InteractiveTerminal);
     let out = run(&srv, "interactive terminal\rrename\rTerminals\rDial-in terminals\ry\r");
-    assert!(out.contains("Deleting Clearinghouse entry for Drongo:Drongo:Xerox\nDone.\nService name and description unknown.\n"), "{out}");
-    assert!(out.contains("Validating Clearinghouse entry for Terminals:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\n"), "{out}");
+    assert!(out.contains("Deleting Clearinghouse entry for: Drongo:Drongo:Xerox\nDone\nService name and description unknown.\n"), "{out}");
+    assert!(out.contains("Validating Clearinghouse entry for: Terminals:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\n"), "{out}");
     let n = Name::new("Terminals", "Drongo", "Xerox");
     assert!(srv.chs.retrieve_item(&n, property::INTERACTIVE_TERMINAL_SERVICE).is_ok());
     assert!(srv.chs.retrieve_item(&n, property::ADDRESS_LIST).is_ok());

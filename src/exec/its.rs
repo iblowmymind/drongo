@@ -4,10 +4,13 @@
 //! what Services asked when the service was run without a normal
 //! startup (number of users, file pages per user).
 
-use super::{format, Access, Command, Outcome, Session, Stop};
+use super::{format, selfreg, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::server::Run;
+
+/// What the ITS's entry says it is.
+pub const PROPERTY: u32 = property::INTERACTIVE_TERMINAL_SERVICE;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::InteractiveTerminal), access, when, run }
@@ -51,71 +54,30 @@ fn list_users(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
-/// Rename, as the Maintenance Guide's example shows it: the old entry
-/// is deleted, the new name and description asked for and confirmed,
-/// and the new entry validated.
+/// Rename: the old entry is deleted, a new name and description are asked
+/// for and registered.
 fn rename(s: &mut Session) -> Outcome {
-    let (d, o) = s.server.domain();
     let old = registered_as(&s.server);
-    say(s, &format!("Deleting Clearinghouse entry for {old}"))?;
-    delete_entry(&s.server);
-    say(s, "Done.")?;
-    say(s, "Service name and description unknown.")?;
-    let (new, description) = loop {
-        let typed = s.ask("Enter service name")?;
-        let new = Name::parse(typed.trim(), &Name::new("", &d, &o));
-        if new.object.is_empty() {
-            continue;
-        }
-        let description = s.ask("Enter service description")?;
-        if s.confirm("Confirm?")? {
-            break (new, description.trim().to_string());
-        }
-    };
-    say(s, &format!("Validating Clearinghouse entry for {new}"))?;
-    match validate_entry(&s.server, &new, &description) {
-        Err(why) => say(s, &why),
-        Ok(created) => {
-            if created {
-                say(s, "A new Clearinghouse entry was created.")?;
-            }
-            say(s, "Done")
+    selfreg::unregister(s, &old, PROPERTY)?;
+    if let Some((n, description)) = selfreg::register(s, None, PROPERTY)? {
+        if let Err(e) = keep_name(&s.server, &n, &description) {
+            return say(s, &format!("Failed: {e}"));
         }
     }
+    Ok(())
+}
+
+/// Go by a name from now on.
+pub fn keep_name(server: &crate::server::Server, n: &Name, description: &str) -> Result<(), crate::prefix::Error> {
+    server.its.set_name(&n.to_string(), description)?;
+    server.refresh_services();
+    Ok(())
 }
 
 /// The Clearinghouse name the ITS is registered by now.
 pub fn registered_as(server: &crate::server::Server) -> Name {
     let me = Name::parse(&server.name(), &Name::default());
     server.its.name().map_or(me, |(n, _)| Name::parse(&n, &Name::default()))
-}
-
-/// Rename's first step: take away the ITS's Clearinghouse entry (its
-/// property on the server's own entry, or its own object).
-pub fn delete_entry(server: &crate::server::Server) {
-    let me = Name::parse(&server.name(), &Name::default());
-    let old = registered_as(server);
-    if old.same(&me) {
-        let _ = server.chs.delete_property(&me, property::INTERACTIVE_TERMINAL_SERVICE);
-    } else {
-        let _ = server.chs.delete_object(&old);
-    }
-}
-
-/// Rename's last step: register the ITS under its new name and
-/// description.  Ok(true) when a new Clearinghouse object was made; Err
-/// what the Executive says of a failure.
-pub fn validate_entry(server: &crate::server::Server, new: &Name, description: &str) -> Result<bool, String> {
-    let db = &server.chs;
-    let created = db.distinguished(new).is_none();
-    if created {
-        db.create_object(new).map_err(|e| super::chs::problem(&e))?;
-    }
-    let address = crate::xns::address_item(server.courier_address());
-    db.set_item(new, property::ADDRESS_LIST, &address).and_then(|_| db.set_item(new, property::INTERACTIVE_TERMINAL_SERVICE, &crate::chs::string_item(description))).map_err(|e| super::chs::problem(&e))?;
-    server.its.set_name(&new.to_string(), description).map_err(|e| format!("Failed: {e}"))?;
-    server.refresh_services();
-    Ok(created)
 }
 
 /// Set Resources: what Services asked at a Run Service without a

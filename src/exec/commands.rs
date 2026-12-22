@@ -4,7 +4,7 @@
 use super::{always, format, Access, Command, Echo, Logon, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::prefix::profile::{self, Kind};
-use crate::server::{self, Refused, Run};
+use crate::server::{self, Refused, Registration, Run};
 use crate::time::{host_utc_offset, ClockOffset, DateTime};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
@@ -647,7 +647,12 @@ fn expunge_service(s: &mut Session) -> Outcome {
 /// it again if it is wrong.
 fn register_server(s: &mut Session) -> Outcome {
     s.say("Validating server registration...")?;
-    let text = if s.server.register_server() { "Server entry validated" } else { "Server registered" };
+    let text = match s.server.register_server() {
+        Registration::Validated => "Server entry validated",
+        Registration::Registered => "Server registered",
+        Registration::Alias => "Server name already exists as alias",
+        Registration::InUse => "Entry already exists in Clearinghouse",
+    };
     s.say(text).map_err(Stop::from)
 }
 

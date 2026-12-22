@@ -5,7 +5,7 @@
 //! (`Enter line address (host:port):`), since its RS-232-C port is a TCP
 //! connection.
 
-use super::{format, Access, Command, Outcome, Session, Stop};
+use super::{format, selfreg, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::rbs::{self, Bid, Device, Duplex, FileType, Interp, Interpretation, LineUsage, Partner, Peer, Port, Speed, Spooler, StationType};
@@ -511,67 +511,20 @@ pub fn rbs_name(server: &crate::server::Server) -> String {
     server.rbs.name().map_or_else(|| server.name(), |(n, _)| n)
 }
 
-/// Register `name` in the Clearinghouse: the RBS's description and the
-/// server's address.  True if the entry was created.
-pub fn register(server: &crate::server::Server, name: &Name, description: &str) -> crate::chs::Result<bool> {
-    let db = &server.chs;
-    let created = db.distinguished(name).is_none();
-    if created {
-        db.create_object(name)?;
-    }
-    db.set_item(name, property::ADDRESS_LIST, &crate::xns::address_item(server.courier_address()))?;
-    db.set_item(name, property::REMOTE_BATCH_SERVICE, &crate::chs::string_item(description))?;
-    Ok(created)
-}
-
-/// "Service name and description unknown.": ask for both.
-pub(super) fn ask_name(s: &mut Session, confirm: &str) -> Result<(Name, String), Stop> {
-    let (d, o) = s.server.domain();
-    say(s, "Service name and description unknown.")?;
-    loop {
-        let typed = s.ask("Enter service name")?;
-        let new = Name::parse(typed.trim(), &Name::new("", &d, &o));
-        if new.object.is_empty() {
-            continue;
-        }
-        let description = s.ask("Enter service description")?;
-        let a = loop {
-            match s.ask(&format!("{confirm} (Y/N)"))?.to_ascii_lowercase().as_str() {
-                "y" | "yes" => break true,
-                "n" | "no" => break false,
-                _ => {}
-            }
-        };
-        if a {
-            return Ok((new, description.trim().to_string()));
-        }
-    }
-}
-
 fn rename_service(s: &mut Session) -> Outcome {
-    let me = Name::parse(&s.server.name(), &Name::default());
     let old = Name::parse(&rbs_name(&s.server), &Name::default());
-    say(s, &format!("Deleting Clearinghouse entry for: {old}"))?;
-    if old.same(&me) {
-        let _ = s.server.chs.delete_property(&me, property::REMOTE_BATCH_SERVICE);
-    } else {
-        let _ = s.server.chs.delete_object(&old);
-    }
-    say(s, "Done")?;
-    let (new, description) = ask_name(s, "Confirm?")?;
-    say(s, &format!("Validating Clearinghouse entry for: {new}"))?;
-    match register(&s.server, &new, &description) {
-        Ok(created) => {
-            if let Err(e) = s.server.rbs.set_name(&new.to_string(), &description) {
-                return say(s, &format!("RBS: Failed: {e}"));
-            }
-            if created {
-                say(s, "A new Clearinghouse entry was created.")?;
-            }
-            done(s)
+    selfreg::unregister(s, &old, property::REMOTE_BATCH_SERVICE)?;
+    name_and_register(s, None)
+}
+
+/// Register the RBS under the name it `has` or one asked for, and keep it.
+fn name_and_register(s: &mut Session, has: Option<(String, String)>) -> Outcome {
+    if let Some((n, description)) = selfreg::register(s, has, property::REMOTE_BATCH_SERVICE)? {
+        if let Err(e) = s.server.rbs.set_name(&n.to_string(), &description) {
+            return say(s, &format!("RBS: Failed: {e}"));
         }
-        Err(e) => say(s, &super::chs::problem(&e)),
     }
+    Ok(())
 }
 
 fn plural_time(seconds: i64) -> String {
@@ -674,32 +627,13 @@ fn show_statistics(s: &mut Session) -> Outcome {
 /// Maintenance Guides (initializing, validating the Clearinghouse
 /// entry, the port and partners, and which partner to run with).
 pub fn on_start(s: &mut Session) -> Outcome {
-    match s.server.rbs.name() {
-        None => {
-            say(s, "Initializing Remote Batch Service.")?;
-            let (name, description) = ask_name(s, "Confirm")?;
-            say(s, &format!("Validating Clearinghouse entry for: {name}"))?;
-            match register(&s.server, &name, &description) {
-                Ok(created) => {
-                    if let Err(e) = s.server.rbs.set_name(&name.to_string(), &description) {
-                        return say(s, &format!("RBS: Failed: {e}"));
-                    }
-                    if created {
-                        say(s, "A new Clearinghouse entry was created.")?;
-                    }
-                    say(s, "Done.")?;
-                }
-                Err(e) => return say(s, &super::chs::problem(&e)),
-            }
-        }
-        Some((name, description)) => {
-            let n = Name::parse(&name, &Name::default());
-            say(s, &format!("Validating Clearinghouse entry for: {n}"))?;
-            if let Err(e) = register(&s.server, &n, &description) {
-                return say(s, &super::chs::problem(&e));
-            }
-            say(s, "Done")?;
-        }
+    let has = s.server.rbs.name();
+    if has.is_none() {
+        say(s, "Initializing Remote Batch Service.")?;
+    }
+    name_and_register(s, has)?;
+    if s.server.rbs.name().is_none() {
+        return Ok(());
     }
     say(s, &format!("RBS: {} disk pages of scratch file space was available.", rbs::run::SCRATCH_PAGES))?;
     let port = s.server.rbs.port();

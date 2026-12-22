@@ -6,7 +6,7 @@
 //! (`Enter line address (host:port):`), since its port is a TCP
 //! connection.
 
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{selfreg, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::gws::{Config, Stats, SPEEDS};
@@ -126,53 +126,15 @@ pub fn gws_name(server: &crate::server::Server) -> String {
     server.gws.name().map_or_else(|| server.name(), |(n, _)| n)
 }
 
-/// Register the GWS in the Clearinghouse; true if the entry was made.
-pub fn register(server: &crate::server::Server, name: &Name, description: &str) -> crate::chs::Result<bool> {
-    let db = &server.chs;
-    let created = db.distinguished(name).is_none();
-    if created {
-        db.create_object(name)?;
-    }
-    db.set_item(name, property::ADDRESS_LIST, &crate::xns::address_item(server.courier_address()))?;
-    db.set_item(name, property::GATEWAY_SERVICE, &crate::chs::string_item(description))?;
-    Ok(created)
-}
-
 /// The start screens: the first time, the service's name and
 /// description; then the Clearinghouse entry validated.
 pub fn on_start(s: &mut Session) -> Outcome {
     say(s, "Gateway Service is starting")?;
-    let (name, description) = match s.server.gws.name() {
-        Some((n, d)) => (Name::parse(&n, &Name::default()), d),
-        None => {
-            let (d, o) = s.server.domain();
-            say(s, "Service name and description unknown.")?;
-            loop {
-                let typed = s.ask("Enter service name")?;
-                let n = Name::parse(typed.trim(), &Name::new("", &d, &o));
-                if n.object.is_empty() {
-                    continue;
-                }
-                let description = s.ask("Enter service description")?.trim().to_string();
-                if s.confirm("Confirm")? {
-                    if let Err(e) = s.server.gws.set_name(&n.to_string(), &description) {
-                        return say(s, &format!("Failed: {e}"));
-                    }
-                    break (n, description);
-                }
-            }
-        }
-    };
-    say(s, &format!("Validating Clearinghouse entry for {name}"))?;
-    match register(&s.server, &name, &description) {
-        Ok(created) => {
-            if created {
-                say(s, "A new Clearinghouse entry was created.")?;
-            }
-        }
-        Err(e) => return say(s, &super::chs::problem(&e)),
+    let has = s.server.gws.name();
+    let Some((n, description)) = selfreg::register(s, has, property::GATEWAY_SERVICE)? else { return Ok(()) };
+    if let Err(e) = s.server.gws.set_name(&n.to_string(), &description) {
+        return say(s, &format!("Failed: {e}"));
     }
-    say(s, "Done.")?;
     s.server.gws.start(&s.server);
     say(s, "Gateway Service is started.")
 }

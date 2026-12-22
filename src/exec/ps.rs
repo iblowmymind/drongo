@@ -673,7 +673,7 @@ pub fn on_start(s: &mut Session) -> Outcome {
     if !s.server.spool.printers().unwrap_or_default().is_empty() {
         return Ok(());
     }
-    let (name, _description) = super::rbs::ask_name(s, "Confirm")?;
+    let (name, _description) = super::selfreg::ask_name(s)?;
     s.say(&format!("Validating Clearinghouse entry for: {name}"))?;
     match s.server.spool.add_printer(&name.to_string()) {
         Ok(_) => {

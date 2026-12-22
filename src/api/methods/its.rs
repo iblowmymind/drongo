@@ -4,7 +4,7 @@
 use super::{bad, refused, Call, Fault};
 use crate::catalog::Service;
 use crate::chs::Name;
-use crate::exec::its as exec;
+use crate::exec::{its as exec, selfreg};
 use crate::its::{MAX_PAGES, MAX_SESSIONS};
 use crate::prefix::profile::SERVER;
 use crate::server::Run;
@@ -34,7 +34,7 @@ pub fn its_resources_set(c: &Call) -> Result<Value, Fault> {
 }
 
 /// its.rename: Rename {name, description}, only while the service is
-/// started: the old Clearinghouse entry goes and the new one is made.
+/// started: the new Clearinghouse entry is made and the old one goes.
 pub fn its_rename(c: &Call) -> Result<Value, Fault> {
     if c.server.state(Service::InteractiveTerminal) != Some(Run::Started) {
         return Err(refused("Interactive Terminal Service is not started."));
@@ -46,7 +46,11 @@ pub fn its_rename(c: &Call) -> Result<Value, Fault> {
         return Err(bad("\"name\" is empty"));
     }
     let description = c.text_or("description", "")?.trim().to_string();
-    exec::delete_entry(c.server);
-    let created = exec::validate_entry(c.server, &new, &description).map_err(refused)?;
-    Ok(json!({"name": new.to_string(), "created": created}))
+    let old = exec::registered_as(c.server);
+    let done = selfreg::enter(c.server, &new, &description, exec::PROPERTY, selfreg::InUse::Refuse).map_err(|e| refused(e.to_string()))?;
+    if !old.same(&new) {
+        selfreg::delete(c.server, &old, exec::PROPERTY);
+    }
+    exec::keep_name(c.server, &new, &description).map_err(|e| refused(format!("Failed: {e}")))?;
+    Ok(json!({"name": new.to_string(), "created": done == selfreg::Entered::Created}))
 }

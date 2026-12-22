@@ -34,7 +34,7 @@ fn the_first_run_names_the_service_registers_it_and_waits_for_a_port_and_partner
     let out = run(&srv, "start service\r1\rPasadena\rWestern region RBS\ry\r");
     assert!(
         out.contains("Initializing Remote Batch Service.\nService name and description unknown.\n")
-            && out.contains("Validating Clearinghouse entry for: Pasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone.\n")
+            && out.contains("Validating Clearinghouse entry for: Pasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\n")
             && out.contains("RBS: 4000 disk pages of scratch file space was available.\nRBS: Failed: no RS232C port entry in profile file.\nFailed - no communication partner entry in profile file.\nRBS: Remote Batch Service needs profile information.\nRBS: Remote Batch Service is idle.\n"),
         "{out}"
     );
@@ -169,6 +169,6 @@ fn rename_service_moves_the_clearinghouse_entry() {
     let srv = started("rename");
     let out = run(&srv, "remote batch\rrename service\rSoPasadena\rOld Pasadena RBS\ry\r");
     assert!(out.contains("Deleting Clearinghouse entry for: Pasadena:Drongo:Xerox\nDone\nService name and description unknown.\n"), "{out}");
-    assert!(out.contains("Confirm? (Y/N):  y\nValidating Clearinghouse entry for: SoPasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nRBS: ... Done\n"), "{out}");
+    assert!(out.contains("Confirm? (Y/N):  y\nValidating Clearinghouse entry for: SoPasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\n"), "{out}");
     assert_eq!(srv.rbs.name().map(|n| n.0), Some("SoPasadena:Drongo:Xerox".into()));
 }

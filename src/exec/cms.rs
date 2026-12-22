@@ -5,7 +5,7 @@
 //! (Show Active Log, Show Monitoring Profile, Help, Set Remote Log
 //! Handling's last message), the words are Drongo's.
 
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{selfreg, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::cms::{Banner, Format, Level, Profile, Protocol, Remote, BYTES, ENTRIES, LOCAL_LINE, MAX_COMMENT};
@@ -443,90 +443,49 @@ pub fn cms_name(server: &crate::server::Server) -> String {
     server.cms.name().map_or_else(|| server.name(), |(n, _)| n)
 }
 
-/// Register the CMS in the Clearinghouse: its description and the
-/// server's address, and a password of its own for filing remote logs as
-/// itself.  True if the entry was created.
-pub fn register(server: &crate::server::Server, name: &Name, description: &str) -> crate::chs::Result<bool> {
-    let db = &server.chs;
-    let created = db.distinguished(name).is_none();
-    if created {
-        db.create_object(name)?;
-    }
-    db.set_item(name, property::ADDRESS_LIST, &crate::xns::address_item(server.courier_address()))?;
-    db.set_item(name, property::COMMUNICATIONS_MONITORING_SERVICE, &crate::chs::string_item(description))?;
-    if db.simple_key(name).is_none() {
+/// Give the CMS a password of its own, for filing remote logs as itself.
+pub fn set_own_password(server: &Server, n: &Name) -> crate::chs::Result<()> {
+    if server.chs.simple_key(n).is_none() {
         let secret = crate::prefix::secret::random::<12>().map_err(|e| crate::chs::Error::Other(e.to_string()))?;
         let password: String = secret.iter().map(|b| format!("{b:02x}")).collect();
-        db.set_password(name, &password)?;
+        server.chs.set_password(n, &password)?;
     }
-    Ok(created)
+    Ok(())
 }
 
-/// Name and description, asked until confirmed.
-fn ask_name(s: &mut Session) -> Result<Option<(Name, String)>, Stop> {
-    let (d, o) = s.server.domain();
-    loop {
-        let typed = s.ask("Enter service name")?;
-        let n = Name::parse(typed.trim(), &Name::new("", &d, &o));
-        if n.object.is_empty() {
-            continue;
-        }
-        let description = s.ask("Enter service description")?.trim().to_string();
-        if s.confirm("Confirm")? {
-            return Ok(Some((n, description)));
-        }
-        return Ok(None);
-    }
-}
-
-fn register_and_say(s: &mut Session, n: &Name, description: &str) -> Outcome {
-    match register(&s.server, n, description) {
-        Ok(_) => say(s, "A new Clearinghouse entry was created."),
-        Err(e) => {
-            say(s, &super::chs::problem(&e))?;
-            say(s, "A new Clearinghouse entry was not created.")
-        }
-    }
-}
-
-/// The start screens: the first time, the service's name and description
-/// and its registration.
-pub fn on_start(s: &mut Session) -> Outcome {
-    if s.server.cms.name().is_none() {
-        let Some((n, description)) = ask_name(s)? else {
-            // Without a name the service cannot register; it stays
-            // unnamed until it is started again.
-            return say(s, "CMS: Communications Monitoring Service is started.");
-        };
-        if let Err(e) = s.server.cms.set_name(&n.to_string(), &description) {
-            return say(s, &format!("Failed: {e}"));
-        }
-        register_and_say(s, &n, &description)?;
-    }
-    say(s, "CMS: Communications Monitoring Service is started.")
-}
-
-fn register_service(s: &mut Session) -> Outcome {
-    let Some((name, description)) = s.server.cms.name() else { return say(s, "That service is not registered correctly.") };
-    let n = Name::parse(&name, &Name::default());
-    register_and_say(s, &n, &description)
-}
-
-fn rename_service(s: &mut Session) -> Outcome {
-    let Some((n, description)) = ask_name(s)? else { return Ok(()) };
-    if let Some((old, _)) = s.server.cms.name() {
-        let old = Name::parse(&old, &Name::default());
-        let me = Name::parse(&s.server.name(), &Name::default());
-        if old.same(&me) {
-            let _ = s.server.chs.delete_property(&me, property::COMMUNICATIONS_MONITORING_SERVICE);
-        } else if !old.same(&n) {
-            let _ = s.server.chs.delete_object(&old);
-        }
+/// Register the CMS under the name it `has` or one asked for, and keep it.
+fn name_and_register(s: &mut Session, has: Option<(String, String)>) -> Outcome {
+    let Some((n, description)) = selfreg::register(s, has, property::COMMUNICATIONS_MONITORING_SERVICE)? else { return Ok(()) };
+    if let Err(e) = set_own_password(&s.server, &n) {
+        say(s, &super::chs::problem(&e))?;
     }
     if let Err(e) = s.server.cms.set_name(&n.to_string(), &description) {
         return say(s, &format!("Failed: {e}"));
     }
-    register_and_say(s, &n, &description)
+    Ok(())
+}
+
+/// The start screens: the service's name and description, asked the first
+/// time, and its registration.
+pub fn on_start(s: &mut Session) -> Outcome {
+    let has = s.server.cms.name();
+    name_and_register(s, has)?;
+    say(s, "CMS: Communications Monitoring Service is started.")
+}
+
+fn register_service(s: &mut Session) -> Outcome {
+    let has = s.server.cms.name();
+    if has.is_none() {
+        return say(s, "That service is not registered correctly.");
+    }
+    name_and_register(s, has)
+}
+
+fn rename_service(s: &mut Session) -> Outcome {
+    if let Some((old, _)) = s.server.cms.name() {
+        selfreg::unregister(s, &Name::parse(&old, &Name::default()), property::COMMUNICATIONS_MONITORING_SERVICE)?;
+    }
+    name_and_register(s, None)
 }
 
 fn start(s: &mut Session) -> Outcome {

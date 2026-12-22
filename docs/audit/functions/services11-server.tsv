@@ -59,91 +59,91 @@ RealControl.17	DistSvcConfig	glue	Mesa floating point
 RealControl.14	DistSvcConfig	glue	Mesa floating point
 RealControl.0	DistSvcConfig	glue	Mesa floating point
 RealControl.2	DistSvcConfig	glue	Mesa floating point
-ServerLogImpl.10	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.3	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.5	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.1	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.18	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.4	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.2	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.12	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.8	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.6	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.19	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.7	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.15	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.17	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.0	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.11	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.9	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.14	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.16	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.13	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogWatchImpl.5	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.6	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.4	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.2	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.1	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.3	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.7	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-ServerLogWatchImpl.0	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
-LogDisplayImpl.1	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.11	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.7	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.8	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.4	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.2	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.3	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.10	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.5	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.6	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.9	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-LogDisplayImpl.0	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
-CourierServerLogWatch.0	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.18	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.23	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.37	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.20	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.43	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.39	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.2	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.6	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.7	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.11	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.22	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.13	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.44	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.34	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.40	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.1	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.30	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.32	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.27	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.25	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.24	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.26	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.29	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.16	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.42	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.35	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.19	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.36	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.21	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.17	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.5	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.4	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.3	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.14	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.10	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.8	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.12	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.38	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.33	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.9	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.41	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.31	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.28	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
-CourierServerLogWatch.15	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+ServerLogImpl.10	DistSvcConfig	match	Writes one entry: a date line on a new day, time, text, a blank to an even length, CR; `logwatch::render` makes the same text out of the server log's lines
+ServerLogImpl.3	DistSvcConfig	differs	Closes a page by filling it with 0xFF and writing both pages out; server.log is a text file appended to, with no pages
+ServerLogImpl.5	DistSvcConfig	differs	Forces the page of a log out to disk; the operating system writes server.log
+ServerLogImpl.1	DistSvcConfig	differs	Puts text into the page and steps to the next of 120 pages of 512 bytes, starting over after the last; `Prefix::log` appends and never overwrites old lines
+ServerLogImpl.18	DistSvcConfig	match	Copies text into a page, byte 172 as a blank; `logwatch::render` writes 172 as a blank too
+ServerLogImpl.4	DistSvcConfig	differs	Begins an entry on an even byte with a mark that is overwritten by the next; an appended line needs no end mark
+ServerLogImpl.2	DistSvcConfig	differs	Moves to a new page, whose head counts pages modulo 40 so that the oldest is found again; a file that only grows has no oldest page
+ServerLogImpl.12	DistSvcConfig	match	The place a number of pages back from the end, no further than the file's 120 pages; `logwatch::back_log`
+ServerLogImpl.8	DistSvcConfig	match	Starts a process that reads a log from a place for a watcher; `logwatch::Host::start` runs a `Sender`
+ServerLogImpl.6	DistSvcConfig	match	That process: hands on the text up to the page's end, waits for more; `logwatch::Sender`, at most `PAGE` bytes at a time
+ServerLogImpl.19	DistSvcConfig	match	Tells that process whether it was asked to stop; `Watchers::listed`
+ServerLogImpl.7	DistSvcConfig	match	Takes such a reader out of the list and frees it; `Watchers::remove`
+ServerLogImpl.15	DistSvcConfig	differs	Ends a reader and waits until its process is gone; `logwatch::stop_watcher` takes the watcher off the list and answers at once, the sender ends when it next looks
+ServerLogImpl.17	DistSvcConfig	match	Finds the reader to stop and marks it; being off the list is the mark in `Watchers`
+ServerLogImpl.0	DistSvcConfig	glue	Module start of the log files
+ServerLogImpl.11	DistSvcConfig	match	Turns a log's logging on; `logwatch` SetLogging with TRUE does it for the log named
+ServerLogImpl.9	DistSvcConfig	match	Tells whether a log's logging is on; CheckLogging answers from `Watchers::off`
+ServerLogImpl.14	DistSvcConfig	differs	Turns a log's logging off, all its lines with it; in Drongo the lines that tell of a failure are still written, as every service shares one log
+ServerLogImpl.16	DistSvcConfig	differs	Makes or reopens "<name>.log" with the date of its making; there is one server.log for the prefix
+ServerLogImpl.13	DistSvcConfig	differs	Closes a log and may delete its file; server.log stays as long as the prefix
+ServerLogWatchImpl.5	DistSvcConfig	differs	Keeps up to 40 characters that services write to show activity, for the character watchers; Drongo's services write none
+ServerLogWatchImpl.6	DistSvcConfig	differs	Adds a character watcher with a process of its own; `logwatch::start_watcher` keeps it in the list without a process, as there is nothing to send
+ServerLogWatchImpl.4	DistSvcConfig	differs	That process: waits for a character, pauses 250 ms so that more come along, sends them; never needed, see entry 5
+ServerLogWatchImpl.2	DistSvcConfig	differs	Waits until there is a character for the watcher; as entry 5
+ServerLogWatchImpl.1	DistSvcConfig	differs	Takes the collected characters out of the watcher's buffer; as entry 5
+ServerLogWatchImpl.3	DistSvcConfig	match	Takes a character watcher out of the list; `Watchers::remove`
+ServerLogWatchImpl.7	DistSvcConfig	match	Stops a character watcher; `logwatch::stop_watcher` removes it, no process to wait for
+ServerLogWatchImpl.0	DistSvcConfig	glue	Module start of the watchers' list
+LogDisplayImpl.1	DistSvcConfig	differs	Every 5 s has the gauges of the server's display taken; the Executive is a line terminal without gauges
+LogDisplayImpl.11	DistSvcConfig	differs	Takes the least and greatest of each gauge's counter; as entry 1
+LogDisplayImpl.7	DistSvcConfig	differs	Adds to a gauge's counter; services count for their own statistics commands
+LogDisplayImpl.8	DistSvcConfig	differs	Sets a named gauge; no gauges
+LogDisplayImpl.4	DistSvcConfig	match	Finds a log by its name, letter case aside; `logwatch::log_of` finds it by the service
+LogDisplayImpl.2	DistSvcConfig	differs	Opens a service's log once, logging off until the service turns it on; Drongo writes from the start, so that starting is seen too
+LogDisplayImpl.3	DistSvcConfig	differs	Closes a service's log and ends the gauges with the last; server.log is closed with the prefix
+LogDisplayImpl.10	DistSvcConfig	differs	Takes the log out of the display's list; one log, no list
+LogDisplayImpl.5	DistSvcConfig	differs	Puts a gauge on the display, refusing one that is there; no gauges
+LogDisplayImpl.6	DistSvcConfig	differs	Takes a gauge off the display; no gauges
+LogDisplayImpl.9	DistSvcConfig	differs	Gives a log's file; `Prefix::log` knows the one file
+LogDisplayImpl.0	DistSvcConfig	glue	Module start of the server's log display
+CourierServerLogWatch.0	DistSvcConfig	glue	Module start of LogWatch
+CourierServerLogWatch.18	DistSvcConfig	match	Program 32's dispatcher: 1 to 6, server's own calls only while the server side is exported, anything else NoSuchProcedure; `logwatch::call`
+CourierServerLogWatch.23	DistSvcConfig	match	CheckMyAddr: whether this caller already watches; `logwatch::check_my_addr` by the caller's host
+CourierServerLogWatch.37	DistSvcConfig	match	Tells a character watcher from a line watcher of the same address; `logwatch::check_my_addr` answers one BOOLEAN for each
+CourierServerLogWatch.20	DistSvcConfig	match	StopWatcher: takes the watcher out, writes "Obsv. stopped." into the log and answers; `logwatch::stop_watcher` and `stopped`
+CourierServerLogWatch.43	DistSvcConfig	match	Finds the watcher to stop and its log; `Watchers::remove` returns it with its log
+CourierServerLogWatch.39	DistSvcConfig	match	Compares number and kind among the caller's watchers; the test `logwatch::stop_watcher` gives to `Watchers::remove`
+CourierServerLogWatch.2	DistSvcConfig	match	Walks the list of watchers with a test, for one address or all; searches of `Inner::list` in `logwatch`
+CourierServerLogWatch.6	DistSvcConfig	match	Layout of the text sent to a watcher: LONG, two BOOLEANs, SEQUENCE OF UNSPECIFIED; `logwatch::chars_args`
+CourierServerLogWatch.7	DistSvcConfig	match	One word of result, whether the watcher wants to stop; `logwatch::Host::call_back`
+CourierServerLogWatch.11	DistSvcConfig	match	Layout of CheckMyAddr's two BOOLEANs; `logwatch::check_my_addr` writes both
+CourierServerLogWatch.22	DistSvcConfig	differs	Client side: finds which watched server a callback is for; Drongo watches no other server
+CourierServerLogWatch.13	DistSvcConfig	match	Sends a piece of text to a watcher, an odd byte filled up; `logwatch::chars_args`
+CourierServerLogWatch.44	DistSvcConfig	match	Stops a watcher that does not answer or wants no more, with "Obsv. stopped." in the log; `logwatch::Sender` does the same after `CallFailed` or TRUE
+CourierServerLogWatch.34	DistSvcConfig	match	Takes out the watcher the text was for; `Watchers::remove` drops that one alone
+CourierServerLogWatch.40	DistSvcConfig	match	Compares the watcher itself while taking it out; the sender compares its number
+CourierServerLogWatch.1	DistSvcConfig	match	Opens a connection to the other side, makes one call and closes it; one connection per `logwatch::Host::call_back`
+CourierServerLogWatch.30	DistSvcConfig	differs	Client side of CheckLogging; Drongo asks no other server
+CourierServerLogWatch.32	DistSvcConfig	differs	Client side of SetLogging with TRUE; Drongo sets no other server's log
+CourierServerLogWatch.27	DistSvcConfig	differs	Client side of SetLogging or CheckLogging for turning off; as entry 32, not asked
+CourierServerLogWatch.25	DistSvcConfig	differs	Client side: watch a server's log by lines; Drongo is watched, it does not watch
+CourierServerLogWatch.24	DistSvcConfig	differs	Client side: stop watching by lines; as entry 25
+CourierServerLogWatch.26	DistSvcConfig	match	Exports program 32 versions 0 to 1 as "RemoteServerLogWatch", for the server or the watching side; `Programs::exported` and `logwatch::NAME`
+CourierServerLogWatch.29	DistSvcConfig	match	Withdraws the program when neither side needs it; `Programs::answer` without `logwatch` has no such program
+CourierServerLogWatch.16	DistSvcConfig	differs	Watching side: takes a callback and gives the text to the display; Drongo has no display of other logs
+CourierServerLogWatch.42	DistSvcConfig	differs	Watching side: finds the display the callback is for; as entry 16
+CourierServerLogWatch.35	DistSvcConfig	differs	Watching side: compares the server's address; as entry 16
+CourierServerLogWatch.19	DistSvcConfig	match	StartWatcher: refuses an unknown log (5), answers a second time with the watcher there, writes "Obsv. started"; `logwatch::start_watcher`
+CourierServerLogWatch.36	DistSvcConfig	match	Tells whether the caller is already watching that log in that way; the search in `logwatch::start_watcher`
+CourierServerLogWatch.21	DistSvcConfig	match	CheckLogging: 5 for no such log, else 0 and whether logging is on; `logwatch::check_logging`
+CourierServerLogWatch.17	DistSvcConfig	fixed	SetLogging asks for no credentials and turns off that service's log only; in Drongo one log serves all, so failure lines stay; test `the_server_serves_logwatch_and_turning_a_logs_logging_off_keeps_its_lines_out`
+CourierServerLogWatch.5	DistSvcConfig	match	Layout [credentials, verifier, two words] of procedures 5 and 6; `logwatch::logging_args`
+CourierServerLogWatch.4	DistSvcConfig	match	The names of logs 0 to 3: MS, Clearinghouse, AS, MGW; `logwatch::LOGS`, without a log of its own for 3
+CourierServerLogWatch.3	DistSvcConfig	match	Three words of result of procedures 5 and 6; `logwatch::check_logging` and `set_logging`
+CourierServerLogWatch.14	DistSvcConfig	match	Layout [credentials, verifier, log, kind, pages] of StartWatcher; read in `logwatch::start_watcher`
+CourierServerLogWatch.10	DistSvcConfig	match	Status and number, StartWatcher's result; `answer` in `logwatch::start_watcher`
+CourierServerLogWatch.8	DistSvcConfig	match	Kind and number, StopWatcher's arguments; read in `logwatch::stop_watcher`
+CourierServerLogWatch.12	DistSvcConfig	differs	Client side of StartWatcher; Drongo watches no other server
+CourierServerLogWatch.38	DistSvcConfig	differs	Client side: finds an equal kind of watching already begun; as entry 12
+CourierServerLogWatch.33	DistSvcConfig	differs	Client side of CheckMyAddr; as entry 12
+CourierServerLogWatch.9	DistSvcConfig	differs	Client side of StopWatcher; as entry 12
+CourierServerLogWatch.41	DistSvcConfig	differs	Client side: takes the watched server out of its list; as entry 12
+CourierServerLogWatch.31	DistSvcConfig	differs	Client side: starts watching log 0 to 3 of a server by characters; as entry 12
+CourierServerLogWatch.28	DistSvcConfig	differs	Client side: stops watching by characters; as entry 12
+CourierServerLogWatch.15	DistSvcConfig	differs	Layout with seven words and a BOOLEAN of the character callback, an earlier kind of callback; `logwatch::chars_args` is the one of entry 6
 DateImpl.0	ServicesBaseConfig	todo	module n/a: date parsing library
 DateImpl.1	ServicesBaseConfig	todo	module n/a: date parsing library
 DateImpl.3	ServicesBaseConfig	todo	module n/a: date parsing library
@@ -195,36 +195,36 @@ AccessFloppyImpl.4	ServicesBaseConfig	differs	Remembers a floppy file's name and
 AccessFloppyImpl.6	ServicesBaseConfig	differs	Finds a remembered floppy file by name, letter case apart. Nothing is remembered in Drongo.
 AccessFloppyImpl.8	ServicesBaseConfig	differs	Drops one remembered floppy file after its deletion. No floppy files are deleted by Drongo.
 AccessFloppyImpl.5	ServicesBaseConfig	differs	Forgets all remembered floppy files at Close. Nothing to forget without floppies.
-LogImpl.0	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.3	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.5	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.4	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.9	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.6	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.7	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.8	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.17	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.18	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.10	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.11	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.12	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.13	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.14	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.15	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.16	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.1	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogImpl.2	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
-LogFileImpl.0	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.3	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.5	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.4	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.9	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.10	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.6	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.7	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.8	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.2	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-LogFileImpl.1	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogImpl.0	ServicesBaseConfig	glue	Module start of Pilot's Log
+LogImpl.3	ServicesBaseConfig	glue	Pilot's Log.Close: seals the log's space and gives it back
+LogImpl.5	ServicesBaseConfig	glue	Pilot's Log.Disable: makes the log's space read only and returns the level it had
+LogImpl.4	ServicesBaseConfig	glue	Pilot's Log.GetCount: number of entries
+LogImpl.9	ServicesBaseConfig	glue	Pilot's Log.GetIndex: where the current entry is
+LogImpl.6	ServicesBaseConfig	glue	Pilot's Log.GetLost: number of entries that found no room
+LogImpl.7	ServicesBaseConfig	glue	Pilot's Log.GetState: the level that is written
+LogImpl.8	ServicesBaseConfig	glue	Pilot's Log.GetUpdateTime: the time of the last entry
+LogImpl.17	ServicesBaseConfig	glue	Pilot's Log.Install: gives a file the seal and the head of a log
+LogImpl.18	ServicesBaseConfig	glue	Pilot's Log.Open: maps such a file and finds its end
+LogImpl.10	ServicesBaseConfig	glue	Pilot's Log.PutBlock: writes a block of words if the level allows
+LogImpl.11	ServicesBaseConfig	glue	Pilot's Log.PutString: writes a string if the level allows
+LogImpl.12	ServicesBaseConfig	glue	Pilot's Log.PutWord: writes one word if the level allows
+LogImpl.13	ServicesBaseConfig	glue	Pilot's Log.Reset: empties the log
+LogImpl.14	ServicesBaseConfig	glue	Pilot's Log.SetOverflow: stop, disable or wrap when full
+LogImpl.15	ServicesBaseConfig	glue	Pilot's Log.SetRestart: a client's word kept with its time
+LogImpl.16	ServicesBaseConfig	glue	Pilot's Log.SetState: the level from which entries are written
+LogImpl.1	ServicesBaseConfig	glue	Makes room for an entry in Pilot's log and steps to the next segment
+LogImpl.2	ServicesBaseConfig	glue	Does what the overflow setting says when Pilot's log is full
+LogFileImpl.0	ServicesBaseConfig	glue	Module start of Pilot's LogFile
+LogFileImpl.3	ServicesBaseConfig	glue	Pilot's LogFile.GetAttributes: an entry's time, type and level
+LogFileImpl.5	ServicesBaseConfig	glue	Pilot's LogFile.GetBlock: an entry's words, refused when it is a string
+LogFileImpl.4	ServicesBaseConfig	glue	Pilot's LogFile.GetCount, from the file's head
+LogFileImpl.9	ServicesBaseConfig	glue	Pilot's LogFile.GetLost, from the file's head
+LogFileImpl.10	ServicesBaseConfig	glue	Pilot's LogFile.GetNext: the entry after one, or none
+LogFileImpl.6	ServicesBaseConfig	glue	Pilot's LogFile.GetRestart: the restart word and its time
+LogFileImpl.7	ServicesBaseConfig	glue	Pilot's LogFile.GetString: an entry's string, refused when it is a block
+LogFileImpl.8	ServicesBaseConfig	glue	Pilot's LogFile.Reset: empties a log file that is not open
+LogFileImpl.2	ServicesBaseConfig	glue	Maps the first page of a log file and checks its seal, 1013
+LogFileImpl.1	ServicesBaseConfig	glue	Maps the pages an entry lies in
 MemoryStreamImpl.0	ServicesBaseConfig	differs	The stream procedures over a piece of memory, each unused one left at the standard error. Writer and Reader in courier.rs are that for Drongo's records.
 MemoryStreamImpl.10	ServicesBaseConfig	differs	Makes a stream over a piece of memory for reading and writing. Writer and Reader are separate types.
 MemoryStreamImpl.3	ServicesBaseConfig	glue	Frees the stream's record.
@@ -1100,122 +1100,122 @@ LockImpl.12	ServicesBaseConfig	differs	puts a waiter at the end of the queue; no
 LockImpl.1	ServicesBaseConfig	differs	takes a waiter off a lock's queue; Drongo has no waiters, a lock in the way is AccessError [fileInUse] at once
 LockImpl.0	ServicesBaseConfig	differs	an empty table of 13 hash buckets of locks; Drongo's locks are on its handles (activity State.handles)
 LockImpl.15	ServicesBaseConfig	differs	sets the heap and the size of a user's own data; nothing to set
-NetMgtServiceImplA.0	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.4	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.3	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.9	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.13	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.6	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.7	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.1	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.8	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.2	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.10	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.11	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.12	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.5	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.14	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.15	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.16	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.17	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplA.18	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
-NetMgtServiceImplB.0	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.3	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.6	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.4	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.5	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.11	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.9	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.7	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.8	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.12	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.10	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.2	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplB.1	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
-NetMgtServiceImplC.0	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.7	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.8	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.10	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.6	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.5	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.2	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.1	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.3	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.4	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.9	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplC.11	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
-NetMgtServiceImplD.0	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.12	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.15	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.14	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.16	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.11	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.2	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.8	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.5	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.18	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.17	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.7	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.4	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.1	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.3	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.10	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.9	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.6	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplD.13	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
-NetMgtServiceImplE.0	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.2	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.7	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.3	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.9	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.6	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.8	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.4	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.5	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceImplE.1	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
-NetMgtServiceSupportImpl.0	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.2	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.3	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.7	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.6	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.4	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.5	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.8	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtServiceSupportImpl.1	ServicesBaseConfig	todo	module read: support for program 30
-NetMgtSupport.0	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.5	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.11	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.12	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.7	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.6	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.15	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.8	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.9	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.10	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.27	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.28	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.13	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.14	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.4	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.16	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.17	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.1	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.18	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.19	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.20	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.21	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.22	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.23	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.24	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.25	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.26	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.3	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.2	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.29	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.30	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.31	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.32	ServicesBaseConfig	todo	module checked: result descriptions
-NetMgtSupport.33	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtServiceImplA.0	ServicesBaseConfig	match	Fills the table of procedures 0 to 39, the unused ones with the stub of entry 8; `netmgt::call`'s match
+NetMgtServiceImplA.4	ServicesBaseConfig	glue	Start of the configuration: calls entry 3
+NetMgtServiceImplA.3	ServicesBaseConfig	match	Exports program 30 version 0 as "Network Management", and a single packet server; `Programs::exported`; the packet server is not answered, as its socket is not settled
+NetMgtServiceImplA.9	ServicesBaseConfig	match	Withdraws both; the program goes with the server's sockets
+NetMgtServiceImplA.13	ServicesBaseConfig	match	Tells whether it is exported; always, while Drongo is on the network
+NetMgtServiceImplA.6	ServicesBaseConfig	match	Dispatches by the table and refuses other numbers with NoSuchProcedure; `netmgt::call`
+NetMgtServiceImplA.7	ServicesBaseConfig	differs	Dispatches single packet calls, only procedure 0; not answered by Drongo
+NetMgtServiceImplA.1	ServicesBaseConfig	match	Refuses with NoSuchProcedure; `Reject::NoSuchProcedure`
+NetMgtServiceImplA.8	ServicesBaseConfig	differs	The table's unused numbers raise error 0 [0]; Drongo rejects them with NoSuchProcedure, which callers of either kind take as "not served"
+NetMgtServiceImplA.2	ServicesBaseConfig	differs	The single packet answer: address, whether an Executive is loaded, machine type; not answered by Drongo
+NetMgtServiceImplA.10	ServicesBaseConfig	differs	Procedure 4: [2, 3], a version text, a null time and when Courier started; Drongo's text is its own version, not "D* Version 12.0"
+NetMgtServiceImplA.11	ServicesBaseConfig	match	Procedure 5: the programs exported, from Courier's list; `netmgt::call` 5 from `Programs::exported`
+NetMgtServiceImplA.12	ServicesBaseConfig	differs	Opens a file on another file server with the caller's credentials, to load a boot file (15) or run one (17); neither is served
+NetMgtServiceImplA.5	ServicesBaseConfig	match	Raises Courier error [number, reason]; `Outcome::Abort` in `netmgt::call`
+NetMgtServiceImplA.14	ServicesBaseConfig	glue	The memory zone of this module
+NetMgtServiceImplA.15	ServicesBaseConfig	glue	The console session of this module, or none
+NetMgtServiceImplA.16	ServicesBaseConfig	differs	The zone and session the server itself logs on with for entry 12; not needed without it
+NetMgtServiceImplA.17	ServicesBaseConfig	match	Reads a call's arguments; `Reader` in `netmgt::call`, InvalidArguments when they are short
+NetMgtServiceImplA.18	ServicesBaseConfig	match	Whether an Executive is loaded, for error 4 [1]; `Context::host` is none without one
+NetMgtServiceImplB.0	ServicesBaseConfig	glue	Module start of procedures 1 to 14
+NetMgtServiceImplB.3	ServicesBaseConfig	differs	Procedure 14 boots the server from a given file after 5 s; a caller nobody checked must not stop Drongo, and there is no boot file: NoSuchProcedure
+NetMgtServiceImplB.6	ServicesBaseConfig	differs	Procedure 13 enters the debugger with "Remote Interrupt from Network Management Service"; Drongo has none: NoSuchProcedure
+NetMgtServiceImplB.4	ServicesBaseConfig	match	Procedure 1: boot time, taken from Courier's start when that is known and near, then now; `netmgt::call` 1 from `Context::started`
+NetMgtServiceImplB.5	ServicesBaseConfig	match	Procedure 2: when the running boot file was made; `netmgt::build_time` takes the program's own date
+NetMgtServiceImplB.11	ServicesBaseConfig	match	Procedure 3: real memory in K words, rounded up to 64; `netmgt::memory_kwords`
+NetMgtServiceImplB.9	ServicesBaseConfig	match	Procedure 6: the next physical volume, [0, -1] on a server without disks; `netmgt::call` 6 answers that
+NetMgtServiceImplB.7	ServicesBaseConfig	match	Procedure 7: a volume's name, kind, size and free pages, all zero past the last; `netmgt::call` 7 answers as without disks
+NetMgtServiceImplB.8	ServicesBaseConfig	match	Procedure 18: shows a text at the Executive or on the display; `netmgt::Host::console` writes it to the server log
+NetMgtServiceImplB.12	ServicesBaseConfig	glue	Prints one line of that text at the Executive, called back for each
+NetMgtServiceImplB.10	ServicesBaseConfig	fixed	Procedure 8: the next logical volume and its four boot files, [STRING, CARDINAL] each; Drongo wrote a word too many each; test `procedures_6_to_8_answer_as_a_diskless_server`
+NetMgtServiceImplB.2	ServicesBaseConfig	differs	Reads the four boot files' names and dates from a volume; no volumes, so entry 1's empty ones
+NetMgtServiceImplB.1	ServicesBaseConfig	match	The boot files of a server loaded over the network, by `BootFileInfoNoDisk`; Drongo was loaded from none and gives four empty names
+NetMgtServiceImplC.0	ServicesBaseConfig	glue	Module start of loading boot files
+NetMgtServiceImplC.7	ServicesBaseConfig	differs	Procedure 15 opens a file on a file server and makes a volume file for it; Drongo has no boot volume to load, and nobody checks the caller: NoSuchProcedure
+NetMgtServiceImplC.8	ServicesBaseConfig	differs	Procedure 16 copies the next part of that file; not served, as procedure 15 is not
+NetMgtServiceImplC.10	ServicesBaseConfig	differs	Reads procedure 16's arguments and opens the file when they name another; as entry 8
+NetMgtServiceImplC.6	ServicesBaseConfig	differs	Procedure 17 runs a program on the server for anyone who asks; Drongo refuses with NoSuchProcedure
+NetMgtServiceImplC.5	ServicesBaseConfig	differs	Finds a load in progress by its number; none
+NetMgtServiceImplC.2	ServicesBaseConfig	differs	Ends a load after a time without calls; none
+NetMgtServiceImplC.1	ServicesBaseConfig	differs	Writes out and closes a finished load, giving its session back; none
+NetMgtServiceImplC.3	ServicesBaseConfig	differs	Marks a load as broken off; none
+NetMgtServiceImplC.4	ServicesBaseConfig	differs	Makes the table of five loads; none
+NetMgtServiceImplC.9	ServicesBaseConfig	differs	Ends all loads when the server stops; none
+NetMgtServiceImplC.11	ServicesBaseConfig	differs	Closes one load while entry 9 walks them; none
+NetMgtServiceImplD.0	ServicesBaseConfig	glue	Module start of the usage reports
+NetMgtServiceImplD.12	ServicesBaseConfig	differs	Procedure 10 begins sending processor and disk use to an address; no client of these reports is in the sources, so NoSuchProcedure
+NetMgtServiceImplD.15	ServicesBaseConfig	differs	Procedure 11 ends such reports; as entry 12
+NetMgtServiceImplD.14	ServicesBaseConfig	differs	Procedure 12 asks for more of them before their time is up; as entry 12
+NetMgtServiceImplD.16	ServicesBaseConfig	differs	Procedure 31 shows processor use on the 8010's maintenance panel; Drongo has no panel: NoSuchProcedure
+NetMgtServiceImplD.11	ServicesBaseConfig	differs	Procedure 32 stops that; as entry 16
+NetMgtServiceImplD.2	ServicesBaseConfig	differs	Starts the process that measures each second; nothing is measured
+NetMgtServiceImplD.8	ServicesBaseConfig	differs	Measures processor and disk use each second; as entry 2
+NetMgtServiceImplD.5	ServicesBaseConfig	differs	Has every receiver's report brought up to date and sent; no receivers
+NetMgtServiceImplD.18	ServicesBaseConfig	differs	Adds a second to one receiver's report, sends it when full, drops it when its count is used up; none
+NetMgtServiceImplD.17	ServicesBaseConfig	differs	Adds up one disk's reads and writes for the report; none
+NetMgtServiceImplD.7	ServicesBaseConfig	differs	Sends the report as a bare packet of 38 bytes of head and data; none
+NetMgtServiceImplD.4	ServicesBaseConfig	differs	Adds a receiver; none
+NetMgtServiceImplD.1	ServicesBaseConfig	differs	Takes a receiver out; none
+NetMgtServiceImplD.3	ServicesBaseConfig	differs	Fills a receiver's count up again; none
+NetMgtServiceImplD.10	ServicesBaseConfig	differs	Adds the maintenance panel as a receiver; no panel
+NetMgtServiceImplD.9	ServicesBaseConfig	differs	Takes the panel out and sets it back to 8000; no panel
+NetMgtServiceImplD.6	ServicesBaseConfig	differs	Opens the socket the reports leave from; none
+NetMgtServiceImplD.13	ServicesBaseConfig	differs	Closes it and ends the measuring; none
+NetMgtServiceImplE.0	ServicesBaseConfig	glue	Module start of procedures 21 to 24
+NetMgtServiceImplE.2	ServicesBaseConfig	match	Procedure 21: each open Executive, whether someone is logged on, enabled, privileges and name; `netmgt::sessions`; error 4 [1] without an Executive
+NetMgtServiceImplE.7	ServicesBaseConfig	match	Collects one Executive while entry 2 walks them; `Host::executives`
+NetMgtServiceImplE.3	ServicesBaseConfig	fixed	Procedure 22: each service run with what it registered; Drongo sent an own list of names and states; test `procedure_22_lists_the_services_run_by_name_acronym_kind_and_state`
+NetMgtServiceImplE.9	ServicesBaseConfig	match	Collects one service, kind 32 when it registered none; `netmgt::registered`
+NetMgtServiceImplE.6	ServicesBaseConfig	match	Takes the object's name a service gives; `Host::services` gives the server's object, as entry 92 of ChSvcTop does
+NetMgtServiceImplE.8	ServicesBaseConfig	match	Takes a service's state and what it says of it, marking the state as known; `netmgt::services` writes TRUE, the state and an empty text
+NetMgtServiceImplE.4	ServicesBaseConfig	fixed	Procedure 23: whether a service of a kind is registered; Drongo took the number for a state; test `procedure_23_says_whether_a_service_of_a_kind_runs`
+NetMgtServiceImplE.5	ServicesBaseConfig	match	Procedure 24: the user logged on at the Executive, or three empty names; `netmgt::call` 24 from `Host::logged_on`
+NetMgtServiceImplE.1	ServicesBaseConfig	match	A state on the wire is one more than in Show Status, -1 for another; `netmgt::STARTED` and `STOPPED`
+NetMgtServiceSupportImpl.0	ServicesBaseConfig	glue	Module start of the services' registrations
+NetMgtServiceSupportImpl.2	ServicesBaseConfig	glue	Makes the table of the registrations
+NetMgtServiceSupportImpl.3	ServicesBaseConfig	match	Lists the kinds registered with what the services gave; `netmgt::registered`
+NetMgtServiceSupportImpl.7	ServicesBaseConfig	glue	Copies one registration into that list
+NetMgtServiceSupportImpl.6	ServicesBaseConfig	differs	Sends another server's list along, for a caller here; only this server's own is asked for in Drongo
+NetMgtServiceSupportImpl.4	ServicesBaseConfig	match	A service registers its kind, property and calls when it starts; the match in `netmgt::registered` says it for each `Service`
+NetMgtServiceSupportImpl.5	ServicesBaseConfig	match	A service takes its registration back; `Host::services` lists only those loaded
+NetMgtServiceSupportImpl.8	ServicesBaseConfig	glue	Finds the registration of a kind while entry 5 walks them
+NetMgtServiceSupportImpl.1	ServicesBaseConfig	differs	Layout of the list of registrations sent to another server; as entry 6
+NetMgtSupport.0	ServicesBaseConfig	glue	Module start of the layouts
+NetMgtSupport.5	ServicesBaseConfig	match	An error's reason, one word; the arguments of `Outcome::Abort` in `netmgt::call`
+NetMgtSupport.11	ServicesBaseConfig	differs	The single packet answer, five words; not answered by Drongo
+NetMgtSupport.12	ServicesBaseConfig	match	Procedure 4: two words, STRING, two LONG CARDINALs; `netmgt::call` 4
+NetMgtSupport.7	ServicesBaseConfig	match	Procedure 5: SEQUENCE of [LONG CARDINAL, two words, STRING, LONG CARDINAL]; `netmgt::call` 5
+NetMgtSupport.6	ServicesBaseConfig	differs	Procedure 14's sixteen words and BOOLEAN; not served
+NetMgtSupport.15	ServicesBaseConfig	differs	One word of a layout no procedure of `NetMgtServiceImplA`'s table uses
+NetMgtSupport.8	ServicesBaseConfig	match	Procedure 1: two LONG CARDINALs; `netmgt::call` 1
+NetMgtSupport.9	ServicesBaseConfig	match	Procedure 2: one LONG CARDINAL; `netmgt::call` 2
+NetMgtSupport.10	ServicesBaseConfig	match	Procedure 3: one word; `netmgt::call` 3
+NetMgtSupport.27	ServicesBaseConfig	match	Procedure 6: two words each way; `netmgt::call` 6
+NetMgtSupport.28	ServicesBaseConfig	match	Procedure 7's arguments, a volume of five words; `netmgt::call` 7 asks for as many
+NetMgtSupport.13	ServicesBaseConfig	match	Procedure 7's result, 13 words with a STRING and two LONG CARDINALs; `netmgt::call` 7
+NetMgtSupport.14	ServicesBaseConfig	match	Procedure 8's arguments, a volume of five words; `netmgt::call` 8 asks for as many
+NetMgtSupport.4	ServicesBaseConfig	fixed	Four boot files of three words, STRING and one word; test `procedures_6_to_8_answer_as_a_diskless_server`
+NetMgtSupport.16	ServicesBaseConfig	fixed	Procedure 8's result, 17 words: five of the volume and the four boot files; same test as entry 4, `procedures_6_to_8_answer_as_a_diskless_server`
+NetMgtSupport.17	ServicesBaseConfig	match	Procedure 18: one STRING; `netmgt::call` 18
+NetMgtSupport.1	ServicesBaseConfig	differs	Procedure 16's part of a file, a place and a block of bytes; not served
+NetMgtSupport.18	ServicesBaseConfig	differs	Procedure 15's arguments with credentials and verifier; not served
+NetMgtSupport.19	ServicesBaseConfig	differs	Procedure 15's result, two words; not served
+NetMgtSupport.20	ServicesBaseConfig	differs	Procedure 16's arguments, a verifier and entry 1's part; not served
+NetMgtSupport.21	ServicesBaseConfig	differs	Procedure 16's result, eight words; not served
+NetMgtSupport.22	ServicesBaseConfig	differs	Procedure 17's arguments, 14 words with credentials and verifier; not served
+NetMgtSupport.23	ServicesBaseConfig	differs	Procedure 10's arguments, five words with an address; not served
+NetMgtSupport.24	ServicesBaseConfig	differs	Procedure 10's result, two words; not served
+NetMgtSupport.25	ServicesBaseConfig	differs	Procedure 11's two words; not served
+NetMgtSupport.26	ServicesBaseConfig	differs	Procedure 12's two words; not served
+NetMgtSupport.3	ServicesBaseConfig	match	An Executive: three words and a Name; `netmgt::sessions`
+NetMgtSupport.2	ServicesBaseConfig	fixed	A service: 19 words, two STRINGs, a word, a LONG CARDINAL, words, a STRING; Drongo's had the fields of a guess; test `procedure_22_lists_the_services_run_by_name_acronym_kind_and_state`
+NetMgtSupport.29	ServicesBaseConfig	match	A SEQUENCE of Executives; `netmgt::sessions`
+NetMgtSupport.30	ServicesBaseConfig	match	A SEQUENCE of services; `netmgt::services`
+NetMgtSupport.31	ServicesBaseConfig	match	Procedure 23's argument, one word; `netmgt::call` 23
+NetMgtSupport.32	ServicesBaseConfig	match	Procedure 23's result, one BOOLEAN; `netmgt::call` 23
+NetMgtSupport.33	ServicesBaseConfig	match	Procedure 24's result, a Name; `netmgt::call` 24
 DMachineTypeHead.0	ServicesBaseConfig	todo	module n/a: machine type of the hardware
 DMachineTypeHead.1	ServicesBaseConfig	todo	module n/a: machine type of the hardware
 DMachineTypeHead.3	ServicesBaseConfig	todo	module n/a: machine type of the hardware
@@ -1230,20 +1230,20 @@ CpuIdleImpl.4	ServicesBaseConfig	glue	processor idle and maintenance panel
 CpuIdleImpl.3	ServicesBaseConfig	glue	processor idle and maintenance panel
 CpuIdleImpl.1	ServicesBaseConfig	glue	processor idle and maintenance panel
 CpuIdleImpl.2	ServicesBaseConfig	glue	processor idle and maintenance panel
-ListenerImpl.0	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.3	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.2	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.1	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.5	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.6	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.7	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.4	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.13	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.9	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.12	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.10	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.11	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
-ListenerImpl.8	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.0	ServicesBaseConfig	glue	Module start of the workstation information socket
+ListenerImpl.3	ServicesBaseConfig	match	Takes a packet, checks program, version, procedure and kind in this order; `wsinfo::answer`
+ListenerImpl.2	ServicesBaseConfig	match	The rejections, NoSuchVersion with [6, 6]; `wsinfo::answer`
+ListenerImpl.1	ServicesBaseConfig	match	Sends pilotInfoReply with 48 words, xdeInfoReply with 26; `wsinfo::answer`
+ListenerImpl.5	ServicesBaseConfig	match	Whether this host lies between the first and the last asked for; `wsinfo::answer` compares the hosts
+ListenerImpl.6	ServicesBaseConfig	match	Whether this host is in the list of those already found, which is sorted; `wsinfo::answer` looks through all of it
+ListenerImpl.7	ServicesBaseConfig	fixed	Times and the two volume names, always 40 long with NULs behind; Drongo gave the true length; test `pilot_info_gives_the_times_and_the_server_name_in_forty_bytes`
+ListenerImpl.4	ServicesBaseConfig	fixed	The herald's version and the user logged on at the Executive, loggedIn left FALSE; Drongo named nobody; test `xde_info_names_who_is_logged_on_at_the_executive_and_still_says_nobody_is`
+ListenerImpl.13	ServicesBaseConfig	match	Cuts the version to six bytes; `wsinfo::fixed`
+ListenerImpl.9	ServicesBaseConfig	match	Opens socket 24 and starts its process; `Xns` takes the socket's packets
+ListenerImpl.12	ServicesBaseConfig	match	Closes the socket; it ends with the server
+ListenerImpl.10	ServicesBaseConfig	differs	A program adds a kind of its own; no program of Services does, so Drongo rejects other kinds
+ListenerImpl.11	ServicesBaseConfig	differs	Takes such a kind out; as entry 10
+ListenerImpl.8	ServicesBaseConfig	differs	Finds the program for another kind; none registered, so InvalidArguments as the real server then answers
 NSHeraldImpl.0	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
 NSHeraldImpl.1	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
 NSHeraldImpl.2	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
@@ -1252,10 +1252,10 @@ NSHeraldImpl.4	ServicesBaseConfig	todo	module read: herald "Series 8000 Network 
 NSHeraldImpl.5	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
 NSHeraldImpl.6	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
 NSHeraldImpl.7	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
-NetMgtClientImpl.0	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
-NetMgtClientImpl.2	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
-NetMgtClientImpl.3	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
-NetMgtClientImpl.1	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
+NetMgtClientImpl.0	ServicesBaseConfig	glue	Module start of the client
+NetMgtClientImpl.2	ServicesBaseConfig	match	Asks a server's procedure 1 for its boot time and time; `netmgt::times` makes the same call
+NetMgtClientImpl.3	ServicesBaseConfig	match	Makes that call, version 0, no arguments, two LONG CARDINALs back; as entry 2
+NetMgtClientImpl.1	ServicesBaseConfig	match	Refuses an empty address, opens a connection to program 30 and closes it afterwards; `client::Courier`
 ServerInfoImpl.0	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
 ServerInfoImpl.3	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
 ServerInfoImpl.4	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24

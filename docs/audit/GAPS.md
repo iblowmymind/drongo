@@ -88,6 +88,11 @@ names (Filing), mail and the other databases still fold ASCII only. Accented tex
 manager is not turned into Xerox character codes, so such a name or password does not match the one a workstation
 sends.
 
+Registering in another Clearinghouse: a Services server enters itself and its services in the Clearinghouse that
+serves its domain, wherever that runs, with the administrator's credentials (`SelfRegImpl`). Drongo enters them in its
+own only. A Drongo that serves files, mail or printing in a domain kept by another server must be entered there by
+hand, and strong credentials issued there for it do not work, as it does not know the key.
+
 Groups on another Clearinghouse: IsMember and access lists look into subgroups of Drongo's own domains only. The
 reference asks the other server (CHIsMemberClosureImpl.ProcessName), so a member who is only in a group kept
 elsewhere is not admitted here. For the same reason a domain kept elsewhere is noSuchDomain, not wrongServer.

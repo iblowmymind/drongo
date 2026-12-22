@@ -43,6 +43,7 @@ pub mod librarian;
 pub mod adobe;
 pub mod rbs;
 pub mod sds;
+pub mod selfreg;
 pub mod sms;
 pub mod format;
 pub mod term;

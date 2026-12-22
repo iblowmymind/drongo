@@ -402,6 +402,14 @@ fn register_server_validates_the_servers_entry_and_puts_a_damaged_one_right() {
     srv.chs.delete_property(&me, crate::chs::property::ADDRESS_LIST).unwrap();
     let out = session(&srv, "register server\rregister server\r", false);
     assert!(out.contains("Validating server registration...\nServer registered\n") && out.contains("Server entry validated"), "{out}");
+    // The server's name turned into an alias of someone else's entry.
+    let other = crate::chs::Name { object: "Somebody".into(), ..me.clone() };
+    srv.chs.delete_object(&me).unwrap();
+    srv.chs.create_object(&other).unwrap();
+    srv.chs.create_alias(&me, &other).unwrap();
+    let out = session(&srv, "register server\r", false);
+    assert!(out.contains("Validating server registration...\nServer name already exists as alias\n"), "{out}");
+    assert!(srv.chs.retrieve_item(&other, crate::chs::property::ADDRESS_LIST).is_err(), "the other's entry is untouched");
 }
 
 #[test]

@@ -170,21 +170,80 @@ pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: 
     if db.distinguished(volume).is_none() {
         db.create_object(volume)?;
     }
-    db.set_item(volume, property::ADDRESS_LIST, &address_item(address))?;
-    db.set_item(volume, property::AUTHENTICATION_LEVEL, &[1, 1])?;
-    db.set_item(volume, prop, &chs::string_item(&volume.object))?;
-    if db.strong_key(volume).is_none() {
+    enter_service(db, volume, address, prop, &volume.object)
+}
+
+/// Put a service's address, authentication levels, property and key in the
+/// entry it has (`SelfRegImpl.UpdateCH`).
+pub fn enter_service(db: &chs::Database, n: &Name, address: Addr, prop: u32, description: &str) -> chs::Result<()> {
+    db.set_item(n, property::ADDRESS_LIST, &address_item(address))?;
+    db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 1])?;
+    db.set_item(n, prop, &chs::string_item(description))?;
+    if db.strong_key(n).is_none() {
         let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
-        db.set_strong_key(volume, Some(chs::crypto::odd_parity(k)))?;
+        db.set_strong_key(n, Some(chs::crypto::odd_parity(k)))?;
     }
     Ok(())
 }
 
-/// Whether `n` is the name of another object, which a service of the
-/// server's `prop` kind must not take over: Online Volume refuses such a
-/// volume name.
-pub fn is_another_object(db: &chs::Database, n: &Name, server: &Name, prop: u32) -> bool {
-    !n.same(server) && db.distinguished(n).is_some() && db.retrieve_item(n, prop).is_err()
+/// What a name is in the Clearinghouse for a server or service about to
+/// register itself under it (`SelfRegImpl.CHEntryStatus`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Holder {
+    /// Nobody has the name.
+    Free,
+    /// It is that server's or service's own.
+    Own,
+    /// It is an alias of some object, which would be changed in its place.
+    Alias,
+    /// It is an object of another kind, or a service at another machine.
+    InUse,
+}
+
+/// What `n` is for something registered with `prop`.  `hosts` are the
+/// processors its address may name.  A server's own entry stays its own
+/// whatever its address, where Services wants the entry deleted before a
+/// server that moved registers again.
+pub fn holder(db: &chs::Database, n: &Name, prop: u32, hosts: &[[u8; 6]]) -> Holder {
+    let Some(real) = db.distinguished(n) else { return Holder::Free };
+    if !real.same(n) {
+        return Holder::Alias;
+    }
+    let (own, other) = db.properties(n).map_or((false, false), |(_, all)| (all.contains(&prop), all.iter().any(|p| *p == property::MEMBERS || *p > property::AUTHENTICATION_LEVEL)));
+    if own && prop == property::SERVER {
+        return Holder::Own;
+    }
+    let elsewhere = registered_host(db, n).is_some_and(|h| !hosts.contains(&h));
+    if elsewhere || (other && !own) {
+        Holder::InUse
+    } else {
+        Holder::Own
+    }
+}
+
+/// The processor of the first address in an object's address list.
+fn registered_host(db: &chs::Database, n: &Name) -> Option<[u8; 6]> {
+    let (_, item) = db.retrieve_item(n, property::ADDRESS_LIST).ok()?;
+    let [a, b, c] = *item.get(3..6)? else { return None };
+    let mut host = [0; 6];
+    for (to, w) in host.chunks_exact_mut(2).zip([a, b, c]) {
+        to.copy_from_slice(&w.to_be_bytes());
+    }
+    Some(host)
+}
+
+/// Whether `n` is not for a service of the server's `prop` kind to take:
+/// Online Volume refuses such a volume name, and one of an object that is
+/// no file service.  The server's own name always will do.
+pub fn is_another_object(db: &chs::Database, n: &Name, server: &Name, prop: u32, hosts: &[[u8; 6]]) -> bool {
+    if n.same(server) {
+        return false;
+    }
+    match holder(db, n, prop, hosts) {
+        Holder::Free => false,
+        Holder::Alias | Holder::InUse => true,
+        Holder::Own => db.retrieve_item(n, prop).is_err(),
+    }
 }
 
 /// Say in a print service's Clearinghouse entry whether its printer
@@ -669,11 +728,20 @@ impl Xns {
         };
         // A failed registration leaves the database as it was; calls are
         // answered from what is there.
-        let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object), &s.server_description);
         let counters = s.directory_counters.clone().unwrap_or_default();
+        // The server's own services may still be registered where it was.
+        let mut hosts = vec![address.host];
+        match holder(&db, &server, property::SERVER, &hosts) {
+            Holder::Alias => counters.refusals.tell(&format!("{server} is not registered: Server name already exists as alias.")),
+            Holder::InUse => counters.refusals.tell(&format!("{server} is not registered: Entry already exists in Clearinghouse.")),
+            Holder::Free | Holder::Own => {
+                hosts.extend(registered_host(&db, &server));
+                let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object), &s.server_description);
+            }
+        }
         let enter = |name: &str, prop: u32, kind: &str| {
             let n = Name::parse(name, &server);
-            if is_another_object(&db, &n, &server, prop) {
+            if is_another_object(&db, &n, &server, prop, &hosts) {
                 counters.refusals.tell(&format!("{n} is not registered as a {kind}: the Clearinghouse has another object of that name."));
             } else {
                 let _ = register_service(&db, &n, address, prop);
