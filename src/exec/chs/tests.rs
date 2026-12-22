@@ -49,7 +49,7 @@ fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
     let out = session(&srv, "clearinghouse\radd user\r");
     assert!(out.ends_with("CHS>adduser") && !out.contains("First Name"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rshow user\rTom Sawyer\r");
-    assert!(out.contains("CHS!Show user"), "{out}");
+    assert!(out.contains("CHS!Show User"), "{out}");
     assert!(out.contains("Full Name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator"), "{out}");
 }
 
@@ -111,7 +111,7 @@ fn a_printer_that_cannot_register_itself_is_added_after_enable_manual_registrati
     assert!(out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) added."), "{out}");
     assert!(out.contains("Full Name: Big 9700:Drongo:Xerox\nDescription: The 9700 in Building 1\nNetwork Number: 1-034\nProcessor Number: 2-852-126-854\n"), "{out}");
     // Each manual registration needs its own Enable Manual Registration.
-    assert!(out.contains("CHS!Enable Manual registration\nWarning:  Use only according to instructions.\n"), "{out}");
+    assert!(out.contains("CHS!Enable Manual Registration\nWarning:  Use only according to instructions.\n"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rchange print service\r");
     assert!(out.ends_with("printservice") && !out.contains("Name:"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\rchange print service\rBig 9700\r\r2-852-126-855\r\ry\r");

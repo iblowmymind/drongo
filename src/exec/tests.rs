@@ -40,7 +40,7 @@ fn a_command_is_typed_as_far_as_each_word_is_unique() {
     let srv = server("prefix");
     // "li" is List and Librarian Service; "lis" is List alone.
     let out = session(&srv, "lis ser\r", false);
-    assert!(out.starts_with(">List ser\nDrongo Network Services. Version"), "{out}");
+    assert!(out.starts_with(">List Services\nDrongo Network Services. Version"), "{out}");
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox"));
 }
 
@@ -60,12 +60,17 @@ const FLASH: &str = "?\x08 \x08?\x08 \x08?\x08 \x08?\x08 \x08";
 #[test]
 fn space_completes_a_word_and_escape_the_whole_command() {
     let srv = server("complete");
-    // "sh" SPACE is Show; ESC can't finish (Show has several objects), so
-    // the question mark flashes and the line stays for Ctrl-C.
+    // "sh" SPACE is Show; ESC with no word begun does nothing.
     let out = raw(&srv, "sh \x1b\x03");
-    assert!(out.starts_with(&format!(">sh\x08 \x08\x08 \x08Show {FLASH}\nCommand Cancelled\n>")), "{out:?}");
+    assert!(out.starts_with(">sh\x08 \x08\x08 \x08Show \nCommand Cancelled\n>"), "{out:?}");
     let out = session(&srv, "sh ti\x1b\r", false);
     assert!(out.contains("Show Time\n") && out.contains("(offset from GMT: "), "{out:?}");
+    // NSExecBImpl entry 18: ESC and RETURN go on word by word as far as
+    // they can; where several go on, the line waits there.
+    let out = raw(&srv, "lis\r\r\x03");
+    assert!(out.starts_with(">lis\x08 \x08\x08 \x08\x08 \x08List \nCommand Cancelled"), "{out:?}");
+    // RETURN on a letter that a context and commands begin takes neither.
+    assert!(raw(&srv, "l\r").starts_with(&format!(">l{FLASH}")));
     // SPACE with no word begun does nothing.
     let out = raw(&srv, " \x03");
     assert!(out.starts_with(">\nCommand Cancelled"), "{out:?}");
@@ -91,7 +96,7 @@ fn input_the_executive_cannot_take_flashes_a_question_mark_and_stays_to_be_put_r
     assert!(out.starts_with(&format!(">frobnicate{FLASH}{}\n>", "\x08 \x08".repeat(10))), "{out:?}");
     // Put right with BACKSPACE, the same line runs.
     let out = session(&srv, "list servicesx\r\x08\r", false);
-    assert!(out.starts_with(">List services\nDrongo Network Services. Version"), "{out}");
+    assert!(out.starts_with(">List Services\nDrongo Network Services. Version"), "{out}");
     // Quit Connection exists only on a remote Executive.
     assert!(raw(&srv, "quit\r").starts_with(&format!(">quit{FLASH}")));
 }
@@ -109,16 +114,16 @@ fn a_key_typed_while_the_question_mark_flashes_stops_it_and_is_taken_at_once() {
     }
     // One "?" shown and taken back, then Ctrl-X clears the line at once.
     assert!(t.out.starts_with(&format!(">frobnicate?\x08 \x08{}list", "\x08 \x08".repeat(10))), "{:?}", t.out);
-    assert!(screen(&t.out).starts_with(">List services\nDrongo Network Services. Version"), "{}", screen(&t.out));
-    // A printable key goes on the line: "lis" can't run, " se" finishes it.
-    let mut t = Script::typing("lis\r se\r");
+    assert!(screen(&t.out).starts_with(">List Services\nDrongo Network Services. Version"), "{}", screen(&t.out));
+    // A printable key goes on the line: "l" can't run, "ist se" finishes it.
+    let mut t = Script::typing("l\rist se\r");
     t.ahead = true;
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
         s.run();
     }
-    assert!(t.out.starts_with(">lis?\x08 \x08"), "{:?}", t.out);
-    assert!(screen(&t.out).starts_with(">List se\nDrongo Network Services. Version"), "{}", screen(&t.out));
+    assert!(t.out.starts_with(">l?\x08 \x08ist"), "{:?}", t.out);
+    assert!(screen(&t.out).starts_with(">List Services\nDrongo Network Services. Version"), "{}", screen(&t.out));
 }
 
 #[test]
@@ -135,7 +140,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
-    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files,\n        Scavenger Logs, Services, Stations, Traces\n        Logon\n        Librarian Service\n>List se\n"), "{out}");
+    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files,\n        Scavenger Logs, Services, Stations, Traces\n        Logon\n        Librarian Service\n>List Services\n"), "{out}");
     assert!(out.contains("Drongo Network Services. Version"), "{out}");
     // Nothing matches: so the Executive says.
     let out = session(&srv, "zz?", false);
@@ -176,7 +181,7 @@ fn a_long_listing_stops_at_more_until_a_key_and_ctrl_c_there_cancels() {
 fn typing_a_service_name_sets_its_context_and_reset_context_returns() {
     let srv = server("context");
     let out = session(&srv, "clearinghouse\rreset context\r", false);
-    assert!(out.contains("\nCHS>Reset context\n>"), "{out}");
+    assert!(out.contains("\nCHS>Reset Context\n>"), "{out}");
 }
 
 #[test]
@@ -302,7 +307,7 @@ fn a_key_a_question_cannot_take_flashes_a_question_mark_and_is_left_out() {
 fn a_password_is_shown_as_stars_and_a_wrong_one_is_refused() {
     let srv = server("logon");
     let out = session(&srv, "logon\rTom Sawyer\rsecret\r", false);
-    assert!(out.contains("User name:  Tom Sawyer\nPassword:  ******\nInvalid name and password.\n"), "{out}");
+    assert!(out.contains("User name:  Tom Sawyer\nPassword:  ******\n        Invalid name and password.\n"), "{out}");
 }
 
 #[test]
@@ -316,6 +321,9 @@ fn backspace_ctrl_w_and_ctrl_x_edit_the_line_and_ctrl_c_cancels_a_prompt() {
     assert!(out.contains("(offset from GMT"), "{out:?}");
     let out = session(&srv, "logon\rTom\x03", false);
     assert!(out.contains("User name:  Tom\nCommand Cancelled\n>"), "{out:?}");
+    // In an answer Ctrl-W stops at the colon.
+    let out = session(&srv, "logon\rTom:Office\x17\x03", false);
+    assert!(out.contains("User name:  Tom:\nCommand Cancelled\n>"), "{out:?}");
 }
 
 #[test]
@@ -324,10 +332,10 @@ fn remote_executives_quit_and_are_listed_while_open() {
     let out = session(&srv, "list executives\rquit connection\rshow time\r", true);
     // ServerCmdsImpl entry 48: no User or Status lines for an Executive
     // nobody is logged on to.
-    assert!(out.contains(">List executives\n\nHost address: test\nExecutive created: "), "{out}");
+    assert!(out.contains(">List Executives\n\nHost address: test\nExecutive created: "), "{out}");
     assert!(!out.contains("User:"), "{out}");
     // Entry 17: Quit Connection says so before the connection ends.
-    assert!(out.contains(">Quit connection\nExecutive disconnected.\n"), "{out}");
+    assert!(out.contains(">Quit Connection\nExecutive disconnected.\n"), "{out}");
     assert!(!out.contains("offset from GMT"), "nothing runs after Quit Connection: {out}");
 }
 
@@ -344,26 +352,26 @@ fn list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_termina
     // ServerCmdsImpl entry 48: "User:  " (two blanks), the status without
     // ", Enabled", no host address for the server's own terminal, and a
     // blank line after each Executive.
-    assert!(out.contains("!List executives\n\nUser:  Tom Sawyer:Drongo:Xerox\nStatus: System Administrator\nExecutive created: "), "{out}");
+    assert!(out.contains("!List Executives\n\nUser:  Tom Sawyer:Drongo:Xerox\nStatus: System Administrator\nExecutive created: "), "{out}");
     assert!(!out.contains("Host address"), "{out}");
     assert!(out.contains("Last activity: ") && out.ends_with("\n\n!"), "{out:?}");
 }
 
 #[test]
-fn show_logged_on_user_is_indented_and_gives_an_administrators_status() {
+fn show_logged_on_user_is_indented_and_gives_the_status_of_an_enabled_administrator() {
     let srv = server("logged-on");
     tom_administers(&srv);
     let huck = crate::chs::Name::new("Huck Finn", "Drongo", "Xerox");
     crate::xns::add_user(&srv.chs, &huck, "raft", None, "Huck").unwrap();
     let out = session(&srv, "show logged on user\rlogon\rTom Sawyer\rfence\rshow logged on user\renable\rshow logged on user\r", false);
     // ServerCmdsImpl entry 19: eight blanks, "User:  ", the name or None;
-    // a System Administrator's status, ", Enabled" once enabled.
-    assert!(out.contains(">Show Logged On user\n        User:  None\n>"), "{out}");
-    assert!(out.contains(">Show Logged On user\n        User:  Tom Sawyer:Drongo:Xerox\n        Status: System Administrator\n>"), "{out}");
-    assert!(out.contains("!Show Logged On user\n        User:  Tom Sawyer:Drongo:Xerox\n        Status: System Administrator, Enabled\n!"), "{out}");
+    // the privileges, and so the status line, come with Enable.
+    assert!(out.contains(">Show Logged On User\n        User:  None\n>"), "{out}");
+    assert!(out.contains(">Show Logged On User\n        User:  Tom Sawyer:Drongo:Xerox\n>"), "{out}");
+    assert!(out.contains("!Show Logged On User\n        User:  Tom Sawyer:Drongo:Xerox\n        Status: System Administrator, Enabled\n!"), "{out}");
     // No status line for anyone else.
     let out = session(&srv, "logon\rHuck Finn\rraft\rshow logged on user\r", false);
-    assert!(out.contains(">Show Logged On user\n        User:  Huck Finn:Drongo:Xerox\n>"), "{out}");
+    assert!(out.contains(">Show Logged On User\n        User:  Huck Finn:Drongo:Xerox\n>"), "{out}");
 }
 
 #[test]
@@ -407,7 +415,7 @@ fn an_unloaded_service_is_not_run_and_stays_off_the_active_list() {
     assert!(out.contains("CHS: Unload? It will not run until activated and run again. (Y/N):  y\nClearinghouse Service unloaded."), "{out}");
     assert_eq!(srv.state(Service::Clearinghouse), None);
     assert!(!srv.prefix.active().contains(&Service::Clearinghouse));
-    let out = session(&srv, "activate service\r1\rrun service\r1\r", false);
+    let out = session(&srv, "activate service\r1\rrun service\r1\r\r", false);
     assert!(out.contains("Clearinghouse Service activated.") && out.contains("Clearinghouse Service run."), "{out}");
     assert_eq!(srv.state(Service::Clearinghouse), Some(crate::server::Run::Started));
 }
@@ -477,12 +485,12 @@ fn install_service_at_the_interrupt_puts_an_expunged_service_back() {
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
     let _ = session(&srv, "expunge service\r3\ry\ry\r", false);
-    let out = session(&srv, "install service\r1\r\rproceed\r", false);
+    let out = session(&srv, "install service\r1\r\rproceed\rLaser\r\ry\r", false);
     assert!(out.contains("        Installation choices:\n        1    Print Service\n"), "{out}");
     // NSExecEImpl entry 19: "Installing <1>..." then "done"; "Activate?"
     // with Y offered.
     assert!(out.contains("Installing Print Service...done\nPrint Service: Activate? (Y/N):  Y\nPrint Service activated."), "{out}");
-    assert!(out.contains("Print Service run."), "{out}");
+    assert!(out.contains("Done.\nPrint Service run.\n\n"), "{out}");
     let out = session(&srv, "install service\r", false);
     assert!(out.contains("Cannot install any services."), "{out}");
 }
@@ -511,9 +519,18 @@ fn files_go_to_and_from_a_remote_directory_on_a_coresident_file_service() {
 }
 
 #[test]
+fn a_service_run_without_a_normal_startup_waits_to_be_started() {
+    let srv = server("non-normal");
+    let out = session(&srv, "unload service\r1\ry\rrun service\r1\r\x08n\r", false);
+    assert!(out.contains("CHS: Normal startup? (Y/N):  n\nRunning Clearinghouse Service.\nDone.  Clearinghouse database open.\nClearinghouse Service run.\n\n"), "{out}");
+    assert_eq!(srv.state(Service::Clearinghouse), Some(crate::server::Run::Stopped));
+}
+
+#[test]
 fn register_server_validates_the_servers_entry_and_puts_a_damaged_one_right() {
     let srv = server("register");
     let out = session(&srv, "register server\r", false);
+    assert!(out.contains("Server Name: Drongo:Drongo:Xerox\nServer Description: "), "{out}");
     assert!(out.contains("Validating server registration...\nServer entry validated\n"), "{out}");
     let me = crate::chs::Name::parse(&srv.name(), &crate::chs::Name::default());
     srv.chs.delete_property(&me, crate::chs::property::ADDRESS_LIST).unwrap();
@@ -524,7 +541,11 @@ fn register_server_validates_the_servers_entry_and_puts_a_damaged_one_right() {
     srv.chs.delete_object(&me).unwrap();
     srv.chs.create_object(&other).unwrap();
     srv.chs.create_alias(&me, &other).unwrap();
-    let out = session(&srv, "register server\r", false);
+    let out = session(&srv, "register server\rBrook\rA new one\r", false);
+    assert!(out.contains("Server Name: Drongo:Drongo:Xerox\nServer Description: "), "{out}");
+    // NSExecAImpl entry 75: a new name and description are asked for.
+    assert!(out.contains("Server Name: Brook:Drongo:Xerox\nServer Description: A new one\nValidating server registration...\nServer entry validated\n"), "{out}");
+    assert_eq!(srv.name(), "Brook:Drongo:Xerox");
     assert!(out.contains("Validating server registration...\nServer name already exists as alias\n"), "{out}");
     assert!(srv.chs.retrieve_item(&other, crate::chs::property::ADDRESS_LIST).is_err(), "the other's entry is untouched");
 }

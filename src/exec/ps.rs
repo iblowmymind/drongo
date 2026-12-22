@@ -142,6 +142,23 @@ fn stop(s: &mut Session, part: Part) -> Outcome {
     }
 }
 
+/// The options of a non-normal startup.  Services also offered the kind of
+/// printer and its paging files; Change Service Profile and the spooler do
+/// for those.
+pub fn ask_startup_options(s: &mut Session) -> Outcome {
+    if s.choose_many_as("Specify non-normal startup options", &["Stop queuing and printing".to_string()])?.is_empty() {
+        return Ok(());
+    }
+    let to = Switch::Stopped { by: who(s), reason: "Non-normal startup".into() };
+    let spool = s.server.spool.clone();
+    for p in spool.printers().unwrap_or_default() {
+        if let Err(e) = spool.set_queuing(&p.name, &to).and_then(|()| spool.set_printing(&p.name, &to)) {
+            problem(s, e)?;
+        }
+    }
+    Ok(())
+}
+
 fn stop_printing(s: &mut Session) -> Outcome {
     stop(s, Part::Printing)
 }

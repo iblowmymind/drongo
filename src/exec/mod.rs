@@ -128,13 +128,6 @@ pub fn always(_: &Session) -> bool {
     true
 }
 
-/// What SPACE or ESC asks to complete.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Complete {
-    Word,
-    Command,
-}
-
 /// What the command line's keys work over: the prompt it is refilled
 /// after, and what is listed, completed and taken.
 struct CommandLine<'c> {
@@ -144,14 +137,32 @@ struct CommandLine<'c> {
 }
 
 impl CommandLine<'_> {
-    fn complete(&self, buf: &str, how: Complete) -> Option<String> {
-        completion(self.cmds, self.contexts, buf, how)
+    /// The line SPACE makes of `buf`; None if it can't go on.
+    fn word(&self, buf: &str) -> Option<String> {
+        completion(self.cmds, self.contexts, buf).filter(|new| new != buf)
+    }
+
+    /// The line ESC and RETURN make of `buf` (entry 18): each word in turn,
+    /// up to one that ends a command or that several go on from.
+    fn furthest(&self, buf: &str) -> Option<String> {
+        let mut line = self.word(buf)?;
+        while line.ends_with(' ') {
+            if names(self.cmds, self.contexts).any(|n| n.eq_ignore_ascii_case(line.trim_end())) {
+                line.pop();
+                break;
+            }
+            match self.word(&line) {
+                Some(more) => line = more,
+                None => break,
+            }
+        }
+        Some(line)
     }
 
     /// Whether RETURN can take the line: nothing, a context, or one command.
     fn takes(&self, buf: &str) -> bool {
         let typed: Vec<&str> = buf.split_whitespace().collect();
-        typed.is_empty() || self.contexts.iter().any(|s| matches_words(s.name(), &typed, true)) || resolve(self.cmds, &typed).is_some()
+        typed.is_empty() || resolve(self.cmds, self.contexts, &typed).is_some()
     }
 }
 
@@ -416,13 +427,13 @@ impl<'a> Session<'a> {
             self.term.put("\n")?;
             return Ok(());
         }
-        if let Some(s) = contexts.iter().find(|s| matches_words(s.name(), &typed, true)) {
-            self.term.put("\n")?;
-            self.context = Some(*s);
-            return Ok(());
-        }
-        match resolve(&cmds, &typed) {
-            Some(c) => {
+        match resolve(&cmds, &contexts, &typed) {
+            Some(Line::Context(s)) => {
+                self.term.put("\n")?;
+                self.context = Some(s);
+                Ok(())
+            }
+            Some(Line::Command(c)) => {
                 self.term.put("\n")?;
                 let who = self.user().map_or("(not logged on)", |u| u.name.as_str()).to_string();
                 self.server.traces.write(crate::trace::EXEC, &format!("{who}: {}", c.words));
@@ -435,28 +446,40 @@ impl<'a> Session<'a> {
     }
 }
 
-/// Whether the words typed name `name`: each a prefix of its word (any
-/// case), and, when `whole`, as many as it has.
-fn matches_words(name: &str, typed: &[&str], whole: bool) -> bool {
+/// Whether the words typed begin `name`: each a prefix of its word (any
+/// case).
+fn matches_words(name: &str, typed: &[&str]) -> bool {
     let words: Vec<&str> = name.split(' ').collect();
-    typed.len() <= words.len()
-        && (!whole || typed.len() == words.len() || typed.len() < words.len())
-        && typed.iter().zip(&words).all(|(t, w)| w.len() >= t.len() && w[..t.len()].eq_ignore_ascii_case(t))
+    typed.len() <= words.len() && typed.iter().zip(&words).all(|(t, w)| w.len() >= t.len() && w[..t.len()].eq_ignore_ascii_case(t))
 }
 
-/// The one command the words typed name, if they name exactly one: a
-/// command they spell out wins over longer ones they begin.
-fn resolve(cmds: &[&'static Command], typed: &[&str]) -> Option<&'static Command> {
-    let found: Vec<&'static Command> = cmds.iter().copied().filter(|c| matches_words(c.words, typed, false)).collect();
-    if found.len() == 1 {
-        return Some(found[0]);
+/// What a line names.
+#[derive(Clone, Copy)]
+enum Line {
+    Command(&'static Command),
+    Context(Service),
+}
+
+impl Line {
+    fn name(self) -> &'static str {
+        match self {
+            Line::Command(c) => c.words,
+            Line::Context(s) => s.name(),
+        }
     }
-    let exact: Vec<&'static Command> = found
-        .iter()
-        .copied()
-        .filter(|c| c.words.split(' ').count() == typed.len() && c.words.split(' ').zip(typed).all(|(w, t)| w.eq_ignore_ascii_case(t)))
-        .collect();
-    (exact.len() == 1).then(|| exact[0])
+}
+
+/// The one command or context the words typed name, if they name exactly
+/// one: one they spell out wins over longer ones they begin.
+fn resolve(cmds: &[&'static Command], contexts: &[Service], typed: &[&str]) -> Option<Line> {
+    let all = cmds.iter().map(|c| Line::Command(c)).chain(contexts.iter().map(|s| Line::Context(*s)));
+    let found: Vec<Line> = all.filter(|l| matches_words(l.name(), typed)).collect();
+    if let [one] = found.as_slice() {
+        return Some(*one);
+    }
+    let line = typed.join(" ");
+    let mut exact = found.into_iter().filter(|l| l.name().eq_ignore_ascii_case(&line));
+    exact.next().filter(|_| exact.next().is_none())
 }
 
 /// Every name SPACE, ESC and `?` work over: commands and context names.
@@ -464,18 +487,15 @@ fn names<'c>(cmds: &'c [&'static Command], contexts: &'c [Service]) -> impl Iter
     cmds.iter().map(|c| c.words).chain(contexts.iter().map(|s| s.name()))
 }
 
-/// The line SPACE (one word) or ESC (the whole command) completes `buf`
-/// to, or None (a flashing `?`) if what is typed names nothing or
-/// several.  SPACE on a word several begin takes it as far as they agree.
-fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str, how: Complete) -> Option<String> {
-    let typed: Vec<&str> = buf.split_whitespace().collect();
-    if typed.is_empty() {
-        return None;
+/// The line with its last word completed, or None if what is typed names
+/// nothing.  A word several begin goes as far as they agree; after a blank
+/// the next word is begun.
+fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str) -> Option<String> {
+    let mut typed: Vec<&str> = buf.split_whitespace().collect();
+    if buf.is_empty() || buf.ends_with(' ') {
+        typed.push("");
     }
-    let found: Vec<&str> = names(cmds, contexts).filter(|n| matches_words(n, &typed, false)).collect();
-    if how == Complete::Command && found.len() == 1 {
-        return Some(found[0].to_string());
-    }
+    let found: Vec<&str> = names(cmds, contexts).filter(|n| matches_words(n, &typed)).collect();
     let i = typed.len() - 1;
     let mut words: Vec<&str> = found.iter().filter_map(|n| n.split(' ').nth(i)).collect();
     words.sort_unstable_by_key(|w| w.to_ascii_lowercase());
@@ -496,14 +516,13 @@ fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str, how: C
             done.push(w);
             Some(format!("{} ", done.join(" ")))
         }
-        [first, rest @ ..] if how == Complete::Word => {
+        [first, rest @ ..] => {
             let agree = rest.iter().fold(first.len(), |n, w| first.bytes().zip(w.bytes()).take(n).take_while(|(a, b)| a.eq_ignore_ascii_case(b)).count());
             (agree > typed[i].len()).then(|| {
                 done.push(&first[..agree]);
                 done.join(" ")
             })
         }
-        _ => None,
     }
 }
 
@@ -547,7 +566,7 @@ fn help(cmds: &[&'static Command], contexts: &[Service], buf: &str) -> String {
         }
         return out;
     }
-    let matching = |v: &[&'static str]| -> Vec<&'static str> { sorted(v.iter().copied().filter(|n| matches_words(n, &typed, false)).collect()) };
+    let matching = |v: &[&'static str]| -> Vec<&'static str> { sorted(v.iter().copied().filter(|n| matches_words(n, &typed)).collect()) };
     for (pass, group) in [matching(&own), matching(&server), matching(&ctx)].into_iter().enumerate() {
         if pass == 1 && !out.is_empty() && !group.is_empty() {
             out.push('\n');
@@ -649,6 +668,12 @@ fn edit(term: &mut dyn Term, echo: Echo, keys: Keys, line: Option<&CommandLine>,
         }
         Ok(())
     };
+    // Put `new` in place of `old`: what they share stays.
+    let retype = |term: &mut dyn Term, old: &str, new: &str| -> io::Result<()> {
+        let same = old.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
+        rub(term, old.len() - same)?;
+        show(term, &new[same..])
+    };
     if shows {
         term.put(default)?;
     }
@@ -661,18 +686,21 @@ fn edit(term: &mut dyn Term, echo: Echo, keys: Keys, line: Option<&CommandLine>,
         };
         let first = std::mem::replace(&mut fresh, false);
         match k {
-            term::RETURN => match line {
-                Some(l) if shows && !l.takes(&buf) => match l.complete(&buf, Complete::Command).filter(|new| l.takes(new)) {
+            term::RETURN => {
+                let Some(l) = line.filter(|_| shows && !buf.trim().is_empty()) else { return Ok(Typed::Line(buf)) };
+                let more = if buf.ends_with(' ') { None } else { l.furthest(&buf) };
+                match more {
                     Some(new) => {
-                        let same = buf.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
-                        rub(term, buf.len() - same)?;
-                        show(term, &new[same..])?;
-                        return Ok(Typed::Line(new));
+                        retype(term, &buf, &new)?;
+                        buf = new;
                     }
-                    None => typed = flash(term)?,
-                },
-                _ => return Ok(Typed::Line(buf)),
-            },
+                    None if !buf.ends_with(' ') && !l.takes(&buf) => typed = flash(term)?,
+                    None => {}
+                }
+                if l.takes(&buf) {
+                    return Ok(Typed::Line(buf));
+                }
+            }
             term::CTRL_C => {
                 if shows {
                     term.put("\n")?;
@@ -685,7 +713,16 @@ fn edit(term: &mut dyn Term, echo: Echo, keys: Keys, line: Option<&CommandLine>,
                 }
             }
             term::CTRL_W => {
-                let keep = buf.trim_end().rfind(' ').map_or(0, |i| i + 1);
+                // A question's answer goes back to what is not a letter or a
+                // digit (NSTTYBImpl entry 25): Ann:Sales:Xerox to Ann:Sales:
+                let keep = match line {
+                    Some(_) => buf.trim_end().rfind(' ').map_or(0, |i| i + 1),
+                    None => {
+                        let mut kept = buf.clone();
+                        kept.pop();
+                        kept.trim_end_matches(|c: char| c.is_ascii_alphanumeric()).len()
+                    }
+                };
                 let n = buf.len() - keep;
                 buf.truncate(keep);
                 rub(term, n)?;
@@ -724,16 +761,14 @@ fn edit(term: &mut dyn Term, echo: Echo, keys: Keys, line: Option<&CommandLine>,
                 term.put("\n")?;
                 return Ok(Typed::Help);
             }
-            // SPACE with no word begun does nothing.
-            b' ' if line.is_some() && shows && (buf.is_empty() || buf.ends_with(' ')) => {}
-            b' ' | term::ESCAPE if line.is_some() && !buf.trim().is_empty() && (k == term::ESCAPE || !buf.ends_with(' ')) => {
+            // SPACE and ESC with no word begun do nothing.
+            b' ' | term::ESCAPE if line.is_some() && shows && (buf.is_empty() || buf.ends_with(' ')) => {}
+            b' ' | term::ESCAPE if line.is_some() && !buf.trim().is_empty() && !buf.ends_with(' ') => {
                 let Some(l) = line else { continue };
-                let how = if k == b' ' { Complete::Word } else { Complete::Command };
-                match l.complete(&buf, how).filter(|new| *new != buf) {
+                let more = if k == b' ' { l.word(&buf) } else { l.furthest(&buf) };
+                match more {
                     Some(new) => {
-                        let same = buf.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
-                        rub(term, buf.len() - same)?;
-                        show(term, &new[same..])?;
+                        retype(term, &buf, &new)?;
                         buf = new;
                     }
                     None if k == b' ' && !shows => buf.push(' '),

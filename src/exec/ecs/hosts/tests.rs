@@ -181,7 +181,7 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
         "Done.  Tokyo (NEC 6300 Host) added.",
         "Tokyo   NEC host\nECS>",
-        "Siemens 9750 hosts\nNone\n",
+        "Hosts\nNone\n",
         "The NEC 6300 Host named Tokyo has been deleted\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");

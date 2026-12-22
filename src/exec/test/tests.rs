@@ -27,8 +27,8 @@ fn session(srv: &Arc<Server>, keys: &str) -> String {
 fn the_diagnostics_are_there_only_after_test() {
     let srv = server("only-after");
     let out = session(&srv, "show eth\r\x18test\rshow eth\r3\r");
-    assert!(out.contains("test\nThe Diagnostics commands are now available.\n"), "{out}");
-    assert!(!out[..out.find("test\n").unwrap()].contains("Interval choices"), "{out}");
+    assert!(out.contains("Test\nThe Diagnostics commands are now available.\n"), "{out}");
+    assert!(!out[..out.find("Test\n").unwrap()].contains("Interval choices"), "{out}");
     assert!(out.contains("\n        Interval choices:\n        1    Statistics since server was booted\n        2    Incremental statistics since reset\n        3    Reset statistics counters\n"), "{out}");
     assert!(out.contains("Statistics counters reset\n"), "{out}");
 }

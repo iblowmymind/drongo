@@ -80,6 +80,16 @@ pub fn registered_as(server: &crate::server::Server) -> Name {
     server.its.name().map_or(me, |(n, _)| Name::parse(&n, &Name::default()))
 }
 
+/// A non-normal startup: the resources are told and may be changed.
+pub fn ask_resources(s: &mut Session) -> Outcome {
+    let (users, pages) = s.server.its.resources();
+    say(s, &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."))?;
+    if s.confirm_default("Do you wish to change these values?", false)? {
+        set_resources(s)?;
+    }
+    Ok(())
+}
+
 /// Set Resources: what Services asked at a Run Service without a
 /// normal startup.
 fn set_resources(s: &mut Session) -> Outcome {

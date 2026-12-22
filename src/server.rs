@@ -245,6 +245,15 @@ pub enum Startup {
     Interrupted,
 }
 
+/// The answer to Run Service's "Normal startup?" for one service.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ServiceStartup {
+    Normal,
+    /// The Clearinghouse Service is run but not started, and the
+    /// Internetwork Routing Service starts no circuit by itself.
+    NonNormal,
+}
+
 impl Server {
     /// Start the server on `prefix`: attach to the network and run the
     /// active services.
@@ -581,7 +590,7 @@ impl Server {
     fn run_active(&self, st: &mut State) -> Vec<Service> {
         let v: Vec<Service> = self.prefix.active().into_iter().filter(|x| self.prefix.installed(*x)).collect();
         for svc in &v {
-            self.starting(*svc);
+            self.starting(*svc, ServiceStartup::Normal);
             st.run.insert(*svc, Run::Started);
         }
         v
@@ -749,6 +758,10 @@ impl Server {
     }
 
     pub fn run_service(&self, s: Service) -> Result<(), Refused> {
+        self.run_service_as(s, ServiceStartup::Normal)
+    }
+
+    pub fn run_service_as(&self, s: Service, startup: ServiceStartup) -> Result<(), Refused> {
         if !self.prefix.installed(s) {
             return Err(Refused::NotInstalled);
         }
@@ -756,8 +769,14 @@ impl Server {
         if st.run.contains_key(&s) {
             return Err(Refused::AlreadyRun);
         }
-        self.starting(s);
-        st.run.insert(s, Run::Started);
+        let run = match (s, startup) {
+            (Service::Clearinghouse, ServiceStartup::NonNormal) => Run::Stopped,
+            (_, ServiceStartup::Normal | ServiceStartup::NonNormal) => {
+                self.starting(s, startup);
+                Run::Started
+            }
+        };
+        st.run.insert(s, run);
         self.put_on_network(&mut st);
         Ok(())
     }
@@ -765,7 +784,7 @@ impl Server {
     /// What a service does as it starts: the Boot Service reads its
     /// profile, the Internetwork Routing Service starts its autostarted
     /// circuits.
-    fn starting(&self, s: Service) {
+    fn starting(&self, s: Service, startup: ServiceStartup) {
         match s {
             Service::Boot => {
                 let profile = crate::boot_service::PROFILE_FILE;
@@ -773,7 +792,10 @@ impl Server {
             }
             Service::InternetworkRouting => {
                 self.irs.set_here(self.here(), &self.name());
-                self.irs.start_service();
+                match startup {
+                    ServiceStartup::Normal => self.irs.start_service(),
+                    ServiceStartup::NonNormal => {}
+                }
             }
             Service::ServerMonitor => self.sms.start_session(),
             Service::Librarian => self.log("Librarian Service", "Starting Librarian Service"),
@@ -940,7 +962,7 @@ impl Server {
             Some(_) => {}
         }
         match to {
-            Run::Started => self.starting(s),
+            Run::Started => self.starting(s, ServiceStartup::Normal),
             Run::Stopped => self.stopping(s),
         }
         st.run.insert(s, to);

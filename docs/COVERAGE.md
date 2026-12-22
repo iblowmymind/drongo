@@ -54,8 +54,8 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Flashing `?` (4 times) on what cannot be taken; line stays | NSExecBImpl entry 4; SDS `flash_qm` | checked (9ef9afe) |
 | A key typed while the `?` flashes | none: Services goes on flashing and takes the key after | **deliberate difference** (2026-12-20, at the owner's request): the flashing stops at once, the `?` is taken back and the key is taken as typed (test `a_key_typed_while_the_question_mark_flashes_stops_it_and_is_taken_at_once`) |
 | SPACE completes, extends to the common prefix, ignored with no word begun | NSExecBImpl entries 24, 12, 17, 16 | checked (9ef9afe) |
-| ESC completes without running, RETURN completes and runs | NSExecBImpl entry 18; Handbook 1983 p. 1-17 | checked |
-| BACKSPACE/DEL, Ctrl-W, Ctrl-X, Ctrl-C | NSExecBImpl entry 29; Handbook p. 1-19 | checked |
+| ESC completes each word in turn as far as only one goes on, without running; RETURN does the same and runs what it reaches, else the line waits there; neither does anything after a blank. One letter that both a context and commands begin takes neither | NSExecBImpl entries 18, 12; Handbook 1983 p. 1-17 | fixed (`space_completes_a_word_and_escape_the_whole_command`). RETURN on an empty line gives a new prompt, where Services does nothing |
+| BACKSPACE/DEL, Ctrl-W, Ctrl-X, Ctrl-C; in an answer Ctrl-W stops at what is no letter or digit | NSExecBImpl entry 29, NSTTYBImpl entry 25; Handbook p. 1-19 | fixed (`backspace_ctrl_w_and_ctrl_x_edit_the_line_and_ctrl_c_cancels_a_prompt`) |
 | "(More)" at a full screen, any key goes on (a new line follows; "(More)" stays), Ctrl-C cancels | Services 11.2 NSTTYBImpl entries 6, 4, 9 (TextInput message 19 "(More)"); Handbook p. 1-19 | checked (`a_long_listing_stops_at_more_until_a_key_and_ctrl_c_there_cancels`; Drongo said "(more?)" and took it back; page length 23 assumed) |
 | Passwords echo `*` | TextInput GetText echoStars; Handbook p. 1-20 | checked (4e42768) |
 | Prompt defaults shown after the colon, first key replaces, editing keys keep | PARC TextInput.mesa | done |
@@ -317,7 +317,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Desktops | yes |  |  | done |
 | List Documents | yes |  |  | done |
 | List Domains | yes |  |  | done |
-| List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on (no ", Enabled"), "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
+| List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on, System Administrator once enabled and Non System Administrator before, "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
 | List External Communication Services |  |  |  | done |
 | List File Attributes | yes |  |  | done (Interactive Terminal Service user command) |
 | List File Drawers | yes |  |  | done |
@@ -381,7 +381,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Quit Connection |  | yes | yes | checked (ServerCmdsImpl entry 17: "Executive disconnected." before the connection ends; Drongo said nothing) |
 | Recover Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Register Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Register Server |  | yes | yes | done |
+| Register Server |  | yes | yes | fixed (NSExecAImpl entries 33, 75: the name and description first; a new name and description are asked for and tried while the name is taken) |
 | Register System |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Remove Monitored Server |  | yes |  | done |
 | Remove User Notification |  | yes |  | done |
@@ -402,7 +402,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
 | Run Scavenger |  | yes |  | done (at the interrupt; the Scavenge dialogue below) |
-| Run Service | yes | yes |  | done |
+| Run Service | yes | yes |  | fixed (NSExecDImpl entry 8: "<acronym>: Normal startup?" with Y offered, the service's own lines before "<1> run." and a blank line. Without a normal startup the Clearinghouse Service is run but not started, circuits wait, ITS asks for its resources and Print whether to stay stopped; sizes of databases do not exist in Drongo) |
 | Save Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/). Checked against NSFileSupportAImpl entries 24 and 9: the volume chosen under "Select Volume", "Normal scavenge?" with Y offered, then "The File System will be scavenged.", the line naming the options chosen and "Confirm" with Y offered, a no ending the command silently (Drongo had "Select choice", nothing offered and no confirmation); test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Not followed: Services' "<n> files found." count, and the order of the two options in the list (the array's order was not traced) |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
@@ -452,7 +452,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show IBM 3270 Host |  |  |  | done (and the five other host families; SDS 14 `ChSvcShowHostsAndPorts`) |
 | Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Show Logged On User | yes | yes | yes | checked (ServerCmdsImpl entry 19: eight blanks, "User:  " and the name or None; a status line only for a System Administrator, ", Enabled" when enabled; Drongo printed "User: " with one blank, no indent, and "Status: Non System Administrator"; test `show_logged_on_user_is_indented_and_gives_an_administrators_status`) |
+| Show Logged On User | yes | yes | yes | fixed (ServerCmdsImpl entry 19: eight blanks, "User:  " and the name or None; "Status: System Administrator, Enabled" once enabled, no status line before, as the privileges come with Enable) |
 | Show Mail Service |  |  |  | done |
 | Show Message Lengths | yes |  |  | done |
 | Show Monitored Server Statistics | yes | yes |  | done |

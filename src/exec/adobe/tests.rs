@@ -57,7 +57,7 @@ fn a_system_is_put_listed_shown_and_registered_with_the_guides_words() {
     assert!(srv.adobe.systems().is_empty(), "parsed only");
     let out = run(&srv, "adobe service\rput system description\rPersonnel.desc\rn\rput system description\rPersonnel.desc\rn\rlist systems\r");
     assert!(out.contains("Storing Description ... ok.\nDone.\n") && out.contains("Storing Description ... Adobe system already exists.\n"), "{out}");
-    assert!(out.contains(&format!("List systems\n{SYSTEM}\nAdobe>")), "{out}");
+    assert!(out.contains(&format!("Systems\n{SYSTEM}\nAdobe>")), "{out}");
     let out = run(&srv, "adobe service\rset start time\r1\r23:00\rset stop time\r1\r4:00\rset stop time\r1\r25:00\rput submit number\r1\r22\ry\rshow system parameters\r1\r");
     assert!(out.contains("Adobe systems\n        1. Personnel Records:Drongo:Xerox\nEnter System number (1..1):  1\n"), "{out}");
     assert!(out.contains("Invalid Time Entered!\n"), "{out}");

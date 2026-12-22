@@ -4,7 +4,7 @@
 use super::{always, format, Access, Command, Echo, Logon, Naming, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::prefix::profile::{self, Kind};
-use crate::server::{self, Refused, Registration, Run};
+use crate::server::{self, Refused, Registration, Run, ServiceStartup};
 use crate::time::{host_utc_offset, ClockOffset, DateTime};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
@@ -81,6 +81,8 @@ fn in_context(s: &Session) -> bool {
 
 // --- Logon status ---
 
+const INDENT: &str = "        ";
+
 fn logon(s: &mut Session) -> Outcome {
     let name = s.ask_name("User name", Naming::Known)?.to_string();
     let password = s.ask_with("Password", Echo::Hidden)?;
@@ -91,13 +93,18 @@ fn logon(s: &mut Session) -> Outcome {
             s.logon = Logon::On(u);
             Ok(())
         }
-        Err(why) => s.say(why).map_err(Stop::from),
+        Err(why) => indented(s, why),
     }
+}
+
+/// A line eight blanks in (Services 11.2 SCSCommonImpl entries 3 and 4).
+fn indented(s: &mut Session, line: &str) -> Outcome {
+    s.say(&format!("{INDENT}{line}")).map_err(Stop::from)
 }
 
 fn logoff(s: &mut Session) -> Outcome {
     if let Some(u) = s.user().cloned() {
-        s.say(&format!("{} logged off", u.name))?;
+        indented(s, &format!("{} logged off", u.name))?;
         s.server.log("Executive", &format!("{} logged off", u.name));
     }
     s.logon = Logon::Off;
@@ -122,7 +129,7 @@ fn enable(s: &mut Session) -> Outcome {
         }
         _ => {
             let (d, o) = s.server.domain();
-            s.say(&format!("You are not a domain administrator for {d}:{o}")).map_err(Stop::from)
+            indented(s, &format!("You are not a domain administrator for {d}:{o}"))
         }
     }
 }
@@ -136,22 +143,13 @@ fn disable(s: &mut Session) -> Outcome {
 }
 
 /// Show Logged On User (Services 11.2 ServerCmdsImpl entry 19): eight
-/// blanks, "User:  " and the name or "None"; a System Administrator's
-/// status line follows, ", Enabled" when enabled; no line for anyone else.
+/// blanks, "User:  " and the name or "None".  A status line follows only
+/// once enabled: Services gives a user the System Administrator's
+/// privileges at Enable, not at Logon (NSExecCImpl entry 17).
 fn show_logged_on_user(s: &mut Session) -> Outcome {
-    const INDENT: &str = "        ";
-    let mut text = format!("{INDENT}User:  ");
-    match &s.logon {
-        Logon::Off => text.push_str("None"),
-        Logon::On(u) | Logon::Enabled(u) => {
-            text.push_str(&u.name);
-            let enabled = matches!(s.logon, Logon::Enabled(_));
-            if u.admin {
-                text.push_str(&format!("\n{INDENT}Status: System Administrator{}", if enabled { ", Enabled" } else { "" }));
-            } else if enabled {
-                text.push_str(&format!("\n{INDENT}Status: Enabled"));
-            }
-        }
+    let mut text = format!("{INDENT}User:  {}", s.user().map_or("None", |u| u.name.as_str()));
+    if is_enabled(s) {
+        text.push_str(&format!("\n{INDENT}Status: System Administrator, Enabled"));
     }
     s.say(&text).map_err(Stop::from)
 }
@@ -182,7 +180,7 @@ pub(super) fn local_date(unix: i64) -> String {
 
 fn show_time(s: &mut Session) -> Outcome {
     let line = format::show_time(server_now(s), host_utc_offset());
-    s.say(&line).map_err(Stop::from)
+    indented(s, &line)
 }
 
 fn list_services(s: &mut Session) -> Outcome {
@@ -215,15 +213,16 @@ fn list_services(s: &mut Session) -> Outcome {
 }
 
 /// List Executives (ServerCmdsImpl entries 32 and 48): a blank line,
-/// then each open Executive: "User:  " and the status (System or Non
-/// System Administrator) only when someone is logged on, "Host address: "
+/// then each open Executive: "User:  " and the status (System
+/// Administrator once enabled, Non System Administrator before) only when
+/// someone is logged on, "Host address: "
 /// except for the server's own terminal, when it was created and its last
 /// activity, and a blank line.
 fn list_executives(s: &mut Session) -> Outcome {
     let mut out = String::from("\n");
     for e in s.server.executives() {
-        if let Some((u, _)) = e.user() {
-            let st = if u.admin { "System Administrator" } else { "Non System Administrator" };
+        if let Some((u, enabled)) = e.user() {
+            let st = if enabled { "System Administrator" } else { "Non System Administrator" };
             out.push_str(&format!("User:  {}\nStatus: {st}\n", u.name));
         }
         if e.host != server::LOCAL {
@@ -495,27 +494,44 @@ fn deactivate(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Run Service (NSExecDImpl entry 8): "<acronym>: Normal startup?" with Y
+/// offered, "Running <1>.", what the service says and asks, "<1> run." and
+/// a blank line.
 fn run_service(s: &mut Session) -> Outcome {
     let running = s.server.contexts();
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !running.contains(x) && s.server.prefix.installed(*x)).collect();
     for svc in pick(s, v, "No services are available to run.")? {
+        let startup = if s.confirm_default(&format!("{}: Normal startup?", svc.acronym()), true)? { ServiceStartup::Normal } else { ServiceStartup::NonNormal };
         s.say(&format!("Running {}.", svc.name()))?;
-        match s.server.run_service(svc) {
-            Ok(()) => {
-                s.say(&format!("{} run.", svc.name()))?;
-                if svc == Service::Mail {
-                    s.say("Opening Mail Service database.")?;
-                }
-                if svc == Service::Clearinghouse {
-                    s.say("Done.  Clearinghouse database open.")?;
-                    s.say(super::chs::AVAILABLE)?;
-                }
-                begin(s, svc)?;
-            }
-            Err(_) => s.say(&format!("{} not run.", svc.name()))?,
+        match s.server.run_service_as(svc, startup) {
+            Ok(()) => was_run(s, svc, startup)?,
+            Err(_) => s.say(&format!("{} not run.\n", svc.name()))?,
         }
     }
     Ok(())
+}
+
+/// What a service says and asks as it is run, then "<1> run." and a blank
+/// line.  At a non-normal startup the Interactive Terminal Service asks for
+/// its resources and the Print Service for its startup options, and the Clearinghouse
+/// Service ("Run, but don't start") and the circuits of the Internetwork
+/// Routing Service wait to be started.
+fn was_run(s: &mut Session, svc: Service, startup: ServiceStartup) -> Outcome {
+    match (svc, startup) {
+        (Service::Mail, _) => s.say("Opening Mail Service database.")?,
+        (Service::Clearinghouse, _) => s.say("Done.  Clearinghouse database open.")?,
+        _ => {}
+    }
+    match (svc, startup) {
+        (Service::Clearinghouse, ServiceStartup::Normal) => s.say(super::chs::AVAILABLE)?,
+        (Service::Clearinghouse, ServiceStartup::NonNormal) => {}
+        (Service::InteractiveTerminal, ServiceStartup::NonNormal) => super::its::ask_resources(s)?,
+        _ => begin(s, svc)?,
+    }
+    if (svc, startup) == (Service::Print, ServiceStartup::NonNormal) {
+        super::ps::ask_startup_options(s)?;
+    }
+    s.say(&format!("{} run.\n", svc.name())).map_err(Stop::from)
 }
 
 /// What a service asks or says once it is started, by Run Service as by
@@ -534,6 +550,8 @@ fn begin(s: &mut Session, svc: Service) -> Outcome {
     }
 }
 
+/// Start Service (NSExecDImpl entry 31): "Starting <1>.", what the service
+/// says and asks, and a blank line.
 fn start_service(s: &mut Session) -> Outcome {
     let v: Vec<Service> = s.server.contexts().into_iter().filter(|x| s.server.state(*x) == Some(Run::Stopped)).collect();
     for svc in pick(s, v, "No services are available to start.")? {
@@ -543,6 +561,7 @@ fn start_service(s: &mut Session) -> Outcome {
             Ok(()) => begin(s, svc)?,
             Err(e) => s.say(refusal(e))?,
         }
+        s.say("")?;
     }
     Ok(())
 }
@@ -558,6 +577,7 @@ fn stop_service(s: &mut Session) -> Outcome {
         if svc == Service::Mail {
             let stopped = super::ms::close_down(s, immediately)?;
             s.say(if stopped { "Mail Service has stopped." } else { "Command Cancelled" })?;
+            s.say("")?;
             continue;
         }
         match s.server.stop_service(svc) {
@@ -565,6 +585,7 @@ fn stop_service(s: &mut Session) -> Outcome {
             Ok(()) => {}
             Err(e) => s.say(refusal(e))?,
         }
+        s.say("")?;
     }
     Ok(())
 }
@@ -660,24 +681,41 @@ fn expunge_service(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-/// Register Server: verify the server's Clearinghouse entry, registering
-/// it again if it is wrong.
+/// Register Server (NSExecAImpl entries 33 and 75): the server's name and
+/// description, then its Clearinghouse entry is verified and registered
+/// again if it is wrong.  While the name is an alias or someone else's, a
+/// new name and description are asked for and tried.
 fn register_server(s: &mut Session) -> Outcome {
-    s.say("Validating server registration...")?;
-    let text = match s.server.register_server() {
-        Registration::Validated => "Server entry validated",
-        Registration::Registered => "Server registered",
-        Registration::Alias => "Server name already exists as alias",
-        Registration::InUse => "Entry already exists in Clearinghouse",
-    };
-    s.say(text).map_err(Stop::from)
+    loop {
+        let (name, description) = (s.server.name(), s.server.profile(profile::SERVER, "Server Description"));
+        s.say(&format!("Server Name: {name}\nServer Description: {description}\nValidating server registration..."))?;
+        let (text, taken) = match s.server.register_server() {
+            Registration::Validated => ("Server entry validated", false),
+            Registration::Registered => ("Server registered", false),
+            Registration::Alias => ("Server name already exists as alias", true),
+            Registration::InUse => ("Entry already exists in Clearinghouse", true),
+        };
+        s.say(text)?;
+        if !taken {
+            return Ok(());
+        }
+        let name = s.ask_name("Server Name", Naming::New)?.to_string();
+        let description = s.ask_default("Server Description", &description)?;
+        let set = |entry, value: &str| s.server.prefix.set(profile::SERVER, entry, value);
+        if let Err(e) = set("Server Name", &name).and_then(|()| set("Server Description", description.trim())) {
+            return s.say(&format!("Failed: {e}")).map_err(Stop::from);
+        }
+        s.server.reconfigure();
+    }
 }
 
 /// Proceed: complete server initialization from the interrupt before
-/// running services; the active services run.
+/// running services; the active services run, each telling and asking what
+/// it does at Run Service.
 fn proceed(s: &mut Session) -> Outcome {
     for svc in s.server.proceed() {
-        s.say(&format!("{} run.", svc.name()))?;
+        s.say(&format!("Running {}.", svc.name()))?;
+        was_run(s, svc, ServiceStartup::Normal)?;
     }
     Ok(())
 }

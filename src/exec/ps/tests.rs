@@ -156,9 +156,9 @@ fn a_print_service_run_with_no_printer_is_named_first_and_its_printer_made_under
     let srv = Server::start(p).unwrap();
     assert!(srv.spool.printers().unwrap().is_empty(), "a new server has no printer");
     assert!(srv.contexts().is_empty(), "and runs no service");
-    let out = session(&srv, "run service\r3\rLaser\rSecond floor\ry\r");
-    assert!(out.contains("Print Service run.\nService name and description unknown.\n"), "{out}");
-    assert!(out.contains("Validating Clearinghouse entry for: Laser:Drongo:Xerox\nDone."), "{out}");
+    let out = session(&srv, "run service\r3\r\rLaser\rSecond floor\ry\r");
+    assert!(out.contains("PS: Normal startup? (Y/N):  Y\nRunning Print Service.\nService name and description unknown.\n"), "{out}");
+    assert!(out.contains("Validating Clearinghouse entry for: Laser:Drongo:Xerox\nDone.\nPrint Service run.\n\n>"), "{out}");
     assert_eq!(srv.spool.printers().unwrap().iter().map(|p| p.name.clone()).collect::<Vec<_>>(), ["Laser:Drongo:Xerox"]);
 }
 
