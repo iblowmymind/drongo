@@ -81,10 +81,10 @@ KeyStoreImpl.StrongKeyOk	sds14,sds12~	differs	keys are kept sealed in the object
 KeyStoreImpl.SimpleKeyOk	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
 KeyStoreImpl.GetWellKnownKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
 KeyStoreImpl.NameSeemsOk	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
-CHEntryConvertImpl.CHEntryConvertImpl	sds14,sds12~	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
-CHEntryConvertImpl.OldToNewPropertyID	sds14	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
-CHEntryConvertImpl.LookupOldValueProperty	sds14	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
-CHEntryConvertImpl.FreeRightHandSides	sds14,sds12~	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
+CHEntryConvertImpl.CHEntryConvertImpl	sds14,sds12~	glue	Module start, takes the heap of CHReader
+CHEntryConvertImpl.OldToNewPropertyID	sds14	match	The fourteen old numbers and their new ones (10 to 10000, 11 to 10001, 14 to 10003, 30 to 31 and so on): chs/mod.rs property::renumbered, all fourteen checked
+CHEntryConvertImpl.LookupOldValueProperty	sds14	match	Reads the new properties and builds the old record: xns/clearinghouse.rs old_value; a missing address or data property leaves zeros, tests an_old_service_property_number_... to an_old_interface_unit_...
+CHEntryConvertImpl.FreeRightHandSides	sds14,sds12~	glue	Frees the up to five values read for one old record
 CHDBRestart.CHDBRestart	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
 CHDBRestart.RestartCHDB	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
 CHDBRestart.EachDomainThatIsServedHere	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
@@ -663,31 +663,31 @@ CHTimeImpl.StopInternal	sds14	differs	compared: time stamps of updates, deletion
 CHTimeImpl.Insert	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
 CHTimeImpl.LogTimes	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
 CHTimeImpl.UpdateGlobalTimes	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-OldCHEntriesImpl.OldCHEntriesImpl	sds14,sds12	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.CIUDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeCIUBack	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeNSAddr	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeNetArray	sds14	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.ECSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.FileserverDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.GWSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeIBM3270HostBack	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.OldIBM3270HostDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeOldControllerRecordArray	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.OldIBMControllerDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.IBMHostDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeIBMHostControllerArray	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.IBMHostControllerRecordDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.IRSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.ITSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.MailserverDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.PrintserverDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.RemoteDirectoryDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.DescribeRS232CBack	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.RS232CPortDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.UserDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.WorkstationDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
-OldCHEntriesImpl.Describe	sds14	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.OldCHEntriesImpl	sds14,sds12	glue	Empty module start
+OldCHEntriesImpl.CIUDescribe	sds14,sds12~	match	Two strings, an enumeration, a time, then host and networks: arm 28 of xns/clearinghouse.rs old_value, test an_old_interface_unit_property_number_answers_its_host_and_networks
+OldCHEntriesImpl.DescribeCIUBack	sds14,sds12~	differs	Property 20104, string, enumeration and time that only the database conversion writes; arm 28 puts their empty values in place
+OldCHEntriesImpl.DescribeNSAddr	sds14,sds12~	match	Host of three words, socket, then the networks with their count: the end of arm 28 of old_value
+OldCHEntriesImpl.DescribeNetArray	sds14	match	Two words for each network, high word first; arm 28 of old_value gives one network
+OldCHEntriesImpl.ECSDescribe	sds14,sds12~	match	Address of six words, then the description, sent for 20 and for all plain services: first arm of old_value
+OldCHEntriesImpl.FileserverDescribe	sds14,sds12~	match	Number 10, address and description, test an_old_service_property_number_answers_address_then_description
+OldCHEntriesImpl.GWSDescribe	sds14,sds12~	match	Number 24 has a name after the description in this layout, but LookupOldValueProperty answers 24 in the layout of 20, and so does old_value
+OldCHEntriesImpl.DescribeIBM3270HostBack	sds14,sds12~	differs	Property 20103, one name that only the conversion writes; old_controllers puts an empty name in its place
+OldCHEntriesImpl.OldIBM3270HostDescribe	sds14,sds12~	differs	The layout before property 54, read by nothing that is served; Drongo has no use for it
+OldCHEntriesImpl.DescribeOldControllerRecordArray	sds14,sds12~	differs	Controllers of that older layout, read by nothing that is served
+OldCHEntriesImpl.OldIBMControllerDescribe	sds14,sds12~	differs	One controller of that older layout: address, ports, type and a string; read by nothing that is served
+OldCHEntriesImpl.IBMHostDescribe	sds14,sds12~	match	Description, then the controllers with their count: arm 54 of old_value
+OldCHEntriesImpl.DescribeIBMHostControllerArray	sds14,sds12~	match	One record after another: the loop of old_controllers
+OldCHEntriesImpl.IBMHostControllerRecordDescribe	sds14,sds12~	match	Address, ports, link type, name, language, eight terminal types: old_controllers, test an_old_host_property_number_answers_eight_terminals_for_each_controller
+OldCHEntriesImpl.IRSDescribe	sds14,sds12~	match	Number 12, address and description: first arm of old_value
+OldCHEntriesImpl.ITSDescribe	sds14,sds12~	match	Number 23, address and description: first arm of old_value
+OldCHEntriesImpl.MailserverDescribe	sds14,sds12~	match	Number 15, address and description: first arm of old_value
+OldCHEntriesImpl.PrintserverDescribe	sds14,sds12~	match	Number 11, address and description: first arm of old_value
+OldCHEntriesImpl.RemoteDirectoryDescribe	sds14,sds12~	differs	Two strings of a remote directory, a property that neither the dispatcher nor OldToNewPropertyID knows
+OldCHEntriesImpl.DescribeRS232CBack	sds14,sds12~	differs	Property 20102, three strings and a number that only the conversion writes; old_port puts their empty values in place
+OldCHEntriesImpl.RS232CPortDescribe	sds14,sds12~	match	Four strings, fifteen words, a time, in this order: old_port, test an_old_port_property_number_answers_the_old_port_record
+OldCHEntriesImpl.UserDescribe	sds14,sds12~	match	Index, string, flag, two names, three strings, flag: arm 14 of old_value, test an_old_user_property_number_answers_the_old_user_record
+OldCHEntriesImpl.WorkstationDescribe	sds14,sds12~	match	Number 17, address and description: first arm of old_value
+OldCHEntriesImpl.Describe	sds14	match	Picks the layout by property number; the match on prop in old_value does
 CHPolicyImpl.CHPolicyImpl	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
 CHPolicyImpl.Obtain	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
 CHPolicyImpl.ObtainMore	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)

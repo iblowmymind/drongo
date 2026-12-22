@@ -454,24 +454,24 @@ CHConvertSupport2.18	DistSvcConfig	todo	module n/a: the conversion's store side 
 CHConvertSupport2.15	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
 CHConvertSupport2.24	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
 CHConvertSupport2.0	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHEntryConvertImpl.2	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.6	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.7	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.4	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.5	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.15	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.16	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.8	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.9	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.10	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.11	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.12	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.13	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.14	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.1	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.3	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.17	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.0	DistSvcConfig	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
+CHEntryConvertImpl.2	DistSvcConfig	differs	Goes through a whole old database at the first start of Services 10 and renames its properties; Drongo opens no Xerox database
+CHEntryConvertImpl.6	DistSvcConfig	differs	One object of that database: adds the new properties, takes the old away, puts it under its new name; not needed without such a database
+CHEntryConvertImpl.7	DistSvcConfig	differs	Adds one new property, waiting while the domain is full, for that conversion only
+CHEntryConvertImpl.4	DistSvcConfig	differs	Adds one new group property for that conversion only
+CHEntryConvertImpl.5	DistSvcConfig	differs	Deletes one old property for that conversion only
+CHEntryConvertImpl.15	DistSvcConfig	differs	Writes an old address as an address list for that conversion only
+CHEntryConvertImpl.16	DistSvcConfig	differs	Splits an old port record (27) into 10007, 20001 and 20102 for that conversion; the other way round is old_port
+CHEntryConvertImpl.8	DistSvcConfig	differs	Splits an old 3270 host record (54) into 10010, 20002 and 20103 for that conversion; the other way round is old_controllers
+CHEntryConvertImpl.9	DistSvcConfig	differs	Makes a second name with the kind of service added for an object that had two old properties, conversion only
+CHEntryConvertImpl.10	DistSvcConfig	differs	Uses that second name only if the object already has the property, conversion only
+CHEntryConvertImpl.11	DistSvcConfig	differs	Finds the object's own kind among its properties so that it keeps its name, conversion only
+CHEntryConvertImpl.12	DistSvcConfig	glue	Puts a name into the sorted list of the conversion
+CHEntryConvertImpl.13	DistSvcConfig	glue	Goes through that sorted list
+CHEntryConvertImpl.14	DistSvcConfig	glue	Frees what the conversion used
+CHEntryConvertImpl.1	DistSvcConfig	match	The fourteen old numbers and their new ones (10 to 10000, 11 to 10001, 14 to 10003, 30 to 31 and so on): chs/mod.rs property::renumbered, all fourteen checked
+CHEntryConvertImpl.3	DistSvcConfig	match	Reads the new properties and builds the old record: xns/clearinghouse.rs old_value; a missing address or data property leaves zeros, tests an_old_service_property_number_... to an_old_interface_unit_...
+CHEntryConvertImpl.17	DistSvcConfig	glue	Frees the up to five values read for one old record
+CHEntryConvertImpl.0	DistSvcConfig	glue	Module start, takes the heap of CHReader
 CHDBRestart.6	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.7	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.8	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
@@ -1020,28 +1020,28 @@ CHTimeImpl.13	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, seque
 CHTimeImpl.4	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
 CHTimeImpl.11	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
 CHTimeImpl.0	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-OldCHEntriesImpl.2	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.4	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.17	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.5	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.6	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.7	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.20	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.9	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.10	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.11	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.1	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.13	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.3	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.15	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.12	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.18	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.19	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.8	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.14	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.16	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.21	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.0	DistSvcConfig	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
+OldCHEntriesImpl.2	DistSvcConfig	match	Two strings, an enumeration, a time, then host and networks: arm 28 of xns/clearinghouse.rs old_value, test an_old_interface_unit_property_number_answers_its_host_and_networks
+OldCHEntriesImpl.4	DistSvcConfig	match	Host of three words, socket, then the networks with their count: the end of arm 28 of old_value
+OldCHEntriesImpl.17	DistSvcConfig	differs	Property 20104, string, enumeration and time that only the database conversion writes; arm 28 puts their empty values in place
+OldCHEntriesImpl.5	DistSvcConfig	match	Address of six words, then the description, sent for 20 and for all plain services: first arm of old_value
+OldCHEntriesImpl.6	DistSvcConfig	match	Number 10, address and description, test an_old_service_property_number_answers_address_then_description
+OldCHEntriesImpl.7	DistSvcConfig	match	Number 24 has a name after the description in this layout, but LookupOldValueProperty answers 24 in the layout of 20, and so does old_value
+OldCHEntriesImpl.20	DistSvcConfig	differs	Property 20103, one name that only the conversion writes; old_controllers puts an empty name in its place
+OldCHEntriesImpl.9	DistSvcConfig	differs	The layout before property 54, read by nothing that is served; Drongo has no use for it
+OldCHEntriesImpl.10	DistSvcConfig	differs	One controller of that older layout: address, ports, type and a string; read by nothing that is served
+OldCHEntriesImpl.11	DistSvcConfig	match	Description, then the controllers with their count: arm 54 of old_value
+OldCHEntriesImpl.1	DistSvcConfig	match	Address, ports, link type, name, language, eight terminal types: old_controllers, test an_old_host_property_number_answers_eight_terminals_for_each_controller
+OldCHEntriesImpl.13	DistSvcConfig	match	Number 12, address and description: first arm of old_value
+OldCHEntriesImpl.3	DistSvcConfig	match	Number 23, address and description: first arm of old_value
+OldCHEntriesImpl.15	DistSvcConfig	match	Number 15, address and description: first arm of old_value
+OldCHEntriesImpl.12	DistSvcConfig	match	Number 11, address and description: first arm of old_value
+OldCHEntriesImpl.18	DistSvcConfig	differs	Two strings of a remote directory, a property that neither the dispatcher nor OldToNewPropertyID knows
+OldCHEntriesImpl.19	DistSvcConfig	differs	Property 20102, three strings and a number that only the conversion writes; old_port puts their empty values in place
+OldCHEntriesImpl.8	DistSvcConfig	match	Four strings, fifteen words, a time, in this order: old_port, test an_old_port_property_number_answers_the_old_port_record
+OldCHEntriesImpl.14	DistSvcConfig	match	Index, string, flag, two names, three strings, flag: arm 14 of old_value, test an_old_user_property_number_answers_the_old_user_record
+OldCHEntriesImpl.16	DistSvcConfig	match	Number 17, address and description: first arm of old_value
+OldCHEntriesImpl.21	DistSvcConfig	match	Picks the layout by property number; the match on prop in old_value does
+OldCHEntriesImpl.0	DistSvcConfig	glue	Empty module start
 XNameImpl.9	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
 XNameImpl.2	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
 XNameImpl.5	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
