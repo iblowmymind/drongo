@@ -81,40 +81,40 @@ SCImpl.StripST	sds14	glue	takes blanks and tabs off both ends of an option's val
 SCImpl.FreeChSets	sds14,sds12~	glue	frees the array of allowed sets
 SCImpl.CheckSpaceInName	sds14	differs	a blank or tab at either end of a name part is refused; Drongo takes them off when it parses the name (`Name::parse`)
 StartTimeoutCacheImpl.StartTimeoutCacheImpl	sds14,sds12~	glue	forks the processes that drop unused SendMsg connections
-TextIOImpl.TextIOImpl	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.LengthHint	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.ApplyStatus	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetChoice	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetChoices	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetDate	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetDateAndTime	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetHostNumber	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetInteger	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetNetworkNumber	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetPathName	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetReal	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetText	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetTime	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetXName	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetYesNo	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.ReadOnly	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.PutMessage	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.PutTextMessage	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.PutLogMessage	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.BroadcastMessage	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.NoMoreInput	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.AbortCommand	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.DisplayLogWindow	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.MyDestroyProc	sds14,sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.MakeWindow	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.LogWindowFull	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.SetClearBouncingKbdProc	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.DummyGreeterProc	sds14,sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.ErrMsgInBooting	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.CheckExecOnLocal	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.EnumProc	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetKeep	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.Init	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.TextIOImpl	sds14,sds12~	glue	module start: sets up the log window's names
+TextIOImpl.LengthHint	sds14,sds12~	match	says how many items will come; sent by `results` for `For::Execute`, on claude/project-thread-rp95y2
+TextIOImpl.ApplyStatus	sds14,sds12~	differs	whether Apply was chosen instead of Start; Drongo doesn't read it, no command of its own needs it, on claude/project-thread-rp95y2
+TextIOImpl.GetChoice	sds14,sds12~	match	one of a list; `Kind::Choice` and `Question::One`, on claude/project-thread-rp95y2
+TextIOImpl.GetChoices	sds14,sds12~	match	any of a list; `Kind::Choices` on a ready form, one at a time from `Question::Many`, on claude/project-thread-rp95y2
+TextIOImpl.GetDate	sds14,sds12~	differs	a date with its limits; no item for dates in Drongo, they are typed as text, on claude/project-thread-rp95y2
+TextIOImpl.GetDateAndTime	sds14,sds12~	differs	a date and a time together; typed as text in Drongo, on claude/project-thread-rp95y2
+TextIOImpl.GetHostNumber	sds14,sds12~	match	a processor number; `Kind::Host`, on claude/project-thread-rp95y2
+TextIOImpl.GetInteger	sds14,sds12~	match	a number with limits and default; `Kind::Integer`, on claude/project-thread-rp95y2
+TextIOImpl.GetNetworkNumber	sds14,sds12~	match	a network number; `Kind::Network`, though no form of Drongo's has one yet, on claude/project-thread-rp95y2
+TextIOImpl.GetPathName	sds14,sds12~	differs	a file with its service; two items in Drongo, File Service and File Drawer, on claude/project-thread-rp95y2
+TextIOImpl.GetReal	sds14,sds12~	differs	a number with decimals; no command of Drongo's asks for one, on claude/project-thread-rp95y2
+TextIOImpl.GetText	sds14	match	text with limits, hidden or not, default and hint; `Kind::Text`, on claude/project-thread-rp95y2
+TextIOImpl.GetTime	sds14,sds12~	differs	a time of day; typed as text or a number of the hour in Drongo, on claude/project-thread-rp95y2
+TextIOImpl.GetXName	sds14,sds12~	match	a name completed from a default; `Kind::Name`, on claude/project-thread-rp95y2
+TextIOImpl.GetYesNo	sds14	match	yes, no or neither set; `Kind::YesNo`, on claude/project-thread-rp95y2
+TextIOImpl.ReadOnly	sds14,sds12~	match	text on the form that can't be changed; `Kind::Label` and `Form::fixed`, on claude/project-thread-rp95y2
+TextIOImpl.PutMessage	sds14	match	a line to the window, or with pane 8 into the service's log after the user's name; `FormTerm`'s `put`, and commands write the log themselves, on claude/project-thread-rp95y2
+TextIOImpl.PutTextMessage	sds14	differs	a line with fonts and looks; plain in Drongo, on claude/project-thread-rp95y2
+TextIOImpl.PutLogMessage	sds14	match	a line for the workstation's log window, nothing for no Executive; the Show commands' text goes to `Pane::Text`, on claude/project-thread-rp95y2
+TextIOImpl.BroadcastMessage	sds14,sds12~	differs	a line to every Executive and to the server's own window; Drongo tells the one that asked, and the server's log
+TextIOImpl.NoMoreInput	sds14,sds12~	match	the form is complete, with a text to confirm; `Form::whole` and `page`, on claude/project-thread-rp95y2
+TextIOImpl.AbortCommand	sds14,sds12~	match	the command ends itself as canceled; `Stop::Cancel`, on claude/project-thread-rp95y2
+TextIOImpl.DisplayLogWindow	sds14,sds12~	glue	shows the server's own window on the GlobalView desktop
+TextIOImpl.MyDestroyProc	sds14,sds12	glue	forgets that window when it is closed
+TextIOImpl.MakeWindow	sds14,sds12~	glue	makes that window
+TextIOImpl.LogWindowFull	sds14,sds12~	glue	tells the desktop's user that the window is full
+TextIOImpl.SetClearBouncingKbdProc	sds14,sds12~	glue	the desktop's bouncing keyboard before logon
+TextIOImpl.DummyGreeterProc	sds14,sds12	glue	gives a kept number back, stands in for the greeter
+TextIOImpl.ErrMsgInBooting	sds14,sds12~	glue	shows in the window, once someone has logged on, what was said while GlobalView started
+TextIOImpl.CheckExecOnLocal	sds14,sds12~	glue	whether an Executive window is open on this very workstation
+TextIOImpl.EnumProc	sds14,sds12~	glue	looks at one Executive for that
+TextIOImpl.GetKeep	sds14,sds12~	glue	reads from the option file how much text the log window keeps
+TextIOImpl.Init	sds14,sds12~	glue	asks to be told of the desktop's logon and reads GetKeep's option
 SelfRegImpl.SelfRegImpl	sds14,sds12~	glue	Module start: how many addresses a list may have, and the memory heap
 SelfRegImpl.RegisterInitProc	sds14,sds12~	differs	A service gives a call for when its name is wanted at start; Drongo's `Server::starting` knows each service
 SelfRegImpl.GetRegisteredCHSName	sds14,sds12~	match	Reads the kept name and description of the server or one service; the profile's Server Name, each service's `name`
@@ -138,194 +138,194 @@ SelfRegImpl.AddMyAuthLevels	sds14,sds12~	match	Simple and strong, 1 and 1, added
 SelfRegImpl.AddSalientServer	sds14,sds12~	differs	Marks the entry "SalientServer" (10066); left out, because GVX then calls program 1420 where Drongo answers over GAP, see `xns::register`
 SelfRegImpl.UpdateKey	sds14,sds12~	differs	A new key at every registration, the old one deleted; Drongo keeps the key an entry has, so credentials issued for it stay good
 SelfRegImpl.ClearCH	sds14	match	Deletes key and object, a missing object being no fault; `selfreg::delete`, where the key goes with the object
-NSDeviceImpl.NSDeviceImpl	sds14,sds12	todo	module read: form device interface behind program 1420
-NSDeviceImpl.Connect	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.Create	sds14	todo	module read: form device interface behind program 1420
-NSDeviceImpl.RegisterService	sds14	todo	module read: form device interface behind program 1420
-NSDeviceImpl.GetCommands	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.Destroy	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.ExecuteCommand	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.ReturnSpecialResult	sds14	todo	module read: form device interface behind program 1420
-NSDeviceImpl.SpecialItemChanged	sds14	todo	module read: form device interface behind program 1420
-NSDeviceImpl.ReturnResults	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.GetVisibilities	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.Verify	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.CancelCommand	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.GetServices	sds14,sds12~	todo	module read: form device interface behind program 1420
-NSDeviceImpl.GetClients	sds14	todo	module read: form device interface behind program 1420
-NSDeviceTableImpl.NSDeviceTableImpl	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.Connect	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.Create	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.RegisterService	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.DeviceCancel	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.FreeHandle	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.CheckForAborts	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetClientID	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetNetworkAddress	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetStartTime	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetUserIdentity	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetUserName	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetVersionNumber	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetEnabled	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetFileSession	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.SetEnabledAndFS	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetContext	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.SetContextAndHandler	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetTermHandler	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.BroadcastAll	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.MarkCommandsChanged	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.UnmarkCommandsChanged	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.ListExecutives	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetStatusProc	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetDevice	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetDeviceInternal	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetHandle	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.InitServerStructures	sds14	todo	module read: device table (client id, address, start time, user)
-NSDeviceObjectImpl.NSDeviceObjectImpl	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.AddItemToForm	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.NoMoreInput	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.Execute	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ManageCallback	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.StartUpSimulator	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.NotifyCommandDone	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.NotifyCommandDoneInternal	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ReturnSpecialResult	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SpecialChanged	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.Simulator	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ProcessResults	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.VerifyResults	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.IsCommandDone	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.CancelCommandClient	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.DeviceCancel	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.Cleanup	sds14,sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ResetVariables	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ResetVariablesInternal	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ClearForm	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ClearFormInternal	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ClearData	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ClearDataInternal	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetInUse	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetInUse	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetClientID	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetClientID	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetDeviceType	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetDeviceType	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetVersion	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetVersion	sds14	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetRemoteAddress	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetRemoteAddress	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetStartTime	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetStartTime	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetTimeout	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetTimeout	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetUserIdentity	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetUserIdentity	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetCommandsChanged	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ResetCommandsChanged	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetUserName	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetUserName	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetTermHandler	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetTermHandler	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetContext	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetContext	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetEnabled	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetFileSession	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetEnabledAndFS	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetCancelled	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetCancelled	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetSpecialBeenChanged	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SetLengthHint	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.GetApplyStatus	sds14,sds12~	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ResetDevice	sds14	todo	module read: form device objects and the TTY simulator
-NSExecImpl.NSExecImpl	sds14,sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.AssignClientID	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.CreateClient	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetClientID	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetClientVersionNumber	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.DestroyClient	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.EnumerateClients	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.AddClientCommands	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.RemoveClientCommands	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.SetContext	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetContext	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.DestroyContext	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.UserName	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.UserIdentity	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.UserLogonName	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.IsExecLocal	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.ServerName	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.ServerIdentity	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.FreeProfileData	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetServerKeyFromServerProfile	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetProfileNameEntry	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetProfileServerKey	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.ClientState	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.CheckForAbort	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetUserState	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.Enabled	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.LoggedOn	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.Set	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.NonNormal	sds14,sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.CHSNonNormal	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.PutLogEntry	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetLogHandle	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSClientTableImpl.NSClientTableImpl	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddClientCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddServerCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddCommandsInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetVerbKey	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetCommandOrder	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetDelim	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetSortOrderIndex	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddToSeq	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.OverwriteCommand	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.InsertCommand	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AssignClientID	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.CreateClient	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.DestroyClient	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.EnumerateClients	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.EnumerateClientsInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.FreeCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.IncrementService	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.DecrementService	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServerCHSName	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServerCHSName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServerIdentity	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetLogHandle	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServerIdentity	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServerInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServerInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServiceCHSName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServiceCHSName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServiceInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServiceInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetCallBack	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetClientPrompts	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServerInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServiceInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetVisibilities	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetConnectProc	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetDisconnectProc	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetStatusProc	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.ClientFullyRegistered	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetApplicationName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.InitServerStructures	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.RemoveClientCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.RemoveCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.CancelIfNoStopped	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.ListClient	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetLogoffEvent	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.CancelSuspend	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.ListSvc	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.WorkaroundForUWS13691	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSProfileImpl.NSProfileImpl	sds14,sds12	todo	module n/a: profile file open/close/delete
-NSProfileImpl.Open	sds14,sds12~	todo	module n/a: profile file open/close/delete
-NSProfileImpl.Close	sds14,sds12~	todo	module n/a: profile file open/close/delete
-NSProfileImpl.Delete	sds14,sds12~	todo	module n/a: profile file open/close/delete
-NSVerbsMsgFileImpl.NSVerbsMsgFileImpl	sds14,sds12~	todo	module n/a: loads the external verbs messages file
-NSVerbsMsgFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external verbs messages file
-NSVerbsMsgFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the external verbs messages file
-NSVerbsMsgFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external verbs messages file
+NSDeviceImpl.NSDeviceImpl	sds14,sds12	glue	module start: nothing done
+NSDeviceImpl.Connect	sds14,sds12~	match	handle, list of services and the server's name; `Executives::connect`, on claude/project-thread-rp95y2
+NSDeviceImpl.Create	sds14	match	asks the server's own logon proc about name and password: right 0, else a text; `Ask::Logon` with `server.logon` and `BadCredentials`, on claude/project-thread-rp95y2
+NSDeviceImpl.RegisterService	sds14	match	asks the service whether this user may have an Executive, then keeps it; `Ask::Service`: any user may, as at Drongo's Set Context, on claude/project-thread-rp95y2
+NSDeviceImpl.GetCommands	sds14,sds12~	match	names and which can be given, after any running command has ended; `Ask::Commands`, on claude/project-thread-rp95y2
+NSDeviceImpl.Destroy	sds14,sds12~	match	cancels, waits for the command's end, tells the service, frees the handle; `destroy`, which doesn't wait, on claude/project-thread-rp95y2
+NSDeviceImpl.ExecuteCommand	sds14,sds12~	match	outcome 24 for no such command, 12 for one that can't be given now unless help is asked; `Ask::Execute` says 12 for both, on claude/project-thread-rp95y2
+NSDeviceImpl.ReturnSpecialResult	sds14	match	by handle to the waiting command; `Ask::Special`, on claude/project-thread-rp95y2
+NSDeviceImpl.SpecialItemChanged	sds14	match	by handle with all answers; `Ask::Changed`, on claude/project-thread-rp95y2
+NSDeviceImpl.ReturnResults	sds14,sds12~	match	by handle, answered at once; `Ask::Results`, on claude/project-thread-rp95y2
+NSDeviceImpl.GetVisibilities	sds14,sds12~	match	waits for the command's end, then which can be given; `Ask::Visibilities` is taken after it, on claude/project-thread-rp95y2
+NSDeviceImpl.Verify	sds14,sds12~	match	by handle, 0 and a text if wrong; `Ask::Verify`, on claude/project-thread-rp95y2
+NSDeviceImpl.CancelCommand	sds14,sds12~	match	sets the cancel mark by handle; `Ask::Cancel`, on claude/project-thread-rp95y2
+NSDeviceImpl.GetServices	sds14,sds12~	match	types and names of what runs, at most 33; `offers`, the services running, on claude/project-thread-rp95y2
+NSDeviceImpl.GetClients	sds14	match	adds one service to that list; the map over `offers` in `connect`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.NSDeviceTableImpl	sds14,sds12~	glue	module start: nothing done
+NSDeviceTableImpl.Connect	sds14	match	a free handle for a workstation, outcome 6 when there is none; `Executives::connect` and `TooMany`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.Create	sds14,sds12~	match	keeps the user's name and identity with the handle; `Ask::Logon`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.RegisterService	sds14,sds12~	match	keeps the service and the time; `Ask::Service`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.DeviceCancel	sds14,sds12~	match	cancels by handle, 9 for one unknown; `Executives::ask` with `Ask::Cancel`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.FreeHandle	sds14,sds12~	match	gives the handle free; `Executives::destroy` removes it from `Table`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.CheckForAborts	sds14,sds12~	match	whether the command is canceled, asked by long commands; `FormTerm` stops them at their next line or question, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetClientID	sds14,sds12~	match	the service by handle, 9 for one unknown; `NoExecutive`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetNetworkAddress	sds14,sds12~	match	the workstation's address by handle, for List Executives; `place`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetStartTime	sds14,sds12~	match	the start by handle; the Executive's entry shown by List Executives, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetUserIdentity	sds14,sds12~	match	a copy of the user's identity by handle; `s.logon`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetUserName	sds14,sds12~	match	a copy of the user's name by handle; `s.user`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetVersionNumber	sds14	differs	the workstation's software version by handle; Drongo doesn't read it, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetEnabled	sds14,sds12~	match	whether enabled, by handle; `Logon::Enabled`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetFileSession	sds14,sds12~	glue	GlobalView's file session by handle
+NSDeviceTableImpl.SetEnabledAndFS	sds14,sds12~	match	enabled or not, by handle; `Logon` of the session the command runs in, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetContext	sds14,sds12~	glue	a service's own data by handle
+NSDeviceTableImpl.SetContextAndHandler	sds14,sds12~	glue	keeps that data and the proc that frees it
+NSDeviceTableImpl.GetTermHandler	sds14,sds12~	glue	the proc that frees it, by handle
+NSDeviceTableImpl.BroadcastAll	sds14	differs	a message to every Executive of one service or of all; Drongo's Executives get only what their own command says, and the server's log has the rest
+NSDeviceTableImpl.MarkCommandsChanged	sds14	differs	tells every Executive of a service that its list is old; `commands` is worked out at each call, on claude/project-thread-rp95y2
+NSDeviceTableImpl.UnmarkCommandsChanged	sds14,sds12~	differs	after GetCommands the list is new again; `Ask::Commands` keeps nothing, on claude/project-thread-rp95y2
+NSDeviceTableImpl.ListExecutives	sds14	match	goes through the open ones; List Executives of Drongo shows those on forms and at terminals together, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetStatusProc	sds14,sds12~	glue	a service's status proc through the client table
+NSDeviceTableImpl.GetDevice	sds14,sds12~	match	the Executive by handle, with the monitor; `Table`'s lock, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetDeviceInternal	sds14	match	9 for a handle beyond the table or not taken; `NoExecutive`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetHandle	sds14	match	none when as many are open as Set Executives allows, else the first free; `remote_room` (src/server.rs), then a number never used before on claude/project-thread-rp95y2
+NSDeviceTableImpl.InitServerStructures	sds14	glue	makes the table of eight
+NSDeviceObjectImpl.NSDeviceObjectImpl	sds14,sds12~	glue	module start: makes its zone and an empty string
+NSDeviceObjectImpl.AddItemToForm	sds14	differs	a command adds an item with the proc that takes its answer, at most 256, and waits after a special one; Drongo's forms are made whole by `forms::of`, and other questions wait one by one in `Desk::question`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.NoMoreInput	sds14,sds12~	match	the command has asked all: the text to confirm goes out (outcome 25) and it waits for the answers; `page` and `Pending`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.Execute	sds14	match	starts the command, waits for its form and returns it, or outcome 11 if canceled and 3 if the commands changed; `Ask::Execute` in `serve`, which works the commands out afresh each time and so never says 3, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ManageCallback	sds14,sds12~	differs	runs the command again from its start when a special item was changed; `Form::more` makes the items after it again instead, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.StartUpSimulator	sds14,sds12~	differs	starts the replay of earlier answers before that second run; not needed with `Form::more`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.NotifyCommandDone	sds14,sds12~	match	wakes whoever waits for the command's end; `desk.tell` after `run`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.NotifyCommandDoneInternal	sds14,sds12~	match	the same with the monitor held; a job in the channel waits until `run` returns, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ReturnSpecialResult	sds14	match	gives a special item's answer to the waiting command and returns the items that follow; `Ask::Special`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SpecialChanged	sds14	match	takes all answers and the changed one and returns the items after it; `Ask::Changed`, for a command asked one by one an empty page, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.Simulator	sds14	differs	gives the earlier answers again, up to the changed item, while the command runs anew; `Form::more` is given all answers at once, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ProcessResults	sds14	match	hands every answer to its item and lets the command go on, returning at once; `Ask::Results` answers before `run`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.VerifyResults	sds14	match	the first item whose check fails with its reason, pane 3 and outcome 5, or -1 and 0; `Form::wrong` and `For::Verify`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.IsCommandDone	sds14,sds12~	match	waits until no command runs; Drongo's jobs are taken one after another by `serve`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.CancelCommandClient	sds14,sds12~	match	the command gives up by itself: its form ends as canceled; `Stop::Cancel` in `run`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.DeviceCancel	sds14,sds12~	match	the workstation cancels: marks it and wakes the command; `Ask::Cancel` sets the flag `FormTerm` looks at, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.Cleanup	sds14,sds12	glue	frees the answers kept for the replay
+NSDeviceObjectImpl.ResetVariables	sds14,sds12~	match	sets canceled, changed and waiting back before a command; `Ask::Cancel` and `Desk` do per command, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ResetVariablesInternal	sds14,sds12~	match	the same with the monitor held; the item number starts at 0 again by `desk.next`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ClearForm	sds14,sds12~	glue	frees the form's items, taking the monitor
+NSDeviceObjectImpl.ClearFormInternal	sds14,sds12~	glue	frees the items and the text to confirm
+NSDeviceObjectImpl.ClearData	sds14,sds12~	glue	frees the items and their procs, taking the monitor
+NSDeviceObjectImpl.ClearDataInternal	sds14	glue	frees each of the 256 places for items
+NSDeviceObjectImpl.GetInUse	sds14,sds12~	match	whether the handle is taken; `Table` holds only those open, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetInUse	sds14,sds12~	match	marks the handle taken or free; inserting in and removing from `Table`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetClientID	sds14,sds12~	match	which service the Executive is for; `Session::context`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetClientID	sds14,sds12~	match	set when it takes up a service; `Ask::Service` sets `context`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetDeviceType	sds14	differs	whether the workstation speaks version 1 or 2 of the messages; Drongo has only `CLIENT_VERSION`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetDeviceType	sds14	differs	kept at Connect, by the call's version; Drongo takes one version, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetVersion	sds14	differs	the workstation's software version, sent in Connect; Drongo doesn't read it, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetVersion	sds14	differs	keeps that version; nothing in SDS's own services asks for it but to pass it on, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetRemoteAddress	sds14,sds12~	match	where the workstation is; `Line`'s `to`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetRemoteAddress	sds14,sds12~	match	kept at Connect; `Open`'s `host` and `Line`'s `to`, and calls from elsewhere are refused, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetStartTime	sds14,sds12~	match	when it was opened, for List Executives; `s.info`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetStartTime	sds14,sds12~	match	kept when a service is taken up; Drongo keeps it from Connect on in `s.info`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetTimeout	sds14,sds12~	match	when it was last used; `s.info`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetTimeout	sds14,sds12~	match	every call is a use; `s.info.touch` at each job, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetUserIdentity	sds14,sds12~	match	a copy of who is logged on; `s.logon`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetUserIdentity	sds14,sds12~	match	kept at Create when the password is right; `Logon::On`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetCommandsChanged	sds14,sds12~	differs	the list the workstation has is old; Drongo's `commands` depend on the service alone and don't change under an Executive, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ResetCommandsChanged	sds14,sds12~	differs	the workstation fetched the list again; nothing to reset, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetUserName	sds14,sds12~	match	a copy of the user's name; `s.user`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetUserName	sds14,sds12~	match	kept at Create; `s.info.set_user`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetTermHandler	sds14,sds12~	glue	the service's proc that frees its context
+NSDeviceObjectImpl.SetTermHandler	sds14,sds12~	glue	keeps that proc
+NSDeviceObjectImpl.GetContext	sds14,sds12~	glue	the service's pointer to its own data
+NSDeviceObjectImpl.SetContext	sds14,sds12~	glue	keeps that pointer
+NSDeviceObjectImpl.GetEnabled	sds14,sds12~	match	whether the user is enabled; `Logon::Enabled`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetFileSession	sds14,sds12~	glue	GlobalView's file session of an enabled user
+NSDeviceObjectImpl.SetEnabledAndFS	sds14,sds12~	match	set by Enable and Disable; `Logon` changes the same way, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetCancelled	sds14,sds12~	match	whether the command is canceled; `FormTerm` asks the flag before each text and question, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetCancelled	sds14,sds12~	match	sets or clears it; `Ask::Cancel` clears it once the command has ended, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetSpecialBeenChanged	sds14,sds12~	differs	tells the running command to stop and be run anew; Drongo's commands start only when the form is complete, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetLengthHint	sds14,sds12~	match	how many items will come, -1 when unknown; `results` for `For::Execute` sends the number of items or -1, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetApplyStatus	sds14,sds12~	differs	whether Apply was chosen and the form stays open; no command of the services compared here asks, and Drongo doesn't read it, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ResetDevice	sds14	match	sets a freed handle back to its start, or 7 when it wasn't taken; removed from `Table`, `NoExecutive` for one not there, on claude/project-thread-rp95y2
+NSExecImpl.NSExecImpl	sds14,sds12	glue	module start: nothing done
+NSExecImpl.AssignClientID	sds14,sds12~	glue	calls the client table's AssignClientID
+NSExecImpl.CreateClient	sds14,sds12~	glue	calls the client table's CreateClient and turns its outcome into the services' numbers
+NSExecImpl.GetClientID	sds14,sds12~	match	the service an Executive is for; `Session::context`
+NSExecImpl.GetClientVersionNumber	sds14	differs	the workstation's software version for a service that asks; Drongo doesn't keep it
+NSExecImpl.DestroyClient	sds14,sds12~	glue	calls the client table's DestroyClient
+NSExecImpl.EnumerateClients	sds14,sds12~	glue	calls the client table's EnumerateClients
+NSExecImpl.AddClientCommands	sds14,sds12~	glue	adds the commands and marks the lists of open Executives as old
+NSExecImpl.RemoveClientCommands	sds14,sds12~	glue	removes them and marks the lists as old
+NSExecImpl.SetContext	sds14,sds12~	glue	a service's own data for an Executive
+NSExecImpl.GetContext	sds14,sds12~	glue	gives that data back
+NSExecImpl.DestroyContext	sds14,sds12~	glue	calls the proc that frees it and forgets it
+NSExecImpl.UserName	sds14,sds12~	match	the user's name, empty when nobody is logged on; `s.user`
+NSExecImpl.UserIdentity	sds14,sds12~	match	the identity a command calls other services with; `s.logon`
+NSExecImpl.UserLogonName	sds14,sds12~	match	a copy of the same kept name as UserName's; `s.user`
+NSExecImpl.IsExecLocal	sds14,sds12~	match	whether an Executive is at the server itself, for commands only given there; `LOCAL` as the Executive's host
+NSExecImpl.ServerName	sds14	match	the server's full name; `server.name`
+NSExecImpl.ServerIdentity	sds14	differs	the server's own identity, made from its name and the key in its option file, 8 when it can't be; Drongo's server has none
+NSExecImpl.FreeProfileData	sds14,sds12~	glue	frees the name read from the option file
+NSExecImpl.GetServerKeyFromServerProfile	sds14	differs	reads ServerName and ServerKey from the option file "Server"; Drongo's server has a name and no key
+NSExecImpl.GetProfileNameEntry	sds14,sds12~	glue	parses the ServerName entry
+NSExecImpl.GetProfileServerKey	sds14	glue	copies four words of the ServerKey entry, zero when it is missing
+NSExecImpl.ClientState	sds14,sds12~	match	the state GlobalView's application loader keeps for the service, by its type; `Server::state` keeps it for each `Service`
+NSExecImpl.CheckForAbort	sds14,sds12~	match	whether the command was canceled, asked in long ones; Drongo's stop at their next line with `Stop::Cancel`
+NSExecImpl.GetUserState	sds14,sds12~	match	logged off, on or enabled; the enum `Logon`
+NSExecImpl.Enabled	sds14,sds12~	match	`Logon::Enabled`, asked before commands of `Access::Enabled`
+NSExecImpl.LoggedOn	sds14,sds12~	match	any state of `Logon` but Off
+NSExecImpl.Set	sds14	glue	one of Pilot's boot switches
+NSExecImpl.NonNormal	sds14,sds12	glue	whether the workstation was booted with the switch for a start by hand
+NSExecImpl.CHSNonNormal	sds14,sds12~	glue	whether the switch keeps the Clearinghouse Service from starting
+NSExecImpl.PutLogEntry	sds14,sds12~	match	a line in the service's log; `Server::log`
+NSExecImpl.GetLogHandle	sds14,sds12~	match	which log that is; the name `Server::log` is given
+NSClientTableImpl.NSClientTableImpl	sds14,sds12~	glue	module start: nothing done
+NSClientTableImpl.AddClientCommands	sds14	differs	a service adds its commands while it runs; Drongo's are fixed lists (`COMMANDS` in each service's src/exec file) offered in that service's context
+NSClientTableImpl.AddServerCommands	sds14	differs	the server's own commands, for client 0; `commands::ALL`, offered in every context
+NSClientTableImpl.AddCommandsInternal	sds14	differs	puts each command in its place, over one of the same name; Drongo's lists have each name once
+NSClientTableImpl.GetVerbKey	sds14,sds12~	match	the first word by which commands are grouped into buttons; `button` with its first word in `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.SetCommandOrder	sds14	differs	two orders of the groups, chosen in an option file; Drongo has `GROUPS`, with Begin, End and Reset after Show instead of among the others, on claude/project-thread-rp95y2
+NSClientTableImpl.GetDelim	sds14,sds12~	glue	the blank that ends the first word, from a message file
+NSClientTableImpl.GetSortOrderIndex	sds14	match	a group's place by its first word, unknown ones last; the search in `GROUPS`, on claude/project-thread-rp95y2
+NSClientTableImpl.AddToSeq	sds14	match	appends a command, or before the first with a later word; `sort_by_cached_key` in `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.OverwriteCommand	sds14,sds12~	glue	replaces a command's procs and frees the old name
+NSClientTableImpl.InsertCommand	sds14	glue	moves the rest of the array up by one
+NSClientTableImpl.AssignClientID	sds14	differs	gives a service one of 32 numbers; Drongo's services are the enum `Service`
+NSClientTableImpl.CreateClient	sds14	differs	a service gives its name, type and procs, 15 when it is there already; Drongo's `contexts` lists the services that run
+NSClientTableImpl.DestroyClient	sds14	match	takes a service out at once, 7 when it isn't there; `contexts` no longer lists one that was stopped
+NSClientTableImpl.EnumerateClients	sds14	match	every service in the table; `contexts`
+NSClientTableImpl.EnumerateClientsInternal	sds14	glue	one of them, copied with the monitor held
+NSClientTableImpl.FreeCommands	sds14	glue	frees a service's commands
+NSClientTableImpl.IncrementService	sds14	differs	counts the Executives of a service; Drongo keeps no such count
+NSClientTableImpl.DecrementService	sds14	differs	one Executive less, on Destroy; Drongo doesn't count them by service
+NSClientTableImpl.GetServerCHSName	sds14,sds12~	match	the server's name; `server.name`
+NSClientTableImpl.SetServerCHSName	sds14	match	set when the server is named; `Server::name` reads what genesis or Rename Server kept
+NSClientTableImpl.GetServerIdentity	sds14,sds12~	differs	a copy of the server's own identity; Drongo's server has none, and calls others as the user who asked, or with the key its Clearinghouse keeps
+NSClientTableImpl.GetLogHandle	sds14	match	the log a service writes to; the first argument of `Server::log`
+NSClientTableImpl.SetServerIdentity	sds14,sds12~	differs	keeps that identity once it is made; Drongo's server has none
+NSClientTableImpl.GetServerInitInfo	sds14	glue	the server's logon proc and its data
+NSClientTableImpl.SetServerInitInfo	sds14	glue	keeps that proc
+NSClientTableImpl.GetServiceCHSName	sds14	match	a service's name for the window's list; every service of Drongo has the server's, `offers`, on claude/project-thread-rp95y2
+NSClientTableImpl.SetServiceCHSName	sds14	differs	a service named otherwise than its server; Drongo's go by the server's name
+NSClientTableImpl.GetServiceInitInfo	sds14	glue	a service's proc that lets a user in, and its data
+NSClientTableImpl.SetServiceInitInfo	sds14	glue	keeps that proc
+NSClientTableImpl.GetCallBack	sds14	match	a command by its number in the server's or the service's list, with its help proc instead when help is asked; `commands` and `help` in `serve`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetClientPrompts	sds14	match	names and BOOLEANs of both lists; `state`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetServerInternal	sds14	match	the server's list with a BOOLEAN each, 7 when there is none; the first of `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetServiceInternal	sds14	match	the service's list with a BOOLEAN each; the second of `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetVisibilities	sds14	match	asks each command's own proc whether it can be given now; `Session::can` in `state`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetConnectProc	sds14	glue	a service's proc for a new Executive
+NSClientTableImpl.GetDisconnectProc	sds14	glue	its proc for one that closes
+NSClientTableImpl.GetStatusProc	sds14	glue	its proc for its state
+NSClientTableImpl.ClientFullyRegistered	sds14	match	whether a service has given its name and commands yet; `contexts` lists only running ones
+NSClientTableImpl.GetApplicationName	sds14	match	a service's type as text, for the window's list; `Service::name`
+NSClientTableImpl.InitServerStructures	sds14	glue	makes the table, the server its first entry
+NSClientTableImpl.RemoveClientCommands	sds14	differs	takes commands away by name; what can't be given in a state is `when` of a Drongo command
+NSClientTableImpl.RemoveCommands	sds14	glue	closes the gaps they leave
+NSClientTableImpl.CancelIfNoStopped	sds14,sds12~	glue	GlobalView may not go idle while a service runs
+NSClientTableImpl.ListClient	sds14,sds12~	glue	collects the running services' names for that message
+NSClientTableImpl.SetLogoffEvent	sds14,sds12~	glue	asks GlobalView to be told before a logoff
+NSClientTableImpl.CancelSuspend	sds14,sds12~	glue	refuses to let the workstation be suspended
+NSClientTableImpl.ListSvc	sds14,sds12~	glue	one name in that message
+NSClientTableImpl.WorkaroundForUWS13691	sds14	glue	GlobalView's window that says which services stop a logoff
+NSProfileImpl.NSProfileImpl	sds14,sds12	glue	module start: nothing done
+NSProfileImpl.Open	sds14,sds12~	differs	finds a service's option file in GlobalView's catalogue of option files, or makes it; Drongo's profiles are rows of the prefix's databases (`src/prefix/profile.rs`)
+NSProfileImpl.Close	sds14,sds12~	glue	gives the option file's handle back
+NSProfileImpl.Delete	sds14,sds12~	differs	deletes the option file; removing a service's profile from Drongo is deleting its rows
+NSVerbsMsgFileImpl.NSVerbsMsgFileImpl	sds14,sds12~	glue	module start: registers the command verbs' texts
+NSVerbsMsgFileImpl.DeleteMessages	sds14,sds12	glue	empty: the verbs' texts stay loaded
+NSVerbsMsgFileImpl.GetMessageHandle	sds14,sds12	glue	gives the handle of the verbs' texts
+NSVerbsMsgFileImpl.Init	sds14,sds12~	glue	registers the verbs' message file under its application key
 ServerLogImpl.ServerLogImpl	sds14	glue	module start: a heap, an empty list head, 512 KB a file
 ServerLogImpl.GetHandle	sds14	differs	opens or makes /opt/XSoft/logs/NAME.log for a service; the Clearinghouse's messages and Authentication's go to one file; Drongo has one table `log` with the service as `source`
 ServerLogImpl.LinkNewLog	sds14	glue	puts a log at the head of the list
@@ -367,267 +367,267 @@ ServerLogImpl.SetLogHandle	sds14	glue	finds the file and place so many bytes fro
 ServerLogImpl.StopLogWatcher	sds14	match	takes the watcher away and stops its process: `remove`, and the `Sender` sees it is `gone`
 ServerLogImpl.RemoveItemFromQueue	sds14	glue	takes a watcher out of the list
 ServerLogImpl.Init	sds14	glue	opens the debugging log
-ServerCharWatchImpl.ServerCharWatchImpl	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.StartCharWatcher	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.WatchForChars	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.GetChars	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.Wait	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.StopCharWatcher	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.RemoveItemFromQueue	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-ServerCharWatchImpl.PutChar	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
-SvsLogWatch1Description.SvsLogWatch1Description	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeOperationType	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeLogType	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeProcessID	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeCode	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribePostEntryArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribePostEntryRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeNetworkAddress	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeStartWatcherArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeStartWatcherRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeStopWatcherArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeCheckLoggingArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeCheckLoggingRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeSetLoggingArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeSetLoggingRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeChangeLogSizeArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1Description.DescribeChangeLogSizeRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
-SvsLogWatch1ServerImpl.SvsLogWatch1ServerImpl	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.Dispatcher	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.DoPostEntry	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.DoStartWatcher	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.DoStopWatcher	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.DoCheckLogging	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.DoSetLogging	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.DoChangeLogSize	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.RemoteBind	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1ServerImpl.RemoteUnbind	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
-SvsLogWatch1Impl.SvsLogWatch1Impl	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.LogMsg	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.PostEntry	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.StartWatcher	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.SendDataToTool	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.StopWatcher	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.CheckLogging	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.SetLogging	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-SvsLogWatch1Impl.ChangeLogSize	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
-LogWatch1Description.LogWatch1Description	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeOperationType	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeProcessID	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeLogType	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeCode	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeCharsCallBackArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.ArrayNotingProc0	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeCharsCallBackRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeCheckMyAddrRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeStartWatcherArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeStartWatcherRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeStopWatcherArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeCheckLoggingArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeCheckLoggingRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeSetLoggingArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1Description.DescribeSetLoggingRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
-LogWatch1ClientImpl.LogWatch1ClientImpl	sds14	todo	module read: CharsCallBack client of program 32
-LogWatch1ClientImpl.CharsCallBack	sds14	todo	module read: CharsCallBack client of program 32
-LogWatch1ClientImpl.RemoteBind	sds14	todo	module read: CharsCallBack client of program 32
-LogWatch1ClientImpl.RemoteUnbind	sds14	todo	module read: CharsCallBack client of program 32
-LogWatch1ClientImpl.DoCourierCall	sds14	todo	module read: CharsCallBack client of program 32
-CoreMessageFileImpl.CoreMessageFileImpl	sds14,sds12~	todo	module n/a: loads the external core messages file
-CoreMessageFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external core messages file
-CoreMessageFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the external core messages file
-CoreMessageFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external core messages file
-LogWindowImpl.LogWindowImpl	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.Append	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.InterruptCreateLog	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.CallBack	sds14,sds12	todo	module n/a: GlobalView log window
-LogWindowImpl.WhatSandyShouldDo	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.ThreadProc	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.FileProc	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.ChangeSizeProc	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.ClearLog	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.ClearLogInternal	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.Create	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.Destroy	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.DestroyLogContext	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.GetLogContext	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.LogDisplay	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.EachBox	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.LogNotify	sds14	todo	module n/a: GlobalView log window
-LogWindowImpl.PassNotification	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.MaybeScroll	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.SaveLog	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.BuildLogWindowFromFile	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.GetReader	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.SaveReader	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.XFormatObject	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.XFormatProc	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.WriterObject	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.WriterProc	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.Extra	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.LargeNodeThresh	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.CreateLog	sds14,sds12~	todo	module n/a: GlobalView log window
-LogWindowImpl.CreateLogInternal	sds14	todo	module n/a: GlobalView log window
-XStringUtilityImpl.XStringUtilityImpl	sds14,sds12	todo	module n/a: character-set scan and string compare
-XStringUtilityImpl.ScanChsets	sds14	todo	module n/a: character-set scan and string compare
-XStringUtilityImpl.Compare	sds14,sds12~	todo	module n/a: character-set scan and string compare
-NSDeviceDescription.NSDeviceDescription	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribePasswd	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.PasswdArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeStrings	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.StringArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeNames	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.NameArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeBools	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.BooleanArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeIntData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeTextData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeChoiceData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeChoicesData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeYesNoData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeTimedYNData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeTimeData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeXNameData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeNetData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeHostData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribePathData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeRealData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeVariantData	sds14	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeChoicesResult	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.ChosenArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeVariantResult	sds14	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeItemObject	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeItems	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.ItemArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeResult	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeResults	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.ResultArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeConnectArgs	sds14	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeConnectArgsV1	sds14	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeConnectRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeCreateArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeCreateRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeRegisterServiceArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeRegisterServiceRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeGetCommandsArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeGetCommandsRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeDestroyArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeDestroyRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeExecuteCommandArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeExecuteCommandRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeReturnSpecialResultArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeReturnSpecialResultRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeSpecialItemChangedArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeSpecialItemChangedRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeReturnResultsArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeReturnResultsRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeGetVisibilitiesArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeGetVisibilitiesRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeVerifyArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeVerifyRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeSendMessageArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeSendMessageRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeCancelCommandArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeCancelCommandRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeSendTextMessageArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeSendTextMessageRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.SetRC	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+ServerCharWatchImpl.ServerCharWatchImpl	sds14	glue	module start: an empty queue of watchers
+ServerCharWatchImpl.StartCharWatcher	sds14	match	one character watcher for an address and log: a second is told already there and gets the first one's number, an unknown log is refused, and a name for all logs watches each; `start_watcher` answers the same way
+ServerCharWatchImpl.WatchForChars	sds14	differs	waits for characters, a quarter of a second more, and sends what was collected; `start_watcher` keeps a characters watcher but has nothing to send it, as Drongo's services write no activity characters
+ServerCharWatchImpl.GetChars	sds14	differs	takes the characters collected for one watcher; no activity characters exist in Drongo
+ServerCharWatchImpl.Wait	sds14	glue	waits up to 30 s for the next character
+ServerCharWatchImpl.StopCharWatcher	sds14	match	takes the watcher out by its number; `stop_watcher`
+ServerCharWatchImpl.RemoveItemFromQueue	sds14	glue	unlinks and frees the watcher
+ServerCharWatchImpl.PutChar	sds14	differs	a service's activity character, kept for up to 50 characters for each watcher of that log while the log is on; no service of Drongo's calls for one
+SvsLogWatch1Description.SvsLogWatch1Description	sds14	glue	module start: the descriptions of program 2501, the bridge between SDS's native p32.v1 and GlobalView
+SvsLogWatch1Description.DescribeOperationType	sds14	glue	the bridge's log kind, one word: text or characters
+SvsLogWatch1Description.DescribeLogType	sds14	glue	the bridge's log number, one word
+SvsLogWatch1Description.DescribeProcessID	sds14	glue	the bridge's watcher number, two words
+SvsLogWatch1Description.DescribeCode	sds14	glue	the bridge's status, one word
+SvsLogWatch1Description.DescribePostEntryArgs	sds14	glue	the bridge's log name and entry, two strings
+SvsLogWatch1Description.DescribePostEntryRes	sds14	glue	the bridge's status for an entry posted
+SvsLogWatch1Description.DescribeNetworkAddress	sds14	glue	the watcher's address as 12 bytes
+SvsLogWatch1Description.DescribeStartWatcherArgs	sds14	glue	the bridge's address, log name, kind and pages
+SvsLogWatch1Description.DescribeStartWatcherRes	sds14	glue	the bridge's status and watcher number
+SvsLogWatch1Description.DescribeStopWatcherArgs	sds14	glue	the bridge's kind and watcher number
+SvsLogWatch1Description.DescribeCheckLoggingArgs	sds14	glue	the bridge's log name to ask about
+SvsLogWatch1Description.DescribeCheckLoggingRes	sds14	glue	the bridge's status and whether the log is on
+SvsLogWatch1Description.DescribeSetLoggingArgs	sds14	glue	the bridge's log name and on or off
+SvsLogWatch1Description.DescribeSetLoggingRes	sds14	glue	the bridge's status for on or off
+SvsLogWatch1Description.DescribeChangeLogSizeArgs	sds14	glue	the bridge's log name and new size
+SvsLogWatch1Description.DescribeChangeLogSizeRes	sds14	glue	the bridge's status for a new size
+SvsLogWatch1ServerImpl.SvsLogWatch1ServerImpl	sds14	glue	module start: exports nothing by itself
+SvsLogWatch1ServerImpl.Dispatcher	sds14	glue	the bridge's procedures 1 to 6; Drongo answers program 32 itself (`logwatch::call`) and needs no bridge
+SvsLogWatch1ServerImpl.DoPostEntry	sds14	glue	unpacks an entry a UNIX server posts to a GlobalView log
+SvsLogWatch1ServerImpl.DoStartWatcher	sds14	glue	unpacks p32.v1's StartWatcher and packs its answer
+SvsLogWatch1ServerImpl.DoStopWatcher	sds14	glue	unpacks p32.v1's StopWatcher; answers nothing
+SvsLogWatch1ServerImpl.DoCheckLogging	sds14	glue	unpacks p32.v1's CheckLogging and packs its answer
+SvsLogWatch1ServerImpl.DoSetLogging	sds14	glue	unpacks p32.v1's SetLogging and packs its answer
+SvsLogWatch1ServerImpl.DoChangeLogSize	sds14	glue	unpacks a new log size
+SvsLogWatch1ServerImpl.RemoteBind	sds14	glue	exports program 2501 version 1 once
+SvsLogWatch1ServerImpl.RemoteUnbind	sds14	glue	takes program 2501 back
+SvsLogWatch1Impl.SvsLogWatch1Impl	sds14	glue	module start of the bridge's work
+SvsLogWatch1Impl.LogMsg	sds14	match	writes one line to the server's log, as `server.log` does for LogWatch's own lines
+SvsLogWatch1Impl.PostEntry	sds14	match	writes a UNIX server's entry to the log named; Drongo's servers write theirs with `server.log` and the service's name
+SvsLogWatch1Impl.StartWatcher	sds14	match	text goes to the server log's watcher, with "Obsv. started" written to the log, and characters to the character watcher; `start_watcher` and `STARTED`. Any other kind answers nothing useful in SDS and is kept as Services 11.2 keeps it in Drongo
+SvsLogWatch1Impl.SendDataToTool	sds14	differs	calls the workstation with a line; a TRUE answer stops the watcher, but a failed call only loses that line and SDS goes on forever to a machine that is gone. Drongo stops at a failed call as Services 11.2 does (`Sender::round`)
+SvsLogWatch1Impl.StopWatcher	sds14	match	the kind says which list the number is taken from; `stop_watcher`
+SvsLogWatch1Impl.CheckLogging	sds14	match	whether the log named is on, or that there is no such log; `check_logging`
+SvsLogWatch1Impl.SetLogging	sds14	match	turns the log named on or off, or says there is no such log; `set_logging`
+SvsLogWatch1Impl.ChangeLogSize	sds14	differs	a new size for the log named; Drongo's logs have no size to set, the newest `LOG_LINES` lines are kept
+LogWatch1Description.LogWatch1Description	sds14	glue	module start: the descriptions of program 32
+LogWatch1Description.DescribeOperationType	sds14	match	one word: `TEXT` 0 or `CHARACTERS` 1
+LogWatch1Description.DescribeProcessID	sds14	match	two words, high word first, as `chars_args` writes a watcher's number
+LogWatch1Description.DescribeLogType	sds14	match	one word: the place in `LOGS`
+LogWatch1Description.DescribeCode	sds14	match	one word of status, `DONE` 0 or `NO_SUCH_LOG`
+LogWatch1Description.DescribeCharsCallBackArgs	sds14	match	watcher's number, whether the bytes are even, whether that is all for now, then the text as words with a count; `chars_args`
+LogWatch1Description.ArrayNotingProc0	sds14	glue	the text's words need no notes of their own
+LogWatch1Description.DescribeCharsCallBackRes	sds14	match	one BOOLEAN, TRUE to stop; `call_watcher` gives it to `Sender::round`
+LogWatch1Description.DescribeCheckMyAddrRes	sds14	match	two BOOLEANs, for text and for characters; `check_my_addr`
+LogWatch1Description.DescribeStartWatcherArgs	sds14	match	credentials, verifier, log, kind and pages in that order; `start_watcher`
+LogWatch1Description.DescribeStartWatcherRes	sds14	match	status, then the watcher's number; `start_watcher`
+LogWatch1Description.DescribeStopWatcherArgs	sds14	match	kind, then the watcher's number, with no credentials; `stop_watcher`
+LogWatch1Description.DescribeCheckLoggingArgs	sds14	match	credentials, verifier, log and one BOOLEAN; `logging_args` takes the call without the BOOLEAN too
+LogWatch1Description.DescribeCheckLoggingRes	sds14	match	status and one BOOLEAN; `check_logging` sends one word more, as Services 11.2 does, which an SDS client never reads
+LogWatch1Description.DescribeSetLoggingArgs	sds14	match	credentials, verifier, log and the BOOLEAN wanted; `logging_args`
+LogWatch1Description.DescribeSetLoggingRes	sds14	match	status and one BOOLEAN; `set_logging` sends Services 11.2's third word after them
+LogWatch1ClientImpl.LogWatch1ClientImpl	sds14	glue	module start: no connection yet
+LogWatch1ClientImpl.CharsCallBack	sds14	match	calls procedure 1 of the workstation's own program 32 with the text; `call_watcher`
+LogWatch1ClientImpl.RemoteBind	sds14	match	opens a Courier connection to the watcher's address; `call_watcher`
+LogWatch1ClientImpl.RemoteUnbind	sds14	match	closes it after the call; `call_watcher`
+LogWatch1ClientImpl.DoCourierCall	sds14	match	makes the call and lets a Courier failure through to its caller; `by_version`, which also tries version 0 when the workstation has no version 1
+CoreMessageFileImpl.CoreMessageFileImpl	sds14,sds12~	glue	module start: registers the log window's texts
+CoreMessageFileImpl.DeleteMessages	sds14,sds12	glue	empty: the log window's texts stay loaded
+CoreMessageFileImpl.GetMessageHandle	sds14,sds12	glue	gives the handle of the log window's texts
+CoreMessageFileImpl.Init	sds14,sds12~	glue	registers the log window's message file under its application key
+LogWindowImpl.LogWindowImpl	sds14,sds12~	glue	GlobalView's window that follows a log: module start reads the window's keys and symbols
+LogWindowImpl.Append	sds14,sds12~	glue	adds text at the window's end
+LogWindowImpl.InterruptCreateLog	sds14,sds12~	glue	a log being saved to a file is stopped when its window gets full
+LogWindowImpl.CallBack	sds14,sds12	glue	keeps one window shell of those enumerated
+LogWindowImpl.WhatSandyShouldDo	sds14,sds12~	glue	looks for the background process saving the log
+LogWindowImpl.ThreadProc	sds14,sds12~	glue	looks through one desktop process's files
+LogWindowImpl.FileProc	sds14,sds12~	glue	picks the file that is the log's own
+LogWindowImpl.ChangeSizeProc	sds14,sds12~	glue	the log window takes a new height
+LogWindowImpl.ClearLog	sds14,sds12~	glue	empties the window under its lock
+LogWindowImpl.ClearLogInternal	sds14,sds12~	glue	empties the window's text and repaints
+LogWindowImpl.Create	sds14,sds12~	glue	makes the text window with its font and context
+LogWindowImpl.Destroy	sds14,sds12~	glue	destroys the text window
+LogWindowImpl.DestroyLogContext	sds14,sds12~	glue	frees the window's text and selection
+LogWindowImpl.GetLogContext	sds14,sds12~	glue	finds the window's context
+LogWindowImpl.LogDisplay	sds14,sds12~	glue	repaints the window's changed boxes
+LogWindowImpl.EachBox	sds14,sds12~	glue	joins one box to those to repaint
+LogWindowImpl.LogNotify	sds14	glue	the window's keys, buttons and paging, "Log window full." when no more fits
+LogWindowImpl.PassNotification	sds14,sds12~	glue	gives a key or button to the text editor
+LogWindowImpl.MaybeScroll	sds14,sds12~	glue	follows the last line as text comes
+LogWindowImpl.SaveLog	sds14,sds12~	glue	writes the window's text to the log's file
+LogWindowImpl.BuildLogWindowFromFile	sds14,sds12~	glue	fills the window from a saved log file
+LogWindowImpl.GetReader	sds14,sds12~	glue	reads the saved text's bytes
+LogWindowImpl.SaveReader	sds14,sds12~	glue	writes one string's bytes
+LogWindowImpl.XFormatObject	sds14,sds12~	glue	a formatter that writes into the window
+LogWindowImpl.XFormatProc	sds14,sds12~	glue	hands formatted text to the window
+LogWindowImpl.WriterObject	sds14,sds12~	glue	a writer over a buffer
+LogWindowImpl.WriterProc	sds14,sds12~	glue	adds to the buffer, growing it
+LogWindowImpl.Extra	sds14,sds12~	glue	how much more the buffer should take
+LogWindowImpl.LargeNodeThresh	sds14,sds12~	glue	the heap's largest piece
+LogWindowImpl.CreateLog	sds14,sds12~	glue	"Create Log" puts the window's text on the desktop, under the lock
+LogWindowImpl.CreateLogInternal	sds14	glue	makes the desktop's document from the window's text
+XStringUtilityImpl.XStringUtilityImpl	sds14,sds12	glue	module start: empty
+XStringUtilityImpl.ScanChsets	sds14	differs	whether a string has a character of a set the profile's "Allowed ChSets" doesn't list; no text on a terminal or a form of Drongo's is limited to character sets
+XStringUtilityImpl.Compare	sds14,sds12~	glue	whether one character set is absent from the list
+NSDeviceDescription.NSDeviceDescription	sds14,sds12~	glue	module start: nothing done
+NSDeviceDescription.DescribePasswd	sds14,sds12~	match	a counted array of words, read as such by `password` in src/xns/salient.rs, on claude/project-thread-rp95y2
+NSDeviceDescription.PasswdArrayDataProc	sds14,sds12~	match	one CARDINAL of the sealed password; `Reader::words` for `password`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeStrings	sds14,sds12~	match	a counted array of strings; `strings` writes it, on claude/project-thread-rp95y2
+NSDeviceDescription.StringArrayDataProc	sds14,sds12~	match	one STRING in the array; the loop of `strings`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeNames	sds14,sds12~	match	a counted array of names; Connect's answer in `serve` writes the services' names so, on claude/project-thread-rp95y2
+NSDeviceDescription.NameArrayDataProc	sds14,sds12~	match	one name of three strings; `Name::write` in Connect's answer, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeBools	sds14,sds12~	match	a counted array of BOOLEANs; `bools` writes it and `read_filled` reads one for choices, on claude/project-thread-rp95y2
+NSDeviceDescription.BooleanArrayDataProc	sds14,sds12~	match	one BOOLEAN a word; the loop of `bools`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeIntData	sds14,sds12~	match	least, greatest, whether it may be empty, default; `write_item` for `Kind::Integer`, which says it may not be empty, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeTextData	sds14,sds12~	match	least and greatest length, hidden, default, hint; `write_item` for `Kind::Text`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeChoiceData	sds14,sds12~	match	the texts, how they are laid out, a BOOLEAN, the default number; `write_item` for `Kind::Choice`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeChoicesData	sds14,sds12~	match	the texts, layout, a BOOLEAN, one BOOLEAN for each; `write_item` for `Kind::Choices`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeYesNoData	sds14,sds12~	match	one long number, 2 for neither; `write_item` for `Kind::YesNo`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeTimedYNData	sds14,sds12~	differs	a yes or no that answers itself after a time; `Kind` has none, since no question of the Executive's runs out, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeTimeData	sds14,sds12~	differs	date, time or both with a BOOLEAN; `Kind` has none, and dates are asked as text, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeXNameData	sds14,sds12~	match	the default, the name others are completed with, whether it may be empty; `write_item` for `Kind::Name`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeNetData	sds14,sds12~	match	a network number as four bytes; `write_item` for `Kind::Network`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeHostData	sds14,sds12~	match	a processor number in eight bytes; `write_item` for `Kind::Host` fills the last word with 0, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribePathData	sds14,sds12~	differs	a file's name with its service; `Kind` has none, a service and a drawer are two items, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeRealData	sds14,sds12~	differs	a number with decimals; `Kind` has none, as no command asks for one, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeVariantData	sds14	match	the item's kind as a CARDINAL, 0 to 15, then its data; `write_item` writes the same numbers for its nine kinds (14 for a label), on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeChoicesResult	sds14,sds12~	match	which of several are chosen, a counted array; `read_filled` kind 4, on claude/project-thread-rp95y2
+NSDeviceDescription.ChosenArrayDataProc	sds14,sds12~	match	one BOOLEAN of the chosen; the loop in `read_filled` kind 4, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeVariantResult	sds14	match	the answer's kind and value, numbered from 9 for names as there is no kind for both date and time apart; `read_filled` takes all 13 kinds, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeItemObject	sds14,sds12~	match	label, two BOOLEANs of which the second says the item is special, number, data; `write_item`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeItems	sds14,sds12~	match	a counted array of items; `results` for `For::Execute`, on claude/project-thread-rp95y2
+NSDeviceDescription.ItemArrayDataProc	sds14,sds12~	match	one item of the array; the loop over `write_item` in `results`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeResult	sds14,sds12~	match	the item's number, then its answer; the head of `read_filled`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeResults	sds14,sds12~	match	a counted array of answers; `read_all`, which takes at most `MAX_RESULTS`, on claude/project-thread-rp95y2
+NSDeviceDescription.ResultArrayDataProc	sds14,sds12~	match	one answer of the array; the loop of `read_all`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeConnectArgs	sds14	match	version 2: the workstation's version, then its address; `serve` skips both as it answers whoever calls, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeConnectArgsV1	sds14	differs	version 1: the address alone; Drongo takes version 2 only, so a workstation with version 1 alone gets no forms, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeConnectRes	sds14,sds12~	match	handle, the services' types, their names, the server's name, outcome; procedure 0 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeCreateArgs	sds14,sds12~	match	handle, user, sealed password, then the server's name and type; `serve` reads as far as the password, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeCreateRes	sds14,sds12~	match	an outcome and a text; `results` for `For::Logon`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeRegisterServiceArgs	sds14,sds12~	match	handle, the service's place in the list from 1, its name and type; `serve` goes by the place, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeRegisterServiceRes	sds14,sds12~	match	the same outcome and text as Create's; `results` with `For::Logon` for `Ask::Service`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeGetCommandsArgs	sds14,sds12~	match	the handle alone; the first read of `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeGetCommandsRes	sds14,sds12~	match	names and BOOLEANs of the server's commands, then of the service's, outcome; `results` for `For::Commands`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeDestroyArgs	sds14,sds12~	match	the handle alone; procedure 4 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeDestroyRes	sds14,sds12~	match	an outcome alone; `results` for `For::Outcome` after `destroy`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeExecuteCommandArgs	sds14,sds12~	match	handle, help, whether it is the server's, the command's number; procedure 5 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeExecuteCommandRes	sds14,sds12~	match	items, whether these are all, the text to confirm, a number for the layout, outcome; `results` for `For::Execute`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeReturnSpecialResultArgs	sds14,sds12~	match	handle and one answer; procedure 6 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeReturnSpecialResultRes	sds14,sds12~	match	more items, whether these are all, the text to confirm, outcome, without the layout; `results` for `For::Special`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeSpecialItemChangedArgs	sds14,sds12~	match	handle, the answers so far, the one changed; procedure 7 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeSpecialItemChangedRes	sds14,sds12~	match	laid out as ReturnSpecialResult's; `results` with `For::Special` for `Ask::Changed`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeReturnResultsArgs	sds14,sds12~	match	handle, answers, whether Apply was chosen; procedure 8 in `serve`, which leaves the last unread, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeReturnResultsRes	sds14,sds12~	match	an outcome alone; `results` with `For::Outcome` for `Ask::Results`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeGetVisibilitiesArgs	sds14,sds12~	match	the handle, and in this description a second long number the server never uses; `serve` reads the handle, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeGetVisibilitiesRes	sds14,sds12~	match	BOOLEANs of the server's commands, of the service's, outcome; `results` for `For::Visibilities`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeVerifyArgs	sds14,sds12~	match	handle and all answers; procedure 10 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeVerifyRes	sds14,sds12~	match	the wrong item, why, where to show it (3), outcome; `results` for `For::Verify`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeSendMessageArgs	sds14,sds12~	match	handle, text, the pane's number; `message`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeSendMessageRes	sds14,sds12~	match	an outcome, read by `Messages::send`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeCancelCommandArgs	sds14,sds12~	match	the handle alone; procedure 12 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeCancelCommandRes	sds14,sds12~	match	an outcome alone; `results` with `For::Outcome` for `Ask::Cancel`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeSendTextMessageArgs	sds14,sds12~	differs	a message whose text has fonts and looks; Drongo sends plain ones (`Messages::send`), on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeSendTextMessageRes	sds14,sds12~	differs	the answer to a message with looks, never sent; `Messages::send` reads SendMessage's, on claude/project-thread-rp95y2
+NSDeviceDescription.SetRC	sds14,sds12~	differs	the workstation's half: a failed call as an outcome from 29 to 34; when a message can't be sent Drongo writes `log_failure` and drops the rest, on claude/project-thread-rp95y2
 SESharedKeysImpl.SESharedKeysImpl	sds14,sds12	differs	holds the fixed DES key under which a form's password item travels; nothing sends Drongo's terminal Executive such an item
-SendMsgDescImpl.SendMsgDescImpl	sds14,sds12	todo	module read: program 1421 descriptions
-SendMsgDescImpl.DescribeSendMessageArgs	sds14,sds12~	todo	module read: program 1421 descriptions
-SendMsgDescImpl.DescribeSendMessageResults	sds14,sds12~	todo	module read: program 1421 descriptions
-SendMsgDescImpl.DescribeSendTextMessageArgs	sds14,sds12~	todo	module read: program 1421 descriptions
-SendMsgDescImpl.DescribeSendTextMessageRes	sds14,sds12~	todo	module read: program 1421 descriptions
-SendMsg2DescImpl.SendMsg2DescImpl	sds14	todo	module read: program 2552 descriptions
-SendMsg2DescImpl.DescribeSendMessageArgs	sds14	todo	module read: program 2552 descriptions
-SendMsg2DescImpl.DescribeSendMessageResults	sds14	todo	module read: program 2552 descriptions
-SendMsg2DescImpl.DescribeSendTextMessageArgs	sds14	todo	module read: program 2552 descriptions
-SendMsg2DescImpl.DescribeSendTextMessageRes	sds14	todo	module read: program 2552 descriptions
-NSUtilityImpl.NSUtilityImpl	sds14,sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateItem	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateBools	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateItems	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateItemsSeq	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateResults	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateStrings	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateXNames	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeItem	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeResult	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeXName	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeBools	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeItems	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeResults	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeStrings	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeXNames	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyBools	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyItem	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyItems	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyOption	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyResult	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyStrings	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyXName	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyXNames	sds14	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.EmptyString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.EmptyXName	sds14,sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.XNameToXString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.ExecToDevice	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.RegToDevice	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.UnRegToDevice	sds14,sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.DeviceToExec	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
-NSDeviceServerStubImpl.NSDeviceServerStubImpl	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.Dispatcher	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoConnect	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoCreate	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoRegisterService	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoGetCommands	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoDestroy	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoExecuteCommand	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoReturnSpecialResult	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoSpecialItemChanged	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoReturnResults	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DescribeGetVisibilitiesArgsSETTY	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoGetVisibilities	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoVerify	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoCancelCommand	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DescryptPasswd	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.StartRemoteSE	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.StopRemoteSE	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-SendMsgClientImpl.SendMsgClientImpl	sds14,sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.CreateConnection	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.FindExistingConnection	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.ReleaseConnection	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.FindEntryFromHandle	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.TimeStamp	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.GetCourierHandle	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.GetCourierHandleInternal	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.TimeoutCache	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.CheckStamps	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.CheckRemoteSite	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.SendMessage	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.SendMessageInternal	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.SendTextMessage	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.SendTextMessageInternal	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.SendMsgClient2Impl	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.CreateConnection	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.FindExistingConnection	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.ReleaseConnection	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.FindEntryFromHandle	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.TimeStamp	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.GetCourierHandle	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.GetCourierHandleInternal	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.TimeoutCache	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.CheckStamps	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.CheckRemoteSite	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.SendMessage	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.SendMessageInternal	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.SendTextMessage	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-SendMsgClient2Impl.SendTextMessageInternal	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
-TextIOImpl.GetText@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.GetYesNo@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.PutMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.PutTextMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-TextIOImpl.PutLogMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+SendMsgDescImpl.SendMsgDescImpl	sds14,sds12	glue	module start: the descriptions of program 1421
+SendMsgDescImpl.DescribeSendMessageArgs	sds14,sds12~	match	device handle, text, pane; `salient::message` on claude/project-thread-rp95y2 writes these
+SendMsgDescImpl.DescribeSendMessageResults	sds14,sds12~	match	one LONG outcome; `Messages::send` on that branch reads it
+SendMsgDescImpl.DescribeSendTextMessageArgs	sds14,sds12~	differs	device handle, title, text, pane; Drongo sends its long texts as SendMessage to pane 7 and never calls procedure 2
+SendMsgDescImpl.DescribeSendTextMessageRes	sds14,sds12~	differs	one LONG outcome of procedure 2, which Drongo never calls
+SendMsg2DescImpl.SendMsg2DescImpl	sds14	glue	module start: the descriptions of program 2552, which UNIX terminals' setty answers
+SendMsg2DescImpl.DescribeSendMessageArgs	sds14	differs	handle, text and pane for a UNIX terminal's setty; Drongo's terminals are its own (`Term`)
+SendMsg2DescImpl.DescribeSendMessageResults	sds14	differs	setty's outcome, one LONG; no setty is called
+SendMsg2DescImpl.DescribeSendTextMessageArgs	sds14	differs	handle, title, text and pane for setty; no setty is called
+SendMsg2DescImpl.DescribeSendTextMessageRes	sds14	differs	setty's outcome for a titled text; not called by Drongo
+NSUtilityImpl.NSUtilityImpl	sds14,sds12	glue	module start: empty
+NSUtilityImpl.CreateItem	sds14,sds12~	glue	an empty form item
+NSUtilityImpl.CreateBools	sds14,sds12~	glue	a list of BOOLEANs
+NSUtilityImpl.CreateItems	sds14	glue	a list of empty form items
+NSUtilityImpl.CreateItemsSeq	sds14	glue	a list with room for items
+NSUtilityImpl.CreateResults	sds14	glue	a list of results not filled in yet
+NSUtilityImpl.CreateStrings	sds14	glue	a list of empty strings
+NSUtilityImpl.CreateXNames	sds14	glue	a list of empty names
+NSUtilityImpl.FreeItem	sds14,sds12~	glue	frees a form item and the texts of its kind
+NSUtilityImpl.FreeResult	sds14,sds12~	glue	frees an answer and the texts of its kind
+NSUtilityImpl.FreeString	sds14,sds12~	glue	frees a string
+NSUtilityImpl.FreeXName	sds14,sds12~	glue	frees a name's three parts
+NSUtilityImpl.FreeBools	sds14,sds12~	glue	frees a list of BOOLEANs
+NSUtilityImpl.FreeItems	sds14	glue	frees a list of form items
+NSUtilityImpl.FreeResults	sds14	glue	frees a list of answers
+NSUtilityImpl.FreeStrings	sds14	glue	frees a list of strings
+NSUtilityImpl.FreeXNames	sds14	glue	frees a list of names
+NSUtilityImpl.CopyBools	sds14	glue	copies a list of BOOLEANs
+NSUtilityImpl.CopyItem	sds14,sds12~	glue	copies a form item
+NSUtilityImpl.CopyItems	sds14	glue	copies a list of form items
+NSUtilityImpl.CopyOption	sds14,sds12~	glue	copies an item's own part, for each of the 15 kinds
+NSUtilityImpl.CopyResult	sds14	glue	copies an answer, by its kind
+NSUtilityImpl.CopyString	sds14,sds12~	glue	copies a string, an empty one as nothing
+NSUtilityImpl.CopyStrings	sds14	glue	copies a list of strings
+NSUtilityImpl.CopyXName	sds14,sds12~	glue	copies a name's three parts
+NSUtilityImpl.CopyXNames	sds14	glue	copies a list of names
+NSUtilityImpl.EmptyString	sds14,sds12~	glue	whether a string has no bytes
+NSUtilityImpl.EmptyXName	sds14,sds12	glue	whether all three parts of a name are empty
+NSUtilityImpl.XNameToXString	sds14,sds12~	match	a name as text, nothing for an empty one, as `Name`'s Display writes local:domain:organization
+NSUtilityImpl.ExecToDevice	sds14,sds12~	differs	numbers of the client table as numbers of program 1420: 0 to 0, 1 to 11, 6 to 9, 7 to 7, 8 to 8, others 35; Drongo has one kind of outcome, `salient::Rc`, on claude/project-thread-rp95y2
+NSUtilityImpl.RegToDevice	sds14,sds12~	differs	a registration's outcomes as numbers 15 to 22 and 28; RegisterService of Drongo's (`Ask::Service` on that branch) answers only done or `ServiceDown`
+NSUtilityImpl.UnRegToDevice	sds14,sds12	differs	every outcome of a service's leaving is 0; Drongo's list of services follows what runs
+NSUtilityImpl.DeviceToExec	sds14,sds12~	differs	program 1420's numbers back to the client table's; not needed with one kind of outcome
+NSDeviceServerStubImpl.NSDeviceServerStubImpl	sds14,sds12~	glue	module start: nothing done but the names of its procedures
+NSDeviceServerStubImpl.Dispatcher	sds14,sds12~	match	procedures 0 to 10 and 12, others no such procedure; `serve`, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoConnect	sds14	match	reads version 1's or 2's arguments, answers, then opens the line for messages; `serve` procedure 0, the line is opened by the first message (`Desk::send`), on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoCreate	sds14,sds12~	match	opens the password and answers; `serve` procedure 1, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoRegisterService	sds14,sds12~	match	reads, asks, answers; `serve` procedure 2, a place of 0 is no service, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoGetCommands	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 3, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoDestroy	sds14	match	ends the Executive, then its line for messages; `serve` procedure 4, the line ends with the command (`Desk::close`), on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoExecuteCommand	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 5, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoReturnSpecialResult	sds14	match	reads, asks, answers, notes the use; `serve` procedure 6, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoSpecialItemChanged	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 7, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoReturnResults	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 8, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DescribeGetVisibilitiesArgsSETTY	sds14	match	one long number, for the program setty that sends no more; `serve` takes both lengths, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoGetVisibilities	sds14	match	takes either length of arguments; `serve` procedure 9, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoVerify	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 10, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoCancelCommand	sds14,sds12~	match	reads, cancels, answers; `serve` procedure 12, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DescryptPasswd	sds14	match	opens the password in blocks, each with the one before, by a fixed key; `password` with `PASSWORD_KEY`, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.StartRemoteSE	sds14,sds12~	differs	exports program 1420 in versions 1 and 2; Drongo answers version 2 alone (`PROGRAM`, `VERSION`), on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.StopRemoteSE	sds14	differs	takes the program back; Drongo serves it while the workstation's own setting allows it, on claude/project-thread-rp95y2
+SendMsgClientImpl.SendMsgClientImpl	sds14,sds12	glue	module start: no connections kept yet
+SendMsgClientImpl.CreateConnection	sds14	differs	one connection to a workstation is kept and shared by up to 8 Executives; Drongo opens one for each command that has something to say (`Messages::open` on claude/project-thread-rp95y2)
+SendMsgClientImpl.FindExistingConnection	sds14	differs	finds the shared connection by network and host; Drongo shares none between Executives
+SendMsgClientImpl.ReleaseConnection	sds14	differs	the last Executive to go closes the shared connection; Drongo's closes when its command ends (`Messages::close`)
+SendMsgClientImpl.FindEntryFromHandle	sds14	glue	finds the connection a device handle uses
+SendMsgClientImpl.TimeStamp	sds14,sds12~	glue	notes the time a connection was last used
+SendMsgClientImpl.GetCourierHandle	sds14,sds12~	glue	the connection's Courier handle, under the lock
+SendMsgClientImpl.GetCourierHandleInternal	sds14,sds12~	glue	the connection's Courier handle, the lock held
+SendMsgClientImpl.TimeoutCache	sds14	differs	looks at the kept connections every 5 minutes; Drongo keeps none open between commands
+SendMsgClientImpl.CheckStamps	sds14	differs	a connection silent for 15 minutes is tried, and its Executives destroyed when the workstation is gone; Drongo ends an Executive unused for 30 minutes (`IDLE` in exec/salient.rs)
+SendMsgClientImpl.CheckRemoteSite	sds14	differs	tries the workstation with an empty message; Drongo learns of a workstation gone from its next message
+SendMsgClientImpl.SendMessage	sds14,sds12~	glue	SendMessage under the lock
+SendMsgClientImpl.SendMessageInternal	sds14,sds12~	match	procedure 1 with the handle, the text or an empty one, and the pane; a failed call loses the message; `Messages::send`, which also tries again when the workstation's window is full
+SendMsgClientImpl.SendTextMessage	sds14,sds12~	glue	SendTextMessage under the lock
+SendMsgClientImpl.SendTextMessageInternal	sds14	differs	procedure 2, a text with a title for a window of its own; Drongo's title is the text's first line, on pane 7
+SendMsgClient2Impl.SendMsgClient2Impl	sds14	glue	module start: no connections to setty kept yet
+SendMsgClient2Impl.CreateConnection	sds14	differs	the same shared connection, to program 2552 that setty exports for a UNIX terminal; Drongo's terminals are served in the process itself
+SendMsgClient2Impl.FindExistingConnection	sds14	differs	finds the host's connection to setty; Drongo has no setty
+SendMsgClient2Impl.ReleaseConnection	sds14	differs	the last terminal to go closes the connection to setty; a terminal of Drongo's closes its own line
+SendMsgClient2Impl.FindEntryFromHandle	sds14	glue	finds the setty connection a handle uses
+SendMsgClient2Impl.TimeStamp	sds14	glue	notes the time a setty connection was last used
+SendMsgClient2Impl.GetCourierHandle	sds14	glue	the setty connection's Courier handle, under the lock
+SendMsgClient2Impl.GetCourierHandleInternal	sds14	glue	the setty connection's Courier handle, the lock held
+SendMsgClient2Impl.TimeoutCache	sds14	differs	looks at the setty connections every 5 minutes; none in Drongo
+SendMsgClient2Impl.CheckStamps	sds14	differs	tries a setty silent for 15 minutes and destroys its Executives when it is gone; a line of Drongo's that drops ends its Executive at once
+SendMsgClient2Impl.CheckRemoteSite	sds14	differs	the empty message to setty; not needed on a line of Drongo's own
+SendMsgClient2Impl.SendMessage	sds14	glue	a message to setty under the lock
+SendMsgClient2Impl.SendMessageInternal	sds14	differs	a line of text to setty's terminal; Drongo writes to the terminal itself (`Term::put`)
+SendMsgClient2Impl.SendTextMessage	sds14	glue	a titled text to setty under the lock
+SendMsgClient2Impl.SendTextMessageInternal	sds14	differs	a titled text to setty's terminal; Drongo writes it to the terminal itself
+TextIOImpl.GetText@sds12	sds12	match	the same limits, default and hint in the item; `Kind::Text`, on claude/project-thread-rp95y2
+TextIOImpl.GetYesNo@sds12	sds12	match	the same, 2 for neither; `Kind::YesNo`, on claude/project-thread-rp95y2
+TextIOImpl.PutMessage@sds12	sds12	match	the same, pane 8 being the log; `FormTerm`'s `put`, on claude/project-thread-rp95y2
+TextIOImpl.PutTextMessage@sds12	sds12	differs	the same looks in the text; plain in Drongo, on claude/project-thread-rp95y2
+TextIOImpl.PutLogMessage@sds12	sds12	differs	the line goes to pane 8, SDS 12's log window; Drongo writes logs with `Server::log`
 SelfRegImpl.AddCHEntry@sds12	sds12	match	results 1 entered, 2 changed, 0 down, 4 and 5 someone else's, as SDS 14; Drongo's `Entered` and `Refused`
 SelfRegImpl.FillInEntry@sds12	sds12	glue	collects name, type and properties for the procedures below
 SelfRegImpl.UpdateCHEntry@sds12	sds12	match	looks at the entry first and writes only what is wrong, as `register_server` and `enter`
@@ -640,69 +640,69 @@ SelfRegImpl.LookupAddresses@sds12	sds12	match	the entry's address list compared 
 SelfRegImpl.FreeData#2@sds12	sds12	glue	frees the address buffer of LookupAddresses
 SelfRegImpl.AddMyAddressList@sds12	sds12	match	property 4 added, and changed when it was there already (result 30); `address_item` written whole
 SelfRegImpl.ClearCH@sds12	sds12	match	the strong key goes, then the object, a missing object being no error; `delete_object` takes the keys along
-NSDeviceImpl.Create@sds12	sds12	todo	module read: form device interface behind program 1420
-NSDeviceImpl.RegisterService@sds12	sds12	todo	module read: form device interface behind program 1420
-NSDeviceImpl.ReturnSpecialResult@sds12	sds12	todo	module read: form device interface behind program 1420
-NSDeviceImpl.SpecialItemChanged@sds12	sds12	todo	module read: form device interface behind program 1420
-NSDeviceImpl.GetClients@sds12	sds12	todo	module read: form device interface behind program 1420
-NSDeviceTableImpl.Connect@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.BroadcastAll@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.MarkCommandsChanged@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.ListExecutives@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetDeviceInternal@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.GetHandle@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceTableImpl.InitServerStructures@sds12	sds12	todo	module read: device table (client id, address, start time, user)
-NSDeviceObjectImpl.AddItemToForm@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.Execute@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ReturnSpecialResult@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.SpecialChanged@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.Simulator@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ProcessResults@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.VerifyResults@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ClearDataInternal@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSDeviceObjectImpl.ResetDevice@sds12	sds12	todo	module read: form device objects and the TTY simulator
-NSExecImpl.ServerName@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.ServerIdentity@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetServerKeyFromServerProfile@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.GetProfileServerKey@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSExecImpl.Set@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
-NSClientTableImpl.AddClientCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddServerCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddCommandsInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetCommandOrder@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetSortOrderIndex@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AddToSeq@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.InsertCommand@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.AssignClientID@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.CreateClient@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.DestroyClient@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.EnumerateClients@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.EnumerateClientsInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.FreeCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.IncrementService@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.DecrementService@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServerCHSName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetLogHandle@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServerInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServerInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServiceCHSName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServiceCHSName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServiceInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.SetServiceInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetCallBack@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetClientPrompts@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServerInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetServiceInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetVisibilities@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetConnectProc@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetDisconnectProc@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetStatusProc@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.ClientFullyRegistered@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.GetApplicationName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.InitServerStructures@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.RemoveClientCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.RemoveCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-NSClientTableImpl.WorkaroundForUWS13691@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSDeviceImpl.Create@sds12	sds12	match	the same: the server's logon proc decides; `server.logon`, on claude/project-thread-rp95y2
+NSDeviceImpl.RegisterService@sds12	sds12	match	the same: the service's own proc may refuse; `Ask::Service`, on claude/project-thread-rp95y2
+NSDeviceImpl.ReturnSpecialResult@sds12	sds12	match	the same by handle; `Ask::Special` in `serve`, on claude/project-thread-rp95y2
+NSDeviceImpl.SpecialItemChanged@sds12	sds12	match	the same by handle; `Ask::Changed` in `serve`, on claude/project-thread-rp95y2
+NSDeviceImpl.GetClients@sds12	sds12	match	the same, one service a call; `offers`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.Connect@sds12	sds12	match	as SDS 14's, keeping the address without a version; `Executives::connect`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.BroadcastAll@sds12	sds12	differs	the same, without SDS 14's choice between two message programs; Drongo sends nothing to other Executives
+NSDeviceTableImpl.MarkCommandsChanged@sds12	sds12	differs	the same mark; `commands` is worked out at each call, on claude/project-thread-rp95y2
+NSDeviceTableImpl.ListExecutives@sds12	sds12	match	the same walk over those in use; List Executives of Drongo, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetDeviceInternal@sds12	sds12	match	the same outcome 9; `NoExecutive`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetHandle@sds12	sds12	match	the same count against the most allowed; `remote_room`
+NSDeviceTableImpl.InitServerStructures@sds12	sds12	glue	makes SDS 12's table
+NSDeviceObjectImpl.AddItemToForm@sds12	sds12	differs	as SDS 14's without the bounds checks: items one by one from the running command, where Drongo has `forms::of`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.Execute@sds12	sds12	match	the same outcomes 3, 11, 25 and 26; `Ask::Execute`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ReturnSpecialResult@sds12	sds12	match	the same wait for the items that follow; `Ask::Special`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SpecialChanged@sds12	sds12	match	the same: the answers so far with the changed one; `Ask::Changed`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.Simulator@sds12	sds12	differs	the same replay of answers; `Form::more` instead, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ProcessResults@sds12	sds12	match	the same: every answer to its item, then on; `Ask::Results`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.VerifyResults@sds12	sds12	match	the same first wrong item; `Form::wrong`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ClearDataInternal@sds12	sds12	glue	frees the 256 places, as SDS 14
+NSDeviceObjectImpl.ResetDevice@sds12	sds12	match	the same starting values, without SDS 14's device type; removed from `Table`, on claude/project-thread-rp95y2
+NSExecImpl.ServerName@sds12	sds12	match	the same copy of the server's full name; `server.name`
+NSExecImpl.ServerIdentity@sds12	sds12	differs	the same, made once and kept; Drongo's server has none
+NSExecImpl.GetServerKeyFromServerProfile@sds12	sds12	differs	the same two entries of the same file; a name and no key in Drongo
+NSExecImpl.GetProfileServerKey@sds12	sds12	glue	the same four words of the key
+NSExecImpl.Set@sds12	sds12	glue	one boot switch, as SDS 14
+NSClientTableImpl.AddClientCommands@sds12	sds12	differs	as SDS 14's; `COMMANDS` lists in Drongo
+NSClientTableImpl.AddServerCommands@sds12	sds12	differs	as SDS 14's, client 0; `commands::ALL` in Drongo
+NSClientTableImpl.AddCommandsInternal@sds12	sds12	differs	the same placing by first word for services and by name for the server; fixed lists in Drongo
+NSClientTableImpl.SetCommandOrder@sds12	sds12	differs	the same two orders from the option file; `GROUPS`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetSortOrderIndex@sds12	sds12	match	the same search by first word, unknown ones after all; `GROUPS`, on claude/project-thread-rp95y2
+NSClientTableImpl.AddToSeq@sds12	sds12	match	the same place in the list; `sort_by_cached_key`, on claude/project-thread-rp95y2
+NSClientTableImpl.InsertCommand@sds12	sds12	glue	moves the rest of the array up, as SDS 14
+NSClientTableImpl.AssignClientID@sds12	sds12	differs	the same numbers from a table of 33; enum `Service`
+NSClientTableImpl.CreateClient@sds12	sds12	differs	the same with its own log; `contexts` instead
+NSClientTableImpl.DestroyClient@sds12	sds12	match	the same, freeing name, type and commands; `contexts`
+NSClientTableImpl.EnumerateClients@sds12	sds12	match	the same walk from entry 1; `contexts`
+NSClientTableImpl.EnumerateClientsInternal@sds12	sds12	glue	the same copy of one entry
+NSClientTableImpl.FreeCommands@sds12	sds12	glue	frees a service's commands, as SDS 14
+NSClientTableImpl.IncrementService@sds12	sds12	differs	the same count of Executives by service; Drongo keeps none
+NSClientTableImpl.DecrementService@sds12	sds12	differs	the same count, one less; Drongo keeps none
+NSClientTableImpl.SetServerCHSName@sds12	sds12	match	the same: the server's name kept; `Server::name`
+NSClientTableImpl.GetLogHandle@sds12	sds12	match	the same: 0 or 7 when there is no such service; `Server::log` by name
+NSClientTableImpl.GetServerInitInfo@sds12	sds12	glue	the server's logon proc, SDS 12
+NSClientTableImpl.SetServerInitInfo@sds12	sds12	glue	keeps the server's logon proc, SDS 12
+NSClientTableImpl.GetServiceCHSName@sds12	sds12	match	the same copy of a service's name; `offers`, on claude/project-thread-rp95y2
+NSClientTableImpl.SetServiceCHSName@sds12	sds12	differs	the same: a service's own name; the server's in Drongo
+NSClientTableImpl.GetServiceInitInfo@sds12	sds12	glue	a service's admission proc, SDS 12
+NSClientTableImpl.SetServiceInitInfo@sds12	sds12	glue	keeps the admission proc, SDS 12
+NSClientTableImpl.GetCallBack@sds12	sds12	match	the same choice by number, list and help; `Ask::Execute`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetClientPrompts@sds12	sds12	match	the same two lists with BOOLEANs; `state`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetServerInternal@sds12	sds12	match	the same: the server's list, copied when asked to; the first of `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetServiceInternal@sds12	sds12	match	the same: the service's list; the second of `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetVisibilities@sds12	sds12	match	the same question to each command's proc; `Session::can`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetConnectProc@sds12	sds12	glue	a new Executive's proc, SDS 12
+NSClientTableImpl.GetDisconnectProc@sds12	sds12	glue	a closing Executive's proc, SDS 12
+NSClientTableImpl.GetStatusProc@sds12	sds12	glue	a service's state proc, SDS 12
+NSClientTableImpl.ClientFullyRegistered@sds12	sds12	match	the same test of name and commands; `contexts`
+NSClientTableImpl.GetApplicationName@sds12	sds12	match	the same type as text; `Service::name`
+NSClientTableImpl.InitServerStructures@sds12	sds12	glue	a table of 33 entries, as SDS 14
+NSClientTableImpl.RemoveClientCommands@sds12	sds12	differs	the same removal by name; `when` in Drongo
+NSClientTableImpl.RemoveCommands@sds12	sds12	glue	closes the gaps, as SDS 14
+NSClientTableImpl.WorkaroundForUWS13691@sds12	sds12	glue	the same GlobalView window about services still running
 ServerLogImpl.ServerLogImpl@sds12	sds12	glue	module start, 16000 bytes a log
 ServerLogImpl.GetHandle@sds12	sds12	differs	an NSFile in the catalogue for each service's log, mapped into memory; one table in Drongo
 ServerLogImpl.ChangeSize@sds12	sds12	differs	makes a new file of the size, copies the lines and swaps the contents; Drongo's limit is fixed
@@ -730,40 +730,40 @@ ServerLogImpl.AddMsg@sds12	sds12	fixed	cuts the line into records of 80 bytes an
 ServerLogImpl.IncrementWritable	sds12	glue	the next record round, dropping the oldest line whole
 ServerLogImpl.CloseLogFiles	sds12	glue	closes the files when GlobalView ends
 ServerLogImpl.Init@sds12	sds12	glue	asks to be told when GlobalView ends
-LogWindowImpl.LogNotify@sds12	sds12	todo	module n/a: GlobalView log window
-LogWindowImpl.CreateLogInternal@sds12	sds12	todo	module n/a: GlobalView log window
-XStringUtilityImpl.ScanChsets@sds12	sds12	todo	module n/a: character-set scan and string compare
-NSDeviceDescription.DescribeVariantData@sds12	sds12	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeVariantResult@sds12	sds12	todo	module read: program 1420 argument and result descriptions (form items)
-NSDeviceDescription.DescribeConnectArgs@sds12	sds12	todo	module read: program 1420 argument and result descriptions (form items)
-NSUtilityImpl.CreateItems@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateItemsSeq@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateResults@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateStrings@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CreateXNames@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeItems@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeResults@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeStrings@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.FreeXNames@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyBools@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyItems@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyResult@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyStrings@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSUtilityImpl.CopyXNames@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
-NSDeviceServerStubImpl.DoConnect@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoDestroy@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoReturnSpecialResult@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DoGetVisibilities@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.DescryptPasswd@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-NSDeviceServerStubImpl.StopRemoteSE@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
-SendMsgClientImpl.CreateConnection@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.FindExistingConnection@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.ReleaseConnection@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.FindEntryFromHandle@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.TimeoutCache@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.CheckStamps@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.CheckRemoteSite@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SendMsgClientImpl.SendTextMessageInternal@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+LogWindowImpl.LogNotify@sds12	sds12	glue	SDS 12's keys, buttons and paging of the log window
+LogWindowImpl.CreateLogInternal@sds12	sds12	glue	SDS 12's document from the window's text
+XStringUtilityImpl.ScanChsets@sds12	sds12	differs	the same scan of the prefix byte, each FF escape and each 16-bit character as in SDS 14; Drongo has no allowed character sets
+NSDeviceDescription.DescribeVariantData@sds12	sds12	match	SDS 12's has no kind 14, a label to read; `write_item` writes one only for `Kind::Label`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeVariantResult@sds12	sds12	match	the same 13 kinds as SDS 14's; `read_filled`, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeConnectArgs@sds12	sds12	differs	SDS 12's only version, 1: twelve bytes of address; Drongo's `VERSION` is 2, on claude/project-thread-rp95y2
+NSUtilityImpl.CreateItems@sds12	sds12	glue	SDS 12, without the bounds checks: a list of empty form items
+NSUtilityImpl.CreateItemsSeq@sds12	sds12	glue	SDS 12, without the bounds checks: a list with room for items
+NSUtilityImpl.CreateResults@sds12	sds12	glue	SDS 12, without the bounds checks: a list of results not filled in yet
+NSUtilityImpl.CreateStrings@sds12	sds12	glue	SDS 12, without the bounds checks: a list of empty strings
+NSUtilityImpl.CreateXNames@sds12	sds12	glue	SDS 12, without the bounds checks: a list of empty names
+NSUtilityImpl.FreeItems@sds12	sds12	glue	SDS 12, without the bounds checks: frees a list of form items
+NSUtilityImpl.FreeResults@sds12	sds12	glue	SDS 12, without the bounds checks: frees a list of answers
+NSUtilityImpl.FreeStrings@sds12	sds12	glue	SDS 12, without the bounds checks: frees a list of strings
+NSUtilityImpl.FreeXNames@sds12	sds12	glue	SDS 12, without the bounds checks: frees a list of names
+NSUtilityImpl.CopyBools@sds12	sds12	glue	SDS 12, without the bounds checks: copies a list of BOOLEANs
+NSUtilityImpl.CopyItems@sds12	sds12	glue	SDS 12, without the bounds checks: copies a list of form items
+NSUtilityImpl.CopyResult@sds12	sds12	glue	SDS 12, without the bounds checks: copies an answer, by its kind
+NSUtilityImpl.CopyStrings@sds12	sds12	glue	SDS 12, without the bounds checks: copies a list of strings
+NSUtilityImpl.CopyXNames@sds12	sds12	glue	SDS 12, without the bounds checks: copies a list of names
+NSDeviceServerStubImpl.DoConnect@sds12	sds12	match	SDS 12 reads the address alone, which is version 1; the answer is the one of `serve` procedure 0, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoDestroy@sds12	sds12	match	the same, with one kind of line for messages; `serve` procedure 4, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoReturnSpecialResult@sds12	sds12	match	the same reading and answer; `serve` procedure 6, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoGetVisibilities@sds12	sds12	match	only the one length of arguments; `serve` procedure 9, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DescryptPasswd@sds12	sds12	match	the same blocks and key, copied word by word; `password`, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.StopRemoteSE@sds12	sds12	differs	the same: takes the program back, on claude/project-thread-rp95y2
+SendMsgClientImpl.CreateConnection@sds12	sds12	differs	SDS 12 keeps and shares one connection in the same way, but doesn't check that only 8 share it; Drongo has nothing to share
+SendMsgClientImpl.FindExistingConnection@sds12	sds12	differs	the same comparison of network and host in SDS 12; nothing is kept in Drongo
+SendMsgClientImpl.ReleaseConnection@sds12	sds12	differs	SDS 12 closes the shared connection with its last Executive too; Drongo closes at each command's end
+SendMsgClientImpl.FindEntryFromHandle@sds12	sds12	glue	SDS 12's walk of the list for a handle
+SendMsgClientImpl.TimeoutCache@sds12	sds12	differs	SDS 12 looks every 5 minutes too; Drongo has no kept connection to look at
+SendMsgClientImpl.CheckStamps@sds12	sds12	differs	SDS 12's 15 minutes and Destroy are the same; Drongo's limit is an Executive's own 30 minutes
+SendMsgClientImpl.CheckRemoteSite@sds12	sds12	differs	SDS 12's empty message to pane 3 and the same five outcomes that mean gone; not sent by Drongo
+SendMsgClientImpl.SendTextMessageInternal@sds12	sds12	differs	SDS 12's procedure 2, an empty title and text when either is missing; not called by Drongo
 SCMessageFileImpl.a2i@sds12	sds12	glue	the same atoi compiled for SunOS
 SCDataImpl.GetGenesisFlag@sds12	sds12	differs	the flag from a fixed file name, with message 48 broadcast when the file is missing; naming the server is Drongo's flag
 SCDataImpl.GetNetworkNumber@sds12	sds12	differs	the number from that fixed file, 0 when missing; the profile holds Drongo's
