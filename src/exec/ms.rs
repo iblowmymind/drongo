@@ -20,17 +20,45 @@ use crate::xns::mail::backup;
 use crate::xns::mail::forward::NotOffloaded;
 use crate::xns::mail::moving::{self, NotMade};
 use super::format;
+use super::fs::to_column;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::Mail), access, when: super::always, run }
 }
 
+/// `InSAModeAndStarted`: mailboxes are made and taken by a running service.
+const fn while_started(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
+    Command { words, context: Some(Service::Mail), access: Access::Enabled, when: started, run }
+}
+
+fn started(s: &Session) -> bool {
+    s.server.state(Service::Mail) == Some(Run::Started)
+}
+
+/// `InSAModeStoppedAndNonNormal`.
+fn stopped(s: &Session) -> bool {
+    !started(s)
+}
+
+/// `PutMessage` with its captions: something to know, and something that
+/// stops the command.
+fn warning(s: &mut Session, text: &str) -> Outcome {
+    s.say(&format!("Warning: {text}")).map_err(Stop::from)
+}
+
+fn problem(s: &mut Session, text: &str) -> Outcome {
+    s.say(&format!("Problem: {text}")).map_err(Stop::from)
+}
+
+const CANNOT_ACCESS: &str = "Cannot access the mailbox.";
+const NO_MAILBOXES: &str = "No such mailboxes exist.";
+
 pub static COMMANDS: &[Command] = &[
-    cmd("Add Mailboxes", Access::Enabled, add_mailboxes),
-    cmd("Delete Mailboxes", Access::Enabled, delete_mailboxes),
+    while_started("Add Mailboxes", add_mailboxes),
+    while_started("Delete Mailboxes", delete_mailboxes),
     cmd("Force Backup", Access::Enabled, force_backup),
     cmd("List Mailboxes", Access::LoggedOn, list_mailboxes),
-    cmd("Restore Mail Service", Access::Enabled, restore),
+    Command { words: "Restore Mail Service", context: Some(Service::Mail), access: Access::Enabled, when: stopped, run: restore },
     cmd("Set Backup Parameters", Access::Enabled, set_backup_parameters),
     cmd("Show Activity", Access::LoggedOn, show_activity),
     cmd("Show Backup Parameters", Access::LoggedOn, show_backup_parameters),
@@ -40,7 +68,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("Show Other Servers", Access::LoggedOn, show_other_servers),
     cmd("Show Status", Access::LoggedOn, show_status),
     cmd("Show Usage", Access::LoggedOn, show_usage),
-    cmd("Shutdown Mail Service", Access::Enabled, shutdown),
+    while_started("Shutdown Mail Service", shutdown),
 ];
 
 /// A name typed in full, or None (and why) for none or a pattern.
@@ -50,24 +78,35 @@ fn name(s: &mut Session, default: &str) -> Result<Option<Name>, Stop> {
         return Ok(None);
     }
     if typed.contains('*') {
-        s.say("Name cannot be a pattern.")?;
+        problem(s, "Name cannot be a pattern.")?;
         return Ok(None);
     }
     Ok(Some(Name::parse(&s.server.qualify(&typed), &Name::default())))
 }
 
-/// The user a typed name stands for, or a message saying why not.
+/// The user or user group a typed name stands for (`IsAUserMailbox`,
+/// `IsADLMailbox`), or a message saying why not.
 fn user(s: &mut Session) -> Result<Option<Name>, Stop> {
     let Some(n) = name(s, "")? else { return Ok(None) };
-    match s.server.chs.lookup(&n) {
-        Ok(u) => Ok(Some(u)),
+    let db = &s.server.chs;
+    match db.lookup(&n) {
+        Ok(u) if s.server.mail.has_mailbox(&u.to_string()) || db.properties(&u).is_ok_and(|(_, p)| p.contains(&property::USER) || p.contains(&property::USER_GROUP)) => Ok(Some(u)),
         // Its user may have been deleted: the mailbox can be still.
         Err(_) if s.server.mail.has_mailbox(&n.to_string()) => Ok(Some(n)),
-        Err(_) => {
-            s.say("No such user in Clearinghouse.")?;
+        Ok(_) | Err(_) => {
+            problem(s, "No such user in Clearinghouse.")?;
             Ok(None)
         }
     }
+}
+
+/// Whether the user may change mailboxes on the Mail Service `server`
+/// (`IsAdmin`): on another one, only an administrator of its domain.  Of a
+/// domain this Clearinghouse does not hold, that Mail Service judges.
+fn may_change_on(s: &Session, server: &Name) -> bool {
+    let db = &s.server.chs;
+    let Some(who) = s.user().map(|u| Name::parse(&u.name, &Name::default())) else { return s.genesis() };
+    registration::same_server(db, server, &here(&s.server)) || !db.domain_exists(&server.organization, &server.domain) || db.administers(&who, &server.organization, &server.domain)
 }
 
 /// The Mail Service a typed name stands for, or a message saying why not.
@@ -80,7 +119,11 @@ fn mail_service(s: &mut Session, which: &str, default: &str) -> Result<Option<Na
     }
     let found = registered(s, &n);
     if found.is_none() {
-        s.say("Not a valid MS name.")?;
+        problem(s, "Not a valid MS name.")?;
+    }
+    if found.as_ref().is_some_and(|d| !may_change_on(s, d)) {
+        problem(s, "You are not a domain administrator for the remote Mail Service")?;
+        return Ok(None);
     }
     Ok(found)
 }
@@ -125,7 +168,7 @@ fn add_mailboxes(s: &mut Session) -> Outcome {
     s.say(&format!("Adding mailbox {u}"))?;
     let was = registration::servers_of(&srv.chs, &u);
     if was.is_empty() {
-        s.say("No such mailboxes exist.")?;
+        s.say(NO_MAILBOXES)?;
     }
     for (place, server) in PLACES.iter().zip(&was) {
         s.say(&format!("{place} Mail Service: {server}"))?;
@@ -133,21 +176,21 @@ fn add_mailboxes(s: &mut Session) -> Outcome {
     let default = was.first().cloned().unwrap_or_else(|| here(&srv)).to_string();
     let Some(primary) = mail_service(s, "Specify primary Mail Service: ", &default)? else { return Ok(()) };
     if was.first().is_some_and(|w| !registration::same_server(&srv.chs, w, &primary)) {
-        s.say("Warning: Mailbox already exists.")?;
-        if !s.confirm("Do you want the mailbox moved to the above Mail Service")? {
+        warning(s, "Mailbox already exists.")?;
+        if !s.confirm_default("Do you want the mailbox moved to the above Mail Service", true)? {
             return s.say("Command Cancelled").map_err(Stop::from);
         }
     }
     let mut servers = vec![primary];
-    if s.confirm("Secondary mailbox desired")? {
+    if s.confirm_default("Secondary mailbox desired ?", false)? {
         let Some(secondary) = mail_service(s, "Specify secondary Mail Service: ", &was.get(1).map_or_else(String::new, Name::to_string))? else { return Ok(()) };
         if registration::same_server(&srv.chs, &servers[0], &secondary) {
-            return s.say("A user's primary and secondary mailboxes cannot both be on the same Mail Service.").map_err(Stop::from);
+            return problem(s, "A user's primary and secondary mailboxes cannot both be on the same Mail Service.");
         }
         servers.push(secondary);
     }
     if let Err(e) = registration::record(&srv.chs, &u, &servers) {
-        return s.say(&trouble(e)).map_err(Stop::from);
+        return problem(s, &trouble(e));
     }
     for (place, server) in ["primary", "secondary"].iter().zip(&servers) {
         s.term.put(&format!("Creating {place} mailbox... "))?;
@@ -181,7 +224,7 @@ fn delete_mailboxes(s: &mut Session) -> Outcome {
         was.push(here.clone());
     }
     if was.is_empty() {
-        return s.say("No such mailboxes exist.").map_err(Stop::from);
+        return problem(s, NO_MAILBOXES);
     }
     s.say(&format!("Deleting mailbox {u}"))?;
     if !s.confirm("Confirm")? {
@@ -192,7 +235,7 @@ fn delete_mailboxes(s: &mut Session) -> Outcome {
     for (i, server) in was.iter().enumerate() {
         let place = PLACES[i.min(1)];
         s.say(&format!("{place} Mail Service: {server}"))?;
-        if s.confirm("Confirm delete")? {
+        if s.confirm_default("Confirm delete", true)? {
             gone.push((place, server));
         } else {
             keep.push(server.clone());
@@ -201,19 +244,25 @@ fn delete_mailboxes(s: &mut Session) -> Outcome {
     let messages = srv.mail.deliveries(&u.to_string()).map_or(0, |d| d.len());
     if messages > 0 && gone.iter().any(|(_, g)| is_here(g)) {
         if keep.is_empty() {
-            s.say("Warning: Mailbox not empty; mail will be lost.")?;
+            warning(s, "Mailbox not empty; mail will be lost.")?;
             if !s.confirm("Are you sure you want to delete this mailbox?")? {
                 return s.say("Command Cancelled").map_err(Stop::from);
             }
         } else {
-            s.say("Warning: Mailbox not empty; forwarding mail to new mailbox.")?;
+            warning(s, "Mailbox not empty; forwarding mail to new mailbox.")?;
         }
     }
     if gone.is_empty() {
         return s.say("Done.").map_err(Stop::from);
     }
+    // `CheckDeletable`.
+    for (place, server) in &gone {
+        if !may_change_on(s, server) {
+            return problem(s, &format!("You are not a domain administrator for the {} Mail Service", place.to_lowercase()));
+        }
+    }
     if let Err(e) = registration::keep(&srv.mail, &srv.chs, &here, &u, &was, &keep) {
-        return s.say(&trouble(e)).map_err(Stop::from);
+        return problem(s, &trouble(e));
     }
     for (place, _) in gone.iter().rev() {
         s.say(&format!("{place} mailbox has been deleted."))?;
@@ -228,7 +277,7 @@ fn delete_mailboxes(s: &mut Session) -> Outcome {
 fn users_mailboxes(server: &Server) -> Vec<Name> {
     let here = here(server);
     let all = server.mail.mailboxes().unwrap_or_default();
-    all.iter().map(|m| Name::parse(m, &here)).filter(|n| !n.same(&here) && !n.domain.eq_ignore_ascii_case("CHServers")).collect()
+    all.iter().map(|m| Name::parse(m, &here)).filter(|n| !n.same(&here) && !n.organization.eq_ignore_ascii_case("CHServers")).collect()
 }
 
 /// List Mailboxes, with what they hold if asked.
@@ -237,7 +286,7 @@ fn list_mailboxes(s: &mut Session) -> Outcome {
     let srv = s.server.clone();
     let pattern = Name::parse(&srv.qualify(&typed), &Name::default());
     let pattern = srv.chs.lookup(&pattern).unwrap_or(pattern);
-    let sizes = s.confirm("Show sizes (this takes longer)")?;
+    let sizes = s.confirm_default("Show sizes (this takes longer)", false)?;
     let mut out = String::new();
     for n in users_mailboxes(&srv) {
         let m = n.to_string();
@@ -254,7 +303,7 @@ fn list_mailboxes(s: &mut Session) -> Outcome {
                     let pages: u64 = d.iter().map(|d| d.message.parts.iter().map(|p| u64::from(p.1)).sum::<u64>().div_ceil(512)).sum();
                     out.push_str(&format!(";   Messages: {}  size: {pages}", d.len()));
                 }
-                Err(_) => out.push_str("  Cannot access the mailbox."),
+                Err(_) => out.push_str(&format!("  {CANNOT_ACCESS}")),
             }
         }
         out.push('\n');
@@ -294,9 +343,16 @@ fn show_status(s: &mut Session) -> Outcome {
     let mut out = format!("Database: {} disk pages used out of {} total; {}% full\n", pages_text(pages), pages_text(all), percent(pages, all));
     out.push_str(&format!("Booted: {}\nUptime: {}\n", super::commands::local_date(srv.started), format::uptime(crate::store::now_unix() - srv.started)));
     out.push_str(&format!("Messages Received: {}\nLocal Deliveries: {}\nMailboxes: {}\n", c.received, c.local_deliveries, users_mailboxes(&srv).len()));
-    out.push_str(&format!("Queue Status:\n    Input: {}\n    Forward: {}\n    Pending: {}\n", c.input.current, c.forward.current, c.pending.current));
+    out.push_str("Queue Status:\n");
+    let mut queues = vec![("Input: ", c.input.current), ("Forward: ", c.forward.current), ("Pending: ", c.pending.current)];
     if m.is_gateway() {
-        out.push_str(&format!("    Gateway: {}\nGateway Status:\n", m.gateway_queue_length()));
+        queues.push(("Gateway: ", m.gateway_queue_length()));
+    }
+    for (name, n) in queues {
+        row(&mut out, &[(IN, name.into()), (25, n.to_string())]);
+    }
+    if m.is_gateway() {
+        out.push_str("Gateway Status:\n");
         for phone in m.foreign_gateways().unwrap_or_default() {
             if let Ok(Some(f)) = m.foreign_gateway(&phone) {
                 out.push_str(&format!("  Mail Gateway to {phone}:\n"));
@@ -311,18 +367,41 @@ fn show_status(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
+/// The column the parts of a listing start at.
+const IN: usize = 8;
+
+/// A line of a listing, each part at its column.
+fn row(out: &mut String, parts: &[(usize, String)]) {
+    for (column, text) in parts {
+        to_column(out, *column);
+        out.push_str(text);
+    }
+    out.push('\n');
+}
+
 /// `MSBackup.PutStatus`: since when one is being made, how the last backup
 /// went, and when one last did.
 fn backup_status(m: &crate::mail::Store) -> String {
     let b = m.backup_status();
-    let attempt = match (b.last_attempt, b.failure) {
-        (None, _) => "None".to_string(),
-        (Some(_), None) => "Succeeded".to_string(),
-        (Some(_), Some(why)) => format!("Failed\n    Failure Reason: {why}"),
-    };
-    let success = b.last_success.map_or_else(|| "None".to_string(), super::commands::local_date);
-    let running = b.started.map_or_else(String::new, |at| format!("    Backup in progress\n    Start Time: {}\n", super::commands::local_date(at)));
-    format!("{running}    Last Attempted Backup: {attempt}\n    Last Successful Backup: {success}\n")
+    let mut lines = Vec::new();
+    if let Some(at) = b.started {
+        lines.push("Backup in progress".to_string());
+        lines.push(format!("Start Time: {}", super::commands::local_date(at)));
+    }
+    match (b.last_attempt, b.failure) {
+        (None, _) => lines.push("Last Attempted Backup: None".into()),
+        (Some(_), None) => lines.push("Last Attempted Backup: Succeeded".into()),
+        (Some(_), Some(why)) => {
+            lines.push("Last Attempted Backup: Failed".into());
+            lines.push(format!("Failure Reason: {why}"));
+        }
+    }
+    lines.push(format!("Last Successful Backup: {}", b.last_success.map_or_else(|| "None".to_string(), super::commands::local_date)));
+    let mut out = String::new();
+    for l in lines {
+        row(&mut out, &[(IN, l)]);
+    }
+    out
 }
 
 /// The operations Show Usage lists, in SDS 14's order, as it names them.
@@ -338,10 +417,15 @@ const USAGE: [(Op, &str); 8] = [
 ];
 
 fn show_usage(s: &mut Session) -> Outcome {
-    let mut out = format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n", "", "CURR.", "HIGH", "REJECTED", "TOTAL");
+    let at = |first: String, rest: [String; 4]| {
+        let [a, b, c, d] = rest;
+        [(0, first), (30, a), (40, b), (50, c), (60, d)]
+    };
+    let mut out = String::new();
+    row(&mut out, &at(String::new(), ["CURR.", "HIGH", "REJECTED", "TOTAL"].map(str::to_string)));
     for (op, name) in USAGE {
         let c = s.server.mail.policy.read(op);
-        out.push_str(&format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n", format!("{name}: "), c.current, c.max, c.refused, c.total));
+        row(&mut out, &at(format!("{name}: "), [c.current.to_string(), c.max.to_string(), c.refused.to_string(), c.total.to_string()]));
     }
     s.term.put(&out).map_err(Stop::from)
 }
@@ -351,27 +435,22 @@ fn show_activity(s: &mut Session) -> Outcome {
     if sessions.is_empty() {
         return s.say("None found.").map_err(Stop::from);
     }
-    let mut out = format!("{:<44}{:<20}{}\n", "User Name", "Start Time", "Last Action");
+    let mut out = String::new();
+    row(&mut out, &[(0, "User Name".into()), (44, "Start Time".into()), (64, "Last Action".into())]);
     for x in sessions {
         let [start, last] = [x.since, x.last_action].map(super::commands::local_date);
-        out.push_str(&format!("{:<43} {start:<19} {last}\n", x.user.to_string()));
+        row(&mut out, &[(0, x.user.to_string()), (44, start), (64, last)]);
     }
     s.term.put(&out).map_err(Stop::from)
 }
 
 fn show_delays(s: &mut Session) -> Outcome {
+    let at = |first: &str, [a, b, c]: [String; 3]| [(0, first.to_string()), (25, a), (40, b), (55, c)];
     let percents = s.server.mail.stats.snapshot().delay_percents();
-    let mut out = format!("{:<14}", "TIME UNTIL ...");
-    for f in FATES {
-        out.push_str(&format!("{:>11}", f.text()));
-    }
-    out.push('\n');
-    for ((_, caption), row) in DELAYS.iter().zip(percents) {
-        out.push_str(&format!("{caption:<14}"));
-        for n in row {
-            out.push_str(&format!("{:>11}", format!("{n}%")));
-        }
-        out.push('\n');
+    let mut out = String::new();
+    row(&mut out, &at("TIME UNTIL ...", FATES.map(|f| f.text().to_string())));
+    for ((_, caption), of) in DELAYS.iter().zip(percents) {
+        row(&mut out, &at(caption, of.map(|n| format!("{n}%"))));
     }
     s.term.put(&out).map_err(Stop::from)
 }
@@ -380,22 +459,26 @@ fn show_history(s: &mut Session) -> Outcome {
     let srv = s.server.clone();
     let (_, all) = database(&srv);
     let c = srv.mail.stats.snapshot();
-    let row = |name: &str, [a, b, c]: [String; 3]| format!("{name:<20}{a:>8}{b:>8}{c:>8}\n");
-    let mut out = row("", ["CURR.", "MIN.", "MAX."].map(str::to_string));
+    let at = |column: usize, first: &str, [a, b, c]: [String; 3]| [(column, first.to_string()), (30, a), (40, b), (50, c)];
+    let mut out = String::new();
+    row(&mut out, &at(0, "", ["CURR.", "MIN.", "MAX."].map(str::to_string)));
     let d = c.database.unwrap_or_default();
     let d = [d.current, d.min, d.max];
-    out.push_str(&row("Database Used: ", d.map(|n| n.to_string())));
-    out.push_str(&row("% Database Used: ", d.map(|n| format!("{}%", percent(n, all)))));
+    row(&mut out, &at(0, "Database Used: ", d.map(|n| n.to_string())));
+    row(&mut out, &at(0, "% Database Used: ", d.map(|n| format!("{}%", percent(n, all)))));
     out.push_str("Queue History:\n");
-    for (name, q) in [("Input", c.input), ("Forward", c.forward), ("Pending", c.pending)] {
-        out.push_str(&row(&format!("    {name}: "), [q.current, q.min, q.max].map(|n| n.to_string())));
+    for (name, q) in [("Input: ", c.input), ("Forward: ", c.forward), ("Pending: ", c.pending)] {
+        row(&mut out, &at(IN, name, [q.current, q.min, q.max].map(|n| n.to_string())));
     }
     s.term.put(&out).map_err(Stop::from)
 }
 
 fn show_message_lengths(s: &mut Session) -> Outcome {
     let percents = s.server.mail.stats.snapshot().length_percents();
-    let out: String = LENGTHS.iter().zip(percents).map(|(caption, n)| format!("{caption:<18}{:>8}\n", format!("{n}%"))).collect();
+    let mut out = String::new();
+    for (caption, n) in LENGTHS.iter().zip(percents) {
+        row(&mut out, &[(0, (*caption).to_string()), (20, format!("{n}%"))]);
+    }
     s.term.put(&out).map_err(Stop::from)
 }
 
@@ -422,7 +505,7 @@ fn show_backup_parameters(s: &mut Session) -> Outcome {
     let Some(p) = s.server.mail.backup_parameters() else { return s.say("Backup parameters are not set.").map_err(Stop::from) };
     let mut out = format!("File Service: {}\nFile Drawer: {}\n", p.file_service, p.drawer);
     match p.automatic {
-        Some(Automatic { days, hour }) => out.push_str(&format!("Automatic backups: Yes\nHour of the Day: {hour}\nFrequency (in days) of backup: {days}\n")),
+        Some(Automatic { days, hour }) => out.push_str(&format!("Automatic backups: Yes\n        Hour of the Day: {hour}\n        Frequency (in days) of backup: {days}\n")),
         None => out.push_str("Automatic backups: No\n"),
     }
     s.term.put(&out).map_err(Stop::from)
@@ -470,8 +553,8 @@ fn small(n: u32) -> u8 {
 }
 
 fn force_backup(s: &mut Session) -> Outcome {
-    let Some(p) = s.server.mail.backup_parameters() else { return s.say("Backup parameters are not set.").map_err(Stop::from) };
-    s.say(&format!("File Service: {}\nFile Drawer: {}", p.file_service, p.drawer))?;
+    let Some(p) = s.server.mail.backup_parameters() else { return problem(s, "Backup parameters are not set.") };
+    s.say(&format!("        File Service: {}\n        File Drawer: {}", p.file_service, p.drawer))?;
     if !s.confirm("Confirm")? {
         return s.say("Command Cancelled").map_err(Stop::from);
     }
@@ -489,9 +572,6 @@ fn force_backup(s: &mut Session) -> Outcome {
 /// one it takes the place of, from any File Service.  The parameters may
 /// be lost with the database, so it asks where.
 fn restore(s: &mut Session) -> Outcome {
-    if s.server.state(Service::Mail) == Some(Run::Started) {
-        return s.say("Stop the Mail Service first.").map_err(Stop::from);
-    }
     let here = Name::parse(&s.server.name(), &Name::default());
     let was = s.server.mail.backup_parameters().unwrap_or_default();
     let typed = s.ask_default("Name of this Mail Service", &here.to_string())?;
@@ -522,7 +602,7 @@ const CLOSED_FIRST: [Op; 3] = [Op::Logon, Op::Delivery, Op::ServerInput];
 /// of it.
 pub(super) fn close_down(s: &mut Session, immediately: bool) -> Result<bool, Stop> {
     if s.server.state(Service::Clearinghouse) == Some(Run::Started) {
-        s.say("The local Clearinghouse will suffer if the Mail Service is stopped for any length of time")?;
+        warning(s, "The local Clearinghouse will suffer if the Mail Service is stopped for any length of time")?;
         if !s.confirm("Continue")? {
             return Ok(false);
         }
@@ -582,9 +662,6 @@ fn wait_for_sessions(s: &mut Session) -> Outcome {
 /// Shutdown Mail Service, before it is expunged: the service stops, and
 /// the mail on its queues goes to another Mail Service.
 fn shutdown(s: &mut Session) -> Outcome {
-    if s.server.state(Service::Mail) != Some(Run::Started) {
-        return s.say("Mail Service NOT started.").map_err(Stop::from);
-    }
     let immediately = s.confirm("Stop immediately")?;
     s.say("Preparing for Mail Service Expunge")?;
     if !s.confirm("Confirm")? {
@@ -620,7 +697,7 @@ fn shutdown(s: &mut Session) -> Outcome {
         }
         let n = Name::parse(&s.server.qualify(&typed), &Name::default());
         let Some(them) = registered(s, &n).filter(|d| !registration::same_server(&s.server.chs, d, &here(&s.server))) else {
-            s.say("Not a valid MS name.")?;
+            problem(s, "Not a valid MS name.")?;
             continue;
         };
         if let Err(why) = crate::xns::mail::forward::offload(&s.server, &them) {

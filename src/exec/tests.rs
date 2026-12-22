@@ -363,7 +363,7 @@ fn show_logged_on_user_is_indented_and_gives_an_administrators_status() {
 }
 
 /// Tom Sawyer (password "fence") is a domain administrator.
-fn tom_administers(srv: &Arc<Server>) {
+pub(super) fn tom_administers(srv: &Arc<Server>) {
     let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");
     crate::xns::add_user(&srv.chs, &tom, "fence", None, "Tom").unwrap();
     srv.chs.set_acl(&crate::chs::Scope::Domain("Xerox".into(), "Drongo".into()), crate::chs::AccessList::Administrators, &tom, true).unwrap();

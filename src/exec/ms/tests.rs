@@ -93,7 +93,7 @@ fn show_status_says_since_when_a_backup_is_being_made() {
     srv.mail.backup.set_started(Some(srv.started));
     let out = run(&srv, "mail\rshow status\r");
     let since = crate::exec::commands::local_date(srv.started);
-    assert!(out.contains(&format!("Backup Status:\n    Backup in progress\n    Start Time: {since}\n    Last Attempted Backup: ")), "{out}");
+    assert!(out.contains(&format!("Backup Status:\n        Backup in progress\n        Start Time: {since}\n        Last Attempted Backup: ")), "{out}");
 }
 
 #[test]
@@ -102,15 +102,15 @@ fn the_statistics_count_what_was_posted_and_how_long_it_was() {
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
     srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, vec![b'x'; 1500])], &["Smith:Drongo:Xerox".into()]).unwrap();
     let out = run(&srv, "mail\rshow message lengths\rshow delays\rshow status\rshow activity\rshow usage\rshow history\r");
-    assert!(out.contains(&format!("{:<18}{:>8}", "1-2 pages: ", "100%")), "{out}");
-    assert!(out.contains(&format!("{:<14}{:>11}{:>11}{:>11}", "0-2 min: ", "100%", "0%", "0%")), "{out}");
+    assert!(out.contains("1-2 pages:          100%"), "{out}");
+    assert!(out.contains(&format!("{:<25}{:<15}{:<15}{}\n", "0-2 min: ", "100%", "0%", "0%")), "{out}");
     assert!(out.contains("Messages Received: 1\nLocal Deliveries: 1"), "{out}");
     assert!(out.contains("None found."), "{out}");
-    assert!(out.contains(&format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n{:<22}{:>10}{:>10}{:>10}{:>10}\n", "", "CURR.", "HIGH", "REJECTED", "TOTAL", "Slot Poll: ", 0, 0, 0, 0)), "{out}");
+    assert!(out.contains(&format!("{:<30}{:<10}{:<10}{:<10}{}\n{:<30}{:<10}{:<10}{:<10}{}\n", "", "CURR.", "HIGH", "REJECTED", "TOTAL", "Slot Poll: ", 0, 0, 0, 0)), "{out}");
     assert!(out.contains("Interserver Forward"), "{out}");
-    assert!(out.contains("Queue History:\n    Input: "), "{out}");
+    assert!(out.contains("Queue History:\n        Input: "), "{out}");
     assert!(out.contains("% Database Used: "), "{out}");
-    assert!(out.contains("Backup Status:\n    Last Attempted Backup: None\n    Last Successful Backup: None"), "{out}");
+    assert!(out.contains("Backup Status:\n        Last Attempted Backup: None\n        Last Successful Backup: None"), "{out}");
 }
 
 #[test]
@@ -130,7 +130,8 @@ fn shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines() {
     assert!(out.contains("The local Clearinghouse will suffer"), "{out}");
     assert!(out.contains("Mail Service has stopped.\nMS Shutdown finished.  Reboot and Expunge."), "{out}");
     assert!(!out.contains("\\n"), "{out}");
-    assert!(run(&srv, "mail\rshutdown mail service\r").contains("Mail Service NOT started."));
+    // `InSAModeAndStarted`: there is nothing to shut down now.
+    assert!(!run(&srv, "mail\r?").contains("Shutdown"));
 }
 
 /// `CloseDownMS`: no one new logs on, and the service stops when the last
@@ -222,4 +223,78 @@ fn deleting_the_only_mailbox_with_mail_in_it_is_confirmed_again() {
     let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\ry\r");
     assert!(out.contains("Primary mailbox has been deleted."), "{out}");
     assert!(!srv.mail.has_mailbox(&user.to_string()));
+}
+
+/// `IsAUserMailbox` and `IsADLMailbox`: a mailbox is a user's or a user
+/// group's, not any object's.
+#[test]
+fn a_mailbox_is_added_for_a_user_group_but_not_for_a_printer() {
+    let srv = server("whose");
+    srv.start_service(Service::Mail).ok();
+    let [group, printer] = ["Everyone", "Printer"].map(|n| Name::new(n, "Drongo", "Xerox"));
+    for (n, p) in [(&group, property::USER_GROUP), (&printer, property::PRINT_SERVICE)] {
+        srv.chs.create_object(n).unwrap();
+        srv.chs.set_item(n, p, &[0]).unwrap();
+    }
+    let out = run(&srv, "mail\radd mailbox\rPrinter\radd mailbox\rEveryone\r\r\r");
+    assert!(out.contains("Problem: No such user in Clearinghouse."), "{out}");
+    assert!(!srv.mail.has_mailbox(&printer.to_string()), "{out}");
+    // RETURN alone: this Mail Service, and no secondary mailbox.
+    assert!(srv.mail.has_mailbox(&group.to_string()), "{out}");
+}
+
+/// `IsAdmin`: the mailbox would be made by another Mail Service, whose
+/// domain has administrators of its own.
+#[test]
+fn a_mailbox_on_a_mail_service_of_another_domain_takes_its_administrator() {
+    let srv = server("remote-admin");
+    srv.start_service(Service::Mail).ok();
+    let user = Name::new("Smith", "Drongo", "Xerox");
+    let theirs = Name::new("Their Mail", "Far", "Xerox");
+    srv.chs.create_domain("Xerox", "Far").unwrap();
+    for (n, p) in [(&user, property::USER), (&theirs, property::MAIL_SERVICE)] {
+        srv.chs.create_object(n).unwrap();
+        srv.chs.set_item(n, p, &[0]).unwrap();
+    }
+    crate::exec::tests::tom_administers(&srv);
+    let out = run(&srv, "logon\rTom Sawyer\rfence\renable\rmail\radd mailbox\rSmith\rTheir Mail:Far\r");
+    assert!(out.contains("Problem: You are not a domain administrator for the remote Mail Service"), "{out}");
+    assert!(crate::mail::registration::servers_of(&srv.chs, &user).is_empty());
+}
+
+#[test]
+fn a_mailbox_on_a_mail_service_of_another_domain_is_deleted_by_its_administrator() {
+    let srv = server("remote-delete");
+    srv.start_service(Service::Mail).ok();
+    let user = Name::new("Smith", "Drongo", "Xerox");
+    let theirs = Name::new("Their Mail", "Far", "Xerox");
+    srv.chs.create_domain("Xerox", "Far").unwrap();
+    srv.chs.create_object(&user).unwrap();
+    srv.chs.set_item(&user, property::USER, &[0]).unwrap();
+    crate::mail::registration::record(&srv.chs, &user, std::slice::from_ref(&theirs)).unwrap();
+    crate::exec::tests::tom_administers(&srv);
+    let out = run(&srv, "logon\rTom Sawyer\rfence\renable\rmail\rdelete mailbox\rSmith\ry\r\r");
+    assert!(out.contains("Problem: You are not a domain administrator for the primary Mail Service"), "{out}");
+    assert_eq!(crate::mail::registration::servers_of(&srv.chs, &user), [theirs]);
+}
+
+#[test]
+fn starting_the_mail_service_says_so() {
+    let srv = server("start");
+    srv.stop_service(Service::Mail).ok();
+    let i = srv.contexts().iter().filter(|x| srv.state(**x) == Some(Run::Stopped)).position(|x| *x == Service::Mail).unwrap() + 1;
+    let out = run(&srv, &format!("start service\r{i}\r"));
+    assert!(out.contains("Starting Mail Service.\nMail Service started.\n"), "{out}");
+}
+
+#[test]
+fn show_activity_puts_the_times_under_their_heads() {
+    let srv = server("activity");
+    srv.start_service(Service::Mail).ok();
+    let running = srv.mail.policy.begin(Op::Retrieval).unwrap();
+    srv.mail.sessions.open(crate::mail::sessions::Session::Retrieve { mailbox: "Smith:Drongo:Xerox".into(), held: None, step: crate::mail::sessions::Step::Ready }, Name::new("Smith", "Drongo", "Xerox"), running).unwrap();
+    let out = run(&srv, "mail\rshow activity\r");
+    let lines: Vec<&str> = out.lines().skip_while(|l| !l.starts_with("User Name")).collect();
+    assert_eq!((lines[0].find("Start Time"), lines[0].find("Last Action")), (Some(44), Some(64)), "{out}");
+    assert!(lines[1].starts_with("Smith:Drongo:Xerox  ") && lines[1].as_bytes()[43] == b' ' && lines[1].as_bytes()[44].is_ascii_digit() && lines[1].as_bytes()[64].is_ascii_digit(), "{out}");
 }

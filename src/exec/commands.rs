@@ -499,23 +499,25 @@ fn run_service(s: &mut Session) -> Outcome {
                     s.say("Done.  Clearinghouse database open.")?;
                     s.say(super::chs::AVAILABLE)?;
                 }
-                if svc == Service::RemoteBatch {
-                    super::rbs::on_start(s)?;
-                }
-                if svc == Service::Gateway {
-                    super::gws::on_start(s)?;
-                }
-                if svc == Service::CommunicationsMonitoring {
-                    super::cms::on_start(s)?;
-                }
-                if svc == Service::Print {
-                    super::ps::on_start(s)?;
-                }
+                begin(s, svc)?;
             }
             Err(_) => s.say(&format!("{} not run.", svc.name()))?,
         }
     }
     Ok(())
+}
+
+/// What a service asks or says once it is started, by Run Service as by
+/// Start Service.
+fn begin(s: &mut Session, svc: Service) -> Outcome {
+    match svc {
+        Service::RemoteBatch => super::rbs::on_start(s),
+        Service::Gateway => super::gws::on_start(s),
+        Service::CommunicationsMonitoring => super::cms::on_start(s),
+        Service::Print => super::ps::on_start(s),
+        Service::Mail => s.say("Mail Service started.").map_err(Stop::from),
+        _ => Ok(()),
+    }
 }
 
 fn start_service(s: &mut Session) -> Outcome {
@@ -524,11 +526,7 @@ fn start_service(s: &mut Session) -> Outcome {
         s.say(&format!("Starting {}.", svc.name()))?;
         match s.server.start_service(svc) {
             Ok(()) if svc == Service::Clearinghouse => s.say(super::chs::AVAILABLE)?,
-            Ok(()) if svc == Service::RemoteBatch => super::rbs::on_start(s)?,
-            Ok(()) if svc == Service::Gateway => super::gws::on_start(s)?,
-            Ok(()) if svc == Service::CommunicationsMonitoring => super::cms::on_start(s)?,
-            Ok(()) if svc == Service::Print => super::ps::on_start(s)?,
-            Ok(()) => {}
+            Ok(()) => begin(s, svc)?,
             Err(e) => s.say(refusal(e))?,
         }
     }
