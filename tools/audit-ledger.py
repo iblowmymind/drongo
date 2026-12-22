@@ -103,9 +103,14 @@ def aout_functions(path):
             found = [(int(a, 16), name) for a, name in lines]
         named = {a for a, _ in found}
         for o in range(at, at + text, 4):
-            if struct.unpack('>I', b[o:o + 4])[0] >> 13 == 0x9DE3A000 >> 13 or b[o:o + 3] == b'\x9d\xe3\xbf':
-                if base + o - at not in named:
-                    found.append((base + o - at, f'sub_{base + o - at:x}'))
+            # `save %sp, -n, %sp`, or for a frame too large for that `sethi; add; save %sp, %g1, %sp`.
+            word = struct.unpack('>I', b[o:o + 4])[0]
+            if word == 0x9DE38001:
+                o -= 8
+            elif word >> 13 != 0x9DE3A000 >> 13:
+                continue
+            if base + o - at not in named:
+                found.append((base + o - at, f'sub_{base + o - at:x}'))
     yield from cut(found, b[at:at + text], base, relocated)
 
 

@@ -48,7 +48,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**10124 of 22465 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 12325 are left; 8271 are glue and 530 out of scope.**
+**10231 of 22407 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 12160 are left; 8339 are glue and 529 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -80,11 +80,11 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 2 | 3 | 0 | 0 | 666 | 0 |
 | [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 14 | 0 | 0 | 455 | 0 |
-| [unix-filing](unix-filing.tsv) | 4723 | 0 | 0 | 2370 | 46 | 582 | 1348 | 377 |
-| [unix-gap](unix-gap.tsv) | 206 | 165 | 0 | 8 | 0 | 0 | 33 | 0 |
+| [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
+| [unix-gap](unix-gap.tsv) | 219 | 0 | 0 | 110 | 0 | 8 | 101 | 0 |
 | [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 0 | 21 | 0 |
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31266 | 12325 | 16 | 5752 | 487 | 3901 | 8271 | 530 |
+| Total | 31275 | 12160 | 16 | 5851 | 487 | 3909 | 8339 | 529 |

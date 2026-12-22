@@ -2542,7 +2542,7 @@ l_msgrdy	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' 
 l_select_one	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_sndmsg	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_str_crypt	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
-l_str_dcrypt	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	scope	software licensing (FlexLM and the options' keys), left out by the owner
+l_str_dcrypt	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	scope	software licensing (FlexLM and the options' keys), left out by the owner
 lis_getunitid	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 lm_display	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	scope	software licensing (FlexLM and the options' keys), left out by the owner
 lm_getid_type	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
@@ -2560,7 +2560,7 @@ l_open_file	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the option
 l_read_lfile	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 lm_lic_where	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_any_set	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
-timerproc	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	scope	software licensing (FlexLM and the options' keys), left out by the owner
+timerproc	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	scope	software licensing (FlexLM and the options' keys), left out by the owner
 _timer	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 _lm_sigpipe	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_basic_conn	p10.v5,p10.v4,fsadm5	scope	software licensing (FlexLM and the options' keys), left out by the owner
@@ -3022,7 +3022,7 @@ set_home_address	fsadm5,sds12:fsadmin5~	match	Sets a variable of the driver; Dro
 string_to_hexa	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
 GetHomeAddress	fsadm5	match	Network and host as six words from the driver's texts; `here`
 LookupObject	fsadm5	match	LookupObject for fsadm5's questions, the hinted server followed; Drongo's Executive asks its own database with `lookup`
-SetScavengerVolume	fsadm5	differs	Remembers in a global which volume is scavenged; Drongo passes it
+SetScavengerVolume	fsadm5,sds12:fsadmin5~	differs	Remembers in a global which volume is scavenged; Drongo passes it
 PostTime	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
 GetScavengeStatus	fsadm5,sds12:fsadmin5~	differs	Tells full, partial or none from the ID table and the operation log; Drongo has neither
 Scavenge	fsadm5	differs	Replays the operation log, or checks everything when the ID table is damaged; `scavenge` always walks the whole volume
@@ -3961,7 +3961,7 @@ ShowService@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 r
 DeleteMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 looks the member up, then deletes it: `delete_member`
 CreateUserGroup@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 makes the object, its 10022 remark, the empty members and itself as administrator, each tried until known: `create_object` and `add_group`
 Add_DBS_SecondaryProperty@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	Adds 80003 and 80001, the entries of XSoft's document database service, which is not among the services Drongo stands for
-ChangeValue@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	SDS 12 packs an address for 4, text for 10 to 30005, else words, then ChangeItem: `change_item`
+ChangeValue@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 packs an address for 4, text for 10 to 30005, else words, then ChangeItem: `change_item`
 bdt_sink_chservers	sds12:p10.v5,sds12:p10.v4	match	SDS 12's reader of a server list, 1,024 bytes grown as the stream comes; `read_stream` reads until the last segment
 ConnectToNextCHS@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 goes up the "authentication server" list until one answers: `walk`
 Lookup_WellKnown_CHServers@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 waits at most 180 s for the hint's members as SDS 14 does (its alarm is called by address): `elsewhere`
@@ -3975,7 +3975,7 @@ MakeSimCredsVer@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	differs	SD
 password_prompt@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	glue	buffers, printing and prompts in C
 user_prompt@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	glue	buffers, printing and prompts in C
 get_tty@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	glue	buffers, printing and prompts in C
-sizeof_CHEntries0_T_r0_0_32	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
+sizeof_CHEntries0_T_r0_0_32	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_CHEntries0_T_r0_0_32	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_CHEntries0_T_r0_0_32	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	Writes T_r0_0_32 of CHEntries 0: ThreePartName. Drongo: part of MailboxesValue: the mailboxes item of mail/registration.rs. SDS 12 only.
 sizeof_CHEntries0_MailboxesValue@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -4107,11 +4107,11 @@ Clearinghouse3_ChangeItem@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	
 Clearinghouse3_AddGroupProperty@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 12 with name, property, source and agent, as `clearinghouse.rs` reads it
 Clearinghouse3_RetrieveMembers@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 18 with pattern, property, sink and agent, as `clearinghouse.rs` reads it
 Clearinghouse3_AddMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 19 with name, property, member and agent, as `clearinghouse.rs` reads it
-Clearinghouse3_AddSelf@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	SDS 12 sends procedure 20 with name, property and agent, as `clearinghouse.rs` reads it
-Clearinghouse3_DeleteMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	SDS 12 sends procedure 21 with name, property, member and agent, as `clearinghouse.rs` reads it
-Clearinghouse3_DeleteSelf@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	SDS 12 sends procedure 22 with name, property and agent, as `clearinghouse.rs` reads it
-Clearinghouse3_IsMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	SDS 12 sends procedure 23 with pattern, two properties, member and agent, a truth value and name back, as `clearinghouse.rs` reads it
-Clearinghouse3_RetrieveAddresses@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	SDS 12 sends procedure 0 with nothing, addresses back, as `clearinghouse.rs` reads it
+Clearinghouse3_AddSelf@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 20 with name, property and agent, as `clearinghouse.rs` reads it
+Clearinghouse3_DeleteMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 21 with name, property, member and agent, as `clearinghouse.rs` reads it
+Clearinghouse3_DeleteSelf@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 22 with name, property and agent, as `clearinghouse.rs` reads it
+Clearinghouse3_IsMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 23 with pattern, two properties, member and agent, a truth value and name back, as `clearinghouse.rs` reads it
+Clearinghouse3_RetrieveAddresses@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12 sends procedure 0 with nothing, addresses back, as `clearinghouse.rs` reads it
 Clearinghouse3_ListDomainServed	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12's ListDomainsServed stub, its name one letter short: sink and agent to procedure 1; `clearinghouse.rs` takes it
 Auth_CredCheck	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	differs	Reads the name out of simple or strong credentials; no call to it is found in SDS 12, and Drongo reads both with `from_parts`
 CH_ExpandName	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	match	SDS 12's Expand_Name for the retrieve-item helper: absent or empty domain and organization from the defaults, as `Name::parse` does
@@ -4220,12 +4220,12 @@ l_rcvmsg_real@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	softwa
 l_msgrdy@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_select_one@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_str_crypt@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
-lm_gethostid	sds12:p10.v5,sds12:p10.v4	scope	software licensing (FlexLM and the options' keys), left out by the owner
+lm_gethostid	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_getid_type	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_k_check	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_kern_peek	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_parse_feature_line@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
-l_any_set@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	scope	software licensing (FlexLM and the options' keys), left out by the owner
+l_any_set@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 _lm_sigpipe@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_basic_conn@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
 l_get_cksum@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5	scope	software licensing (FlexLM and the options' keys), left out by the owner
@@ -4489,9 +4489,6 @@ string_to_hexa@sds12:fsadmin5	sds12:fsadmin5	glue	a number in a base of up to 36
 GetHomeAddress@sds12:fsadmin5	sds12:fsadmin5	match	Network and host out of xr_network and xr_host of /dev/xr; `here`
 LookupObjectAndCHAddress@sds12:fsadmin5	sds12:fsadmin5	match	LookupObject at the known server, then the next, then the ones a WrongServer names, and the full name back; `walk` in `client/clearinghouse.rs`
 Retrieve_Chs_Data@sds12:fsadmin5	sds12:fsadmin5	match	RetrieveItem the same way, an address for property 4, text for 10 to 30005, else words; `retrieve_item`
-ChangeValue@sds12:fsadmin5	sds12:fsadmin5	match	ChangeItem at the server that has the domain: an address list for property 4, text for 10 to 30005; `change_item`
-Clearinghouse3_AddSelf@sds12:fsadmin5	sds12:fsadmin5	match	Procedure 20 of version 3: name, property, agent; `clearinghouse.rs` answers it as 20
-Clearinghouse3_IsMember@sds12:fsadmin5	sds12:fsadmin5	match	Procedure 23 of version 3: name, two properties, member, agent; `clearinghouse.rs` answers it as 23
 FS_marshal_628c0	sds12:fsadmin5	scope	Filing marshalling compiled a second time at 628c0, never called
 FS_marshal_628e8	sds12:fsadmin5	scope	Filing marshalling compiled a second time at 628e8, never called
 FS_marshal_6298c	sds12:fsadmin5	scope	Filing marshalling compiled a second time at 6298c, never called
@@ -4719,6 +4716,5 @@ FS_marshal_684fc	sds12:fsadmin5	scope	Filing marshalling compiled a second time 
 FS_marshal_68560	sds12:fsadmin5	scope	Filing marshalling compiled a second time at 68560, never called
 FS_marshal_685a4	sds12:fsadmin5	scope	Filing marshalling compiled a second time at 685a4, never called
 GC_clear_frames	sds12:fsadmin5	glue	garbage collector: clears stack frames
-l_str_dcrypt@sds12:fsadmin5	sds12:fsadmin5	scope	FlexLM: the same routine as for encrypting, licensing left out by the owner
 vcsc@sds12:fsadmin5	sds12:fsadmin5	glue	checks the shell scripts' credentials against the time in minutes, as SDS 14's
 l_low_bits	sds12:fsadmin5	scope	FlexLM: the low seven bits, licensing left out by the owner

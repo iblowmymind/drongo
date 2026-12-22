@@ -1,207 +1,220 @@
 # function	copies	status	note
-_init	p3.v3	todo	
-_fini	p3.v3	todo	
-_start	p3.v3	todo	
-__cg89_used	p3.v3	todo	
-wsname	p3.v3	todo	was n/a: builds the workstation's name for the UNIX login record (utmp host)
-handle_child	p3.v3	todo	was n/a: UNIX child reaping (login process)
-Gap3_Create	p3.v3	match	terminal session kinds, two transports, service, errors 0/2/17/19/20
-cleanup	p3.v3	todo	
-cleanup_no_spp	p3.v3	todo	
-interrupt	p3.v3	match	interrupt attention: p3.v3 flushes the pty and sends the terminal's interrupt; Drongo sends Ctrl-C to the terminal (xns::gap Session::attention)
-read_from_net	p3.v3	todo	
-read_when_ready	p3.v3	todo	
-spp_close	p3.v3	todo	
-spp_close_reply	p3.v3	todo	
-t_rcv_with_type	p3.v3,sds12:p3.v3~	todo	
-t_orderly_release	p3.v3,sds12:p3.v3~	todo	
-t_snd_with_type	p3.v3,sds12:p3.v3~	todo	
-write_to_net	p3.v3	todo	
-telnet	p3.v3	todo	
-ptyflush	p3.v3	todo	was n/a: writes buffered network input to the pty
-netflush	p3.v3	todo	was n/a: writes buffered pty output to the connection; Drongo sends each output chunk as it comes (Session::poll)
-Gap3_Delete	p3.v3	match	does nothing, as Drongo's (procedure 3 returns)
-Gap3_Reset	p3.v3	match	does nothing, as Drongo's (procedure 0 returns)
-t_snd_mediumup	p3.v3	match	mediumUp attention once the session is up (test create_for_the_administrator_turns_the_connection_into_a_terminal_session)
-get_pty_name	p3.v3	todo	was n/a: UNIX pseudo-terminal naming
-rmut	p3.v3	todo	was n/a: UNIX utmp entry removal at logout
+_init	p3.v3	glue	Start of the C program, empty
+_fini	p3.v3	glue	End of the C program, empty
+_start	p3.v3	glue	Start of the C program: calls `main`
+__cg89_used	p3.v3	glue	A mark of the compiler, no code
+wsname	p3.v3	differs	Names the terminal's user "network H:host H:socket H" in UNIX's list of who is on; Drongo's Executive and log name the user of the credentials, or "GAP"
+handle_child	p3.v3	glue	Takes the exit of a UNIX process; Drongo's session is a thread
+Gap3_Create	p3.v3	differs	Takes session types 11, 12, 21 and 22, two transports, service 0 to 3 and then teletype, with errors 0, 1, 2, 17, 19 and 20; `create_request` also takes the types a line or a 3270 needs, and refuses credentials that are wrong (18), which SDS never looks at. SDS then runs /bin/login, Drongo the Executive
+cleanup	p3.v3	match	The terminal went away: a cleanup attention, then the end and its reply; `Session::end` sends the same two, without the empty packet SDS sends between, and `spp.rs` takes the reply
+cleanup_no_spp	p3.v3	match	The workstation ended the session: the login is ended and the connection left to close; `Session::attention` drops the terminal's keys, which ends the Executive
+interrupt	p3.v3,sds12:p3.v3~	match	interrupt attention: p3.v3 flushes the pty and sends the terminal's interrupt; Drongo sends Ctrl-C to the terminal (xns::gap Session::attention)
+read_from_net	p3.v3	differs	300B and 0 are data, 301B interrupt, 304B answered 305B, 320B answered 320B, 322B ends, 321B nothing, as `Session`; SDS answers an in-band 320B and stays, Drongo ends the session, and SDS types data of any other subsequence type where Drongo drops it
+read_when_ready	p3.v3	glue	Waits for a packet of the connection; `spp.rs` is called when one comes
+spp_close	p3.v3	match	Sends the end (254) and waits for the end reply (255), and answers an end that crosses it with a reply: `SST_END` and `SST_END_REPLY` in `spp.rs`
+spp_close_reply	p3.v3	match	Answers the end (254) with the end reply (255) and waits for the last one, as `SST_END` in `spp.rs`
+t_rcv_with_type	p3.v3,sds12:p3.v3~	match	A packet's data with its subsequence type, attention and end of message: what `Stream::data` and `Stream::attention` are given
+t_orderly_release	p3.v3,sds12:p3.v3~	glue	Closes a TLI connection; nothing in p3.v3 calls it
+t_snd_with_type	p3.v3,sds12:p3.v3~	match	Sends data with a subsequence type, attention or end of message: `Out`
+write_to_net	p3.v3,sds12:p3.v3~	differs	Sends the terminal's output with subsequence type 0 and no end of message; Drongo sends 300B, as the Gateway Access Protocol names it, each piece ended
+telnet	p3.v3	match	mediumUp, a line that names the server, then keys to the terminal and output to the workstation until either ends: `Session::poll` and `herald`; a fault of the line (322B) ends it the same way
+ptyflush	p3.v3,sds12:p3.v3~	glue	Writes keys to the UNIX terminal; Drongo's go by a channel (`Keys::Bytes`)
+netflush	p3.v3,sds12:p3.v3~	glue	Writes what waits for the connection; `Session::poll` sends each piece as it comes
+Gap3_Delete	p3.v3,sds12:p3.v3	match	does nothing, as Drongo's (procedure 3 returns)
+Gap3_Reset	p3.v3,sds12:p3.v3	match	does nothing, as Drongo's (procedure 0 returns)
+t_snd_mediumup	p3.v3,sds12:p3.v3~	match	mediumUp attention once the session is up (test create_for_the_administrator_turns_the_connection_into_a_terminal_session)
+get_pty_name	p3.v3	glue	Finds a free UNIX terminal by name; nothing calls it in SDS 14, which uses /dev/ptmx
+rmut	p3.v3	glue	Ends the login session in UNIX's own records
 server_Gap3_Reset	p3.v3,sds12:p3.v3~	match	returns; Drongo returns
 server_Gap3_Create	p3.v3,sds12:p3.v3~	match	Create: session parameters, two transports (service then teletype), service 0-3 else serviceNotFound; compared in COVERAGE (Remote System Administration)
 server_Gap3_Delete	p3.v3,sds12:p3.v3~	match	unmarshals a session handle and returns; Drongo returns
-Process_Gap3_Errors	p3.v3	todo	
-server_Gap3_establish_another	p3.v3	todo	was n/a: Courier multiplexer re-registration (UNIX process per connection)
-main	p3.v3	todo	
-cour_addr_req	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_finish	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_fork	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru_when_idle	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_client_request	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_close_conn	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_del_value	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_end_passthru	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_enter_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_establish_conn	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_establish_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_ret	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_value	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_handoff_fork	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_special_handoff_fork	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_iestablish_service	p3.v3	todo	
-cour_open_fd	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_poll_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_quit_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_raise_system_error	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_register_helper	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_rem_addr_req	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_reset_uid	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_retrieve_item	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_call	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_call_get_ret	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_noproc_return	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_return	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_server_countdown	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_set_value	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_timer	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_unblock_stream	p3.v3	todo	
-open_til_equal	p3.v3	todo	
-read_msg	p3.v3	todo	
-write_msg	p3.v3	todo	
-cour_quiet	p3.v3	todo	
-cour_active	p3.v3	todo	
-cour_raise	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-Allocate	p3.v3	todo	was n/a: memory allocator and garbage collector
-Deallocate	p3.v3	todo	was n/a: memory allocator and garbage collector
-sizeof_String	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_String	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_String	p3.v3	todo	
-internalize_String	p3.v3	todo	
-sizeof_enumeration	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_enumeration	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_enumeration	p3.v3	todo	
-internalize_enumeration	p3.v3	todo	
-clear_Sequence_of_Unspecified	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Sequence_of_Unspecified	p3.v3	todo	
-internalize_Sequence_of_Unspecified	p3.v3	todo	
-sizeof_Authentication1_ClearinghouseThreePartName	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Authentication1_ClearinghouseThreePartName	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_ClearinghouseThreePartName	p3.v3	todo	
-clear_Authentication1_T_r14_1_1	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_T_r14_1_1	p3.v3	todo	
+Process_Gap3_Errors	p3.v3,sds12:p3.v3~	match	Errors 0 to 20 are an abort with the number, anything else a reject: `Refusal::number` and `Outcome::Abort`
+server_Gap3_establish_another	p3.v3,sds12:p3.v3~	glue	Registers the program again for the next connection; Drongo's `Programs` serves any number
+main	p3.v3,sds12:p3.v3~	differs	Serves program 3, version 3 only, four procedures; Drongo serves version 2 as well (`call`), which older workstations use
+cour_addr_req	p3.v3,sds12:p3.v3~	glue	Asks the SunOS Courier driver to connect to an address
+cour_bdt_finish	p3.v3	glue	Ends a bulk data transfer on the UNIX stream; GAP has none
+cour_bdt_fork	p3.v3,sds12:p3.v3~	glue	A process for a bulk data transfer; GAP has none
+cour_begin_passthru	p3.v3,sds12:p3.v3~	glue	Tells the Courier driver to pass packets as they are; Drongo's connection becomes a `Stream`
+cour_begin_passthru_when_idle	p3.v3,sds12:p3.v3~	glue	The same once the reply to Create has gone; Drongo sends the reply before the `Stream` starts
+cour_client_request	p3.v3,sds12:p3.v3~	glue	Asks the Courier driver for a stored value
+cour_close_conn	p3.v3,sds12:p3.v3~	glue	Closes the UNIX stream
+cour_del_value	p3.v3,sds12:p3.v3~	glue	Deletes a value the Courier driver stores
+cour_end_passthru	p3.v3,sds12:p3.v3~	glue	Tells the Courier driver to stop passing packets as they are; nothing calls it
+cour_enter_service	p3.v3	match	Takes calls in turn and answers a procedure past the last with a reject; `call` rejects any but 0, 2 and 3 the same way
+cour_establish_conn	p3.v3,sds12:p3.v3~	glue	Opens a UNIX stream to an address by name; p3.v3 calls no other server
+cour_establish_service	p3.v3,sds12:p3.v3~	glue	Puts a program in the process's list of those it serves
+cour_get_ret	p3.v3,sds12:p3.v3~	match	A client's reading of an answer: 1 reject with a reason, 2 the results, 3 an abort with its number, as `answer` writes them; p3.v3 never calls
+cour_get_value	p3.v3,sds12:p3.v3~	glue	Reads a value the Courier driver stores
+cour_handoff_fork	p3.v3	glue	A process for this connection; Drongo's sessions share one server
+cour_special_handoff_fork	p3.v3	glue	The same, giving back the process's number; nothing calls it
+cour_iestablish_service	p3.v3,sds12:p3.v3~	glue	Registers program, version and last procedure with the Courier driver
+cour_open_fd	p3.v3	glue	Opens /dev/courmux
+cour_poll_service	p3.v3,sds12:p3.v3~	glue	Puts another UNIX file in the list that is waited for
+cour_quit_service	p3.v3,sds12:p3.v3~	glue	Takes the program back from the Courier driver
+cour_raise_system_error	p3.v3	glue	Raises a UNIX error as an exception with its text
+cour_register_helper	p3.v3,sds12:p3.v3~	glue	Tells the Courier driver of a helper process
+cour_rem_addr_req	p3.v3,sds12:p3.v3~	glue	Asks the Courier driver for the other end's address
+cour_reset_uid	p3.v3,sds12:p3.v3~	glue	Clears the user a UNIX stream was opened by
+cour_retrieve_item	p3.v3,sds12:p3.v3~	glue	Reads a Clearinghouse item the Courier driver has in store
+cour_send_call	p3.v3,sds12:p3.v3~	match	A client's call: type 0, transaction 0, program as two words, version, procedure, arguments, the form the `courier.rs` session reads; p3.v3 never calls
+cour_send_call_get_ret	p3.v3,sds12:p3.v3~	glue	The two above and a transfer between them
+cour_send_noproc_return	p3.v3,sds12:p3.v3~	match	A reject with reason 2: `Reject::NoSuchProcedure`
+cour_send_return	p3.v3,sds12:p3.v3~	match	An answer's type, a transaction and the results; SDS always says transaction 0, `answer` the call's own
+cour_server_countdown	p3.v3,sds12:p3.v3~	glue	How many servers of a program the Courier driver may start
+cour_set_value	p3.v3,sds12:p3.v3~	glue	Stores a value in the Courier driver
+cour_timer	p3.v3,sds12:p3.v3~	glue	A list of procedures to call after a time; p3.v3 sets none
+cour_unblock_stream	p3.v3,sds12:p3.v3~	glue	Clears an error on a UNIX stream
+open_til_equal	p3.v3,sds12:p3.v3~	glue	Gives a UNIX file a wanted number
+read_msg	p3.v3	glue	Joins the parts of a message from the UNIX stream
+write_msg	p3.v3	glue	Writes a message to the UNIX stream in parts of 512 bytes
+cour_quiet	p3.v3	glue	Stops waiting for one of the served files; nothing calls it
+cour_active	p3.v3	glue	Waits for it again; nothing calls it
+cour_raise	p3.v3,sds12:p3.v3~	glue	C exceptions: goes to the nearest handler
+Allocate	p3.v3,sds12:p3.v3~	glue	Memory, counted in words
+Deallocate	p3.v3,sds12:p3.v3~	glue	Frees memory
+sizeof_String	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_String	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_String	p3.v3	match	A length in bytes, the bytes, one more to a whole word: `Writer::string`
+internalize_String	p3.v3,sds12:p3.v3~	match	The same read: `Reader::string`; SDS keeps a zero byte as 200B for C's sake, Drongo as it is
+sizeof_enumeration	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_enumeration	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_enumeration	p3.v3,sds12:p3.v3~	match	One word: `Writer::word`
+internalize_enumeration	p3.v3,sds12:p3.v3~	match	One word: `Reader::word`
+clear_Sequence_of_Unspecified	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Sequence_of_Unspecified	p3.v3,sds12:p3.v3~	match	A count and the words: `Writer::words`
+internalize_Sequence_of_Unspecified	p3.v3	match	A count and the words: `Reader::words`
+sizeof_Authentication1_ClearinghouseThreePartName	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication1_ClearinghouseThreePartName	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_ClearinghouseThreePartName	p3.v3,sds12:p3.v3~	match	Organization, domain and object as three strings, the order `Name::read` takes
+clear_Authentication1_T_r14_1_1	p3.v3,sds12:p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_T_r14_1_1	p3.v3	match	The value of credentials, a count and words, the order `Credentials::read` takes
 sizeof_Authentication1_Credentials	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Authentication1_Credentials	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_Credentials	p3.v3	todo	
-clear_Authentication1_Verifier	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_Verifier	p3.v3	todo	
-externalize_T_cn14_1_2	p3.v3	todo	
-externalize_T_cn14_1_3	p3.v3	todo	
-internalize_Authentication1_ClearinghouseThreePartName	p3.v3	todo	
-internalize_Authentication1_T_r14_1_1	p3.v3	todo	
-internalize_Authentication1_Credentials	p3.v3	todo	
-internalize_Authentication1_Verifier	p3.v3	todo	
-internalize_T_cn14_1_2	p3.v3	todo	
-internalize_T_cn14_1_3	p3.v3	todo	
-externalize_Gap3_SessionHandle	p3.v3	todo	
-externalize_Gap3_FlowControl	p3.v3	todo	
-externalize_Gap3_T_c3_3_5	p3.v3	todo	
-externalize_Gap3_T_c3_3_6	p3.v3	todo	
-externalize_Gap3_T_c3_3_7	p3.v3	todo	
-externalize_Gap3_T_c3_3_8	p3.v3	todo	
-externalize_Gap3_T_c3_3_9	p3.v3	todo	
-sizeof_Gap3_SessionParameterObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_SessionParameterObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_SessionParameterObject	p3.v3	todo	
-externalize_Gap3_T_c3_3_13	p3.v3	todo	
-externalize_Gap3_T_c3_3_14	p3.v3	todo	
+clear_Authentication1_Credentials	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Credentials	p3.v3,sds12:p3.v3~	match	The type's word and then the value, the order `Credentials::read` takes
+clear_Authentication1_Verifier	p3.v3,sds12:p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Verifier	p3.v3	match	A count and words after the credentials, the order `Credentials::read` takes
+externalize_T_cn14_1_2	p3.v3,sds12:p3.v3~	match	AuthenticationError's argument, a word and a problem; GAP reports none of it, `Refusal::UserNotAuthenticated` has no arguments
+externalize_T_cn14_1_3	p3.v3,sds12:p3.v3~	match	CallError's problem, one word; GAP never sends it
+internalize_Authentication1_ClearinghouseThreePartName	p3.v3,sds12:p3.v3~	match	Three strings read in turn: `Name::read`
+internalize_Authentication1_T_r14_1_1	p3.v3	match	The value of credentials read as a count and words: `Reader::words` in `Credentials::read`
+internalize_Authentication1_Credentials	p3.v3,sds12:p3.v3~	match	The type, then the value: the first two lines of `Credentials::read`
+internalize_Authentication1_Verifier	p3.v3	match	The verifier as a count and words: the third line of `Credentials::read`
+internalize_T_cn14_1_2	p3.v3,sds12:p3.v3~	match	A word and a problem, read by nothing in p3.v3 or `gap.rs`
+internalize_T_cn14_1_3	p3.v3,sds12:p3.v3~	match	One word, read by nothing in p3.v3 or `gap.rs`
+externalize_Gap3_SessionHandle	p3.v3	match	Two words, what `call` answers Create with
+externalize_Gap3_FlowControl	p3.v3,sds12:p3.v3~	match	A kind and two characters, three words: the last three of the seven `skip_session_parameters` passes for 21 and 22
+externalize_Gap3_T_c3_3_5	p3.v3,sds12:p3.v3~	match	One word, for session types 1 and 2, as `skip_session_parameters` has it
+externalize_Gap3_T_c3_3_6	p3.v3,sds12:p3.v3~	match	Two words, for session types 3 to 8, as `skip_session_parameters` has it
+externalize_Gap3_T_c3_3_7	p3.v3,sds12:p3.v3~	match	Character length, parity, stop bits and a frame timeout, four words, for types 11 and 12, as `skip_session_parameters` has it
+externalize_Gap3_T_c3_3_8	p3.v3,sds12:p3.v3~	match	Two words, for session types 15 to 18, as `skip_session_parameters` has it
+externalize_Gap3_T_c3_3_9	p3.v3,sds12:p3.v3~	match	The four of type 11 and flow control, seven words, for types 21 and up, as `skip_session_parameters` has it
+sizeof_Gap3_SessionParameterObject	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_SessionParameterObject	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_SessionParameterObject	p3.v3	match	The type and its words: none for 0, 9, 10, 13, 14, 19, 20, the table of `skip_session_parameters`
+externalize_Gap3_T_c3_3_13	p3.v3,sds12:p3.v3~	match	Three words of a direct line, the `per_arm` of `read_transport`
+externalize_Gap3_T_c3_3_14	p3.v3,sds12:p3.v3~	match	Three words, a dialer and two numbers, the `per_arm` and `dial` of `read_transport`
 sizeof_Gap3_T_r3_3_12	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Gap3_T_r3_3_12	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_r3_3_12	p3.v3	todo	
-sizeof_Gap3_CommParamObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_CommParamObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_CommParamObject	p3.v3	todo	
-externalize_Gap3_Resource	p3.v3	todo	
-externalize_Gap3_T_c3_3_22	p3.v3	todo	
-externalize_Gap3_T_c3_3_23	p3.v3	todo	
+externalize_Gap3_T_r3_3_12	p3.v3,sds12:p3.v3~	match	0 a direct line, 1 a dialed one, the first choice in `read_transport`
+sizeof_Gap3_CommParamObject	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_CommParamObject	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_CommParamObject	p3.v3,sds12:p3.v3~	match	That choice and nothing more, where version 2 has three words before it; `read_transport` knows both
+externalize_Gap3_Resource	p3.v3	match	Two words, a line reserved before: `Transport::Reserved`
+externalize_Gap3_T_c3_3_22	p3.v3,sds12:p3.v3~	match	The reserved line's resource, choice 0 at the end of an RS-232-C transport
+externalize_Gap3_T_c3_3_23	p3.v3,sds12:p3.v3~	match	The line's number, one word, choice 1 at the end of an RS-232-C transport: `Transport::Line`
 sizeof_Gap3_T_r3_3_21	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Gap3_T_r3_3_21	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_r3_3_21	p3.v3	todo	
+externalize_Gap3_T_r3_3_21	p3.v3,sds12:p3.v3~	match	0 a resource, 1 a line number, the last choice in `read_transport`
 sizeof_Gap3_T_c3_3_20	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_T_c3_3_20	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_c3_3_20	p3.v3	todo	
+clear_Gap3_T_c3_3_20	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_20	p3.v3,sds12:p3.v3~	match	An RS-232-C transport: the line's parameters, two words, a telephone number, the line, the order of arm 0 of `read_transport`
 sizeof_Gap3_T_c3_3_24	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_T_c3_3_24	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_c3_3_24	p3.v3	todo	
+clear_Gap3_T_c3_3_24	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_24	p3.v3,sds12:p3.v3~	match	A BSC transport, two strings and five words; `read_transport` gives `Transport::Other`, and both servers answer illegalTransport
 sizeof_Gap3_T_c3_3_25	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_T_c3_3_25	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_c3_3_25	p3.v3	todo	
-sizeof_Gap3_T_c3_3_26	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_T_c3_3_26	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_c3_3_26	p3.v3	todo	
-externalize_Gap3_T_c3_3_27	p3.v3	todo	
-sizeof_Gap3_T_c3_3_28	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_T_c3_3_28	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_c3_3_28	p3.v3	todo	
+clear_Gap3_T_c3_3_25	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_25	p3.v3,sds12:p3.v3~	match	A controller: its name and two words, arms 3 and 5 of `read_transport`
+sizeof_Gap3_T_c3_3_26	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_26	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_26	p3.v3,sds12:p3.v3~	match	A terminal: its controller's name and one word, arms 4 and 6 of `read_transport`
+externalize_Gap3_T_c3_3_27	p3.v3	match	A service's number, two words, arm 7 of `read_transport`
+sizeof_Gap3_T_c3_3_28	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_28	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_28	p3.v3,sds12:p3.v3~	match	A printer: its controller's name and one word, arms 9 and 10 of `read_transport`
 sizeof_Gap3_TransportObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_TransportObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_TransportObject	p3.v3	todo	
-externalize_Gap3_CreateResults	p3.v3	todo	
-sizeof_Gap3_T_p3_3_52	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-clear_Gap3_T_p3_3_52	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Gap3_T_p3_3_52	p3.v3	todo	
-internalize_Gap3_SessionHandle	p3.v3	todo	
-internalize_Gap3_FlowControl	p3.v3	todo	
-internalize_Gap3_T_c3_3_5	p3.v3	todo	
-internalize_Gap3_T_c3_3_6	p3.v3	todo	
-internalize_Gap3_T_c3_3_7	p3.v3	todo	
-internalize_Gap3_T_c3_3_8	p3.v3	todo	
-internalize_Gap3_T_c3_3_9	p3.v3	todo	
-internalize_Gap3_SessionParameterObject	p3.v3	todo	
-internalize_Gap3_T_c3_3_13	p3.v3	todo	
-internalize_Gap3_T_c3_3_14	p3.v3	todo	
-internalize_Gap3_T_r3_3_12	p3.v3	todo	
-internalize_Gap3_CommParamObject	p3.v3	todo	
-internalize_Gap3_Resource	p3.v3	todo	
-internalize_Gap3_T_c3_3_22	p3.v3	todo	
-internalize_Gap3_T_c3_3_23	p3.v3	todo	
-internalize_Gap3_T_r3_3_21	p3.v3	todo	
-internalize_Gap3_T_c3_3_20	p3.v3	todo	
-internalize_Gap3_T_c3_3_24	p3.v3	todo	
-internalize_Gap3_T_c3_3_25	p3.v3	todo	
-internalize_Gap3_T_c3_3_26	p3.v3	todo	
-internalize_Gap3_T_c3_3_27	p3.v3	todo	
-internalize_Gap3_T_c3_3_28	p3.v3	todo	
-internalize_Gap3_TransportObject	p3.v3	todo	
-internalize_Gap3_CreateResults	p3.v3	todo	
-internalize_Gap3_T_p3_3_52	p3.v3	todo	
-sub_207c@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2290@sds12:p3.v3	sds12:p3.v3	todo	
-sub_23b4@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2424@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2980@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2a8c@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2adc@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2b6c@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2dd8@sds12:p3.v3	sds12:p3.v3	todo	
-sub_2f5c@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3040@sds12:p3.v3	sds12:p3.v3	todo	
-sub_32fc@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3330@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3a30@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3abc@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3b70@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3bd8@sds12:p3.v3	sds12:p3.v3	todo	
-sub_3c70@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4300@sds12:p3.v3	sds12:p3.v3	todo	
-sub_44c8@sds12:p3.v3	sds12:p3.v3	todo	
-sub_44f4@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4528@sds12:p3.v3	sds12:p3.v3	todo	
-sub_455c@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4580@sds12:p3.v3	sds12:p3.v3	todo	
-sub_45d0@sds12:p3.v3	sds12:p3.v3	todo	
-sub_466c@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4680@sds12:p3.v3	sds12:p3.v3	todo	
-sub_46b4@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4770@sds12:p3.v3	sds12:p3.v3	todo	
-sub_47e8@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4858@sds12:p3.v3	sds12:p3.v3	todo	
-sub_4930@sds12:p3.v3	sds12:p3.v3	todo	
+clear_Gap3_TransportObject	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_TransportObject	p3.v3	match	The transport's kind and its parts, nothing for 2 and 8, the arms of `read_transport`
+externalize_Gap3_CreateResults	p3.v3,sds12:p3.v3~	match	The session handle alone, as `call` answers
+sizeof_Gap3_T_p3_3_52	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_p3_3_52	p3.v3,sds12:p3.v3~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_p3_3_52	p3.v3,sds12:p3.v3~	match	A count and that many transports, the order `create_request` reads
+internalize_Gap3_SessionHandle	p3.v3	match	Two words, Delete's argument, which neither server looks at
+internalize_Gap3_FlowControl	p3.v3,sds12:p3.v3~	match	A kind and two characters read as three words, passed over by `skip_session_parameters`
+internalize_Gap3_T_c3_3_5	p3.v3,sds12:p3.v3~	match	One word read, the arm for 1 and 2 of `skip_session_parameters`
+internalize_Gap3_T_c3_3_6	p3.v3,sds12:p3.v3~	match	Two words read, the arm for 3 to 8 of `skip_session_parameters`
+internalize_Gap3_T_c3_3_7	p3.v3,sds12:p3.v3~	match	Four words read, the arm for 11 and 12 of `skip_session_parameters`
+internalize_Gap3_T_c3_3_8	p3.v3,sds12:p3.v3~	match	Two words read, the arm for 15 to 18 of `skip_session_parameters`
+internalize_Gap3_T_c3_3_9	p3.v3,sds12:p3.v3~	match	Seven words read, the arm for 21 and 22 of `skip_session_parameters`
+internalize_Gap3_SessionParameterObject	p3.v3	match	Reads the type and its words as `skip_session_parameters` does; 23 and 24 are read by SDS and then refused as unimplemented, which is Drongo's answer without reading them
+internalize_Gap3_T_c3_3_13	p3.v3,sds12:p3.v3~	match	Three words read for a direct line in `read_transport`
+internalize_Gap3_T_c3_3_14	p3.v3,sds12:p3.v3~	match	Six words read for a dialed line in `read_transport`
+internalize_Gap3_T_r3_3_12	p3.v3,sds12:p3.v3~	match	The choice of direct or dialed read in `read_transport`; another value is an illegal transport in Drongo, where SDS reads on
+internalize_Gap3_CommParamObject	p3.v3,sds12:p3.v3~	match	Version 3's line parameters read, without version 2's three words first, `read_transport`
+internalize_Gap3_Resource	p3.v3	match	A resource's two words read, `Transport::Reserved`
+internalize_Gap3_T_c3_3_22	p3.v3,sds12:p3.v3~	match	The reserved line read at the end of arm 0, `Transport::Reserved`
+internalize_Gap3_T_c3_3_23	p3.v3,sds12:p3.v3~	match	The line's number read at the end of arm 0, `Transport::Line`
+internalize_Gap3_T_r3_3_21	p3.v3,sds12:p3.v3~	match	The choice of resource or number read at the end of arm 0 of `read_transport`
+internalize_Gap3_T_c3_3_20	p3.v3,sds12:p3.v3~	match	An RS-232-C transport read in the order of arm 0 of `read_transport`
+internalize_Gap3_T_c3_3_24	p3.v3,sds12:p3.v3~	match	A BSC transport is read and then refused as illegalTransport; Drongo refuses it at its kind, `Transport::Other`
+internalize_Gap3_T_c3_3_25	p3.v3,sds12:p3.v3~	match	A controller's name and two words read, `Transport::Controller`
+internalize_Gap3_T_c3_3_26	p3.v3,sds12:p3.v3~	match	A terminal's controller and address read, `Transport::Device`
+internalize_Gap3_T_c3_3_27	p3.v3	match	A service's number read, `Transport::Service`
+internalize_Gap3_T_c3_3_28	p3.v3,sds12:p3.v3~	match	A printer's controller and address read, `Transport::Device`
+internalize_Gap3_TransportObject	p3.v3	match	The kind and then its parts read, `read_transport`
+internalize_Gap3_CreateResults	p3.v3,sds12:p3.v3~	match	A client's reading of the session handle, two words, as `call` writes them
+internalize_Gap3_T_p3_3_52	p3.v3,sds12:p3.v3~	match	A count and that many transports read, the loop of `create_request`; Drongo reads eight at the most, and both servers take exactly two
+_start@sds12:p3.v3	sds12:p3.v3	glue	SunOS's start of a program: loads the shared libraries
+wsname@sds12:p3.v3	sds12:p3.v3	differs	The same name for the workstation as SDS 14, given to /bin/login; Drongo names the credentials' user
+handle_child@sds12:p3.v3	sds12:p3.v3	glue	Takes the exit of a UNIX process with wait3 where SDS 14 has waitid
+Gap3_Create@sds12:p3.v3	sds12:p3.v3	differs	The same session types, transports, services and errors as SDS 14; it takes a pty by name where SDS 14 opens /dev/ptmx, and tells /bin/login the workstation's name. Drongo as there: `create_request`
+cleanup@sds12:p3.v3	sds12:p3.v3	match	The same cleanup, end and wait of ten packets as SDS 14: `Session::end`
+cleanup_no_spp@sds12:p3.v3	sds12:p3.v3	match	The same end after a workstation's cleanup as SDS 14: `Session::attention`
+read_from_net@sds12:p3.v3	sds12:p3.v3	differs	The same subsequence types and attentions as SDS 14 (300B, 0, 301B, 304B, 320B, 321B, 322B); Drongo's `Session` differs as there
+read_when_ready@sds12:p3.v3	sds12:p3.v3	glue	Waits for a packet, ten times at the most, as SDS 14
+spp_close@sds12:p3.v3	sds12:p3.v3	match	The same end and end reply as SDS 14: `SST_END` in `spp.rs`
+spp_close_reply@sds12:p3.v3	sds12:p3.v3	match	The same end reply as SDS 14: `SST_END_REPLY` in `spp.rs`
+telnet@sds12:p3.v3	sds12:p3.v3	match	mediumUp, "XNS VTCP Service" and the host's name, then both ways, as SDS 14: `Session::poll`
+get_pty_name@sds12:p3.v3	sds12:p3.v3	glue	Finds a free pty by name, ttyp0 and on
+rmut@sds12:p3.v3	sds12:p3.v3	glue	Takes the user out of /etc/utmp and wtmp by hand, where SDS 14 asks the system
+externalize_Authentication1_T_r14_1_1@sds12:p3.v3	sds12:p3.v3	match	The same count and words as SDS 14, the order `Credentials::read` takes
+externalize_Authentication1_Verifier@sds12:p3.v3	sds12:p3.v3	match	The same count and words as SDS 14, after the credentials in `Credentials::read`
+internalize_Authentication1_T_r14_1_1@sds12:p3.v3	sds12:p3.v3	match	The same count and words read as SDS 14: `Reader::words`, for the credentials
+internalize_Authentication1_Verifier@sds12:p3.v3	sds12:p3.v3	match	The same count and words read as SDS 14: `Reader::words`, for the verifier
+externalize_Gap3_SessionHandle@sds12:p3.v3	sds12:p3.v3	match	The same two words as SDS 14, what `call` answers
+externalize_Gap3_SessionParameterObject@sds12:p3.v3	sds12:p3.v3	match	The same words for each session type as SDS 14, the table of `skip_session_parameters`
+sizeof_Gap3_T_r3_3_12@sds12:p3.v3	sds12:p3.v3	glue	Measures a line's parameters in memory
+clear_Gap3_T_r3_3_12@sds12:p3.v3	sds12:p3.v3	glue	Frees a line's parameters
+externalize_Gap3_Resource@sds12:p3.v3	sds12:p3.v3	match	The same two words as SDS 14, `Transport::Reserved`
+sizeof_Gap3_T_r3_3_21@sds12:p3.v3	sds12:p3.v3	glue	Measures a line's choice in memory
+clear_Gap3_T_r3_3_21@sds12:p3.v3	sds12:p3.v3	glue	Frees a line's choice
+sizeof_Gap3_T_c3_3_20@sds12:p3.v3	sds12:p3.v3	glue	Measures an RS-232-C transport in memory
+sizeof_Gap3_T_c3_3_24@sds12:p3.v3	sds12:p3.v3	glue	Measures a BSC transport in memory
+sizeof_Gap3_T_c3_3_25@sds12:p3.v3	sds12:p3.v3	glue	Measures a controller in memory
+externalize_Gap3_T_c3_3_27@sds12:p3.v3	sds12:p3.v3	match	The same two words of a service's number as SDS 14, `Transport::Service`
+sizeof_Gap3_TransportObject@sds12:p3.v3	sds12:p3.v3	glue	Measures a transport in memory
+externalize_Gap3_TransportObject@sds12:p3.v3	sds12:p3.v3	match	The same arms as SDS 14, 0 to 10, those of `read_transport`
+internalize_Gap3_SessionHandle@sds12:p3.v3	sds12:p3.v3	match	The same two words read as SDS 14, looked at by neither server
+internalize_Gap3_SessionParameterObject@sds12:p3.v3	sds12:p3.v3	match	The same words read for each session type as SDS 14, `skip_session_parameters`
+internalize_Gap3_Resource@sds12:p3.v3	sds12:p3.v3	match	The same two words read as SDS 14, for `Transport::Reserved`
+internalize_Gap3_T_c3_3_27@sds12:p3.v3	sds12:p3.v3	match	The same two words read as SDS 14, for `Transport::Service`
+internalize_Gap3_TransportObject@sds12:p3.v3	sds12:p3.v3	match	The same arms read as SDS 14, `read_transport`
+cour_bdt_finish@sds12:p3.v3	sds12:p3.v3	glue	Ends a bulk data transfer as SDS 14 does; GAP has none
+cour_enter_service@sds12:p3.v3	sds12:p3.v3	match	Takes calls and rejects a procedure past the last, as SDS 14: `call`
+cour_handoff_fork@sds12:p3.v3	sds12:p3.v3	glue	A process for the connection, as SDS 14
+cour_special_handoff_fork@sds12:p3.v3	sds12:p3.v3	glue	The same with the process's number; nothing calls it
+cour_open_fd@sds12:p3.v3	sds12:p3.v3	glue	Opens /dev/courmux, without the module SDS 14 takes off the stream
+cour_raise_system_error@sds12:p3.v3	sds12:p3.v3	glue	Raises a UNIX error with its text, as SDS 14
+read_msg@sds12:p3.v3	sds12:p3.v3	glue	Joins the parts of a message, as SDS 14
+write_msg@sds12:p3.v3	sds12:p3.v3	glue	Writes a message in parts of 512 bytes, as SDS 14
+externalize_String@sds12:p3.v3	sds12:p3.v3	match	The same length, bytes and pad as SDS 14: `Writer::string`
+internalize_Sequence_of_Unspecified@sds12:p3.v3	sds12:p3.v3	match	The same count and words read as SDS 14: `Reader::words`, for any sequence

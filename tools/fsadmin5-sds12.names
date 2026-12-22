@@ -120,6 +120,7 @@ f740 FSChangeProfile
 fa38 FSScavengeVolume
 fe5c FSShowScavengerLog
 ffd4 FSResetScavengerLog
+101a0 SetScavengerVolume
 101cc PostTime
 10290 GetScavengeStatus
 10360 Scavenge
@@ -1718,6 +1719,7 @@ ffd4 FSResetScavengerLog
 58e74 ShowHostAddress
 594f0 Add_DBS_SecondaryProperty
 5a48c ChangeValue
+5aba8 sizeof_CHEntries0_T_r0_0_32
 5ac34 clear_CHEntries0_T_r0_0_32
 5acb0 externalize_CHEntries0_T_r0_0_32
 5ad54 sizeof_CHEntries0_MailboxesValue
@@ -1966,7 +1968,10 @@ ffd4 FSResetScavengerLog
 61520 Clearinghouse3_RetrieveMembers
 61698 Clearinghouse3_AddMember
 61810 Clearinghouse3_AddSelf
+6195c Clearinghouse3_DeleteMember
+61ad4 Clearinghouse3_DeleteSelf
 61c20 Clearinghouse3_IsMember
+61db8 Clearinghouse3_RetrieveAddresses
 61e3c Clearinghouse3_ListDomainServed
 61f40 Auth_CredCheck
 62228 CH_ExpandName
@@ -2357,6 +2362,7 @@ ffd4 FSResetScavengerLog
 71f60 l_sndmsg
 72088 l_str_crypt
 72178 l_str_dcrypt
+721c0 lm_gethostid
 721f0 l_getid_type
 72240 lm_lic_where
 722f8 l_k_check
@@ -2364,6 +2370,7 @@ ffd4 FSResetScavengerLog
 727e8 l_allfeat
 72968 l_parse_feature_line
 72cc0 l_any_set
+72d48 timerproc
 72d64 _timer
 72d80 _lm_sigpipe
 72da0 l_basic_conn
