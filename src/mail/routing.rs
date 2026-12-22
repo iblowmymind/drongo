@@ -159,6 +159,13 @@ pub struct Pending {
     pub since: i64,
 }
 
+/// The queues a message for someone elsewhere can wait on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Queue {
+    Pending,
+    Forward,
+}
+
 impl Store {
     /// Whether to give a message up (`HasTimedOut`).
     pub fn timed_out(&self, m: &Message, since: i64, now: i64) -> bool {
@@ -206,6 +213,29 @@ impl Store {
     /// A recipient is still pending: it waits for the next reading.
     pub fn pend_longer(&self, id: i64, r: &Recipient, now: i64) -> Result<()> {
         self.db.lock().execute("UPDATE pending_queue SET due = ?3 WHERE message = ?1 AND recipient = ?2", params![id, r.name.to_string(), now + PENDING_WAIT])?;
+        Ok(())
+    }
+
+    /// Take the recipients `pattern` covers off the pending or the forward
+    /// queue, unsent and told to nobody (`MSQueueImpl.FlushMessagesFromQ`).
+    pub fn discard_queued(&self, queue: Queue, pattern: &Name) -> Result<()> {
+        let table = match queue {
+            Queue::Pending => "pending_queue",
+            Queue::Forward => "forward_queue",
+        };
+        let queued: Vec<(i64, String)> = {
+            let c = self.db.lock();
+            let mut q = c.prepare(&format!("SELECT DISTINCT message, recipient FROM {table}"))?;
+            let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+            v
+        };
+        for (id, recipient) in queued {
+            if crate::chs::covers(pattern, &Name::parse(&recipient, &Name::default())) {
+                self.db.lock().execute(&format!("DELETE FROM {table} WHERE message = ?1 AND recipient = ?2"), params![id, recipient])?;
+                self.collect(id)?;
+            }
+        }
+        self.count_queues();
         Ok(())
     }
 

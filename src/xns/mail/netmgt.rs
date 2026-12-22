@@ -14,6 +14,7 @@ use super::Service;
 use crate::chs::{property, Name};
 use crate::mail::policy::Op;
 use crate::mail::registration::{self, Trouble};
+use crate::mail::routing::Queue;
 use crate::mail::stats::{Level, DELAYS, FATES, LENGTHS};
 use crate::xns::authentication::{self, Credentials, Problem};
 use std::sync::atomic::Ordering;
@@ -75,8 +76,8 @@ const WAKE_READ_MAIL: u16 = 423;
 const WAKE_ANTI_ENTROPY: u16 = 424;
 const WAKE_BACKUP: u16 = 425;
 const WAKE_SERVERS: u16 = 505;
-/// NetMgtFlushCHUpdates' highest choice.
-const LAST_FLUSH_CHOICE: u16 = 3;
+/// Whom Clearinghouse servers mail their updates to, one name each.
+const CLEARINGHOUSE_SERVERS: &str = "*:CHServers:CHServers";
 
 /// An operation's key in GetPolicyControls and SetPolicy (its caption's
 /// message number).
@@ -254,11 +255,22 @@ impl Service {
                 let Some(op) = Op::ALL.into_iter().find(|&op| key(op) == wanted).filter(|_| limit <= HIGHEST_LIMIT) else { return Err(Malformed) };
                 self.store.policy.set(op, allowed, limit);
             }
-            // NetMgtFlushCHUpdates [which]: Drongo's Mail Service writes to
-            // the Clearinghouse at once, so none wait.
+            // NetMgtFlushCHUpdates [queue]: the updates that Clearinghouse
+            // servers mailed each other are taken off the forward queue (0),
+            // the input queue (1, which is always empty here), the pending
+            // queue (2), or all (3).  Services 11.2 empties the queue, SDS
+            // takes only those.
             _ => {
-                if r.word()? > LAST_FLUSH_CHOICE {
-                    return Err(Malformed);
+                let queues: &[Queue] = match r.word()? {
+                    0 => &[Queue::Forward],
+                    1 => &[],
+                    2 => &[Queue::Pending],
+                    3 => &[Queue::Forward, Queue::Pending],
+                    _ => return Err(Malformed),
+                };
+                let updates = Name::parse(CLEARINGHOUSE_SERVERS, &Name::default());
+                if queues.iter().try_for_each(|&q| self.store.discard_queued(q, &updates)).is_err() {
+                    return Ok(fail(error::OTHER));
                 }
             }
         }

@@ -1,6 +1,7 @@
 use super::*;
 use crate::mail::forward::Contact;
 use crate::mail::policy::Refusal;
+use crate::mail::routing::{Destination, Recipient, Report};
 use crate::mail::sessions::Session;
 use crate::xns::mail::tests::{returned, service, Lines};
 use std::sync::Arc;
@@ -229,4 +230,31 @@ fn the_log_tells_when_a_mailbox_is_made_goes_and_is_gone() {
     assert_eq!(lines.take(), [format!("Created mailbox {JOHN}")]);
     empty(&s.store, here, &john, &Left::Forwarded(name("There"))).unwrap();
     assert_eq!(lines.take(), [format!("Remailed mailbox {JOHN}"), format!("Removed mailbox {JOHN}")]);
+}
+
+/// `NetMgtFlushCHUpdates`: only what Clearinghouse servers mailed each
+/// other goes, and only from the queue asked for.
+#[test]
+fn clearinghouse_updates_are_taken_off_the_queue_asked_for() {
+    let s = service("netmgt-flush");
+    let update = |n: &str| Recipient { name: Name::new(n, "CHServers", "CHServers"), id: 0, report: Report::NonDelivery };
+    let person = Recipient { name: name("Ghost"), id: 1, report: Report::NonDelivery };
+    let id = s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20])], &[JOHN.into()]).unwrap();
+    let m = s.store.message(id).unwrap().unwrap();
+    let there = |to: Recipient| Destination::Elsewhere { server: "There:Dunnock:Xerox".into(), to };
+    s.store.place(&m, &[there(update("One")), Destination::Pending(update("Two")), Destination::Pending(person.clone())]).unwrap();
+    let flush = |queue: u16| {
+        tom(&s, 12, |w| {
+            w.word(queue);
+        })
+    };
+    assert!(flush(1).is_empty());
+    assert_eq!((s.store.forward_queue_length(), s.store.due_pending(i64::MAX).unwrap()[0].recipients.len()), (1, 2), "nothing waits to be read");
+    flush(0);
+    assert_eq!((s.store.forward_queue_length(), s.store.due_pending(i64::MAX).unwrap()[0].recipients.len()), (0, 2));
+    flush(3);
+    assert_eq!(s.store.due_pending(i64::MAX).unwrap()[0].recipients, [person]);
+    assert_eq!(call(&s, "Tom Sawyer", 12, |w| {
+        w.word(4);
+    }), Outcome::Reject(Reject::InvalidArguments));
 }
