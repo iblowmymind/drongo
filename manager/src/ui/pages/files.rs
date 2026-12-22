@@ -1,6 +1,7 @@
 //! The File Service: volumes, the file drawers on each and their access
 //! lists, who may do what on any of them, the File Manager and backups.
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Clicked, Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
@@ -487,7 +488,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             widgets::dialog(&t!("files-add-drawer-title"), &mut open).show(ctx, |ui| {
                 widgets::form(ui, "drawer", |ui| {
                     widgets::row(ui, &t!("files-col-volume"), |ui| ui.label(&volume));
-                    drawer_fields(ui, name, owner, limit);
+                    drawer_fields(ui, here, name, owner, limit);
                 });
                 match widgets::dialog_buttons(ui, &t!("files-add-button"), !name.trim().is_empty() && !owner.trim().is_empty(), false) {
                     Some(true) => {
@@ -505,7 +506,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             widgets::dialog(&was, &mut open).default_width(440.).show(ctx, |ui| {
                 ui.add_enabled_ui(here.may("fs.drawer.set"), |ui| {
                     widgets::form(ui, "drawer-edit", |ui| {
-                        drawer_fields(ui, &mut e.name, &mut e.owner, &mut e.limit);
+                        drawer_fields(ui, here, &mut e.name, &mut e.owner, &mut e.limit);
                         // A page is 512 bytes.
                         widgets::row(ui, &t!("files-row-pages"), |ui| ui.label(t!("files-pages-used", pages = kit::count(e.pages as f64), size = kit::bytes((e.pages * 512) as f64))));
                     });
@@ -539,7 +540,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             widgets::dialog(&t!("files-add-entry-title"), &mut open).show(ctx, |ui| {
                 widgets::form(ui, "access", |ui| {
                     widgets::row(ui, &t!("files-col-drawer"), |ui| ui.label(drawer.as_str()));
-                    widgets::row(ui, &t!("files-row-member"), |ui| ui.add(widgets::text_edit(member).hint_text(t!("files-member-hint")).desired_width(280.)));
+                    widgets::row(ui, &t!("files-row-member"), |ui| entries::field_with(ui, here, member, 280., Takes::Member, &t!("files-member-hint")));
                     widgets::row(ui, &t!("files-row-rights"), |ui| {
                         for bit in RIGHTS {
                             let mut on = *rights & bit != 0;
@@ -574,9 +575,9 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     }
 }
 
-fn drawer_fields(ui: &mut egui::Ui, name: &mut String, owner: &mut String, limit: &mut u64) {
+fn drawer_fields(ui: &mut egui::Ui, here: &mut Here, name: &mut String, owner: &mut String, limit: &mut u64) {
     widgets::row(ui, &t!("files-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
-    widgets::row(ui, &t!("files-col-owner"), |ui| ui.add(widgets::text_edit(owner).desired_width(240.)));
+    widgets::row(ui, &t!("files-col-owner"), |ui| entries::field(ui, here, owner, 240., Takes::Member));
     widgets::row(ui, &t!("files-row-page-limit"), |ui| {
         ui.add(egui::DragValue::new(limit).range(0..=u32::MAX).custom_formatter(|n, _| if n == 0. { t!("files-limit-none") } else { format!("{n:.0}") }));
     });

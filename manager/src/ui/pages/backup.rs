@@ -26,8 +26,9 @@ impl Target {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Existing {
+    #[default]
     Newer,
     Overwrite,
     Version,
@@ -59,7 +60,7 @@ struct RestoreForm {
     volume: Option<String>,
     /// The drawer to restore; empty for everything.
     drawer: Option<String>,
-    existing: Option<Existing>,
+    existing: Existing,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -364,7 +365,7 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
             });
         });
         widgets::row(ui, &t!("restore-row-existing"), |ui| {
-            let items = [(Some(Existing::Newer), t!("restore-newer")), (Some(Existing::Overwrite), t!("restore-overwrite")), (Some(Existing::Version), t!("restore-version"))];
+            let items = [(Existing::Newer, t!("restore-newer")), (Existing::Overwrite, t!("restore-overwrite")), (Existing::Version, t!("restore-version"))];
             kit::segmented(ui, &items, &mut f.existing, true)
         });
     });
@@ -380,7 +381,7 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
         f.asked = Some(path.clone());
     }
     ui.add_space(4.);
-    let ready = known.is_some().then(|| Some((f.volume.clone()?, f.drawer.clone()?, f.existing?))).flatten();
+    let ready = known.is_some().then(|| Some((f.volume.clone()?, f.drawer.clone()?, f.existing))).flatten();
     ui.horizontal(|ui| {
         ui.add_enabled_ui(ready.is_some(), |ui| {
             if here.primary(ui, "fs.restore", &t!("restore-button"), false) {

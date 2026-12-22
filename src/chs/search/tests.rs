@@ -50,12 +50,14 @@ fn a_search_finds_part_of_a_name_or_alias_in_every_domain_and_counts_each_kind()
 #[test]
 fn a_search_narrows_by_kind_domain_and_the_parts_after_a_colon() {
     let d = db();
-    let users = Query { kind: KindIs::Property(property::USER), ..ask("mar") };
+    let users = Query { kinds: vec![Some(property::USER)], ..ask("mar") };
     assert_eq!(names(&d.search(&users).unwrap()), ["Maria Reed:Lab:Xerox", "Omar Marsh:Plant:Xerox", "Zed:Lab:Xerox"]);
     let lab = Query { organization: "xerox".into(), domain: "LAB".into(), ..ask("") };
     let p = d.search(&lab).unwrap();
     assert_eq!((p.total, p.kinds.last()), (4, Some(&(None, 1))), "an object with no kind is counted too");
-    assert_eq!(names(&d.search(&Query { kind: KindIs::Unknown, ..lab }).unwrap()), ["Thing:Lab:Xerox"]);
+    assert_eq!(names(&d.search(&Query { kinds: vec![None], ..lab.clone() }).unwrap()), ["Thing:Lab:Xerox"]);
+    let some = d.search(&Query { kinds: vec![Some(property::USER_GROUP), None], ..lab }).unwrap();
+    assert_eq!((names(&some), some.total), (vec!["Markers:Lab:Xerox".to_string(), "Thing:Lab:Xerox".to_string()], 2), "several kinds together");
     assert_eq!(names(&d.search(&ask("m*r:plant")).unwrap()), ["Omar Marsh:Plant:Xerox"]);
     assert!(d.search(&ask("%")).unwrap().hits.is_empty(), "% is a character, not a wildcard");
 }

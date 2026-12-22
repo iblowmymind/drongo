@@ -3,7 +3,7 @@
 //! forty do.  A row is chosen by a click anywhere in it; its text can be
 //! dragged over and copied.
 
-use super::kit::{column_widths, set_column_widths, Sort};
+use super::kit::{column_widths, set_column_widths, Sort, Ticked};
 use super::style;
 use eframe::egui::{self, Align2, Color32, Layout, RichText, Sense};
 
@@ -68,6 +68,8 @@ pub struct Grid<'a> {
     columns: &'a [Col],
     sort: Option<&'a mut Sort>,
     selected: Option<usize>,
+    /// The rows ticked, when the first column has a box in each.
+    ticks: Option<Ticked>,
     row: f32,
     /// As tall as its rows, up to this; None fills the room there is.
     fit: Option<f32>,
@@ -91,7 +93,7 @@ fn widths(columns: &[Col], saved: Option<&Vec<f32>>, room: f32) -> Vec<f32> {
 impl<'a> Grid<'a> {
     /// A table; `id` is what its columns' widths are remembered by.
     pub fn new(id: &'a str, columns: &'a [Col]) -> Grid<'a> {
-        Grid { id, columns, sort: None, selected: None, row: ROW, fit: None }
+        Grid { id, columns, sort: None, selected: None, ticks: None, row: ROW, fit: None }
     }
     pub fn sort(mut self, sort: &'a mut Sort) -> Grid<'a> {
         self.sort = Some(sort);
@@ -99,6 +101,12 @@ impl<'a> Grid<'a> {
     }
     pub fn selected(mut self, row: Option<usize>) -> Grid<'a> {
         self.selected = row;
+        self
+    }
+    /// The first column is of boxes; the one over them shows this, and a
+    /// click on it is the first heading's.
+    pub fn ticks(mut self, ticks: Option<Ticked>) -> Grid<'a> {
+        self.ticks = ticks;
         self
     }
     pub fn fit(mut self, most: f32) -> Grid<'a> {
@@ -195,6 +203,16 @@ impl<'a> Grid<'a> {
             let rect = egui::Rect::from_min_size(egui::pos2(x, band.top()), egui::vec2(*w, HEAD - 1.));
             x += w;
             let sorted = self.sort.as_ref().filter(|s| s.column == i).map(|s| s.descending);
+            if let Some(ticked) = self.ticks.filter(|_| i == 0) {
+                let mut on = ticked == Ticked::All;
+                let mut child = ui.new_child(egui::UiBuilder::new().id_salt("every row").max_rect(rect.shrink2(egui::vec2(PAD, 0.))).layout(Layout::left_to_right(egui::Align::Center)));
+                let every = child.add(egui::Checkbox::without_text(&mut on).indeterminate(ticked == Ticked::Some));
+                every.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, t!("grid-every-row")));
+                if every.clicked() {
+                    clicked.heading = Some(0);
+                }
+                continue;
+            }
             let sense = if self.sort.is_some() || c.title.is_empty() { Sense::click() } else { Sense::hover() };
             let r = ui.interact(rect.shrink2(egui::vec2(3., 0.)), ui.scope_id().with(("heading", i)), sense);
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ColumnHeader, true, &c.title));

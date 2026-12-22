@@ -153,6 +153,7 @@ struct FsPicker {
 enum Adding {
     Files(super::boot_add::Form),
     Preset(Box<super::boot_presets::Form>),
+    Profile(Box<super::boot_profile::Form>),
 }
 
 #[derive(Default)]
@@ -272,6 +273,7 @@ fn mappings_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, all: &[BootE
         // The files are chosen first; the dialog shows once some are.
         Some(Add::Files) => open_fs_picker(here, st, PickerTarget::Add),
         Some(Add::Preset) => st.adding = Some(Adding::Preset(Box::default())),
+        Some(Add::Profile) => st.adding = Some(Adding::Profile(Box::default())),
         None => {}
     }
     if let Some(e) = &chosen {
@@ -386,6 +388,7 @@ fn requests_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 enum Add {
     Files,
     Preset,
+    Profile,
 }
 
 fn add_menu(ui: &mut egui::Ui, here: &Here) -> Option<Add> {
@@ -403,6 +406,9 @@ fn add_menu(ui: &mut egui::Ui, here: &Here) -> Option<Add> {
         }
         if widgets::menu_item(ui, t!("boot-add-preset"), here.may("boot.preset.add")).clicked() {
             chosen = Some(Add::Preset);
+        }
+        if widgets::menu_item(ui, t!("boot-add-profile"), here.may("boot.profile.add")).clicked() {
+            chosen = Some(Add::Profile);
         }
     });
     chosen
@@ -509,6 +515,7 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, mapped: &[Bo
     let title = match adding {
         Adding::Files(_) => t!("boot-add-files-title"),
         Adding::Preset(_) => t!("boot-add-preset-title"),
+        Adding::Profile(_) => t!("boot-add-profile-title"),
     };
     widgets::dialog(&title, &mut open).default_width(760.).show(ctx, |ui| {
         let ready = match adding {
@@ -517,6 +524,10 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, mapped: &[Bo
                 form.ready().is_some()
             }
             Adding::Preset(form) => {
+                form.show(ui, here);
+                form.ready().is_some()
+            }
+            Adding::Profile(form) => {
                 form.show(ui, here);
                 form.ready().is_some()
             }
@@ -539,6 +550,11 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, mapped: &[Bo
             Adding::Preset(form) => {
                 if let Some((name, params)) = form.ready() {
                     here.change(t!("boot-preset-added", preset = name), "boot.preset.add", params);
+                }
+            }
+            Adding::Profile(form) => {
+                if let Some((name, params)) = form.ready() {
+                    here.change(t!("boot-preset-added", preset = name), "boot.profile.add", params);
                 }
             }
         }

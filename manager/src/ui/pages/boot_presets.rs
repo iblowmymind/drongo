@@ -6,14 +6,14 @@ use super::super::kit::{self, Fetch, Here};
 use super::super::{style, widgets};
 use super::boot::{chosen_or_prompt, kind_label, number_text};
 use crate::model::{BootPreset, PresetFile};
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use serde_json::{json, Value};
 use std::time::Duration;
 
-/// Where the preset's files are.
+/// Where the files of a preset or a profile are.
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum Place {
-    /// On the volumes the preset names.
+pub(super) enum Place {
+    /// On the volumes their paths name.
     Named,
     On(String),
 }
@@ -62,22 +62,7 @@ impl Form {
                     }
                 });
             });
-            widgets::row(ui, &t!("boot-preset-volume"), |ui| {
-                let shown = match &self.place {
-                    None => String::new(),
-                    Some(Place::Named) => t!("boot-preset-volume-named"),
-                    Some(Place::On(v)) => v.split(':').next().unwrap_or(v).to_string(),
-                };
-                let volumes = here.snap.volumes.clone().unwrap_or_default();
-                egui::ComboBox::from_id_salt("boot-preset-volume").width(220.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
-                    if self.chosen.as_ref().is_none_or(|p| !p.needs_volume) {
-                        ui.selectable_value(&mut self.place, Some(Place::Named), t!("boot-preset-volume-named"));
-                    }
-                    for v in &volumes {
-                        ui.selectable_value(&mut self.place, Some(Place::On(v.name.clone())), v.name.split(':').next().unwrap_or(&v.name));
-                    }
-                });
-            });
+            place_row(ui, here, &mut self.place, self.chosen.as_ref().is_none_or(|p| !p.needs_volume));
         });
         let Some(params) = self.params() else { return };
         if self.asked.as_ref() != Some(&params) {
@@ -100,18 +85,38 @@ impl Form {
     }
 }
 
-fn files_table(ui: &mut egui::Ui, files: &[PresetFile]) {
+/// The row that asks where the files are; `named` offers the volumes in
+/// their paths.
+pub(super) fn place_row(ui: &mut egui::Ui, here: &Here, place: &mut Option<Place>, named: bool) {
+    widgets::row(ui, &t!("boot-preset-volume"), |ui| {
+        let shown = match &*place {
+            None => String::new(),
+            Some(Place::Named) => t!("boot-preset-volume-named"),
+            Some(Place::On(v)) => v.split(':').next().unwrap_or(v).to_string(),
+        };
+        egui::ComboBox::from_id_salt("boot-preset-volume").width(220.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
+            if named {
+                ui.selectable_value(place, Some(Place::Named), t!("boot-preset-volume-named"));
+            }
+            for v in here.snap.volumes.iter().flatten() {
+                ui.selectable_value(place, Some(Place::On(v.name.clone())), v.name.split(':').next().unwrap_or(&v.name));
+            }
+        });
+    });
+}
+
+pub(super) fn files_table(ui: &mut egui::Ui, files: &[PresetFile]) {
     let headers = [t!("boot-col-type"), t!("boot-col-number"), t!("boot-col-state"), t!("boot-col-file")];
     let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
     kit::table(ui, "boot-preset-files", &headers, None, files.len(), None, 250., |r, c, ui| {
         let Some(f) = files.get(r) else { return };
         match c {
             0 => drop(ui.label(kind_label(&f.entry.kind))),
-            1 => drop(ui.label(RichText::new(number_text(&f.entry)).monospace())),
+            1 => drop(ui.label(number_text(&f.entry))),
             2 if f.entry.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-state-ready")),
             2 => kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-state-missing")),
             _ => {
-                let r = ui.add(egui::Label::new(RichText::new(&f.entry.name).monospace()).truncate());
+                let r = ui.add(egui::Label::new(&f.entry.name).truncate());
                 if let Some(now) = f.replaced() {
                     r.on_hover_text(t!("boot-preset-replaces", file = now));
                 }

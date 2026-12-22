@@ -37,23 +37,6 @@ chs-property-unknown = Property { $number }
 # In the property menu: $name is the property's name, $number its number.
 chs-property-choice = { $name } ({ $number })
 
-## The tabs of the list: every object, or those of one kind.
-
-chs-kinds-all = All
-chs-kinds-users = Users
-chs-kinds-groups = Groups
-chs-kinds-workstations = Workstations
-chs-kinds-servers = Servers
-chs-kinds-clearinghouse-services = Clearinghouse Services
-chs-kinds-file-services = File Services
-chs-kinds-print-services = Print Services
-chs-kinds-mail-services = Mail Services
-chs-kinds-ports = RS-232-C Ports
-chs-kinds-other = Other
-# The menu of kinds without a tab, and a line in it.
-chs-kinds-more = More
-chs-kinds-more-item = { $kind }  { $count }
-
 ## The kinds of object Add Object can add.
 
 chs-kind-user = User
@@ -106,7 +89,6 @@ chs-set-property-done = Set { $property } of { $name }
 
 chs-title = Clearinghouse
 chs-add-object-button = Add Object…
-chs-add-domain-button = Add Domain…
 chs-delete-domain-button = Delete Domain…
 chs-delete-domain-title = Delete Domain
 chs-delete-domain-text = Delete the domain { $domain } and every object in it, users included? This cannot be undone.
@@ -116,26 +98,12 @@ chs-status = { $count } objects
 
 ## The organizations and domains at the left.
 
-chs-filter-domains = Filter domains
-chs-all-organizations = All organizations
 chs-saved-searches = Saved Searches
 
 ## The search and what it found.
 
-chs-search-hint = Name or description
-# Between the search field and where it looks: a domain, an organization
-# or all domains.
-chs-search-in = in
-chs-all-domains = All domains
 chs-save-search = Save Search…
 chs-save-search-title = Save Search
-chs-column-name = Name
-chs-column-domain = Domain
-chs-column-organization = Organization
-# How many drawers' access lists name the object itself.
-chs-column-access = Direct Access
-# How many drawers the object owns.
-chs-column-owner = Owner Of
 chs-selected = { $count } selected
 chs-add-to-group-button = Add to Group…
 chs-set-home-button = Set Home File Service…
@@ -194,7 +162,7 @@ chs-add-object-title = Add Object
 chs-kind-label = Kind
 chs-first-names-label = First and middle names
 chs-last-name-label = Last name
-chs-again-label = Again
+chs-again-label = Repeat password
 chs-aliases-label = Aliases
 chs-aliases-hint = separated by commas
 chs-name-label = Name

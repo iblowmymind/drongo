@@ -3,11 +3,13 @@
 //! down, and the event recipients this server's own Event Site
 //! Registration keeps.
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{EsrEntity, EsrRecipient, Health, Monitored, Monitoring, RunState, Verified};
+use crate::saved::Tab as Entries;
 use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
@@ -307,7 +309,7 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         let ready = match d {
             Dialog::Add { name, rate } => {
                 widgets::form(ui, "sms-add", |ui| {
-                    widgets::row(ui, &t!("sms-row-server-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
+                    widgets::row(ui, &t!("sms-row-server-name"), |ui| entries::field(ui, here, name, 240., Takes::One(Entries::Servers)));
                     widgets::row(ui, &t!("sms-row-rate"), |ui| {
                         ui.add(widgets::text_edit(rate).desired_width(60.));
                         ui.label(t!("sms-minutes"))
@@ -328,10 +330,10 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             Dialog::User { server, user, immediate, workstation } => {
                 widgets::form(ui, "sms-user", |ui| {
                     widgets::row(ui, &t!("sms-row-server"), |ui| ui.label(server.as_str()));
-                    widgets::row(ui, &t!("sms-row-user"), |ui| ui.add(widgets::text_edit(user).desired_width(240.)));
+                    widgets::row(ui, &t!("sms-row-user"), |ui| entries::field(ui, here, user, 240., Takes::One(Entries::Users)));
                     widgets::row(ui, "", |ui| ui.checkbox(immediate, t!("sms-immediate")));
                     if *immediate {
-                        widgets::row(ui, &t!("sms-row-workstation"), |ui| ui.add(widgets::text_edit(workstation).desired_width(240.)));
+                        widgets::row(ui, &t!("sms-row-workstation"), |ui| entries::field(ui, here, workstation, 240., Takes::One(Entries::Workstations)));
                     }
                 });
                 !user.trim().is_empty() && (!*immediate || !workstation.trim().is_empty())

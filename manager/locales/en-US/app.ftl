@@ -16,7 +16,7 @@ app-about-title = About Drongo Manager
 app-about-version = Drongo Manager { $version }
 
 ## Top bar
-app-search = Search
+app-search = Search...
 app-alarm-count = { $count ->
     [one] { $count } alarm
    *[other] { $count } alarms
@@ -28,6 +28,8 @@ app-sidebar-servers = Servers
 app-dashboard = Dashboard
 app-alarms = Alarms
 app-activity = Activity
+app-console = API Console
+app-settings = Settings
 app-edit-server = Edit Server…
 app-remove-server = Remove Server…
 app-no-servers = No servers yet.
@@ -51,5 +53,5 @@ app-add = Add
 app-bad-address = The address is host:port, like localhost:3335.
 app-server-name-taken = A server is already called { $server }.
 
-## Go To palette
+## Search, when no page or object matches
 app-nothing-matches = Nothing matches.

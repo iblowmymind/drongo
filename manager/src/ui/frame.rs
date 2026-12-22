@@ -9,15 +9,17 @@ use eframe::egui::{self, Align, Color32, Layout, RichText, Sense};
 pub const EDGE: f32 = 12.;
 const TITLE: f32 = 42.;
 const TABS: f32 = 28.;
-const BAR: f32 = 36.;
-const BAND: f32 = 28.;
+/// A band with buttons in it leaves as much room over them as under them,
+/// down to its line.
+pub const BAR: f32 = 37.;
+const BAND: f32 = 35.;
 
 /// A strip across the page, `height` tall, its contents in one row
-/// `edge` in from its sides.
+/// `edge` in from its sides, centered over the line at its bottom.
 fn strip<R>(ui: &mut egui::Ui, height: f32, edge: f32, fill: Color32, content: impl FnOnce(&mut egui::Ui) -> R) -> (egui::Rect, R) {
     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), Sense::hover());
     ui.painter().rect_filled(rect, 0., fill);
-    let mut row = ui.new_child(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(edge, 0.))).layout(Layout::left_to_right(Align::Center)));
+    let mut row = ui.new_child(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(edge, 0.)).with_max_y(rect.bottom() - 1.)).layout(Layout::left_to_right(Align::Center)));
     row.spacing_mut().item_spacing.x = 6.;
     let r = content(&mut row);
     (rect, r)
@@ -63,23 +65,45 @@ impl<T> Tab<T> {
     }
 }
 
+/// The space at each side of a tab's name, and whether the counts show:
+/// tabs that don't fit stand closer, then go without their counts.
+fn tab_room(room: f32, tabs: usize, names: f32, counts: f32) -> (f32, bool) {
+    const LEAST: f32 = 5.;
+    let sides = 2. * tabs.max(1) as f32;
+    let pad = |text: f32| ((room - text) / sides).floor().min(EDGE);
+    let with_counts = pad(names + counts);
+    if with_counts >= LEAST {
+        (with_counts, true)
+    } else {
+        (pad(names).max(LEAST), false)
+    }
+}
+
 /// Folder tabs over what they show, on `fill`; `row` adds what is right
 /// of them.  True when another was chosen.
-pub fn tabs_on<T: Copy + PartialEq>(ui: &mut egui::Ui, fill: Color32, tabs: &[Tab<T>], current: &mut T, row: impl FnOnce(&mut egui::Ui)) -> bool {
+fn tabs_on<T: Copy + PartialEq>(ui: &mut egui::Ui, height: f32, fill: Color32, tabs: &[Tab<T>], current: &mut T, row: impl FnOnce(&mut egui::Ui)) -> bool {
     let mut changed = false;
-    let (strip_rect, open) = strip(ui, TABS, EDGE, fill, |ui| {
+    let (strip_rect, open) = strip(ui, height, EDGE, fill, |ui| {
         ui.spacing_mut().item_spacing.x = 2.;
         let mut open = None;
-        let bottom = ui.max_rect().bottom();
+        let bottom = ui.max_rect().bottom() + 1.;
+        let v = ui.visuals().clone();
+        let mut drawn = Vec::with_capacity(tabs.len());
         for t in tabs {
             let on = *current == t.is;
-            let v = ui.visuals().clone();
             let color = if on { v.strong_text_color() } else { style::secondary(&v) };
             let name = if on { widgets::strong(ui, &t.name) } else { RichText::new(&t.name).color(color) };
             let name = egui::WidgetText::from(name).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
             let count = t.count.map(|n| egui::WidgetText::from(RichText::new(super::kit::count(n as f64)).color(style::secondary(&v))).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body));
-            let wide = name.size().x + count.as_ref().map_or(0., |c| c.size().x + 6.) + 2. * EDGE;
-            let (slot, r) = ui.allocate_exact_size(egui::vec2(wide, TABS), Sense::click());
+            drawn.push((t, on, color, name, count));
+        }
+        let names: f32 = drawn.iter().map(|(_, _, _, name, _)| name.size().x).sum();
+        let counts: f32 = drawn.iter().filter_map(|(_, _, _, _, count)| count.as_ref()).map(|c| c.size().x + 6.).sum();
+        let (pad, counted) = tab_room(ui.available_width() - 2. * tabs.len() as f32, tabs.len(), names, counts);
+        for (t, on, color, name, count) in drawn {
+            let count = count.filter(|_| counted);
+            let wide = name.size().x + count.as_ref().map_or(0., |c| c.size().x + 6.) + 2. * pad;
+            let (slot, r) = ui.allocate_exact_size(egui::vec2(wide, height - 1.), Sense::click());
             r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, &t.name));
             let rect = egui::Rect::from_min_max(egui::pos2(slot.left(), bottom - TABS + 1.), egui::pos2(slot.right(), bottom));
             if on {
@@ -90,9 +114,9 @@ pub fn tabs_on<T: Copy + PartialEq>(ui: &mut egui::Ui, fill: Color32, tabs: &[Ta
             let color = if r.hovered() { v.strong_text_color() } else { color };
             let y = rect.center().y;
             let size = name.size();
-            ui.painter().galley(egui::pos2(rect.left() + EDGE, y - size.y / 2.), name, color);
+            ui.painter().galley(egui::pos2(rect.left() + pad, y - size.y / 2.), name, color);
             if let Some(c) = count {
-                ui.painter().galley(egui::pos2(rect.left() + EDGE + size.x + 6., y - c.size().y / 2.), c, color);
+                ui.painter().galley(egui::pos2(rect.left() + pad + size.x + 6., y - c.size().y / 2.), c, color);
             }
             if r.clicked() && !on {
                 *current = t.is;
@@ -122,15 +146,13 @@ pub fn tabs_on<T: Copy + PartialEq>(ui: &mut egui::Ui, fill: Color32, tabs: &[Ta
 /// A page's tabs, under its title.
 pub fn tabs<T: Copy + PartialEq>(ui: &mut egui::Ui, tabs: &[Tab<T>], current: &mut T) -> bool {
     let fill = style::page_fill(ui.visuals());
-    tabs_on(ui, fill, tabs, current, |_| {})
+    tabs_on(ui, TABS, fill, tabs, current, |_| {})
 }
 
 /// Tabs in the band over a table, on the tone of what heads it.
 pub fn tabs_over<T: Copy + PartialEq>(ui: &mut egui::Ui, tabs: &[Tab<T>], current: &mut T, row: impl FnOnce(&mut egui::Ui)) -> bool {
     let fill = style::head_fill(ui.visuals());
-    let (gap, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 5.), Sense::hover());
-    ui.painter().rect_filled(gap, 0., fill);
-    tabs_on(ui, fill, tabs, current, row)
+    tabs_on(ui, BAND, fill, tabs, current, row)
 }
 
 /// A band of buttons and filters over what they work on.
@@ -139,6 +161,21 @@ pub fn bar<R>(ui: &mut egui::Ui, row: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let (rect, r) = strip(ui, BAR, EDGE, fill, row);
     ui.painter().hline(rect.x_range(), rect.bottom() - 0.5, style::line(ui.visuals()));
     r
+}
+
+/// A band at the bottom of the room left, under a line, for what is done
+/// with what stands over it. `id` must be unique in the window.
+pub fn foot<R>(ui: &mut egui::Ui, id: &str, row: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let fill = style::head_fill(ui.visuals());
+    egui::Panel::bottom(egui::Id::unique(("manager-foot", id.to_owned())))
+        .exact_size(BAR)
+        .frame(egui::Frame::new())
+        .show(ui, |ui| {
+            let (rect, r) = strip(ui, BAR, EDGE, fill, row);
+            ui.painter().hline(rect.x_range(), rect.top() + 0.5, style::line(ui.visuals()));
+            r
+        })
+        .inner
 }
 
 /// A band of facts, each its name and its value; `row` adds what is right
@@ -200,7 +237,7 @@ pub fn panel<R>(ui: &mut egui::Ui, title: &str, row: impl FnOnce(&mut egui::Ui),
             ui.spacing_mut().item_spacing.y = 0.;
             ui.set_width(ui.available_width());
             let fill = style::head_fill(ui.visuals());
-            let (rect, ()) = strip(ui, BAND - 2., 8., fill, |ui| {
+            let (rect, ()) = strip(ui, BAND, 8., fill, |ui| {
                 ui.label(widgets::strong(ui, title));
                 right(ui, row);
             });
@@ -372,4 +409,16 @@ pub fn twist(ui: &egui::Ui, center: egui::Pos2, open: bool) {
     let pts = if open { [(-4., -2.5), (4., -2.5), (0., 2.5)] } else { [(-2.5, -4.), (2.5, 0.), (-2.5, 4.)] };
     let pts = pts.into_iter().map(|(x, y)| center + egui::vec2(x, y)).collect();
     ui.painter().add(egui::Shape::convex_polygon(pts, style::secondary(ui.visuals()), egui::Stroke::NONE));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tabs_that_do_not_fit_stand_closer_then_lose_their_counts() {
+        assert_eq!(tab_room(1000., 5, 400., 100.), (EDGE, true));
+        assert_eq!(tab_room(580., 5, 400., 100.), (8., true));
+        assert_eq!(tab_room(500., 5, 400., 100.), (10., false));
+    }
 }

@@ -1,4 +1,4 @@
-## The server pages' names, the page shown before a server answers, and the Go To palette (src/ui/pages/mod.rs).
+## The server pages' names, the page shown before a server answers, and what the search at the top lists (src/ui/pages/mod.rs).
 
 # A server's pages, in the sidebar and in page headers.
 pages-overview = Overview
@@ -27,20 +27,20 @@ pages-security = Security
 pages-connecting = Connecting…
 pages-not-set-up = This server has not been set up yet.
 
-# The fleet-wide pages, as the Go To palette lists them.
+# The fleet-wide pages, as the search lists them.
 pages-dashboard = Dashboard
 pages-alarms = Alarms
 pages-activity = Activity
 pages-console = API Console
-pages-preferences = Preferences
+pages-settings = Settings
 
 # Go To palette entries. $server is the server's name; $page a page's name.
-pages-goto-page = { $server } › { $page }
+pages-goto-page = { $page } · { $server }
 # $name is the printer's name.
-pages-goto-printer = { $server } › Printer { $name }
+pages-goto-printer = Printer { $name } · { $server }
 # $name is the volume's name.
-pages-goto-volume = { $server } › Volume { $name }
-pages-goto-mailbox = { $server } › Mailbox { $name }
-pages-goto-port = { $server } › Port { $name }
+pages-goto-volume = Volume { $name } · { $server }
+pages-goto-mailbox = Mailbox { $name } · { $server }
+pages-goto-port = Port { $name } · { $server }
 # $name is the service's name, as the server gives it.
-pages-goto-service = { $server } › { $name }
+pages-goto-service = { $name } · { $server }

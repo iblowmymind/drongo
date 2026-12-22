@@ -132,3 +132,5 @@ kit-too-many-copies = Too many copies of { $file } in { $folder }.
 kit-peak = peak { $value }
 kit-batch-change = { $batch }: { $item }
 kit-day-and-time = { $day } { $time }
+kit-clear = Clear
+grid-every-row = Every row

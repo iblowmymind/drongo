@@ -1,10 +1,10 @@
 //! Every open alarm on every server, with acknowledgement, and the ones
 //! that cleared; below, what the server logged about the one chosen.
-//! Alarm thresholds live in Preferences.
+//! Alarm thresholds live in Settings.
 
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Sort};
-use super::super::{frame, style, widgets, Managed, View};
+use super::super::{frame, widgets, Managed, View};
 use super::dashboard::{domain_choice, domain_of, page_of, severity};
 use super::log;
 use crate::alarms::{Alarm, Book, Severity};
@@ -102,7 +102,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
         frame::pane(ui, frame::At::Bottom, "alarm", 190., |ui| about(ui, servers, r, view));
     }
     if all == 0 && s.tab == Tab::Open {
-        frame::padded(ui, |ui| kit::state(ui, Some(style::ok(ui.visuals())), &t!("alarms-page-none-open")));
+        kit::nothing(ui, &t!("alarms-page-none-open"));
         return Vec::new();
     }
     let last = if s.tab == Tab::Open { t!("alarms-page-column-acknowledged") } else { t!("alarms-page-column-cleared") };

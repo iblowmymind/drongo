@@ -147,7 +147,7 @@ pub static METHODS: &[Method] = &[
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
     m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
     m("chs.domains", Scope::Read, "Every organization and domain, with how many objects each holds.", lists::chs_domains),
-    m("chs.search", Scope::Read, "Objects in every domain, or one, a page at a time {text? (part of a name or alias), organization?, domain?, kind?, order? (name, domain, organization, kind), descending?, offset?, limit? (100)} → {total, kinds: [{kind, count}], objects}.", lists::chs_search),
+    m("chs.search", Scope::Read, "Objects in every domain, or one, a page at a time {text? (part of a name or alias), organization?, domain?, kinds? ([\"User\", …], every one when left out), order? (name, domain, organization, kind), descending?, offset?, limit? (100)} → {total, kinds: [{kind, count}], objects}.", lists::chs_search),
     m("chs.reach", Scope::Read, "The groups a name is in and the file drawers it can reach, with its rights and through which member {name}.", lists::chs_reach),
     m("chs.domain.add", Scope::Admin, "Add a domain {domain: \"domain:organization\"}.", more::chs_domain_add),
     m("chs.domain.delete", Scope::Admin, "Delete a domain and its objects {domain}.", more::chs_domain_delete),
@@ -238,6 +238,8 @@ pub static METHODS: &[Method] = &[
     m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
     m("boot.preset.files", Scope::Read, "A preset's mappings {id, volume?} (its files on that volume, or on those it names): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
     m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, volume?}, replacing those with the same numbers.", boot_preset_add),
+    m("boot.profile.files", Scope::Read, "What a Boot Service profile maps {text, volume?} (its files on that volume, a plain name in whichever drawer has the file, or where its own paths say) → {files, as boot.preset.files gives them, problems: [message of each line left out]}.", boot_profile_files),
+    m("boot.profile.add", Scope::Admin, "Add a Boot Service profile's mappings {text, volume?}, replacing those with the same numbers; a plain name whose file is not on the volume is left out.", boot_profile_add),
     m("boot.numbers.add", Scope::Admin, "Map several File Service files at once {mappings: [{hardware, type, number, file}]}, replacing mappings with the same numbers: all of them, or none if one is wrong.", more::boot_numbers_add),
     m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>File) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
     m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
@@ -1170,15 +1172,51 @@ fn boot_preset(c: &Call) -> Result<(crate::boot_service::presets::Preset, Vec<cr
 
 fn boot_preset_files(c: &Call) -> Result<Value, Fault> {
     let (p, entries) = boot_preset(c)?;
-    let store = crate::store::FileStore::new(c.server.fs.shares());
-    let profile = boot_profile(c);
-    let files = entries.iter().enumerate().map(|(n, e)| {
-        let mut v = boot_entry_json(e, &store);
-        v["now"] = json!(profile.iter().find(|x| (x.number, x.xns) == (e.number, e.xns)).map(|x| &x.name));
+    let mut files = boot_offer(c, &entries, &crate::store::FileStore::new(c.server.fs.shares()));
+    for (n, v) in files.iter_mut().enumerate() {
         v["from"] = json!(p.source(n).map(|s| json!({"place": s.place, "url": s.url})));
+    }
+    Ok(files.into())
+}
+
+/// Entries that could be added, each with what its number is mapped to now.
+fn boot_offer(c: &Call, entries: &[crate::boot_service::Entry], store: &crate::store::FileStore) -> Vec<Value> {
+    let profile = boot_profile(c);
+    let offer = |e: &crate::boot_service::Entry| {
+        let mut v = boot_entry_json(e, store);
+        v["now"] = json!(profile.iter().find(|x| (x.number, x.xns) == (e.number, e.xns)).map(|x| &x.name));
         v
-    });
-    Ok(files.collect())
+    };
+    entries.iter().map(offer).collect()
+}
+
+/// The entries of the profile `text`, on `volume` if it is given, and the
+/// message of each line left out.
+fn boot_given_profile(c: &Call, store: &crate::store::FileStore) -> Result<(Vec<crate::boot_service::Entry>, Vec<String>), Fault> {
+    let volume = c.text_or("volume", "")?;
+    let (mut entries, problems) = crate::boot_service::parse_profile(c.text("text")?);
+    for e in entries.iter_mut().filter(|_| !volume.is_empty()) {
+        e.place(volume, store);
+    }
+    Ok((entries, problems))
+}
+
+fn boot_profile_files(c: &Call) -> Result<Value, Fault> {
+    let store = crate::store::FileStore::new(c.server.fs.shares());
+    let (entries, problems) = boot_given_profile(c, &store)?;
+    Ok(json!({"files": boot_offer(c, &entries, &store), "problems": problems}))
+}
+
+fn boot_profile_add(c: &Call) -> Result<Value, Fault> {
+    let store = crate::store::FileStore::new(c.server.fs.shares());
+    let (entries, _) = boot_given_profile(c, &store)?;
+    let lines: Vec<String> = entries.iter().filter(|e| e.name.starts_with('[')).map(crate::boot_service::Entry::line).collect();
+    if lines.is_empty() {
+        return Err(refused("None of the profile's files is on the File Service."));
+    }
+    c.server.boot.merge_entries(crate::boot_service::PROFILE_FILE, &lines, None).map_err(refused)?;
+    c.server.reload_boot_profile();
+    Ok(json!({"mappings": lines.len()}))
 }
 
 fn boot_preset_add(c: &Call) -> Result<Value, Fault> {

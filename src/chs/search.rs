@@ -26,22 +26,13 @@ pub struct Query {
     /// Empty: every one.
     pub organization: String,
     pub domain: String,
-    pub kind: KindIs,
+    /// The properties of the kinds wanted (`xns::KINDS`), None for an
+    /// object of none of them; empty: every one.
+    pub kinds: Vec<Option<u32>>,
     pub order: Order,
     pub descending: bool,
     pub offset: usize,
     pub limit: usize,
-}
-
-/// The kind of object wanted.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum KindIs {
-    #[default]
-    Any,
-    /// The kind whose property this is (`xns::KINDS`).
-    Property(u32),
-    /// None of the kinds `xns::KINDS` lists.
-    Unknown,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,9 +47,9 @@ pub struct Hit {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Page {
-    /// How many objects of the kind wanted match.
+    /// How many objects of the kinds wanted match.
     pub total: usize,
-    /// How many of each kind match, whatever kind is wanted.
+    /// How many of each kind match, whatever kinds are wanted.
     pub kinds: Vec<(Option<u32>, usize)>,
     pub hits: Vec<Hit>,
 }
@@ -112,14 +103,12 @@ impl Database {
         let kinds: Vec<(Option<u32>, usize)> = counts
             .query_map(rusqlite::params_from_iter(given.iter()), |r| Ok((property_of(r.get(0)?), usize::try_from(r.get::<_, i64>(1)?).unwrap_or(0))))?
             .collect::<std::result::Result<_, _>>()?;
-        let (only, total) = match q.kind {
-            KindIs::Any => (String::new(), kinds.iter().map(|k| k.1).sum()),
-            KindIs::Unknown => ("WHERE rank IS NULL".to_string(), kinds.iter().filter(|k| k.0.is_none()).map(|k| k.1).sum()),
-            KindIs::Property(p) => {
-                let rank = KINDS.iter().position(|(k, _)| *k == p).map_or(-1, |r| r as i64);
-                (format!("WHERE rank = {rank}"), kinds.iter().filter(|k| k.0 == Some(p)).map(|k| k.1).sum())
-            }
-        };
+        let wanted = |k: &Option<u32>| q.kinds.is_empty() || q.kinds.contains(k);
+        let total = kinds.iter().filter(|(k, _)| wanted(k)).map(|(_, n)| n).sum();
+        // An object of no kind is after every rank.
+        let ranks = KINDS.iter().map(|(p, _)| Some(*p)).chain([None]).enumerate().filter(|(_, k)| wanted(k));
+        let only = ranks.map(|(rank, _)| rank.to_string()).collect::<Vec<_>>().join(",");
+        let unknown = KINDS.len();
         let way = if q.descending { "DESC" } else { "ASC" };
         let order = match q.order {
             Order::Name => format!("name {way}, domain, organization"),
@@ -127,7 +116,7 @@ impl Database {
             Order::Organization => format!("organization {way}, domain, name"),
             Order::Kind => format!("rank IS NULL, rank {way}, name, domain, organization"),
         };
-        let mut page = c.prepare(&format!("{base} SELECT id, organization, domain, name, rank, named FROM hit {only} ORDER BY {order} LIMIT {} OFFSET {}", q.limit, q.offset))?;
+        let mut page = c.prepare(&format!("{base} SELECT id, organization, domain, name, rank, named FROM hit WHERE COALESCE(rank, {unknown}) IN ({only}) ORDER BY {order} LIMIT {} OFFSET {}", q.limit, q.offset))?;
         let rows: Vec<(i64, Name, Option<i64>, bool)> = page
             .query_map(rusqlite::params_from_iter(given.iter()), |r| Ok((r.get(0)?, Name { organization: r.get(1)?, domain: r.get(2)?, object: r.get(3)? }, r.get(4)?, r.get(5)?)))?
             .collect::<std::result::Result<_, _>>()?;

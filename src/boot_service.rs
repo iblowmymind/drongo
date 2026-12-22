@@ -26,6 +26,7 @@
 pub mod presets;
 pub mod requests;
 
+use crate::store::{FileStore, Request};
 use crate::BootFile;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -68,6 +69,24 @@ impl Entry {
             FileType::Boot => "Boot",
         };
         format!("Key: {} {kind} {:o} {}", self.hardware, self.number, self.name)
+    }
+
+    /// Put its file on `volume`: a path keeps its drawer, and a plain name,
+    /// as in the profile of a Services boot server, becomes the path of the
+    /// file of that name on the volume. It stays plain when there is none.
+    pub fn place(&mut self, volume: &str, store: &FileStore) {
+        let volume = volume.split(':').next().unwrap_or(volume).trim();
+        let path = self.name.split_once(']').map_or(self.name.as_str(), |(_, path)| path);
+        if path.starts_with('<') {
+            self.name = format!("[{volume}]{path}");
+            return;
+        }
+        let anywhere = Request { comps: vec!["*".into(), path.to_string()], version: String::new() };
+        if let Some(f) = store.lookup(Some(volume), &anywhere).into_iter().find(|f| f.name.eq_ignore_ascii_case(path)) {
+            let (drawer, folders) = f.dirs.split_first().map_or(("", &[][..]), |(d, rest)| (d.as_str(), rest));
+            let folders: String = folders.iter().map(|d| format!("{d}>")).collect();
+            self.name = format!("[{volume}]<{drawer}>{folders}{}", f.name);
+        }
     }
 }
 

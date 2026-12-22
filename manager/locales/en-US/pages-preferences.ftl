@@ -1,6 +1,6 @@
-## The manager's Preferences page (src/ui/pages/preferences.rs).
+## The manager's Settings page (src/ui/pages/preferences.rs).
 
-preferences-title = Preferences
+preferences-title = Settings
 preferences-interval = Check Every
 # The unit after the number of seconds; begins with a space.
 preferences-seconds = seconds

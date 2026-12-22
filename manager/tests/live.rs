@@ -279,7 +279,7 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     assert!(found.entries.iter().any(|e| e.drawer == "Designs" && e.member.starts_with("Bob Burns")), "{found:?}");
     let reach = model::parse::<model::Reach>("chs.reach", call(&mut c, "chs.reach", json!({"name": "Bob Burns"}))).unwrap();
     assert!(reach.drawers.iter().any(|d| d.drawer == "Designs" && !d.owner), "{reach:?}");
-    let page = model::parse::<model::SearchPage>("chs.search", call(&mut c, "chs.search", json!({"text": "Burns", "organization": "", "domain": "", "kind": "User", "order": "name", "descending": false, "offset": 0, "limit": 200}))).unwrap();
+    let page = model::parse::<model::SearchPage>("chs.search", call(&mut c, "chs.search", json!({"text": "Burns", "organization": "", "domain": "", "kinds": ["User"], "order": "name", "descending": false, "offset": 0, "limit": 200}))).unwrap();
     assert_eq!((page.total, page.objects.len()), (1, 1), "{page:?}");
     let top = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": ""}))).unwrap();
     assert!(top.iter().any(|f| f.name == "Designs" && f.is_directory));
@@ -346,6 +346,12 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     call(&mut c, "boot.preset.add", preset);
     let added = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     assert!(files.iter().all(|f| added.profile.iter().any(|e| e.name == f.entry.name)));
+
+    // A profile's plain names are looked for on the volume given.
+    let profile = json!({"text": "Key: DLion Boot 25200007000 Nowhere.boot\nKey: DLion Germ 25200007030 <Boot>DLion.germ\n", "volume": vol});
+    let offered = model::parse::<model::ProfileFiles>("boot.profile.files", call(&mut c, "boot.profile.files", profile.clone())).unwrap();
+    assert_eq!((offered.files.len(), offered.files[0].entry.name.as_str(), offered.problems.len()), (2, "Nowhere.boot", 0));
+    call(&mut c, "boot.profile.add", profile);
 
     // Mailboxes, for registered users only.
     call(&mut c, "chs.user.add", json!({"name": "Alice Ames", "password": "secret"}));

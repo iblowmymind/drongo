@@ -2,11 +2,13 @@
 //! over each, and the chosen one's settings beside the traffic.  A port
 //! changes only while the service is stopped.
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use super::services::Health;
 use crate::model::{Port, RunState, TcpEntry};
+use crate::saved::Tab;
 use eframe::egui;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -270,7 +272,7 @@ fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, runni
     frame::pane(ui, frame::At::Left, "port-form", room, |ui| {
         egui::ScrollArea::vertical().id_salt("port-form").auto_shrink([false, false]).show(ui, |ui| {
             frame::padded(ui, |ui| {
-                ui.add_enabled_ui(may, |ui| form(ui, "port", &mut st.edit.now));
+                ui.add_enabled_ui(may, |ui| form(ui, here, "port", &mut st.edit.now));
             });
         });
     });
@@ -279,7 +281,7 @@ fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, runni
 }
 
 /// A port's settings, in two columns.
-fn form(ui: &mut egui::Ui, id: &str, e: &mut Edit) {
+fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
     const WIDE: f32 = 200.;
     frame::row_shares(ui, &[1.1, 1.], |ui, n| match n {
         0 => widgets::form(ui, &format!("{id}-0"), |ui| {
@@ -291,7 +293,7 @@ fn form(ui: &mut egui::Ui, id: &str, e: &mut Edit) {
             text(ui, t!("ecs-row-line-number"), &mut e.line, String::new());
             widgets::row(ui, &t!("ecs-row-use"), |ui| frame::setting(ui, &format!("{id}-use"), WIDE, &mut e.usage, USES, use_label));
             text(ui, t!("ecs-row-host"), &mut e.host, t!("ecs-host-hint"));
-            text(ui, t!("ecs-row-access"), &mut e.access, t!("ecs-access-hint"));
+            widgets::row(ui, &t!("ecs-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(Tab::Groups), &t!("ecs-access-hint")));
         }),
         _ => widgets::form(ui, &format!("{id}-1"), |ui| {
             const WIDE: f32 = 130.;
@@ -317,7 +319,7 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     widgets::dialog(&t!("ecs-add-port-title"), &mut open).default_width(660.).show(ctx, |ui| {
-        form(ui, "new-port", e);
+        form(ui, here, "new-port", e);
         ui.add_space(8.);
         match widgets::dialog_buttons(ui, &t!("ecs-add-button"), e.complete(), false) {
             Some(true) => {

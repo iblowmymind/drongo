@@ -4,7 +4,7 @@
 //! one name can reach.
 
 use super::{bad, ch, refused, Call, Fault};
-use crate::chs::search::{KindIs, Order, Query};
+use crate::chs::search::{Order, Query};
 use crate::chs::{covers, item_string, property, AccessList, Name, Scope};
 use crate::volumes::{rights, Entries, Grant, EVERYONE};
 use crate::xns::KINDS;
@@ -32,11 +32,20 @@ fn kind_text(kind: Option<u32>) -> &'static str {
     kind.and_then(|p| KINDS.iter().find(|(k, _)| *k == p)).map_or(OTHER, |(_, name)| name)
 }
 
+/// The property of the kind a call names; None for `OTHER`.
+fn kind_named(v: &Value) -> Result<Option<u32>, Fault> {
+    let k = v.as_str().ok_or_else(|| bad("a kind of object must be a string"))?;
+    if k == OTHER {
+        return Ok(None);
+    }
+    KINDS.iter().find(|(_, name)| name.eq_ignore_ascii_case(k)).map(|(p, _)| Some(*p)).ok_or_else(|| bad(format!("no kind of object \"{k}\"")))
+}
+
 pub fn chs_search(c: &Call) -> Result<Value, Fault> {
-    let kind = match c.text_or("kind", "")? {
-        "" => KindIs::Any,
-        OTHER => KindIs::Unknown,
-        k => KindIs::Property(KINDS.iter().find(|(_, name)| name.eq_ignore_ascii_case(k)).ok_or_else(|| bad(format!("no kind of object \"{k}\"")))?.0),
+    let kinds = match c.params.get("kinds") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(all)) => all.iter().map(kind_named).collect::<Result<_, _>>()?,
+        Some(_) => return Err(bad("\"kinds\" must be a list of kinds")),
     };
     let order = match c.text_or("order", "name")? {
         "name" => Order::Name,
@@ -50,7 +59,7 @@ pub fn chs_search(c: &Call) -> Result<Value, Fault> {
         text: c.text_or("text", "")?.to_string(),
         organization: c.text_or("organization", "")?.to_string(),
         domain: c.text_or("domain", "")?.to_string(),
-        kind,
+        kinds,
         order,
         descending: c.flag("descending")?.unwrap_or(false),
         offset,

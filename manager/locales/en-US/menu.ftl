@@ -2,7 +2,6 @@
 
 menu-file = File
 menu-view = View
-menu-server = Server
 menu-tools = Tools
 menu-help = Help
 menu-edit = Edit
@@ -11,9 +10,7 @@ menu-window = Window
 menu-add-server = Add Server…
 menu-edit-server = Edit Server…
 menu-remove-server = Remove Server…
-# On macOS, in the application menu.
 menu-settings = Settings…
-menu-preferences = Preferences…
 menu-quit-app = Quit Drongo Manager
 menu-quit = Quit
 # When the manager is inside another program's window.
@@ -22,7 +19,7 @@ menu-close-app = Close Drongo Manager
 menu-dashboard = Dashboard
 menu-alarms = Alarms
 menu-activity = Activity
-menu-go-to = Go To…
+menu-search = Search
 menu-refresh = Refresh
 
 menu-api-console = API Console

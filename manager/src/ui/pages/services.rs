@@ -103,7 +103,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         sort.apply(&mut rows, |(h, s), c| match c {
             0 => kit::SortKey::Number(f64::from(*h as u8)),
             1 => kit::text_key(&s.name),
-            2 => kit::text_key(&s.acronym),
             _ => kit::text_key(&condition(here, s)),
         });
     }
@@ -125,7 +124,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             log::table(ui, "service-events", &about, None);
         });
     }
-    let columns = [Col::new(t!("services-column-state"), 100.), Col::new(t!("services-column-service"), 270.), Col::new("", 70.), Col::rest(t!("services-column-condition"))];
+    let columns = [Col::new(t!("services-column-state"), 100.), Col::new(t!("services-column-service"), 270.), Col::rest(t!("services-column-condition"))];
     let mut marked = st.sort.unwrap_or(kit::Sort { column: usize::MAX, descending: false });
     let clicked = Grid::new("services", &columns).sort(&mut marked).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some((h, s)) = rows.get(r) else { return };
@@ -134,7 +133,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             0 => h.show(ui),
             1 if off => drop(widgets::quiet(ui, &s.name)),
             1 => drop(ui.label(widgets::strong(ui, &s.name))),
-            2 => drop(widgets::quiet(ui, &s.acronym)),
             _ => {
                 let text = condition(here, s);
                 ui.label(RichText::new(&text).color(style::warn(ui.visuals()))).on_hover_text(text);

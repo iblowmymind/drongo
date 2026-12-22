@@ -2,12 +2,14 @@
 //! Configuration counts them, and its configuration (the mail clerk who
 //! receives what an 860 sends, and the port it answers calls on).
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here};
 use super::super::{frame, style, widgets};
 use super::rbs::{duplex_label, is_address, speed_label};
 use crate::fleet::Allowed;
 use crate::model::{GatewayLine, GwsConfig, GwsStatus, RunState, Statistic};
+use crate::saved::Tab;
 use eframe::egui;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -207,7 +209,7 @@ fn config_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &GwsStatus
         ui.add_enabled_ui(may, |ui| {
             frame::row_of(ui, 2, |ui, n| match n {
                 0 => widgets::form(ui, "gws-config-a", |ui| {
-                    widgets::row(ui, &t!("gws-row-clerk"), |ui| ui.add(widgets::text_edit(&mut e.clerk).desired_width(260.)));
+                    widgets::row(ui, &t!("gws-row-clerk"), |ui| entries::field(ui, here, &mut e.clerk, 260., Takes::One(Tab::Users)));
                     widgets::row(ui, &t!("gws-row-address"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("gws-address-placeholder")).desired_width(260.)));
                 }),
                 _ => widgets::form(ui, "gws-config-b", |ui| {

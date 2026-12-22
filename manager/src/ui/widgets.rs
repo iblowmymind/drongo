@@ -62,12 +62,6 @@ pub fn quiet(ui: &mut egui::Ui, text: impl Into<RichText>) -> egui::Response {
     let color = style::secondary(ui.visuals());
     ui.label(text.into().color(color))
 }
-/// The title of a section or a side panel: a size up from the text, in
-/// the strong colour.
-pub fn title_label(ui: &mut egui::Ui, title: &str) {
-    let color = ui.visuals().strong_text_color();
-    ui.label(RichText::new(title).size(style::TITLE).color(color));
-}
 
 /// A panel of things that belong together, under its title if it has one.
 pub fn card<R>(ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
@@ -392,18 +386,4 @@ pub fn lamp(painter: &egui::Painter, center: egui::Pos2, lit: Option<Color32>, u
 /// that suits a title bar.
 pub fn window_title(title: &str) -> RichText {
     RichText::new(title).heading().size(15.)
-}
-
-/// The top bar's search field: a field-shaped button that opens the Go To
-/// palette.
-pub fn search_field(ui: &mut egui::Ui, placeholder: &str, width: f32) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, style::CONTROL), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, placeholder));
-    if ui.is_rect_visible(rect) {
-        let v = ui.visuals();
-        let stroke = if response.hovered() { v.widgets.hovered.bg_stroke } else { style::field_stroke(v) };
-        ui.painter().rect(rect, style::RADIUS, style::field_fill(v), stroke, egui::StrokeKind::Inside);
-        ui.painter().text(rect.left_center() + egui::vec2(8., 0.), egui::Align2::LEFT_CENTER, placeholder, egui::TextStyle::Body.resolve(ui.style()), v.weak_text_color());
-    }
-    response.on_hover_cursor(egui::CursorIcon::Text)
 }

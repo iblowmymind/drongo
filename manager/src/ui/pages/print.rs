@@ -2,6 +2,7 @@
 //! below them the chosen one's queue, history, files, settings and
 //! statistics.
 
+use super::super::entries::{self, Takes};
 use super::super::autoprint;
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
@@ -9,6 +10,7 @@ use super::super::{frame, style, widgets};
 use files::Files;
 use crate::fleet::Allowed;
 use crate::model::{Job, JobStatus, Pdf, Power, PrintFile, PrintStatistics, Printer, PrinterSettings, Priority, TargetAnswer, RunState, Switch};
+use crate::saved::Tab as Entries;
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use settings::{model_label, paper_label};
@@ -553,7 +555,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         Dialog::Directory { printer, path, user, password } => {
             let a = ask(ctx, &t!("print-row-directory"), &t!("print-set-button"), true, false, |ui| {
                 field(ui, &t!("print-directory-path"), path);
-                field(ui, &t!("print-directory-user"), user);
+                widgets::row(ui, &t!("print-directory-user"), |ui| entries::field(ui, here, user, 260., Takes::One(Entries::Users)));
                 secret(ui, &t!("print-password"), password);
             });
             if a == Some(true) {
@@ -562,7 +564,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             a
         }
         Dialog::Target { printer, target } => {
-            let a = ask(ctx, &t!("print-row-target"), &t!("print-set-button"), true, false, |ui| drop(field(ui, &t!("print-target-name"), target)));
+            let a = ask(ctx, &t!("print-row-target"), &t!("print-set-button"), true, false, |ui| widgets::row(ui, &t!("print-target-name"), |ui| entries::field(ui, here, target, 260., Takes::One(Entries::Printers))));
             if a == Some(true) {
                 st.target.change(here.conn, t!("print-set-target"), "print.printer.target", json!({"name": printer, "target": target.trim()}));
             }

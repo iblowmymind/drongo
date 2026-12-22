@@ -1,11 +1,13 @@
 //! The Mail Service: the mailboxes, how much each holds, and the messages
 //! in the one chosen.
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{Envelope, Mailbox};
+use crate::saved::Tab;
 use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
@@ -141,7 +143,7 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     widgets::dialog(&t!("mail-add-mailbox-title"), &mut open).show(ctx, |ui| {
-        widgets::form(ui, "mbox", |ui| widgets::row(ui, &t!("mail-user-label"), |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
+        widgets::form(ui, "mbox", |ui| widgets::row(ui, &t!("mail-user-label"), |ui| entries::field(ui, here, name, 260., Takes::One(Tab::Users))));
         match widgets::dialog_buttons(ui, &t!("mail-add-button"), !name.trim().is_empty(), false) {
             Some(true) => {
                 here.change(t!("mail-added-mailbox", name = name.trim()), "mail.mailbox.add", json!({"name": name.trim()}));

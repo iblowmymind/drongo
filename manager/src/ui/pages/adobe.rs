@@ -4,12 +4,14 @@
 //! systems and field list changes come from description files, in the
 //! Executive.
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use super::rbs::report;
 use crate::fleet::Allowed;
 use crate::model::{AdobeSystems, ArField, ArSystem, RunState, Text};
+use crate::saved::Tab as Entries;
 use eframe::egui;
 use serde_json::{json, Map, Value};
 use std::time::Duration;
@@ -250,7 +252,7 @@ fn system_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, x: &ArSystem,
         st.stale = true;
     }
     match st.tab {
-        Tab::Settings => frame::padded(ui, |ui| settings(ui, &mut st.edit.now, x, may)),
+        Tab::Settings => frame::padded(ui, |ui| settings(ui, here, &mut st.edit.now, x, may)),
         Tab::Fields => fields(ui, &x.fields),
         Tab::Description => {
             let allowed = here.allowed("adobe.system.description");
@@ -271,13 +273,13 @@ fn system_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, x: &ArSystem,
     st.tab = to;
 }
 
-fn settings(ui: &mut egui::Ui, e: &mut Edit, x: &ArSystem, may: bool) {
+fn settings(ui: &mut egui::Ui, here: &mut Here, e: &mut Edit, x: &ArSystem, may: bool) {
     frame::row_of(ui, 2, |ui, n| match n {
         0 => widgets::form(ui, "adobe-settings-a", |ui| {
             let text = |ui: &mut egui::Ui, label: String, value: &mut String, width: f32, hint: String| {
                 widgets::row(ui, &label, |ui| ui.add_enabled(may, widgets::text_edit(value).hint_text(hint).desired_width(width)));
             };
-            text(ui, t!("adobe-row-host"), &mut e.host, 260., String::new());
+            widgets::row(ui, &t!("adobe-row-host"), |ui| ui.add_enabled_ui(may, |ui| entries::field(ui, here, &mut e.host, 260., Takes::One(Entries::Volumes))));
             text(ui, t!("adobe-row-directory"), &mut e.directory, 260., String::new());
             text(ui, t!("adobe-row-next-submit"), &mut e.next_submit, 100., String::new());
             text(ui, t!("adobe-row-start"), &mut e.start, 100., t!("adobe-time-placeholder"));

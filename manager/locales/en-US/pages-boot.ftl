@@ -104,3 +104,18 @@ boot-preset-own = { $count ->
    *[other] { $count } files from your own disks
 }
 boot-preset-added = Added { $preset }
+
+## Adding the mappings of a BootService.profile on this computer.
+boot-add-profile = Add from BootService.profile…
+boot-add-profile-title = Add from BootService.profile
+boot-profile-path = Path to BootService.profile
+boot-profile-pick = BootService.profile
+boot-profile-left-out = { $count ->
+    [one] { $count } file is not on this volume and is left out
+   *[other] { $count } files are not on this volume and are left out
+}
+# The lines themselves show when the pointer is over this.
+boot-profile-problems = { $count ->
+    [one] { $count } line can't be used
+   *[other] { $count } lines can't be used
+}

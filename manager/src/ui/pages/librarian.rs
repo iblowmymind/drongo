@@ -2,11 +2,13 @@
 //! Librarian checks out and in), and below them the chosen one's
 //! libjects, who may read and write them, and how they are backed up.
 
+use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{LibBackup, LibDatabase, Libject, Libjects, RunState};
+use crate::saved::Tab as Entries;
 use eframe::egui;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -243,12 +245,12 @@ fn database_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, d: &LibData
     st.tab = to;
 }
 
-fn settings(ui: &mut egui::Ui, here: &Here, e: &mut Edit) {
+fn settings(ui: &mut egui::Ui, here: &mut Here, e: &mut Edit) {
     const WIDE: f32 = 280.;
     ui.add_enabled_ui(here.may("librarian.database.set"), |ui| {
         widgets::form(ui, "lib-settings", |ui| {
-            widgets::row(ui, &t!("lib-row-readers"), |ui| ui.add(widgets::text_edit(&mut e.readers).desired_width(WIDE)));
-            widgets::row(ui, &t!("lib-row-writers"), |ui| ui.add(widgets::text_edit(&mut e.writers).desired_width(WIDE)));
+            widgets::row(ui, &t!("lib-row-readers"), |ui| entries::field(ui, here, &mut e.readers, WIDE, Takes::One(Entries::Groups)));
+            widgets::row(ui, &t!("lib-row-writers"), |ui| entries::field(ui, here, &mut e.writers, WIDE, Takes::One(Entries::Groups)));
             widgets::row(ui, &t!("lib-row-authentication"), |ui| frame::choice(ui, "lib-auth", WIDE, &mut e.strong, &[true, false].map(|s| (s, authentication_label(s)))));
             widgets::row(ui, &t!("lib-row-backup-path"), |ui| ui.add(widgets::text_edit(&mut e.backup_path).desired_width(WIDE)));
             widgets::row(ui, &t!("lib-row-versions"), |ui| ui.add(widgets::text_edit(&mut e.versions).desired_width(60.)));

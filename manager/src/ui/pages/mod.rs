@@ -9,6 +9,7 @@ pub mod backup;
 pub mod boot;
 pub mod boot_add;
 pub mod boot_presets;
+mod boot_profile;
 pub mod browse;
 pub mod chs;
 pub mod cms;
@@ -263,19 +264,19 @@ pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
     });
 }
 
-/// One place the Go To palette can take you.
+/// One place the search at the top can take you.
 pub struct Entry {
     pub text: String,
     pub view: View,
 }
 
-pub fn palette_entries(servers: &[Managed]) -> Vec<Entry> {
+pub fn search_entries(servers: &[Managed]) -> Vec<Entry> {
     let mut out: Vec<Entry> = [
         (t!("pages-dashboard"), View::Dashboard),
         (t!("pages-alarms"), View::Alarms),
         (t!("pages-activity"), View::Activity),
         (t!("pages-console"), View::Console),
-        (t!("pages-preferences"), View::Preferences),
+        (t!("pages-settings"), View::Settings),
     ]
     .into_iter()
     .map(|(text, view)| Entry { text, view })

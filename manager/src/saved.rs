@@ -23,11 +23,37 @@ pub struct SavedServer {
 pub struct Search {
     pub name: String,
     pub text: String,
-    /// The kind of object, as the server calls it; empty is every kind.
-    pub kind: String,
+    /// The tab it is on.
+    #[serde(rename = "kind")]
+    pub tab: Tab,
     /// Where it looks; both empty is everywhere.
     pub organization: String,
     pub domain: String,
+}
+
+/// The tabs of the Clearinghouse's objects.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Tab {
+    #[serde(rename = "User")]
+    Users,
+    #[serde(rename = "Group")]
+    Groups,
+    #[serde(rename = "Workstation")]
+    Workstations,
+    #[serde(rename = "Server")]
+    Servers,
+    #[serde(rename = "File Service")]
+    Volumes,
+    #[serde(rename = "Print Service")]
+    Printers,
+    #[serde(rename = "Authentication Service")]
+    Services,
+    #[serde(rename = "RS232C Port")]
+    Connections,
+    /// Also for a kind with no tab of its own.
+    #[default]
+    #[serde(rename = "", other)]
+    All,
 }
 
 /// What the manager does with each document a printer prints: nothing

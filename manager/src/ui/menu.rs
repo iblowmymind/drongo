@@ -6,7 +6,6 @@
 //! labels and the in-window key handling alike. The Edit menu (Cut, Copy,
 //! Paste, Select All) acts on the text field with focus, in both.
 
-use super::pages::Page;
 use super::widgets;
 use eframe::egui;
 
@@ -38,15 +37,13 @@ pub enum MenuAction {
     AddServer,
     EditServer,
     RemoveServer,
-    Preferences,
+    Settings,
     Quit,
     Dashboard,
     Alarms,
     Activity,
-    GoTo,
+    Search,
     Refresh,
-    /// A page of the server shown.
-    Page(Page),
     ApiConsole,
     About,
 }
@@ -59,18 +56,17 @@ impl MenuAction {
         let mac = cfg!(target_os = "macos");
         Some(match self {
             MenuAction::AddServer => "CmdOrCtrl+Shift+N",
-            MenuAction::GoTo => "CmdOrCtrl+K",
+            MenuAction::Search => "CmdOrCtrl+K",
             MenuAction::Refresh => "F5",
             MenuAction::Dashboard => "CmdOrCtrl+1",
             MenuAction::Alarms => "CmdOrCtrl+2",
             MenuAction::Activity => "CmdOrCtrl+3",
-            MenuAction::Preferences if mac => "CmdOrCtrl+,",
+            MenuAction::Settings if mac => "CmdOrCtrl+,",
             MenuAction::Quit if mac => "CmdOrCtrl+Q",
             MenuAction::EditServer
             | MenuAction::RemoveServer
-            | MenuAction::Preferences
+            | MenuAction::Settings
             | MenuAction::Quit
-            | MenuAction::Page(_)
             | MenuAction::ApiConsole
             | MenuAction::About => return None,
         })
@@ -83,7 +79,7 @@ impl MenuAction {
 
     /// Commands macOS keeps in the application menu instead of the bar.
     fn in_app_menu(self) -> bool {
-        matches!(self, MenuAction::About | MenuAction::Preferences | MenuAction::Quit)
+        matches!(self, MenuAction::About | MenuAction::Settings | MenuAction::Quit)
     }
 }
 
@@ -107,7 +103,7 @@ fn parse_accelerator(accelerator: &str) -> Option<egui::KeyboardShortcut> {
 /// What the menus show: the commands that apply, and ticks.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MenuState {
-    /// A server's page is shown, so the server commands apply to it.
+    /// A server's page is shown, so Edit and Remove Server apply to it.
     pub server: bool,
     pub bar: Bar,
     /// The language shown, so a change renames the native menu's items.
@@ -133,7 +129,7 @@ fn menus(st: &MenuState) -> Vec<(String, Vec<Node>)> {
         item(MenuAction::EditServer, t!("menu-edit-server"), st.server),
         item(MenuAction::RemoveServer, t!("menu-remove-server"), st.server),
         Node::Separator,
-        item(MenuAction::Preferences, if st.bar == Bar::Native { t!("menu-settings") } else { t!("menu-preferences") }, true),
+        item(MenuAction::Settings, t!("menu-settings"), true),
         Node::Separator,
         item(
             MenuAction::Quit,
@@ -150,13 +146,12 @@ fn menus(st: &MenuState) -> Vec<(String, Vec<Node>)> {
         item(MenuAction::Alarms, t!("menu-alarms"), true),
         item(MenuAction::Activity, t!("menu-activity"), true),
         Node::Separator,
-        item(MenuAction::GoTo, t!("menu-go-to"), true),
+        item(MenuAction::Search, t!("menu-search"), true),
         item(MenuAction::Refresh, t!("menu-refresh"), true),
     ];
-    let server = Page::ALL.iter().map(|&p| item(MenuAction::Page(p), p.label(), st.server)).collect();
     let tools = vec![item(MenuAction::ApiConsole, t!("menu-api-console"), true)];
     let help = vec![item(MenuAction::About, t!("menu-about"), true)];
-    vec![(t!("menu-file"), file), (t!("menu-view"), view), (t!("menu-server"), server), (t!("menu-tools"), tools), (t!("menu-help"), help)]
+    vec![(t!("menu-file"), file), (t!("menu-view"), view), (t!("menu-tools"), tools), (t!("menu-help"), help)]
 }
 
 /// Every item that can be chosen now.
@@ -507,7 +502,7 @@ mod native {
                 };
                 (action, MenuItem::new(text, enabled, accelerator(action)))
             };
-            let app = vec![app_item(MenuAction::About), app_item(MenuAction::Preferences), app_item(MenuAction::Quit)];
+            let app = vec![app_item(MenuAction::About), app_item(MenuAction::Settings), app_item(MenuAction::Quit)];
             let [about, settings, quit] = [&app.first()?.1, &app.get(1)?.1, &app.get(2)?.1];
             let app_menu = Submenu::with_items(
                 t!("app-title"),
@@ -736,7 +731,7 @@ mod tests {
             assert_eq!(press(egui::Key::K, egui::Modifiers::COMMAND, &state()), None);
             return;
         }
-        assert_eq!(press(egui::Key::K, egui::Modifiers::COMMAND, &state()), Some(MenuAction::GoTo));
+        assert_eq!(press(egui::Key::K, egui::Modifiers::COMMAND, &state()), Some(MenuAction::Search));
         assert_eq!(press(egui::Key::N, egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, &state()), Some(MenuAction::AddServer));
         assert_eq!(press(egui::Key::F5, egui::Modifiers::NONE, &state()), Some(MenuAction::Refresh));
     }

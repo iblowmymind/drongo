@@ -3,6 +3,7 @@
 //! at the foot.  Pages live in `pages`; what they share in `kit`.
 
 pub mod autoprint;
+pub mod entries;
 pub mod frame;
 pub mod grid;
 pub mod icons;
@@ -52,7 +53,7 @@ pub enum View {
     Alarms,
     Activity,
     Console,
-    Preferences,
+    Settings,
     Server(usize, Page),
 }
 
@@ -60,6 +61,8 @@ pub enum View {
 pub struct Managed {
     pub conn: Connection,
     pub pages: pages::ServerPages,
+    /// What its pages' fields for a Clearinghouse name offer.
+    finder: entries::Finder,
     /// Its name in the Clearinghouse as last seen (`SavedServer::name`),
     /// for while it does not answer.
     known: String,
@@ -104,11 +107,14 @@ struct AddServer {
     editing: Option<usize>,
 }
 
-/// The Go To palette.
+/// The search field at the top.
 #[derive(Default)]
-struct Palette {
-    query: String,
+struct SearchBox {
+    text: String,
+    /// The result Enter goes to.
     chosen: usize,
+    /// Its results are shown.
+    open: bool,
 }
 
 pub struct App {
@@ -121,7 +127,7 @@ pub struct App {
     toasts: Vec<Toast>,
     confirm: Option<Confirm>,
     add: Option<AddServer>,
-    palette: Option<Palette>,
+    search: SearchBox,
     global: pages::Global,
     wake: Waker,
     /// The last time alarms were worked out.
@@ -183,7 +189,7 @@ impl App {
             toasts,
             confirm: None,
             add: None,
-            palette: None,
+            search: SearchBox::default(),
             global: pages::Global::default(),
             wake,
             judged: None,
@@ -216,7 +222,7 @@ impl App {
 
     fn open(&mut self, s: &SavedServer) {
         let conn = Connection::open(s.label.clone(), Endpoint { address: s.address.clone(), token: s.token.clone() }, self.interval(), self.wake.clone());
-        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), known: s.name.clone(), autoprint: autoprint::AutoPrint::default() });
+        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), finder: entries::Finder::default(), known: s.name.clone(), autoprint: autoprint::AutoPrint::default() });
     }
 
     fn save(&mut self) {
@@ -334,7 +340,7 @@ impl App {
         use menu::MenuAction as M;
         let current = match self.view {
             View::Server(i, _) => Some(i),
-            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => None,
+            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => None,
         };
         match a {
             M::AddServer => self.add = Some(AddServer::default()),
@@ -348,18 +354,13 @@ impl App {
                     self.confirm = Some(Confirm::forget(&m.conn.label));
                 }
             }
-            M::Preferences => self.view = View::Preferences,
+            M::Settings => self.view = View::Settings,
             M::Quit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
             M::Dashboard => self.view = View::Dashboard,
             M::Alarms => self.view = View::Alarms,
             M::Activity => self.view = View::Activity,
-            M::GoTo => self.palette = if self.palette.is_some() { None } else { Some(Palette::default()) },
+            M::Search => ctx.memory_mut(|m| m.request_focus(search_id())),
             M::Refresh => self.refresh(),
-            M::Page(p) => {
-                if let Some(i) = current {
-                    self.view = View::Server(i, p);
-                }
-            }
             M::ApiConsole => self.view = View::Console,
             M::About => self.about = true,
         }
@@ -434,9 +435,7 @@ impl App {
                     self.view = View::Alarms;
                 }
             }
-            if widgets::search_field(&mut right, &t!("app-search"), 250.).clicked() {
-                self.palette = Some(Palette::default());
-            }
+            self.search(&mut right);
         });
     }
 
@@ -465,7 +464,7 @@ impl App {
         ui.spacing_mut().item_spacing.y = 0.;
         ui.add_space(6.);
         let open = self.alarms.open().iter().filter(|a| a.acknowledged.is_none()).count();
-        for (v, name) in [(View::Dashboard, t!("app-dashboard")), (View::Alarms, t!("app-alarms")), (View::Activity, t!("app-activity"))] {
+        for (v, name) in [(View::Dashboard, t!("app-dashboard")), (View::Alarms, t!("app-alarms")), (View::Activity, t!("app-activity")), (View::Console, t!("app-console")), (View::Settings, t!("app-settings"))] {
             let r = name_row(ui, 12., RichText::new(name), self.view == v);
             if v == View::Alarms && open > 0 {
                 let color = style::error(ui.visuals());
@@ -479,6 +478,15 @@ impl App {
         ui.horizontal(|ui| {
             ui.add_space(12.);
             widgets::caption(ui, &t!("app-sidebar-servers"));
+            frame::right(ui, |ui| {
+                ui.add_space(4.);
+                let plus = RichText::new("+").small().color(style::secondary(ui.visuals()));
+                let r = ui.add(egui::Button::new(plus).frame_when_inactive(false).min_size(egui::vec2(18., 0.)).small()).on_hover_text(t!("app-add-server-title"));
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("app-add-server-title")));
+                if r.clicked() {
+                    self.add = Some(AddServer::default());
+                }
+            });
         });
         ui.add_space(4.);
         egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 10, top: 0, bottom: 5 }).show(ui, |ui| {
@@ -491,7 +499,7 @@ impl App {
         let shown = |i: &usize| filter.is_empty() || self.servers.get(*i).is_some_and(|m| kit::matches(&filter, &m.name()));
         let current = match self.view {
             View::Server(i, _) => Some(i),
-            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => None,
+            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => None,
         };
         let few = self.servers.len() <= 20;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
@@ -535,7 +543,10 @@ impl App {
             if self.servers.is_empty() {
                 ui.horizontal(|ui| {
                     ui.add_space(4.);
-                    widgets::quiet(ui, t!("app-no-servers"));
+                    ui.horizontal(|ui| {
+                        ui.add_space(8.);
+                        widgets::quiet(ui, t!("app-no-servers"));
+                    });
                 });
             }
         });
@@ -609,7 +620,7 @@ impl App {
             let mut said = self.status.clone();
             match self.view {
                 View::Server(i, _) => said.insert(0, self.servers.get(i).map(Managed::name).unwrap_or_default()),
-                View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => {
+                View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => {
                     let online = self.servers.iter().filter(|m| m.conn.link() == Link::Online).count();
                     said.insert(0, t!("app-servers-online", online = online, total = self.servers.len()));
                 }
@@ -620,7 +631,7 @@ impl App {
             frame::right(ui, |ui| {
                 let newest = match self.view {
                     View::Server(i, _) => self.servers.get(i).and_then(|m| m.conn.polled()),
-                    View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => self.servers.iter().filter_map(|m| m.conn.polled()).min(),
+                    View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => self.servers.iter().filter_map(|m| m.conn.polled()).min(),
                 };
                 if let Some(d) = newest {
                     widgets::quiet(ui, t!("app-updated-at", time = kit::clock(fleet::now_unix() - i64::try_from(d.as_secs()).unwrap_or(0))));
@@ -638,7 +649,7 @@ impl App {
             }
             View::Activity => self.status = pages::activity::show(ui, &self.servers, &mut self.global),
             View::Console => pages::console::show(ui, &mut self.servers, &mut self.global),
-            View::Preferences => {
+            View::Settings => {
                 let own_look = self.bar != menu::Bar::Embedded;
                 if pages::preferences::show(ui, &mut self.settings, own_look) {
                     crate::i18n::set_locale(self.settings.language.as_deref());
@@ -673,7 +684,7 @@ impl App {
                 let before = actions.clone();
                 let mut searches = self.settings.searches.clone();
                 let alarms = self.alarms.open().into_iter().filter(|a| a.server == m.conn.label).cloned().collect();
-                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches, alarms);
+                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches, &mut m.finder, alarms);
                 pages::show(ui, page, &mut here, &mut m.pages);
                 let go = here.go.take();
                 self.status = std::mem::take(&mut here.status);
@@ -716,7 +727,6 @@ impl App {
             }
         }
         self.add_dialog(ctx);
-        self.palette_dialog(ctx);
     }
 
     fn run_confirmed(&mut self, c: Confirm) {
@@ -793,64 +803,71 @@ impl App {
         self.save();
     }
 
-    fn palette_dialog(&mut self, ctx: &egui::Context) {
-        let Some(p) = &mut self.palette else { return };
-        let entries = pages::palette_entries(&self.servers);
-        let q = p.query.to_lowercase();
-        let hits: Vec<&pages::Entry> = entries.iter().filter(|e| q.split_whitespace().all(|w| e.text.to_lowercase().contains(w))).take(12).collect();
-        let mut close = false;
-        let mut chosen = None;
-        // The rest of the window darkens behind the palette, and a click
-        // there closes it.
-        let screen = ctx.content_rect();
-        let shade = egui::Area::new(egui::Id::unique("drongo-manager-palette-shade")).fixed_pos(screen.min).order(egui::Order::Middle).show(ctx, |ui| {
-            let r = ui.allocate_rect(screen, egui::Sense::click());
-            ui.painter().rect_filled(screen, 0., egui::Color32::from_black_alpha(110));
-            r
-        });
-        if shade.inner.clicked() {
-            close = true;
+    /// The search field, and under it, while it is typed in, the places
+    /// that match.
+    fn search(&mut self, ui: &mut egui::Ui) {
+        const WIDTH: f32 = 340.;
+        let id = search_id();
+        let ctx = ui.ctx().clone();
+        // The arrows choose among the results, whatever they do in a field.
+        let typing = ctx.memory(|m| m.has_focus(id));
+        let key = |k| typing && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, k));
+        let (down, up, enter, escape) = (key(egui::Key::ArrowDown), key(egui::Key::ArrowUp), key(egui::Key::Enter), key(egui::Key::Escape));
+        let r = kit::filter_as(ui, Some(id), &mut self.search.text, &t!("app-search"), WIDTH);
+        if r.changed() || r.gained_focus() {
+            self.search.chosen = 0;
+            self.search.open = true;
         }
-        egui::Area::new(egui::Id::unique("drongo-manager-palette")).anchor(egui::Align2::CENTER_TOP, [0., 90.]).order(egui::Order::Foreground).show(ctx, |ui| {
-            egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
-                ui.set_width(520.);
-                let r = ui.add(widgets::text_edit(&mut p.query).hint_text(t!("app-search")).desired_width(f32::INFINITY));
-                r.request_focus();
-                if r.changed() {
-                    p.chosen = 0;
-                }
-                let (down, up, enter, esc) = ui.input(|i| (i.key_pressed(egui::Key::ArrowDown), i.key_pressed(egui::Key::ArrowUp), i.key_pressed(egui::Key::Enter), i.key_pressed(egui::Key::Escape)));
-                if down {
-                    p.chosen = (p.chosen + 1).min(hits.len().saturating_sub(1));
-                }
-                if up {
-                    p.chosen = p.chosen.saturating_sub(1);
-                }
-                if esc {
-                    close = true;
-                }
-                ui.add_space(4.);
+        if escape {
+            self.search.open = false;
+            r.surrender_focus();
+        }
+        if !self.search.open {
+            return;
+        }
+        let entries = pages::search_entries(&self.servers);
+        let hits: Vec<&pages::Entry> = entries.iter().filter(|e| kit::matches(&self.search.text, &e.text)).take(12).collect();
+        let last = hits.len().saturating_sub(1);
+        if down {
+            self.search.chosen = (self.search.chosen + 1).min(last);
+        }
+        if up {
+            self.search.chosen = self.search.chosen.saturating_sub(1);
+        }
+        let mut go = if enter { hits.get(self.search.chosen).map(|e| e.view) } else { None };
+        let list = egui::Area::new(id.with("found")).order(egui::Order::Foreground).fixed_pos(r.rect.left_bottom() + egui::vec2(0., 2.)).show(&ctx, |ui| {
+            egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(1)).show(ui, |ui| {
+                ui.set_width(r.rect.width() - 4.);
+                ui.spacing_mut().item_spacing.y = 0.;
                 for (n, e) in hits.iter().enumerate() {
-                    let sel = n == p.chosen;
-                    let r = ui.add(egui::Button::selectable(sel, format!("{}   ", e.text)).min_size(egui::vec2(ui.available_width(), 24.)));
-                    if r.clicked() || (enter && sel) {
-                        chosen = Some(e.view);
+                    if frame::name_row(ui, 8., RichText::new(&e.text), n == self.search.chosen).clicked() {
+                        go = Some(e.view);
                     }
                 }
                 if hits.is_empty() {
-                    widgets::hint(ui, &t!("app-nothing-matches"));
+                    ui.add_space(4.);
+                    ui.horizontal(|ui| {
+                        ui.add_space(8.);
+                        widgets::quiet(ui, t!("app-nothing-matches"));
+                    });
+                    ui.add_space(4.);
                 }
             });
         });
-        if let Some(v) = chosen {
+        let pressed = ctx.input(|i| i.pointer.any_pressed());
+        if let Some(v) = go {
             self.view = v;
-            close = true;
-        }
-        if close {
-            self.palette = None;
+            self.search = SearchBox::default();
+            r.surrender_focus();
+        } else if pressed && !list.response.contains_pointer() && !r.contains_pointer() {
+            self.search.open = false;
         }
     }
+}
 
+/// The search field's id: the menu's Search gives it the focus.
+fn search_id() -> egui::Id {
+    egui::Id::unique("drongo-manager-search")
 }
 
 impl eframe::App for App {

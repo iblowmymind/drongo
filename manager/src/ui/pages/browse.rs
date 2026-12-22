@@ -16,7 +16,7 @@
 
 use super::super::icons::{self, Icon};
 use super::super::kit::{self, Fetch, Here};
-use super::super::{style, widgets};
+use super::super::{frame, grid, style, widgets};
 use crate::fleet::Allowed;
 use crate::file_types;
 use crate::model::{FileData, FileEntry, FileFormat, Stored, Volume};
@@ -321,7 +321,7 @@ struct Pane {
 
 impl Pane {
     fn new(place: Place) -> Pane {
-        let mut p = Pane { place, host: Ok(Vec::new()), list: Fetch::default(), asked: None, selected: BTreeSet::new(), anchor: None, sort: (Column::Name, true), widths: [f32::NAN, 64., 84., 28., 112.], view: View::List, path_edit: None, error: None };
+        let mut p = Pane { place, host: Ok(Vec::new()), list: Fetch::default(), asked: None, selected: BTreeSet::new(), anchor: None, sort: (Column::Name, true), widths: [f32::NAN, 72., 92., 40., 76.], view: View::List, path_edit: None, error: None };
         p.relist();
         p
     }
@@ -1247,15 +1247,13 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     ui.allocate_rect(whole, egui::Sense::hover());
     let v = ui.visuals().clone();
     ui.painter().rect(whole, 0., style::page_fill(&v), egui::Stroke::NONE, egui::StrokeKind::Inside);
-    let toolbar_h = style::CONTROL + 16.;
-    let status_h = style::CONTROL + 4.;
+    let toolbar_h = frame::BAR;
+    let status_h = style::CONTROL + 2.;
     let toolbar = egui::Rect::from_min_max(whole.min, egui::pos2(whole.right(), whole.top() + toolbar_h));
     let status = egui::Rect::from_min_max(egui::pos2(whole.left(), whole.bottom() - status_h), whole.max);
     let side_w = if st.inspector || st.activity { 240.0_f32.min(whole.width() * 0.35) } else { 0. };
     let middle = egui::Rect::from_min_max(egui::pos2(whole.left(), toolbar.bottom()), egui::pos2(whole.right() - side_w, status.top()));
     let side = egui::Rect::from_min_max(egui::pos2(middle.right(), toolbar.bottom()), egui::pos2(whole.right(), status.top()));
-    ui.painter().hline(whole.x_range(), toolbar.bottom(), style::line(&v));
-    ui.painter().hline(whole.x_range(), status.top(), style::line(&v));
     if side_w > 0. {
         ui.painter().vline(side.left(), side.y_range(), style::line(&v));
     }
@@ -1264,15 +1262,17 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         c.set_clip_rect(rect.intersect(ui.clip_rect()));
         c
     };
-    let mut bar = child(toolbar.shrink2(egui::vec2(style::PAD, 8.)), "toolbar", egui::Layout::left_to_right(egui::Align::Center));
-    toolbar_ui(&mut bar, st);
+    let mut bar = child(toolbar, "toolbar", egui::Layout::top_down(egui::Align::Min));
+    frame::bar(&mut bar, |ui| toolbar_ui(ui, st));
     let mut panes = child(middle, "panes", egui::Layout::top_down(egui::Align::Min));
     panes_split(&mut panes, here, st, volumes);
     if side_w > 0. {
-        let mut s = child(side.shrink2(egui::vec2(style::PAD, 6.)), "side", egui::Layout::top_down(egui::Align::Min));
+        let mut s = child(side.with_min_x(side.left() + 1.), "side", egui::Layout::top_down(egui::Align::Min));
         side_panel(&mut s, here, st);
     }
-    let mut line = child(status.shrink2(egui::vec2(style::PAD, 0.)), "status", egui::Layout::left_to_right(egui::Align::Center));
+    ui.painter().rect_filled(status, 0., style::head_fill(&v));
+    ui.painter().hline(status.x_range(), status.top() + 0.5, style::line(&v));
+    let mut line = ui.new_child(egui::UiBuilder::new().id_salt(("browse", "status")).max_rect(status.shrink2(egui::vec2(style::PAD, 0.))).layout(egui::Layout::left_to_right(egui::Align::Center)));
     status_line(&mut line, st);
     draw_drag_tooltip(ui.ctx());
     dropped_files(ui.ctx(), st);
@@ -1394,8 +1394,7 @@ fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
             st.activity = !st.activity;
         }
         ui.add_space(style::GAP);
-        let field = ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(t!("browse-filter")).margin(egui::Margin { left: 26, right: 6, top: 4, bottom: 4 }).desired_width(170.));
-        icons::paint(ui.painter(), Icon::Search, field.rect.left_center() + egui::vec2(13., 0.), 13., style::secondary(ui.visuals()));
+        kit::filter(ui, &mut st.filter, &t!("browse-filter"), 200.);
     });
 }
 
@@ -1451,28 +1450,31 @@ fn panes_split(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
     } else {
         style::line(ui.visuals())
     };
-    let halves = [egui::Rect::from_min_max(rect.min, egui::pos2(divider.left(), rect.bottom())), egui::Rect::from_min_max(egui::pos2(divider.right(), rect.top()), rect.max)];
-    // The pane with the focus (the one the status line and the Inspector
-    // speak of) is lit as a page; the other keeps the tone around it.
-    let lit = egui::Rect::from_x_y_ranges(
-        match st.focus {
-            Side::Left => rect.left()..=divider.center().x,
-            Side::Right => divider.center().x..=rect.right(),
-        },
-        rect.y_range(),
-    );
-    ui.painter().rect_filled(lit.shrink(1.), 0, style::page_fill(ui.visuals()));
-    ui.painter().vline(divider.center().x, rect.y_range(), stroke);
+    let middle = divider.center().x;
+    let halves = [egui::Rect::from_min_max(rect.min, egui::pos2(middle - 0.5, rect.bottom())), egui::Rect::from_min_max(egui::pos2(middle + 0.5, rect.top()), rect.max)];
     st.pane_rects = halves;
     for (side, half) in Side::BOTH.into_iter().zip(halves) {
-        let inner = half.shrink2(egui::vec2(8., 6.));
-        let mut pane = ui.new_child(egui::UiBuilder::new().id_salt(("browse-pane", side)).max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)));
+        let mut pane = ui.new_child(egui::UiBuilder::new().id_salt(("browse-pane", side)).max_rect(half).layout(egui::Layout::top_down(egui::Align::Min)));
         pane.set_clip_rect(half.intersect(ui.clip_rect()));
         pane_ui(&mut pane, here, st, side, volumes);
     }
+    ui.painter().vline(middle, rect.y_range(), stroke);
 }
 
-fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volumes: &[Volume]) {
+/// What is over a pane's files: its places, how it shows them, Copy, and
+/// the address bar.
+fn pane_head(ui: &mut egui::Ui, here: &Here, st: &mut State, side: Side, volumes: &[Volume]) {
+    let head = egui::Frame::new().fill(style::head_fill(ui.visuals())).inner_margin(egui::Margin::symmetric(8, 6)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.spacing_mut().item_spacing.y = 6.;
+        places(ui, here, st, side, volumes);
+        path_bar(ui, st, side);
+    });
+    let rect = head.response.rect;
+    ui.painter().hline(rect.x_range(), rect.bottom() - 0.5, style::line(ui.visuals()));
+}
+
+fn places(ui: &mut egui::Ui, here: &Here, st: &mut State, side: Side, volumes: &[Volume]) {
     // The view controls at the right, then the favourites in the space
     // left, wrapping onto a second line in a narrow pane.
     ui.horizontal(|ui| {
@@ -1521,10 +1523,13 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
             });
         });
     });
-    path_bar(ui, st, side);
-    ui.add_space(2.);
+}
+
+fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volumes: &[Volume]) {
+    ui.spacing_mut().item_spacing.y = 0.;
+    pane_head(ui, here, st, side, volumes);
     if let Some(e) = st.pane(side).error.clone() {
-        ui.colored_label(ui.visuals().error_fg_color, e);
+        frame::padded(ui, |ui| widgets::warning(ui, &e));
     }
     // The pane's own menu, beside its items (which have their own).
     let background = ui.interact(ui.available_rect_before_wrap(), ui.scope_id().with(("browse-background", side)), egui::Sense::click());
@@ -1549,17 +1554,16 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
             st.pane_mut(side).relist();
         }
     });
-    let frame = egui::Frame::new().fill(style::field_fill(ui.visuals())).stroke(style::field_stroke(ui.visuals())).corner_radius(style::RADIUS).inner_margin(4);
-    let zone = frame.show(ui, |ui| {
+    let zone = ui.scope(|ui| {
         ui.set_min_size(ui.available_size());
         match st.pane(side).items() {
-            None => {
+            None => frame::padded(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.spinner();
                     widgets::quiet(ui, t!("browse-asking"));
                 });
-            }
-            Some(Err(e)) => widgets::warning(ui, &e),
+            }),
+            Some(Err(e)) => frame::padded(ui, |ui| widgets::warning(ui, &e)),
             Some(Ok(_)) => match st.pane(side).view {
                 View::List => list_view(ui, here, st, side),
                 View::Icons => icon_view(ui, here, st, side),
@@ -1567,7 +1571,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
         }
     });
     if !st.dropped_on_folder && zone.response.contains_pointer() && egui::DragAndDrop::payload::<Dragged>(ui.ctx()).is_some_and(|p| p.0 != side) {
-        ui.painter().rect_stroke(zone.response.rect, style::RADIUS, egui::Stroke::new(2.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(zone.response.rect, 0., egui::Stroke::new(2.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Inside);
     }
     if !st.dropped_on_folder {
         if let Some(payload) = zone.response.dnd_release_payload::<Dragged>() {
@@ -1776,119 +1780,114 @@ fn crumb_button(ui: &mut egui::Ui, text: &str, min_width: f32, weak: bool) -> eg
     response
 }
 
-fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> {
-    ui.allocate_ui_with_layout(egui::vec2(width, ui.spacing().interact_size.y), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-        ui.set_width(width);
-        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
-        add(ui)
-    })
-}
-
 fn date_text(t: Option<i64>) -> String {
     t.map(|t| kit::stamp(t).chars().take(16).collect()).unwrap_or_default()
 }
 
+/// The space at each side of a cell, as in the other tables.
+const CELL: f32 = 8.;
+
+/// The list: the headings and rows of the manager's other tables, with
+/// rows that can be dragged and dropped on. It scrolls sideways once its
+/// columns no longer fit the pane.
 fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
     let items = st.visible(side);
-    let spacing = 10.;
-    let widths = {
-        let pane = st.pane_mut(side);
-        let [name, rest @ ..] = &mut pane.widths;
-        if name.is_nan() {
-            let others: f32 = rest.iter().sum();
-            *name = (ui.available_width() - others - 4.5 * spacing).max(120.);
-        }
-        pane.widths
-    };
+    let room = ui.available_width();
+    let mut widths = st.pane(side).widths;
+    let [name, rest @ ..] = &mut widths;
+    if name.is_nan() {
+        *name = (room - rest.iter().sum::<f32>()).max(120.);
+    }
+    let all = widths.iter().sum::<f32>().max(room);
     // Rows are chosen whole: their text is not for selecting.
     ui.style_mut().interaction.selectable_labels = false;
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = spacing;
-        for (n, ((column, label), width)) in COLUMNS.into_iter().zip(widths).enumerate() {
-            let pane = st.pane_mut(side);
-            let mark = (pane.sort.0 == column).then_some(pane.sort.1);
-            let header = cell(ui, width, |ui| {
-                ui.add_space(5.);
-                let color = style::secondary(ui.visuals());
-                ui.label(egui::RichText::new(crate::i18n::text(label, None)).small().color(color));
-                // The sort's way, drawn: the fonts have no arrows.
-                if let Some(ascending) = mark {
-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(8., 8.), egui::Sense::hover());
-                    let c = rect.center();
-                    let pts = if ascending { vec![c + egui::vec2(-3.5, 2.), c + egui::vec2(3.5, 2.), c + egui::vec2(0., -2.5)] } else { vec![c + egui::vec2(-3.5, -2.), c + egui::vec2(3.5, -2.), c + egui::vec2(0., 2.5)] };
-                    ui.painter().add(egui::Shape::convex_polygon(pts, color, egui::Stroke::NONE));
-                }
-            });
-            let rect = header.response.rect.expand2(egui::vec2(2., 0.));
-            let whole = ui.interact(rect, ui.scope_id().with(("browse-sort", side, n)), egui::Sense::click());
-            if whole.clicked() {
-                pane.sort = if pane.sort.0 == column { (column, !pane.sort.1) } else { (column, true) };
-            }
-            // The divider after each column: drag to resize.
-            let x = header.response.rect.right() + spacing / 2.;
-            let grip = egui::Rect::from_x_y_ranges(x - 3.0..=x + 3.0, header.response.rect.y_range());
-            let grip = ui.interact(grip, ui.scope_id().with(("browse-column", side, n)), egui::Sense::drag());
-            if grip.hovered() || grip.dragged() {
-                ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeColumn);
-            }
-            if grip.dragged() {
-                if let Some(w) = pane.widths.get_mut(n) {
-                    *w = (*w + grip.drag_delta().x).max(24.);
-                }
-            }
-            let stroke = if grip.hovered() || grip.dragged() { ui.visuals().widgets.hovered.bg_stroke } else { ui.visuals().widgets.noninteractive.bg_stroke };
-            ui.painter().vline(x, header.response.rect.y_range().shrink(5.), stroke);
+    egui::ScrollArea::horizontal().id_salt(("browse-across", side)).auto_shrink([false, false]).show(ui, |ui| {
+        ui.set_width(all);
+        ui.spacing_mut().item_spacing.y = 0.;
+        list_headings(ui, st.pane_mut(side), side, widths);
+        if items.is_empty() {
+            frame::padded(ui, |ui| widgets::quiet(ui, if st.filter.trim().is_empty() { t!("browse-empty") } else { t!("browse-nothing-matches") }));
         }
-    });
-    ui.add_space(2.);
-    let row_height = ui.spacing().interact_size.y;
-    let right = ui.clip_rect().right();
-    egui::ScrollArea::both().id_salt(("browse-list", side)).auto_shrink([false, false]).show_rows(ui, row_height, items.len(), |ui, rows| {
-        for row in rows {
-            let Some(item) = items.get(row) else { continue };
-            let selected = st.pane(side).selected.contains(&item.key);
-            let id = ui.scope_id().with(("browse-row", side, &item.key));
-            let background = ui.painter().add(egui::Shape::Noop);
-            let cut = is_cut(st, side, &item.key);
-            let r = ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = spacing;
-                let [w0, rest @ ..] = widths;
-                let first = cell(ui, w0, |ui| {
-                    ui.add_space(4.);
-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
-                    let tint = if cut { style::secondary(ui.visuals()) } else { ui.visuals().text_color() };
-                    icons::paint(ui.painter(), item_icon(item), rect.center(), 14., tint);
-                    ui.label(egui::RichText::new(&item.name).color(tint));
-                })
-                .response
-                .rect;
-                let version = item.version.map_or_else(String::new, |v| v.to_string());
-                let mut last = first;
-                for (text, w) in [item.size.text(), item.kind.clone(), version, date_text(item.modified)].into_iter().zip(rest) {
-                    last = cell(ui, w, |ui| widgets::quiet(ui, text)).response.rect;
-                }
-                first.union(last)
-            });
-            let rect = r.inner.expand2(egui::vec2(2., 0.));
-            let response = ui.interact(rect, id, egui::Sense::click_and_drag());
-            let whole = rect.with_max_x(rect.right().max(right));
-            let shape = if selected {
-                egui::Shape::rect_filled(whole, style::RADIUS, ui.visuals().selection.bg_fill)
-            } else if response.hovered() {
-                egui::Shape::rect_filled(whole, style::RADIUS, ui.visuals().widgets.hovered.weak_bg_fill)
-            } else {
-                egui::Shape::Noop
-            };
-            ui.painter().set(background, shape);
-            item_response(ui, here, st, side, item, &response, whole);
-        }
-    });
-    if items.is_empty() {
-        ui.add_space(style::GAP);
-        ui.horizontal(|ui| {
-            ui.add_space(style::GAP);
-            widgets::quiet(ui, if st.filter.trim().is_empty() { t!("browse-empty") } else { t!("browse-nothing-matches") });
+        egui::ScrollArea::vertical().id_salt(("browse-list", side)).auto_shrink([false, false]).show_rows(ui, grid::ROW, items.len(), |ui, rows| {
+            for item in items.get(rows).unwrap_or_default() {
+                list_row(ui, here, st, side, item, widths);
+            }
         });
+    });
+}
+
+/// The columns' names: a click sorts, their edges drag.
+fn list_headings(ui: &mut egui::Ui, pane: &mut Pane, side: Side, widths: [f32; 5]) {
+    let (band, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), grid::HEAD), egui::Sense::hover());
+    let v = ui.visuals().clone();
+    ui.painter().rect_filled(band, 0., style::head_fill(&v));
+    ui.painter().hline(band.x_range(), band.bottom() - 0.5, style::line(&v));
+    let mut x = band.left();
+    for (n, ((column, label), width)) in COLUMNS.into_iter().zip(widths).enumerate() {
+        let rect = egui::Rect::from_min_size(egui::pos2(x, band.top()), egui::vec2(width, grid::HEAD - 1.));
+        x += width;
+        let label = crate::i18n::text(label, None);
+        let r = ui.interact(rect.shrink2(egui::vec2(3., 0.)), ui.scope_id().with(("browse-sort", side, n)), egui::Sense::click());
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ColumnHeader, true, &label));
+        if r.clicked() {
+            pane.sort = if pane.sort.0 == column { (column, !pane.sort.1) } else { (column, true) };
+        }
+        let sorted = (pane.sort.0 == column).then_some(pane.sort.1);
+        let color = if sorted.is_some() || r.hovered() { v.strong_text_color() } else { style::secondary(&v) };
+        let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
+        let text = p.text(rect.left_center() + egui::vec2(CELL, 0.), egui::Align2::LEFT_CENTER, label, egui::TextStyle::Body.resolve(ui.style()), color);
+        // The sort's way, drawn: the fonts have no arrows.
+        if let Some(ascending) = sorted {
+            let m = egui::pos2(text.right() + 8., rect.center().y);
+            let tip = if ascending { -2.5 } else { 2.5 };
+            p.add(egui::Shape::convex_polygon(vec![m + egui::vec2(-3.5, -tip), m + egui::vec2(3.5, -tip), m + egui::vec2(0., tip)], color, egui::Stroke::NONE));
+        }
+        if n + 1 == widths.len() {
+            continue;
+        }
+        ui.painter().vline(rect.right() - 0.5, rect.y_range(), style::line(&v));
+        let grip = egui::Rect::from_center_size(egui::pos2(rect.right(), rect.center().y), egui::vec2(6., grid::HEAD));
+        let grip = ui.interact(grip, ui.scope_id().with(("browse-column", side, n)), egui::Sense::drag()).on_hover_and_drag_cursor(egui::CursorIcon::ResizeHorizontal);
+        if grip.dragged() {
+            if let Some(w) = pane.widths.get_mut(n) {
+                *w = (width + grip.drag_delta().x).max(30.);
+            }
+        }
+    }
+}
+
+fn list_row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, item: &Item, widths: [f32; 5]) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), grid::ROW), egui::Sense::hover());
+    let r = ui.interact(rect, ui.scope_id().with(("browse-row", side, &item.key)), egui::Sense::click_and_drag());
+    let v = ui.visuals().clone();
+    let inside = rect.with_max_y(rect.bottom() - 1.);
+    ui.painter().rect_filled(inside, 0., item_fill(&v, st.pane(side).selected.contains(&item.key), r.hovered()));
+    ui.painter().hline(rect.x_range(), rect.bottom() - 0.5, style::hairline(&v));
+    let quiet = style::secondary(&v);
+    let tint = if is_cut(st, side, &item.key) { quiet } else { v.text_color() };
+    let version = item.version.map_or_else(String::new, |v| v.to_string());
+    let texts = [item.name.clone(), item.size.text(), item.kind.clone(), version, item.modified.map(kit::when).unwrap_or_default()];
+    let mut x = rect.left();
+    for (n, (text, width)) in texts.into_iter().zip(widths).enumerate() {
+        let mut left = x + CELL;
+        if n == 0 {
+            icons::paint(ui.painter(), item_icon(item), egui::pos2(left + 8., inside.center().y), 14., tint);
+            left += 24.;
+        }
+        let room = (x + width - CELL - left).max(0.);
+        let galley = egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, egui::TextStyle::Body);
+        ui.painter().galley(egui::pos2(left, inside.center().y - galley.size().y / 2.), galley, if n == 0 { tint } else { quiet });
+        x += width;
+    }
+    item_response(ui, here, st, side, item, &r, inside);
+}
+
+/// What is behind an item, as behind a row of any table.
+fn item_fill(v: &egui::Visuals, selected: bool, over: bool) -> egui::Color32 {
+    match (selected, over) {
+        (true, _) => v.selection.bg_fill,
+        (false, true) => v.selection.bg_fill.gamma_multiply(0.35),
+        (false, false) => egui::Color32::TRANSPARENT,
     }
 }
 
@@ -1909,11 +1908,7 @@ fn icon_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(size, row_height), egui::Sense::hover());
                     let response = ui.interact(rect, ui.scope_id().with(("browse-cell", side, &item.key)), egui::Sense::click_and_drag());
                     let v = ui.visuals();
-                    if selected {
-                        ui.painter().rect_filled(rect, style::RADIUS, v.selection.bg_fill);
-                    } else if response.hovered() {
-                        ui.painter().rect_filled(rect, style::RADIUS, v.widgets.hovered.weak_bg_fill);
-                    }
+                    ui.painter().rect_filled(rect, style::RADIUS, item_fill(v, selected, response.hovered()));
                     let tint = if cut { v.weak_text_color() } else { style::secondary(v) };
                     let text_col = if cut { style::secondary(v) } else { v.text_color() };
                     icons::paint(ui.painter(), item_icon(item), rect.center_top() + egui::vec2(0., 34.), 40., tint);
@@ -1932,7 +1927,7 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         if let Some(payload) = egui::DragAndDrop::payload::<Dragged>(ui.ctx()) {
             let self_drop = payload.0 == side && payload.1.contains(&item.key);
             if !self_drop && response.contains_pointer() {
-                ui.painter().rect_stroke(highlight_rect, style::RADIUS, egui::Stroke::new(1.5_f32, style::accent(ui.visuals())), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(highlight_rect, 0., egui::Stroke::new(1.5_f32, style::accent(ui.visuals())), egui::StrokeKind::Inside);
             }
         }
         if let Some(payload) = response.dnd_release_payload::<Dragged>() {
@@ -2075,36 +2070,33 @@ fn side_panel(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if st.inspector {
         let mut r = rect;
         if split {
-            r.max.y = middle - 6.;
+            r.max.y = middle;
         }
         let mut c = ui.new_child(egui::UiBuilder::new().id_salt("inspector").max_rect(r).layout(egui::Layout::top_down(egui::Align::Min)));
         c.set_clip_rect(r.intersect(ui.clip_rect()));
-        egui::ScrollArea::vertical().id_salt("inspector-scroll").auto_shrink([false, false]).show(&mut c, |ui| inspector(ui, here, st));
+        frame::band(&mut c, &t!("browse-inspector"), |_| {});
+        egui::ScrollArea::vertical().id_salt("inspector-scroll").auto_shrink([false, false]).show(&mut c, |ui| frame::padded(ui, |ui| inspector(ui, here, st)));
     }
     if st.activity {
         let mut r = rect;
         if split {
-            r.min.y = middle + 6.;
-            ui.painter().hline(rect.x_range(), middle, style::hairline(ui.visuals()));
+            r.min.y = middle;
+            ui.painter().hline(rect.x_range(), middle, style::line(ui.visuals()));
         }
         let mut c = ui.new_child(egui::UiBuilder::new().id_salt("activity").max_rect(r).layout(egui::Layout::top_down(egui::Align::Min)));
         c.set_clip_rect(r.intersect(ui.clip_rect()));
-        egui::ScrollArea::vertical().id_salt("activity-scroll").auto_shrink([false, false]).show(&mut c, |ui| activity(ui, st));
-    }
-}
-
-fn activity(ui: &mut egui::Ui, st: &mut State) {
-    ui.horizontal(|ui| {
-        widgets::title_label(ui, &t!("browse-activity"));
-        if !st.jobs.is_empty() {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button(t!("browse-clear")).clicked() {
+        frame::band(&mut c, &t!("browse-activity"), |ui| {
+            frame::right(ui, |ui| {
+                if !st.jobs.is_empty() && ui.button(t!("browse-clear")).clicked() {
                     st.jobs.retain(|j| matches!(j.state, JobState::Queued | JobState::Running));
                 }
             });
-        }
-    });
-    ui.add_space(4.);
+        });
+        egui::ScrollArea::vertical().id_salt("activity-scroll").auto_shrink([false, false]).show(&mut c, |ui| frame::padded(ui, |ui| activity(ui, st)));
+    }
+}
+
+fn activity(ui: &mut egui::Ui, st: &State) {
     if st.jobs.is_empty() {
         widgets::quiet(ui, t!("browse-no-transfers"));
     }
@@ -2136,8 +2128,6 @@ fn activity(ui: &mut egui::Ui, st: &mut State) {
 }
 
 fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    widgets::title_label(ui, &t!("browse-inspector"));
-    ui.add_space(4.);
     let chosen = st.selected_items(st.focus);
     let item = match chosen.as_slice() {
         [] => {

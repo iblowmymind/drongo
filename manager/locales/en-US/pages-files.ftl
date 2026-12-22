@@ -16,7 +16,7 @@ files-status = { $count ->
 }
 
 ## The volumes at the left: every one, or those not online.
-files-filter-volumes = Name or description
+files-filter-volumes = Filter volumes
 files-volumes-all = All
 files-volumes-offline = Offline
 

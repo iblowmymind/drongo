@@ -665,6 +665,31 @@ fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_c
     assert_eq!(names, ["[Cyan]<Murray>NetExec.boot", "[Cyan]<Murray>MesaNetExec.boot"]);
 }
 
+/// Rule: a Services boot server's profile names plain files. On a volume
+/// each is the file of that name in whichever drawer has it.
+#[test]
+fn a_boot_profile_of_plain_names_is_mapped_to_the_files_on_the_volume_chosen() {
+    let s = server("boot-profile");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Startup Files", "owner": "Drongo"}));
+    call(&s, &admin, "fs.file.put", json!({"volume": "Cyan", "path": "Startup Files", "name": "DLion.germ", "data": methods::base64(b"germ")}));
+    let text = "[Boot Service]\r-- the germ\rKey: DLion Germ 25200000030 dlion.germ\rKey: DLion Boot 25200000040 Missing.boot\rKey: Dove Boot 25200004040 [Old]<Dove>Net.boot\rKey: Star Boot 1 x\r";
+
+    let offered = call(&s, &admin, "boot.profile.files", json!({"text": text, "volume": "Cyan"}))["result"].clone();
+    let files: Vec<(&str, bool)> = offered["files"].as_array().unwrap().iter().filter_map(|f| Some((f["name"].as_str()?, f["here"].as_bool()?))).collect();
+    assert_eq!(files, [("[Cyan]<Startup Files>DLion.germ", true), ("Missing.boot", false), ("[Cyan]<Dove>Net.boot", false)], "{offered}");
+    assert_eq!(offered["problems"].as_array().map(Vec::len), Some(1), "the line with no such machine: {offered}");
+
+    let added = call(&s, &admin, "boot.profile.add", json!({"text": text, "volume": "Cyan"}));
+    assert_eq!(added["result"]["mappings"], 2, "{added}");
+    let names: Vec<String> = call(&s, &admin, "boot.files", Value::Null)["result"]["profile"].as_array().unwrap().iter().filter_map(|e| Some(e["name"].as_str()?.to_string())).collect();
+    assert_eq!(names, ["[Cyan]<Startup Files>DLion.germ", "[Cyan]<Dove>Net.boot"], "a mapping is always a path");
+    let none = call(&s, &admin, "boot.profile.add", json!({"text": "Key: DLion Boot 1 Missing.boot"}));
+    assert!(none["error"]["message"].as_str().is_some_and(|m| m.contains("on the File Service")), "{none}");
+}
+
 #[test]
 fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
     let s = server("fonts");
@@ -1178,7 +1203,7 @@ fn the_long_lists_are_searched_and_counted_on_the_server() {
     std::fs::write(s.fs.drawer_dir("Slate:Quarry:Xerox", "Plans").join("x"), [0; 1500]).unwrap();
     let read = |method: &str, params: Value| call(&s, &reader, method, params)["result"].clone();
 
-    let found = read("chs.search", json!({"text": "ada", "kind": "User"}));
+    let found = read("chs.search", json!({"text": "ada", "kinds": ["User"]}));
     assert_eq!((&found["total"], &found["objects"][1]["name"], &found["objects"][1]["drawersOwned"]), (&json!(2), &json!("Ada:Quarry:Xerox"), &json!(1)), "{found}");
     let quarry = read("chs.search", json!({"domain": "Quarry", "limit": 1}));
     assert_eq!(quarry["objects"].as_array().map(Vec::len), Some(1));

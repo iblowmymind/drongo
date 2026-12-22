@@ -2,6 +2,7 @@
 //! come later (`Fetch`), confirmations, notes in the corner, tables,
 //! graphs and the words for times and sizes.
 
+use super::entries::Finder;
 use super::icons::{self, Icon};
 use super::{style, widgets};
 use crate::alarms::{Alarm, Severity};
@@ -81,11 +82,14 @@ pub struct Here<'a> {
     pub printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>,
     /// The Clearinghouse searches kept, for every server.
     pub searches: &'a mut Vec<crate::saved::Search>,
+    /// What the fields for a Clearinghouse name offer.
+    pub finder: &'a mut Finder,
 }
 
 impl<'a> Here<'a> {
-    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>, alarms: Vec<Alarm>) -> Here<'a> {
-        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), notes: Vec::new(), printer_actions, searches }
+    #[expect(clippy::too_many_arguments, reason = "each is a different part of the window lent for one frame")]
+    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>, finder: &'a mut Finder, alarms: Vec<Alarm>) -> Here<'a> {
+        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), notes: Vec::new(), printer_actions, searches, finder }
     }
 
     /// Make a change now; a note says how it went.
@@ -801,9 +805,71 @@ pub fn segmented<T: Copy + PartialEq>(ui: &mut egui::Ui, items: &[(T, String)], 
     changed
 }
 
-/// A filter field.
-pub fn filter(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
-    ui.add(widgets::text_edit(text).hint_text(hint).desired_width(width));
+/// A search or filter field: a magnifier, the text, and once there is any
+/// a round button that clears it.
+pub fn filter(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) -> egui::Response {
+    filter_as(ui, None, text, hint, width)
+}
+
+/// The same with an id of its own, for a field that is given the focus.
+pub fn filter_as(ui: &mut egui::Ui, id: Option<egui::Id>, text: &mut String, hint: &str, width: f32) -> egui::Response {
+    const ICON: f32 = 22.;
+    let mut edit = widgets::text_edit(text).hint_text(hint).desired_width(width).margin(egui::Margin { left: ICON as i8 + 2, right: ICON as i8, top: 3, bottom: 3 });
+    if let Some(id) = id {
+        edit = edit.id(id);
+    }
+    let mut r = ui.add(edit);
+    let quiet = style::secondary(ui.visuals());
+    let left = egui::pos2(r.rect.left() + ICON / 2. + 2., r.rect.center().y);
+    icons::paint(ui.painter(), Icon::Search, left, 12., quiet);
+    if text.is_empty() || !r.enabled() {
+        return r;
+    }
+    let at = egui::pos2(r.rect.right() - ICON / 2. - 1., r.rect.center().y);
+    let clear = ui.interact(egui::Rect::from_center_size(at, egui::vec2(ICON - 4., style::CONTROL - 2.)), r.id.with("clear"), egui::Sense::click()).on_hover_cursor(egui::CursorIcon::Default);
+    clear.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("kit-clear")));
+    let round = if clear.hovered() { ui.visuals().text_color() } else { quiet };
+    ui.painter().circle_filled(at, 6.5, round);
+    let cross = egui::Stroke::new(1.4_f32, style::field_fill(ui.visuals()));
+    for y in [-2.3, 2.3] {
+        ui.painter().line_segment([at + egui::vec2(-2.3, -y), at + egui::vec2(2.3, y)], cross);
+    }
+    if clear.clicked() {
+        text.clear();
+        r.mark_changed();
+        r.request_focus();
+    }
+    r
+}
+
+/// What the middle of a view says when there is nothing to list in it.
+pub fn nothing(ui: &mut egui::Ui, text: &str) {
+    let room = ui.available_rect_before_wrap();
+    let text = RichText::new(text).size(style::TITLE).color(style::secondary(ui.visuals()));
+    ui.put(room, egui::Label::new(text).selectable(false));
+}
+
+/// How many of the rows of a table are ticked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ticked {
+    None,
+    Some,
+    All,
+}
+
+impl Ticked {
+    pub fn of(rows: impl Iterator<Item = bool>) -> Ticked {
+        let (mut on, mut off) = (false, false);
+        for ticked in rows {
+            on |= ticked;
+            off |= !ticked;
+        }
+        match (on, off) {
+            (true, false) => Ticked::All,
+            (true, true) => Ticked::Some,
+            (false, _) => Ticked::None,
+        }
+    }
 }
 
 /// Whether `text` matches every word of a filter.
@@ -1026,6 +1092,11 @@ pub const MAX_PAYLOAD: u64 = 16 << 20;
 /// if it was cancelled.
 pub fn pick_files(title: &str) -> Vec<std::path::PathBuf> {
     rfd::FileDialog::new().set_title(title).pick_files().unwrap_or_default()
+}
+
+/// One file of this computer, picked in the system's own file picker.
+pub fn pick_file(title: &str) -> Option<std::path::PathBuf> {
+    rfd::FileDialog::new().set_title(title).pick_file()
 }
 
 /// Folders picked in the system's file picker, and every file inside
