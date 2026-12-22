@@ -349,6 +349,7 @@ impl Store {
     /// left as they are if the backup is no good.
     pub fn recover(&self, name: &str, data: &[u8]) -> Result<(), Error> {
         let bad = || Error::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, "not a Librarian database backup"));
+        let _one = self.change();
         if !data.starts_with(b"SQLite format 3\0") {
             return Err(bad());
         }

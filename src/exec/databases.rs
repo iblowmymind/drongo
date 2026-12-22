@@ -91,9 +91,15 @@ impl Keeper {
     }
 
     /// Take a database's entry away, and its name from the service's
-    /// group (entry 13).
+    /// group (entry 13).  The entry stays while another service keeps a
+    /// database of that name.
     pub fn unregister(self, server: &Server, database: &Name) -> chs::Result<()> {
-        let _ = server.chs.delete_member(&self.name(server), property::MEMBERS, database);
+        let me = self.name(server);
+        let _ = server.chs.delete_member(&me, property::MEMBERS, database);
+        let _ = server.chs.delete_member(database, property::MEMBERS, &me);
+        if server.chs.retrieve_members(database, property::MEMBERS).is_ok_and(|(_, m)| !m.is_empty()) {
+            return Ok(());
+        }
         server.chs.delete_object(database).map(drop)
     }
 

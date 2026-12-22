@@ -82,6 +82,14 @@ fn a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian
     let out = run(&srv, "librarian service\runregister database\rTools\r");
     assert!(out.contains("Unregistering 'Tools' ... done.\n"), "{out}");
     assert!(srv.chs.distinguished(&n).is_none() && !member(&service, &n));
+    // An entry another service keeps too stays, with that service alone.
+    let keeper = super::super::databases::Keeper::Librarian;
+    keeper.register(&srv, &n).unwrap();
+    let other = Name::new("Other Library", "Drongo", "Xerox");
+    srv.chs.create_object(&other).unwrap();
+    srv.chs.add_member(&n, property::MEMBERS, &other).unwrap();
+    keeper.unregister(&srv, &n).unwrap();
+    assert!(srv.chs.distinguished(&n).is_some() && member(&n, &other) && !member(&n, &service));
 }
 
 #[test]

@@ -1,401 +1,401 @@
 # function	copies	status	note
-LibrarianSDF.0	LibrarianSDF	todo	module read: AnnounceLib: announces the Librarian Service to NSService with its message file name; Drongo lists the service in its catalog
-LibrarianSDF.1	LibrarianSDF	todo	module read: AnnounceLib: announces the Librarian Service to NSService with its message file name; Drongo lists the service in its catalog
-LibServImpl.0	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.39	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.53	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.41	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.38	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.50	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.44	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.59	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.46	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.54	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.48	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.56	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.43	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.58	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.45	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.55	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.40	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.49	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.47	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.52	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.36	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.51	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.1	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.32	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.30	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.12	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.42	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.28	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.33	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.17	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.19	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.23	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.18	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.21	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.15	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.22	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.29	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.27	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.24	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.25	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.26	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.37	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.57	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.5	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.7	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.6	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.8	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.11	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.10	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.35	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.16	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.14	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.31	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.13	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.4	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.20	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.3	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.9	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.2	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServImpl.34	LibrarianService	todo	module checked: workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
-LibServFileImpl.0	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.18	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.9	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.28	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.23	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.12	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.31	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.32	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.20	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.19	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.16	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.13	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.29	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.26	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.27	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.24	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.25	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.34	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.22	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.3	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.1	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.11	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.17	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.7	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.14	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.33	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.30	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.5	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.4	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.2	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.6	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.15	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.8	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.10	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServFileImpl.21	LibrarianService	todo	module n/a: database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
-LibServUtils.0	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.6	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.3	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.5	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.1	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.11	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.13	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.8	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.12	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.14	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.10	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.15	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.4	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.2	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.7	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServUtils.9	LibrarianService	todo	module checked: atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
-LibServControl.0	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.6	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.7	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.17	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.15	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.21	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.22	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.23	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.12	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.25	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.26	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.42	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.57	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.20	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.44	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.16	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.32	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.18	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.51	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.27	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.29	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.2	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.38	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.24	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.48	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.47	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.41	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.36	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.58	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.30	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.5	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.56	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.33	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.50	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.35	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.53	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.37	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.59	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.39	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.54	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.55	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.14	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.28	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.52	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.9	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.31	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.11	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.34	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.19	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.43	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.4	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.46	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.8	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.40	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.10	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.1	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.3	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.13	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.49	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibServControl.45	LibrarianService	todo	module checked: the thirteen Executive commands and their texts (exec/librarian tests)
-LibCourierServImpl.0	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.10	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.5	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.23	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.21	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.14	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.1	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.8	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.11	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.25	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.15	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.24	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.22	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.20	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.7	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.16	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.3	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.34	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.17	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.27	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.12	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.29	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.19	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.28	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.13	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.33	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.18	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.30	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.4	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.31	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.6	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.32	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.26	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.2	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibCourierServImpl.9	LibrarianService	todo	module checked: program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
-LibPropList.0	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.15	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.18	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.17	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.9	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.16	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.1	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.32	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.25	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.26	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.27	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.28	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.29	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.30	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.31	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.2	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.33	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.34	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.20	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.19	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.24	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.21	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.22	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.23	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.4	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.14	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.7	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.11	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.10	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.12	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.8	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.6	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.5	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.3	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibPropList.13	LibrarianService	todo	module checked: ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
-LibCourierSvcImpl.0	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.6	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.7	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.8	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.5	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.14	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.15	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.16	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.9	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.17	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.10	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.11	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.12	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.13	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.2	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.4	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.3	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.18	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibCourierSvcImpl.1	LibrarianService	todo	module checked: argument and result descriptions of program 20 (xns/librarian tests)
-LibBackupImpl.0	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.21	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.20	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.24	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.22	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.28	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.25	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.16	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.13	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.26	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.14	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.23	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.27	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.18	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.15	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.10	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.19	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.9	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.12	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.11	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.5	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.1	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.2	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.8	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.17	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.3	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.7	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.6	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBackupImpl.4	LibrarianService	todo	module checked: automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
-LibBCImpl.0	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.16	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.17	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.3	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.19	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.20	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.21	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.22	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.15	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.6	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.11	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.26	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.1	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.14	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.4	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.2	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.24	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.12	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.5	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.27	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.7	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.8	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.23	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.10	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.25	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.9	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.13	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.28	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibBCImpl.18	LibrarianService	todo	module read: program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
-LibMessagesImpl.0	LibrarianService	todo	module read: LibrarianService message texts 0-12 registered; Drongo prints the same words
-LibMessagesImpl.3	LibrarianService	todo	module read: LibrarianService message texts 0-12 registered; Drongo prints the same words
-LibMessagesImpl.1	LibrarianService	todo	module read: LibrarianService message texts 0-12 registered; Drongo prints the same words
-LibMessagesImpl.2	LibrarianService	todo	module read: LibrarianService message texts 0-12 registered; Drongo prints the same words
-XStringHashTableImpl.0	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.3	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.18	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.28	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.23	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.21	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.20	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.27	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.24	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.25	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.19	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.26	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.30	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.13	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.2	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.8	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.7	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.4	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.11	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.10	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.12	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.29	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.15	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.16	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.1	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.14	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.5	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.17	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.22	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.9	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-XStringHashTableImpl.6	LibrarianService	todo	module n/a: in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
-AccessCHImpl.0	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.10	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.11	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.14	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.17	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.6	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.15	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.9	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.5	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.13	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.16	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.12	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.2	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.4	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.7	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.1	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.3	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHImpl.8	LibrarianService	todo	module read: librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
-AccessCHUserImpl.0	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-AccessCHUserImpl.2	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-AccessCHUserImpl.3	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-AccessCHUserImpl.6	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-AccessCHUserImpl.4	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-AccessCHUserImpl.5	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-AccessCHUserImpl.1	LibrarianService	todo	module read: CH IsMember/lookups for the readers and writers groups at Logon
-BackupImpl.0	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.8	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.16	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.13	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.10	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.14	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.12	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.17	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.18	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.6	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.2	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.11	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.9	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.4	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.5	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.15	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.3	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.1	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.7	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
-BackupImpl.19	LibrarianService	todo	module read: stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
+LibrarianSDF.0	LibrarianSDF	match	announces the Librarian Service with its message file; `Service::Librarian` in src/catalog.rs lists it with its acronym LS
+LibrarianSDF.1	LibrarianSDF	glue	the announcement's nested part: opens the message file and gives up quietly when there is none
+LibServImpl.0	LibrarianService	glue	module start: monitor lock and the pointer to the service's control record
+LibServImpl.39	LibrarianService	match	Logon worker: finds the database by name, needs a free session slot, then checks strength and groups (`Service::open` in src/xns/librarian.rs)
+LibServImpl.53	LibrarianService	match	inside Logon under the database's lock: 5 when the database file can't be opened; `Service::open` answers UNAVAILABLE through the store's error
+LibServImpl.41	LibrarianService	glue	turns a session handle into its database record for the other modules
+LibServImpl.38	LibrarianService	match	Create under the writer lock (`Service::create`, held by `Store::change`)
+LibServImpl.50	LibrarianService	glue	nested body of Create: passes the frame's arguments on to entry 28
+LibServImpl.44	LibrarianService	match	Destroy under the writer lock (`Service::destroy`)
+LibServImpl.59	LibrarianService	glue	nested body of Destroy: passes the frame's arguments on to entry 33
+LibServImpl.46	LibrarianService	match	Enumerate under the reader lock (`Service::next`)
+LibServImpl.54	LibrarianService	glue	nested body of Enumerate: calls entry 23 and keeps its five result words
+LibServImpl.48	LibrarianService	match	Read under the reader lock, returning list and checked-out flag (`Service::read` with no `lock_for`)
+LibServImpl.56	LibrarianService	glue	nested body of Read: calls entry 22 and keeps its results
+LibServImpl.43	LibrarianService	fixed	the check-out call (procedure 3, Drongo had it on 4) under the writer lock; test only_who_checked_a_libject_out_checks_it_in
+LibServImpl.58	LibrarianService	glue	nested body of check out: calls entry 29
+LibServImpl.45	LibrarianService	fixed	the check-in call (procedure 4, Drongo had it on 3) under the writer lock; test a_libject_is_created_checked_out_written_and_checked_in_over_courier
+LibServImpl.55	LibrarianService	glue	nested body of check in: calls entry 27
+LibServImpl.40	LibrarianService	match	Write under the writer lock (`Service::write` with `After::Keep`)
+LibServImpl.49	LibrarianService	glue	nested body of Write: calls entry 24
+LibServImpl.47	LibrarianService	match	ReadAndLock under the writer lock (`Service::read` with `lock_for`)
+LibServImpl.52	LibrarianService	glue	nested body of ReadAndLock: calls entry 25 and keeps its list
+LibServImpl.36	LibrarianService	match	WriteAndUnlock under the writer lock (`Service::write` with `After::LetGo`)
+LibServImpl.51	LibrarianService	glue	nested body of WriteAndUnlock: calls entry 26
+LibServImpl.1	LibrarianService	match	runs a body with a database's reader or writer lock held and always lets it go; `Store::change` and SQLite's own lock do it
+LibServImpl.32	LibrarianService	fixed	waits until the lock can be had, one writer at a time; two check outs at once both succeeded in Drongo; test of_many_who_check_a_libject_out_at_once_one_has_it
+LibServImpl.30	LibrarianService	differs	the lock's rule: readers share, a writer is alone, 5 while a database is being closed or recovered; Drongo makes callers wait for `Store::recover` rather than refuse them
+LibServImpl.12	LibrarianService	glue	gives a reader or writer lock back and wakes the waiters
+LibServImpl.42	LibrarianService	glue	runs a caller's procedure with the module's monitor held
+LibServImpl.28	LibrarianService	fixed	a new libject: 6 table full, 13 exists, else checked out by its maker with ChangeTime 0 and CheckOutUser; Drongo left it checked in; test a_libject_is_created_checked_out_written_and_checked_in_over_courier
+LibServImpl.33	LibrarianService	match	deletes a libject or raises 11, checked out or not (`Service::destroy`)
+LibServImpl.17	LibrarianService	match	check out: 11 none, 12 out already, then CheckOutUser becomes the session's user (`Service::lock`)
+LibServImpl.19	LibrarianService	match	check in: 11, 14 not out, 15 someone else's through entry 20, then ChangeTime (`Service::unlock` and `release`)
+LibServImpl.23	LibrarianService	differs	walks the libjects after a name by pattern, condition and user (`Service::next`); Services goes in hash order, Drongo by name, and a client only passes the last name back
+LibServImpl.18	LibrarianService	fixed	reads the asked atoms in their order, empty for a missing one, all for none; Drongo left missing ones out; test a_write_changes_all_or_nothing_and_never_the_librarians_own_properties
+LibServImpl.21	LibrarianService	fixed	merges a written list by atom: 18 for the two own properties, 19 for a kind not kept, empty takes one away; Drongo let them be overwritten (`merge`); test a_write_changes_all_or_nothing_and_never_the_librarians_own_properties
+LibServImpl.15	LibrarianService	fixed	write: 11, 14, and only by who has it out; Drongo let any writer; test only_who_checked_a_libject_out_checks_it_in
+LibServImpl.22	LibrarianService	match	Read's reading part: entry 18 without the lock flag (`Service::read`)
+LibServImpl.29	LibrarianService	match	check out, then the changes are written to the file (`Store::set_properties` commits each change)
+LibServImpl.27	LibrarianService	match	check in, then the changes are written to the file (`Store::set_properties` with no owner)
+LibServImpl.24	LibrarianService	match	write, then the changes are written to the file (`Service::put`)
+LibServImpl.25	LibrarianService	fixed	reads first and checks out after, so the list names who had it last; Drongo did it the other way round; test reading_and_checking_out_at_once_tells_who_had_the_libject_last
+LibServImpl.26	LibrarianService	match	writes, then checks in, and saves once (`After::LetGo` does both in one update)
+LibServImpl.37	LibrarianService	match	asks under the reader lock which access a user has (`member` in `Service::open`)
+LibServImpl.57	LibrarianService	fixed	access of a user: 2 where strong credentials are needed, `*`, the user's own name or membership; Drongo did not take a user's own name; test logon_checks_the_database_and_its_groups
+LibServImpl.5	LibrarianService	glue	reads a libject's record into the database's buffer unless it is there already
+LibServImpl.7	LibrarianService	glue	writes a libject's record back and forgets the buffer if it was another one
+LibServImpl.6	LibrarianService	glue	copies an XString with its character-set prefix into a record
+LibServImpl.8	LibrarianService	glue	copies a STRING's characters into a record
+LibServImpl.11	LibrarianService	glue	makes an XString reader of characters in a record
+LibServImpl.10	LibrarianService	glue	copies characters of a record into a STRING
+LibServImpl.35	LibrarianService	match	compares two characters without case; the libject tables are COLLATE NOCASE
+LibServImpl.16	LibrarianService	glue	copies an XString property out of a record
+LibServImpl.14	LibrarianService	glue	copies a STRING property out of a record
+LibServImpl.31	LibrarianService	glue	copies words out of a record
+LibServImpl.13	LibrarianService	glue	copies words into a record
+LibServImpl.4	LibrarianService	glue	moves bytes from one record to another
+LibServImpl.20	LibrarianService	match	compares CheckOutUser with the caller without case and raises 15 when they differ (`Service::own`)
+LibServImpl.3	LibrarianService	match	finds a property in a record by its atom (the `find` by atom in `Service::read`)
+LibServImpl.9	LibrarianService	glue	compares two atoms
+LibServImpl.2	LibrarianService	glue	checks that a session record is an open one before its database is used
+LibServImpl.34	LibrarianService	glue	module start and the catch phrases that let locks go; storage faults become 21
+LibServFileImpl.0	LibrarianService	glue	file and folder names as strings; the file's page sizes
+LibServFileImpl.18	LibrarianService	differs	finds room for a libject's record among 24 page sizes, reusing freed ones; SQLite allots its own pages
+LibServFileImpl.9	LibrarianService	glue	how many record descriptors fit in a page
+LibServFileImpl.28	LibrarianService	glue	gives a record's pages back to the free list
+LibServFileImpl.23	LibrarianService	match	loads a database when it is first used (`Store::libjects_db` opens it at each use)
+LibServFileImpl.12	LibrarianService	match	loading's body: names it in the trace ("being loaded"), 5 when files are missing or damaged; Drongo's opening is instant and an error becomes UNAVAILABLE
+LibServFileImpl.31	LibrarianService	glue	raises the module's own error for a damaged file
+LibServFileImpl.32	LibrarianService	glue	frees all of a database's buffers when loading fails
+LibServFileImpl.20	LibrarianService	match	on start makes a table of the databases in the service's folder (`Store::databases`)
+LibServFileImpl.19	LibrarianService	match	on stop ends the backups and closes every database (`Service` sessions end with the program)
+LibServFileImpl.16	LibrarianService	glue	closes one database and frees its buffers
+LibServFileImpl.13	LibrarianService	match	makes sessions of a closed database invalid; Destroy Database runs only with the service stopped, when Drongo has none
+LibServFileImpl.29	LibrarianService	glue	its step for each session: forgets the stamp
+LibServFileImpl.26	LibrarianService	match	renames a database's file, for a recovery (`std::fs::rename` in `Store::recover`)
+LibServFileImpl.27	LibrarianService	match	deletes a database's files, all of them (`Store::destroy` with its journal files)
+LibServFileImpl.24	LibrarianService	match	whether a database's Records file is there (`Store::database`)
+LibServFileImpl.25	LibrarianService	match	makes a new database with its header, no backup path, two versions, simple credentials and `*` for both groups (`Store::create`)
+LibServFileImpl.34	LibrarianService	glue	adds the new database to the table in the service's memory
+LibServFileImpl.22	LibrarianService	match	opens a database's header alone, for List Databases (`Store::database`)
+LibServFileImpl.3	LibrarianService	glue	maps pages of memory
+LibServFileImpl.1	LibrarianService	glue	unmaps pages of memory
+LibServFileImpl.11	LibrarianService	match	writes changed header, free list and names back (`commit` by SQLite at each statement)
+LibServFileImpl.17	LibrarianService	match	marks the database clean once written, so a crash shows; SQLite's journal tells it
+LibServFileImpl.7	LibrarianService	match	marks the database dirty before the first change; SQLite's journal is made then
+LibServFileImpl.14	LibrarianService	match	lists the databases' names from the files in the folder (`Store::databases`, sorted by name)
+LibServFileImpl.33	LibrarianService	glue	counts the files for the list
+LibServFileImpl.30	LibrarianService	glue	puts a file's name without its extension in the list
+LibServFileImpl.5	LibrarianService	glue	reads pages of a file, 21 if fewer came
+LibServFileImpl.4	LibrarianService	glue	writes pages of a file, 21 if fewer went
+LibServFileImpl.2	LibrarianService	glue	opens a database's file by name and extension
+LibServFileImpl.6	LibrarianService	glue	makes a database's file by name and extension
+LibServFileImpl.15	LibrarianService	glue	opens a file, or makes it when it isn't there
+LibServFileImpl.8	LibrarianService	glue	joins a name and an extension with a full stop
+LibServFileImpl.10	LibrarianService	match	opens or makes the folder LibrarianFiles on the server's volume; Drongo's is `lib` in the prefix (`Store::open`)
+LibServFileImpl.21	LibrarianService	glue	opens the folder for reading while the service is stopped, with the catch phrases of the file module
+LibServUtils.0	LibrarianService	glue	module start: two heaps, one for the atom table
+LibServUtils.6	LibrarianService	fixed	finds a name in the atom tree, 0 for an empty one, 17 for one of 250 characters or more; Drongo took any length (`Service::atom`); test atoms_name_properties_and_sessions_are_checked
+LibServUtils.3	LibrarianService	match	finds or adds a name's atom (`Store::atom`)
+LibServUtils.5	LibrarianService	fixed	finds an atom's name or raises 20; Drongo answered an empty name (`Service::atom_name`); test atoms_name_properties_and_sessions_are_checked
+LibServUtils.1	LibrarianService	glue	frees the atom tree
+LibServUtils.11	LibrarianService	match	enters a stored atom again as a database is loaded, 21 if its number is taken; the atoms table's key does it
+LibServUtils.13	LibrarianService	glue	frees a database's atoms as it closes
+LibServUtils.8	LibrarianService	match	adds a new atom to the database's file, growing it a page at a time (`Store::atom` inserts a row)
+LibServUtils.12	LibrarianService	match	procedure 10's worker under the writer lock (`Service::atom`)
+LibServUtils.14	LibrarianService	match	its body: a name found keeps its atom, a new one is written to the file
+LibServUtils.10	LibrarianService	match	procedure 11's worker under the reader lock (`Service::atom_name`)
+LibServUtils.15	LibrarianService	match	its body: no name for atom 0
+LibServUtils.4	LibrarianService	glue	checks that a session record is open, for the atom calls
+LibServUtils.2	LibrarianService	differs	an atom's number is a hash of its name without case; Drongo numbers atoms in the order they come, and clients ask for them by name
+LibServUtils.7	LibrarianService	match	compares two names without case (the atoms table is COLLATE NOCASE)
+LibServUtils.9	LibrarianService	match	the atoms ChangeTime and CheckOutUser are there from the start (`CHANGE_TIME`, `CHECK_OUT_USER`)
+LibServControl.0	LibrarianService	glue	module start: the state and the addresses of its procedures
+LibServControl.6	LibrarianService	glue	compares the service's state with one given
+LibServControl.7	LibrarianService	glue	sets the service's state
+LibServControl.17	LibrarianService	match	whether tracing is on (`Store::tracing`)
+LibServControl.15	LibrarianService	match	turns tracing over; it is on at the start, as in Drongo (`toggle_tracing`)
+LibServControl.21	LibrarianService	glue	goes from stopped to on the way up
+LibServControl.22	LibrarianService	glue	goes from up to shutting down
+LibServControl.23	LibrarianService	match	registers the thirteen commands with their help, conditions and procedures (`COMMANDS` in src/exec/librarian.rs)
+LibServControl.12	LibrarianService	match	starts the service: registration, folder, databases, program and backups; not started if registration fails (`Keeper::on_start`)
+LibServControl.25	LibrarianService	match	stops the service: program withdrawn, databases closed (`Server::stop_service`)
+LibServControl.26	LibrarianService	fixed	Backup Databases only wakes the backup process and says nothing; Drongo backed up while the Executive waited; test a_database_backs_up_to_a_file_drawer_and_recovers_from_it
+LibServControl.42	LibrarianService	fixed	Recover Database: chooses a database there is, offers its backup path, confirms, and leaves the telling to the log; test a_database_backs_up_to_a_file_drawer_and_recovers_from_it
+LibServControl.57	LibrarianService	glue	frees the path Recover Database offered
+LibServControl.20	LibrarianService	fixed	Unregister Database: a typed name, said as typed, whether or not the database exists; Drongo wanted it to exist; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
+LibServControl.44	LibrarianService	fixed	Register Database: "Registering '<typed>' ... " comes before "No such database."; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
+LibServControl.16	LibrarianService	glue	stops in the debugger on a state that can't be
+LibServControl.32	LibrarianService	match	Expunge Service: asks through entry 18, takes the registration away and gives everything back (`expunge_service` in src/exec/commands.rs)
+LibServControl.18	LibrarianService	fixed	asks "Expunge service will delete all databases.  Confirm" and "Are you sure?" with No offered, then unregisters and destroys each; Drongo kept the entries; test expunging_the_librarian_asks_twice_and_takes_its_databases_and_entries_with_it
+LibServControl.51	LibrarianService	glue	frees names and credentials when Expunge ends
+LibServControl.27	LibrarianService	match	the service's name for Show Server, or that it has none (`Keeper::name`)
+LibServControl.29	LibrarianService	match	the four words for the service's state (Show Server's states in src/exec/commands.rs)
+LibServControl.2	LibrarianService	match	commands for an enabled user while the service is up (`Access::Enabled` with `started`)
+LibServControl.38	LibrarianService	match	Destroy Database: only while the service is stopped (`stopped`)
+LibServControl.24	LibrarianService	match	List Databases: whenever the service is up, no Logon needed (`Access::Anyone`)
+LibServControl.48	LibrarianService	match	Register and Unregister: enabled and up, the same test as entry 2
+LibServControl.47	LibrarianService	match	Backup Databases: enabled and up
+LibServControl.41	LibrarianService	fixed	Create Database: the eight characters it refuses, with "  Command cancelled." on the line, then done or "already exists"; Drongo refused more names; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
+LibServControl.36	LibrarianService	match	Destroy Database: choice titled "Database name", confirmation without an answer offered, "Files in use." when it can't (`destroy`)
+LibServControl.58	LibrarianService	glue	frees the names Destroy Database listed
+LibServControl.30	LibrarianService	fixed	Checkin Libject: "Checking in <name> ... " then done or the reason and "  Command cancelled."; it now changes ChangeTime; test a_database_backs_up_to_a_file_drawer_and_recovers_from_it
+LibServControl.5	LibrarianService	match	"Which database?" from a list, loading it if the command needs that (`which`)
+LibServControl.56	LibrarianService	glue	its nested part: loads the database chosen
+LibServControl.33	LibrarianService	match	Set Authentication Level: strong or simple, silent when it succeeds (`set_authentication_level`)
+LibServControl.50	LibrarianService	match	its body: sets the level and saves the header (`Store::set_strong`)
+LibServControl.35	LibrarianService	match	Set Readers: chooses a database, then entry 53 under the writer lock (`set_group`)
+LibServControl.53	LibrarianService	match	its body: asks with "Group allowed to read this data base" (`Group::Readers`)
+LibServControl.37	LibrarianService	match	Set Writers: chooses a database, then entry 59 under the writer lock (`Group::Writers`)
+LibServControl.59	LibrarianService	match	its body: asks with "Group allowed to write this data base"
+LibServControl.39	LibrarianService	fixed	Set Backup Path: offers the present path, adds the last `/`, then versions from 1 to 100; Drongo stopped at 99 and offered 3; test a_database_backs_up_to_a_file_drawer_and_recovers_from_it
+LibServControl.54	LibrarianService	glue	frees the path Set Backup Path offered
+LibServControl.55	LibrarianService	match	its body: puts path and versions in the header and saves it (`Store::set_backup`)
+LibServControl.14	LibrarianService	fixed	asks a group's name with the present one offered; `*` in the server's domain and organization is anyone; Drongo stored it as a name; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
+LibServControl.28	LibrarianService	fixed	List Databases: pattern `*` offered, "Verbose feedback?" with No offered, nothing said when none match; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
+LibServControl.52	LibrarianService	fixed	its body for a database: name, files, groups, level, path; Drongo wrote another layout; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
+LibServControl.9	LibrarianService	match	a file's line: extension padded to 25 columns, date, four blanks, pages in three (`describe`)
+LibServControl.31	LibrarianService	match	"Readers:" and "Writers:" lines with `*` for anyone (`describe`)
+LibServControl.11	LibrarianService	glue	prints a three-part name
+LibServControl.34	LibrarianService	match	"Authentication level:" line (`describe`)
+LibServControl.19	LibrarianService	match	"Backup path:" line or "don't backup" with a blank line after (`describe`)
+LibServControl.43	LibrarianService	match	Toggle Tracing: "Tracing now on." or "No more tracing." (`toggle_tracing`)
+LibServControl.4	LibrarianService	glue	runs a command's body under a database's lock
+LibServControl.46	LibrarianService	glue	makes strings of a name and a pattern and compares them
+LibServControl.8	LibrarianService	differs	compares a name with a pattern without case, `*` and `#` (`matches`); `#` never stands for `<` or `>` in Services, a leftover of folder names that Drongo does not copy
+LibServControl.40	LibrarianService	glue	frees nothing: an empty procedure in the client's record
+LibServControl.10	LibrarianService	match	asks for and registers the service's name through SelfReg with 10014 (`selfreg::register` in `Keeper::on_start`)
+LibServControl.1	LibrarianService	glue	gets a text by its key
+LibServControl.3	LibrarianService	glue	prints a text with its values put in
+LibServControl.13	LibrarianService	glue	makes a string of a text with its values put in
+LibServControl.49	LibrarianService	match	writes a line to the server's log for the Librarian (`Server::log`)
+LibServControl.45	LibrarianService	match	registers the service with the Executive at boot: name, acronym LS, start, stop and expunge (`Service::Librarian`), with the catch phrases of this module
+LibCourierServImpl.0	LibrarianService	glue	module start: monitor, control record and the two dispatchers' variables
+LibCourierServImpl.10	LibrarianService	match	a run's mark for its sessions from the clock, never 0 (`instance` in `Service::new`)
+LibCourierServImpl.5	LibrarianService	glue	checks that a session record is an open one
+LibCourierServImpl.23	LibrarianService	fixed	a slot of 40: a free one, else one unused for five minutes, else none; Drongo never gave one up; test an_idle_session_makes_way_when_all_are_in_use
+LibCourierServImpl.21	LibrarianService	match	calls a procedure for each session, for closing those of a database (sessions name their database in `Open`)
+LibCourierServImpl.14	LibrarianService	match	a session's handle: slot, stamp and the run's mark (`Service::open` writes the three words)
+LibCourierServImpl.1	LibrarianService	differs	checks a handle: 9 service not up, 16 for slot, stamp or run, 0 for too little access (`Service::session`); Services also ties it to the caller's network address, which Drongo does not check
+LibCourierServImpl.8	LibrarianService	glue	makes an XString of a user's three-part name
+LibCourierServImpl.11	LibrarianService	match	sets the dispatcher of version 1 or 2 (`Version` in src/xns/librarian.rs)
+LibCourierServImpl.25	LibrarianService	match	hands a call to its version's dispatcher and counts it (`Service::call`)
+LibCourierServImpl.15	LibrarianService	match	version 2's procedures 0 to 12, anything above NoSuchProcedure (`Service::dispatch`)
+LibCourierServImpl.24	LibrarianService	match	exports program 20 versions 1 to 2 when the service starts (`VERSIONS`)
+LibCourierServImpl.22	LibrarianService	match	withdraws the program and waits for calls to end when the service stops; the server refuses its program once stopped
+LibCourierServImpl.20	LibrarianService	glue	counts a call in
+LibCourierServImpl.7	LibrarianService	glue	counts a call out and wakes who waits for none
+LibCourierServImpl.16	LibrarianService	glue	waits until no call is being served
+LibCourierServImpl.3	LibrarianService	fixed	procedures 0, 1, 3 and 4 on one session and libject: Drongo had 3 and 4 the wrong way round; test only_who_checked_a_libject_out_checks_it_in
+LibCourierServImpl.34	LibrarianService	match	their reply is the verifier alone (`w.words(&reply)` at the end of `Service::dispatch`)
+LibCourierServImpl.17	LibrarianService	match	Logon: credentials first (3), then the database (`Service::logon`)
+LibCourierServImpl.27	LibrarianService	match	Logon's reply: three words of session and a verifier (`Service::open`)
+LibCourierServImpl.12	LibrarianService	match	Logoff closes the session (procedure 9 in `Service::dispatch`)
+LibCourierServImpl.29	LibrarianService	match	Logoff's reply is empty (procedure 9 returns no words)
+LibCourierServImpl.19	LibrarianService	match	procedure 10, a name's atom (`Service::atom`)
+LibCourierServImpl.28	LibrarianService	match	procedure 10's reply: the atom and a verifier (`w.word(a)`)
+LibCourierServImpl.13	LibrarianService	match	procedure 11, an atom's name (`Service::atom_name`)
+LibCourierServImpl.33	LibrarianService	match	procedure 11's reply: the name and a verifier (`w.string(&name)`)
+LibCourierServImpl.18	LibrarianService	match	procedure 12, the next libject (`Service::next`)
+LibCourierServImpl.30	LibrarianService	match	procedure 12's reply: the name, empty at the end, and a verifier (`w.string(&n)`)
+LibCourierServImpl.4	LibrarianService	match	procedures 2 and 6 with a list of atoms; 6 needs write access (`Service::read`)
+LibCourierServImpl.31	LibrarianService	match	their reply: property list, checked-out flag and verifier (`write_list`, then `w.bool(locked)`)
+LibCourierServImpl.6	LibrarianService	match	procedures 5 and 7 with a property list, both needing write access (`Service::write`)
+LibCourierServImpl.32	LibrarianService	match	reply of 5 and 7: the verifier alone
+LibCourierServImpl.26	LibrarianService	match	splits Logon's arguments and calls the Logon worker (`Credentials::read` in `Service::dispatch`)
+LibCourierServImpl.2	LibrarianService	match	raises a Courier error with the Librarian's number and no arguments (`abort`)
+LibCourierServImpl.9	LibrarianService	match	module start and catch phrases: Auth's errors become 3, no storage 6, no file space 5 or 9 by kind (`error::AUTHENTICATION`)
+LibPropList.0	LibrarianService	glue	empty start of the property list module
+LibPropList.15	LibrarianService	glue	makes a property list with room for five
+LibPropList.18	LibrarianService	glue	copies a property list
+LibPropList.17	LibrarianService	glue	frees a property list
+LibPropList.9	LibrarianService	glue	frees each property's value
+LibPropList.16	LibrarianService	glue	calls a procedure for each property until it says stop
+LibPropList.1	LibrarianService	match	finds a property by atom (`iter().find` by atom)
+LibPropList.32	LibrarianService	match	takes a property out of a list by atom (`retain` in `merge`)
+LibPropList.25	LibrarianService	glue	client's reading of a LONG CARDINAL property, wrong kind is an error
+LibPropList.26	LibrarianService	glue	client's reading of a words property
+LibPropList.27	LibrarianService	glue	client's reading of an XString property
+LibPropList.28	LibrarianService	glue	client's reading of an XString list property
+LibPropList.29	LibrarianService	glue	client's reading of a STRING property
+LibPropList.30	LibrarianService	glue	client's reading of a STRING list property
+LibPropList.31	LibrarianService	glue	client's reading of a LONG INTEGER property
+LibPropList.2	LibrarianService	match	puts a property in a list in place of one with its atom, kinds 0 to 7 only (`set`)
+LibPropList.33	LibrarianService	glue	adds a LONG CARDINAL to a list under construction
+LibPropList.34	LibrarianService	glue	adds a LONG INTEGER to a list under construction
+LibPropList.20	LibrarianService	glue	adds a copy of an XString to a list
+LibPropList.19	LibrarianService	glue	adds copies of an array of XStrings to a list
+LibPropList.24	LibrarianService	glue	adds a copy of a STRING to a list
+LibPropList.21	LibrarianService	glue	adds copies of an array of STRINGs to a list
+LibPropList.22	LibrarianService	glue	adds a copy of an array of words to a list
+LibPropList.23	LibrarianService	match	a tool's words for the 22 error numbers; they confirm the meanings in `mod error` of src/xns/librarian.rs
+LibPropList.4	LibrarianService	glue	allocates a list's header
+LibPropList.14	LibrarianService	glue	allocates an array of words
+LibPropList.7	LibrarianService	glue	frees an array of words
+LibPropList.11	LibrarianService	glue	allocates an array of XString pointers
+LibPropList.10	LibrarianService	glue	frees an array of XString pointers
+LibPropList.12	LibrarianService	glue	allocates an array of STRING pointers
+LibPropList.8	LibrarianService	glue	frees an array of STRING pointers
+LibPropList.6	LibrarianService	glue	allocates an array of properties
+LibPropList.5	LibrarianService	glue	frees an array of properties
+LibPropList.3	LibrarianService	glue	frees one value by its kind
+LibPropList.13	LibrarianService	glue	catch phrase of the list module: a string too long for its copy
+LibCourierSvcImpl.0	LibrarianService	glue	empty module start
+LibCourierSvcImpl.6	LibrarianService	match	wire form of a session, verifier and name (`handle`, `verifier`, `r.string()`)
+LibCourierSvcImpl.7	LibrarianService	match	wire form of Logon: name, credentials, verifier (procedure 8 of `Service::dispatch`)
+LibCourierSvcImpl.8	LibrarianService	match	wire form of Logon's result, session then verifier
+LibCourierSvcImpl.5	LibrarianService	match	wire form of a session alone, as Logoff has it
+LibCourierSvcImpl.14	LibrarianService	match	wire form of Enumerate: session, after, pattern, condition, user (procedure 12)
+LibCourierSvcImpl.15	LibrarianService	match	wire form of Enumerate's result: XString and verifier
+LibCourierSvcImpl.16	LibrarianService	match	wire form of procedure 10: session and a STRING
+LibCourierSvcImpl.9	LibrarianService	match	wire form of procedure 10's result: a word and a verifier
+LibCourierSvcImpl.17	LibrarianService	match	wire form of procedure 11: session and an atom
+LibCourierSvcImpl.10	LibrarianService	match	wire form of procedure 11's result: a STRING and a verifier
+LibCourierSvcImpl.11	LibrarianService	match	wire form of Read: session, name and at most 160 atoms (`MAX_PROPERTIES`)
+LibCourierSvcImpl.12	LibrarianService	match	wire form of Read's result: list, flag, verifier
+LibCourierSvcImpl.13	LibrarianService	match	wire form of Write: session, name and property list (`read_list`)
+LibCourierSvcImpl.2	LibrarianService	match	a property list: a word, then at most 160 properties (`read_list`, `write_list`)
+LibCourierSvcImpl.4	LibrarianService	match	a property: atom and a choice of ten kinds with their limits (`Property::read`, `Value`)
+LibCourierSvcImpl.3	LibrarianService	match	an XString goes as a STRING on the wire, its character set in its first bytes (`Property::string`)
+LibCourierSvcImpl.18	LibrarianService	glue	puts an XString's prefix and bytes into the stream
+LibCourierSvcImpl.1	LibrarianService	glue	a pointer to an XString, made when reading
+LibBackupImpl.0	LibrarianService	match	names of the stored files, Records and Log, and the day the service starts on (`Round::Fresh`)
+LibBackupImpl.21	LibrarianService	match	starts the backup process, which wakes every half hour (`BACKUP_RETRY`); Drongo's timer calls `round`
+LibBackupImpl.20	LibrarianService	match	stops the backup process with the service; the timer calls `round` only while the Librarian is started
+LibBackupImpl.24	LibrarianService	match	Backup Databases: forgets the day and wakes the process (`Store::ask_round`)
+LibBackupImpl.22	LibrarianService	match	a database's backup path and versions for the prompts (`Database` holds both)
+LibBackupImpl.28	LibrarianService	glue	nested body of entry 22: copies path and versions out
+LibBackupImpl.25	LibrarianService	glue	frees a path given by entry 22
+LibBackupImpl.16	LibrarianService	match	once the day changes backs each database up in turn; the day counts as done only if all went well (`Store::begin_round`, `round_ended`)
+LibBackupImpl.13	LibrarianService	glue	one database's backup under its reader lock
+LibBackupImpl.26	LibrarianService	glue	nested body: marks the database as being backed up while entry 14 runs
+LibBackupImpl.14	LibrarianService	fixed	skips a database without a path or unchanged since its last backup, logs start, end and failure, stores as new versions and records the time; Drongo stored unchanged ones and forgot failures for a day; test backups_come_once_the_day_changes_and_again_half_an_hour_after_a_failure
+LibBackupImpl.23	LibrarianService	match	Recover Database under the closing lock (`Store::recover` holds `change`)
+LibBackupImpl.27	LibrarianService	fixed	puts the old files aside, retrieves, and puts them back if that fails; Drongo took any SQLite file; test a_snapshot_recovers_the_libjects_and_a_bad_one_leaves_them
+LibBackupImpl.18	LibrarianService	match	retrieves the newest stored version from the recovery path, logging start, end or "Retrieve of … failed" (`recover` in src/exec/librarian.rs)
+LibBackupImpl.15	LibrarianService	match	renames the present files aside before a recovery (Drongo writes the new file beside the old one and renames it once it is whole)
+LibBackupImpl.10	LibrarianService	match	puts the files set aside back after a failed recovery; in Drongo the old file was never touched
+LibBackupImpl.19	LibrarianService	differs	writes every change to the Log file, from which a damaged database is made again; Drongo's SQLite journal does that work
+LibBackupImpl.9	LibrarianService	glue	writes words to the log's stream
+LibBackupImpl.12	LibrarianService	differs	reads the Log back into Records as a database is loaded; SQLite rolls its own journal back
+LibBackupImpl.11	LibrarianService	glue	stops in the debugger on a bad log
+LibBackupImpl.5	LibrarianService	glue	reads a counted string from the log
+LibBackupImpl.1	LibrarianService	glue	reads a word from the log
+LibBackupImpl.2	LibrarianService	glue	reads two words from the log
+LibBackupImpl.8	LibrarianService	glue	reads words from the log
+LibBackupImpl.17	LibrarianService	match	after a good backup records its time and starts the log afresh (`Store::backed_up`; time taken before the snapshot)
+LibBackupImpl.3	LibrarianService	match	"Store of <file> failed" or "Retrieve of <file> failed" with the reason, to the log (`backup_failed`)
+LibBackupImpl.7	LibrarianService	glue	reads one attribute of an open file
+LibBackupImpl.6	LibrarianService	match	the day by the server's local time (`host_utc_offset` in `round`)
+LibBackupImpl.4	LibrarianService	glue	joins two names with a full stop
+LibBCImpl.0	LibrarianService	glue	module start: keeps ChangeTime's and CheckOutUser's atoms at hand
+LibBCImpl.16	LibrarianService	glue	checks that a session record is open, for version 1
+LibBCImpl.17	LibrarianService	match	version 1's procedures, the same thirteen (`Version::One` in `Service::dispatch`)
+LibBCImpl.3	LibrarianService	match	version 1's create, destroy, check out and check in, names as STRINGs
+LibBCImpl.19	LibrarianService	match	version 1's Logon with the database as a STRING
+LibBCImpl.20	LibrarianService	match	version 1's Logoff
+LibBCImpl.21	LibrarianService	match	version 1's procedure 10
+LibBCImpl.22	LibrarianService	match	version 1's procedure 11
+LibBCImpl.15	LibrarianService	match	version 1's procedure 12, three STRINGs made XStrings
+LibBCImpl.6	LibrarianService	match	version 1's Read and ReadAndLock, their lists put through entry 26
+LibBCImpl.11	LibrarianService	fixed	version 1's Write and WriteAndUnlock take no XString kinds; Drongo took them; test version_1_has_its_own_error_numbers_and_no_xstrings
+LibBCImpl.26	LibrarianService	fixed	a list for version 1: CheckOutUser becomes a STRING, any other XString an error (`Property::in_version_1`); test version_1_has_its_own_error_numbers_and_no_xstrings
+LibBCImpl.1	LibrarianService	fixed	the 23 error numbers as version 1 knows them (`error::in_version_1`); Drongo sent version 2's; test version_1_has_its_own_error_numbers_and_no_xstrings
+LibBCImpl.14	LibrarianService	differs	an XString's characters for version 1, refused if of another character set; Drongo keeps such a name as text and sends it
+LibBCImpl.4	LibrarianService	glue	makes a STRING of an XString's characters
+LibBCImpl.2	LibrarianService	glue	makes an XString of a STRING
+LibBCImpl.24	LibrarianService	glue	makes an XString of a three-part name, for version 1
+LibBCImpl.12	LibrarianService	match	wire form of version 1's session, verifier and STRING
+LibBCImpl.5	LibrarianService	match	wire form of version 1's Logon
+LibBCImpl.27	LibrarianService	match	wire form of version 1's Logon result
+LibBCImpl.7	LibrarianService	match	wire form of version 1's Logoff
+LibBCImpl.8	LibrarianService	match	wire form of version 1's Enumerate with STRINGs
+LibBCImpl.23	LibrarianService	match	wire form of version 1's Enumerate result
+LibBCImpl.10	LibrarianService	match	wire form of version 1's Read
+LibBCImpl.25	LibrarianService	match	wire form of version 1's Read result
+LibBCImpl.9	LibrarianService	match	wire form of version 1's Write
+LibBCImpl.13	LibrarianService	match	version 1's property list, a word and at most 160
+LibBCImpl.28	LibrarianService	match	version 1's property: kinds 0 to 7 with version 2's numbers and limits (`Property::read`)
+LibBCImpl.18	LibrarianService	match	registers version 1's dispatcher; its catch phrases turn Auth's errors into 3 and every number through entry 1
+LibMessagesImpl.0	LibrarianService	glue	module start: opens the message file
+LibMessagesImpl.3	LibrarianService	glue	gives the message handle
+LibMessagesImpl.1	LibrarianService	match	the 76 English texts, by key; Drongo's in src/exec/librarian.rs were checked against them
+LibMessagesImpl.2	LibrarianService	glue	gets the texts from the message file, or keeps the built-in ones
+XStringHashTableImpl.0	LibrarianService	glue	module start: a heap and the statistics texts
+XStringHashTableImpl.3	LibrarianService	glue	how much room an entry takes
+XStringHashTableImpl.18	LibrarianService	differs	makes a hash table in a file for the libjects' names; Drongo's index is the PRIMARY KEY of the libjects table
+XStringHashTableImpl.28	LibrarianService	glue	body of making or opening a table
+XStringHashTableImpl.23	LibrarianService	glue	closes a table and frees its memory
+XStringHashTableImpl.21	LibrarianService	glue	gives a table's file and value size
+XStringHashTableImpl.20	LibrarianService	match	adds a name, telling whether it was there or the table is full (`INSERT OR IGNORE` in `Store::create_libject`)
+XStringHashTableImpl.27	LibrarianService	match	deletes a name, telling whether it was there (`Store::destroy_libject`)
+XStringHashTableImpl.24	LibrarianService	glue	whether the table is empty
+XStringHashTableImpl.25	LibrarianService	match	finds a name's value (`Store::properties`)
+XStringHashTableImpl.19	LibrarianService	glue	replaces a name's value; the Librarian never calls it
+XStringHashTableImpl.26	LibrarianService	match	the next name after a given one that matches a pattern and the caller's test, an unknown one starts over (`Store::next_libject`)
+XStringHashTableImpl.30	LibrarianService	match	matches a name with `*` any characters and `#` one, without case (`matches` in src/xns/filing/attributes.rs)
+XStringHashTableImpl.13	LibrarianService	glue	copies characters into an entry
+XStringHashTableImpl.2	LibrarianService	match	finds an entry by comparing names without case in its chain (COLLATE NOCASE)
+XStringHashTableImpl.8	LibrarianService	glue	writes an entry's pages to the file
+XStringHashTableImpl.7	LibrarianService	glue	updates the table's header entry
+XStringHashTableImpl.4	LibrarianService	glue	writes the bucket pages to the file
+XStringHashTableImpl.11	LibrarianService	glue	takes a free entry
+XStringHashTableImpl.10	LibrarianService	glue	makes the file longer for more entries
+XStringHashTableImpl.12	LibrarianService	glue	a hash of a name from some of its characters
+XStringHashTableImpl.29	LibrarianService	glue	adds a character to the hash
+XStringHashTableImpl.15	LibrarianService	glue	another hash, for short names
+XStringHashTableImpl.16	LibrarianService	glue	maps a longer file
+XStringHashTableImpl.1	LibrarianService	glue	turns a file position into an entry's address, with a check
+XStringHashTableImpl.14	LibrarianService	glue	opens a table's header and checks its mark
+XStringHashTableImpl.5	LibrarianService	glue	makes an XString of an entry's name
+XStringHashTableImpl.17	LibrarianService	glue	turns the table's checking on or off
+XStringHashTableImpl.22	LibrarianService	glue	prints statistics of the chains; no command calls it
+XStringHashTableImpl.9	LibrarianService	glue	checks the whole table: every chain and the number of names
+XStringHashTableImpl.6	LibrarianService	glue	checks one chain and gives its length
+AccessCHImpl.0	LibrarianService	glue	start: property lists as constants
+AccessCHImpl.10	LibrarianService	fixed	registers the service itself at start with property 10013 or 10014 and an empty group; Drongo used the server's own entry; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
+AccessCHImpl.11	LibrarianService	fixed	takes the service's own entry away on Expunge (`Server::expunge_service`); test expunging_the_librarian_asks_twice_and_takes_its_databases_and_entries_with_it
+AccessCHImpl.14	LibrarianService	fixed	registers a database: its entry, then members both ways; Drongo wrote the service's name in property 10014; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
+AccessCHImpl.17	LibrarianService	glue	ends the Clearinghouse conversation when registering fails
+AccessCHImpl.6	LibrarianService	match	makes the database's object, property and group, an existing object is an error (`Keeper::register`)
+AccessCHImpl.15	LibrarianService	match	takes the object out again when the rest fails (`delete_object` in `Keeper::register`)
+AccessCHImpl.9	LibrarianService	match	gives the entry an empty group, property 3 (`add_to_group` makes it)
+AccessCHImpl.5	LibrarianService	match	gives the entry its property with a description, 10025 or 10027 (`string_item`)
+AccessCHImpl.13	LibrarianService	fixed	takes the membership away both ways and the entry only when no other service is left in its group; Drongo deleted it always; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
+AccessCHImpl.16	LibrarianService	glue	its step: one member left is enough to keep the entry
+AccessCHImpl.12	LibrarianService	glue	takes one member out of a service's group; the Librarian never calls it
+AccessCHImpl.2	LibrarianService	glue	logs the operator on for the Clearinghouse calls
+AccessCHImpl.4	LibrarianService	match	failures of the service's own registration by kind (`selfreg::register` says them)
+AccessCHImpl.7	LibrarianService	match	failures of taking the service's registration away by kind; Expunge goes on whatever they are
+AccessCHImpl.1	LibrarianService	match	sorts result codes, "already there" and an existing entry apart (`refusal`)
+AccessCHImpl.3	LibrarianService	match	says why the operator could not be authenticated; Enable has checked it already in Drongo
+AccessCHImpl.8	LibrarianService	match	says a Clearinghouse failure in its usual words before giving up (`refusal`)
+AccessCHUserImpl.0	LibrarianService	glue	empty start of the client's half
+AccessCHUserImpl.2	LibrarianService	fixed	the 13 texts of a failure to register or unregister (`refusal` in src/exec/databases.rs); Drongo had its own words; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
+AccessCHUserImpl.3	LibrarianService	match	the service that keeps a database, from its group (`Keeper::keeper`)
+AccessCHUserImpl.6	LibrarianService	glue	its step for each member; the caller may stop it
+AccessCHUserImpl.4	LibrarianService	match	the databases of all services by a pattern (Drongo's Find and the API read `Keeper::kept`)
+AccessCHUserImpl.5	LibrarianService	glue	its step for each name found
+AccessCHUserImpl.1	LibrarianService	match	sorts Clearinghouse result codes into the 13 kinds (`refusal`)
+BackupImpl.0	LibrarianService	glue	module start: takes the system heap
+BackupImpl.8	LibrarianService	match	stores a file in a remote folder and keeps the asked number of versions (`Place::store_version`)
+BackupImpl.16	LibrarianService	match	its body: opens or makes the folder, stores the file, deletes the oldest beyond the number kept (`Place::keep_newest`)
+BackupImpl.13	LibrarianService	glue	closes the folder's and file's handles when it fails
+BackupImpl.10	LibrarianService	glue	copies a file by server-to-server handles; no command of the Librarian calls it
+BackupImpl.14	LibrarianService	glue	body of the copy no Librarian command calls
+BackupImpl.12	LibrarianService	match	retrieves the highest version of a file from a remote folder (`Place::highest` and `Place::read`)
+BackupImpl.17	LibrarianService	match	its body: opens folder and file, stores what it reads in the server's own folder
+BackupImpl.18	LibrarianService	glue	closes the retrieve's handles when it fails
+BackupImpl.6	LibrarianService	glue	moves bytes from one stream to another by a buffer of four pages
+BackupImpl.2	LibrarianService	match	takes a path apart into service and folder and turns a failure into its message (`resolve_as` and `Unreached`)
+BackupImpl.11	LibrarianService	glue	opens a Filing session with a service
+BackupImpl.9	LibrarianService	glue	ends the Filing session
+BackupImpl.4	LibrarianService	glue	asks for a file's own attributes once stored
+BackupImpl.5	LibrarianService	match	opens a folder by its path, one part after another (`resolve_as`)
+BackupImpl.15	LibrarianService	glue	frees the path being taken apart
+BackupImpl.3	LibrarianService	match	cuts a path at each `/` (the split in `resolve_as`)
+BackupImpl.1	LibrarianService	glue	closes a file handle if there is one
+BackupImpl.7	LibrarianService	match	lists a file's versions, newest first, and deletes those beyond the number (`Place::keep_newest`)
+BackupImpl.19	LibrarianService	match	its step for each version: the first ones stay, the rest go; errors of Filing become the reason logged
