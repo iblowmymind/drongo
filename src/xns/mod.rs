@@ -26,6 +26,7 @@ pub mod logwatch;
 pub mod adobe;
 pub mod mail;
 pub mod netmgt;
+pub mod rip;
 pub mod wsinfo;
 pub mod xchar;
 mod outgoing;

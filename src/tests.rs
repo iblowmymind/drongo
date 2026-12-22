@@ -394,7 +394,7 @@ fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
     echo[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
     echo[30..32].copy_from_slice(&ECHO_REQUEST.to_be_bytes());
     echo[32..36].copy_from_slice(b"ping");
-    let reply = xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).expect("an echo reply");
+    let reply = xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).expect("an echo reply");
     assert_eq!(reply[5], IDP_ECHO);
     assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), ECHO_REPLY);
     assert_eq!(&reply[32..36], b"ping");
@@ -404,15 +404,15 @@ fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
     // violation (6) from the echo socket (Services 11.2 Pilot
     // EchoServerImpl.1), as does another packet type there.
     echo[30..32].copy_from_slice(&ECHO_REPLY.to_be_bytes());
-    let e = xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).expect("an error packet");
+    let e = xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).expect("an error packet");
     let p = xns::idp::Packet::parse(&e).unwrap();
     assert_eq!((p.ptype, p.src.socket, &p.data[..4]), (xns::error::ERROR, XNS_ECHO_SOCKET, &[0u8, 6, 0, 0][..]));
     assert_eq!(&p.data[4..], &echo[..]);
     echo[5] = xns::idp::PEX;
-    assert_eq!(xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).map(|e| e[5]), Some(xns::error::ERROR));
+    assert_eq!(xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).map(|e| e[5]), Some(xns::error::ERROR));
     // None to a broadcast.
     echo[10..16].copy_from_slice(&[0xff; 6]);
-    assert!(xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).is_none());
+    assert!(xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).is_none());
 }
 
 #[test]
@@ -434,50 +434,7 @@ fn a_packet_to_this_host_on_a_socket_nobody_serves_gets_a_no_socket_error() {
 }
 
 #[test]
-fn a_rip_request_is_answered_for_the_networks_it_names() {
-    // Services 11.2 INRImpl entry 34: each named network with its delay,
-    // 16 for one not known; the all-networks tuple brings the whole table.
-    let request = |nets: &[[u8; 4]]| {
-        let mut rip = vec![0u8; 32];
-        rip[5] = IDP_RIP;
-        rip[16..18].copy_from_slice(&XNS_RIP_SOCKET.to_be_bytes());
-        rip[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
-        rip[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
-        rip[30..32].copy_from_slice(&RIP_REQUEST.to_be_bytes());
-        for n in nets {
-            rip.extend_from_slice(n);
-            rip.extend_from_slice(&16u16.to_be_bytes());
-        }
-        let len = rip.len() as u16;
-        rip[2..4].copy_from_slice(&len.to_be_bytes());
-        rip
-    };
-    let here = xns::idp::Here { net: [0, 0, 0, 7], ..Default::default() };
-    let routes = [([0, 0, 0, 9], 3u16), ([0, 0, 0, 12], 2u16)];
-    let entries = |reply: &[u8]| reply[32..].chunks(6).map(|t| ([t[0], t[1], t[2], t[3]], u16::from_be_bytes([t[4], t[5]]))).collect::<Vec<_>>();
-    let reply = xns_rip_or_time(&request(&[[0, 0, 0, 9], [0, 0, 0, 44]]), here, &routes, false, 0, None, &|_| {}).expect("a response");
-    assert_eq!(entries(&reply), vec![([0, 0, 0, 9], 3), ([0, 0, 0, 44], 16)]);
-    let reply = xns_rip_or_time(&request(&[[0, 0, 0, 7]]), here, &routes, false, 0, None, &|_| {}).expect("a response");
-    assert_eq!(entries(&reply), vec![([0, 0, 0, 7], 1)]);
-    let reply = xns_rip_or_time(&request(&[[0xff; 4]]), here, &routes, false, 0, None, &|_| {}).expect("a response");
-    assert_eq!(entries(&reply), vec![([0, 0, 0, 7], 1), ([0, 0, 0, 9], 3), ([0, 0, 0, 12], 2)]);
-}
-
-#[test]
-fn xns_rip_and_time_v1_v2_responses() {
-    // RIP request on socket 1
-    let mut rip = vec![0u8; 32];
-    rip[2..4].copy_from_slice(&32u16.to_be_bytes());
-    rip[5] = IDP_RIP;
-    rip[16..18].copy_from_slice(&XNS_RIP_SOCKET.to_be_bytes());
-    rip[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
-    rip[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
-    rip[30..32].copy_from_slice(&RIP_REQUEST.to_be_bytes());
-    let reply = xns_rip_or_time(&rip, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).expect("RIP should reply even with xns_time off");
-    assert_eq!(reply[5], IDP_RIP);
-    assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), RIP_RESPONSE);
-    assert_eq!(u16::from_be_bytes([reply[0], reply[1]]), xns_checksum(&reply[2..]));
-
+fn xns_time_v1_v2_responses() {
     // XNS Time v2 request on socket 8 (PEX client type 1, version 2, type 1)
     let mut t2 = vec![0u8; 40];
     t2[2..4].copy_from_slice(&40u16.to_be_bytes());
@@ -489,8 +446,8 @@ fn xns_rip_and_time_v1_v2_responses() {
     t2[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
     t2[36..38].copy_from_slice(&2u16.to_be_bytes());
     t2[38..40].copy_from_slice(&1u16.to_be_bytes());
-    assert!(xns_rip_or_time(&t2, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).is_none());
-    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).expect("XNS Time v2 should reply");
+    assert!(xns_echo_or_time(&t2, xns::idp::Here::default(), false, 0, None, &|_| {}).is_none());
+    let reply = xns_echo_or_time(&t2, xns::idp::Here::default(), true, 0, None, &|_| {}).expect("XNS Time v2 should reply");
     assert_eq!(reply.len(), 30 + 6 + 24);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), PEX_CLIENT_TIME);
     assert_eq!(u16::from_be_bytes([reply[36], reply[37]]), 2);
@@ -498,7 +455,7 @@ fn xns_rip_and_time_v1_v2_responses() {
     assert_eq!(u16::from_be_bytes([reply[0], reply[1]]), xns_checksum(&reply[2..]));
     // The profile's zone: east 1:30, daylight time from day 90 to 300.
     let zone = time::Zone { east_minutes: 90, dst_start: 90, dst_end: 300 };
-    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), &[], true, 0, Some(zone), &|_| {}).unwrap();
+    let reply = xns_echo_or_time(&t2, xns::idp::Here::default(), true, 0, Some(zone), &|_| {}).unwrap();
     let w = |i: usize| u16::from_be_bytes([reply[i], reply[i + 1]]);
     assert_eq!([w(44), w(46), w(48), w(50), w(52)], [1, 1, 30, 90, 300]);
     assert_eq!(time::Zone::parse("-8:00"), Some(-480));
@@ -511,7 +468,7 @@ fn xns_rip_and_time_v1_v2_responses() {
     t1[5] = IDP_OLD_PEX;
     t1[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
     t1[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
-    let reply = xns_rip_or_time(&t1, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).expect("XNS Time v1 should reply");
+    let reply = xns_echo_or_time(&t1, xns::idp::Here::default(), true, 0, None, &|_| {}).expect("XNS Time v1 should reply");
     assert_eq!(reply.len(), 30 + 6 + 16);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), 2);
 }
@@ -531,7 +488,7 @@ fn a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it() {
     t2[36..38].copy_from_slice(&2u16.to_be_bytes());
     t2[38..40].copy_from_slice(&1u16.to_be_bytes());
     let before_1968 = i64::from(WEDGED_BEFORE) - SECONDS_1901_TO_1970 - store::now_unix() - 1;
-    let ask = |p: &[u8], offset| xns_rip_or_time(p, xns::idp::Here::default(), &[], true, offset, None, &|_| {});
+    let ask = |p: &[u8], offset| xns_echo_or_time(p, xns::idp::Here::default(), true, offset, None, &|_| {});
     assert!(ask(&t2, before_1968).is_some());
     let mut broadcast = t2.clone();
     broadcast[18..24].copy_from_slice(&[0xff; 6]);
@@ -553,13 +510,13 @@ fn another_time_server_can_set_its_clock_by_this_one() {
     p[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
     p[36..38].copy_from_slice(&2u16.to_be_bytes());
     p[38..40].copy_from_slice(&INTERNAL_TIME_REQUEST.to_be_bytes());
-    let reply = xns_rip_or_time(&p, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).expect("a time server answers another");
+    let reply = xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, None, &|_| {}).expect("a time server answers another");
     let long = |i: usize| i64::from(u32::from_be_bytes([reply[i], reply[i + 1], reply[i + 2], reply[i + 3]]));
     assert_eq!((reply.len(), long(36)), (30 + 6 + 16, 0x0002_000c), "version 2, type 12");
     assert!((long(40) - SECONDS_1901_TO_1970 - store::now_unix()).abs() <= 1);
     assert_eq!((long(44), long(48)), (10, 1), "10 ms off at most, and set once");
     p[39] = 5;
-    assert!(xns_rip_or_time(&p, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).is_none(), "nobody resets it without credentials");
+    assert!(xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, None, &|_| {}).is_none(), "nobody resets it without credentials");
 }
 
 /// Whatever a guest puts on the wire, the servers stay up: a frame that

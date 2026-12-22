@@ -357,7 +357,7 @@ fn list_circuits(s: &mut Session) -> Outcome {
             State::Up { name, address, net } => {
                 out.push_str(&format!("   Status: connected to {name} ({address}).\n"));
                 let mut nets = vec![net_text(net)];
-                nets.extend(irs.routes().iter().filter(|r| r.circuit == c.id && r.net != net).map(|r| net_text(r.net)));
+                nets.extend(irs.routes().iter().filter(|r| r.via == c.id && r.net != net).map(|r| net_text(r.net)));
                 out.push_str(&format!("   Networks reached: {}.\n", nets.join(", ")));
             }
         }
@@ -375,8 +375,8 @@ fn list_routes(s: &mut Session) -> Outcome {
     }
     let mut out = format!("{:<16}{:<8}{}\n", "Network", "Hops", "Circuit");
     for r in routes {
-        let via = circuits.iter().find(|c| c.id == r.circuit).map(Circuit::label).unwrap_or_default();
-        out.push_str(&format!("{:<16}{:<8}{via}\n", net_text(r.net), r.delay - 1));
+        let via = circuits.iter().find(|c| c.id == r.via).map(Circuit::label).unwrap_or_default();
+        out.push_str(&format!("{:<16}{:<8}{via}\n", net_text(r.net), r.hops));
     }
     out.push_str("Done.\n");
     s.term.put(&out).map_err(Stop::from)

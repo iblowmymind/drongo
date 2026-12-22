@@ -12,7 +12,7 @@ hex_val	init_genesis,sds12:init_genesis~	glue	C library and string helpers
 a2i	init_genesis,sds12:init_genesis~	glue	Digits to a number in init_genesis
 fx_init_net	init_genesis	differs	Learns the network number: refuses when this host is a router (4), asks the routers up to three times while the number is 0, and tests for a second router (3); Drongo is the router the others learn from, so genesis asks for the number
 get_netnumber	init_genesis	differs	Takes the number out of the driver's "network host" text as eight capital hexadecimal digits; no driver here; `parse_network` reads the digits with an H
-precharge	init_genesis	differs	Has the driver send a routing information request and waits a second; Drongo answers those requests in `xns_rip_or_time`
+precharge	init_genesis	differs	Has the driver send a routing information request and waits a second; Drongo answers those requests in `rip::answer`
 is_inr	init_genesis	differs	Whether the driver acts as a router; a switch of the service here
 set_routing	init_genesis	differs	Turns routing on in the driver for the test for a second router; no such test here
 unset_routing	init_genesis	differs	Turns routing off again and waits until the driver says so; no such test here
@@ -37,7 +37,7 @@ setnetworkid@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: puts a networ
 activateinr@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: lets the driver answer as a router and asks for routes at once; Drongo routes when its Internetwork Routing Service is on
 fx_init_net@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: learns the network number: refuses when this host is a router (4), asks the routers up to three times while the number is 0, and tests for a second router (3); Drongo is the router the others learn from, so genesis asks for the number
 get_netnumber@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: takes the number out of the driver's "network host" text as eight capital hexadecimal digits; no driver here; `parse_network` reads the digits with an H
-precharge@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: has the driver send a routing information request and waits a second; Drongo answers those requests in `xns_rip_or_time`
+precharge@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: has the driver send a routing information request and waits a second; Drongo answers those requests in `rip::answer`
 is_inr@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: whether the driver acts as a router; a switch of the service here
 set_routing@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: turns routing on in the driver for the test for a second router; no such test here
 unset_routing@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: turns routing off again and waits until the driver says so; no such test here

@@ -780,17 +780,13 @@ fn start_pup_services(
     (net, boot)
 }
 
-const IDP_RIP: u8 = 1;
 pub(crate) const IDP_ECHO: u8 = 2;
 pub(crate) const XNS_ECHO_SOCKET: u16 = 2;
 pub(crate) const ECHO_REQUEST: u16 = 1;
 pub(crate) const ECHO_REPLY: u16 = 2;
 const IDP_PEX: u8 = 4;
 const IDP_OLD_PEX: u8 = 0o173;
-const XNS_RIP_SOCKET: u16 = 1;
 const XNS_TIME_SOCKET: u16 = 8;
-const RIP_REQUEST: u16 = 1;
-const RIP_RESPONSE: u16 = 2;
 const PEX_CLIENT_TIME: u16 = 1;
 /// What a Time Protocol version 2 packet asks: a workstation the time, or
 /// another time server the time to set its clock by.
@@ -804,10 +800,10 @@ const CLOCK_VERSION: u16 = 1;
 /// 1968-01-01 in seconds since 1901: a time server's clock before this is not valid.
 const WEDGED_BEFORE: u32 = 0x7e05_9280;
 
-/// Answer an XNS Routing Information Protocol (socket 1) or XNS Time Protocol
-/// v1/v2 (socket 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
+/// Answer an XNS Echo Protocol (socket 2) or XNS Time Protocol v1/v2 (socket
+/// 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
 /// local networks.
-pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 4], u16)], xns_time: bool, clock_offset: i64, zone: Option<time::Zone>, log: &dyn Fn(String)) -> Option<Vec<u8>> {
+pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool, clock_offset: i64, zone: Option<time::Zone>, log: &dyn Fn(String)) -> Option<Vec<u8>> {
     if idp.len() < 32 {
         return None;
     }
@@ -835,35 +831,6 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
     if dst_socket == XNS_ECHO_SOCKET && ptype != xns::error::ERROR {
         return xns::error::report(&idp[..ln], here, xns::error::PROTOCOL_VIOLATION, 0);
     }
-    if ptype == IDP_RIP && dst_socket == XNS_RIP_SOCKET && payload.len() >= 2 && u16::from_be_bytes([payload[0], payload[1]]) == RIP_REQUEST {
-        let mut body = Vec::with_capacity(8);
-        body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
-        // This network, and those the Internetwork Routing Service reaches.
-        let table: Vec<([u8; 4], u16)> = std::iter::once((here.net, 1)).chain(routes.iter().copied()).collect();
-        // A request names the networks it asks about; one tuple for all
-        // networks (FFFFFFFF) asks for the whole table, and a network the
-        // router does not know is answered with the infinite delay, 16
-        // (Services 11.2 INRImpl entry 34).
-        let asked: Vec<[u8; 4]> = payload[2..].as_chunks::<6>().0.iter().map(|t| [t[0], t[1], t[2], t[3]]).collect();
-        if asked.contains(&[0xff; 4]) {
-            for (net, delay) in &table {
-                body.extend_from_slice(net);
-                body.extend_from_slice(&delay.to_be_bytes());
-            }
-        } else {
-            for net in asked {
-                let delay = table.iter().find(|(n, _)| *n == net).map_or(16, |(_, d)| *d);
-                body.extend_from_slice(&net);
-                body.extend_from_slice(&delay.to_be_bytes());
-            }
-        }
-        let req = xns::idp::Packet::parse(idp)?;
-        let dst = xns::idp::Addr { net: here.net, ..req.src };
-        let src = xns::idp::Addr { net: here.net, host: here.host, socket: XNS_RIP_SOCKET };
-        log("xns: routing response".into());
-        return Some(xns::idp::build(IDP_RIP, dst, src, &body));
-    }
-
     if !xns_time || !matches!(ptype, IDP_PEX | IDP_OLD_PEX) || dst_socket != XNS_TIME_SOCKET || payload.len() < 6 {
         return None;
     }
@@ -923,7 +890,7 @@ const GATEWAY_INFO_PERIOD_NS: u64 = 30_000_000_000;
 /// information with the XNS services; time when it is served.
 fn unclaimed_served(socket: u16, xns: bool, time: bool) -> bool {
     match socket {
-        XNS_RIP_SOCKET | XNS_ECHO_SOCKET | xns::error::SOCKET | 9 | 10 => true,
+        xns::rip::SOCKET | XNS_ECHO_SOCKET | xns::error::SOCKET | 9 | 10 => true,
         XNS_TIME_SOCKET => time,
         5 | 20 | 21 | 24 | 26 => xns,
         _ => false,
@@ -1151,10 +1118,14 @@ impl LocalLink {
                     if client.as_ref().is_some_and(|c| c.receive(net.here, f)) {
                         return;
                     }
-                    let routes = router.as_ref().map(|r| r.routes()).unwrap_or_default();
                     if f[0..6] == net.here.host && net.routed(&f[14..]) {
                         // For another network, through the router.
-                    } else if let Some(reply) = xns_rip_or_time(&f[14..], net.here, &routes, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
+                    } else if let Some(replies) = xns::rip::answer(&f[14..], net.here, &router.as_ref().map(|r| r.routes()).unwrap_or_default()) {
+                        net.log("xns: routing response".into());
+                        for r in replies {
+                            net.frame(f[6..12].try_into().unwrap(), ET_XNS, &r);
+                        }
+                    } else if let Some(reply) = xns_echo_or_time(&f[14..], net.here, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
                         if reply.get(5) == Some(&IDP_ECHO) {
                             if let Some(st) = &net.stats {
                                 st.echo(reply.len());

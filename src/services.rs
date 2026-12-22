@@ -418,7 +418,7 @@ impl Services {
 pub trait Router: Send + Sync {
     /// An IDP packet for another network: whether the router took it.
     fn forward(&self, idp: &[u8]) -> bool;
-    /// The networks reached through it and their delays, for RIP.
+    /// The networks reached through it and their hops from here.
     fn routes(&self) -> Vec<([u8; 4], u16)>;
     /// Where packets from other networks for this one go.
     fn attach(&self, deliver: std::sync::Arc<dyn Fn(&[u8]) + Send + Sync>);

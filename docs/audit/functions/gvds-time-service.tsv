@@ -24,7 +24,7 @@ TimeServerImpl.HandleResetRequest	sds14,sds12~	differs	type 5, only when not bro
 TimeServerImpl.HandleStartRequest	sds14,sds12~	differs	type 9 starts the service for whoever sends it; Drongo takes starting only from a logged-on administrator
 TimeServerImpl.HandleStatisticsRequest	sds14,sds12~	differs	type 3 gives a caller the counts and when and by whom the clock was last set; Drongo has none of these to give
 TimeServerImpl.HandleStopRequest	sds14,sds12~	differs	type 7 stops the service for whoever sends it; Drongo takes stopping only from a logged-on administrator
-TimeServerImpl.HandleTimeRequest	sds14	match	version 2, type 2, time, zone, daylight days, tolerance known and tolerance, in that order; quiet to a broadcast while wedged: `xns_rip_or_time` (tests xns_rip_and_time_v1_v2_responses, a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it)
+TimeServerImpl.HandleTimeRequest	sds14	match	version 2, type 2, time, zone, daylight days, tolerance known and tolerance, in that order; quiet to a broadcast while wedged: `xns_echo_or_time` (tests xns_rip_and_time_v1_v2_responses, a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it)
 TimeServerImpl.ConstructStatisticsReply	sds14,sds12~	differs	the 32 bytes of a type 4 reply; not sent
 TimeServerImpl.ReadValidTime	sds14	match	a time under 0x7E059280 wedges the server and a later good one frees it: `WEDGED_BEFORE`, looked at in each answer; the administrator's messages 4 and 5 are a log line
 TimeServerImpl.Reset	sds14,sds12~	differs	asks the clock to find the time from other servers; Drongo's comes from the host
@@ -32,7 +32,7 @@ TimeServerImpl.ResetProcess	sds14,sds12~	differs	runs Reset in state resetting, 
 TimeServerImpl.WedgeServer	sds14,sds12~	match	marks the clock invalid from outside the monitor; Drongo keeps no mark, the clock itself is tested against `WEDGED_BEFORE`
 TimeServerImpl.WedgeServerEntry	sds14,sds12~	match	as WedgeServer under the lock, saying so once; Drongo logs each broadcast it leaves unanswered
 TimeServerImpl.UnWedgeServer	sds14	match	a valid clock answers broadcasts again; so does Drongo by the next packet, with nothing to undo
-TimeServerImpl.TimeServer	sds14,sds12~	match	socket 8, Packet Exchange client type 1; other types and short packets are dropped, as `xns_rip_or_time` does; the old Pilot form is answered there too
+TimeServerImpl.TimeServer	sds14,sds12~	match	socket 8, Packet Exchange client type 1; other types and short packets are dropped, as `xns_echo_or_time` does; the old Pilot form is answered there too
 TimeServerImpl.CopyLTParms	sds14	glue	copies the zone and daylight days from one record to another
 TimeServerImpl.DisplayAdminMsg	sds14	differs	posts texts to the GlobalView desktop; Drongo's administrators read the server log
 TimeServerImpl.AppendToOutput	sds14	glue	adds one text to the message being built
@@ -59,7 +59,7 @@ TimeServerClockImpl.TimeServerClockImpl	sds14,sds12~	glue	module start: drift, w
 TimeServerClockImpl.AdjustClock	sds14,sds12~	differs	slews the UNIX clock by a delta an administrator gave and tells the network; Drongo's `ClockOffset` moves only what it gives
 TimeServerClockImpl.UpVersion	sds14,sds12~	differs	the version after a setting by hand, one up; Drongo's is always `CLOCK_VERSION`
 TimeServerClockImpl.GetParameters	sds14,sds12~	differs	drift, wobble and error for the status sheet; none kept
-TimeServerClockImpl.Read	sds14,sds12~	match	the time with its error and version, in one look at the clock; `xns_rip_or_time` reads the host's clock once for each answer
+TimeServerClockImpl.Read	sds14,sds12~	match	the time with its error and version, in one look at the clock; `xns_echo_or_time` reads the host's clock once for each answer
 TimeServerClockImpl.ResetClock	sds14	differs	asks the network for the time and sets the clock by the best reply; the host's clock is not Drongo's to set
 TimeServerClockImpl.ResyncNow	sds14,sds12~	differs	wakes the surveyor early; no surveyor
 TimeServerClockImpl.SetParameters	sds14,sds12~	differs	sets drift, wobble or error; none kept

@@ -1058,7 +1058,7 @@ fn irs_circuits(c: &Call) -> Result<Value, Fault> {
 }
 
 fn irs_routes(c: &Call) -> Result<Value, Fault> {
-    Ok(Value::Array(c.server.irs.routes().iter().map(|r| json!({"network": u32::from_be_bytes(r.net), "hops": r.delay.saturating_sub(1), "circuit": r.circuit})).collect()))
+    Ok(Value::Array(c.server.irs.routes().iter().map(|r| json!({"network": u32::from_be_bytes(r.net), "hops": r.hops, "circuit": r.via})).collect()))
 }
 
 fn circuit_id(c: &Call) -> Result<crate::irs::Circuit, Fault> {

@@ -14,6 +14,7 @@
 
 use crate::prefix::{Db, Error};
 use crate::xns::idp::{self, Here};
+use crate::xns::rip;
 use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -239,22 +240,9 @@ impl Snapshot {
     }
 }
 
-/// A route to another network.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Route {
-    pub net: [u8; 4],
-    /// Hops from here: a neighbour's own network is 2.
-    pub delay: u16,
-    pub circuit: i64,
-    heard: Instant,
-}
+/// A route to another network, by the circuit that leads there.
+pub type Route = rip::Route<i64>;
 
-/// Unreachable, in RIP.
-pub const INFINITY: u16 = 16;
-const RIP_SOCKET: u16 = 1;
-const RIP_RESPONSE: u16 = 2;
-const PERIOD: Duration = Duration::from_secs(30);
-const EXPIRY: Duration = Duration::from_secs(90);
 const GREETING: &[u8; 8] = b"XNS-IRS1";
 /// The largest packet a line carries.
 const MAX_FRAME: usize = 1500;
@@ -274,7 +262,7 @@ pub struct Router {
     here: Mutex<(Here, String)>,
     live: Mutex<HashMap<i64, Live>>,
     counters: Mutex<HashMap<i64, Arc<Counters>>>,
-    routes: Mutex<HashMap<[u8; 4], Route>>,
+    routes: Mutex<rip::Table<i64>>,
     deliver: Mutex<Option<Deliver>>,
     pub forwarded_packets: AtomicU64,
     pub forwarded_bytes: AtomicU64,
@@ -298,7 +286,7 @@ impl Router {
             here: Mutex::new((Here::default(), String::new())),
             live: Mutex::new(HashMap::new()),
             counters: Mutex::new(HashMap::new()),
-            routes: Mutex::new(HashMap::new()),
+            routes: Mutex::new(rip::Table::default()),
             deliver: Mutex::new(None),
             forwarded_packets: AtomicU64::new(0),
             forwarded_bytes: AtomicU64::new(0),
@@ -426,15 +414,7 @@ impl Router {
 
     /// The routes known, by network.
     pub fn routes(&self) -> Vec<Route> {
-        let mut v: Vec<Route> = lock(&self.routes).values().copied().collect();
-        v.sort_by_key(|r| r.net);
-        v
-    }
-
-    /// Routing Information Protocol entries for the local network: the
-    /// routes through circuits.
-    pub fn rip_entries(&self) -> Vec<([u8; 4], u16)> {
-        self.routes().iter().map(|r| (r.net, r.delay)).collect()
+        lock(&self.routes).routes()
     }
 
     /// Reset Statistics Counters.
@@ -519,7 +499,8 @@ impl Router {
     }
 
     fn circuit_down(&self, id: i64) {
-        lock(&self.routes).retain(|_, r| r.circuit != id);
+        let lost = lock(&self.routes).lose_via(id);
+        self.announce(&lost);
     }
 
     /// Call or answer until stopped; each connection runs until it drops.
@@ -654,7 +635,7 @@ impl Router {
             }
             return true;
         }
-        let Some(route) = lock(&self.routes).get(&p.dst.net).copied() else {
+        let Some(route) = lock(&self.routes).get(p.dst.net) else {
             if from_here {
                 return false;
             }
@@ -662,7 +643,7 @@ impl Router {
             return true;
         };
         let out = one_hop_on(idp);
-        if self.send(route.circuit, &out) {
+        if self.send(route.via, &out) {
             self.forwarded_packets.fetch_add(1, Relaxed);
             self.forwarded_bytes.fetch_add(out.len() as u64, Relaxed);
         }
@@ -690,8 +671,9 @@ impl Router {
             return;
         };
         let (here, _) = self.here();
-        if p.ptype == idp::ROUTING && p.dst.socket == RIP_SOCKET && (p.dst.net == here.net || p.dst.net == [0; 4]) {
-            self.learn(id, p.data);
+        if p.ptype == idp::ROUTING && p.dst.socket == rip::SOCKET && (p.dst.net == here.net || p.dst.net == [0; 4]) {
+            let changed = lock(&self.routes).hear(here.net, id, p.data, Instant::now());
+            self.announce(&changed);
             return;
         }
         if p.dst.net == here.net || p.dst.net == [0; 4] {
@@ -706,52 +688,48 @@ impl Router {
         }
     }
 
-    /// A RIP response from the router at the other end of a circuit.
-    fn learn(&self, id: i64, data: &[u8]) {
-        if data.len() < 2 || u16::from_be_bytes([data[0], data[1]]) != RIP_RESPONSE {
+    /// Tell a circuit the networks here: this one, and those not learned
+    /// from that circuit (split horizon).
+    fn advertise(&self, id: i64) {
+        let (here, _) = self.here();
+        let table: Vec<rip::Tuple> = std::iter::once((here.net, 1)).chain(self.routes().iter().filter(|r| r.via != id).map(told)).collect();
+        self.tell_circuit(id, here, &table);
+    }
+
+    fn tell_circuit(&self, id: i64, here: Here, tuples: &[rip::Tuple]) {
+        let dst = idp::Addr { net: [0; 4], host: [0xff; 6], socket: rip::SOCKET };
+        for p in rip::responses(here, dst, tuples) {
+            self.send(id, &p);
+        }
+    }
+
+    fn tell_network(&self, here: Here, tuples: &[rip::Tuple]) {
+        let deliver = lock(&self.deliver).clone();
+        if let Some(d) = deliver {
+            let dst = idp::Addr { net: here.net, host: [0xff; 6], socket: rip::SOCKET };
+            rip::responses(here, dst, tuples).iter().for_each(|p| d(p));
+        }
+    }
+
+    fn circuits_up(&self) -> Vec<i64> {
+        lock(&self.live).iter().filter(|(_, l)| matches!(l.state, State::Up { .. })).map(|(id, _)| *id).collect()
+    }
+
+    /// Tell of changed routes at once, lost ones as out of reach, the
+    /// local network and every circuit but their own (Services 11.2
+    /// INRImpl.21).
+    fn announce(&self, changed: &[Route]) {
+        if changed.is_empty() {
             return;
         }
         let (here, _) = self.here();
-        let now = Instant::now();
-        let mut routes = lock(&self.routes);
-        for e in data[2..].as_chunks::<6>().0 {
-            let net = [e[0], e[1], e[2], e[3]];
-            let delay = u16::from_be_bytes([e[4], e[5]]).saturating_add(1).min(INFINITY);
-            if net == here.net || net == [0; 4] || net == [0xff; 4] {
-                continue;
-            }
-            match routes.get(&net) {
-                Some(r) if r.circuit == id && delay >= INFINITY => {
-                    routes.remove(&net);
-                }
-                Some(r) if r.circuit != id && r.delay <= delay => {}
-                _ if delay >= INFINITY => {}
-                _ => {
-                    routes.insert(net, Route { net, delay, circuit: id, heard: now });
-                }
+        for id in self.circuits_up() {
+            let news: Vec<rip::Tuple> = changed.iter().filter(|r| r.via != id).map(told).collect();
+            if !news.is_empty() {
+                self.tell_circuit(id, here, &news);
             }
         }
-    }
-
-    /// The RIP response a circuit is sent: this network, and the routes
-    /// not learned from that circuit (split horizon).
-    fn rip_for(&self, id: Option<i64>) -> Vec<u8> {
-        let (here, _) = self.here();
-        let mut body = RIP_RESPONSE.to_be_bytes().to_vec();
-        body.extend_from_slice(&here.net);
-        body.extend_from_slice(&1u16.to_be_bytes());
-        for r in self.routes().iter().filter(|r| Some(r.circuit) != id) {
-            body.extend_from_slice(&r.net);
-            body.extend_from_slice(&r.delay.to_be_bytes());
-        }
-        body
-    }
-
-    fn advertise(&self, id: i64) {
-        let (here, _) = self.here();
-        let src = idp::Addr { net: here.net, host: here.host, socket: RIP_SOCKET };
-        let dst = idp::Addr { net: [0; 4], host: [0xff; 6], socket: RIP_SOCKET };
-        self.send(id, &idp::build(idp::ROUTING, dst, src, &self.rip_for(Some(id))));
+        self.tell_network(here, &changed.iter().map(told).collect::<Vec<_>>());
     }
 
     /// Every 30 seconds while circuits run: tell each circuit and the
@@ -762,28 +740,30 @@ impl Router {
         }
         let me = self.me.clone();
         let _ = std::thread::Builder::new().name("irs routing".into()).spawn(move || loop {
-            std::thread::sleep(PERIOD);
+            std::thread::sleep(rip::PERIOD);
             let Some(r) = me.upgrade() else { return };
             r.tick();
         });
     }
 
     fn tick(&self) {
-        lock(&self.routes).retain(|_, r| r.heard.elapsed() < EXPIRY);
-        let up: Vec<i64> = lock(&self.live).iter().filter(|(_, l)| matches!(l.state, State::Up { .. })).map(|(id, _)| *id).collect();
-        for id in up {
+        let lost = lock(&self.routes).expire(Instant::now());
+        self.announce(&lost);
+        for id in self.circuits_up() {
             self.advertise(id);
         }
-        if !self.routes().is_empty() {
+        let routes = self.routes();
+        if !routes.is_empty() {
             let (here, _) = self.here();
-            let src = idp::Addr { net: here.net, host: here.host, socket: RIP_SOCKET };
-            let dst = idp::Addr { net: here.net, host: [0xff; 6], socket: RIP_SOCKET };
-            let d = lock(&self.deliver).clone();
-            if let Some(d) = d {
-                d(&idp::build(idp::ROUTING, dst, src, &self.rip_for(None)));
-            }
+            let table: Vec<rip::Tuple> = std::iter::once((here.net, 1)).chain(routes.iter().map(told)).collect();
+            self.tell_network(here, &table);
         }
     }
+}
+
+/// A route as it is told on: one hop more.
+fn told(r: &Route) -> rip::Tuple {
+    (r.net, r.hops + 1)
 }
 
 impl crate::services::Router for Router {
@@ -792,7 +772,7 @@ impl crate::services::Router for Router {
     }
 
     fn routes(&self) -> Vec<([u8; 4], u16)> {
-        self.rip_entries()
+        self.routes().iter().map(|r| (r.net, r.hops)).collect()
     }
 
     fn attach(&self, deliver: Deliver) {

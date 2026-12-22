@@ -14,6 +14,7 @@ use super::courier::{Reader, Writer, SST_BULK, SST_COURIER, VERSION};
 use super::error;
 use super::idp::{self, Addr, Here, Packet};
 use super::outgoing::{Outgoing, Why, RESEND};
+use super::rip;
 use super::spp::{SST_END, SST_END_REPLY};
 use crate::chs::Name;
 use crate::{PupNet, ET_XNS};
@@ -43,8 +44,6 @@ const MAX_ANSWERS: usize = 64;
 const MAX_SOCKETS: usize = 64;
 /// The most bytes of one Courier message or bulk transfer taken.
 const MAX_MESSAGE: usize = super::courier::MAX_BULK;
-const RIP_SOCKET: u16 = 1;
-const RIP_RESPONSE: u16 = 2;
 
 /// Why a connection or a call failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,7 +88,7 @@ pub struct Endpoint {
     next_socket: Mutex<u16>,
     /// Routers on the Ethernet: for each network, the router's Ethernet
     /// address and its delay.
-    routers: Mutex<HashMap<[u8; 4], ([u8; 6], u16)>>,
+    routers: Mutex<rip::Table<[u8; 6]>>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -120,8 +119,14 @@ impl Endpoint {
     pub(crate) fn receive(&self, here: Here, f: &[u8]) -> bool {
         let Some(p) = f.get(14..).and_then(Packet::parse) else { return false };
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
-        if p.ptype == idp::ROUTING && p.src.socket == RIP_SOCKET {
-            self.learn(here, mac, p.data);
+        if p.ptype == idp::ROUTING && p.src.socket == rip::SOCKET {
+            if mac == here.host {
+                return false; // this server's own router
+            }
+            let mut routers = lock(&self.routers);
+            let now = Instant::now();
+            routers.expire(now);
+            routers.hear(here.net, mac, p.data, now);
             return false;
         }
         if p.dst.host != here.host || p.dst.socket < FIRST_SOCKET {
@@ -142,23 +147,6 @@ impl Endpoint {
         lock(&self.sockets).contains_key(&socket)
     }
 
-    fn learn(&self, here: Here, router: [u8; 6], data: &[u8]) {
-        if data.len() < 2 || u16::from_be_bytes([data[0], data[1]]) != RIP_RESPONSE {
-            return;
-        }
-        let mut routers = lock(&self.routers);
-        for e in data[2..].as_chunks::<6>().0.iter().take(256) {
-            let net = [e[0], e[1], e[2], e[3]];
-            let delay = u16::from_be_bytes([e[4], e[5]]);
-            if net == here.net || net == [0; 4] || net == [0xff; 4] || delay >= 16 {
-                continue;
-            }
-            if routers.get(&net).is_none_or(|&(r, d)| r == router || delay <= d) {
-                routers.insert(net, (router, delay));
-            }
-        }
-    }
-
     /// Send an IDP packet: on this network to its host, otherwise through
     /// the router that reaches its network.
     fn send(&self, idp: &[u8]) -> Result<()> {
@@ -169,7 +157,7 @@ impl Endpoint {
         } else {
             // The routing service takes it if it has a circuit there;
             // otherwise a router on the Ethernet.
-            lock(&self.routers).get(&p.dst.net).map_or(p.dst.host, |&(m, _)| m)
+            lock(&self.routers).get(p.dst.net).map_or(p.dst.host, |r| r.via)
         };
         net.frame(mac, ET_XNS, idp);
         Ok(())
@@ -179,10 +167,10 @@ impl Endpoint {
     /// this server's own circuits and by the Ethernet's routers.
     pub fn networks(&self, hops: u16) -> Vec<[u8; 4]> {
         let Some(net) = self.network() else { return Vec::new() };
-        let mut far: Vec<([u8; 4], u16)> = lock(&self.routers).iter().map(|(&n, &(_, delay))| (n, delay)).collect();
+        let mut far: Vec<([u8; 4], u16)> = lock(&self.routers).routes().iter().map(|r| (r.net, r.hops)).collect();
         far.extend(net.router.as_ref().map(|r| r.routes()).unwrap_or_default());
-        far.retain(|&(n, delay)| delay <= hops && n != net.here.net);
-        far.sort_by_key(|&(n, delay)| (delay, n));
+        far.retain(|&(n, away)| away <= hops && n != net.here.net);
+        far.sort_by_key(|&(n, away)| (away, n));
         let mut nets: Vec<[u8; 4]> = Vec::new();
         for (n, _) in far {
             if !nets.contains(&n) {

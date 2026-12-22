@@ -21,7 +21,7 @@ fn free_port() -> u16 {
     TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
 }
 
-fn wait_for(what: &str, f: impl Fn() -> bool) {
+fn wait_for(what: &str, mut f: impl FnMut() -> bool) {
     let end = Instant::now() + Duration::from_secs(5);
     while !f() {
         assert!(Instant::now() < end, "timed out waiting for {what}");
@@ -53,7 +53,7 @@ fn a_workstation_reaches_a_server_on_another_network_through_a_circuit() {
     let call = a.irs.put(&Circuit { description: "Line to B".into(), line: format!("127.0.0.1:{port}"), ..Circuit::default() }).unwrap();
     a.irs.start(&a.irs.circuit(call).unwrap().unwrap()).unwrap();
     wait_for("the circuit", || matches!(a.irs.state(call), State::Up { .. }));
-    wait_for("a route to network 2", || a.irs.routes().iter().any(|r| r.net == [0, 0, 0, 2] && r.delay == 2));
+    wait_for("a route to network 2", || a.irs.routes().iter().any(|r| r.net == [0, 0, 0, 2] && r.hops == 1));
     let State::Up { name, net, .. } = a.irs.state(call) else { unreachable!() };
     assert_eq!((name.as_str(), net), ("Drongo:Drongo:Xerox", [0, 0, 0, 2]));
 
@@ -86,9 +86,17 @@ fn a_workstation_reaches_a_server_on_another_network_through_a_circuit() {
     assert_eq!(crate::xns_checksum(&reply[16..14 + len]), u16::from_be_bytes([reply[14], reply[15]]), "the router fixed the checksum");
     assert!(a.irs.counters(call).snapshot().packets_sent >= 1);
 
-    // Stopping the circuit takes its routes away.
+    // Stopping the circuit takes its routes away, and the workstations
+    // hear at once that network 2 is out of reach.
+    while st.poll().is_some() {}
     a.irs.stop(call);
     assert!(a.irs.routes().is_empty());
+    wait_for("word that network 2 is out of reach", || {
+        std::iter::from_fn(|| st.poll()).any(|f| {
+            let p = idp::Packet::parse(&f[14..]).unwrap();
+            p.ptype == idp::ROUTING && p.data == [0, 2, 0, 0, 0, 2, 0, 16]
+        })
+    });
     b.irs.stop(answer);
 }
 
