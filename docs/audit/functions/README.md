@@ -48,11 +48,11 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**10231 of 22407 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 12160 are left; 8339 are glue and 529 out of scope.**
+**10430 of 22343 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 11897 are left; 8403 are glue and 529 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
-| [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 268 | 0 | 286 | 22 | 355 | 460 | 0 |
+| [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 5 | 0 | 386 | 28 | 448 | 524 | 0 |
 | [gvds-common-software](gvds-common-software.tsv) | 2807 | 744 | 0 | 721 | 134 | 530 | 678 | 0 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,4 +87,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31275 | 12160 | 16 | 5851 | 487 | 3909 | 8339 | 529 |
+| Total | 31275 | 11897 | 16 | 5951 | 493 | 4002 | 8403 | 529 |

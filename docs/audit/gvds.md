@@ -27,7 +27,9 @@ and SE Core. SDS 14's objects are SPARC ELF relocatables with every procedure na
 6. `tools/gvds/compare.py` compares the functions the ledgers list as `name@sds12` with SDS 14's:
    the calls, the numbers tested, call arguments and constants, in order. What it lists as different
    is read by hand; a row it calls alike is marked with SDS 14's finding and the number of steps
-   compared. It does not see field offsets, nor which text or atom an address stands for.
+   compared. It does not see field offsets, nor which text or atom an address stands for. Message keys
+   moved between the releases: `tools/gvds/messages12.py` lists the texts SDS 12 has inside its
+   programs, and `--messages` pairs the keys by text.
 
 The GVX base (the client side: CHStubInternal, XName, DESFace, Courier) is
 `installdir.Solaris/sharedxws/GVXPackage`, an unstripped SPARC executable; Ghidra reads it the

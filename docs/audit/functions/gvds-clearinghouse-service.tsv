@@ -1125,268 +1125,268 @@ CHSMessagesFileBImpl.HelpRegisterCHService	sds14,sds12~	todo	module n/a: reads t
 CHSMessagesFileBImpl.Get	sds14,sds12~	glue	A Clearinghouse text by key
 CHSMessagesFileBImpl.Expand	sds14,sds12~	glue	A text with its fields filled in
 CHSMessagesFileBImpl.ExpandMsg	sds14,sds12~	glue	The same from the message itself
-AuthRemoteProgramImpl.Dispatcher@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.AppendNetworkNumber@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.UnexportRemotePrograms@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthServerOpsImpl.TradeProxyForCredentials@sds12	sds12	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendCredentials@sds12	sds12	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AuthenticateCallerForDelete@sds12	sds12	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-KeyStoreImpl.DeleteStrongKey@sds12	sds12	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.DeleteSimpleKey@sds12	sds12	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.RaiseCallError@sds12	sds12	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-CHEntryConvertImpl.OldToNewPropertyID@sds12	sds12	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.LookupOldValueProperty@sds12	sds12	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHDBRestart.CheckDbVersion@sds12	sds12	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHADC.AddAlias@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheAlias@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddValueProperty@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheProperty@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.ChangeValueProperty@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheGroup@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteProperty@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddOrDeleteMember@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddOrDeleteTheMember@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddNewAccessList@sds12	sds12	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHAdminAImpl.CHAdminAImpl@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.CheckForAllTrouble@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.CHServerColdStart@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.CHServerColdStartInternal@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.EachDomain@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.ExpungeCHServer@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.GrowHeap@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.FindMyName@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.CallerHasLocalsName@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.CheckForScrewedUpNameClash@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.UseDomain@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.RemoveOrgFromService@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.RemoveDomainFromService@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.AddDomainToServiceInternal@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.AddOrgToServiceInternal@sds12	sds12	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminBImpl.AddDomainToServiceLocked@sds12	sds12	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.ConfirmCopy@sds12	sds12	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.CreateSiblingDomain@sds12	sds12	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.DestroyDomainLocked@sds12	sds12	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.IsOrg@sds12	sds12	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAntiEntropyImpl.RegisterControls@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.ServerNameToAddr@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.DoDomainWithAddress@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.DoDomainWithAddressInternal@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.ProcessEachObject@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.GetChecksumLocked@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.ComputeProbabilityFunctions@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.AEForDomain@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.CountServers@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.EachServerName@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.CompareObject@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.RunAtMidnight@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.RandomInRange@sds12	sds12	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHDBImpl.CharacterToNibble@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.BuildPropertyNameHash@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.FindProperty@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.MakeEntryNode@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.CacheAnEntry@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.FindNameInCache@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.AddDomain@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.RemoveD@sds12	sds12	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDomainAccessImpl.Lookup@sds12	sds12	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.CheckDomain@sds12	sds12	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.Update@sds12	sds12	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.Insert@sds12	sds12	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHIntentionImpl.Sentry@sds12	sds12	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIsMemberClosureImpl.StrMult@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.FindInResultCache@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.UpdateResultCache@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.IsAllDown@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.FindInGroupTree@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertNamePart@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ThereAreWildcardsIn@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.UpdateGroupTree@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertNamePart#2@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.NextFromNameTree@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.Init@sds12	sds12	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHLogImpl.LogLotsOfStuff@sds12	sds12	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.LogNameArray@sds12	sds12	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHMailer.WhoAreYou@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.OutgoingMailer@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.ProcessMailOut@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.PutDataToStream@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.GetMailOutRecipients@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.WhoGetsTheUpdate@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.EachMember@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.ProcessMailIn@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.ReadMailUpdateBody@sds12	sds12	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHObjectHandler.DescribeCommonHeader@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.DoIt@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.CopyWords@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.CopyProperty@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.SkipProperty@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.SkipToProperty@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.DeliverItem@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.Merge@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.MailedUpdateIsClearWinner@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.Sync@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.DoIt#5@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.EachMember@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.EachProp@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.DumpObject@sds12	sds12	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandlerGroups.EachElement#2@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.EachDomain#3@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.EachOrg#3@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.Domains@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.Orgs@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.MergeGroups@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.Sync@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.DeliverMergedMembers@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.Done@sds12	sds12	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHProfileImpl.GetServiceName@sds12	sds12	todo	module read: service profile in the option file (name, description, database size, CHS name, expunging, health)
-CHReader.AuthenticateAndCheckAccessRights@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.DumpObject@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GetDomainSize@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.LookupDistinguishedName@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.LookupGroupProperty@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateProperties@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateGeneric@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateObjects@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateChecksumAndGts@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GetChecksum@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GotAHit@sds12	sds12	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHServerDispatcher.RegisterControls@sds12	sds12	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CourierMUXer@sds12	sds12	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogHistogram@sds12	sds12	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogDescriptionOfCall@sds12	sds12	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerPacketExchanger.DispatchIt@sds12	sds12	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHTimeImpl.CHTimeImpl@sds12	sds12	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.GetCurrentTime@sds12	sds12	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.StopInternal@sds12	sds12	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.LogTimes@sds12	sds12	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.UpdateGlobalTimes@sds12	sds12	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-OldCHEntriesImpl.DescribeNetArray@sds12	sds12	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.Describe@sds12	sds12	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-CHPolicyImpl.RegisterOperation@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.RegisterVariable@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.CheckOperation@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.EndOperation@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.EnumeratePermanent@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.FindPermRec@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.DescribePermFiled@sds12	sds12	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHNetMgtServerImpl.CHNetMgtServerImpl@sds12	sds12	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.CourierDispatcher@sds12	sds12	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.GetStats@sds12	sds12	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtCourierImpl.NoteNewValue@sds12	sds12	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.DescribeStatisticsRec@sds12	sds12	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHMiscPolicyControls.Uptime@sds12	sds12	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-CHMiscPolicyControls.RegisterAll@sds12	sds12	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-ChSvcTop.BuildCommandsCache@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.RegisterCommands@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+AuthRemoteProgramImpl.Dispatcher@sds12	sds12	match	The same calls in the same order as in SDS 14, a busy server refused the same way. Procedures 1 to 8, 9 only if a switch nobody sets is on, else NoSuchProcedure: serve
+AuthRemoteProgramImpl.AppendNetworkNumber@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Network and processor number for that line
+AuthRemoteProgramImpl.UnexportRemotePrograms@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (33 steps, order 0.99). Withdraws both when the service stops: Service::Clearinghouse's state in Programs
+AuthServerOpsImpl.TradeProxyForCredentials@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (48 steps, order 1.00). never reached: the dispatcher serves procedure 9 only with a switch nothing sets
+AuthServerOpsImpl.AppendCredentials@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Name of simple credentials, or words of strong ones, into a log line
+AuthServerOpsImpl.AuthenticateCallerForDelete@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (77 steps, order 0.94). Caller the owner, by the registered name, or an administrator of the domain, else accessRightsInsufficient; a name not there is other: change_key, test key_updates_answer_with_the_key_stores_errors
+KeyStoreImpl.DeleteStrongKey@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Property 6 deleted; not there is strongKeyDoesNotExist [initiator]: change_key
+KeyStoreImpl.DeleteSimpleKey@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Property 7 deleted; not there is simpleKeyDoesNotExist [initiator]: change_key
+KeyStoreImpl.RaiseCallError@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (102 steps, order 0.98). Clearinghouse result and operation to problem, badName, domainForNewKeyUnknown, already registered, does not exist, no rights as other: change_key, test key_updates_answer_with_the_key_stores_errors
+CHEntryConvertImpl.OldToNewPropertyID@sds12	sds12	match	The same fourteen numbers become the same new ones as in SDS 14, looked up in the same table. The fourteen old numbers and their new ones (10 to 10000, 11 to 10001, 14 to 10003, 30 to 31 and so on): chs/mod.rs property::renumbered, all fourteen checked
+CHEntryConvertImpl.LookupOldValueProperty@sds12	sds12	match	The same old entries (router, ECS, CIU, RS-232-C port, 3270 host, mailbox) made from the same new properties as in SDS 14, its cases in another order. Reads the new properties and builds the old record: xns/clearinghouse.rs old_value; a missing address or data property leaves zeros, tests an_old_service_property_number_... to an_old_interface_unit_...
+CHDBRestart.CheckDbVersion@sds12	sds12	match	The same version, 3, is read and set as in SDS 14. A database of a later version is refused, "Software downgrade attempt", one of an earlier one brought up: prefix::Db::open and Error::Newer
+CHADC.AddAlias@sds12	sds12	match	Rights, then the alias added and the answer sent, as in SDS 14, which has the update in the same procedure. Checks the object's name as the first and the alias as the second, the object by lookup, an existing alias as noChange of the second, then rights in the alias's domain; alias_creatable
+CHADC.AddTheAlias@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). Writes the alias with the distinguished name it stands for; create_alias keeps the object's id
+CHADC.AddValueProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). AddItemProperty: property 0, 1, 2 and all ones illegal, the object must be there, a property there already is noChange before rights; property_creatable
+CHADC.AddTheProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). Refuses a 251st property as objectOverflow (32); check_new_property with MAX_PROPERTIES
+CHADC.ChangeValueProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (24 steps, order 1.00). Properties 1 and 2 are CallError other, 0 and all ones illegal, a missing one is told without looking at rights; check_changeable and property_target
+CHADC.AddTheGroup@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (24 steps, order 0.96). Adds the group unless there are 250 properties; add_group
+CHADC.DeleteProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (22 steps, order 1.00). 1 and 2 CallError other, 0 and all ones illegal, missing told first, then rights; procedure 14's gate
+CHADC.AddOrDeleteMember@sds12	sds12	match	The same checks of name, member, property and rights in the same order as in SDS 14, which has the update in the same procedure. Object's name, then the member's name with * allowed, property 0 and all ones illegal, then rights by the property's own list; check_member, property_target and may_change
+CHADC.AddOrDeleteTheMember@sds12	sds12	match	The same member list written with the same time stamps as in SDS 14. wrongType for an item, noChange of the second name for a member there already or not there; add_member and delete_member. Reading has no list on a property, self control only a group's; check_property_list
+CHADC.AddNewAccessList@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). The first name on an access list makes the list, taking a name off one that is not there is noChange; set_acl
+CHAdminAImpl.CHAdminAImpl@sds12	sds12	glue	Starts the same keys, heap and protocol addresses as SDS 14, with one heap fewer. Module start: heaps, conversation keys, the version numbers of programs 2, 16 and 127, then RegisterControls
+CHAdminAImpl.CheckForAllTrouble@sds12	sds12	differs	Asks the mail service for its state and reports the same troubles as SDS 14. Tells the service state asker about a full or fragmented heap; Drongo's database has no fixed size, its errors go to Show Service Log
+CHAdminAImpl.CHServerColdStart@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Refuses with 35 or 36 when already started, then opens or makes the database and offers to erase a damaged one; Drongo opens chs/config.db in Database::open and fails to start if it cannot
+CHAdminAImpl.CHServerColdStartInternal@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (125 steps, order 0.98). Makes the heap file, finds its own name, puts back domains missing from the database or erases what an expunge had left; a SQLite transaction leaves nothing half done
+CHAdminAImpl.EachDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). At a cold start puts a domain that the log knows but the database lacks back in service; Drongo keeps the two in one database
+CHAdminAImpl.ExpungeCHServer@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Refuses with 35 or 36 unless not started, then erases the whole Clearinghouse; with Drongo the administrator deletes the domains, or chs/config.db
+CHAdminAImpl.GrowHeap@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (21 steps, order 1.00). Asks how many pages to add (at least 10) and enlarges the heap; SQLite grows its file by itself
+CHAdminAImpl.FindMyName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). Asks for the service's name until one is typed, and keeps it with the password; Drongo's Clearinghouse has no object of its own, the server name comes from genesis
+CHAdminAImpl.CallerHasLocalsName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). A call from another machine under this server's own name: checks its credentials, then stops one of the two machines; there are no server to server calls here
+CHAdminAImpl.CheckForScrewedUpNameClash@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). Tells of two Clearinghouses with one name, forgets this server's name and stops the machine; Drongo would not stop for it, and never gets such calls
+CHAdminAImpl.UseDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Puts the domain, with this server as a member, into CHServers and logs what came of it; Drongo has one server for all its domains
+CHAdminAImpl.RemoveOrgFromService@sds12	sds12	differs	The same checks, then the domain destroyed, as in SDS 14. Takes the organization from this server but leaves it in CHServers for others; Drongo has no other servers, an organization goes with its last domain in delete_domain
+CHAdminAImpl.RemoveDomainFromService@sds12	sds12	match	The same checks, then the domain destroyed and the others told, as in SDS 14. Domain and organization checked, one not served is no change, else DestroyDomainLocked: chs/mod.rs delete_domain; src/exec/chs.rs delete_domain says it is not served
+CHAdminAImpl.AddDomainToServiceInternal@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). Domain and organization checked (12, 11), served already is no change, else AddDomainToServiceLocked: chs/mod.rs create_domain, which also wants the organization there first (src/exec/chs.rs add_domain makes it)
+CHAdminAImpl.AddOrgToServiceInternal@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (17 steps, order 1.00). Name checked (11 illegal organization), served already is no change, else added to CHServers and to the database: chs/mod.rs create_organization, without the CHServers copy
+CHAdminBImpl.AddDomainToServiceLocked@sds12	sds12	differs	The same steps as in SDS 14, name checked, copy found or domain created with its sibling, then told to the others. Looks whether the domain exists elsewhere, asks to make it new or to copy it from there, registers it in CHServers, undoes all on an error; Drongo makes it new in one statement (create_domain)
+CHAdminBImpl.ConfirmCopy@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Asks the other server for the domain's size and lets the caller confirm the copy with it; Drongo copies no domains, GetDomainSize itself is served (clearinghouse.rs)
+CHAdminBImpl.CreateSiblingDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Copies a whole domain from another Clearinghouse through program 16; Drongo keeps one copy of a domain
+CHAdminBImpl.DestroyDomainLocked@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (37 steps, order 1.00). Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns of the only copy and asks, chs/mod.rs delete_domain
+CHAdminBImpl.IsOrg@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 1.00). The same test for CHServers as in CHAdminAImpl, private to this module
+CHAntiEntropyImpl.RegisterControls@sds12	sds12	differs	The same operations and variables of the nightly comparison registered as in SDS 14. Registers AntiEntropy as an operation and its counts for program 142
+CHAntiEntropyImpl.ServerNameToAddr@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Address of another Clearinghouse from CHServers; Drongo knows no others
+CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	differs	Fetches one object from another server and merges it, as SDS 14. Fetches an object from another server and merges it; one copy per domain in Drongo
+CHAntiEntropyImpl.DoDomainWithAddress@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Compares one domain with another server's copy and logs what it fetched
+CHAntiEntropyImpl.DoDomainWithAddressInternal@sds12	sds12	differs	Compares a domain with another server object by object as SDS 14, which also says on the console when the other server is unlike its own. Lists both copies with checksums and compares name by name
+CHAntiEntropyImpl.ProcessEachObject@sds12	sds12	differs	Compares the checksum of one object with the other server's and fetches it when it differs, as SDS 14. One object that differs: fetch, send or both, by stamp
+CHAntiEntropyImpl.GetChecksumLocked@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Checksum and stamp of the copy here
+CHAntiEntropyImpl.ComputeProbabilityFunctions@sds12	sds12	glue	The same table of chances as SDS 14. Adds the weights up to a scale from 0 to 1
+CHAntiEntropyImpl.AEForDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (38 steps, order 0.94). One domain of the nightly run, if the limits allow it
+CHAntiEntropyImpl.CountServers@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). Counts the other servers of a domain by distance
+CHAntiEntropyImpl.EachServerName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Distance of one of them from the router; Drongo has nobody to measure
+CHAntiEntropyImpl.CompareObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (28 steps, order 1.00). Procedure 26 of program 16: checks the caller, compares, fetches; not served
+CHAntiEntropyImpl.RunAtMidnight@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Waits for the night, runs once; Drongo has nothing to compare
+CHAntiEntropyImpl.RandomInRange@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Random number between two limits
+CHDBImpl.CharacterToNibble@sds12	sds12	differs	The four half bytes of a character joined by exclusive or, as in SDS 14. Folds a character to four bits for the key of its name; SQLite compares whole names
+CHDBImpl.BuildPropertyNameHash@sds12	sds12	differs	The same hash of a property's name as SDS 14. One of 24 bits for a property number; the properties table has the number itself as its key
+CHDBImpl.FindProperty@sds12	sds12	differs	The same search by halves for a property number as in SDS 14. Binary search in an entry's sorted properties; the primary key (object, property) does it in SQLite
+CHDBImpl.MakeEntryNode@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). A new entry with its name as first written; INSERT INTO objects in create_object keeps that spelling too
+CHDBImpl.CacheAnEntry@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Keeps the last eight entries of a domain by name; no cache in Drongo
+CHDBImpl.FindNameInCache@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Asks that cache for a name before the keys; find goes to the database
+CHDBImpl.AddDomain@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Needs its organization and must be new: create_domain
+CHDBImpl.RemoveD@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Unlinks the domain, an error if it or its organization is not there: first test of delete_domain
+CHDomainAccessImpl.Lookup@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (21 steps, order 0.95). One entry of a domain, from the cache or by a query; a deleted entry past its time counts as none. chs/mod.rs find gives the same entry, without cache or deleted entries
+CHDomainAccessImpl.CheckDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 1.00). A domain not here is looked up in the CHServers domain to tell wrongServer from noSuchDomain; check_domain has only its own domains and says noSuchDomain
+CHDomainAccessImpl.Update@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 0.91). Copies the object, changes the copy and tries again when another update came between; chs/mod.rs updates run one SQL statement under the database lock
+CHDomainAccessImpl.Insert@sds12	sds12	differs	The same keys and size worked out and the entry put in as in SDS 14, which has one more test inside the procedure. Swaps the new object in if the old is unchanged; UPDATE and INSERT in chs/mod.rs need no such check
+CHIntentionImpl.Sentry@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Watches how full the heap is and reports trouble; Drongo's database has no fixed size
+CHIsMemberClosureImpl.StrMult@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (3 steps, order 1.00). Hash of a name part for the caches; Drongo compares names in Name::same and keeps no cache
+CHIsMemberClosureImpl.FindInResultCache@sds12	sds12	differs	The same names compared and the same times, an hour for TRUE and ten minutes for FALSE, as in SDS 14. Gives an IsMember answer up to an hour old (ten minutes when FALSE); Drongo's is always current
+CHIsMemberClosureImpl.UpdateResultCache@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (39 steps, order 1.00). Keeps the last answers (12 in 11.2) for the next question; nothing to keep in Drongo
+CHIsMemberClosureImpl.IsAllDown@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). Skips members of a domain noted down; in_group looks at local groups only, so never needed
+CHIsMemberClosureImpl.FindInGroupTree@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Finds a group in the tree of groups seen earlier; in_group reads the members table instead
+CHIsMemberClosureImpl.InsertNamePart@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). One part of a name in the tree of groups, organization over domain over object; not kept
+CHIsMemberClosureImpl.ThereAreWildcardsIn@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). A star in any of the three parts: the test before in_group looks into a member
+CHIsMemberClosureImpl.UpdateGroupTree@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). Marks finished groups in the tree of groups when the question is over; no tree in Drongo
+CHIsMemberClosureImpl.InsertNamePart#2@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). Compares names without regard to case part by part; Name::same in the seen check of in_group
+CHIsMemberClosureImpl.NextFromNameTree@sds12	sds12	match	The next name of the first of the four lists that has one, as in SDS 14. Takes the next name until none is left: queue.pop_front in in_group
+CHIsMemberClosureImpl.Init@sds12	sds12	differs	The same caches of 63 and 64 lists and the same controls as SDS 14, which also logs their sizes. Sizes of the caches and their statistics for the log; Drongo has neither
+CHLogImpl.LogLotsOfStuff@sds12	sds12	glue	The same fifteen kinds of value written to the log as in SDS 14. Builds a log line, @ standing for the next value (number, name, string, address); format! does it for Server::log
+CHLogImpl.LogNameArray@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Logs a list of names with commas between
+CHMailer.WhoAreYou@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Asks a server at an address for its name, for program 16; not served
+CHMailer.OutgoingMailer@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). The process that mails updates, after getting credentials
+CHMailer.ProcessMailOut@sds12	sds12	differs	Mails a change to the domain's other servers and forgets it, in the same order as SDS 14. Posts one update as a message of its own type through the local mail system, tries again later when that fails
+CHMailer.PutDataToStream@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 0.86). Copies the stored update into the message
+CHMailer.GetMailOutRecipients@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Works out from CHServers who holds the changed object
+CHMailer.WhoGetsTheUpdate@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (13 steps, order 1.00). Reads the servers of the domain in CHServers
+CHMailer.EachMember@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). Collects those servers in a growing list
+CHMailer.ProcessMailIn@sds12	sds12	differs	Reads one mailed change after another as SDS 14. Waits for such mail and for room in the heap
+CHMailer.ReadMailUpdateBody@sds12	sds12	differs	Merges the mailed object as SDS 14, which also says on the console when it had to mend a time stamp. Checks an update and merges it into the domain, reports a damaged one
+CHObjectHandler.DescribeCommonHeader@sds12	sds12	glue	The same header of six words as SDS 14. Layout of kind, state and stamp in front of a stored value; the properties and members tables of chs/mod.rs have columns
+CHObjectHandler.DoIt@sds12	sds12	glue	Writes a block of the property as SDS 14. Writes header, words and length to one of the two
+CHObjectHandler.CopyWords@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Copies stored words between streams, 128 bytes at a time
+CHObjectHandler.CopyProperty@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest copies one property and drops old deletions the same way. Copies one property unless its deletion is over 30 days old; deletions leave nothing in Drongo
+CHObjectHandler.SkipProperty@sds12	sds12	glue	Passes over one property as SDS 14. Moves past one property
+CHObjectHandler.SkipToProperty@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Finds a property by number and kind; SELECT ... WHERE property does it
+CHObjectHandler.DeliverItem@sds12	sds12	glue	Gives the caller one property as SDS 14. Reads the words of an item; retrieve_item does it
+CHObjectHandler.Merge@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest takes the clear winner or merges the properties in the same order. Merges a stored object with one from another server; Drongo has one copy
+CHObjectHandler.MailedUpdateIsClearWinner@sds12	sds12	differs	Copies all the properties and counts those alive as SDS 14, whose loop is inside this procedure. The merge when the received one is newer in everything
+CHObjectHandler.Sync@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Waits until both readers have a property
+CHObjectHandler.DoIt#5@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest compares the property numbers and time stamps the same way. The merge itself: lower number first, for the same number the newer stamp, groups member by member
+CHObjectHandler.EachMember@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Checks that the members are in order
+CHObjectHandler.EachProp@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 1.00). Checks one property
+CHObjectHandler.DumpObject@sds12	sds12	differs	Writes the object to the other server by two processes with a pipe between, as SDS 14. Sends a stored object as blocks of words, procedure 24 of program 16; not served
+CHObjectHandlerGroups.EachElement#2@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). One member, beginning a new organization or domain when it changes
+CHObjectHandlerGroups.EachDomain#3@sds12	sds12	glue	The same changes of domain and organization between two members as in SDS 14, its tests in another order. Copies a domain or goes into it
+CHObjectHandlerGroups.EachOrg#3@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 0.92). Copies an organization or goes into it
+CHObjectHandlerGroups.Domains@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). Goes into a domain for the merge
+CHObjectHandlerGroups.Orgs@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). Goes into an organization for the merge
+CHObjectHandlerGroups.MergeGroups@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Merges two copies of a group member by member, newer state wins; one copy in Drongo
+CHObjectHandlerGroups.Sync@sds12	sds12	glue	Waits for the other two processes of the merge as SDS 14, which also pauses a quarter of a second after each five waits. Waits until both readers have a member
+CHObjectHandlerGroups.DeliverMergedMembers@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest compares the members' names and stamps the same way. Gives the merged members in order, with the better spelling of the parts
+CHObjectHandlerGroups.Done@sds12	sds12	glue	Ends the merge and frees its streams as SDS 14. Lets both readers end
+CHProfileImpl.GetServiceName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (17 steps, order 1.00). Name of the Clearinghouse Service from its profile, else none: Drongo's Clearinghouse goes by the server's name
+CHReader.AuthenticateAndCheckAccessRights@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (51 steps, order 1.00). Caller on the list, then the caller's distinguished name: chs/mod.rs in_acl. An organization administrator keeps the right in a domain with its own list (administers), as the May 88 administration guide says; the code here drops it
+CHReader.DumpObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 0.96). Whole object for another Clearinghouse's copy (program 16); Drongo keeps one copy of a domain
+CHReader.GetDomainSize@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (28 steps, order 1.00). Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
+CHReader.LookupDistinguishedName@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (25 steps, order 1.00). First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
+CHReader.LookupGroupProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 0.93). An item where a group was asked is wrongType, an empty access list goes on to its default: chs/mod.rs retrieve_members and acl_or_default
+CHReader.EnumerateProperties@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 0.95). Properties of the first entry matched, alias followed: chs/mod.rs properties, xns/clearinghouse.rs procedure 15
+CHReader.EnumerateGeneric@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 0.95). Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
+CHReader.EnumerateObjects@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). All object names with zombies for a comparing Clearinghouse (program 16), not served
+CHReader.EnumerateChecksumAndGts@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Names with checksum and global timestamp for anti-entropy between copies, not served
+CHReader.GetChecksum@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (21 steps, order 0.93). Checksum and timestamp of one object for anti-entropy; Drongo stores neither
+CHReader.GotAHit@sds12	sds12	glue	Gives the entry found to the caller as SDS 14, which also logs an entry it cannot read and goes on. Hands GetChecksum the entry the query found
+CHServerDispatcher.RegisterControls@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 0.95). Three limits on calls at once: all, updates and long lists; Drongo has no such limits, a thread serves each connection
+CHServerDispatcher.CourierMUXer@sds12	sds12	match	Arguments, stream, dispatch, then results or error in the same order as in SDS 14, which also logs a call it does not know. Reads the arguments, opens the stream, calls Dispatch and sends results or error after the stream has ended; call with ReturnWithBulk
+CHServerDispatcher.LogHistogram@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Counts of each procedure, today and before, as log lines; for whoever debugs a Clearinghouse, and Drongo's trace shows single calls instead
+CHServerDispatcher.LogDescriptionOfCall@sds12	sds12	differs	The same description of a call in the log as SDS 14. Writes who called which procedure on what to the Clearinghouse's log; Drongo's Courier trace shows the calls
+CHServerPacketExchanger.DispatchIt@sds12	sds12	fixed	The same check of load, call and answer by packet exchange as SDS 14. overflow of the packet's stream raises CallError 4 in place of the results: clearinghouse::in_a_packet; its policy refusal, CallError 2, has no counterpart
+CHTimeImpl.CHTimeImpl@sds12	sds12	glue	Starts the process that keeps the time, each 2400 ticks, as SDS 14, which also reads the clock first. Module start: log the time every two minutes, keep deletions 30 days, wait 250 ms between two stamps
+CHTimeImpl.GetCurrentTime@sds12	sds12	differs	A new time stamp and the same two errors as SDS 14, which also logs them. A new stamp, an error when the clock went back or leaps; SQLite keeps the order of changes itself
+CHTimeImpl.StopInternal@sds12	sds12	glue	Ends the process that keeps the time as SDS 14, which also logs it. Ends the process that logs the time
+CHTimeImpl.LogTimes@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Writes the time into the database every two minutes for Awake
+CHTimeImpl.UpdateGlobalTimes@sds12	sds12	glue	Stores the domain's time stamps as SDS 14. Moves the limits that GetCurrentTime compares with
+OldCHEntriesImpl.DescribeNetArray@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Two words for each network, high word first; arm 28 of old_value gives one network
+OldCHEntriesImpl.Describe@sds12	sds12	match	The same twelve old kinds of entry described by the same numbers as in SDS 14. Picks the layout by property number; the match on prop in old_value does
+CHPolicyImpl.RegisterOperation@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 1.00). Puts an operation such as AntiEntropy into the tree, with a limit on how many at once; Drongo limits no Clearinghouse calls
+CHPolicyImpl.RegisterVariable@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (16 steps, order 1.00). Names a variable so that program 142 can read or set it
+CHPolicyImpl.CheckOperation@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). Counts an operation in, refuses it as not allowed, too busy or too many for one user; the only place where a Clearinghouse says tooBusy, Drongo never does
+CHPolicyImpl.EndOperation@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Counts an operation out and wakes who waits
+CHPolicyImpl.EnumeratePermanent@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 0.83). Lists or forgets what was kept
+CHPolicyImpl.FindPermRec@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 0.88). Finds or makes the record of one lasting setting, numbered from 10000
+CHPolicyImpl.DescribePermFiled@sds12	sds12	glue	The same three choices of a stored control as in SDS 14. Layout of a kept record: name, then limit or value
+CHNetMgtServerImpl.CHNetMgtServerImpl@sds12	sds12	glue	Exports its Courier program at start, where SDS 14 does so when the service is made available. Module start, exports the program in 11.2
+CHNetMgtServerImpl.CourierDispatcher@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (80 steps, order 0.94). Procedures 0-8 of program 142: start a named operation, read names, limits, users and statistics, set them, keep them; only for a caller with the server's own password or an administrator of its domain
+CHNetMgtServerImpl.GetStats@sds12	sds12	differs	The same statistics by name as SDS 14. Kind and value of the matching statistics, for procedure 4 of 142
+CHNetMgtCourierImpl.NoteNewValue@sds12	sds12	differs	The same choices 1 to 7 of a value as in SDS 14. The new value by kind, a long number for kinds 0, 1 and 6
+CHNetMgtCourierImpl.DescribeStatisticsRec@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 0.91). One part of the list of statistics
+CHMiscPolicyControls.Uptime@sds12	sds12	differs	Hours since the start as SDS 14. Hours since the log was started, as a value of program 142; src/exec/chs.rs show_status prints the uptime
+CHMiscPolicyControls.RegisterAll@sds12	sds12	differs	The same controls and statistics as SDS 14, without the two for time stamps from the future. Registers those values and the call counts of the client stub under their names for program 142
+ChSvcTop.BuildCommandsCache@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Reads service types from the option file Clearinghouse.adf for the sheets of GlobalView; xns::KINDS is Drongo's list
+ChSvcTop.RegisterCommands@sds12	sds12	match	SDS 12 has no moderated groups: it lacks Add, Delete and List Moderators and Change Group Moderation, and has all the other commands SDS 14 has, for the same users. Add, Change, Delete, List, Show and the rest: the same commands with one "Service" for all types; COMMANDS has the 11.2 terminal's command for each type, and SDS's moderator commands
 ChSvcTop.HelpCommand@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.HelpListObjects@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceExpunge@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ConnectProc@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.DisconnectProc@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ChangeServiceProfile@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceStart@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.MakeCHAvailToNetwork@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.MakeCHUnavailToNetwork@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceStop@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.AnnounceCHS@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcAuthGlossImpl.AuthProblemToWriter@sds12	sds12	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.CallProblemToWriter@sds12	sds12	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.NSUnknown@sds12	sds12	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcUtilities.ChSvcUtilities@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyName@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyDomain@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyOrg@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DescriptionVerifyProc@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyDomainForAdd@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyNameForAdd@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.HeadOrTailIsSpace@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ContainContChar@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ContainNonAscii@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FullNameDoesntExistWarning@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NameAlreadyRegistered@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DomainNameFromReader@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NSUnknown@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetCodeWhichString@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.TypeName@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetNameFromCommandsCache@sds12	sds12	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcAddOrChangeMisc.ChSvcAddOrChangeMisc@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.AddAlias@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.AddServer@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.VerifyProc@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.ChangePassword@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.Cleanup#4@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.UserOk@sds12	sds12	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeUser.ChSvcAddOrChangeUser@sds12	sds12	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.AddUser@sds12	sds12	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.Cleanup@sds12	sds12	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.ChangeUser@sds12	sds12	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.VerifyProc@sds12	sds12	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.DoWarnings@sds12	sds12	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcBackup.ChSvcBackup@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.ServiceBackup@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.ServiceRestore@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.CompleteRestoreTransaction@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.RestoreCallBack@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.DoStore@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.GetLatestVersion@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.SetupFileTransfer@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.TestBackupFlag@sds12	sds12	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcDatabase.ChSvcDatabase@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DoAddDomain@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DoDeleteDomain@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.Cleanup#2@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.ServiceCompare@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.Cleanup#3@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.AddOrgAndDomainToDatabase@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.FormatString@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.StringFromBlock@sds12	sds12	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDelete.ChSvcDelete@sds12	sds12	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.DeleteAlias@sds12	sds12	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.DeleteObject@sds12	sds12	todo	module read: Delete Alias, Delete (object)
-ChSvcGroups.ChSvcGroups@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.AddGroup@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.AddMember@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DeleteMember@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ListMembers@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.PrintAnEntry@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeGroupAccess@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ShowGroup@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#6@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeDomainAccess@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#7@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeOrgAccess@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.IsARegisteredGroup@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ResolveAlias@sds12	sds12	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcList.ChSvcList@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListAliases@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintAlias@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListDomains@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintADomain@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListOrgs@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListObjects@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListServices@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListHosts@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.EnumerateAndPrint@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.GetType@sds12	sds12	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcMisc.ChSvcMisc@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.WaitForTrouble@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ChangeDefault@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ShowDefault@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ShowStatus@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.PrintADomain@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ReportChsDbStatus@sds12	sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcShow.ChSvcShow@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowNetworkHost@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowUser@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowDomain@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.EachServer@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowOrg@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.EachServer#2@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowSize@sds12	sds12	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShowHostsAndPorts.ChSvcShowHostsAndPorts@sds12	sds12	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.ShowHost@sds12	sds12	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.ShowRS232CPort@sds12	sds12	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetOwningClientType@sds12	sds12	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetLineSpeed@sds12	sds12	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
+ChSvcTop.ServiceExpunge@sds12	sds12	differs	The same questions and steps as in SDS 14, with the same message texts. Expunge Clearinghouse Service destroys the database; in Drongo an administrator deletes chs/config.db or the prefix
+ChSvcTop.ConnectProc@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (16 steps, order 0.94). Says "Logged on." in the window of the service; the 11.2 terminal and Drongo's logon say nothing
+ChSvcTop.DisconnectProc@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Says "Logged off." there; the 11.2 terminal and Drongo's logoff say nothing
+ChSvcTop.ChangeServiceProfile@sds12	sds12	differs	The same questions in the same order with the same texts as in SDS 14. Changes the description and the most pages the database may take; no size limit in Drongo, descriptions are changed by Change Clearinghouse Service's kin
+ChSvcTop.ServiceStart@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 1.00). "Initializing Database." then "Starting Service."; the terminal's sentences of ChSvcTop entry 69 are used
+ChSvcTop.MakeCHAvailToNetwork@sds12	sds12	fixed	The same programs exported and the same line said as in SDS 14, which exports the management program here too. Says "Clearinghouse Service functions are now available to network." once started, which Drongo did not: commands.rs start_service and run_service, test a_stopped_service_is_started_again_and_list_services_shows_it; "already started" cannot come up, only stopped ones are offered
+ChSvcTop.MakeCHUnavailToNetwork@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 1.00). Says "Clearinghouse Service functions are now unavailable to the network." once stopped: commands.rs stop_service, test a_stopped_service_is_started_again_and_list_services_shows_it
+ChSvcTop.ServiceStop@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). Asks before stopping, then does it: stop_service in commands.rs asks "Stop immediately?" as the 11.2 terminal
+ChSvcTop.AnnounceCHS@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (92 steps, order 1.00). Client of the Executive named "Clearinghouse Service", for short "CHS": catalog.rs name and acronym
+ChSvcAuthGlossImpl.AuthProblemToWriter@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (23 steps, order 1.00). Six sentences for the authentication problems at logon; exec's logon says those texts, the glossary has no protocol in it
+ChSvcAuthGlossImpl.CallProblemToWriter@sds12	sds12	glue	The same thirteen texts (messages 47 to 59) for the same call problems as in SDS 14. Fourteen sentences for failed calls to an Authentication Service elsewhere; Drongo asks its own in the process
+ChSvcAuthGlossImpl.NSUnknown@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). "?(n)" for a number nobody knows
+ChSvcUtilities.ChSvcUtilities@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). Module start
+ChSvcUtilities.VerifyName@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 0.96). Full name with no controls or []<>#,;* and at most three parts: refusal in chs.rs, Typed::Name; characters beyond ASCII cannot be typed at Drongo's Executive
+ChSvcUtilities.VerifyDomain@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Domain and organization without the refused characters: ask_name for "Domain Name" in chs.rs
+ChSvcUtilities.VerifyOrg@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). One part without the refused characters: ask_name for "Organization Name"
+ChSvcUtilities.DescriptionVerifyProc@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). A description of ASCII and Latin letters: the line editor in exec/mod.rs takes 0x20 to 0x7E only
+ChSvcUtilities.VerifyDomainForAdd@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). A new domain's name: add_domain in chs.rs asks with the same refused characters
+ChSvcUtilities.VerifyNameForAdd@sds12	sds12	match	The same three complaints as in SDS 14 (characters outside ASCII, blanks at an end, forbidden characters). A new name may not begin or end with a blank either: Typed::New, test a_new_name_may_not_begin_or_end_with_a_blank
+ChSvcUtilities.HeadOrTailIsSpace@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). First or last character a blank: refusal in chs.rs
+ChSvcUtilities.ContainContChar@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 0.89). A character below 0x20: legal_name in chs.rs
+ChSvcUtilities.ContainNonAscii@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 0.91). Above 0x7E but for accents and Latin letters: nothing above 0x7E reaches a prompt of Drongo
+ChSvcUtilities.FullNameDoesntExistWarning@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). The same with the name already in text: find_kind prints the completed name
+ChSvcUtilities.NameAlreadyRegistered@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). "<name> is already registered as" with every kind it is: taken in chs.rs and kinds_of
+ChSvcUtilities.DomainNameFromReader@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Splits "domain:organization" and fills in the defaults, parse of chs.rs
+ChSvcUtilities.NSUnknown@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). "?(n)" for codes nobody knows
+ChSvcUtilities.GetCodeWhichString@sds12	sds12	match	The same texts for which argument was wrong as in SDS 14, compared by text. "Clearinghouse problem.  Code = [name, second]" for codes without a sentence: code in chs.rs, test a_problem_without_words_for_users_is_told_by_its_code
+ChSvcUtilities.TypeName@sds12	sds12	match	The same names for the same properties as in SDS 14, its cases in another order. Name of a property for the user; xns::KINDS has SDS's kinds with the 11.2 terminal's names for them
+ChSvcUtilities.GetNameFromCommandsCache@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Name of a service type out of the option file's cache
+ChSvcAddOrChangeMisc.ChSvcAddOrChangeMisc@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (16 steps, order 1.00). Module start
+ChSvcAddOrChangeMisc.AddAlias@sds12	sds12	match	The same questions and texts in the same order as in SDS 14. Asks the name, then new aliases until RETURN, "Done.  X now stands for Y.": add_alias in chs.rs
+ChSvcAddOrChangeMisc.AddServer@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (91 steps, order 1.00). Name, network and processor number, description, confirmation, then object, kind, address and the question for another: register_service
+ChSvcAddOrChangeMisc.VerifyProc@sds12	sds12	match	The same user read and defaults offered as in SDS 14, the pieces of text joined another way. Reads description and first address of the one named: address_of and description in chs.rs
+ChSvcAddOrChangeMisc.ChangePassword@sds12	sds12	match	The same name, password and retyped password, the same check of rights and the same three lines as in SDS 14, which also refuses some characters in a password. User, own or as administrator of the domain, new password, "Confirm new password?": change_password
+ChSvcAddOrChangeMisc.Cleanup#4@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). Frees that dialogue's strings
+ChSvcAddOrChangeMisc.UserOk@sds12	sds12	match	The same check of the user's rights by their credentials as in SDS 14. Whether the user is the one logged on, compared after filling in: change_password's own
+ChSvcAddOrChangeUser.ChSvcAddOrChangeUser@sds12	sds12	glue	The same two names fetched as in SDS 14, which has one more text, for characters a password may not have. Module start
+ChSvcAddOrChangeUser.AddUser@sds12	sds12	match	The same questions (name, password twice, description, home file service), entries and lines in the same order as in SDS 14, which also refuses some characters in a password. Names, password, description, home, aliases, confirmation, then "added" and another: add_user in chs.rs, test a_user_who_is_not_confirmed_is_asked_for_again_with_the_home_file_service_kept
+ChSvcAddOrChangeUser.Cleanup@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (13 steps, order 1.00). Frees the strings of Add User
+ChSvcAddOrChangeUser.ChangeUser@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (61 steps, order 0.99). Description and home are stored, nothing else is touched: change_user with set_item and set_home
+ChSvcAddOrChangeUser.VerifyProc@sds12	sds12	match	The same user read and defaults offered as in SDS 14, the pieces of text joined another way. Offers the description and home File Service a user has: change_user, test change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcAddOrChangeUser.DoWarnings@sds12	sds12	match	The same warnings of unknown names as in SDS 14. Warns of a home that is no File Service, and goes on: find_kind called for its warning only
+ChSvcBackup.ChSvcBackup@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (22 steps, order 1.00). Module start: texts and attributes for the drawer and the files
+ChSvcBackup.ServiceBackup@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (70 steps, order 1.00). Refused when other Clearinghouses hold copies ("This is not the only"); Drongo is always the only one, and otherwise asks and says the same: backup in chs.rs, test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.ServiceRestore@sds12	sds12	match	The same questions, checks and lines in the same order as in SDS 14, compared by text. File Service, service name, connection, retrieval, restart, one result line: restore, test restore_says_why_it_failed_and_that_the_old_database_still_runs
+ChSvcBackup.CompleteRestoreTransaction@sds12	sds12	differs	The same local copy taken in and removed as in SDS 14. Finishes at the next start a restore that a crash cut off; Drongo's restore_from replaces the tables in one SQLite transaction
+ChSvcBackup.RestoreCallBack@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Loads the file into the database and says which way it failed: Database::restore_from, an unreadable file leaves the old one
+ChSvcBackup.DoStore@sds12	sds12	match	Copies, sets the backup flag, then deletes the older copies, as SDS 14. Stores the database as one file named for the service: backup with store_version
+ChSvcBackup.GetLatestVersion@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Lists the drawer for the name and remembers the newest
+ChSvcBackup.SetupFileTransfer@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (25 steps, order 0.94). "Opening connection to File Service ... Done" to the drawer "Clearinghouse": backup_drawer
+ChSvcBackup.TestBackupFlag@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (56 steps, order 1.00). Whether a backup file is marked as unfinished; store_version puts the file there only when complete
+ChSvcDatabase.ChSvcDatabase@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). Module start
+ChSvcDatabase.DoAddDomain@sds12	sds12	match	The same line for each result as in SDS 14, compared by text. Domain name, "Done." or the problem: add_domain in chs.rs
+ChSvcDatabase.DoDeleteDomain@sds12	sds12	match	Name, warning of the only copy, confirmation and deletion at once, without the announcement of SDS 14: `delete_domain` in chs.rs does the same
+ChSvcDatabase.Cleanup#2@sds12	sds12	glue	Frees the strings of SDS 12's Delete Domain dialogue, fewer than SDS 14's
+ChSvcDatabase.ServiceCompare@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (70 steps, order 0.99). Remote server by name or by network and processor number, one asked after the other; Drongo asked one line for both: compare_databases, test another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number
+ChSvcDatabase.Cleanup#3@sds12	sds12	glue	Frees the strings of SDS 12's Compare dialogue
+ChSvcDatabase.AddOrgAndDomainToDatabase@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Confirms organization and domain, and copies a domain other servers have; no other servers and no organization password in Drongo, test a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.FormatString@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Puts blanks into it, by fours
+ChSvcDatabase.StringFromBlock@sds12	sds12	differs	The same thirteen letters and digits as in SDS 14, for the organization password, which the owner decided Drongo never has
+ChSvcDelete.ChSvcDelete@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Module start
+ChSvcDelete.DeleteAlias@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (45 steps, order 1.00). Alias must exist, "Deleting alias X, which stands for Y.", confirm, "Done.": delete_alias in chs.rs
+ChSvcDelete.DeleteObject@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (64 steps, order 0.98). Follows an alias, says what kind of object is deleted, confirms: delete in chs.rs, kind_of
+ChSvcGroups.ChSvcGroups@sds12	sds12	glue	SDS 12 has no moderated groups: it fetches the same column names but for the moderators'. Module start
+ChSvcGroups.AddGroup@sds12	sds12	match	SDS 12 has no moderated groups: it asks name and description only, and then says and does the same. New name, description, an empty members list, "added": add_group in chs/groups.rs; SDS's sheet asks for moderation too, which is Change Group Moderation here
+ChSvcGroups.Cleanup@sds12	sds12	glue	SDS 12 has no moderated groups: it frees the same but for the choice of moderation. Frees the strings of Add Group
+ChSvcGroups.AddMember@sds12	sds12	match	SDS 12 has no moderated groups: the whole command is here, with the questions, checks and lines SDS 14 has in AddInternal for members. Adds one name after another, one there already counts as added: add_to with List::Members
+ChSvcGroups.DeleteMember@sds12	sds12	match	SDS 12 has no moderated groups: the whole command is here, with the questions, checks and lines SDS 14 has in DeleteInternal for members. "Deleting X from Y.", a No asks again, RETURN leaves: delete_from
+ChSvcGroups.ListMembers@sds12	sds12	match	SDS 12 has no moderated groups: the whole command is here, with the questions and lines SDS 14 has in ListInternal for members. Every member, or "X has no members.": list_names with List::Members
+ChSvcGroups.PrintAnEntry@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Prints one member and counts it
+ChSvcGroups.ChangeGroupAccess@sds12	sds12	match	SDS 12 has no moderated groups: it offers administrators and self only, and grants and revokes with the same lines. Admin Access? and Self Access? for a name, never both off for oneself: change_group_access, test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.ShowGroup@sds12	sds12	match	The same details and both access lists sorted as in SDS 14, which has the lists in a procedure of their own. Name, description and access lists; the 11.2 terminal has the lists as Show Group Access: show_group and show_group_access
+ChSvcGroups.Cleanup#6@sds12	sds12	glue	Frees the strings and the two sorted lists of Show Group
+ChSvcGroups.ChangeDomainAccess@sds12	sds12	match	It offers a list with "Domain administrator" in it where SDS 14 asks yes or no; rights and lines are the same. Administrators of a domain; nobody takes themselves off: change_domain_access, test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.Cleanup#7@sds12	sds12	glue	Frees the strings and choices of Change Domain Access
+ChSvcGroups.ChangeOrgAccess@sds12	sds12	match	It offers a list of choices where SDS 14 asks yes or no; rights and lines are the same. Administrators of an organization, the last one stays: change_organization_access
+ChSvcGroups.IsARegisteredGroup@sds12	sds12	match	The same look for the members property as in SDS 14. Whether an object has the members property: ask_kind with USER_GROUP in ask_group of chs/groups.rs, test a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.ResolveAlias@sds12	sds12	match	The same name looked up and replaced as in SDS 14. Name behind an alias, or the name itself when unknown: resolve in chs/groups.rs
+ChSvcList.ChSvcList@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). Module start
+ChSvcList.ListAliases@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (58 steps, order 1.00). Pattern, then each alias found: list_aliases in chs/show.rs
+ChSvcList.PrintAlias@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 1.00). "X stands for Y (kinds).": the line list_aliases makes
+ChSvcList.ListDomains@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (51 steps, order 1.00). Domains of an organization by pattern: list_domains in chs.rs
+ChSvcList.PrintADomain@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Prints "domain:organization"
+ChSvcList.ListOrgs@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (41 steps, order 1.00). Organizations by pattern: list_organizations
+ChSvcList.ListObjects@sds12	sds12	match	The same question for a pattern and the same three lines as in SDS 14. Objects of any kind given by its property: list in show.rs
+ChSvcList.ListServices@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (51 steps, order 0.99). Service types chosen from a list; the terminal has one command for each type, as COMMANDS
+ChSvcList.ListHosts@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (51 steps, order 0.98). Host types chosen from a list; COMMANDS has List IBM 3270 Hosts and its five kin
+ChSvcList.EnumerateAndPrint@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (25 steps, order 1.00). Asks the pattern, * when empty, and says when nothing was found: ask_pattern and none in show.rs
+ChSvcList.GetType@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (27 steps, order 1.00). Word for a kind in "No <kind> matching", Alias for 1 and Group for 3; name_of_kind
+ChSvcMisc.ChSvcMisc@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). Module start
+ChSvcMisc.WaitForTrouble@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (40 steps, order 1.00). Every ten minutes tells the Executives of a full database, no memory or a broken neighbour; SQLite reports a full disk to the one who writes
+ChSvcMisc.ChangeDefault@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (42 steps, order 0.98). Default domain and organization of the session: change_default in chs.rs
+ChSvcMisc.ShowDefault@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (32 steps, order 1.00). "domain:organization" of the session: show_default
+ChSvcMisc.ShowStatus@sds12	sds12	fixed	The same states and lines in the same order as in SDS 14, compared by text. Database, booted, uptime, domains served eight blanks in (Drongo had four); no percentage, the file has no limit: show_status, test the_status_lists_the_domains_served_eight_blanks_in
+ChSvcMisc.PrintADomain@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Prints one domain served
+ChSvcMisc.ReportChsDbStatus@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Sends the event; there is nothing to report in Drongo
+ChSvcShow.ChSvcShow@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). Module start
+ChSvcShow.ShowNetworkHost@sds12	sds12	match	The same details in the same order as in SDS 14, compared by text. Full name, description, addresses, authentication levels of a service, server or workstation: show in chs/show.rs
+ChSvcShow.ShowUser@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (84 steps, order 1.00). Name, description, home File Service, Mail Services, aliases: show_user, whose Home line stays when there is none
+ChSvcShow.ShowDomain@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (83 steps, order 0.99). Size, administrators, servers with (UP) or (DOWN): show_domain, test a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them
+ChSvcShow.EachServer@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). "name (UP)": administration; Drongo alone serves and is up when it answers
+ChSvcShow.ShowOrg@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (74 steps, order 0.99). Administrators and servers of an organization: show_organization
+ChSvcShow.EachServer#2@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Prints a server of the organization
+ChSvcShow.ShowSize@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). Bytes of the objects and 5000 more in pages of 512: domain_size in show_domain
+ChSvcShowHostsAndPorts.ChSvcShowHostsAndPorts@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (13 steps, order 1.00). Module start: words for Yes, No and none
+ChSvcShowHostsAndPorts.ShowHost@sds12	sds12	match	The same details of a host in the same order as in SDS 14, compared by text. Controllers and their devices, line by line: host_lines, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.ShowRS232CPort@sds12	sds12	match	The same details of a port in the same order as in SDS 14, compared by text. Sixteen lines about a port in this order: port_lines
+ChSvcShowHostsAndPorts.GetOwningClientType@sds12	sds12	match	The same names of the port's user for the same numbers as in SDS 14, its cases in another order. Unassigned to Phototypesetter, SDS 14 adds "820 Emulation": CLIENTS
+ChSvcShowHostsAndPorts.GetLineSpeed@sds12	sds12	match	The same names of the line speeds as in SDS 14, its cases in another order. 19 speeds from 50 to 57600 bps: SPEEDS of ecs.rs

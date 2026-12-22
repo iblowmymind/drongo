@@ -3,7 +3,8 @@
 The two were built by different compilers from Mesa, so the text of the decompiles never agrees; what
 stays is which procedures a function calls, the numbers it tests for and the constants (message keys,
 file types, program numbers) it uses.  Reads the outputs of decomp-all.sh and resolve.py.
-Usage: compare.py DEC12 DEC14 SERVICE LEDGER.tsv [PREFIX...]
+Usage: compare.py [--messages OLD.txt NEW.txt] DEC12 DEC14 SERVICE LEDGER.tsv [PREFIX...]
+The two message lists (messages12.py, mesatools unmsg) pair keys that moved but kept their text.
 Prints, for each `Module.Function@sds12` row, what only one of the two has, and how alike their order is;
 rows with nothing listed and an order of 0.80 or more need no second look, the others must be read."""
 import collections, difflib, glob, os, re, sys
@@ -88,7 +89,17 @@ def names(roots, service):
     return found
 
 
+def moved_keys(old, new):
+    """Step in SDS 12 -> the steps in SDS 14 with the key of the same message text."""
+    texts = [dict(re.findall(r'(?m)^ *(\d+) "(.*)"$', open(path, encoding='latin1').read())) for path in (old, new)]
+    keys = collections.defaultdict(list)
+    for key, text in texts[1].items(): keys[text].append(key)
+    return {f'{mark}{key}': [f'{mark}{k}' for k in keys[text]] for key, text in texts[0].items() for mark in '#@'}
+
+
 def main():
+    moved = moved_keys(sys.argv[2], sys.argv[3]) if sys.argv[1] == '--messages' else {}
+    if moved: del sys.argv[1:4]
     old, new, service, ledger, *prefixes = sys.argv[1:]
     known = names([old, new], service)
     a, z = load(old, service), load(new, service)
@@ -100,6 +111,7 @@ def main():
         if key not in a or key not in z:
             print(f'{row}: not found in {"SDS 12" if key not in a else "SDS 14"}'); continue
         x, y = essence(a[key], known), essence(z[key], known)
+        x = [next((k for k in moved.get(s, []) if k in y), s) if s not in y else s for s in x]
         only = [sorted(set(p) - set(q)) for p, q in ((x, y), (y, x))]
         order = difflib.SequenceMatcher(None, x, y, autojunk=False).ratio()
         if not any(only) and order >= 0.8: alike += 1; print(f'{row}: alike, order {order:.2f}, {len(x)} steps'); continue
