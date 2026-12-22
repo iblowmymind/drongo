@@ -219,6 +219,28 @@ fn interpress_parameters_are_asked_in_order_and_shown_in_the_service_profile() {
 }
 
 #[test]
+fn a_remote_directory_with_a_wrong_password_is_refused_and_the_other_parameters_are_changed() {
+    let srv = server("parameters-password");
+    let user = crate::chs::Name::new("Tom", "Drongo", "Xerox");
+    srv.chs.create_object(&user).unwrap();
+    srv.chs.set_password(&user, "Fence").unwrap();
+    // Classic; A4; no break page and no error page; Remote Alternate.
+    let set = |who: &str| session(&srv, &format!("print\rchange interpress parameters\r2\r3\r2\r2\r2\r(Files)Fonts\r{who}\rshow service profile\r"));
+    let before = srv.spool.printers().unwrap().remove(0);
+    for (who, why) in [
+        ("Tom\rwrong", "the password is invalid."),
+        ("Tom\r", "the password field is empty."),
+        ("Nobody\rwrong", "the user is not registered in the Clearinghouse."),
+    ] {
+        let out = set(who);
+        assert!(out.contains(&format!("Unable to create credentials because {why}")), "{out}");
+        assert!(out.contains("Interpress parameters changed."), "{out}");
+        assert!(out.contains("Substitution Medium = A4\n") && out.contains("Printer Data Directory = Local Only\n"), "{out}");
+        assert_eq!(srv.spool.remote_directory(&before.name).unwrap(), None);
+    }
+}
+
+#[test]
 fn data_files_are_added_to_a_folder_from_the_host_listed_and_deleted() {
     let srv = server("datafiles");
     let host = std::env::temp_dir().join(format!("drongo-ps-forms-{}", std::process::id()));

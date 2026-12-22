@@ -53,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**17098 of 18416 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 1318 are left; 14415 are glue and 745 out of scope.**
+**17253 of 18032 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 779 are left; 14702 are glue and 842 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [gvds-se-core](gvds-se-core.tsv) | 789 | 0 | 0 | 303 | 4 | 176 | 306 | 0 |
 | [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 0 | 0 | 2 | 0 | 5 | 16 | 0 |
 | [gvds-time-service](gvds-time-service.tsv) | 115 | 0 | 0 | 9 | 2 | 60 | 44 | 0 |
-| [gvx-printing](gvx-printing.tsv) | 1742 | 1318 | 0 | 80 | 6 | 53 | 285 | 0 |
+| [gvx-printing](gvx-printing.tsv) | 1742 | 779 | 0 | 165 | 12 | 117 | 572 | 97 |
 | [services11-authentication](services11-authentication.tsv) | 83 | 0 | 0 | 47 | 0 | 21 | 15 | 0 |
 | [services11-boot](services11-boot.tsv) | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 100 |
 | [services11-clearinghouse](services11-clearinghouse.tsv) | 1444 | 0 | 0 | 310 | 41 | 611 | 482 | 0 |
@@ -94,4 +94,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 33576 | 1318 | 0 | 10117 | 962 | 6019 | 14415 | 745 |
+| Total | 33576 | 779 | 0 | 10202 | 968 | 6083 | 14702 | 842 |

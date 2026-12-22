@@ -3,7 +3,7 @@
 //! (`PSExecChangeIPParms`) and Service Profile (`PSExecSvcProfileImpl`).
 
 use super::{changed, problem, select_printer, Outcome, Session, Stop};
-use crate::exec::remote::{resolve_for, Unreached};
+use crate::exec::remote::{credentials, resolve_for, Unreached};
 use crate::exec::{Echo, User};
 use crate::print::spooler::{Banner, Detail, ErrorPage, Folder, Model, OnRun, Plex, Printer, RemoteDirectory, Settings, MAX_PAPERS};
 use crate::print::Paper;
@@ -130,7 +130,8 @@ fn choose_own_paper(s: &mut Session, title: &str, model: Model, now: Option<Pape
 }
 
 /// Change Interpress Parameters: every setting in SDS 14's order, the
-/// present one offered.
+/// present one offered.  A directory that cannot be used is left as it
+/// was, and the rest is changed.
 pub fn change_interpress(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
     let mut x: Settings = p.settings.clone();
@@ -161,30 +162,46 @@ pub fn change_interpress(s: &mut Session) -> Outcome {
         x.error_page = ErrorPage::Suppressed;
     }
     let had = s.server.spool.remote_directory(&p.name).ok().flatten();
-    let directory = if either(s, "Printer Data Directory", ["Local Only", "Remote Alternate"], had.is_none())? { None } else { Some(ask_directory(s, had)?) };
-    if let Some(d) = &directory {
-        if !valid(s, d)? {
-            return Ok(());
+    let directory = if either(s, "Printer Data Directory", ["Local Only", "Remote Alternate"], had.is_none())? {
+        Some(None)
+    } else {
+        match ask_directory(s, had)? {
+            Some(d) if valid(s, &d)? => Some(Some(d)),
+            _ => None,
         }
-    }
-    if let Err(e) = s.server.spool.set_remote_directory(&p.name, directory.as_ref()) {
-        return problem(s, e);
+    };
+    if let Some(d) = directory {
+        if let Err(e) = s.server.spool.set_remote_directory(&p.name, d.as_ref()) {
+            return problem(s, e);
+        }
     }
     changed(s, &p, "Interpress parameters changed.", |now| *now = x.clone())
 }
 
-fn ask_directory(s: &mut Session, had: Option<RemoteDirectory>) -> Result<RemoteDirectory, Stop> {
+/// The directory typed; None, and the reason said, if there are no
+/// credentials for it.
+fn ask_directory(s: &mut Session, had: Option<RemoteDirectory>) -> Result<Option<RemoteDirectory>, Stop> {
     let path = s.ask_needed("Remote Alternate Directory", had.as_ref().map_or("", |d| &d.path))?;
     s.say("Credentials used for remote filing operations")?;
     let user = s.ask_default("Name", had.as_ref().map_or("", |d| &d.user))?;
     if user.is_empty() {
-        return Ok(RemoteDirectory { path, user, key: None });
+        return Ok(Some(RemoteDirectory { path, user, key: None }));
     }
     let user = s.server.qualify(&user);
     let password = s.ask_with("Password", Echo::Hidden)?;
     // Nothing typed keeps the same user's password.
-    let key = if password.is_empty() { had.filter(|d| d.user.eq_ignore_ascii_case(&user)).and_then(|d| d.key) } else { Some(crate::xns::authentication::hash(&password)) };
-    Ok(RemoteDirectory { path, user, key })
+    let kept = had.filter(|d| password.is_empty() && d.user.eq_ignore_ascii_case(&user)).and_then(|d| d.key);
+    let key = match kept {
+        Some(k) => k,
+        None => match credentials(&s.server, &user, &password) {
+            Ok(k) => k,
+            Err(why) => {
+                s.say(why)?;
+                return Ok(None);
+            }
+        },
+    };
+    Ok(Some(RemoteDirectory { path, user, key: Some(key) }))
 }
 
 /// Whether the directory can be reached, saying what came of it.

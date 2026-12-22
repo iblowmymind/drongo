@@ -286,7 +286,11 @@ pub fn printer_directory(c: &Call) -> Answer {
     let user = if user.is_empty() { String::new() } else { c.server.qualify(user) };
     let password = c.text_or("password", "")?;
     let had = sp.remote_directory(&p.name).map_err(fail)?.filter(|d| d.user.eq_ignore_ascii_case(&user));
-    let key = if password.is_empty() { had.and_then(|d| d.key) } else { Some(crate::xns::authentication::hash(password)) };
+    let kept = had.and_then(|d| d.key).filter(|_| password.is_empty());
+    let key = match kept {
+        None if !user.is_empty() => Some(crate::exec::remote::credentials(c.server, &user, password).map_err(refused)?),
+        kept => kept,
+    };
     let who = (!user.is_empty()).then(|| crate::exec::User { name: user.clone(), admin: false, key });
     match crate::exec::remote::resolve_for(c.server, who.as_ref(), path) {
         Ok(place) => place.finish(),

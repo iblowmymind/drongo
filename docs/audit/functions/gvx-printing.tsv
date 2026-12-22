@@ -1008,158 +1008,158 @@ PFMContainerClientImpl.SetDefaultFont	Local_Printing	todo
 PFMContainerClientImpl.IsDefaultFont	Local_Printing	todo	
 PFMContainerClientImpl.GetFontOptionsFile	Local_Printing	todo	
 PFMContainerClientImpl.xstringCallBack	Local_Printing	todo	
-PFMServiceExpungeMessagesFileImpl.PFMServiceExpungeMessagesFileImpl	Printer_File_Manager	todo	
-PFMServiceExpungeMessagesFileImpl.GetHandle	Printer_File_Manager	todo	
-PFMServiceExpungeMessagesFileImpl.RegisterMsgs	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.PFMServiceExpungeImpl	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.OpenServiceProfile	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.CloseServiceProfile	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.DeleteServiceProfile	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.GetServiceName	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.GetName	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.GetServiceDesc	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.GetDesc	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.GetServiceKey	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.GetKey	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.ExpungePrintingVolume	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.ExpungeService	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.Cleanup	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.ExpungeServiceHelpProc	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.UserSA	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.RegisterCommands	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.ConnectProc	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.DisconnectProc	Printer_File_Manager	todo	
+PFMServiceExpungeMessagesFileImpl.PFMServiceExpungeMessagesFileImpl	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+PFMServiceExpungeMessagesFileImpl.GetHandle	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+PFMServiceExpungeMessagesFileImpl.RegisterMsgs	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+PFMServiceExpungeImpl.PFMServiceExpungeImpl	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.OpenServiceProfile	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.CloseServiceProfile	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.DeleteServiceProfile	Printer_File_Manager	differs	deletes the profile of a service that was taken off the machine; Drongo keeps a printer in one row
+PFMServiceExpungeImpl.GetServiceName	Printer_File_Manager	differs	the name in that profile; Drongo's is the printer's
+PFMServiceExpungeImpl.GetName	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.GetServiceDesc	Printer_File_Manager	differs	the description in that profile; Drongo's is in the Clearinghouse
+PFMServiceExpungeImpl.GetDesc	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.GetServiceKey	Printer_File_Manager	differs	the service's key in that profile; Drongo's is in the Clearinghouse
+PFMServiceExpungeImpl.GetKey	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.ExpungePrintingVolume	Printer_File_Manager	match	the printer's files go with it: `delete_printer`
+PFMServiceExpungeImpl.ExpungeService	Printer_File_Manager	match	after a question, its Clearinghouse entry and its files: `delete_printer`, by its command
+PFMServiceExpungeImpl.Cleanup	Printer_File_Manager	glue	nothing left to free
+PFMServiceExpungeImpl.ExpungeServiceHelpProc	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.UserSA	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.RegisterCommands	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.ConnectProc	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.DisconnectProc	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
 PFMServiceExpungeImpl.DummyStatusProc	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.DestroyFakeService	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.SetupFakeService	Printer_File_Manager	todo	
-PFMServiceExpungeImpl.XM	Printer_File_Manager	todo	
-PrinterFileMgmtMessagesFileImpl.PrinterFileMgmtMessagesFileImpl	Printer_File_Manager	todo	
-PrinterFileMgmtMessagesFileImpl.GetHandle	Printer_File_Manager	todo	
-PrinterFileMgmtMessagesFileImpl.RegisterMsgs	Printer_File_Manager	todo	
-PrintingVolumeImpl.PrintingVolumeImpl	Printer_File_Manager	todo	
-PrintingVolumeImpl.GetSession	Printer_File_Manager	todo	
-PrintingVolumeImpl.OpenVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.InitVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.ConvertVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.ScavengeVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.DirectoryExists	Printer_File_Manager	todo	
-PrintingVolumeImpl.CreateUnixDir	Printer_File_Manager	todo	
-PrintingVolumeImpl.SetVolumeOpen	Printer_File_Manager	todo	
-PrintingVolumeImpl.ResetVolumeOpen	Printer_File_Manager	todo	
-PrintingVolumeImpl.QueryVolumeOpen	Printer_File_Manager	todo	
-PrintingVolumeImpl.GetPrintingVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.GetPrintingVolumePathString	Printer_File_Manager	todo	
-PrintingVolumeImpl.OpenPrintingVolumeRoot	Printer_File_Manager	todo	
-PrintingVolumeImpl.RepairPrintingVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.PostMessageInternal	Printer_File_Manager	todo	
-PrintingVolumeImpl.PostXReader	Printer_File_Manager	todo	
-PrintingVolumeImpl.ClearVolumeInitialized	Printer_File_Manager	todo	
-PrintingVolumeImpl.RestoreVolumeInitialized	Printer_File_Manager	todo	
-PrintingVolumeImpl.InitDirectoryNames	Printer_File_Manager	todo	
-PrintingVolumeImpl.ParentDir	Printer_File_Manager	todo	
-PrintingVolumeImpl.CheckADF	Printer_File_Manager	todo	
-PrintingVolumeImpl.GetDirectoryName	Printer_File_Manager	todo	
-PrintingVolumeImpl.GetTheName	Printer_File_Manager	todo	
-PrintingVolumeImpl.RemoveItemFromHerald	Printer_File_Manager	todo	
-PrintingVolumeImpl.ExpungePrintingVolume	Printer_File_Manager	todo	
-PrintingVolumeImpl.PFMExpungeProc	Printer_File_Manager	todo	
-PrintingVolumeImpl.RegisterExpungeInHerald	Printer_File_Manager	todo	
-PrintingVolumeImpl.InitializeVolume	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.PrinterFileMgmtImpl	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.ModuleInitialized	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.SetModuleInitialized	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.ResetModuleInitialized	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.GetPrintingVolumeService	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.CreatePrinterFileDirectory	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.SetPrinterFileFolderNames	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.CreatePrinterFileFolders	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.OpenPrinterFileDirectory	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.OpenPFDirInternal	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.OpenPrinterFileFolder	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.Available	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.InitializePFDir	Printer_File_Manager	todo	
-PrinterFileMgmtImpl.Cleanup	Printer_File_Manager	todo	
-PrinterFileClientImpl.PrinterFileClientImpl	Printer_File_Manager	todo	
-PrinterFileClientImpl.Register	Printer_File_Manager	todo	
-PrinterFileClientImpl.UnRegister	Printer_File_Manager	todo	
-PrinterFileClientImpl.RegisterNotifyProc	Printer_File_Manager	todo	
-PrinterFileClientImpl.IDFromName	Printer_File_Manager	todo	
-PrinterFileClientImpl.NameFromID	Printer_File_Manager	todo	
-PrinterFileClientImpl.NotifyClients	Printer_File_Manager	todo	
-PrinterFileClientImpl.ActiveID	Printer_File_Manager	todo	
-PrinterFileClientImpl.GetNextID	Printer_File_Manager	todo	
-PrinterFileClientImpl.ValidID	Printer_File_Manager	todo	
-PrinterFileClientImpl.ValidName	Printer_File_Manager	todo	
-PrinterFileClientImpl.FindClientByID	Printer_File_Manager	todo	
-PrinterFileClientImpl.FindClientByName	Printer_File_Manager	todo	
-PrinterFileClientImpl.SupportedDir	Printer_File_Manager	todo	
-PrinterFileClientImpl.FindNotifyProcForDir	Printer_File_Manager	todo	
-PrinterFileClientImpl.FreeClient	Printer_File_Manager	todo	
-PrinterFileClientImpl.FreeNotificationRecs	Printer_File_Manager	todo	
-PrinterFileClientImpl.InitClientModule	Printer_File_Manager	todo	
-PrinterFileClientImpl.InitLicensingTokens	Printer_File_Manager	todo	
-PrinterFileAccessImpl.PrinterFileAccessImpl	Printer_File_Manager	todo	
-PrinterFileAccessImpl.LockDir	Printer_File_Manager	todo	
-PrinterFileAccessImpl.UnlockDir	Printer_File_Manager	todo	
-PrinterFileAccessImpl.DirLocked	Printer_File_Manager	todo	
-PrinterFileAccessImpl.DirLockedInternal	Printer_File_Manager	todo	
-PrinterFileAccessImpl.DirStatus	Printer_File_Manager	todo	
-PrinterFileAccessImpl.DirStatusInternal	Printer_File_Manager	todo	
-PrinterFileAccessImpl.AcquireDirLock	Printer_File_Manager	todo	
-PrinterFileAccessImpl.ReleaseDirLock	Printer_File_Manager	todo	
-PrinterFileAccessImpl.LockAndDirMatch	Printer_File_Manager	todo	
-PrinterFileAccessImpl.ValidDir	Printer_File_Manager	todo	
-PrinterFileAccessImpl.ValidLock	Printer_File_Manager	todo	
-PrinterFileAccessImpl.InitAccessModule	Printer_File_Manager	todo	
-PrinterFileMgmtStartupImpl.PrinterFileMgmtStartupImpl	Printer_File_Manager	todo	
-FontFileNameImpl.FontFileNameImpl	Printer_File_Manager	todo	
-FontFileNameImpl.ReviseXS	Printer_File_Manager	todo	
-FontFileNameImpl.Revise	Printer_File_Manager	todo	
-FontFileNameImpl.IsFontFile	Printer_File_Manager	todo	
-FontFileNameImpl.ReviseFileName	Printer_File_Manager	todo	
-FontFileNameImpl.ChangeFileName	Printer_File_Manager	todo	
-FontFileNameImpl.DoesStringContainToken	Printer_File_Manager	todo	
-FontProductFactoringImpl.FontProductFactoringImpl	Printer_File_Manager	todo	
-FontProductFactoringImpl.CheckPFAndUniqueness	Printer_File_Manager	todo	
-FontProductFactoringImpl.SelectionPFOKAndUnique	Printer_File_Manager	todo	
-FontProductFactoringImpl.EnumerateFile	Printer_File_Manager	todo	
-FontProductFactoringImpl.MeetsPFReqs	Printer_File_Manager	todo	
-FontProductFactoringImpl.DoPFCheck	Printer_File_Manager	todo	
-FontProductFactoringImpl.UniqueInFontDir	Printer_File_Manager	todo	
-FontProductFactoringImpl.FileUniqueInDir	Printer_File_Manager	todo	
-FontProductFactoringImpl.Match	Printer_File_Manager	todo	
-FontProductFactoringImpl.IsFontFile	Printer_File_Manager	todo	
-FontProductFactoringImpl.GetPattern	Printer_File_Manager	todo	
-FontProductFactoringImpl.CheckForDefaultFont	Printer_File_Manager	todo	
-FontProductFactoringImpl.CheckSection	Printer_File_Manager	todo	
-FontProductFactoringImpl.SetDefaultFont	Printer_File_Manager	todo	
-FontProductFactoringImpl.IsDefaultFont	Printer_File_Manager	todo	
-FontProductFactoringImpl.GetFontOptionsFile	Printer_File_Manager	todo	
-FontProductFactoringImpl.xstringCallBack	Printer_File_Manager	todo	
-FontProductFactoringImpl.Init	Printer_File_Manager	todo	
-FontProductFactoringImpl.CountSections	Printer_File_Manager	todo	
-FontProductFactoringImpl.FillPFArray	Printer_File_Manager	todo	
-FontProductFactoringImpl.getVersion	Printer_File_Manager	todo	
-FontProductFactoringImpl.getFeatureName	Printer_File_Manager	todo	
-PrinterFileTypesImpl.PrinterFileTypesImpl	Printer_File_Manager	todo	
-PrinterFileTypesImpl.GetPrinterFileName	Printer_File_Manager	todo	
-PrinterFileTypesImpl.FreePrinterFileName	Printer_File_Manager	todo	
-PrinterFileTypesImpl.CheckPFFileType	Printer_File_Manager	todo	
-SparcPrinterDataImpl.SparcPrinterDataImpl	SparcPrinter_Option	todo	
-SparcPrinterDataImpl.InternalName	SparcPrinter_Option	todo	
-SparcPrinterDataImpl.PropertiesDBName	SparcPrinter_Option	todo	
-ControlAtomsImpl.ControlAtomsImpl	SparcPrinter_Option	todo	
-ControlDataImpl.ControlDataImpl	SparcPrinter_Option	todo	
-ControlDataImpl.ReleaseData	SparcPrinter_Option	todo	
-ControlDataImpl.AcquireData	SparcPrinter_Option	todo	
-ControlDataImpl.Msg	SparcPrinter_Option	todo	
-ControlDataImpl.MsgV	SparcPrinter_Option	todo	
-ControlDataImpl.PostPVError	SparcPrinter_Option	todo	
-ControlSubServiceImpl.ControlSubServiceImpl	SparcPrinter_Option	todo	
-ControlSubServiceImpl.AcquireSubServiceData	SparcPrinter_Option	todo	
-ControlSubServiceImpl.ReleaseSubServiceData	SparcPrinter_Option	todo	
-ControlSubServiceImpl.RegisterSubService	SparcPrinter_Option	todo	
-ControlSubServiceImpl.DeregisterSubService	SparcPrinter_Option	todo	
+PFMServiceExpungeImpl.DestroyFakeService	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.SetupFakeService	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PFMServiceExpungeImpl.XM	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
+PrinterFileMgmtMessagesFileImpl.PrinterFileMgmtMessagesFileImpl	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+PrinterFileMgmtMessagesFileImpl.GetHandle	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+PrinterFileMgmtMessagesFileImpl.RegisterMsgs	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+PrintingVolumeImpl.PrintingVolumeImpl	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.GetSession	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.OpenVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.InitVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.ConvertVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.ScavengeVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.DirectoryExists	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.CreateUnixDir	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.SetVolumeOpen	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.ResetVolumeOpen	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.QueryVolumeOpen	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.GetPrintingVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.GetPrintingVolumePathString	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.OpenPrintingVolumeRoot	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.RepairPrintingVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.PostMessageInternal	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.PostXReader	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.ClearVolumeInitialized	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.RestoreVolumeInitialized	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.InitDirectoryNames	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.ParentDir	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.CheckADF	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.GetDirectoryName	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.GetTheName	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.RemoveItemFromHerald	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.ExpungePrintingVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.PFMExpungeProc	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.RegisterExpungeInHerald	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrintingVolumeImpl.InitializeVolume	Printer_File_Manager	glue	an NS volume in a UNIX directory for the printer's files, opened and scavenged; Drongo's are host folders (`folder_dir`)
+PrinterFileMgmtImpl.PrinterFileMgmtImpl	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileMgmtImpl.ModuleInitialized	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileMgmtImpl.SetModuleInitialized	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileMgmtImpl.ResetModuleInitialized	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileMgmtImpl.GetPrintingVolumeService	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileMgmtImpl.CreatePrinterFileDirectory	Printer_File_Manager	match	the directory of the printer's files, made when it is not there: `make_folders`
+PrinterFileMgmtImpl.SetPrinterFileFolderNames	Printer_File_Manager	match	the ten folders by name: `Folder::ALL`
+PrinterFileMgmtImpl.CreatePrinterFileFolders	Printer_File_Manager	match	the ten made when they are not there: `make_folders`
+PrinterFileMgmtImpl.OpenPrinterFileDirectory	Printer_File_Manager	match	where a printer's files are: `dir`
+PrinterFileMgmtImpl.OpenPFDirInternal	Printer_File_Manager	match	the same, made first at the start: `make_folders`
+PrinterFileMgmtImpl.OpenPrinterFileFolder	Printer_File_Manager	match	one folder by its name: `folder_dir`
+PrinterFileMgmtImpl.Available	Printer_File_Manager	match	whether the files can be reached: `data_files` is empty when they cannot
+PrinterFileMgmtImpl.InitializePFDir	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileMgmtImpl.Cleanup	Printer_File_Manager	glue	opens the volume's root and remembers that it is open
+PrinterFileClientImpl.PrinterFileClientImpl	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.Register	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.UnRegister	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.RegisterNotifyProc	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.IDFromName	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.NameFromID	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.NotifyClients	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.ActiveID	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.GetNextID	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.ValidID	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.ValidName	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.FindClientByID	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.FindClientByName	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.SupportedDir	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.FindNotifyProcForDir	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.FreeClient	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.FreeNotificationRecs	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.InitClientModule	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileClientImpl.InitLicensingTokens	Printer_File_Manager	glue	which GVX windows are told when a folder changes; Drongo reads a folder when it is asked
+PrinterFileAccessImpl.PrinterFileAccessImpl	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.LockDir	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.UnlockDir	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.DirLocked	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.DirLockedInternal	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.DirStatus	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.DirStatusInternal	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.AcquireDirLock	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.ReleaseDirLock	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.LockAndDirMatch	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.ValidDir	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.ValidLock	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileAccessImpl.InitAccessModule	Printer_File_Manager	glue	one GVX window at a time changes the fonts or test patterns; Drongo's files are replaced whole (`write_atomic`)
+PrinterFileMgmtStartupImpl.PrinterFileMgmtStartupImpl	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
+FontFileNameImpl.FontFileNameImpl	Printer_File_Manager	glue	declares the module
+FontFileNameImpl.ReviseXS	Printer_File_Manager	glue	converts the string for Revise
+FontFileNameImpl.Revise	Printer_File_Manager	differs	puts a dash for every dot after the second in a font's name, up to the kind of font; Drongo keeps the name inside the file and shows dots (`data_files`)
+FontFileNameImpl.IsFontFile	Printer_File_Manager	match	types 4298, 4499 and 4500, or one that does not say: `install_font`
+FontFileNameImpl.ReviseFileName	Printer_File_Manager	differs	the same for a file's name; Drongo does not rename a font
+FontFileNameImpl.ChangeFileName	Printer_File_Manager	differs	writes the new name; Drongo does not rename a font
+FontFileNameImpl.DoesStringContainToken	Printer_File_Manager	differs	finds ".ipfont" and the like in it, in any case; Drongo takes the ending off in `install_font`
+FontProductFactoringImpl.FontProductFactoringImpl	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.CheckPFAndUniqueness	Printer_File_Manager	differs	a font already there, or not paid for, is refused; Drongo puts the new one in its place, as Install Font does
+FontProductFactoringImpl.SelectionPFOKAndUnique	Printer_File_Manager	differs	the same for all that is selected on the desktop; Drongo's Manager adds one at a time
+FontProductFactoringImpl.EnumerateFile	Printer_File_Manager	differs	the same for each of them; Drongo's Manager adds one at a time
+FontProductFactoringImpl.MeetsPFReqs	Printer_File_Manager	differs	whether a font needs a licence; licensing is not in Drongo
+FontProductFactoringImpl.DoPFCheck	Printer_File_Manager	differs	whether that licence is there; licensing is not in Drongo
+FontProductFactoringImpl.UniqueInFontDir	Printer_File_Manager	differs	whether the font is there already; `install_font` replaces it
+FontProductFactoringImpl.FileUniqueInDir	Printer_File_Manager	differs	whether a name is there already; `add_data_file` replaces it, in any case of letters
+FontProductFactoringImpl.Match	Printer_File_Manager	differs	"*" and "#" in the licence file's names; Drongo has no such file
+FontProductFactoringImpl.IsFontFile	Printer_File_Manager	match	types 4298, 4499 and 4500 are fonts: `install_font`
+FontProductFactoringImpl.GetPattern	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.CheckForDefaultFont	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.CheckSection	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.SetDefaultFont	Printer_File_Manager	differs	which fonts may never be deleted; Drongo's built in ones are not files
+FontProductFactoringImpl.IsDefaultFont	Printer_File_Manager	differs	whether a font is one of those; Drongo lets any file be deleted
+FontProductFactoringImpl.GetFontOptionsFile	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.xstringCallBack	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.Init	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.CountSections	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.FillPFArray	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.getVersion	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+FontProductFactoringImpl.getFeatureName	Printer_File_Manager	glue	reads the file that says which fonts were sold separately; licensing is not in Drongo
+PrinterFileTypesImpl.PrinterFileTypesImpl	Printer_File_Manager	glue	the names of the folders
+PrinterFileTypesImpl.GetPrinterFileName	Printer_File_Manager	match	a folder's name in a master or a directory (FNT, FRM, IMG, LIB ...): `Folder::code` and `remote_name`
+PrinterFileTypesImpl.FreePrinterFileName	Printer_File_Manager	glue	frees it
+PrinterFileTypesImpl.CheckPFFileType	Printer_File_Manager	differs	break pages, forms and test patterns must be Interpress, fonts fonts, and the rest may be anything; Drongo asks for Interpress in the rest as well, because nothing else can be taken in by a document
+SparcPrinterDataImpl.SparcPrinterDataImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+SparcPrinterDataImpl.InternalName	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+SparcPrinterDataImpl.PropertiesDBName	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlAtomsImpl.ControlAtomsImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlDataImpl.ControlDataImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlDataImpl.ReleaseData	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlDataImpl.AcquireData	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlDataImpl.Msg	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlDataImpl.MsgV	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlDataImpl.PostPVError	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlSubServiceImpl.ControlSubServiceImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlSubServiceImpl.AcquireSubServiceData	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlSubServiceImpl.ReleaseSubServiceData	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlSubServiceImpl.RegisterSubService	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlSubServiceImpl.DeregisterSubService	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 IPErrorImpl.IPErrorImpl	SparcPrinter_Option	todo	
 IPErrorImpl.CopyParameter	SparcPrinter_Option	todo	
 IPErrorImpl.FreeParameter	SparcPrinter_Option	todo	
@@ -1310,394 +1310,394 @@ NSIOStreamOpsImpl.SetIndex	SparcPrinter_Option	todo
 NSIOStreamOpsImpl.GetLength	SparcPrinter_Option	todo	
 NSIOStreamOpsImpl.Init	SparcPrinter_Option	todo	
 ControlIPAtomsImpl.ControlIPAtomsImpl	SparcPrinter_Option	todo	
-ControlIPDataImpl.ControlIPDataImpl	SparcPrinter_Option	todo	
-ControlIPOpsImpl.ControlIPOpsImpl	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SendStoppedMessageWhenFinished	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SendStoppedMessageIfStoppedElseSendReadyMessage	SparcPrinter_Option	todo	
-ControlIPOpsImpl.ResetReadyFlag	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SendReadyMessage	SparcPrinter_Option	todo	
-ControlIPOpsImpl.WaitForCancelToFinish	SparcPrinter_Option	todo	
-ControlIPOpsImpl.NotifyCancelFinished	SparcPrinter_Option	todo	
-ControlIPOpsImpl.NotifyStateChange	SparcPrinter_Option	todo	
-ControlIPOpsImpl.WaitForStateChange	SparcPrinter_Option	todo	
-ControlIPOpsImpl.ReleaseData	SparcPrinter_Option	todo	
-ControlIPOpsImpl.AcquireData	SparcPrinter_Option	todo	
-ControlIPOpsImpl.CancelJob	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SuspendJob	SparcPrinter_Option	todo	
-ControlIPOpsImpl.ResumeJob	SparcPrinter_Option	todo	
-ControlIPOpsImpl.Disable	SparcPrinter_Option	todo	
-ControlIPOpsImpl.Enable	SparcPrinter_Option	todo	
-ControlIPOpsImpl.Command	SparcPrinter_Option	todo	
-ControlIPOpsImpl.NotifyDecomposerOfMarkerProperties	SparcPrinter_Option	todo	
-ControlIPOpsImpl.Init	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SetResolutionsSupported	SparcPrinter_Option	todo	
-ControlIPOpsImpl.InitSubServiceProperties	SparcPrinter_Option	todo	
-ControlIPOpsImpl.TransmitStatus	SparcPrinter_Option	todo	
-ControlIPOpsImpl.TransmitJobStatus	SparcPrinter_Option	todo	
-ControlIPOpsImpl.NotifyJobDone	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SubServiceStopped	SparcPrinter_Option	todo	
-ControlIPOpsImpl.SubServiceStarted	SparcPrinter_Option	todo	
-ControlIPOpsImpl.ReadyNextJob	SparcPrinter_Option	todo	
-ControlIPOpsImpl.Expunge	SparcPrinter_Option	todo	
-ControlIPOpsImpl.Msg	SparcPrinter_Option	todo	
-ControlIPOpsImpl.MsgV	SparcPrinter_Option	todo	
-ControlIPOpsImpl.PostPVError	SparcPrinter_Option	todo	
-ControlIPPropertiesImpl.ControlIPPropertiesImpl	SparcPrinter_Option	todo	
-ControlIPPropertiesImpl.GetProperties	SparcPrinter_Option	todo	
-ControlIPPropertiesImpl.SetDefaultSubServiceProperties	SparcPrinter_Option	todo	
-ControlIPPropertiesImpl.FindProperty	SparcPrinter_Option	todo	
-ControlIPPropertiesImpl.SetProperties	SparcPrinter_Option	todo	
-ControlIPPropertiesImpl.DefaultMedium	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.ControlProcessIPJobImpl	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.DumpVector	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.CapableOfDoing	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.NotifyJobDone	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.BlockDeliveredProc	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.PlateDeliveredProc	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.MarkerLogProc	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.RecordMarkerProperties	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.SetResolution	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.CopyPageNumberFromBlockPlate	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.ZapMarkerBlock	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.MediumNameToIPName	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.FixMedium	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.FixDefaultMedium	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.ProcessJob	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.DoProcessJobSafetyNet	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.DoProcessJob	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.SendRequeueMessage	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.CancelledBeforeMarking	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.CancelledAfterMarking	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.TerminatedBeforeMarking	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.TerminatedAfterMarking	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.Terminated	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.ProcessMarkerRequestsAndCheckForCancel	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.LookupMediumEntry	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.MatchOtherWithMediumName	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.Cleanup	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.ProcessJobComment	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.RemoveSpaces	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.SubstituteMediumMessage	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.MergeBlocks	SparcPrinter_Option	todo	
-ControlProcessIPJobImpl.MergeDocBlocks	SparcPrinter_Option	todo	
-PrintingCoreDownloadImpl.PrintingCoreDownloadImpl	SparcPrinter_Option	todo	
-PrintingCoreDownloadImpl.DownloadFile	SparcPrinter_Option	todo	
-PrintingCoreDownloadImpl.GetFile	SparcPrinter_Option	todo	
-PrintingCoreDownloadImpl.xstringCallBack	SparcPrinter_Option	todo	
-PrinterOptionDownloadImpl.PrinterOptionDownloadImpl	SparcPrinter_Option	todo	
-PrinterOptionDownloadImpl.DownloadFile	SparcPrinter_Option	todo	
-PrinterOptionDownloadImpl.GetFile	SparcPrinter_Option	todo	
-PrinterOptionDownloadImpl.xstringCallBack	SparcPrinter_Option	todo	
-LoadRedFoxPrintMgrImpl.LoadRedFoxPrintMgrImpl	SparcPrinter_Option	todo	
-LoadRedFoxPrintMgrImpl.Init	SparcPrinter_Option	todo	
-LoadRedFoxPrintMgrImpl.GetDirectoryName	SparcPrinter_Option	todo	
-LoadRedFoxPrintMgrImpl.GetTheName	SparcPrinter_Option	todo	
-PSExecSparcMessagesFileImpl.PSExecSparcMessagesFileImpl	SparcPrinter_Option	todo	
-PSExecSparcMessagesFileImpl.GetHandle	SparcPrinter_Option	todo	
-PSExecSparcMessagesFileImpl.MSG	SparcPrinter_Option	todo	
-PSExecSparcMessagesFileImpl.InitMessageFile	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.PSExecSparcPrinterShowStatusImpl	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.DetermineFeedMode	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.DeterminePlexMode	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.DetermineSupportedMedia	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.CreatePaperTrayMsg	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.CreatePaperSizeMsg	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.DesiredPrecision	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.DetermineSupportedResolution	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.GetPrinterProperties	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.GetServiceID	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.InsertOperationalParms	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.InsertPrinterType	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.ShowStatusProc	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.TimeToRegister	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.Init	SparcPrinter_Option	todo	
-PSExecSparcPrinterShowStatusImpl.RegisterZones	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.PSExecSparcPrinterChangeParmsImpl	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.ChangeSparcPrinterParameters	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.Cleanup	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.GetCurrentFeedMode	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.GetCurrentResolutionChoice	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.SetProperties	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.SetPaperFeed	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.SetResolution	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.CreateSupportedResolutionChoices	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.GetServiceID	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.GetSparcPrinterProperties	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.HelpProc	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.RegisterCommand	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.MakeChoices	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.TimeToRegister	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.Initialize	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.Init	SparcPrinter_Option	todo	
-PSExecSparcPrinterChangeParmsImpl.RegisterZones	SparcPrinter_Option	todo	
-PSExecIPParmMessagesFileImpl.PSExecIPParmMessagesFileImpl	SparcPrinter_Option	todo	
-PSExecIPParmMessagesFileImpl.GetHandle	SparcPrinter_Option	todo	
-PSExecIPParmMessagesFileImpl.MSG	SparcPrinter_Option	todo	
-PSExecIPParmMessagesFileImpl.InitMessageFile	SparcPrinter_Option	todo	
-PSIPParametersImpl.PSIPParametersImpl	SparcPrinter_Option	todo	
-PSIPParametersImpl.CheckDefaultFontInstalled	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetCurrentFontList	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetFontDescription	SparcPrinter_Option	todo	
-PSIPParametersImpl.ChangeSystemParametersInternal	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetCurrentSvcIDAndSetProps	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetCurrentSysParms	SparcPrinter_Option	todo	
-PSIPParametersImpl.PruneByBuildingNew	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetDesiredSystemParameters	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetDefaultFontInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetDefaultMediumInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetBreakPageEnabledInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetBreakPageFreqInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetBreakPageFormatInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetBreakPageMediumInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetBreakPageMasterInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetErrorPageEnabledInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetErrorPageFormatInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetErrorPageMediumInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetWhichPFDirInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetRemoteDirectoryInfo	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetCurrentValuesPair	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetMediumName	SparcPrinter_Option	todo	
-PSIPParametersImpl.ReadBreakPageDir	SparcPrinter_Option	todo	
-PSIPParametersImpl.SetCredentialSession	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetCredentialSession	SparcPrinter_Option	todo	
-PSIPParametersImpl.MakeSequenceOfFilenamesTemp	SparcPrinter_Option	todo	
-PSIPParametersImpl.attrProc	SparcPrinter_Option	todo	
-PSIPParametersImpl.MakeDefaultSystemParameters	SparcPrinter_Option	todo	
-PSIPParametersImpl.GetServiceID	SparcPrinter_Option	todo	
-PSIPParametersImpl.RegisterZones	SparcPrinter_Option	todo	
-PSIPParametersImpl.Initialize	SparcPrinter_Option	todo	
-PSIPParametersImpl.InitX	SparcPrinter_Option	todo	
-PSIPParametersImpl.Init	SparcPrinter_Option	todo	
-PSIPParametersImpl.TimeToRegister	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.PSExecIPShowStatusImpl	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.CreatePaperSizeMsg	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.DesiredPrecision	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetAltRemoteDirInfo	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetBreakPageInfo	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetCredentialsInfo	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetErrorPageInfo	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetDefaultFontInfo	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetDefaultMediumInfo	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.GetServiceID	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.InsertOperationalParms	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.IPShowStatus	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.TimeToRegister	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.Init	SparcPrinter_Option	todo	
-PSExecIPShowStatusImpl.RegisterZones	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.PSExecChangeIPParmsImpl	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.CreateMediaName	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.ChangeIPParameters	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.Cleanup	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.CreateIdentity	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetCurrentFontList	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetFontDescription	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetMediumName	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetDescription	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetCurrentData	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.MakeSelectValuesAtom	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.PostAuthErrorMsg	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.PostEmptyPassword	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.StoreValues	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.VerifyFileDirectory	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.ComposeValidationMsg	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.proc	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.ConvertKeyToSequence	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.ConvertKeySequenceToKey	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.ConvertSessionToCardinal	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.ConvertCardinalToSession	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.DesiredPrecision	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.EmptyXName	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetCredentialKey	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetCredentialName	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetCredentialSession	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.HelpProc	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.RegisterCommand	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.SetCredentialSession	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.Initialize	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.TimeToRegister	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.WriteToProfile	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.Init	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.InitCredentials	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.Cleanup#2	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetCredName	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.GetKey	SparcPrinter_Option	todo	
-PSExecChangeIPParmsImpl.StoreProperties	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_Initialize	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_AttachShareMemory	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_CreateShmBuf	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_DetachShareMemory	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_OpenDriver	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_CloseDriver	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_StartJob	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_EndJob	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_Print	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_GetTrayInfo	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_SetPrinterMode	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_ProbePrinter	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_ReceivePtrMsg	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RF_SetRFVDHandlerDebug	SparcPrinter_Option	todo	
-RedFoxEngineImpl.SendMsgToPrinterManager	SparcPrinter_Option	todo	
-RedFoxEngineImpl.RedFoxEngineImpl	SparcPrinter_Option	todo	
-RedFoxEngineImpl.DebugMessage	SparcPrinter_Option	todo	
-RedFoxEngineImpl.DebugMessageNum	SparcPrinter_Option	todo	
-RedFoxEngineImpl.DebugMessageNum2	SparcPrinter_Option	todo	
-RedFoxEngineImpl.ReportError	SparcPrinter_Option	todo	
-RedFoxEngineImpl.DisableService	SparcPrinter_Option	todo	
-RedFoxEngineImpl.IncrementRefCount	SparcPrinter_Option	todo	
-RedFoxEngineImpl.DecrementRefCount	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FindFreeBuffer	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FindBitmap	SparcPrinter_Option	todo	
-RedFoxEngineImpl.OpenDriver	SparcPrinter_Option	todo	
-RedFoxEngineImpl.CloseDriver	SparcPrinter_Option	todo	
-RedFoxEngineImpl.SetEngineErrorArray	SparcPrinter_Option	todo	
-RedFoxEngineImpl.CheckError	SparcPrinter_Option	todo	
-RedFoxEngineImpl.ResetDrumOrToner	SparcPrinter_Option	todo	
-RedFoxEngineImpl.CheckMediumSubstitution	SparcPrinter_Option	todo	
-RedFoxEngineImpl.PrepareForPrint	SparcPrinter_Option	todo	
-RedFoxEngineImpl.ErrorHandler	SparcPrinter_Option	todo	
-RedFoxEngineImpl.ErrorRecovery	SparcPrinter_Option	todo	
-RedFoxEngineImpl.PrinterReadyHandler	SparcPrinter_Option	todo	
-RedFoxEngineImpl.AddPrintQElement	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FreePrintedQElement	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FreeAllPrintQ	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FreeAllPrintedQ	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FreeAllBuffers	SparcPrinter_Option	todo	
-RedFoxEngineImpl.MovePrintQtoPrintedQ	SparcPrinter_Option	todo	
-RedFoxEngineImpl.MoveAllPrintedQtoPrintQ	SparcPrinter_Option	todo	
-RedFoxEngineImpl.AddPrinterEventQElement	SparcPrinter_Option	todo	
-RedFoxEngineImpl.GetPrinterEventQElement	SparcPrinter_Option	todo	
-RedFoxEngineImpl.WaitForPageAndPrinterReady	SparcPrinter_Option	todo	
-RedFoxEngineImpl.BroadcastPrinterReady	SparcPrinter_Option	todo	
-RedFoxEngineImpl.NotifySlowPrintReady	SparcPrinter_Option	todo	
-RedFoxEngineImpl.NotifyCheckPrinterIdle	SparcPrinter_Option	todo	
-RedFoxEngineImpl.WaitForWakeWatcher	SparcPrinter_Option	todo	
-RedFoxEngineImpl.NotifyWakeWatcher	SparcPrinter_Option	todo	
-RedFoxEngineImpl.ReleaseStateLock	SparcPrinter_Option	todo	
-RedFoxEngineImpl.AcquireStateLock	SparcPrinter_Option	todo	
-RedFoxEngineImpl.WaitForPrinterEvent	SparcPrinter_Option	todo	
-RedFoxEngineImpl.PrintLoop	SparcPrinter_Option	todo	
-RedFoxEngineImpl.MessageReceiveLoop	SparcPrinter_Option	todo	
-RedFoxEngineImpl.EventsProcessLoop	SparcPrinter_Option	todo	
-RedFoxEngineImpl.WatcherProcessLoop	SparcPrinter_Option	todo	
-RedFoxEngineImpl.Initialize	SparcPrinter_Option	todo	
-RedFoxEngineImpl.Cleanup	SparcPrinter_Option	todo	
-RedFoxEngineImpl.StartJob	SparcPrinter_Option	todo	
-RedFoxEngineImpl.GetPlateSequence	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FreePlateSequence	SparcPrinter_Option	todo	
-RedFoxEngineImpl.WaitForBuffer	SparcPrinter_Option	todo	
-RedFoxEngineImpl.WaitForEngineIdle	SparcPrinter_Option	todo	
-RedFoxEngineImpl.GetBitmapBuffer	SparcPrinter_Option	todo	
-RedFoxEngineImpl.Print	SparcPrinter_Option	todo	
-RedFoxEngineImpl.PrintEmptyPlate	SparcPrinter_Option	todo	
-RedFoxEngineImpl.FreeBitmapBuffer	SparcPrinter_Option	todo	
-RedFoxEngineImpl.Flush	SparcPrinter_Option	todo	
-RedFoxEngineImpl.Cancel	SparcPrinter_Option	todo	
-RedFoxEngineImpl.EndJob	SparcPrinter_Option	todo	
-RedFoxEngineImpl.Command	SparcPrinter_Option	todo	
-RedFoxEngineImpl.GetEngineProperties	SparcPrinter_Option	todo	
-RedFoxEngineImpl.ResumePrintQueue	SparcPrinter_Option	todo	
-RedFoxEngineImpl.SetEngineProperties	SparcPrinter_Option	todo	
-RedFoxEngineImpl.DeleteEngineProperties	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.RedFoxEnginePropsImpl	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.ReplacePropsCache	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.CopyPropsCache	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.GetCurrentMedia	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.DebugMessage	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.CreateSequence	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.DestroySequence	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.SetValue	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.CheckMediumMatch	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.CheckMediumName	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.SetCurrentMedia	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.SetCurrentMediaToDefault	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.SetAllToDefault	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.GetMediumFromMD	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.FindTrayForMD	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.MDFromTrayInternal	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.GetDeviceDimensions	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.BitmapFromTrayInternal	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.BitmapFromDimensions	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.IntializePropsCache	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.Cleanup	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.InitializePrinterProfileValues	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.Cleanup#2	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.Initialize	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.UpdateProperties	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.CleanUp	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.GetProperties	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.SetProperties	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.CleanUp#2	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.DeleteProperties	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.GetTrayFromMedium	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.BitmapFromTray	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.MDFromTray	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.ResolvePropertyPrecedence	SparcPrinter_Option	todo	
-RedFoxEnginePropsImpl.SetMarkerStatus	SparcPrinter_Option	todo	
-MediumOpsImpl.MediumOpsImpl	SparcPrinter_Option	todo	
-MediumOpsImpl.IsKnownMedium	SparcPrinter_Option	todo	
-MediumOpsImpl.CreateMDFromMedium	SparcPrinter_Option	todo	
-MediumOpsImpl.CreateMDFromMediumName	SparcPrinter_Option	todo	
-MediumOpsImpl.DimensionsFromMD	SparcPrinter_Option	todo	
-MediumOpsImpl.DimensionsFromMedium	SparcPrinter_Option	todo	
-MediumOpsImpl.DimensionsFromMediumName	SparcPrinter_Option	todo	
-MediumOpsImpl.MediumFromMediumName	SparcPrinter_Option	todo	
-MediumOpsImpl.MediumNameFromMedium	SparcPrinter_Option	todo	
-MediumOpsImpl.EquivalentMedium	SparcPrinter_Option	todo	
-MediumOpsImpl.EquivalentMediumNames	SparcPrinter_Option	todo	
-MediumOpsImpl.Init	SparcPrinter_Option	todo	
-MediumOpsImpl.StuffIt	SparcPrinter_Option	todo	
-RedFoxPlateSequenceImpl.RedFoxPlateSequenceImpl	SparcPrinter_Option	todo	
-RedFoxPlateSequenceImpl.GetPlateSequence	SparcPrinter_Option	todo	
-RedFoxPlateSequenceImpl.CreateSimplexSequence	SparcPrinter_Option	todo	
-RedFoxPlateSequenceImpl.RecoverySimplexPlate	SparcPrinter_Option	todo	
-RedFoxPlateSequenceImpl.FreePlateSequence	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.RedFoxVideoDriverImpl	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.Initialize	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.CreateShmBuf	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.AttachShareMemory	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.DetachShareMemory	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.OpenDriver	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.CloseDriver	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.StartJob	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.EndJob	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.Print	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.GetTrayInfo	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.SetPrinterMode	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.ProbePrinter	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.ReceivePtrMsg	SparcPrinter_Option	todo	
-RedFoxVideoDriverImpl.SetRFVDHandlerDebug	SparcPrinter_Option	todo	
-RedFoxEngineProfileImpl.RedFoxEngineProfileImpl	SparcPrinter_Option	todo	
-RedFoxEngineProfileImpl.Init	SparcPrinter_Option	todo	
-ControlOpsImpl.ControlOpsImpl	SparcPrinter_Option	todo	
-ControlOpsImpl.GetServiceName	SparcPrinter_Option	todo	
-ControlOpsImpl.BARF	SparcPrinter_Option	todo	
-ControlOpsImpl.InitSubServices	SparcPrinter_Option	todo	
-ControlOpsImpl.Init	SparcPrinter_Option	todo	
-ControlOpsImpl.InitServiceProperties	SparcPrinter_Option	todo	
-ControlOpsImpl.CapableOfDoing	SparcPrinter_Option	todo	
-ControlOpsImpl.ProcessJob	SparcPrinter_Option	todo	
-ControlOpsImpl.ReadyNextJob	SparcPrinter_Option	todo	
-ControlOpsImpl.SubServiceStarted	SparcPrinter_Option	todo	
-ControlOpsImpl.StartService	SparcPrinter_Option	todo	
-ControlOpsImpl.StopServiceNOW	SparcPrinter_Option	todo	
-ControlOpsImpl.SubServiceStopped	SparcPrinter_Option	todo	
-ControlOpsImpl.StopService	SparcPrinter_Option	todo	
-ControlOpsImpl.Expunge	SparcPrinter_Option	todo	
-ControlOpsImpl.CancelJob	SparcPrinter_Option	todo	
-ControlOpsImpl.SuspendJob	SparcPrinter_Option	todo	
-ControlOpsImpl.ResumeJob	SparcPrinter_Option	todo	
-ControlOpsImpl.Command	SparcPrinter_Option	todo	
-ControlPropertiesImpl.ControlPropertiesImpl	SparcPrinter_Option	todo	
-ControlPropertiesImpl.ProcessStatus	SparcPrinter_Option	todo	
-ControlPropertiesImpl.GetPropertyProc	SparcPrinter_Option	todo	
-ControlPropertiesImpl.SetDefaultServiceProperties	SparcPrinter_Option	todo	
-ControlPropertiesImpl.FindProperty	SparcPrinter_Option	todo	
-ControlPropertiesImpl.SetPropertyProc	SparcPrinter_Option	todo	
-ControlOpsMessagesImpl.ControlOpsMessagesImpl	SparcPrinter_Option	todo	
-ControlOpsMessagesImpl.GetHandle	SparcPrinter_Option	todo	
-ControlOpsMessagesImpl.RegisterMsgs	SparcPrinter_Option	todo	
-ControlOpsMessagesImpl.DeleteMessages	SparcPrinter_Option	todo	
-ControlOpsMessagesImpl.Init	SparcPrinter_Option	todo	
+ControlIPDataImpl.ControlIPDataImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlIPOpsImpl.ControlIPOpsImpl	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.SendStoppedMessageWhenFinished	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.SendStoppedMessageIfStoppedElseSendReadyMessage	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.ResetReadyFlag	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.SendReadyMessage	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.WaitForCancelToFinish	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.NotifyCancelFinished	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.NotifyStateChange	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.WaitForStateChange	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.ReleaseData	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.AcquireData	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.CancelJob	SparcPrinter_Option	match	the job being printed stops and the call waits for it; another is not known: `cancel`
+ControlIPOpsImpl.SuspendJob	SparcPrinter_Option	differs	holds the engine; Drongo has none
+ControlIPOpsImpl.ResumeJob	SparcPrinter_Option	differs	lets the engine go on; Drongo has none
+ControlIPOpsImpl.Disable	SparcPrinter_Option	match	at once with the job put back, or after it: `stop_printing_now` and `set_printing`
+ControlIPOpsImpl.Enable	SparcPrinter_Option	match	started at once: `set_printing`
+ControlIPOpsImpl.Command	SparcPrinter_Option	differs	passes it to the page maker and the engine; Drongo's has none
+ControlIPOpsImpl.NotifyDecomposerOfMarkerProperties	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.Init	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.SetResolutionsSupported	SparcPrinter_Option	differs	which resolutions the engine has and which is used; Drongo's follows from the model (`dpi`)
+ControlIPOpsImpl.InitSubServiceProperties	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.TransmitStatus	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.TransmitJobStatus	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.NotifyJobDone	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.SubServiceStopped	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.SubServiceStarted	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.ReadyNextJob	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.Expunge	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.Msg	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.MsgV	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPOpsImpl.PostPVError	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
+ControlIPPropertiesImpl.ControlIPPropertiesImpl	SparcPrinter_Option	glue	which part of the printer holds a value, and merging them
+ControlIPPropertiesImpl.GetProperties	SparcPrinter_Option	glue	which part of the printer holds a value, and merging them
+ControlIPPropertiesImpl.SetDefaultSubServiceProperties	SparcPrinter_Option	match	a new printer's break page: printed, for each job, verbose, on US Letter: `add_printer`, on the document's own paper in Drongo
+ControlIPPropertiesImpl.FindProperty	SparcPrinter_Option	glue	which part of the printer holds a value, and merging them
+ControlIPPropertiesImpl.SetProperties	SparcPrinter_Option	glue	which part of the printer holds a value, and merging them
+ControlIPPropertiesImpl.DefaultMedium	SparcPrinter_Option	match	US Letter, 8.5 by 11 inches: `Paper::LETTER`
+ControlProcessIPJobImpl.ControlProcessIPJobImpl	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.DumpVector	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.CapableOfDoing	SparcPrinter_Option	differs	"unable" for each option no part knows; Drongo prints with a warning
+ControlProcessIPJobImpl.NotifyJobDone	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.BlockDeliveredProc	SparcPrinter_Option	match	the warnings are complete when the last page is out: `errors` is made after the document
+ControlProcessIPJobImpl.PlateDeliveredProc	SparcPrinter_Option	differs	counts the pages of a job as they come out; Drongo counts them when it is done (`set_status`)
+ControlProcessIPJobImpl.MarkerLogProc	SparcPrinter_Option	match	another paper than the one asked for is a warning on that page: `Warning` from the paper's choice in `instructions.rs`
+ControlProcessIPJobImpl.RecordMarkerProperties	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.SetResolution	SparcPrinter_Option	differs	the engine's resolution for one job; Drongo's follows from the model
+ControlProcessIPJobImpl.CopyPageNumberFromBlockPlate	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.ZapMarkerBlock	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.MediumNameToIPName	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.FixMedium	SparcPrinter_Option	match	a break page paper it no longer holds becomes the default: `fit`
+ControlProcessIPJobImpl.FixDefaultMedium	SparcPrinter_Option	match	a default paper it no longer holds becomes one it does: `fit`
+ControlProcessIPJobImpl.ProcessJob	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.DoProcessJobSafetyNet	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.DoProcessJob	SparcPrinter_Option	match	break page, document, error page, in the job's copies, and aborted with a reason when it cannot be: `render`
+ControlProcessIPJobImpl.SendRequeueMessage	SparcPrinter_Option	match	the printer was stopped at once: the document waits again (`stop_printing_now`)
+ControlProcessIPJobImpl.CancelledBeforeMarking	SparcPrinter_Option	match	canceled before its first page comes out, nothing does: the status is looked at after imaging in `render`
+ControlProcessIPJobImpl.CancelledAfterMarking	SparcPrinter_Option	differs	canceled between two pages, with some already out; Drongo's file is whole or not there at all
+ControlProcessIPJobImpl.TerminatedBeforeMarking	SparcPrinter_Option	match	canceled or put back while it is taken apart: `render` ends without an entry in the history for one put back
+ControlProcessIPJobImpl.TerminatedAfterMarking	SparcPrinter_Option	differs	the same while pages come out; Drongo's file is whole or not there at all
+ControlProcessIPJobImpl.Terminated	SparcPrinter_Option	differs	the same before each page; `render` looks once, before anything comes out
+ControlProcessIPJobImpl.ProcessMarkerRequestsAndCheckForCancel	SparcPrinter_Option	match	each page is imaged on its own paper in the order it is asked for: `sets` in `render`
+ControlProcessIPJobImpl.LookupMediumEntry	SparcPrinter_Option	match	the paper a request names among those held, in any case of letters: `paper` in `instructions.rs`
+ControlProcessIPJobImpl.MatchOtherWithMediumName	SparcPrinter_Option	match	one given by its size only is the one held of that size: `near` in `instructions.rs`
+ControlProcessIPJobImpl.Cleanup	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.ProcessJobComment	SparcPrinter_Option	differs	"tray = 2" or "manual" in a document's comment chooses the tray; Drongo has no trays, by the owner's choice
+ControlProcessIPJobImpl.RemoveSpaces	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.SubstituteMediumMessage	SparcPrinter_Option	match	names both papers: the warning in `instructions.rs`
+ControlProcessIPJobImpl.MergeBlocks	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+ControlProcessIPJobImpl.MergeDocBlocks	SparcPrinter_Option	glue	debugging output, converted names, and the blocks of pages handed between decomposer and engine
+PrintingCoreDownloadImpl.PrintingCoreDownloadImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrintingCoreDownloadImpl.DownloadFile	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrintingCoreDownloadImpl.GetFile	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrintingCoreDownloadImpl.xstringCallBack	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrinterOptionDownloadImpl.PrinterOptionDownloadImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrinterOptionDownloadImpl.DownloadFile	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrinterOptionDownloadImpl.GetFile	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PrinterOptionDownloadImpl.xstringCallBack	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+LoadRedFoxPrintMgrImpl.LoadRedFoxPrintMgrImpl	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+LoadRedFoxPrintMgrImpl.Init	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+LoadRedFoxPrintMgrImpl.GetDirectoryName	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+LoadRedFoxPrintMgrImpl.GetTheName	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+PSExecSparcMessagesFileImpl.PSExecSparcMessagesFileImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecSparcMessagesFileImpl.GetHandle	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecSparcMessagesFileImpl.MSG	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecSparcMessagesFileImpl.InitMessageFile	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecSparcPrinterShowStatusImpl.PSExecSparcPrinterShowStatusImpl	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.DetermineFeedMode	SparcPrinter_Option	differs	"Paper Feed" Manual or Automatic; Drongo's printers have no feed
+PSExecSparcPrinterShowStatusImpl.DeterminePlexMode	SparcPrinter_Option	match	"Simplex", "Duplex" or "Tumble Duplex": `Plex::text`, which Drongo shows with Show Service Profile
+PSExecSparcPrinterShowStatusImpl.DetermineSupportedMedia	SparcPrinter_Option	match	a line for each paper held: "Medium" in `show_profile`, all in one line
+PSExecSparcPrinterShowStatusImpl.CreatePaperTrayMsg	SparcPrinter_Option	differs	names the tray a paper is in; Drongo has papers without trays, by the owner's choice
+PSExecSparcPrinterShowStatusImpl.CreatePaperSizeMsg	SparcPrinter_Option	differs	"A4, 210 X 297 millimeters", inches for the American sizes; `Paper::text` gives the name, and the measures only of a sheet without one
+PSExecSparcPrinterShowStatusImpl.DesiredPrecision	SparcPrinter_Option	differs	how many figures a size is shown with; `Paper::text` gives tenths of a millimeter
+PSExecSparcPrinterShowStatusImpl.DetermineSupportedResolution	SparcPrinter_Option	differs	"Resolution" 300 or 400 dpi; Drongo names the printer's model, which says it
+PSExecSparcPrinterShowStatusImpl.GetPrinterProperties	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.GetServiceID	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.InsertOperationalParms	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.InsertPrinterType	SparcPrinter_Option	match	the printer's kind: "Printing option" in `show_status`
+PSExecSparcPrinterShowStatusImpl.ShowStatusProc	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.TimeToRegister	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.Init	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterShowStatusImpl.RegisterZones	SparcPrinter_Option	glue	adds the printer's lines to Show Status and fetches their values
+PSExecSparcPrinterChangeParmsImpl.PSExecSparcPrinterChangeParmsImpl	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.ChangeSparcPrinterParameters	SparcPrinter_Option	differs	resolution, then paper feed, both by number; left out of Drongo by the owner's choice: no 400 dpi and no manual feed
+PSExecSparcPrinterChangeParmsImpl.Cleanup	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.GetCurrentFeedMode	SparcPrinter_Option	differs	manual feed on tray 1 or not; Drongo's printers have no feed
+PSExecSparcPrinterChangeParmsImpl.GetCurrentResolutionChoice	SparcPrinter_Option	differs	300 or 400 dpi as set; Drongo's follows from the model (`dpi`)
+PSExecSparcPrinterChangeParmsImpl.SetProperties	SparcPrinter_Option	differs	writes the two when they changed; Drongo has neither
+PSExecSparcPrinterChangeParmsImpl.SetPaperFeed	SparcPrinter_Option	differs	manual feed from the next document on; Drongo's printers have no feed
+PSExecSparcPrinterChangeParmsImpl.SetResolution	SparcPrinter_Option	differs	the resolution from the next document on; Drongo's follows from the model
+PSExecSparcPrinterChangeParmsImpl.CreateSupportedResolutionChoices	SparcPrinter_Option	differs	names what the engine can do as 300, 400 or an unknown dpi; Drongo offers no choice
+PSExecSparcPrinterChangeParmsImpl.GetServiceID	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.GetSparcPrinterProperties	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.HelpProc	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.RegisterCommand	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.MakeChoices	SparcPrinter_Option	differs	the menu made of those; Drongo has none
+PSExecSparcPrinterChangeParmsImpl.TimeToRegister	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.Initialize	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.Init	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecSparcPrinterChangeParmsImpl.RegisterZones	SparcPrinter_Option	glue	registers the command and fetches the values it shows
+PSExecIPParmMessagesFileImpl.PSExecIPParmMessagesFileImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecIPParmMessagesFileImpl.GetHandle	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecIPParmMessagesFileImpl.MSG	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSExecIPParmMessagesFileImpl.InitMessageFile	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+PSIPParametersImpl.PSIPParametersImpl	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.CheckDefaultFontInstalled	SparcPrinter_Option	differs	"Substitution font not installed"; Drongo's Modern and Classic are built in, so `families` is never empty
+PSIPParametersImpl.GetCurrentFontList	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetFontDescription	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.ChangeSystemParametersInternal	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetCurrentSvcIDAndSetProps	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetCurrentSysParms	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.PruneByBuildingNew	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetDesiredSystemParameters	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetDefaultFontInfo	SparcPrinter_Option	match	the fonts to choose from and the one set: `families` and `Settings::substitution`
+PSIPParametersImpl.GetDefaultMediumInfo	SparcPrinter_Option	match	the papers to choose from and the one set: `Model::papers` and `Settings::paper`
+PSIPParametersImpl.GetBreakPageEnabledInfo	SparcPrinter_Option	match	whether there is a break page: `Banner::Suppressed`
+PSIPParametersImpl.GetBreakPageFreqInfo	SparcPrinter_Option	match	for each job or each copy: `Banner::EverySet` and `Banner::EveryCopy`
+PSIPParametersImpl.GetBreakPageFormatInfo	SparcPrinter_Option	match	terse or verbose: `Settings::banner_detail`
+PSIPParametersImpl.GetBreakPageMediumInfo	SparcPrinter_Option	match	the paper of the break page: `Settings::banner_paper`
+PSIPParametersImpl.GetBreakPageMasterInfo	SparcPrinter_Option	match	the design of the break page: `Settings::banner_master`
+PSIPParametersImpl.GetErrorPageEnabledInfo	SparcPrinter_Option	match	whether there is an error page: `ErrorPage::Suppressed`
+PSIPParametersImpl.GetErrorPageFormatInfo	SparcPrinter_Option	match	terse or verbose: `ErrorPage::Printed`
+PSIPParametersImpl.GetErrorPageMediumInfo	SparcPrinter_Option	match	the paper of the error page: `Settings::error_paper`
+PSIPParametersImpl.GetWhichPFDirInfo	SparcPrinter_Option	match	the printer's own files or a directory elsewhere as well: `remote_directory`
+PSIPParametersImpl.GetRemoteDirectoryInfo	SparcPrinter_Option	match	the path of that directory: `RemoteDirectory::path`
+PSIPParametersImpl.GetCurrentValuesPair	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetMediumName	SparcPrinter_Option	match	a paper's name out of its description: `Paper::name`
+PSIPParametersImpl.ReadBreakPageDir	SparcPrinter_Option	match	the designs there are to choose from: `data_files` of `Folder::BreakPages`
+PSIPParametersImpl.SetCredentialSession	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.GetCredentialSession	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.MakeSequenceOfFilenamesTemp	SparcPrinter_Option	match	their names in a list: `data_files`
+PSIPParametersImpl.attrProc	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.MakeDefaultSystemParameters	SparcPrinter_Option	match	a new printer has its first font, a verbose break page for each job, a verbose error page and its own files: `add_printer`
+PSIPParametersImpl.GetServiceID	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.RegisterZones	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.Initialize	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.InitX	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.Init	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSIPParametersImpl.TimeToRegister	SparcPrinter_Option	glue	passes the printer's property lists on and picks values out of them
+PSExecIPShowStatusImpl.PSExecIPShowStatusImpl	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecIPShowStatusImpl.CreatePaperSizeMsg	SparcPrinter_Option	differs	the substitution medium with its measures; `show_profile` gives its name
+PSExecIPShowStatusImpl.DesiredPrecision	SparcPrinter_Option	differs	the figures of those measures, which `show_profile` leaves out
+PSExecIPShowStatusImpl.GetAltRemoteDirInfo	SparcPrinter_Option	differs	"Remote Directory" with its path or None; Drongo says it with Show Service Profile ("Remote Alternate" and the path)
+PSExecIPShowStatusImpl.GetBreakPageInfo	SparcPrinter_Option	differs	only Enabled or Disabled; `show_profile` says how and how often as well
+PSExecIPShowStatusImpl.GetCredentialsInfo	SparcPrinter_Option	differs	the name it files with; Drongo offers it again in `ask_directory` and does not show it
+PSExecIPShowStatusImpl.GetErrorPageInfo	SparcPrinter_Option	differs	only Enabled or Disabled; `show_profile` says how much it tells as well
+PSExecIPShowStatusImpl.GetDefaultFontInfo	SparcPrinter_Option	match	"Substitution Font" and its name: `show_profile`
+PSExecIPShowStatusImpl.GetDefaultMediumInfo	SparcPrinter_Option	match	"Substitution Medium" and its name: `show_profile`
+PSExecIPShowStatusImpl.GetServiceID	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecIPShowStatusImpl.InsertOperationalParms	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecIPShowStatusImpl.IPShowStatus	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecIPShowStatusImpl.TimeToRegister	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecIPShowStatusImpl.Init	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecIPShowStatusImpl.RegisterZones	SparcPrinter_Option	glue	adds the Interpress lines to Show Status and fetches their values
+PSExecChangeIPParmsImpl.PSExecChangeIPParmsImpl	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.CreateMediaName	SparcPrinter_Option	differs	each paper offered with its name, measures and unit; `choose_paper` offers the names
+PSExecChangeIPParmsImpl.ChangeIPParameters	SparcPrinter_Option	match	font, medium, break page, error page, directory, name and password, then "Interpress parameters changed.": `change_interpress`, which asks the rest of the break page as the desktop's sheet does
+PSExecChangeIPParmsImpl.Cleanup	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.CreateIdentity	SparcPrinter_Option	fixed	tries the name and password before keeping them: `credentials`; Drongo took any for a File Service of its own (test `a_remote_directory_with_a_wrong_password_is_refused_and_the_other_parameters_are_changed`)
+PSExecChangeIPParmsImpl.GetCurrentFontList	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.GetFontDescription	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.GetMediumName	SparcPrinter_Option	match	the name of one paper offered: `Paper::name`
+PSExecChangeIPParmsImpl.GetDescription	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.GetCurrentData	SparcPrinter_Option	match	what is set is offered, the only choice when there is one: `choose_default`
+PSExecChangeIPParmsImpl.MakeSelectValuesAtom	SparcPrinter_Option	fixed	what cannot be used is left as it was and all else is kept; Drongo dropped the whole change when the directory was refused (test `a_remote_directory_with_a_wrong_password_is_refused_and_the_other_parameters_are_changed`)
+PSExecChangeIPParmsImpl.PostAuthErrorMsg	SparcPrinter_Option	fixed	why there are no credentials, in SDS 14's words: `credentials` (test `a_remote_directory_with_a_wrong_password_is_refused_and_the_other_parameters_are_changed`)
+PSExecChangeIPParmsImpl.PostEmptyPassword	SparcPrinter_Option	fixed	"because the password field is empty.": `credentials`, unless the same user's is kept (test `a_remote_directory_with_a_wrong_password_is_refused_and_the_other_parameters_are_changed`)
+PSExecChangeIPParmsImpl.StoreValues	SparcPrinter_Option	match	keeps the name and key: `set_remote_directory`
+PSExecChangeIPParmsImpl.VerifyFileDirectory	SparcPrinter_Option	match	opens and lists the directory and says what came of it: `valid`
+PSExecChangeIPParmsImpl.ComposeValidationMsg	SparcPrinter_Option	match	"Validating remote directory: ...": `valid`
+PSExecChangeIPParmsImpl.proc	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.ConvertKeyToSequence	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.ConvertKeySequenceToKey	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.ConvertSessionToCardinal	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.ConvertCardinalToSession	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.DesiredPrecision	SparcPrinter_Option	differs	the figures of those measures, which `choose_paper` leaves out
+PSExecChangeIPParmsImpl.EmptyXName	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.GetCredentialKey	SparcPrinter_Option	match	the key that was kept: `remote_directory`
+PSExecChangeIPParmsImpl.GetCredentialName	SparcPrinter_Option	match	the name that was kept, offered again: `ask_directory`
+PSExecChangeIPParmsImpl.GetCredentialSession	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.HelpProc	SparcPrinter_Option	match	the command's help: Drongo has its own words in the help of Change Interpress Parameters
+PSExecChangeIPParmsImpl.RegisterCommand	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.SetCredentialSession	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.Initialize	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.TimeToRegister	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.WriteToProfile	SparcPrinter_Option	match	kept over a restart: the `directories` table, the key sealed
+PSExecChangeIPParmsImpl.Init	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.InitCredentials	SparcPrinter_Option	differs	logs on with them when the service starts; Drongo does when a document needs a file (`printer_file`)
+PSExecChangeIPParmsImpl.Cleanup#2	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.GetCredName	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.GetKey	SparcPrinter_Option	glue	registers the command, converts values and frees them
+PSExecChangeIPParmsImpl.StoreProperties	SparcPrinter_Option	match	puts what was kept back in the printer: `remote_directory` is read for each document
+RedFoxEngineImpl.RF_Initialize	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_AttachShareMemory	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_CreateShmBuf	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_DetachShareMemory	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_OpenDriver	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_CloseDriver	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_StartJob	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_EndJob	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_Print	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_GetTrayInfo	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_SetPrinterMode	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_ProbePrinter	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_ReceivePtrMsg	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RF_SetRFVDHandlerDebug	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.SendMsgToPrinterManager	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.RedFoxEngineImpl	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.DebugMessage	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.DebugMessageNum	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.DebugMessageNum2	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.ReportError	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.DisableService	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.IncrementRefCount	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.DecrementRefCount	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FindFreeBuffer	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FindBitmap	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.OpenDriver	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.CloseDriver	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.SetEngineErrorArray	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.CheckError	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.ResetDrumOrToner	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.CheckMediumSubstitution	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.PrepareForPrint	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.ErrorHandler	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.ErrorRecovery	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.PrinterReadyHandler	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.AddPrintQElement	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FreePrintedQElement	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FreeAllPrintQ	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FreeAllPrintedQ	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FreeAllBuffers	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.MovePrintQtoPrintedQ	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.MoveAllPrintedQtoPrintQ	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.AddPrinterEventQElement	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.GetPrinterEventQElement	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.WaitForPageAndPrinterReady	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.BroadcastPrinterReady	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.NotifySlowPrintReady	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.NotifyCheckPrinterIdle	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.WaitForWakeWatcher	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.NotifyWakeWatcher	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.ReleaseStateLock	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.AcquireStateLock	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.WaitForPrinterEvent	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.PrintLoop	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.MessageReceiveLoop	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.EventsProcessLoop	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.WatcherProcessLoop	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.Initialize	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.Cleanup	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.StartJob	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.GetPlateSequence	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FreePlateSequence	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.WaitForBuffer	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.WaitForEngineIdle	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.GetBitmapBuffer	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.Print	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.PrintEmptyPlate	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.FreeBitmapBuffer	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.Flush	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.Cancel	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.EndJob	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.Command	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.GetEngineProperties	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.ResumePrintQueue	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.SetEngineProperties	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineImpl.DeleteEngineProperties	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEnginePropsImpl.RedFoxEnginePropsImpl	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.ReplacePropsCache	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.CopyPropsCache	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.GetCurrentMedia	SparcPrinter_Option	match	the papers held: `papers`
+RedFoxEnginePropsImpl.DebugMessage	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.CreateSequence	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.DestroySequence	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.SetValue	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.CheckMediumMatch	SparcPrinter_Option	match	whether two papers are the same: `near` in `instructions.rs`
+RedFoxEnginePropsImpl.CheckMediumName	SparcPrinter_Option	match	whether a paper has a name: every `Paper` has
+RedFoxEnginePropsImpl.SetCurrentMedia	SparcPrinter_Option	differs	only a paper that is in the tray can be set; Drongo's printer holds what it is given (`choose_papers`)
+RedFoxEnginePropsImpl.SetCurrentMediaToDefault	SparcPrinter_Option	match	US Letter: `Paper::LETTER`
+RedFoxEnginePropsImpl.SetAllToDefault	SparcPrinter_Option	match	a new printer's values: `add_printer`
+RedFoxEnginePropsImpl.GetMediumFromMD	SparcPrinter_Option	match	one paper of those held: `papers`
+RedFoxEnginePropsImpl.FindTrayForMD	SparcPrinter_Option	match	first the paper of that name, then one of the same size: `paper` in `instructions.rs`
+RedFoxEnginePropsImpl.MDFromTrayInternal	SparcPrinter_Option	differs	the paper in a tray; Drongo has papers without trays
+RedFoxEnginePropsImpl.GetDeviceDimensions	SparcPrinter_Option	match	the dots of a page at 300 to the inch: `Raster`
+RedFoxEnginePropsImpl.BitmapFromTrayInternal	SparcPrinter_Option	match	the page's size in dots, Legal and A4 turned as the paper lies: `Medium`, upright in Drongo
+RedFoxEnginePropsImpl.BitmapFromDimensions	SparcPrinter_Option	match	the same for a paper given by its size: `Medium::from`
+RedFoxEnginePropsImpl.IntializePropsCache	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.Cleanup	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.InitializePrinterProfileValues	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.Cleanup#2	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.Initialize	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.UpdateProperties	SparcPrinter_Option	differs	asks the engine which paper is in its trays; Drongo's has none
+RedFoxEnginePropsImpl.CleanUp	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.GetProperties	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.SetProperties	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.CleanUp#2	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.DeleteProperties	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+RedFoxEnginePropsImpl.GetTrayFromMedium	SparcPrinter_Option	match	the paper to print on when the one asked for is not there: the default, with a warning (`instructions.rs`)
+RedFoxEnginePropsImpl.BitmapFromTray	SparcPrinter_Option	differs	the page size of one tray; Drongo has papers without trays
+RedFoxEnginePropsImpl.MDFromTray	SparcPrinter_Option	differs	a copy of what is in a tray; Drongo has papers without trays
+RedFoxEnginePropsImpl.ResolvePropertyPrecedence	SparcPrinter_Option	match	what the job says goes before what the printer is set to: `Request` before `Settings`
+RedFoxEnginePropsImpl.SetMarkerStatus	SparcPrinter_Option	glue	the engine's values kept as a property list and read from its profile
+MediumOpsImpl.MediumOpsImpl	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+MediumOpsImpl.IsKnownMedium	SparcPrinter_Option	match	the names it knows, Letter, Legal, JIS B4 and B5 and Legal 13 among them: `Paper::KNOWN` has them all
+MediumOpsImpl.CreateMDFromMedium	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+MediumOpsImpl.CreateMDFromMediumName	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+MediumOpsImpl.DimensionsFromMD	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+MediumOpsImpl.DimensionsFromMedium	SparcPrinter_Option	match	their sizes: `Paper::KNOWN`
+MediumOpsImpl.DimensionsFromMediumName	SparcPrinter_Option	match	a name's size: `known` in `instructions.rs`
+MediumOpsImpl.MediumFromMediumName	SparcPrinter_Option	match	a name with or without "Xerox/", in any case of letters: `spelled`
+MediumOpsImpl.MediumNameFromMedium	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+MediumOpsImpl.EquivalentMedium	SparcPrinter_Option	fixed	Letter, office Letter and the 4020's are one paper, and so is Legal: `spelled` knew only Letter and Legal (test `a_medium_is_found_by_any_of_its_names_or_its_size_and_2_1_describes_it_in_turn`)
+MediumOpsImpl.EquivalentMediumNames	SparcPrinter_Option	fixed	the same by name (test `a_medium_is_found_by_any_of_its_names_or_its_size_and_2_1_describes_it_in_turn`)
+MediumOpsImpl.Init	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+MediumOpsImpl.StuffIt	SparcPrinter_Option	glue	a medium as a property list; Drongo's is a `Paper`
+RedFoxPlateSequenceImpl.RedFoxPlateSequenceImpl	SparcPrinter_Option	glue	declares the module and frees its list
+RedFoxPlateSequenceImpl.GetPlateSequence	SparcPrinter_Option	match	which page of which copy comes next: `sets` in `render`
+RedFoxPlateSequenceImpl.CreateSimplexSequence	SparcPrinter_Option	differs	last page first where the paper falls face up; Drongo's file is in reading order
+RedFoxPlateSequenceImpl.RecoverySimplexPlate	SparcPrinter_Option	differs	goes on after a jam with the pages that were lost; Drongo's has no jams
+RedFoxPlateSequenceImpl.FreePlateSequence	SparcPrinter_Option	glue	declares the module and frees its list
+RedFoxVideoDriverImpl.RedFoxVideoDriverImpl	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.Initialize	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.CreateShmBuf	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.AttachShareMemory	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.DetachShareMemory	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.OpenDriver	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.CloseDriver	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.StartJob	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.EndJob	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.Print	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.GetTrayInfo	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.SetPrinterMode	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.ProbePrinter	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.ReceivePtrMsg	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxVideoDriverImpl.SetRFVDHandlerDebug	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineProfileImpl.RedFoxEngineProfileImpl	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+RedFoxEngineProfileImpl.Init	SparcPrinter_Option	scope	the SPARCprinter's own hardware driver: shared memory, its print manager process, buffers waiting for the engine, jams; Drongo's printers make files
+ControlOpsImpl.ControlOpsImpl	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.GetServiceName	SparcPrinter_Option	match	the printer as it calls itself: `Printer::name`
+ControlOpsImpl.BARF	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.InitSubServices	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.Init	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.InitServiceProperties	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.CapableOfDoing	SparcPrinter_Option	differs	whether a part of the printer can do what a job asks; Drongo's prints it and says in a warning what it could not
+ControlOpsImpl.ProcessJob	SparcPrinter_Option	match	one job at a time, given back when the printer is not ready: `next` and `print_or_forward`
+ControlOpsImpl.ReadyNextJob	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.SubServiceStarted	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.StartService	SparcPrinter_Option	match	started, and so after the next restart: `set_printing`
+ControlOpsImpl.StopServiceNOW	SparcPrinter_Option	match	stops with the page it is on: `stop_printing_now`
+ControlOpsImpl.SubServiceStopped	SparcPrinter_Option	glue	the frame the Interpress printer is put in: starts it, counts who has answered, says it is ready
+ControlOpsImpl.StopService	SparcPrinter_Option	match	stopped, and so after the next restart, or not running: `set_printing`
+ControlOpsImpl.Expunge	SparcPrinter_Option	match	ends its parts: `delete_printer`
+ControlOpsImpl.CancelJob	SparcPrinter_Option	match	tells the page maker: `cancel`
+ControlOpsImpl.SuspendJob	SparcPrinter_Option	differs	holds a job half printed; no command does in SDS 14, not in Drongo
+ControlOpsImpl.ResumeJob	SparcPrinter_Option	differs	goes on with it; not in Drongo
+ControlOpsImpl.Command	SparcPrinter_Option	differs	a command for the engine or the page maker, such as resetting its drum; Drongo's has no such parts
+ControlPropertiesImpl.ControlPropertiesImpl	SparcPrinter_Option	glue	merges the property lists of the parts of one printer; Drongo's is one row (`Settings`)
+ControlPropertiesImpl.ProcessStatus	SparcPrinter_Option	glue	merges the property lists of the parts of one printer; Drongo's is one row (`Settings`)
+ControlPropertiesImpl.GetPropertyProc	SparcPrinter_Option	glue	merges the property lists of the parts of one printer; Drongo's is one row (`Settings`)
+ControlPropertiesImpl.SetDefaultServiceProperties	SparcPrinter_Option	glue	merges the property lists of the parts of one printer; Drongo's is one row (`Settings`)
+ControlPropertiesImpl.FindProperty	SparcPrinter_Option	glue	merges the property lists of the parts of one printer; Drongo's is one row (`Settings`)
+ControlPropertiesImpl.SetPropertyProc	SparcPrinter_Option	glue	merges the property lists of the parts of one printer; Drongo's is one row (`Settings`)
+ControlOpsMessagesImpl.ControlOpsMessagesImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlOpsMessagesImpl.GetHandle	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlOpsMessagesImpl.RegisterMsgs	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlOpsMessagesImpl.DeleteMessages	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
+ControlOpsMessagesImpl.Init	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 BitmapMarkerImpl.BitmapMarkerImpl	SparcPrinter_Option	todo	
 BitmapMarkerImpl.NotifyStateChange	SparcPrinter_Option	todo	
 BitmapMarkerImpl.WaitForStateChange	SparcPrinter_Option	todo	

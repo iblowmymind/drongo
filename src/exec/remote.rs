@@ -420,6 +420,25 @@ pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, p
     resolve_as(server, Caller::User(user), path)
 }
 
+/// The key `password` gives `user`, or why Services makes no credentials of
+/// them.  Only a domain kept here says whether they are right; elsewhere
+/// the File Service does when it is logged on to.
+pub fn credentials(server: &crate::server::Server, user: &str, password: &str) -> Result<u16, &'static str> {
+    if password.is_empty() {
+        return Err("Unable to create credentials because the password field is empty.");
+    }
+    let name = Name::parse(user, &Name::default());
+    if server.chs.domain_exists(&name.organization, &name.domain) {
+        if server.chs.distinguished(&name).is_none() {
+            return Err("Unable to create credentials because the user is not registered in the Clearinghouse.");
+        }
+        if !server.chs.check_password(&name, password) {
+            return Err("Unable to create credentials because the password is invalid.");
+        }
+    }
+    Ok(crate::xns::authentication::hash(password))
+}
+
 /// The file `name` in a folder of a printer's Remote Alternate directory
 /// (`FRM/name`), its highest version.
 pub fn printer_file(server: &crate::server::Server, from: &crate::print::spooler::RemoteDirectory, folder: &str, name: &str) -> Option<Vec<u8>> {
