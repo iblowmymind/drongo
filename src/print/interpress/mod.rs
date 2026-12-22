@@ -765,6 +765,17 @@ struct Correct {
     space: (f64, f64),
 }
 
+/// How the pixels of a color canvas come in a master.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CanvasPixels {
+    #[default]
+    AsSent,
+    /// Every two neighbours exchanged, as GlobalView for Windows sends a
+    /// canvas printed by itself: it keeps color pictures in Windows' byte
+    /// order and does not turn them back.  A picture in a document it does.
+    Exchanged,
+}
+
 struct Interp<'a> {
     stack: Vec<Item>,
     steps: u64,
@@ -775,12 +786,13 @@ struct Interp<'a> {
     faces: font::Cache,
     warnings: Vec<String>,
     colors: Colors,
+    canvas: CanvasPixels,
     correct: Correct,
 }
 
 impl<'a> Interp<'a> {
     fn new(fonts: &'a FontLibrary) -> Interp<'a> {
-        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), colors: Colors::Black, correct: Correct::default() }
+        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default() }
     }
 
     fn warn(&mut self, w: String) {
@@ -865,6 +877,14 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// Whether the samples about to be pushed are those of a canvas printed
+    /// by itself: one sample a pixel, not interleaved, and not mirrored.  A
+    /// document's pictures are mirrored, since its pages count y downward.
+    fn canvas_next(&self) -> bool {
+        matches!(self.stack.as_slice(), [.., Item::V(Value::Num(per_pixel)), Item::V(_), Item::V(Value::Num(interleaved)), Item::V(Value::T(m))]
+            if *per_pixel == 1.0 && *interleaved == 0.0 && m.a * m.e - m.b * m.d > 0.0)
+    }
+
     fn step(&mut self) -> Result<()> {
         self.steps += 1;
         if self.steps > MAX_STEPS {
@@ -880,6 +900,10 @@ impl<'a> Interp<'a> {
                 Ins::Lit(v) => self.push(v.clone())?,
                 Ins::Op(o) => self.op(*o, frame)?,
                 Ins::Body(o, b) => self.body_op(*o, b, frame)?,
+                Ins::Pixels(Decompressor::Packed, v) if self.canvas == CanvasPixels::Exchanged && self.canvas_next() => {
+                    let ordered = pixels::neighbours_exchanged(v);
+                    self.push(Decompressor::Packed.apply(ordered.as_deref().unwrap_or(v))?)?;
+                }
                 Ins::Pixels(d, v) => self.push(d.apply(v)?)?,
             }
         }
@@ -1890,11 +1914,12 @@ pub fn name_of(v: &Vector) -> String {
 }
 
 /// Image a master's pages on `medium` in `colors`, giving each to `page` as
-/// it is done; what is returned is what the printer had to approximate.
-pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors, page: &mut dyn FnMut(Raster)) -> Result<Vec<String>> {
+/// it is done; `canvas` is how the master holds a color canvas.  What is returned is what the printer had to approximate.
+pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors, canvas: CanvasPixels, page: &mut dyn FnMut(Raster)) -> Result<Vec<String>> {
     let sk = parse(master)?;
     let mut ip = Interp::new(fonts);
     ip.colors = colors;
+    ip.canvas = canvas;
     if let Some(b) = &sk.instructions {
         // Printing instructions: run for their errors, the results unused.
         let mut frame = vec![Value::Num(0.0); TOP_FRAME];

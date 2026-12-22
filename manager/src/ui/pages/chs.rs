@@ -837,26 +837,26 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
         if st.machine.ok().is_some() {
             let may = here.may("chs.workstation.set");
             widgets::row(ui, &t!("chs-processor-label"), |ui| ui.add_enabled(may, widgets::text_edit(&mut st.edit.processor).desired_width(width.min(200.))));
-            widgets::row(ui, &t!("chs-workarounds-label"), |ui| {
-                ui.vertical(|ui| {
-                    for w in st.workarounds.ok().into_iter().flatten() {
-                        let mut on = st.edit.workarounds.contains(w);
-                        // One on can always be turned off.
-                        let can = may && (on || !st.edit.processor.trim().is_empty());
-                        let mut r = ui.add_enabled(can, egui::Checkbox::new(&mut on, w));
-                        if let Some(what) = workaround_text(w) {
-                            r = r.on_hover_text(&what).on_disabled_hover_text(what);
-                        }
-                        if r.changed() {
-                            if on {
-                                st.edit.workarounds.insert(w.clone());
-                            } else {
-                                st.edit.workarounds.remove(w);
-                            }
+            // One to a row of the form, so what follows starts below the last.
+            for (i, w) in st.workarounds.ok().into_iter().flatten().enumerate() {
+                let label = if i == 0 { t!("chs-workarounds-label") } else { String::new() };
+                widgets::row(ui, &label, |ui| {
+                    let mut on = st.edit.workarounds.contains(w);
+                    // One on can always be turned off.
+                    let can = may && (on || !st.edit.processor.trim().is_empty());
+                    let mut r = ui.add_enabled(can, egui::Checkbox::new(&mut on, w));
+                    if let Some(what) = workaround_text(w) {
+                        r = r.on_hover_text(&what).on_disabled_hover_text(what);
+                    }
+                    if r.changed() {
+                        if on {
+                            st.edit.workarounds.insert(w.clone());
+                        } else {
+                            st.edit.workarounds.remove(w);
                         }
                     }
                 });
-            });
+            }
         }
         if user || o.password {
             widgets::row(ui, &t!("chs-password-label"), |ui| {
@@ -879,7 +879,11 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
 
 /// What a workaround does, for those the manager knows.
 fn workaround_text(name: &str) -> Option<String> {
-    (name == "Hide Clearinghouse").then(|| t!("chs-workaround-hide-clearinghouse"))
+    match name {
+        "Hide Clearinghouse" => Some(t!("chs-workaround-hide-clearinghouse")),
+        "Fix Color Canvas" => Some(t!("chs-workaround-fix-color-canvas")),
+        _ => None,
+    }
 }
 
 /// The members of a group, if the object is one.

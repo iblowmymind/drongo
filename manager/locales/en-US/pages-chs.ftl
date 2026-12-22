@@ -156,6 +156,7 @@ chs-home-label = Home File Service
 chs-processor-label = Processor Number
 chs-workarounds-label = Workarounds
 chs-workaround-hide-clearinghouse = This machine's searches for a Clearinghouse are not answered. For Tajo 11 on a Dolphin.
+chs-workaround-fix-color-canvas = Color canvases this machine prints have each two neighboring pixels exchanged. For GlobalView for Windows.
 chs-password-label = Password
 chs-aliases-title = Aliases
 chs-members-title = Members

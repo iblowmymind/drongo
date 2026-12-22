@@ -336,3 +336,28 @@ fn a_connection_ends_when_the_workstation_says_it_has_no_such_socket() {
     assert_eq!(report(2, mine ^ 2), 1, "nor is an older connection's packet");
     assert_eq!(report(2, mine), 0);
 }
+
+#[test]
+fn only_print_jobs_from_a_workstation_with_fix_color_canvas_are_printed_so() {
+    let dir = std::env::temp_dir().join(format!("drongo-canvas-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let spooler = crate::print::spooler::Spooler::open(&dir).unwrap();
+    spooler.add_printer("Iris:Dunnock:Xerox").unwrap();
+    let x = Xns::for_services(&Services { clearinghouse: true, xns_organization: "Xerox".into(), xns_domain: "Dunnock".into(), spooler: Some(spooler.clone()), ..Default::default() }).unwrap();
+    let db = &x.programs.dir.db;
+    let name = Name::new("Windows PC", "Dunnock", "Xerox");
+    add_workstation(db, &name, "").unwrap();
+    let windows = [2, 0, 0xaa, 0, 0x12, 0x34];
+    let entry = chs::workstation::Workstation { processor: Some(windows), workarounds: vec![Workaround::FixColorCanvas] };
+    db.set_workstation(&name, [0, 0, 0, 1], &entry).unwrap();
+    // Print [immediate source, no attributes, no options].
+    let call = Call { tid: 0, program: printing::PROGRAM, version: printing::VERSION, procedure: 0, args: Writer::default().word(1).word(0).word(0).done() };
+    for host in [windows, [2, 0, 0xaa, 0, 0x12, 0x35]] {
+        let from = Addr { net: [0, 0, 0, 1], host, socket: 3000 };
+        let Outcome::ReceiveBulk(f) = x.programs.call_from(&call, Some(from)) else { panic!("print takes bulk data") };
+        assert!(matches!((f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())), Outcome::Return(_)));
+    }
+    let canvases: Vec<CanvasPixels> = spooler.documents("Iris:Dunnock:Xerox", false).unwrap().iter().map(|d| d.options.canvas).collect();
+    assert_eq!(canvases, [CanvasPixels::Exchanged, CanvasPixels::AsSent]);
+    let _ = std::fs::remove_dir_all(&dir);
+}

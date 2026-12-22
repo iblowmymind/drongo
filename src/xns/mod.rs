@@ -33,6 +33,7 @@ pub mod spool;
 use super::{services::Services, PupNet, ET_XNS};
 use crate::chs::workstation::Workaround;
 use crate::chs::{self, property, Name};
+use crate::print::interpress::CanvasPixels;
 use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, SpoolFinish, Writer};
 use idp::{Addr, Packet};
 use std::collections::hash_map::Entry;
@@ -492,6 +493,15 @@ impl Programs {
         v
     }
 
+    /// How the machine at `from` sends its color canvases
+    /// (`Workaround::FixColorCanvas`).
+    fn canvas_from(&self, from: Option<Addr>) -> CanvasPixels {
+        match from.map(|a| self.dir.db.needs(a.host, Workaround::FixColorCanvas)) {
+            Some(Ok(true)) => CanvasPixels::Exchanged,
+            _ => CanvasPixels::AsSent,
+        }
+    }
+
     fn answer(&self, call: &Call, from: Option<Addr>) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
@@ -504,7 +514,7 @@ impl Programs {
             (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
-            (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
+            (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(self.canvas_from(from), call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => {
                 let exported = self.exported();
                 let cx = netmgt::Context { started: self.started, now: super::store::now_unix() + self.dir.clock_offset, programs: &exported, host: self.netmgt.as_deref() };

@@ -17,15 +17,20 @@ pub enum Workaround {
     /// a connection to one: Pilot's `Process.Abort` requeues with
     /// interrupts disabled, which the Klamath microcode traps.
     HideClearinghouse,
+    /// A color canvas it prints has its pixels put back in order.  GlobalView
+    /// for Windows sends one with every two neighbouring pixels exchanged
+    /// (`print::interpress::CanvasPixels`).
+    FixColorCanvas,
 }
 
 impl Workaround {
-    pub const ALL: &'static [Workaround] = &[Workaround::HideClearinghouse];
+    pub const ALL: &'static [Workaround] = &[Workaround::HideClearinghouse, Workaround::FixColorCanvas];
 
     /// Its name in the entry, the Executive and the API.
     pub fn name(self) -> &'static str {
         match self {
             Workaround::HideClearinghouse => "Hide Clearinghouse",
+            Workaround::FixColorCanvas => "Fix Color Canvas",
         }
     }
 

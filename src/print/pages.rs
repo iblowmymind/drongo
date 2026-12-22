@@ -120,13 +120,13 @@ pub fn test_pattern(name: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::print::interpress::{font::FontLibrary, raster::Colors, render, Medium};
+    use crate::print::interpress::{font::FontLibrary, raster::Colors, render, CanvasPixels, Medium};
     use crate::print::Page;
 
     /// How many pages a master makes, every one with ink on it.
     fn pages_with_ink(master: &[u8]) -> usize {
         let mut pages = Vec::new();
-        render(master, &FontLibrary::default(), Medium::LETTER, Colors::Black, &mut |r| pages.push(r.into_page(300.0))).unwrap();
+        render(master, &FontLibrary::default(), Medium::LETTER, Colors::Black, CanvasPixels::AsSent, &mut |r| pages.push(r.into_page(300.0))).unwrap();
         assert!(pages.iter().all(|p| matches!(p, Page::Raster { bits, .. } if bits.iter().any(|b| *b != 0))));
         pages.len()
     }

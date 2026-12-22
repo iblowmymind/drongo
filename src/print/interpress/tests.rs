@@ -11,8 +11,12 @@ struct Rendered {
 }
 
 fn render_in(colors: Colors, master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
+    render_canvas(colors, CanvasPixels::AsSent, master, fonts, medium)
+}
+
+fn render_canvas(colors: Colors, canvas: CanvasPixels, master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
     let mut pages = Vec::new();
-    super::render(master, fonts, medium, colors, &mut |p| pages.push(p)).map(|warnings| Rendered { pages, warnings })
+    super::render(master, fonts, medium, colors, canvas, &mut |p| pages.push(p)).map(|warnings| Rendered { pages, warnings })
 }
 
 fn render(master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
@@ -470,5 +474,40 @@ fn what_a_body_stores_in_its_frame_does_not_change_its_callers() {
             m.n(0).n(0).n(0).op(FGET).n(100).op(MASKRECTANGLE)
         });
         assert_eq!(color_at(&printed(Colors::Full, &m), 50, 50), [0; 3], "operator {i}");
+    }
+}
+
+/// Three lines of a picture 5 pixels across, 10 dots a pixel, in samples of
+/// `bits` bits, placed by a transformation as wide as `mirror`.
+fn small_picture(bits: u8, interleaved: i32, mirror: i32) -> Vec<u8> {
+    use op::*;
+    page(|m| {
+        let m = m.n(3).n(5).n(1).n(1).n(interleaved);
+        // Placed as GlobalView for Windows places a canvas or, mirrored, a
+        // picture in a document.
+        let m = m.n(10 * mirror).n(10).op(SCALE2);
+        let m = if mirror < 0 { m.n(30).n(0).op(TRANSLATE).op(CONCAT) } else { m };
+        let line: &[u8] = if bits == 8 { &[1, 0, 0, 0, 1, 0, 0, 0] } else { &[0b1000_1000, 0, 0, 0] };
+        let samples: Vec<u8> = [0, bits, 0, 5].into_iter().chain(line.repeat(3)).collect();
+        rectangle(m.seq(seq::PACKED_PIXEL_VECTOR, &samples).op(MAKEPIXELARRAY).n(1).op(SCALE).n(0).op(SETSAMPLEDBLACK), 0, 0, 30, 50)
+    })
+}
+
+/// Which of the 5 pixels up a column of `small_picture` are black.
+fn column(canvas: CanvasPixels, master: &[u8]) -> [bool; 5] {
+    let r = render_canvas(Colors::Full, canvas, master, &FontLibrary::default(), Medium::LETTER).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    [5, 15, 25, 35, 45].map(|y| color_at(&r.pages[0], 15, y) == [0; 3])
+}
+
+#[test]
+fn a_canvas_sent_with_its_neighbours_exchanged_prints_in_order_and_nothing_else_changes() {
+    let sent = [true, false, false, false, true];
+    let canvas = small_picture(8, 0, 1);
+    assert_eq!(column(CanvasPixels::AsSent, &canvas), sent);
+    // The fifth pixel changes places with the line's padding.
+    assert_eq!(column(CanvasPixels::Exchanged, &canvas), [false, true, false, false, false]);
+    for (other, what) in [(small_picture(1, 0, 1), "black and white"), (small_picture(8, 1, 1), "a canvas of GlobalView for UNIX"), (small_picture(8, 0, -1), "a picture in a document")] {
+        assert_eq!(column(CanvasPixels::Exchanged, &other), sent, "{what}");
     }
 }

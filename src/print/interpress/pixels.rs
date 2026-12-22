@@ -33,6 +33,14 @@ impl Decompressor {
     }
 }
 
+/// A packed vector of 8 bit samples with every two neighbours in a line
+/// exchanged; `None` for any other.  Lines are padded to 32 bits, so the
+/// last sample of an odd line changes places with the padding.
+pub fn neighbours_exchanged(words: &[Value]) -> Option<Vec<Value>> {
+    let [Value::Num(bits), _, ..] = words else { return None };
+    (*bits == 8.0).then(|| words.iter().enumerate().map(|(i, w)| if let (2.., Value::Num(n)) = (i, w) { Value::Num(f64::from((*n as u16).swap_bytes())) } else { w.clone() }).collect())
+}
+
 fn wrong<T>(what: &str) -> Result<T> {
     Err(Error::Master(what.into()))
 }

@@ -6,7 +6,7 @@
 //! going in the history, or imaged in every color it asks for on the true
 //! color printer.
 
-use super::interpress::{self, font::FontLibrary, raster::Colors, Medium};
+use super::interpress::{self, font::FontLibrary, raster::Colors, CanvasPixels, Medium};
 use super::laser4045::{self, Laser4045};
 use super::Page;
 use crate::prefix::{Db, Error};
@@ -281,6 +281,8 @@ pub struct Options {
     /// a key other than 177777B on the job; the PS Executive's Release Job
     /// asks for the password).  None for 177777B, the default.
     pub release_key: Option<u16>,
+    /// How the workstation it came from sends a color canvas.
+    pub canvas: CanvasPixels,
 }
 
 /// What Release Job did.
@@ -433,7 +435,7 @@ impl Spooler {
         {
             // Prefixes made before these columns lack them.
             let c = db.lock();
-            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"), ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535")] {
+            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"), ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"), ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0")] {
                 let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
                 if !has {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
@@ -742,11 +744,12 @@ impl Spooler {
                     0xffff => None,
                     k => Some(k.clamp(0, 0xfffe) as u16),
                 },
+                canvas: if r.get(15)? { CanvasPixels::Exchanged } else { CanvasPixels::AsSent },
             },
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -783,7 +786,7 @@ impl Spooler {
             let mut c = self.db.lock();
             let t = c.transaction()?;
             t.execute(
-                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11)",
+                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12)",
                 params![
                     printer,
                     name,
@@ -795,7 +798,8 @@ impl Spooler {
                     o.priority as i64,
                     o.recipient,
                     if o.release_key.is_some() { Status::Held as i64 } else { Status::Pending as i64 },
-                    o.release_key.map_or(0xffff, i64::from)
+                    o.release_key.map_or(0xffff, i64::from),
+                    o.canvas == CanvasPixels::Exchanged
                 ],
             )?;
             let id = t.last_insert_rowid();
@@ -1015,7 +1019,7 @@ impl Spooler {
         let fonts = FontLibrary::load_dir(&self.fonts_dir(&d.printer)).with_substitution(&p.substitution);
         let render = |m: &[u8]| {
             let mut pages = Vec::new();
-            interpress::render(m, &fonts, medium, p.model.colors(), &mut |r| pages.push(r.into_page(interpress::DPI as f32))).map(|warnings| (pages, warnings))
+            interpress::render(m, &fonts, medium, p.model.colors(), d.options.canvas, &mut |r| pages.push(r.into_page(interpress::DPI as f32))).map(|warnings| (pages, warnings))
         };
         let outcome = match master {
             Err(e) => Err(e.to_string()),

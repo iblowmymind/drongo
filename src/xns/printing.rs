@@ -4,6 +4,7 @@
 //! the server's first printer (the one its Courier address serves).
 
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
+use crate::print::interpress::CanvasPixels;
 use crate::print::spooler::{Options, Priority, Spooler, Status, Switch};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -198,24 +199,26 @@ impl Service {
         self.spooler.target(&self.printer).ok().flatten().map_or((false, false), |t| (t.staple, t.two_sided))
     }
 
-    pub fn call(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    /// A call from a machine whose color canvases come as `canvas` says.
+    pub fn call(self: &Arc<Self>, canvas: CanvasPixels, version: u16, procedure: u16, args: &[u8]) -> Outcome {
         if version != VERSION {
             return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
         }
         let mut r = Reader::new(args);
-        match self.serve(procedure, &mut r) {
+        match self.serve(canvas, procedure, &mut r) {
             Ok(o) => o,
             Err(Malformed) => Outcome::Reject(Reject::InvalidArguments),
         }
     }
 
-    fn serve(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    fn serve(self: &Arc<Self>, canvas: CanvasPixels, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         let Ok(Some(printer)) = self.spooler.printer(&self.printer) else { return Ok(abort(SERVICE_UNAVAILABLE)) };
         Ok(match procedure {
             // Print [master, printAttributes, printOptions] -> printRequestID.
             0 => {
                 let source = r.bulk()?;
-                let Some(q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
+                let Some(mut q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
+                q.options.canvas = canvas;
                 let Some(client) = Client::take(&self.clients) else { return Ok(abort(TOO_MANY_CLIENTS)) };
                 if printer.queuing != Switch::Started {
                     return Ok(abort(SPOOLING_DISABLED));

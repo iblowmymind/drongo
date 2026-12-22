@@ -25,12 +25,12 @@ fn words(b: &[u8]) -> Vec<u16> {
 #[test]
 fn print_queues_the_master_and_its_request_status_says_pending() {
     let s = service("print");
-    let Outcome::ReceiveBulk(f) = s.call(3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
+    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
     let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
     assert_eq!(id.len(), 10);
     let queued = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap();
     assert_eq!((queued[0].name.as_str(), queued[0].copies), ("Memo", 2));
-    let Outcome::Return(st) = s.call(3, 2, &id) else { panic!("status") };
+    let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
     // [status pending, statusMessage "Service Status: started.  "].
     let text = "Service Status: started.  ";
     let mut want = vec![2, 0, 0, 1, text.len() as u16];
@@ -41,11 +41,11 @@ fn print_queues_the_master_and_its_request_status_says_pending() {
 #[test]
 fn a_canceled_request_says_when_it_finished() {
     let s = service("finished");
-    let Outcome::ReceiveBulk(f) = s.call(3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
+    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
     let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
     let doc = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap()[0].id;
     let status = |s: &Arc<Service>| {
-        let Outcome::Return(st) = s.call(3, 2, &id) else { panic!("status") };
+        let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
         let w = words(&st);
         let n = w[4] as usize;
         (w[2], String::from_utf8(st[10..10 + n].to_vec()).unwrap())
@@ -59,15 +59,15 @@ fn a_canceled_request_says_when_it_finished() {
 #[test]
 fn a_service_without_its_printer_is_service_unavailable_not_medium_unavailable() {
     let s = Arc::new(Service::new(service("noprinter").spooler.clone(), "Nowhere:Drongo:Xerox".into()));
-    assert!(matches!(s.call(3, 1, &[]), Outcome::Abort { error: 5, .. }));
+    assert!(matches!(s.call(CanvasPixels::AsSent, 3, 1, &[]), Outcome::Abort { error: 5, .. }));
 }
 
 #[test]
 fn a_printer_that_stopped_queuing_refuses_print_with_spooling_disabled() {
     let s = service("stopped");
     s.spooler.set_queuing("Dover:Drongo:Xerox", &Switch::Stopped { by: "Tom".into(), reason: "Add toner".into() }).unwrap();
-    assert!(matches!(s.call(3, 0, &print_args("Memo")), Outcome::Abort { error: 6, .. }));
-    let Outcome::Return(st) = s.call(3, 3, &[]) else { panic!("status") };
+    assert!(matches!(s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo")), Outcome::Abort { error: 6, .. }));
+    let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 3, &[]) else { panic!("status") };
     // [spooler disabled, formatter available, printer available, media [paper usLetter]].
     assert_eq!(words(&st), vec![4, 0, 2, 1, 0, 2, 0, 3, 1, 0, 1, 1]);
 }
@@ -75,15 +75,15 @@ fn a_printer_that_stopped_queuing_refuses_print_with_spooling_disabled() {
 #[test]
 fn printing_version_two_and_unknown_procedures_are_rejected_and_bad_arguments_never_panic() {
     let s = service("reject");
-    assert!(matches!(s.call(2, 1, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 3, high: 3 })));
-    assert!(matches!(s.call(3, 9, &[]), Outcome::Reject(Reject::NoSuchProcedure)));
+    assert!(matches!(s.call(CanvasPixels::AsSent, 2, 1, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 3, high: 3 })));
+    assert!(matches!(s.call(CanvasPixels::AsSent, 3, 9, &[]), Outcome::Reject(Reject::NoSuchProcedure)));
     let mut seed = 7u32;
     for _ in 0..500 {
         seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
         let len = (seed >> 8) as usize % 40;
         let args: Vec<u8> = (0..len).map(|i| (seed >> (i % 24)) as u8).collect();
         for p in 0..4 {
-            let _ = s.call(3, p, &args);
+            let _ = s.call(CanvasPixels::AsSent, 3, p, &args);
         }
     }
 }
@@ -112,7 +112,7 @@ fn a_medium_hint_for_paper_the_printer_lacks_is_medium_unavailable() {
         w.word(1);
         w.word(1).word(0).string("Doc");
         w.word(1).word(5).word(0).word(1).word(size);
-        s.call(3, 0, &w.done())
+        s.call(CanvasPixels::AsSent, 3, 0, &w.done())
     };
     let Outcome::Abort { error, .. } = call(7) else { panic!("A4 on a Letter printer") };
     assert_eq!(error, 4);
@@ -140,18 +140,18 @@ fn a_priority_hint_other_than_low_or_high_is_normal() {
 fn an_eleventh_print_under_way_is_too_many_clients() {
     let s = service("clients");
     let mut waiting: Vec<Finish> = (0..10)
-        .map(|_| match s.call(3, 0, &print_args("Doc")) {
+        .map(|_| match s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")) {
             Outcome::ReceiveBulk(f) => f,
             o => panic!("{o:?}"),
         })
         .collect();
-    let Outcome::Abort { error, .. } = s.call(3, 0, &print_args("Doc")) else { panic!("an eleventh") };
+    let Outcome::Abort { error, .. } = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")) else { panic!("an eleventh") };
     assert_eq!(error, 9);
     // One finishes, one is abandoned (its connection went): two places.
     let Outcome::Return(_) = (waiting.pop().unwrap().0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("queued") };
     drop(waiting.pop());
     for _ in 0..2 {
-        assert!(matches!(s.call(3, 0, &print_args("Doc")), Outcome::ReceiveBulk(_)));
+        assert!(matches!(s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")), Outcome::ReceiveBulk(_)));
     }
 }
 
@@ -164,8 +164,8 @@ fn a_held_request_reads_held_with_no_message() {
     w.word(1);
     w.word(1).word(0).string("Doc");
     w.word(1).word(7).word(0x1234);
-    let Outcome::ReceiveBulk(f) = s.call(3, 0, &w.done()) else { panic!("print takes bulk data") };
+    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &w.done()) else { panic!("print takes bulk data") };
     let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
-    let Outcome::Return(st) = s.call(3, 2, &id) else { panic!("status") };
+    let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
     assert_eq!(words(&st), [2, 0, 8, 1, 0]);
 }
