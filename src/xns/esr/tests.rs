@@ -50,8 +50,8 @@ fn register_takes_the_callers_address_and_sets_privileged_by_the_administrator_c
     assert_eq!(call(&dir, &store, Some(at(1)), VERSION, REGISTER, &args("Tom Sawyer", "fence", Some(2), Some(&monitor(9)))), Outcome::Return(Vec::new()));
     assert_eq!(call(&dir, &store, Some(at(2)), VERSION, REGISTER, &args("John Smith", "secret", Some(2), Some(&monitor(2)))), Outcome::Return(Vec::new()));
     let got = listed(&dir, &store, 2).unwrap();
-    assert_eq!(got[0], Recipient { privileged: 1, address: Addr { socket: 5, ..at(1) }, ..monitor(9) }, "the connection's net and host, socket 5");
-    assert_eq!(got[1], Recipient { privileged: 0, ..monitor(2) });
+    assert_eq!(got[1], Recipient { privileged: 1, address: Addr { socket: 5, ..at(1) }, ..monitor(9) }, "the connection's net and host, socket 5");
+    assert_eq!(got[0], Recipient { privileged: 0, ..monitor(2) });
     let again = call(&dir, &store, Some(at(1)), VERSION, REGISTER, &args("Tom Sawyer", "fence", Some(2), Some(&monitor(1))));
     assert_eq!(again, abort(ESR_ERROR, Problem::AlreadyRegistered as u16));
 }
@@ -80,6 +80,18 @@ fn unregister_is_for_the_recipients_own_host_or_an_administrator() {
     assert_eq!(call(&dir, &store, Some(at(1)), VERSION, UNREGISTER, &args("Tom Sawyer", "fence", Some(2), Some(&monitor(1)))), abort(ESR_ERROR, Problem::NoSuchEventRecipient as u16));
     assert_eq!(call(&dir, &store, Some(at(1)), VERSION, UNREGISTER, &args("Tom Sawyer", "fence", Some(4), Some(&monitor(1)))), abort(ESR_ERROR, Problem::NoSuchClientEntity as u16));
     assert!(listed(&dir, &store, 2).unwrap().is_empty());
+}
+
+/// `ESRRegisterServer` entry 7.
+#[test]
+fn a_server_takes_itself_off_the_recipients_without_credentials() {
+    let (dir, store) = (directory(), Store::memory().unwrap());
+    call(&dir, &store, Some(at(1)), VERSION, REGISTER, &args("John Smith", "secret", Some(2), Some(&monitor(1))));
+    let bare = args("", "", Some(2), Some(&monitor(1)));
+    assert_eq!(call(&dir, &store, Some(at(3)), VERSION, UNREGISTER, &bare), abort(ACCESS_ERROR, Access::CredentialsInvalid as u16), "another host does need them");
+    assert_eq!(call(&dir, &store, Some(at(1)), VERSION, UNREGISTER, &bare), Outcome::Return(Vec::new()));
+    let unknown = args("John Smith", "secret", Some(2), Some(&monitor(9)));
+    assert_eq!(call(&dir, &store, Some(at(3)), VERSION, UNREGISTER, &unknown), abort(ACCESS_ERROR, Access::AccessRightsInsufficient as u16), "who may comes before what is there");
 }
 
 #[test]
@@ -165,15 +177,17 @@ fn an_irs_change_reads_back_and_makes_the_server_monitors_lines() {
 }
 
 #[test]
-fn notify_hands_an_irs_change_on_and_refuses_other_events() {
+fn notify_hands_an_irs_change_on_and_says_what_is_wrong_with_other_events() {
     let n = Notices::default();
     assert_eq!(notify(Some(&n), Some(at(1)), VERSION, NOTIFY, &report(2, 101, irs(0).write())), Outcome::Return(Vec::new()), "no results");
     let got = n.0.lock().unwrap().clone();
     assert_eq!(got, vec![(Some(at(1)), irs(0).lines().0, irs(0).lines().1)]);
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 102, vec![])), abort(NOTIFY_ERROR, UNKNOWN_EVENT));
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(3, 101, irs(0).write())), abort(NOTIFY_ERROR, UNKNOWN_EVENT));
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 101, vec![1, 2])), abort(NOTIFY_ERROR, UNREADABLE_EVENT));
-    assert_eq!(notify(None, None, VERSION, NOTIFY, &report(2, 101, irs(0).write())), abort(NOTIFY_ERROR, UNKNOWN_EVENT), "nobody here takes it");
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 102, vec![])), abort(NOTIFY_ERROR, NotifyProblem::NoSuchEventType as u16));
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(3, 101, irs(0).write())), abort(NOTIFY_ERROR, NotifyProblem::NoSuchClientEntity as u16));
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(7, 101, vec![])), abort(NOTIFY_ERROR, NotifyProblem::InvalidClientEntityId as u16));
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 0, vec![])), abort(NOTIFY_ERROR, NotifyProblem::InvalidEventTypeId as u16));
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 101, vec![1, 2])), abort(NOTIFY_ERROR, NotifyProblem::Unreadable as u16));
+    assert_eq!(notify(None, None, VERSION, NOTIFY, &report(2, 101, irs(0).write())), abort(NOTIFY_ERROR, NotifyProblem::NoSuchClientEntity as u16), "nobody here takes it");
     assert_eq!(notify(Some(&n), None, VERSION, 1, &[]), Outcome::Reject(Reject::NoSuchProcedure));
     assert_eq!(notify(Some(&n), None, 1, NOTIFY, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 0 }));
 }

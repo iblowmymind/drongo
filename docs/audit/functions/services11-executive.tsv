@@ -153,33 +153,33 @@ SCSFileStreamImpl.21	ServicesBaseConfig	todo	module n/a: file stream used by the
 SCSFileStreamImpl.22	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
 SCSFileStreamImpl.23	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
 SCSFileStreamImpl.19	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
-NSNameImpl.8	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.1	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.11	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.6	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.9	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.13	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.3	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.14	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.15	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.19	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.4	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.2	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.12	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.10	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.7	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.20	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.16	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.17	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.5	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.26	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.22	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.25	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.23	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.24	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.18	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.21	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
-NSNameImpl.0	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.8	ServicesBaseConfig	glue	text: copies a name into another, a signal when a part does not fit
+NSNameImpl.1	ServicesBaseConfig	glue	text: copies one part of a name into room of its own
+NSNameImpl.11	ServicesBaseConfig	glue	text: a copy of a name
+NSNameImpl.6	ServicesBaseConfig	glue	text: room for three parts of the lengths given
+NSNameImpl.9	ServicesBaseConfig	glue	text: a new name with room of the lengths given
+NSNameImpl.13	ServicesBaseConfig	glue	text: frees a name and forgets it
+NSNameImpl.3	ServicesBaseConfig	glue	text: puts three parts into a name, a signal when one does not fit
+NSNameImpl.14	ServicesBaseConfig	match	orders two names by organization, domain, local name, letters' size aside, any part left out when asked: `COLLATE XEROX` over the three columns
+NSNameImpl.15	ServicesBaseConfig	match	whether two names are the same, each part by `NSStringExtrasImpl`, any part left out when asked: `Name::same`
+NSNameImpl.19	ServicesBaseConfig	match	room for a name's three parts of 20, 20 and 40 letters: `MAX_ORGANIZATION`, `MAX_DOMAIN` and `MAX_OBJECT`
+NSNameImpl.4	ServicesBaseConfig	glue	text: frees the parts of a name
+NSNameImpl.2	ServicesBaseConfig	glue	text: frees a name and its parts
+NSNameImpl.12	ServicesBaseConfig	match	writes a name as local:domain:organization, an empty organization left out, and with it an empty domain; Drongo's names have all three wherever they are shown: `Display` of `Name`
+NSNameImpl.10	ServicesBaseConfig	differs	takes a typed name apart at its colons, missing parts from the default as `Name::parse`, but a third colon raises a signal and nothing between two colons stays an empty domain; Drongo leaves the third colon in the organization, where nothing is found by it, and takes the default domain
+NSNameImpl.7	ServicesBaseConfig	glue	text: a new name out of a typed one
+NSNameImpl.20	ServicesBaseConfig	glue	text: makes a name, calls a procedure with it and frees it
+NSNameImpl.16	ServicesBaseConfig	glue	text: writes a name into words by its description
+NSNameImpl.17	ServicesBaseConfig	glue	text: a name into new words by its description
+NSNameImpl.5	ServicesBaseConfig	glue	text: how many words a name takes when serialized
+NSNameImpl.26	ServicesBaseConfig	glue	text: counts one word
+NSNameImpl.22	ServicesBaseConfig	glue	text: counts two words
+NSNameImpl.25	ServicesBaseConfig	glue	text: counts a block's words
+NSNameImpl.23	ServicesBaseConfig	glue	text: gives the count so far
+NSNameImpl.24	ServicesBaseConfig	glue	text: counts nothing
+NSNameImpl.18	ServicesBaseConfig	glue	text: frees words
+NSNameImpl.21	ServicesBaseConfig	glue	describes a name's three texts
+NSNameImpl.0	ServicesBaseConfig	glue	text: module start, the heap for names
 NSStringExtrasImpl.1	ServicesBaseConfig	todo	module n/a: string library
 NSStringExtrasImpl.0	ServicesBaseConfig	todo	module n/a: string library
 XFormatSCSImpl.1	ServicesBaseConfig	todo	module n/a: format library glue

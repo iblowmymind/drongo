@@ -113,10 +113,10 @@ impl Store {
         Ok(Store { db: Db::memory(SCHEMA)? })
     }
 
-    /// The entities that have a slot, oldest first.
+    /// The entities that have a slot, by their ids (`ESRImpl` entry 5).
     pub fn entities(&self) -> Result<Vec<u16>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT entity FROM entities ORDER BY seq")?;
+        let mut q = c.prepare("SELECT entity FROM entities ORDER BY entity")?;
         let v = q.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
         Ok(v)
     }
@@ -129,11 +129,15 @@ impl Store {
         has.map(|_| ()).ok_or(Failed::Problem(Problem::NoSuchClientEntity))
     }
 
-    /// An entity's recipients, in their order.
+    /// An entity's recipients by server name, then host and network
+    /// (`ESRImpl` entries 41 and 7).
     pub fn recipients(&self, entity: u16) -> Result<Vec<Recipient>> {
         let c = self.db.lock();
         Store::check(&c, entity)?;
-        let mut q = c.prepare(&format!("SELECT {COLUMNS} FROM recipients WHERE entity = ?1 ORDER BY seq"))?;
+        let mut q = c.prepare(&format!(
+            "SELECT {COLUMNS} FROM recipients WHERE entity = ?1
+             ORDER BY server_organization COLLATE XEROX, server_domain COLLATE XEROX, server_object COLLATE XEROX, host, net"
+        ))?;
         let v = q.query_map(params![entity], row)?.collect::<rusqlite::Result<_>>()?;
         Ok(v)
     }

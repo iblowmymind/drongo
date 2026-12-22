@@ -15,9 +15,10 @@
 //!   becomes the caller's network and host, socket 5 (`ESRRegisterServer`
 //!   overwrites it with the connection's address; Drongo takes the
 //!   well-known Courier socket, the findings' Q2).
-//! - 1 Unregister [auth, entity, recipient] -> []: the caller must
-//!   authenticate, and must either be at the recipient's network and host
-//!   or pass the membership check (else error 3 [1]).
+//! - 1 Unregister [auth, entity, recipient] -> []: a caller at the
+//!   recipient's network and host needs no credentials (entry 7); any
+//!   other must authenticate and pass the membership check (else error 3
+//!   [1]), before anything is said of the recipient.
 //! - 2 ListEntities [auth] -> [verifier, SEQUENCE OF CARDINAL].
 //! - 3 ListEventTypes [auth, entity] -> [verifier, SEQUENCE OF [name:
 //!   STRING, entity, code]]: Drongo reports no events yet, so an entity
@@ -36,8 +37,8 @@
 //! (`ServerMonitorNotify` entry 10); Drongo turns it into the Server
 //! Monitor's notice lines ([`IrsChange`]) and hands them to the server's
 //! [`Events`](super::Events).  Anything else, or a report nobody here
-//! takes, is error 0 [1]; a record that does not decode is error 0 [4],
-//! as `ESRTransmitServer` answers a stream error.
+//! takes, is error 0 with its [`NotifyProblem`], as is a record that does
+//! not decode.
 //!
 //! Errors, each with one CARDINAL: 1 [ESR's problem, `crate::esr::Problem`],
 //! 2 [an Authentication call problem; not raised here, as Drongo checks
@@ -55,11 +56,21 @@ pub const REGISTRATION: u32 = 139;
 pub const NOTIFICATION: u32 = 140;
 /// Program 140's one procedure.
 pub const NOTIFY: u16 = 0;
-/// Program 140's error, with its problem: no such event type here (Drongo's
-/// choice of number, the findings' Q5), and a record that does not decode.
+/// Program 140's error, with its problem.
 pub const NOTIFY_ERROR: u16 = 0;
-pub const UNKNOWN_EVENT: u16 = 1;
-pub const UNREADABLE_EVENT: u16 = 4;
+
+/// Program 140's problems (`ESRTransmitServer`'s table and entry 2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotifyProblem {
+    InvalidClientEntityId = 0,
+    InvalidEventTypeId = 1,
+    NoSuchEventType = 2,
+    /// No program here takes that entity's events.
+    NoSuchClientEntity = 3,
+    /// The event's record does not decode.
+    Unreadable = 4,
+}
+
 /// The IRS phone-line event's code (entity 2).
 pub const IRS_PHONELINE_CHANGE: u16 = 101;
 pub const VERSION: u16 = 0;
@@ -177,19 +188,21 @@ fn serve(dir: &Directory, store: &Store, from: Option<Addr>, procedure: u16, r: 
     }
     let entity = r.word()?;
     let mut recipient = read_recipient(r)?;
-    let Some(who) = agent.ok().and_then(|a| a.name) else { return Ok(access(Access::CredentialsInvalid)) };
-    let Some(from) = from else { return Ok(error(ESR_ERROR, Problem::InvalidAddress as u16)) };
-    let privileged = dir.db.administers(&who, &dir.server.organization, &dir.server.domain);
-    let here = |a: &Addr| a.net == from.net && a.host == from.host;
-    let done = if procedure == REGISTER {
-        recipient.privileged = u16::from(privileged);
-        recipient.address = Addr { socket: super::COURIER_SOCKET, ..from };
-        store.register(entity, &recipient).map(|_| ())
+    let own = from.is_some_and(|f| f.net == recipient.address.net && f.host == recipient.address.host);
+    let done = if procedure == UNREGISTER && own {
+        store.unregister(entity, &recipient.address)
     } else {
-        match store.find(entity, &recipient.address) {
-            Ok(stored) if here(&stored.address) || privileged => store.unregister(entity, &stored.address),
-            Ok(_) => return Ok(access(Access::AccessRightsInsufficient)),
-            Err(f) => Err(f),
+        let Some(who) = agent.ok().and_then(|a| a.name) else { return Ok(access(Access::CredentialsInvalid)) };
+        let privileged = dir.db.administers(&who, &dir.server.organization, &dir.server.domain);
+        if procedure == REGISTER {
+            let Some(from) = from else { return Ok(error(ESR_ERROR, Problem::InvalidAddress as u16)) };
+            recipient.privileged = u16::from(privileged);
+            recipient.address = Addr { socket: super::COURIER_SOCKET, ..from };
+            store.register(entity, &recipient).map(|_| ())
+        } else if privileged {
+            store.unregister(entity, &recipient.address)
+        } else {
+            return Ok(access(Access::AccessRightsInsufficient));
         }
     };
     Ok(match done {
@@ -296,14 +309,19 @@ pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, version: u
         return Outcome::Reject(Reject::NoSuchProcedure);
     }
     let Ok(report) = Report::read(&mut Reader::new(args)) else { return Outcome::Reject(Reject::InvalidArguments) };
-    if (report.entity, report.code) != (SERVER_MONITOR_ENTITY, IRS_PHONELINE_CHANGE) {
-        return error(NOTIFY_ERROR, UNKNOWN_EVENT);
+    let refuse = |p: NotifyProblem| error(NOTIFY_ERROR, p as u16);
+    match (report.entity, report.code) {
+        (e, _) if !crate::esr::valid_entity(e) => return refuse(NotifyProblem::InvalidClientEntityId),
+        (e, _) if e != SERVER_MONITOR_ENTITY => return refuse(NotifyProblem::NoSuchClientEntity),
+        (_, 0) => return refuse(NotifyProblem::InvalidEventTypeId),
+        (_, IRS_PHONELINE_CHANGE) => {}
+        _ => return refuse(NotifyProblem::NoSuchEventType),
     }
-    let Ok(change) = IrsChange::read(&report.data) else { return error(NOTIFY_ERROR, UNREADABLE_EVENT) };
+    let Ok(change) = IrsChange::read(&report.data) else { return refuse(NotifyProblem::Unreadable) };
     let (long, short) = change.lines();
     match events {
         Some(e) if e.event_notice(from, &long, &short) => Outcome::Return(Vec::new()),
-        _ => error(NOTIFY_ERROR, UNKNOWN_EVENT),
+        _ => refuse(NotifyProblem::NoSuchClientEntity),
     }
 }
 

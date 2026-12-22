@@ -1,122 +1,122 @@
 # function	copies	status	note
-ESRImpl.0	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.14	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.25	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.21	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.8	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.28	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.29	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.10	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.12	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.20	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.33	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.15	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.44	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.4	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.43	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.2	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.27	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.5	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.24	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.6	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.23	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.41	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.16	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.7	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.31	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.42	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.1	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.3	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.18	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.30	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.26	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.32	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.9	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.17	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.13	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.11	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.22	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.37	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.38	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.34	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.35	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.36	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.40	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.19	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRImpl.39	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
-ESRStableDataImpl.0	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
-ESRStableDataImpl.1	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
-ESRStableDataImpl.3	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
-ESRStableDataImpl.2	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
-ESRStableDataImpl.4	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
-ESRTransmitClient.0	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.5	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.1	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.9	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.8	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.7	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.6	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.4	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.2	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.3	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitClient.10	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
-ESRTransmitServer.0	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.6	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.3	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.11	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.5	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.7	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.2	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.1	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.4	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.12	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.10	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.8	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRTransmitServer.9	ESRConfig	todo	module checked: program 140 v0 Notify
-ESRRegisterClient.0	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.5	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.2	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.1	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.6	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.12	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.13	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.7	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.8	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.9	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.10	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.11	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.3	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterClient.4	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
-ESRRegisterSupport.0	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.1	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.3	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.4	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.5	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.6	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.7	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.9	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.10	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.8	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.11	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.12	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterSupport.2	ESRConfig	todo	module checked: program 139 descriptions
-ESRRegisterServer.0	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.3	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.16	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.4	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.1	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.6	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.18	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.5	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.9	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.8	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.15	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.10	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.17	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.12	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.19	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.2	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.7	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.13	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.11	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
-ESRRegisterServer.14	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRImpl.0	ESRConfig	glue	module start: empty tables of entities, one for the event types and one for the recipients
+ESRImpl.14	ESRConfig	match	a slot for a new entity, refused after five: `MAX_ENTITIES`
+ESRImpl.25	ESRConfig	glue	closes the gap an entity taken away leaves; called by no entry
+ESRImpl.21	ESRConfig	glue	notes an event type under the lock
+ESRImpl.8	ESRConfig	differs	notes an event type of this machine's programs with its name, description and handler; Drongo's one type is written into `notify`
+ESRImpl.28	ESRConfig	glue	notes an event type without handler, for a program that sends
+ESRImpl.29	ESRConfig	match	registers a recipient: there already is refused, a full list tries `.12`, else too many: `Store::register`
+ESRImpl.10	ESRConfig	match	puts a recipient at the end of an entity's list: `Store::register`
+ESRImpl.12	ESRConfig	differs	a full list gives up its first recipient that isn't privileged, but asks by a signal that no program on the floppies takes; Drongo's `Store::register` gives it up without asking
+ESRImpl.20	ESRConfig	glue	creates the file; Drongo's is `esr/config.db`
+ESRImpl.33	ESRConfig	match	the description of an event type's record: `IrsChange::read` for the one Drongo takes
+ESRImpl.15	ESRConfig	glue	describes the table of event types to free it
+ESRImpl.44	ESRConfig	glue	describes one entity's event types to free them
+ESRImpl.4	ESRConfig	glue	describes the file's thirty words, five entities with their recipients
+ESRImpl.43	ESRConfig	glue	describes one entity's recipients in the file
+ESRImpl.2	ESRConfig	glue	describes an event record of one word with nothing to note
+ESRImpl.27	ESRConfig	glue	the next entity under the lock
+ESRImpl.5	ESRConfig	fixed	the entity with the next higher id, so lists go by id; Drongo listed them as they came: `Store::entities`; test `entity_ids_run_1_to_6_and_five_have_slots_at_most`
+ESRImpl.24	ESRConfig	differs	the next event type of an entity for ListEventTypes; Drongo sends no events and lists none (`EVENT_TYPES`)
+ESRImpl.6	ESRConfig	match	the event type with the next higher code; Drongo's `notify` knows `IRS_PHONELINE_CHANGE` alone
+ESRImpl.23	ESRConfig	differs	goes through every event type of every entity, for programs on the machine; none on the floppies asks and Drongo has no such list
+ESRImpl.41	ESRConfig	fixed	the recipient that comes next after a given address by name and address; Drongo's list was by age: `Store::recipients`; test `recipients_are_listed_by_server_name_whatever_their_letters_size`
+ESRImpl.16	ESRConfig	match	compares two addresses, the host before the network: the ORDER BY of `Store::recipients`
+ESRImpl.7	ESRConfig	fixed	compares two recipients by server name, then address; Drongo's list was by age: `Store::recipients`; test `recipients_are_listed_by_server_name_whatever_their_letters_size`
+ESRImpl.31	ESRConfig	glue	sends a report in a process of its own
+ESRImpl.42	ESRConfig	glue	checks an event type under the lock before `.31` sends
+ESRImpl.1	ESRConfig	match	the slot of a client entity: 0 and 7 up are invalid, one without a slot is made when registering or else unknown; `valid_entity` and `Store::check`
+ESRImpl.3	ESRConfig	match	finds an entity's event type, each failure with its number; Drongo has the one type, matched in `notify`
+ESRImpl.18	ESRConfig	match	an event type by its code, 0 being invalid: `notify` with `InvalidEventTypeId`
+ESRImpl.30	ESRConfig	match	an entity's event types, unknown without a slot: `EVENT_TYPES` in `serve`
+ESRImpl.26	ESRConfig	match	an entity's list of recipients, unknown without a slot: `Store::recipients`
+ESRImpl.32	ESRConfig	glue	how many entities there are
+ESRImpl.9	ESRConfig	match	finds a recipient for registering, reading or removing, and gives an entity more room up to five: `Store::register` and `Store::find`
+ESRImpl.17	ESRConfig	match	a recipient is found by network and host, and an empty address is not found: `Store::find`
+ESRImpl.13	ESRConfig	glue	makes an entity's list of event types longer
+ESRImpl.11	ESRConfig	glue	makes an entity's list of recipients longer
+ESRImpl.22	ESRConfig	match	hands a report to the program that takes its type, by a call: `notify` with `event_notice`
+ESRImpl.37	ESRConfig	glue	sets another handler for an event type and gives back the old one; no program on the floppies does
+ESRImpl.38	ESRConfig	glue	takes an event type away; no program on the floppies does
+ESRImpl.34	ESRConfig	differs	removes a recipient, the last one taking its place, which counts only for whom a full list gives up; Drongo's `Store::unregister` keeps the others in order
+ESRImpl.35	ESRConfig	match	reads the kept recipients at the start: `Store::open`
+ESRImpl.36	ESRConfig	match	writes the recipients after a change: Drongo's database does with each
+ESRImpl.40	ESRConfig	differs	sets how many recipients an entity may have; no program on the floppies does, so Drongo has `MAX_RECIPIENTS`
+ESRImpl.19	ESRConfig	glue	makes the module's heap and empty tables
+ESRImpl.39	ESRConfig	glue	frees the tables and the heap
+ESRStableDataImpl.0	ESRConfig	glue	module start: the file's name EventRecipients.database
+ESRStableDataImpl.1	ESRConfig	match	reads the recipients when the server starts: `Store::open`
+ESRStableDataImpl.3	ESRConfig	glue	creates the file and says whether that went well
+ESRStableDataImpl.2	ESRConfig	glue	reads the file and says whether that went well
+ESRStableDataImpl.4	ESRConfig	match	writes the file after each change, a failure not told to the caller; Drongo's `failed` answers accessRightsIndeterminate then, as nothing was kept
+ESRTransmitClient.0	ESRConfig	glue	module start: its error tables
+ESRTransmitClient.5	ESRConfig	differs	sends one report to one address; Drongo sends no reports
+ESRTransmitClient.1	ESRConfig	differs	puts a report together with this server's name and the time; no program on the floppies calls for one, and what five words of the only known record mean is not known, so Drongo sends none
+ESRTransmitClient.9	ESRConfig	glue	hands the record's description on
+ESRTransmitClient.8	ESRConfig	differs	sends one to every recipient of an entity; Drongo sends no reports
+ESRTransmitClient.7	ESRConfig	differs	sends one to one address with a description given; Drongo sends no reports
+ESRTransmitClient.6	ESRConfig	differs	sends one to every recipient of an entity with a description given; Drongo sends no reports
+ESRTransmitClient.4	ESRConfig	differs	calls procedure 0 of program 140 once, without a second try; Drongo sends no reports
+ESRTransmitClient.2	ESRConfig	glue	makes a remote error into a signal
+ESRTransmitClient.3	ESRConfig	glue	this server's name out of the profile
+ESRTransmitClient.10	ESRConfig	glue	takes the name out of the profile's text
+ESRTransmitServer.0	ESRConfig	glue	module start: procedure 0 and nine that are none
+ESRTransmitServer.6	ESRConfig	glue	describes the event type's two words
+ESRTransmitServer.3	ESRConfig	match	the arguments: source, time, entity, code and the record's words: `Report::read`
+ESRTransmitServer.11	ESRConfig	glue	notes the record's words as a sequence
+ESRTransmitServer.5	ESRConfig	glue	describes the error's word
+ESRTransmitServer.7	ESRConfig	match	procedures 0 to 9 by the table, NoSuchProcedure above: `notify`
+ESRTransmitServer.2	ESRConfig	fixed	error 0 with one problem word, 0 to 4; Drongo said 1 for everything not taken: `NotifyProblem`; test `notify_hands_an_irs_change_on_and_says_what_is_wrong_with_other_events`
+ESRTransmitServer.1	ESRConfig	match	any other procedure is NoSuchProcedure: `notify`
+ESRTransmitServer.4	ESRConfig	fixed	takes a report: its type looked up first, then the record decoded, and each failure by the module's table; `notify`; test `notify_hands_an_irs_change_on_and_says_what_is_wrong_with_other_events`
+ESRTransmitServer.12	ESRConfig	glue	hands the record's description on
+ESRTransmitServer.10	ESRConfig	glue	whether it is exported
+ESRTransmitServer.8	ESRConfig	match	exports program 140, version 0 alone: `NOTIFICATION`
+ESRTransmitServer.9	ESRConfig	glue	takes the export back
+ESRRegisterClient.0	ESRConfig	glue	module start: its error tables
+ESRRegisterClient.5	ESRConfig	glue	whether someone may take a recipient away, for programs to ask beforehand; none on the floppies does
+ESRRegisterClient.2	ESRConfig	match	starts an authenticated conversation with the server asked: `credentials` in src/exec/sms.rs
+ESRRegisterClient.1	ESRConfig	glue	ends the authenticated conversation
+ESRRegisterClient.6	ESRConfig	match	Register: `register` in src/xns/esr.rs
+ESRRegisterClient.12	ESRConfig	match	Unregister: `unregister` in src/xns/esr.rs
+ESRRegisterClient.13	ESRConfig	glue	frees the entities listed
+ESRRegisterClient.7	ESRConfig	glue	frees the event types listed
+ESRRegisterClient.8	ESRConfig	glue	frees the recipients listed
+ESRRegisterClient.9	ESRConfig	glue	ListEntities; no program on the floppies calls it
+ESRRegisterClient.10	ESRConfig	glue	ListEventTypes; no program on the floppies calls it
+ESRRegisterClient.11	ESRConfig	differs	ListRecipients, and with credentials the answer's verifier is checked too; `recipients` reads the list and leaves the verifier, since Drongo's `credentials` keep no conversation to check it by
+ESRRegisterClient.3	ESRConfig	match	one call to the machine's Courier socket, an empty address refused: `call_remote`
+ESRRegisterClient.4	ESRConfig	match	a remote error by its kind and problem: `Failure::Error`, told by `failure_text`
+ESRRegisterSupport.0	ESRConfig	glue	module start, empty
+ESRRegisterSupport.1	ESRConfig	match	credentials and verifier at the head of every call: `Credentials::read`
+ESRRegisterSupport.3	ESRConfig	match	ListEntities' sequence of numbers: `ENTITIES` in `serve`
+ESRRegisterSupport.4	ESRConfig	match	ListEventTypes' sequence of name, entity and code: `EVENT_TYPES`, always empty in Drongo
+ESRRegisterSupport.5	ESRConfig	match	ListRecipients' sequence: `write_recipient`
+ESRRegisterSupport.6	ESRConfig	match	an error's one word: `error` in src/xns/esr.rs
+ESRRegisterSupport.7	ESRConfig	match	the arguments of Register and Unregister: `recipient_args`
+ESRRegisterSupport.9	ESRConfig	match	the arguments of ListEntities: credentials and verifier; `serve`
+ESRRegisterSupport.10	ESRConfig	match	the results of ListEntities: verifier, then the numbers; `serve`
+ESRRegisterSupport.8	ESRConfig	match	the arguments of ListEventTypes and ListRecipients: credentials, verifier, entity; `serve`
+ESRRegisterSupport.11	ESRConfig	match	the results of ListEventTypes: verifier, then the types; `serve`
+ESRRegisterSupport.12	ESRConfig	match	the results of ListRecipients: verifier, then the recipients; `recipients`
+ESRRegisterSupport.2	ESRConfig	match	a recipient: name, privileged, server name, address, of which the names need noting: `read_recipient`
+ESRRegisterServer.0	ESRConfig	glue	module start: procedures 0 to 4 and five that are none
+ESRRegisterServer.3	ESRConfig	differs	checks the caller and whether the caller administers this server's domain; when the Clearinghouse can't be asked the answer is error 3 problem 2, which Drongo, being its own Clearinghouse, has only for `Failed::Store`
+ESRRegisterServer.16	ESRConfig	glue	frees what the check of the caller took
+ESRRegisterServer.4	ESRConfig	match	the lists: empty credentials and verifier are let through, others must be right: `serve`
+ESRRegisterServer.1	ESRConfig	match	raises error 1, 2 or 3 with its problem: `error` in src/xns/esr.rs
+ESRRegisterServer.6	ESRConfig	match	this server's name out of its profile, for the credentials to check: `Directory`
+ESRRegisterServer.18	ESRConfig	glue	reads name and password of the server out of the profile
+ESRRegisterServer.5	ESRConfig	match	the procedures by number, NoSuchProcedure from 10: `call`
+ESRRegisterServer.9	ESRConfig	match	Register: privileged by whether the caller administers the domain, the address the connection's; `REGISTER`
+ESRRegisterServer.8	ESRConfig	fixed	ListEntities, up to eight by id; Drongo's came as they were made: `ENTITIES`; test `entity_ids_run_1_to_6_and_five_have_slots_at_most`
+ESRRegisterServer.15	ESRConfig	glue	frees what ListEntities took
+ESRRegisterServer.10	ESRConfig	differs	ListEventTypes; Drongo sends no events, so an entity with a slot lists none: `EVENT_TYPES`
+ESRRegisterServer.17	ESRConfig	glue	frees what ListEventTypes took
+ESRRegisterServer.12	ESRConfig	match	ListRecipients with the verifier made for the caller: `RECIPIENTS`
+ESRRegisterServer.19	ESRConfig	glue	frees what ListRecipients took
+ESRRegisterServer.2	ESRConfig	match	procedures 5 to 9 are NoSuchProcedure: `call`
+ESRRegisterServer.7	ESRConfig	fixed	Unregister: a caller at the recipient's own address needs no credentials, any other must administer the domain, asked before the recipient is looked for; Drongo wanted credentials of both and looked first: `serve`; test `a_server_takes_itself_off_the_recipients_without_credentials`
+ESRRegisterServer.13	ESRConfig	glue	whether it is exported
+ESRRegisterServer.11	ESRConfig	match	exports program 139, version 0 alone: `REGISTRATION`
+ESRRegisterServer.14	ESRConfig	glue	takes the export back

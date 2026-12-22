@@ -29,6 +29,17 @@ fn a_recipient_is_known_by_its_net_and_host_and_kept_in_order() {
 }
 
 #[test]
+fn recipients_are_listed_by_server_name_whatever_their_letters_size() {
+    let s = Store::memory().unwrap();
+    let named = |host: u8, object: &str| Recipient { server_name: Name::new(object, "Dunnock", "Xerox"), ..recipient(host, 0) };
+    for r in [named(1, "Wren"), named(2, "lark"), named(4, "Robin"), named(3, "Robin")] {
+        s.register(2, &r).unwrap();
+    }
+    let hosts: Vec<u8> = s.recipients(2).unwrap().iter().map(|r| r.address.host[5]).collect();
+    assert_eq!(hosts, [2, 3, 4, 1]);
+}
+
+#[test]
 fn entity_ids_run_1_to_6_and_five_have_slots_at_most() {
     let s = Store::memory().unwrap();
     assert_eq!(problem(s.register(0, &recipient(1, 0))), Problem::InvalidClientEntityId);
@@ -38,7 +49,7 @@ fn entity_ids_run_1_to_6_and_five_have_slots_at_most() {
         s.register(e, &recipient(1, 0)).unwrap();
     }
     assert_eq!(problem(s.register(6, &recipient(1, 0))), Problem::TooManyClientEntities);
-    assert_eq!(s.entities().unwrap(), vec![3, 1, 2, 5, 4], "in the order they were made");
+    assert_eq!(s.entities().unwrap(), vec![1, 2, 3, 4, 5], "by id, however they were made");
 }
 
 #[test]
@@ -49,7 +60,7 @@ fn a_full_entity_replaces_its_first_unprivileged_recipient_or_refuses() {
     }
     assert_eq!(s.register(2, &recipient(6, 0)).unwrap(), Some(recipient(2, 0)));
     let hosts: Vec<u8> = s.recipients(2).unwrap().iter().map(|r| r.address.host[5]).collect();
-    assert_eq!(hosts, vec![1, 6, 3, 4, 5], "the new one takes the old one's place");
+    assert_eq!(hosts, vec![1, 3, 4, 5, 6]);
     assert_eq!(s.register(2, &recipient(7, 1)).unwrap(), Some(recipient(6, 0)));
     assert_eq!(s.register(2, &recipient(8, 1)).unwrap(), Some(recipient(4, 0)));
     assert_eq!(problem(s.register(2, &recipient(9, 1))), Problem::TooManyEventRecipients, "all privileged");
