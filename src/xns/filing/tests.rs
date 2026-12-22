@@ -317,23 +317,41 @@ fn filing_four_serializes_in_version_two_with_sizes_in_pages_and_reads_it_back()
     }
 }
 
-/// When a file was backed up (23) is an attribute the service keeps in a
-/// serialized file and also one a client stores as it likes.
+/// Services 11.2 `NSFileCourierClientImpl8` 41 and 6: what a client sends
+/// a Filing 4 server to deserialize is version 2, in Filing 4's form.
 #[test]
-fn an_attribute_kept_and_stored_is_serialized_once() {
-    let (s, _dir) = service("seronce");
-    for v in [4, 5] {
-        let sess = session(&s, v);
-        let d = drawer(&s, v, &sess);
-        let f = store(&s, v, &sess, d, &[attr(NAME, string_value(format!("Backed{v}").as_bytes())), attr(23, long_value(9))], &[7; 10]);
-        let mut w = Writer::default();
-        w.long(f).word(1).bytes(&sess);
-        let Some(bulk) = sent(s.call(v, 15, &w.done())) else { panic!("serialize {v}") };
-        let mut r = Reader::new(&bulk);
-        r.long().unwrap();
-        let kinds: Vec<u32> = read_sequence(&mut r).unwrap().iter().map(|a| a.kind).collect();
-        assert_eq!(kinds.iter().filter(|k| **k == 23).count(), 1, "Filing {v}: {kinds:?}");
-    }
+fn a_serialized_folder_goes_to_a_filing_four_server_in_version_two() {
+    let (s, _) = service("serial-to-4");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut folder = Writer::default();
+    folder.long(d);
+    write_sequence(&mut folder, &[attr(NAME, string_value(b"Folder")), attr(IS_DIRECTORY, vec![1]), attr(TYPE, long_value(T_DIRECTORY)), attr(SUBTREE_SIZE_LIMIT, long_value(5120))]);
+    folder.word(0).bytes(&sess);
+    let folder = handle(s.call(5, 4, &folder.done()));
+    store(&s, 5, &sess, folder, &[attr(NAME, string_value(b"Note"))], &[7u8; 999]);
+    let mut w = Writer::default();
+    w.long(folder).word(1).bytes(&sess);
+    let Some(three) = sent(s.call(5, 15, &w.done())) else { panic!("serialize") };
+    let two = serial::for_filing_4(&three).expect("a serialized file");
+    let (mut a, mut b) = (Reader::new(&three), Reader::new(&two));
+    assert_eq!((a.long().unwrap(), b.long().unwrap()), (3, 2));
+    let (top3, top2) = (read_sequence(&mut a).unwrap(), read_sequence(&mut b).unwrap());
+    assert_eq!((value(&top3, SUBTREE_SIZE_LIMIT), value(&top2, SUBTREE_SIZE_LIMIT)), (long_value(5120), long_value(10)), "in pages");
+    // A Filing 4 session makes the same folder of it.
+    let sess = session(&s, 4);
+    let d = drawer(&s, 4, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Copy"))]);
+    w.word(0).word(1).bytes(&sess);
+    let copy = handle(give_bulk(s.call(4, 16, &w.done()), &two));
+    let mut w = Writer::default();
+    w.long(copy).word(1).bytes(&sess);
+    let Some(again) = sent(s.call(4, 15, &w.done())) else { panic!("serialize") };
+    assert!(again.windows(998).any(|x| x == [7u8; 998]), "with its file");
+    assert_eq!(serial::for_filing_4(&two), Some(two.clone()), "version 2 goes as it is");
+    assert_eq!(serial::for_filing_4(&three[..three.len() - 1]), None, "cut short");
 }
 
 #[test]

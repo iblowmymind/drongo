@@ -265,6 +265,44 @@ impl In<'_> {
     }
 }
 
+/// A serialized file as a Filing 4 server takes it: one of version 3 made
+/// version 2, its attributes in Filing 4's form, as the Services 11.2
+/// client sends it (`NSFileCourierClientImpl8` 41 and 6).  None if it is
+/// not a serialized file.
+pub fn for_filing_4(data: &[u8]) -> Option<Vec<u8>> {
+    fn node(i: &mut In, w: &mut Writer, depth: usize) -> std::result::Result<(), Malformed> {
+        if depth > MAX_DEPTH {
+            return Err(Malformed);
+        }
+        let attributes: Vec<Attribute> = i.attributes()?.into_iter().map(to_v4).collect();
+        write_sequence(w, &attributes);
+        loop {
+            let (last, n) = (i.word()?, i.word()?);
+            w.word(last).word(n);
+            for _ in 0..n {
+                w.word(i.word()?);
+            }
+            if last == 1 {
+                break;
+            }
+        }
+        // Whether the last byte counts, then the children.
+        w.word(i.word()?);
+        let n = i.word()?;
+        w.word(n);
+        (0..n).try_for_each(|_| node(i, w, depth + 1))
+    }
+    let mut rest = data;
+    let mut i = In { r: &mut rest };
+    if i.long().ok()? != Version::Three.number() {
+        return Some(data.to_vec());
+    }
+    let mut w = Writer::default();
+    w.long(Version::Two.number());
+    node(&mut i, &mut w, 0).ok()?;
+    Some(w.done())
+}
+
 /// Make a serialized file's tree in `dir`; `over` replaces the top file's
 /// attributes of the same types.
 pub fn deserialize(me: &Service, dir: &Node, over: &[Attribute], data: &[u8], session: u32) -> Result<Node> {

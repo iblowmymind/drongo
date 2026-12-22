@@ -8,6 +8,7 @@ use crate::chs::Name;
 use crate::xns::authentication::Conversation;
 use crate::xns::courier::{Reader, Writer};
 use crate::xns::filing::attributes::{from_v4, read_sequence, string_value, to_v4, write_sequence, Attribute, NAME, PATHNAME, VERSION};
+use crate::xns::filing::serial::for_filing_4;
 use crate::xns::idp::Addr;
 use std::sync::Arc;
 
@@ -135,7 +136,11 @@ fn read_listing(bulk: &[u8], version: u16) -> Result<Vec<Vec<Attribute>>> {
     let mut r = Reader::new(bulk);
     let mut all = Vec::new();
     for _ in 0..MAX_SEGMENTS {
-        let last = r.word().map_err(|_| Failure::Protocol)? == 1;
+        let last = match r.word() {
+            Ok(0) => false,
+            Ok(1) => true,
+            _ => return Err(Failure::Protocol),
+        };
         let n = r.word().map_err(|_| Failure::Protocol)?;
         for _ in 0..n {
             all.push(read_attributes(&mut r, version)?);
@@ -254,13 +259,15 @@ impl Filing {
         Ok(bulk.unwrap_or_default())
     }
 
-    /// Make a serialized file in `dir` (Deserialize).
+    /// Make a serialized file in `dir` (Deserialize): a Filing 4 server
+    /// gets it in version 2.
     pub fn deserialize(&mut self, dir: Handle, attributes: &[Attribute], data: &[u8]) -> Result<Handle> {
         let mut w = Writer::default();
         w.long(dir);
         write_attributes(&mut w, self.version, attributes);
         w.word(0).word(1);
-        let (results, _) = self.call(16, &mut w, Some(data))?;
+        let old = if self.version == 4 { Some(for_filing_4(data).ok_or(Failure::Protocol)?) } else { None };
+        let (results, _) = self.call(16, &mut w, Some(old.as_deref().unwrap_or(data)))?;
         Self::handle(&results)
     }
 
@@ -315,5 +322,6 @@ mod tests {
     fn a_listing_cut_short_is_refused() {
         assert_eq!(read_listing(&[0, 0, 0, 0], 5), Err(Failure::Protocol));
         assert_eq!(read_listing(&[0, 1, 0, 2, 0, 0], 5), Err(Failure::Protocol));
+        assert_eq!(read_listing(&[0, 2, 0, 0, 0, 1, 0, 0], 5), Err(Failure::Protocol), "neither a next nor a last segment");
     }
 }

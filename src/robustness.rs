@@ -243,6 +243,7 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         let _ = attributes::read_scope(&mut Reader::new(&args));
         let _ = attributes::Filter::read(&mut Reader::new(&args));
         let _ = serial::read_stream(&mut Reader::new(&args), 1000);
+        let _ = serial::for_filing_4(&[&[0, 0, 0, 3], &args[..]].concat());
     }
     let _ = std::fs::remove_dir_all(dir);
 }

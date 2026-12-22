@@ -918,53 +918,53 @@ IndexEntryImpl.12	ServicesBaseConfig	differs	Tells whether an entry has a second
 IndexEntryImpl.13	ServicesBaseConfig	differs	Number of words of a key. Nothing in Drongo is stored by key length.
 IndexEntryImpl.14	ServicesBaseConfig	differs	Checks a stored key, for the scavenger: lengths, kinds, well-formed strings, blank padding. Volumes::scavenge checks each folder's attribute file as read by Sidecar.
 IndexEntryImpl.0	ServicesBaseConfig	glue	Empty module start.
-IndexMgrImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexMgrImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.23	ServicesBaseConfig	differs	Enter the index shared or exclusive, waiting; Drongo's database lock does this for the whole volume
+IndexMgrImpl.6	ServicesBaseConfig	differs	Take a buffer out of the LRU chain
+IndexMgrImpl.3	ServicesBaseConfig	differs	Put a buffer at the young end of the LRU chain
+IndexMgrImpl.2	ServicesBaseConfig	differs	Pin a page: hash (file plus page) to a buffer, count uses, chain it as changed; a page beyond the end is a bad index. No pages in Drongo
+IndexMgrImpl.30	ServicesBaseConfig	differs	Pin a page for a caller, for reading or change; a page with no node raises the damaged index error
+IndexMgrImpl.12	ServicesBaseConfig	differs	Unpin a page, moving it to the LRU end when its last use ends
+IndexMgrImpl.38	ServicesBaseConfig	differs	Release a node's page, or the stand-in for the root
+IndexMgrImpl.18	ServicesBaseConfig	differs	Leave the index: count down shared holders, or wake those waiting after an exclusive one
+IndexMgrImpl.27	ServicesBaseConfig	differs	Whether a buffer holds this file and page
+IndexMgrImpl.35	ServicesBaseConfig	differs	Pin a page and return its node, its limits and a cursor
+IndexMgrImpl.45	ServicesBaseConfig	differs	Prepare a page for change, chaining it as changed
+IndexMgrImpl.24	ServicesBaseConfig	differs	Begin a change: mark the header dirty and write it, so that a crash shows as a damaged index
+IndexMgrImpl.26	ServicesBaseConfig	differs	End a change: write all changed pages, stamp the header after a number of changes, and mark it clean. SQLite's transactions stand in its place
+IndexMgrImpl.44	ServicesBaseConfig	differs	Read a page ahead if it exists
+IndexMgrImpl.20	ServicesBaseConfig	differs	Write a page back at once if the header's copy is newer than the page; a page without a seal is a bad index
+IndexMgrImpl.36	ServicesBaseConfig	differs	Allocate a page: from the free list, from the end of the file, or by growing
+IndexMgrImpl.22	ServicesBaseConfig	differs	The words of a node that fit a page
+IndexMgrImpl.34	ServicesBaseConfig	differs	Free a page: chain it into the header's list of free pages
+IndexMgrImpl.1	ServicesBaseConfig	differs	Consistency walk of the LRU chain and buffer flags, run only in checked builds
+IndexMgrImpl.39	ServicesBaseConfig	differs	Compact an index after a crash: walk the tree, chain unreached pages as free, cut the tail. The scavenger of Drongo reads the folders instead
+IndexMgrImpl.16	ServicesBaseConfig	differs	Open an index for compaction, the header alone; a wrong seal is refused
+IndexMgrImpl.10	ServicesBaseConfig	differs	Unmap the header page and free the handle
+IndexMgrImpl.9	ServicesBaseConfig	differs	Read one page of the index into a buffer
+IndexMgrImpl.33	ServicesBaseConfig	differs	Create an index file: header with seal 42, page size, growth, creation stamp
+IndexMgrImpl.40	ServicesBaseConfig	differs	The index's size in pages, its growth and percentage
+IndexMgrImpl.32	ServicesBaseConfig	differs	Close an index: check nothing is pinned, stamp the header, drop its pages and handle
+IndexMgrImpl.29	ServicesBaseConfig	differs	Put a buffer at the old end of the LRU chain
+IndexMgrImpl.8	ServicesBaseConfig	differs	Open an index file: map the header page, refuse a wrong seal (42) as not an index and a set dirty byte as a damaged one, share buffers between small-node indexes. A Drongo volume has no index file to be damaged
+IndexMgrImpl.42	ServicesBaseConfig	differs	The file of an index
+IndexMgrImpl.19	ServicesBaseConfig	differs	Add a page at the end of the index file, growing it by a percentage, then by 10 pages, then by one when the volume is short
+IndexMgrImpl.37	ServicesBaseConfig	differs	Entry 8 under the monitor with no expected type
+IndexMgrImpl.25	ServicesBaseConfig	differs	Allocate bitmaps for 65,536 pages, one bit a page
+IndexMgrImpl.5	ServicesBaseConfig	differs	Read a page's bit in the compaction bitmap
+IndexMgrImpl.31	ServicesBaseConfig	differs	Compaction: mark every page the tree reaches, node by node
+IndexMgrImpl.46	ServicesBaseConfig	differs	Entry 31's step for one page: read it, mark each child's page through the node's entries
+IndexMgrImpl.15	ServicesBaseConfig	differs	Free the compaction bitmaps
+IndexMgrImpl.41	ServicesBaseConfig	differs	Whether a change is under way
+IndexMgrImpl.43	ServicesBaseConfig	differs	Entry 1 for a debugger, with the count of changed buffers
+IndexMgrImpl.7	ServicesBaseConfig	differs	Allocate the table of buffer descriptors, a page count from their number
+IndexMgrImpl.17	ServicesBaseConfig	differs	Every buffer is pinned: write changed ones, or grow the table by a fifth
+IndexMgrImpl.28	ServicesBaseConfig	differs	Take a page out of the chain of changed ones
+IndexMgrImpl.13	ServicesBaseConfig	differs	Take the oldest buffer for a page, reading the page in, and rechain the hash
+IndexMgrImpl.21	ServicesBaseConfig	differs	Make a buffer table and its LRU chain
+IndexMgrImpl.14	ServicesBaseConfig	differs	Choose the hash size (101 to 251) from the machine's real memory
+IndexMgrImpl.11	ServicesBaseConfig	differs	Work out a node's fill limits (minimum, split and merge points) from the page size
+IndexMgrImpl.4	ServicesBaseConfig	differs	Set a page's bit in the compaction bitmap; the rest of its listing is the module's catch phrases, which let the monitor go and hand a page-read failure on as an index error
+IndexMgrImpl.0	ServicesBaseConfig	differs	Module start: null page numbers, no shared buffers yet, no checks. Drongo's index of files is the host folder with Filing's own database, so index pages have no buffers
 JobImpl.22	ServicesBaseConfig	differs	begins a call: the session found, a note of it made; serve's session! macro
 JobImpl.12	ServicesBaseConfig	differs	makes eight more notes; none kept
 JobImpl.21	ServicesBaseConfig	differs	ends a call, well or not: the locks and space given back, the session told; serve's return
