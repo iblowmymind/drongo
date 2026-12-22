@@ -678,21 +678,21 @@ MSStatsImpl.ReadDelays	sds14,sds12~	match	each row's share of its column in perc
 MSStatsImpl.ReadMessageLengths	sds14	match	each row's share of all messages: `length_percents` joins SDS's last seven as 11.2's one
 MSStatsImpl.LongPercent	sds14	match	times 100, half the total added, divided, 0 of nothing: `percent`
 MSStatsImpl.RegisterExtraStats	sds14	differs	names the counts 60000 up and 61000 up for the server's statistics log, which Drongo has not; Network Management's GetDelays tells them (`xns/mail/netmgt.rs`)
-MSCommandExtrasImpl.MSCommandExtrasImpl	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.SetParameterCommand	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.processor1	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.processor2	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.processor3	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.processor4	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.processor5	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.ShowParameterCommand	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.EmptyString	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.EmptyXName	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.NullPerdicate	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.NotPerdicate	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.SetParameterCommandPredicate	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.ShowParameterCommandPredicate	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.StartTrap	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.MSCommandExtrasImpl	sds14,sds12~	glue	module start: fetches the zone
+MSCommandExtrasImpl.SetParameterCommand	sds14	differs	asks the pending queue timeout, mailbox cache (300-3000), duplicate cache (1-500), forward (1-7) and input queue readers (1-4), for the next restart; none of the five can be set in Drongo
+MSCommandExtrasImpl.processor1	sds14	differs	keeps the typed pending queue timeout, 0 if it was no number; Drongo waits a fixed time
+MSCommandExtrasImpl.processor2	sds14	differs	keeps the typed mailbox cache size, 0 if it was no number; there is no mailbox cache in Drongo
+MSCommandExtrasImpl.processor3	sds14	differs	keeps the typed duplicate cache size, 0 if it was no number; Drongo has `DUPLICATE_CACHE`, fixed
+MSCommandExtrasImpl.processor4	sds14	differs	keeps the typed number of forward queue readers, 0 if it was no number; one task sends in Drongo
+MSCommandExtrasImpl.processor5	sds14	differs	keeps the typed number of input queue readers, 0 if it was no number; Drongo routes while it takes a post
+MSCommandExtrasImpl.ShowParameterCommand	sds14	differs	a line for each of those five numbers; Drongo has nothing to show there
+MSCommandExtrasImpl.EmptyString	sds14,sds12~	glue	whether a text pointer is nil or has no characters
+MSCommandExtrasImpl.EmptyXName	sds14,sds12	glue	whether all three parts of a name are empty
+MSCommandExtrasImpl.NullPerdicate	sds14,sds12	glue	the "always" test for a command table
+MSCommandExtrasImpl.NotPerdicate	sds14,sds12	glue	the "never" test for a command table
+MSCommandExtrasImpl.SetParameterCommandPredicate	sds14,sds12~	differs	offers Set Parameters to an enabled administrator; the command is not in Drongo or in 11.2
+MSCommandExtrasImpl.ShowParameterCommandPredicate	sds14,sds12~	differs	offers Show Parameters to anyone logged on; the command is not in Drongo or in 11.2
+MSCommandExtrasImpl.StartTrap	sds14,sds12	glue	an empty procedure to make the module start
 MSHelpImpl.MSHelpImpl	sds14,sds12	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.HelpMsgToString	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.StartMS	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
@@ -1337,20 +1337,20 @@ MSFormatConversionImplA.AddGWPostmark	sds14	differs	the X.400 gateway's second p
 MSFormatConversionImplA.ClearAttributes	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.ClearEnvelope	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.CopyContents	sds14	glue	copies a stretch of one stream into another
-MSFormatConversionImplA.DecodeAttribute	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DecodeAttribute	sds14,sds12~	match	one attribute of a type with its describer; missing or broken is empty: `decode`
 MSFormatConversionImplA.DecodeAttributeList	sds14	fixed	a value that ends early counts as absent and no BodyType means 0: `decode`, `names` (an_old_list_of_names_is_read_whole_or_not_at_all)
-MSFormatConversionImplA.DecodeAttributeType	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DecodeReturnedEnvelope	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DecodeAttributeType	sds14,sds12~	match	which of nine fields an attribute type fills, others passed over: `decode`'s match on the type
+MSFormatConversionImplA.DecodeReturnedEnvelope	sds14,sds12~	match	an envelope inside a problem, no envelope when malformed: `from_problem`
 MSFormatConversionImplA.DecodeVariantEnvelope	sds14	differs	an old envelope item by item; SDS keeps the items before a broken one, Drongo refuses the post as malformed
-MSFormatConversionImplA.DescribeCardinal	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeName	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeNameList	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeCardinal	sds14,sds12~	match	a length word pair read as one long: `Reader::long`
+MSFormatConversionImplA.DescribeName	sds14,sds12~	match	a name in three parts: `Name::read`
+MSFormatConversionImplA.DescribeNameList	sds14,sds12~	match	an old list of names, 500 at most: `names` with its own bound
 MSFormatConversionImplA.DescribeNameArray	sds14	match	names behind their count, without a limit of its own: `name_list`
-MSFormatConversionImplA.DescribePostmark	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeProblem	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeProblemRecord	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeOldSLHeader	sds14,sds12~	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
-MSFormatConversionImplA.DescribeUndeliverables	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribePostmark	sds14,sds12~	match	a server's name and a time: item 0 in `old_items`
+MSFormatConversionImplA.DescribeProblem	sds14,sds12~	match	a reason in a union of two words: read by `from_problem`, written by `problem`
+MSFormatConversionImplA.DescribeProblemRecord	sds14,sds12~	match	the failed names, then the returned envelope as a block: `from_problem`
+MSFormatConversionImplA.DescribeOldSLHeader	sds14,sds12~	differs	the header of a mail queue file from before Services 11; Drongo's queue is tables of its own
+MSFormatConversionImplA.DescribeUndeliverables	sds14,sds12~	match	up to 500 pairs of a reason and a name: the loop of `from_problem`
 MSFormatConversionImplA.DescribeUndeliveredName	sds14	match	the reason word, then the name: `problem` writes them, `from_problem` reads them
 MSFormatConversionImplA.FillInNewEnvelopeFields	sds14	match	an old post becomes a report when it brings a TransportProblem, else asks for item 11 {true, true}: `read_forwarded_old`
 MSFormatConversionImplA.FillInCommonFields	sds14	match	postmark, ID, size and sender carried over as RNames: `from_problem` writes them for a returned envelope
@@ -1361,24 +1361,24 @@ MSFormatConversionImplA.FreeOldSLHeader	sds14,sds12~	glue	allocation, clean-up a
 MSFormatConversionImplA.FreeUndeliverables	sds14	glue	frees the failed names of a problem
 MSFormatConversionImplA.FreeVariantEnvelope	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.LookupEnvelopeAttribute	sds14	match	the first envelope item of a type: `optional_item`
-MSFormatConversionImplA.MapOldToNewReason	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.MapOldToNewReason	sds14,sds12~	match	0, 2, 5 and 7 are 0, 2, 3 and 5, everything else 16: `from_problem`
 MSFormatConversionImplA.MergeMailingAndFilingAttributes	sds14	fixed	the file's own size and type (16, 17) stay, the heading's win otherwise: `to_old`
 MSFormatConversionImplA.Cleanup	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.NewLength	sds14	match	how many attributes a merge gives, absent ones not counted: `to_old` writes only those there are
-MSFormatConversionImplA.NilAttribute	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.OldBodyTypeToNew	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.OldEnvelopeAndContentsToNew	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.NilAttribute	sds14,sds12~	differs	a broken attribute is emptied; a broken size also clears the type in SDS, in `decode` only the size
+MSFormatConversionImplA.OldBodyTypeToNew	sds14,sds12~	match	1 to 3 as they are, 4 none, 0x1400 becomes 0x15, others 4: `body_part_type`
+MSFormatConversionImplA.OldEnvelopeAndContentsToNew	sds14,sds12~	match	heading, note and body as parts, the subject "Undeliverable Mail" for a report without one: `to_new`, `UNDELIVERABLE`
 MSFormatConversionImplA.FreeAllocatedStorage	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.OldSLToNew	sds14	differs	converts a mail queue older software left on disk; Drongo's queue is its own database
-MSFormatConversionImplA.OldToNewEnvelope	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeEncodedList	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.OldToNewEnvelope	sds14,sds12~	match	contents type 6 with a problem and 0 without: `new_contents_type`
+MSFormatConversionImplA.DescribeEncodedList	sds14,sds12~	match	up to 500 items, a type and a block each: the reading loop of `decode`
 MSFormatConversionImplA.DescribeEnvelopeItem	sds14	match	a long type and a counted run of words: `item`
-MSFormatConversionImplA.DescribeEnvelopeItemValue	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeEnvelopeItemValue	sds14,sds12~	match	an item's value stays an uninterpreted block: `optional_item` hands it out as bytes
 MSFormatConversionImplA.FreeAllocatedStorage#2	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.ReadOldSLHeader	sds14,sds12~	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
-MSFormatConversionImplA.ReceiveAttributes	sds14,sds12~	fixed	the body file keeps every attribute the old message came with (name, type, size), and no BodyType means a body of type 0
-MSFormatConversionImplA.SerializeAttributesAndNote	sds14,sds12~	fixed	the body file keeps every attribute the old message came with (name, type, size), and no BodyType means a body of type 0
-MSFormatConversionImplA.SerializeLongCardinal	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.ReadOldSLHeader	sds14,sds12~	differs	reads that old queue header off a file; no such file is ever in a prefix
+MSFormatConversionImplA.ReceiveAttributes	sds14,sds12~	fixed	version, attributes, note, and a body unless its type is 4; a list broken off counts as absent (an_old_list_of_names_is_read_whole_or_not_at_all): `read_file`
+MSFormatConversionImplA.SerializeAttributesAndNote	sds14,sds12~	fixed	the file's own size and type stay, the heading's attributes win otherwise: `to_old` (an_old_message_of_another_contents_type_is_one_part_of_no_known_type covers the reverse)
+MSFormatConversionImplA.SerializeLongCardinal	sds14,sds12~	match	a long cardinal as an attribute's words: `long`
 MSFormatConversionImplA.SerializeOldAttributes	sds14,sds12~	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
 MSFormatConversionImplA.FreeAllocatedStorage#3	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.FreeAttrList	sds14	glue	frees a serialized attribute list
@@ -1387,9 +1387,9 @@ MSFormatConversionImplA.CopyData	sds14	glue	copies one encoded value
 MSFormatConversionImplA.CopyNameList	sds14	glue	copies a list of names
 MSFormatConversionImplB.MSFormatConversionImplB	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.AppendBodyPartToString	sds14	match	skips to a part by the sizes before it and adds its text: `note_text` of `parts[i]`
-MSFormatConversionImplB.AppendForwardedMessagesToNote	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.AppendCR	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.AppendDashes	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AppendForwardedMessagesToNote	sds14,sds12~	match	begins at 60 dashes for the outermost message and closes with a line of 60: `old_message`
+MSFormatConversionImplB.AppendCR	sds14,sds12~	match	one CR, the line end of an old note: `forwarded_group` pushes it
+MSFormatConversionImplB.AppendDashes	sds14,sds12~	match	a CR, as many dashes as asked, a CR: `dashes`
 MSFormatConversionImplB.AppendForwardedMessages	sds14	match	every heading attribute of type 20: `forwarded_messages`
 MSFormatConversionImplB.ProcessForwardedHeadings	sds14	fixed	nested ones by parent; SDS loses one that follows a deeper level, Drongo shows it (a_message_forwarded_after_a_deeper_one_is_shown_at_its_own_level)
 MSFormatConversionImplB.AppendOneForwardedMessage	sds14	match	CR, dashes, header, its own notes, then what its heading forwards: `forwarded_group`
@@ -1407,7 +1407,7 @@ MSFormatConversionImplB.MyPut32	sds14,sds12~	glue	clean-up, and a stream that co
 MSFormatConversionImplB.MySendAttention	sds14	glue	the counting stream's attention, passed on
 MSFormatConversionImplB.MySendNow	sds14	glue	the counting stream's flush, passed on
 MSFormatConversionImplB.MySetSST	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.ConvertMailFormatUsingMySink	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.ConvertMailFormatUsingMySink	sds14,sds12~	fixed	contents of types 4 and 6 only; the second note, file or part that doesn't fit is told of (an_iso_6937_note_after_the_body_is_also_a_part_too_many): `content`
 MSFormatConversionImplB.Cleanup#2	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.CleanupLocals	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.ConvertReportToProblem	sds14	match	only a report on recipients with a failure is a problem; names, old reasons, old envelope: `problem`
@@ -1417,47 +1417,47 @@ MSFormatConversionImplB.ConvertToXName	sds14	match	surname or free name, else th
 MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	differs	recipients of a queued post for an old queue header (item 8), which `envelope` doesn't send
 MSFormatConversionImplB.ConvertRNameToXNameList	sds14	match	missing domain and organization from the sender: `old_names`
 MSFormatConversionImplB.EncodeVariantEnvelope	sds14	match	items 0 to 8 that are there, then 1000 for an Inbasket: `envelope`, `inbasket_envelope`
-MSFormatConversionImplB.EncodeReturnedEnvelope	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.FillInCommonEnvelopeFields	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.EncodeReturnedEnvelope	sds14,sds12~	match	the returned message's envelope in old items, without a status: `old_items` called by `problem`
+MSFormatConversionImplB.FillInCommonEnvelopeFields	sds14,sds12~	match	postmark, ID, size, contents type and sender: `old_items`
 MSFormatConversionImplB.FreeOldEnvelope	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.FreeOldEnvelopeFields	sds14	glue	frees an old envelope and its problem
 MSFormatConversionImplB.FreeOldTransportEnvelopeFields	sds14	glue	frees the fields of an old envelope
-MSFormatConversionImplB.GetOldBodyType	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.GetOldBodyType	sds14,sds12~	fixed	a long out of attribute 117's block: `is_old_body` and `OLD_BODY_TYPE` (old_body_types_map_as_sds_maps_them)
 MSFormatConversionImplB.HasForwardedHeadings	sds14	match	any heading attribute of type 20: the test before `forwarded_messages` in `old_message`
-MSFormatConversionImplB.IsCompatibleWithOldBody	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.IsCompatibleWithOldNote	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.IsISO6937Note	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.IsJP1TextNote	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsCompatibleWithOldBody	sds14,sds12	match	1 to 4 and 0x15: `is_old_body`, whose pattern has the same five
+MSFormatConversionImplB.IsCompatibleWithOldNote	sds14,sds12	match	5 and 6: `is_old_note`, whose pattern has the same two
+MSFormatConversionImplB.IsISO6937Note	sds14,sds12	match	part type 11: `ISO6937_NOTE`
+MSFormatConversionImplB.IsJP1TextNote	sds14,sds12~	match	part type 0x1B80001: `JP1_NOTE`
 MSFormatConversionImplB.IsForwardedBodyPart	sds14	match	part numbers of forwarded messages, nested headings too: `is_forwarded_part`
 MSFormatConversionImplB.IsFullyCompatibleWithOldEnvelope	sds14	match	a report says more than an old one when contents were not delivered or some were: `fits_old_envelope`
-MSFormatConversionImplB.IsOldBodyType	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.MapNewToOldReason	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsOldBodyType	sds14,sds12	match	heading attribute 117: `OLD_BODY_TYPE` when `old_heading` looks for it
+MSFormatConversionImplB.MapNewToOldReason	sds14,sds12~	match	0, 1 and 6 to 0, 2 to 2, 3 and 10 to 5, 5 and 12 to 7, the rest 8: `old_reason`
 MSFormatConversionImplB.MaybeGetOldBodyInfo	sds14	fixed	types 1 to 3 stay, 4 is 3, 0x15 is 0x1400; a second file or, after the body, another part doesn't fit (an_iso_6937_note_after_the_body_is_also_a_part_too_many)
-MSFormatConversionImplB.MsgToString	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.MsgToString	sds14,sds12~	match	a report's or left-out note's text by its message key: `words`
 MSFormatConversionImplB.NewListToOldEnvelope	sds14	match	decodes the new envelope and encodes it old: `envelope`
 MSFormatConversionImplB.FreeAllocatedStorage	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.NewSLHeaderToOld	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
-MSFormatConversionImplB.CopyPostmark	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
-MSFormatConversionImplB.NewSLNamesToOld	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
-MSFormatConversionImplB.NewStreamToOldEnvelope	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.NewSLHeaderToOld	sds14,sds12~	differs	a queue file's header for going back to an older release; Drongo writes no older queue
+MSFormatConversionImplB.CopyPostmark	sds14,sds12~	differs	the postmark inside that older queue header; nothing in Drongo needs the copy
+MSFormatConversionImplB.NewSLNamesToOld	sds14,sds12~	differs	the queue file's recipients in the older form; Drongo's are rows of its database
+MSFormatConversionImplB.NewStreamToOldEnvelope	sds14,sds12~	match	decodes a stored new envelope and writes the old items: `envelope`, which has it decoded already
 MSFormatConversionImplB.NewToOldAttributes	sds14	match	from the sender when it names nobody, "Undeliverable Mail" without a subject, in-reply-to as text: `old_heading`
 MSFormatConversionImplB.NewToOldTransportEnvelope	sds14	match	a report has the type of the message it is about, a standard one 0: `contents_type`, `old_items`
 MSFormatConversionImplB.PrependTooComplexMessage	sds14	match	"[...]." and two line ends after the note, once for each cause: `LeftOut::causes`
-MSFormatConversionImplB.SerializeOldMailingAndFilingAttributes	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.SerializeOldMailingAndFilingAttributes	sds14,sds12~	fixed	takes versions 2 and 3 and merges the heading into the file's attributes; `read_file` also keeps other versions as they came: `to_old` (an_old_message_of_another_contents_type_is_one_part_of_no_known_type)
 MSFormatConversionImplB.Cleanup#4	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.UpdateContentsSize	sds14	match	item 3 rewritten with the old form's size: `envelope`
 MSFormatConversionImplC.MSFormatConversionImplC	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.FormatForwardedHeader	sds14	differs	fields in SDS's order and words; Drongo labels the Mail Service From where SDS says Subject, and puts the new header lines on their own lines: `forwarded_header`
-MSFormatConversionImplC.AppendCR	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendKey	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendXNameField	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendCR	sds14,sds12~	match	the end of a line about a forwarded message: `forwarded_header`
+MSFormatConversionImplC.AppendKey	sds14,sds12~	match	a label by its message key: `forwarded_header`'s own words
+MSFormatConversionImplC.AppendXNameField	sds14,sds12~	match	a label and a single name, treated as a list of one: `shown_name`
 MSFormatConversionImplC.AppendNameListField	sds14	match	names ", " apart, each without its empty parts: `shown_name`
 MSFormatConversionImplC.AppendNameListFieldWithCR	sds14	match	a line of names, none when there are none: `lines` in `forwarded_header`
-MSFormatConversionImplC.AppendSTRING	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendReader	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendReaderField	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendReaderFieldWithCR	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendTime	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendSTRING	sds14,sds12~	match	constant text such as the dashes around a problem: `PROBLEM_DASHES`
+MSFormatConversionImplC.AppendReader	sds14,sds12~	match	text as it stands, nothing when there is none: `forwarded_header`
+MSFormatConversionImplC.AppendReaderField	sds14,sds12~	match	a label and text, neither when the text is empty: `forwarded_header`
+MSFormatConversionImplC.AppendReaderFieldWithCR	sds14,sds12~	match	the same and a line end, none for an empty field: the filter in `forwarded_header`
+MSFormatConversionImplC.AppendTime	sds14,sds12~	match	the date a forwarded message was sent: `date`
 MSFormatConversionImplC.Cleanup	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.CleanupLocals	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.FreeNote	sds14,sds12~	glue	allocation and clean-up
@@ -1475,21 +1475,21 @@ MSFormatConversionImplC.CleanupLocals#2	sds14,sds12~	glue	allocation and clean-u
 MSFormatConversionImplC.GetProblemInfoList	sds14	fixed	a report on a report is followed inwards (a_forwarded_report_on_a_report_names_whom_each_did_not_reach): `forwarded_header`
 MSFormatConversionImplC.Cleanup#3	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.CleanupLocals#3	sds14,sds12~	glue	allocation and clean-up
-MSFormatConversionImplC.MsgToString	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.UnqualifyAttributeNames	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.MsgToString	sds14,sds12~	match	the words of a reason or label by message key: `words`
+MSFormatConversionImplC.UnqualifyAttributeNames	sds14,sds12~	match	from, to, cc and reply-to lose the domain or organization they share with the sender: `shown_name`
 MSFormatConversionImplC.UnqualifyNameList	sds14	fixed	domain and organization each compared by the Clearinghouse's rules (a_forwarded_name_in_the_senders_accented_domain_is_shown_without_it): `shown_name`
 MSFormatConversionImplD.MSFormatConversionImplD	sds14,sds12	glue	module start
-MSFormatConversionImplD.MsgToString	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.MsgToString	sds14,sds12~	match	a new heading label by its message key: `new_header_lines`
 MSFormatConversionImplD.ExpandNewHeaderParts	sds14	match	gateway names, obsoletes, cross references, dates, importance, sensitivity, reply request: `new_header_lines`
-MSFormatConversionImplD.PrependDate	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependDate	sds14,sds12~	match	a label and a date on a line of its own: `date` in `new_header_lines`
 MSFormatConversionImplD.PrependMessageIDs	sds14	fixed	message IDs ", " apart, a list of over 100 or a broken one left out: `MAX_MESSAGE_IDS` (a_heading_lists_up_to_a_hundred_message_ids_or_none)
-MSFormatConversionImplD.PrependMessageID	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.PrependKeyValue	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependMessageID	sds14,sds12~	fixed	a label and one message ID, only an ID of kind 1: `new_header_lines` (a_heading_lists_up_to_a_hundred_message_ids_or_none)
+MSFormatConversionImplD.PrependKeyValue	sds14,sds12~	match	a label and a word looked up by a second key, as for importance: `new_header_lines`
 MSFormatConversionImplD.PrependRNameList	sds14	match	the names asked for a reply; SDS writes the bare label for an empty list, which `new_header_lines` leaves out
 MSFormatConversionImplD.PrependGatewayRNameList	sds14	match	only the gateway names of a list, one label: `new_header_lines`
 MSFormatConversionImplD.PrependGatewayRName	sds14,sds12~	differs	a sender named by an X.400 gateway; Drongo keeps XNS senders only
-MSFormatConversionImplD.AppendMessageID	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.AppendLabel	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.AppendMessageID	sds14,sds12~	match	"NAME's message <ID>": `MessageId`'s text
+MSFormatConversionImplD.AppendLabel	sds14,sds12~	match	the label starts a line of the note: `new_header_lines`
 MSFormatConversionImplD.MakeGroupOwnersList	sds14	match	the administrators of the group's members, "...:...:..." when none: `report_heading`
 MSFormatConversionImplD.EachOwner	sds14	match	nine owners at most: `routing::owners`
 MSFormatConversionImplD.MakeOldReportAttributes	sds14	fixed	subject "Delivery Report", from the message's sender (an_old_client_reads_a_report_without_contents_as_mail_from_the_messages_sender); body type stays 4 where SDS leaves 0: `report_heading`
@@ -1735,355 +1735,355 @@ MGWUtilitiesImpl.MGWUtilitiesImpl	sds14,sds12~	glue	string helpers
 MGWUtilitiesImpl.LEN	sds14,sds12~	glue	string helpers
 MGWUtilitiesImpl.LocalNameFromRName	sds14,sds12~	match	gateway names as objects (src/mail/rname.rs)
 MGWUtilitiesImpl.Msg	sds14,sds12~	glue	string helpers
-NSFileSystem.NSFileSystem	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSLogin	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSLogout	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSOpen	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSAbandon	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSDestroy	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSGetLength	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSGetLengthInternal	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSSetLength	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSExtend	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSStartRead	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NSStartWrite	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.FindFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.InsertFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.MakePosition	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.RemoveFile	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.ValidateFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.Destroy	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.enumProc	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.PageIOProcess	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.GetIORequest	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.RequestTransfer	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.ValidateFS	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.InitializeFS	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.InitDependency	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.CheckIdle	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.Terminate	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.Finalize	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.Release	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.CloseFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.CheckIfAllStopped	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.ListClient	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.SetIdle	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.FinalizeFS	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.WritePageToFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.NotifyWhenDone	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-NSFileSystem.MakeAnOIBuffer	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-FileCommon.FileCommon	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-FileCommon.ComparePositions	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-FileCommon.IncrementPosition	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-MCHVolumeImpl.MCHVolumeImpl	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.GetAttributes	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.InitDistSvcDir	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.AddVolume	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.CheckLastCharProc	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.ClearWorkArea	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.CreateInitialVolume	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.BroadcastVolErr	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.NSVolErrorProc	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.ServiceScavenge	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.ScavengerInternal	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.PostConfirm	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.WaitFinish	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.DesktopPostProc	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.Scavenge	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.Cleanup	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.CheckandCreateScavDataDir	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.ScavDirListProc	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.GetUnixFile	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.GetValue	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.BroadcastMsg	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.PutVolErrOnShell	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.PrintStr	sds14,sds12~	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.OpenDistSvcDir	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-MCHVolumeImpl.Cleanup#2	sds14	differs	makes, opens and scavenges the NSFile volume the heap lives in (/opt/XSoft/SDS/system/DistSvcFiles) and logs its errors; Drongo has a folder per service in the prefix and no volume under it
-VMControl.VMControl	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMControl.InitializeVM	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMControl.FinalizeVM	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.VMCacheOps	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.Release	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.Deactivate	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.UsePage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.RemapPage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.UnmapPage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.InitializeVMCache	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.FinalizeVMCache	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.AddressToHandle	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.HandleToAddress	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.PageTableSize	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.LookupInHashTable	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.EnterInHashTable	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.RemovePageFromTables	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.RemoveFromHashTable	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.Hash	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.ValidateAddress	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.MarkPageUsableAndRelease	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.GetValue	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.GetTableSizes	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.IncrementFileUseCount	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheOps.DecrementFileUseCount	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.VMCacheMgr	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.Initialize	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.InitializeVMCacheMgr	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.FinalizeVMCacheMgr	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.AcquireCache	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.ReleaseCache	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.ReleaseVMCache	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.AllocateCacheSlot	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.EnumerateCachePagesInFile	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.DestroyAllCachePagesInFile	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.EnumerateCacheSlots	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.LiberateCacheSlot	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.FindPotentialVictim	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.CheckSlot	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.AgeSlot	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.InitializeStorage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.FinalizeStorage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.InitializeNodeLevel	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.FinalizeNodeLevel	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.InitializePageLevel	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.FinalizePageLevel	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.AddressToPage	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMCacheMgr.PageToAddress	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMFile.VMFile	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.OpenFile	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.CloseFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.AbandonFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.DestroyFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.GetFileLength	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.SetFileLength	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.FlushTruncatedPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.StartFileInternal	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.StartPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.WaitFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.WaitFileInternal	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.WaitPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.InitializeVMFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.FinalizeVMFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.DoCloseDestroyOrAbandon	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.RemovePage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.EnsureNoOpenFiles	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.ValidateFile	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMFile.ValidatePageNumber	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise; WaitFile is the wait for the disk before a message counts as taken: write_atomic now syncs too
-VMIO.VMIO	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.ReadPage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.WritePageToFS	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.InitializeVMIO	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.FinalizeVMIO	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.ValidatePageAddress	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.DoReads	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.FSReadComplete	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.FSWriteComplete	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMIO.ValidateAddressAndAcquireCache	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.VMPageOps	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.Mark	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.Start	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.Wait	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.MarkStart	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.StartWait	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.MarkStartWait	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.AcquireValidatedPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageOps.CheckReadOnly	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageMgr.VMPageMgr	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageMgr.AcquirePage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageMgr.ReleasePage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-VMPageMgr.WaitUntilStable	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-LogDisplayImpl.LogDisplayImpl	sds14,sds12	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.GetLogByName	sds14,sds12~	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.GetHandle	sds14,sds12~	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.DeleteHandle	sds14,sds12~	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.DeleteLocked	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.RegisterStatistic	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.RemoveStatistic	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.EnumerateStatistics	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.ReadStatistic	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.Displayer	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-LogDisplayImpl.UpdateHouses	sds14	differs	registry of store counters (highest, lowest, now) sampled every 5 s for a debugger's display; nothing in the Executive or a protocol reads it
-CompactorImpl.CompactorImpl	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.RunCompactor	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.SuspendCompactor	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.AbortCompactor	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.GapExists	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Run	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Suspend	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.GrabIt	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.ReleaseIt	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Abort	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.GrabIt#2	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Force	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.SetValues	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.GetValues	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.SleepStatistics	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.NextCycleAt	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.List	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.FindCtx	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.GetHeapInfo	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.CompactorStart	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.CompactorPause	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Sleep	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.ComputeSleepTime	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Start	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.FindObject	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.Flush	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.SetHeader	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.TerminatePage	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.RestartStoppedObj	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-CompactorImpl.CompactorInternal	sds14	differs	moves objects together to win back heap pages, and logs pages freed; SQLite reuses free pages itself
-ObjectDirImpl.ObjectDirImpl	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.GetDirPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.InitPage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.NewObject	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.FindData	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.ReleaseData	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.ObjectBase	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.UseObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.FreeObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.CheckObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.Enumerate	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.MostRecentOfType	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.FindObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.ReportDofpc	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.MoveObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.GetObjectState	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.AddToFreeList	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.RestartObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.DefineObject	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.InitObjectDir	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ObjectDirImpl.TidyObjectDir	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.Reader	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.ReadData	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.CheckObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.CopyReader	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.GetReaderOffset	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.SetReaderOffset	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.GetReaderObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.GetReaderOddByte	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.SetReaderOddByte	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.Reset	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.StopReader	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Reader.RestartReader	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.ReaderAlloc	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.StartRead	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.EndRead	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.StopAllReaders	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.RestartAllReaders	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.CreateReaderStream	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.DeleteReaderStream	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.ExtractReaderHandle	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.StreamFromReader	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.GetData	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.DescribeMisc	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.FreeData	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.GetBlock	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.GetReadIndex	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-ReaderAlloc.SetReadIndex	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.Writer	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.InitPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.CheckPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.StartWrite	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.MonitoredOps	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.EndWrite	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.SubEndWrite	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.MonitoredOps#2	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.VerifyObject	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.RecordOddLength	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.AbandonWrite	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.RemoveFromChain	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.GetWriterOffset	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.SetWriterOffset	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.SuspendWriters	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.CloseToReader	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.MakeItAReader	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.HasOdd	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.AbandonWriterStream	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.CreateWriterStream	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.DeleteWriterStream	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.ExtractWriterHandle	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.ReaderFromWriter	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.StreamFromWriter	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.PutData	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.DescribeMisc	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.PutBlock	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.WriteData	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.GetWriteIndex	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-Writer.SetWriteIndex	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.StableStorageImpl	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.Address	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.Segment	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.FindSegment	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.RecordAllocation	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.FirstSegment	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.InsertFirstSegment	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.EnlargeHeap	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.AddPagesToHeap	sds14,sds12	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.StopWriters	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.AddPagesToHeapInternal	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.NextPage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.EmptyPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.NewWriterPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.InnerNewWriterPage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.NextWriterPage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.CommitObject	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.ObjectAbandoned	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.ClaimSinglePage	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.CommitedSinglePage	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.FreeSegment	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.AddToFreeList	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.BackUpHeap	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.DoSnapshot	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.StopWriters#2	sds14	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageImpl.GetClient	sds14,sds12~	differs	SDS's own object store (pages, object directory, readers and writers over one file); Drongo keeps this in SQLite and files. Read for texts, limits, durability and restart only, as none of it is visible to a client or administrator otherwise
-StableStorageRestart.StableStorageRestart	sds14,sds12~	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.StartChain	sds14	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.InitFreeMap	sds14	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.StartStableStorage	sds14	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.ReadSegments	sds14	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.GetValue	sds14,sds12~	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.StartClient	sds14,sds12~	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.Restore	sds14,sds12~	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.CleanUp	sds14,sds12~	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.ActualDataRestore	sds14	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.RestoreHeapBits	sds14	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-StableStorageRestart.DestroyClient	sds14,sds12~	differs	opens the heap at start and drops what was never committed; SQLite does the first, mail::Store::collect_unplaced the second
-MCHBitmapImpl.MCHBitmapImpl	sds14,sds12	differs	free page map of the heap; SQLite keeps its own
-MCHBitmapImpl.FindFree	sds14	differs	free page map of the heap; SQLite keeps its own
-MCHBitmapImpl.Set	sds14	differs	free page map of the heap; SQLite keeps its own
-MCHBitmapImpl.Test	sds14	differs	free page map of the heap; SQLite keeps its own
-MCHBitmapImpl.Clear	sds14	differs	free page map of the heap; SQLite keeps its own
-MCHBitmapImpl.Create	sds14	differs	free page map of the heap; SQLite keeps its own
-MCHBitmapImpl.Delete	sds14,sds12	differs	free page map of the heap; SQLite keeps its own
-LKAMImpl.LKAMImpl	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.CreateClient	sds14,sds12	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.CreateClientInternal	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.DestroyClient	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.AbortWaiters	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.GetKeysPerSegment	sds14,sds12	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.StartReader	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.EndReader	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.StartWriter	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.EndWriter	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.BumpClientCountLocked	sds14,sds12	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.GetNextKeys	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.MakeKeysNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.DestroyKeysNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.MakePageNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.FreePageNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.GetTempNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.GetCacheNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.FreeTempNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.MaybeSaveNode	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.Query	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.CopyKeys	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.BubbleSwap	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.AddKey	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.RemoveLastKey	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.RemoveKeys	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.CHNameToHash	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.GetChars	sds14	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
-LKAMImpl.LastChar	sds14,sds12~	differs	reader and writer locks per name in the heap; one lock on the SQLite connection does that
+NSFileSystem.NSFileSystem	sds14,sds12~	glue	module start: queue pointers and one page for reading past the end
+NSFileSystem.NSLogin	sds14,sds12~	differs	opens a filing session on the drawer "MCHCommon" of the heap's volume; Drongo opens files of the host
+NSFileSystem.NSLogout	sds14,sds12~	differs	one user of that session fewer; no session
+NSFileSystem.NSOpen	sds14,sds12~	differs	a file of the drawer by name, made when asked to, with its size; `Connection::open` does that
+NSFileSystem.NSAbandon	sds14,sds12~	differs	forgets an open file without writing; dropping the connection rolls back
+NSFileSystem.NSDestroy	sds14,sds12~	differs	deletes an open file; Drongo deletes only the folder of a message, `remove_dir_all`
+NSFileSystem.NSGetLength	sds14,sds12~	differs	the length as page and byte, under the lock; the operating system's
+NSFileSystem.NSGetLengthInternal	sds14,sds12~	differs	asks the file system once and remembers it; the operating system's as well
+NSFileSystem.NSSetLength	sds14	differs	shortens or lengthens a file and stops the service when the volume is full; SQLite answers `is_full` and rolls back
+NSFileSystem.NSExtend	sds14	differs	lengthens only when it is too short; SQLite grows its file by itself
+NSFileSystem.NSStartRead	sds14,sds12~	differs	queues the read of a page; the host reads at once
+NSFileSystem.NSStartWrite	sds14,sds12~	differs	queues the write of a page; SQLite writes at commit
+NSFileSystem.FindFile	sds14,sds12~	glue	an open file by name in the list
+NSFileSystem.InsertFile	sds14,sds12~	glue	puts one in that list
+NSFileSystem.MakePosition	sds14	glue	a byte count as page and byte
+NSFileSystem.RemoveFile	sds14	glue	takes one out of the list and closes it
+NSFileSystem.ValidateFile	sds14,sds12~	glue	an address that is no open file raises an error
+NSFileSystem.Destroy	sds14,sds12~	differs	after a write error tells all windows that the Mail Service must stop; Drongo answers the caller an error and stays up
+NSFileSystem.enumProc	sds14,sds12~	glue	finds the Mail Service among the Executive's clients
+NSFileSystem.PageIOProcess	sds14	differs	the process that does the queued reads and writes, and gives up for good on a failure; Drongo has none
+NSFileSystem.GetIORequest	sds14,sds12~	glue	the next request in that queue, or a wait
+NSFileSystem.RequestTransfer	sds14,sds12~	glue	a free place of a ring of four for a request
+NSFileSystem.ValidateFS	sds14,sds12~	glue	an address that is not the one file system raises an error
+NSFileSystem.InitializeFS	sds14	differs	the ring, two transfer processes and a watch on closing down; nothing to start
+NSFileSystem.InitDependency	sds14,sds12~	differs	watches GlobalView going idle or ending; Drongo gets its host's signal
+NSFileSystem.CheckIdle	sds14,sds12	differs	notes that GlobalView only goes idle, so files stay open; Drongo has no such state
+NSFileSystem.Terminate	sds14,sds12~	differs	closes the files at the end of GlobalView if all services are stopped; `stop` waits for them
+NSFileSystem.Finalize	sds14,sds12~	differs	ends the transfer processes and closes the files; a drop
+NSFileSystem.Release	sds14,sds12~	glue	wakes who waits so that they end
+NSFileSystem.CloseFile	sds14,sds12~	glue	closes every file in the list
+NSFileSystem.CheckIfAllStopped	sds14,sds12~	differs	asks each service's status before that; Drongo stops them itself
+NSFileSystem.ListClient	sds14,sds12~	glue	one service's status, 2 is stopped
+NSFileSystem.SetIdle	sds14,sds12~	glue	the note that it only goes idle
+NSFileSystem.FinalizeFS	sds14,sds12~	differs	the same end when a tool unloads the service; nothing is unloaded in Drongo
+NSFileSystem.WritePageToFile	sds14,sds12~	differs	writes one page and waits until it is done; a commit is on disk when it returns
+NSFileSystem.NotifyWhenDone	sds14,sds12~	glue	wakes that writer
+NSFileSystem.MakeAnOIBuffer	sds14	glue	one page of memory
+FileCommon.FileCommon	sds14,sds12	glue	a module start with nothing to do
+FileCommon.ComparePositions	sds14,sds12~	glue	less, equal or greater of two places given as page and byte
+FileCommon.IncrementPosition	sds14	glue	a place some bytes on, over pages of 512
+MCHVolumeImpl.MCHVolumeImpl	sds14,sds12~	glue	module start: the heap, the profile's name and whether debug output is on
+MCHVolumeImpl.GetAttributes	sds14	differs	whether the volume "DistSvcFiles" is open or known; Drongo's prefix is a folder and needs no volume
+MCHVolumeImpl.InitDistSvcDir	sds14,sds12~	differs	makes the volume when asked to at start; `Store::open` makes its folder
+MCHVolumeImpl.AddVolume	sds14	differs	makes the volume and the drawer "MCHCommon" in it; `create_dir_all` of msg stands for both
+MCHVolumeImpl.CheckLastCharProc	sds14,sds12~	glue	always yes, for the path parser
+MCHVolumeImpl.ClearWorkArea	sds14,sds12~	glue	frees AddVolume's names
+MCHVolumeImpl.CreateInitialVolume	sds14	differs	makes /opt/XSoft/SDS's folder first, then the volume, telling the shell window each step; Drongo tells only a failure
+MCHVolumeImpl.BroadcastVolErr	sds14	differs	the volume's errors by name to all windows; Drongo's error goes to the terminal that asked and the log
+MCHVolumeImpl.NSVolErrorProc	sds14,sds12~	differs	a volume that needs scavenging is scavenged at once; SQLite recovers its journal when it opens
+MCHVolumeImpl.ServiceScavenge	sds14,sds12~	differs	scavenges in a process of its own and waits for it; no scavenger in Drongo
+MCHVolumeImpl.ScavengerInternal	sds14,sds12~	differs	that process: the volume with a log file; no scavenger in Drongo to run
+MCHVolumeImpl.PostConfirm	sds14	glue	an empty answer to the scavenger's question
+MCHVolumeImpl.WaitFinish	sds14,sds12~	differs	waits for the scavenging process; none to wait for
+MCHVolumeImpl.DesktopPostProc	sds14,sds12~	glue	an empty hook for the desktop
+MCHVolumeImpl.Scavenge	sds14	differs	calls the file system's scavenger until it is through; a damaged prefix is restored from a backup instead
+MCHVolumeImpl.Cleanup	sds14,sds12~	glue	empties three texts of the scavenger
+MCHVolumeImpl.CheckandCreateScavDataDir	sds14	differs	keeps the folder of scavenger logs and drops the oldest; no such logs
+MCHVolumeImpl.ScavDirListProc	sds14,sds12~	differs	finds the oldest of those logs; no such logs to look through
+MCHVolumeImpl.GetUnixFile	sds14	glue	the log's file name in the host's characters
+MCHVolumeImpl.GetValue	sds14,sds12~	differs	reads "msLogging" from a profile file to see if debug output is wanted; `logging` is set by Set Logging
+MCHVolumeImpl.BroadcastMsg	sds14,sds12~	differs	writes a volume's step to the shell when that is on; no such output
+MCHVolumeImpl.PutVolErrOnShell	sds14,sds12~	differs	a volume error's type to the shell; Drongo's errors carry their own sentence
+MCHVolumeImpl.PrintStr	sds14,sds12~	glue	prints one text to the shell when debugging
+MCHVolumeImpl.OpenDistSvcDir	sds14	differs	opens the volume, scavenging or making it when it must; `Store::open` opens or makes and refuses a newer one
+MCHVolumeImpl.Cleanup#2	sds14	glue	frees OpenDistSvcDir's names
+VMControl.VMControl	sds14,sds12~	differs	starts the page cache and offers its hit rate as a statistic; none is shown in Drongo
+VMControl.InitializeVM	sds14,sds12~	differs	starts files, cache and page reads in turn, the first caller only; `Db::open` is all
+VMControl.FinalizeVM	sds14,sds12~	differs	ends them in turn with the last caller; dropping `Db` does
+VMCacheOps.VMCacheOps	sds14,sds12	glue	an empty start of the page table
+VMCacheOps.Release	sds14	differs	lets a page go, an error if nobody has it; a Rust borrow ends by itself
+VMCacheOps.Deactivate	sds14	differs	lets it go and drops it from the table as the last user; SQLite's cache decides
+VMCacheOps.UsePage	sds14	differs	a page to fill without reading it; SQLite's own for an INSERT
+VMCacheOps.RemapPage	sds14	differs	a cached page takes another place in a file; a commit writes to the log instead
+VMCacheOps.UnmapPage	sds14	differs	a cached page is forgotten unwritten; ROLLBACK
+VMCacheOps.InitializeVMCache	sds14	differs	both tables, sizes from "MS.profile"; no settings for a cache in Drongo
+VMCacheOps.FinalizeVMCache	sds14,sds12~	differs	frees both tables; the connection's end
+VMCacheOps.AddressToHandle	sds14	glue	the note about a page from its address
+VMCacheOps.HandleToAddress	sds14,sds12~	glue	a page's address from its note
+VMCacheOps.PageTableSize	sds14,sds12	glue	how many pages there are, for the memory they need
+VMCacheOps.LookupInHashTable	sds14	differs	a page by file and number; SQLite's pager
+VMCacheOps.EnterInHashTable	sds14	differs	puts a page in and counts it for its file; SQLite's pager again
+VMCacheOps.RemovePageFromTables	sds14,sds12	differs	out of the table, no file any more; also the pager's
+VMCacheOps.RemoveFromHashTable	sds14	differs	takes it out of its chain, an error when it is missing; pager
+VMCacheOps.Hash	sds14,sds12~	glue	file and number folded into the table's size
+VMCacheOps.ValidateAddress	sds14,sds12~	differs	an error for a closed file or a page beyond 0x7FFFE; SQLite checks its page numbers
+VMCacheOps.MarkPageUsableAndRelease	sds14,sds12~	glue	a page is ready for others
+VMCacheOps.GetValue	sds14	differs	one number from "MS.profile", or the value given with the call; no such file
+VMCacheOps.GetTableSizes	sds14,sds12~	differs	"pageTableSize", 256 without one, and "hashTableSize", 97; SQLite's 2 MB for each connection
+VMCacheOps.IncrementFileUseCount	sds14	glue	one cached page more for a file
+VMCacheOps.DecrementFileUseCount	sds14	glue	one cached page fewer for a file
+VMCacheMgr.VMCacheMgr	sds14,sds12	glue	an empty start of the page cache
+VMCacheMgr.Initialize	sds14,sds12~	differs	its storage, on the way in from outside; inside SQLite in Drongo
+VMCacheMgr.InitializeVMCacheMgr	sds14,sds12~	differs	the cache's lock and hand set; inside SQLite in Drongo
+VMCacheMgr.FinalizeVMCacheMgr	sds14	differs	an error if a page is still used at the end; inside SQLite in Drongo
+VMCacheMgr.AcquireCache	sds14,sds12~	differs	takes the cache's lock; inside SQLite in Drongo
+VMCacheMgr.ReleaseCache	sds14,sds12~	differs	gives it back and wakes the next; inside SQLite in Drongo
+VMCacheMgr.ReleaseVMCache	sds14,sds12~	differs	the same for callers outside; inside SQLite in Drongo
+VMCacheMgr.AllocateCacheSlot	sds14	differs	a place for a page: a new one, or one whose page goes; inside SQLite in Drongo
+VMCacheMgr.EnumerateCachePagesInFile	sds14	differs	each cached page of one file to a caller; inside SQLite in Drongo
+VMCacheMgr.DestroyAllCachePagesInFile	sds14	differs	drops a deleted file's pages unwritten; inside SQLite in Drongo
+VMCacheMgr.EnumerateCacheSlots	sds14,sds12~	differs	all places from the hand round; inside SQLite in Drongo
+VMCacheMgr.LiberateCacheSlot	sds14	differs	writes a changed page first when its place is taken; inside SQLite in Drongo
+VMCacheMgr.FindPotentialVictim	sds14	differs	an empty place, else one not used lately, else a changed one; inside SQLite in Drongo
+VMCacheMgr.CheckSlot	sds14	differs	how fit a place is to be taken; inside SQLite in Drongo
+VMCacheMgr.AgeSlot	sds14	differs	takes a place's "used lately" away; inside SQLite in Drongo
+VMCacheMgr.InitializeStorage	sds14,sds12~	differs	both levels of the cache's memory; inside SQLite in Drongo
+VMCacheMgr.FinalizeStorage	sds14,sds12~	differs	frees both levels; inside SQLite in Drongo
+VMCacheMgr.InitializeNodeLevel	sds14,sds12~	differs	zones for the notes about pages and files; inside SQLite in Drongo
+VMCacheMgr.FinalizeNodeLevel	sds14,sds12~	differs	frees those zones; inside SQLite in Drongo
+VMCacheMgr.InitializePageLevel	sds14	differs	memory for all pages in one piece; inside SQLite in Drongo
+VMCacheMgr.FinalizePageLevel	sds14,sds12~	differs	gives that piece back; inside SQLite in Drongo
+VMCacheMgr.AddressToPage	sds14,sds12	differs	a cached page's number from its address; inside SQLite in Drongo
+VMCacheMgr.PageToAddress	sds14,sds12~	differs	its address from its number; inside SQLite in Drongo
+VMFile.VMFile	sds14,sds12	glue	an empty start of the cached files
+VMFile.OpenFile	sds14	differs	a file by name, shared by its users, an error for a mode that differs; `Db` is made once and shared
+VMFile.CloseFile	sds14,sds12~	differs	writes what changed and closes for one user; commits have written it
+VMFile.AbandonFile	sds14,sds12~	differs	closes and forgets what changed; ROLLBACK forgets
+VMFile.DestroyFile	sds14,sds12~	differs	deletes the file with its pages; `erase` empties tables and keeps the file
+VMFile.GetFileLength	sds14,sds12~	differs	its length under the lock; `pages` asks the host
+VMFile.SetFileLength	sds14	differs	sets it and drops cached pages past the end; SQLite's file grows by itself
+VMFile.FlushTruncatedPage	sds14,sds12~	glue	which page that is, an error when it is in use
+VMFile.StartFileInternal	sds14,sds12~	differs	begins writing every changed page; the commit
+VMFile.StartPage	sds14,sds12~	glue	one of those pages
+VMFile.WaitFile	sds14,sds12~	differs	waits until all changed pages are on disk; a commit returns then
+VMFile.WaitFileInternal	sds14,sds12~	glue	the same with the lock held
+VMFile.WaitPage	sds14,sds12~	glue	one page of that wait
+VMFile.InitializeVMFile	sds14,sds12~	differs	logs in to the file system once; no file system of our own
+VMFile.FinalizeVMFile	sds14,sds12~	differs	logs out, an error while files are open; Rust's ownership sees to it
+VMFile.DoCloseDestroyOrAbandon	sds14	differs	the common end for close, delete and give up, for the last user; `Db`'s drop has one way
+VMFile.RemovePage	sds14,sds12~	glue	takes a page of that file out of the cache
+VMFile.EnsureNoOpenFiles	sds14	glue	an error if one is open for a user logging out
+VMFile.ValidateFile	sds14,sds12~	glue	an error for something that is no open file
+VMFile.ValidatePageNumber	sds14,sds12~	glue	an error for a page number of 0x7FFFF or more
+VMIO.VMIO	sds14,sds12	glue	an empty start of page reads and writes
+VMIO.ReadPage	sds14	differs	a page through the cache with some after it, counting hits; a SELECT
+VMIO.WritePageToFS	sds14	differs	writes one page, again if the file became longer meanwhile; the log at commit
+VMIO.InitializeVMIO	sds14	differs	offers the hit rate as statistic 1 when asked to; `Counts` has no such figure
+VMIO.FinalizeVMIO	sds14,sds12	glue	does nothing when page reads end
+VMIO.ValidatePageAddress	sds14	glue	whether a page is whole, the last one or past the end
+VMIO.DoReads	sds14	differs	starts reading the pages that are not cached; SQLite reads when it needs them
+VMIO.FSReadComplete	sds14,sds12~	glue	notes how a read went and frees the page for others
+VMIO.FSWriteComplete	sds14,sds12~	glue	notes how a write went, the page stays changed after an error
+VMIO.ValidateAddressAndAcquireCache	sds14	glue	checks file and page number, then takes the lock
+VMPageOps.VMPageOps	sds14,sds12	glue	an empty start of the page calls
+VMPageOps.Mark	sds14,sds12~	differs	a page has changed; an UPDATE tells SQLite
+VMPageOps.Start	sds14,sds12~	differs	begins to write a page if it changed; nothing before a commit
+VMPageOps.Wait	sds14,sds12~	differs	waits for a page's write and tries again after an error; a commit fails as a whole
+VMPageOps.MarkStart	sds14,sds12~	differs	changed, and begin to write; one step of a commit
+VMPageOps.StartWait	sds14,sds12~	differs	begin to write and wait; one step of a commit too
+VMPageOps.MarkStartWait	sds14,sds12~	differs	changed, and on disk before going on, which gives the heap its order of writes; the log's order in SQLite
+VMPageOps.AcquireValidatedPage	sds14,sds12~	glue	locks a page, an error when nobody holds it
+VMPageOps.CheckReadOnly	sds14,sds12~	glue	an error for changing a file opened to read
+VMPageMgr.VMPageMgr	sds14,sds12	glue	an empty start of page locks
+VMPageMgr.AcquirePage	sds14,sds12~	differs	locks one page and waits for whoever has it; Drongo locks the whole connection
+VMPageMgr.ReleasePage	sds14,sds12~	differs	unlocks a page and wakes who waits; the whole connection at once in Drongo
+VMPageMgr.WaitUntilStable	sds14,sds12~	differs	waits until a page is not being moved, an error if its write failed; commits return their errors
+LogDisplayImpl.LogDisplayImpl	sds14,sds12	glue	an empty start of the statistics keeper
+LogDisplayImpl.GetLogByName	sds14,sds12~	differs	a component's statistics by its name; the Mail Service's are one `Counts`
+LogDisplayImpl.GetHandle	sds14,sds12~	differs	the same, made when it isn't there, with a time of its own; `Counts` begins with the service
+LogDisplayImpl.DeleteHandle	sds14,sds12~	differs	a component's statistics go, and with the last one the process; ours go with the service
+LogDisplayImpl.DeleteLocked	sds14	differs	the unlinking for that
+LogDisplayImpl.RegisterStatistic	sds14	differs	a number, a count or a text under a key, by its address in the program; ours are fields, set by `received`, `routed` and the like
+LogDisplayImpl.RemoveStatistic	sds14	differs	takes a key away again; fields stay
+LogDisplayImpl.EnumerateStatistics	sds14	differs	every number of every component, for the statistics tool; `snapshot`
+LogDisplayImpl.ReadStatistic	sds14	differs	one number by component and key, for the Mail Service's own commands; `snapshot` and its field
+LogDisplayImpl.Displayer	sds14	differs	a process that looks at every number each 5 seconds; a `Level` is looked at whenever it changes
+LogDisplayImpl.UpdateHouses	sds14	differs	keeps the highest and lowest value seen of each; `Level::set` does so each time
+CompactorImpl.CompactorImpl	sds14	glue	an empty module start
+CompactorImpl.RunCompactor	sds14	differs	the public way in to Run; there is no compactor to run in Drongo
+CompactorImpl.SuspendCompactor	sds14	differs	does something while the compactor is held, or straight away when there is none; Drongo's writes hold the connection instead
+CompactorImpl.AbortCompactor	sds14	differs	ends it when a heap is closed; no such process here
+CompactorImpl.GapExists	sds14	differs	whether it has a free run of pages to write into; SQLite keeps its free pages in a list
+CompactorImpl.Run	sds14	differs	starts one compactor for a heap with settings of its own; nothing to start
+CompactorImpl.Suspend	sds14	differs	grabs it, does the work and lets it go even on an error; an error drops our `MutexGuard`
+CompactorImpl.GrabIt	sds14	differs	asks the compactor to pause and waits until it says so; as in any `Db::lock`
+CompactorImpl.ReleaseIt	sds14	differs	lets it run on; the guard's drop
+CompactorImpl.Abort	sds14	differs	tells it to end, waits for its process and frees its state; nothing to end
+CompactorImpl.GrabIt#2	sds14	differs	takes the state out of the list for that; no list either
+CompactorImpl.Force	sds14	differs	makes it go through the heap once without waiting; the restore does that by copying tables, `copy_tables`
+CompactorImpl.SetValues	sds14	differs	when it begins and how long it sleeps, by the part of the heap in use; no settings for SQLite's reuse of pages
+CompactorImpl.GetValues	sds14	differs	those settings, for a tool that shows them; nothing to show
+CompactorImpl.SleepStatistics	sds14	differs	how long it sleeps now and why; no sleeper
+CompactorImpl.NextCycleAt	sds14	differs	when it starts again; no cycle
+CompactorImpl.List	sds14	differs	each heap's compactor to a caller; none
+CompactorImpl.FindCtx	sds14	glue	the state that belongs to a heap
+CompactorImpl.GetHeapInfo	sds14	differs	pages of the heap and those in use, as Show Statistics gives them; `Store::pages` counts what the files take
+CompactorImpl.CompactorStart	sds14	differs	"Compactor" start in the log, then it waits for the order to go; no such line in our log
+CompactorImpl.CompactorPause	sds14	differs	stops between two pages when someone wants the heap; a transaction is never interrupted
+CompactorImpl.Sleep	sds14	differs	waits out the time between cycles, less when forced or when the heap fills; not needed
+CompactorImpl.ComputeSleepTime	sds14	differs	the fuller the heap, the shorter the sleep, none over the upper mark; not needed
+CompactorImpl.Start	sds14	differs	opens the first segment to read and a new one to write into; not needed
+CompactorImpl.FindObject	sds14	differs	the next piece in the heap whose object is alive, dead ones skipped; DELETE has freed the dead ones here
+CompactorImpl.Flush	sds14	differs	empties the rest of the last page written and notes how far it came; not needed
+CompactorImpl.SetHeader	sds14	differs	a piece's header (object, page number, length) at its new place; rows have no headers to move
+CompactorImpl.TerminatePage	sds14	differs	writes the full page before the directory points into it, so a crash loses nothing; SQLite's journal gives that
+CompactorImpl.RestartStoppedObj	sds14	differs	lets the readers of a moved object go on; a reader here holds the lock instead
+CompactorImpl.CompactorInternal	sds14	differs	the loop: copies live pieces to the front, frees whole segments, logs pages "freed by compactor"; SQLite reuses free pages without moving anything
+ObjectDirImpl.ObjectDirImpl	sds14,sds12	glue	an empty start of the object directory
+ObjectDirImpl.GetDirPage	sds14,sds12~	differs	a page of the directory, the last one kept at hand; rows are found by SQLite
+ObjectDirImpl.InitPage	sds14	differs	a new directory page as a chain of 42 free entries; SQLite adds pages
+ObjectDirImpl.NewObject	sds14	differs	takes a free entry and gives it to a new object being written; `last_insert_rowid`
+ObjectDirImpl.FindData	sds14	differs	an entry by its page and place, a place past 41 is an error; a row by its id
+ObjectDirImpl.ReleaseData	sds14,sds12~	differs	lets go of a page after changing an entry; the end of a statement
+ObjectDirImpl.ObjectBase	sds14,sds12~	differs	where an object begins in the heap, an error when it is not in use; SQLite's tree finds it
+ObjectDirImpl.UseObject	sds14,sds12~	differs	one more use of an object, so that it is kept; a message has its `deliveries`, one a mailbox
+ObjectDirImpl.FreeObject	sds14,sds12~	differs	one use fewer, and the object goes with the last; a message goes when no mailbox or queue has it: `collect`
+ObjectDirImpl.CheckObject	sds14,sds12~	differs	whether a number still names an object; a query that finds no row
+ObjectDirImpl.Enumerate	sds14	differs	every object of a type to a caller, by which the queues are found again after a start; a SELECT over a queue's table
+ObjectDirImpl.MostRecentOfType	sds14,sds12~	differs	the newest object of a type and owner, as the last list of mailboxes; a table holds one state only
+ObjectDirImpl.FindObject	sds14,sds12~	differs	compares time and owner of each for that; no older states to choose from
+ObjectDirImpl.ReportDofpc	sds14,sds12~	glue	how far the compactor came, for the next start
+ObjectDirImpl.MoveObject	sds14,sds12~	differs	an object's new place, if the old one is still right; rows are not moved
+ObjectDirImpl.GetObjectState	sds14,sds12~	differs	an object's state in the log, for a developer; not in our log
+ObjectDirImpl.AddToFreeList	sds14,sds12~	differs	an entry back to the free chain, its counter one higher so that old numbers fail; AUTOINCREMENT gives no number twice
+ObjectDirImpl.RestartObject	sds14,sds12~	differs	at start: counts an object's uses anew; `collect` counts the rows each time
+ObjectDirImpl.DefineObject	sds14	differs	at start: enters an object found in the heap; nothing to enter
+ObjectDirImpl.InitObjectDir	sds14	differs	a new directory file for each start, made from the heap; SQLite's tables are kept
+ObjectDirImpl.TidyObjectDir	sds14,sds12~	differs	at start: frees objects nobody took into use, which a crash left; `collect_unplaced`
+Reader.Reader	sds14,sds12	glue	an empty start of the object reader
+Reader.ReadData	sds14	differs	bytes of an object into a block, over page ends, after checking the page is the object's; a message part is read whole
+Reader.CheckObject	sds14,sds12~	glue	whether the page's object number is the reader's
+Reader.CopyReader	sds14,sds12~	glue	a second reader at the same place
+Reader.GetReaderOffset	sds14,sds12~	glue	the reader's place in bytes
+Reader.SetReaderOffset	sds14,sds12~	glue	moves it, page by page
+Reader.GetReaderObject	sds14,sds12~	glue	whose object it reads
+Reader.GetReaderOddByte	sds14,sds12~	glue	whether it stands inside a word
+Reader.SetReaderOddByte	sds14,sds12~	glue	puts it inside a word
+Reader.Reset	sds14,sds12~	differs	finds the page again after the compactor moved the object; parts are not moved
+Reader.StopReader	sds14,sds12	differs	holds the reader while its object is moved; not needed with files
+Reader.RestartReader	sds14,sds12~	differs	lets it go on; not needed either
+ReaderAlloc.ReaderAlloc	sds14,sds12	glue	an empty start of the reader pool
+ReaderAlloc.StartRead	sds14,sds12~	differs	a reader on an object, counted as one use of it, taken from a pool; `part` opens the file
+ReaderAlloc.EndRead	sds14,sds12~	differs	lets the object go and keeps the reader for the next; the file closes when it is read
+ReaderAlloc.StopAllReaders	sds14	differs	holds the readers of an object the compactor moves; a part stays in its place
+ReaderAlloc.RestartAllReaders	sds14	differs	lets them go on at the new place; nor is this needed
+ReaderAlloc.CreateReaderStream	sds14	differs	a byte stream over a reader; `part` gives the bytes
+ReaderAlloc.DeleteReaderStream	sds14,sds12~	glue	ends the reader under the stream
+ReaderAlloc.ExtractReaderHandle	sds14,sds12	glue	stream and reader are the same address
+ReaderAlloc.StreamFromReader	sds14,sds12	glue	a stream from a reader, at a place if one is given
+ReaderAlloc.GetData	sds14	differs	a number, text, name or time off the stream, the type said by the caller, an early end is an error; rows have typed columns
+ReaderAlloc.DescribeMisc	sds14	glue	which describer goes with each of those types
+ReaderAlloc.FreeData	sds14	glue	frees a text or name so read
+ReaderAlloc.GetBlock	sds14	glue	the stream's block read, with the end of the object as end of stream
+ReaderAlloc.GetReadIndex	sds14,sds12~	glue	the stream's place: words read and bytes inside one
+ReaderAlloc.SetReadIndex	sds14	glue	puts the stream at a place
+Writer.Writer	sds14,sds12	glue	an empty start of the object writer
+Writer.InitPage	sds14,sds12~	differs	a writer's next page with the object's header on it; a part's file has only its bytes
+Writer.CheckPage	sds14,sds12~	differs	a full page goes to disk before the next is taken; `write_atomic` syncs the whole part
+Writer.StartWrite	sds14,sds12~	differs	a new object and a page for it, with a line in the heap's log; `create` makes the row and the folder
+Writer.MonitoredOps	sds14	differs	puts the writer in the list and makes the object's entry; that row's id
+Writer.EndWrite	sds14	differs	closes the object, then counts it as written; rename in `write_atomic`
+Writer.SubEndWrite	sds14	differs	the last page's length and an end mark on it, then the page to disk; a file knows its length
+Writer.MonitoredOps#2	sds14,sds12~	differs	takes the writer off the list and wakes the backup if it waits; the lock's end
+Writer.VerifyObject	sds14	differs	reads an object again to see that it is whole, for a developer; nobody asks in Drongo
+Writer.RecordOddLength	sds14	differs	corrects the byte count of an object ending inside a word; files count bytes
+Writer.AbandonWrite	sds14,sds12~	differs	gives up an object and its pages; `collect` removes what was not placed
+Writer.RemoveFromChain	sds14,sds12~	glue	takes a writer out of the list, with a line in the heap's log
+Writer.GetWriterOffset	sds14,sds12~	glue	the writer's place in bytes
+Writer.SetWriterOffset	sds14	glue	moves it back to change what it wrote
+Writer.SuspendWriters	sds14,sds12~	differs	waits until nobody writes, then does something, as a backup needs; the backup reads one state of the database
+Writer.CloseToReader	sds14,sds12~	differs	ends a writer and reads the object from its start; `part` reads a file again
+Writer.MakeItAReader	sds14,sds12~	glue	the reader for that, before the object could go
+Writer.HasOdd	sds14,sds12~	glue	whether a place is inside a word
+Writer.AbandonWriterStream	sds14,sds12~	glue	the stream's way to give up
+Writer.CreateWriterStream	sds14,sds12~	glue	the stream's way to begin
+Writer.DeleteWriterStream	sds14,sds12~	glue	the stream's way to end
+Writer.ExtractWriterHandle	sds14,sds12	glue	stream and writer are the same address
+Writer.ReaderFromWriter	sds14,sds12~	glue	a reading stream made from a writing one
+Writer.StreamFromWriter	sds14	glue	a stream some bytes on, those before it filled with 0xFF for later
+Writer.PutData	sds14	differs	a number, text, name or time by its type; typed columns
+Writer.DescribeMisc	sds14	glue	the describer for each type to write
+Writer.PutBlock	sds14,sds12~	glue	the stream's block write
+Writer.WriteData	sds14	differs	bytes into the pages, a part's data page by page as it arrives; Drongo has the whole part in memory, 32 MB at most
+Writer.GetWriteIndex	sds14,sds12~	glue	the stream's place when writing
+Writer.SetWriteIndex	sds14	glue	puts the stream at a place, inside a word too
+StableStorageImpl.StableStorageImpl	sds14,sds12	glue	an empty start of the heap
+StableStorageImpl.Address	sds14	glue	the place in the file of a segment of six pages, by its number
+StableStorageImpl.Segment	sds14,sds12~	glue	the number of the segment a page belongs to
+StableStorageImpl.FindSegment	sds14	differs	the next free segment, near the last one first so that the file is read in order; SQLite chooses pages
+StableStorageImpl.RecordAllocation	sds14	differs	writes the chain of segments to its own file, "New segment #", so that a restart reads them in order; SQLite's journal keeps the order
+StableStorageImpl.FirstSegment	sds14,sds12~	differs	where the chain begins, for the compactor; no chain in Drongo
+StableStorageImpl.InsertFirstSegment	sds14,sds12~	differs	a free segment before all others, for the compactor to write into; no chain either
+StableStorageImpl.EnlargeHeap	sds14,sds12~	differs	Expand Database: stops compactor and writers and makes the file larger; SQLite's file grows by itself
+StableStorageImpl.AddPagesToHeap	sds14,sds12	glue	EnlargeHeap's middle, with its count of pages
+StableStorageImpl.StopWriters	sds14,sds12~	glue	EnlargeHeap's way to stop the writers
+StableStorageImpl.AddPagesToHeapInternal	sds14	differs	lengthens data and chain files and widens the bit map, back again when the volume is full; `is_full` is told to the caller
+StableStorageImpl.NextPage	sds14	differs	the page after one, in its segment or the next of the chain; a file's next bytes
+StableStorageImpl.EmptyPage	sds14,sds12~	differs	writes a page without objects; a new file is empty
+StableStorageImpl.NewWriterPage	sds14,sds12~	differs	a segment for a new writer, waiting for one if the heap is full; Drongo answers that there is no space
+StableStorageImpl.InnerNewWriterPage	sds14,sds12~	differs	the same with the lock held: fewer than three free segments wake the compactor and wait; no compactor to wait for
+StableStorageImpl.NextWriterPage	sds14	differs	a writer's next page, with a new segment after the fifth; the host's file system
+StableStorageImpl.CommitObject	sds14,sds12~	differs	the object counts from here on: its pages are on disk and its entry is made; the INSERT after `write_atomic`
+StableStorageImpl.ObjectAbandoned	sds14,sds12~	differs	gives back a segment whose object was given up; `collect` removes the folder
+StableStorageImpl.ClaimSinglePage	sds14	differs	one page at a time that small objects share; small rows share pages in SQLite
+StableStorageImpl.CommitedSinglePage	sds14,sds12~	differs	lets the next small object have that page; as above, SQLite's
+StableStorageImpl.FreeSegment	sds14	differs	takes a segment the compactor emptied out of the chain; no segments here
+StableStorageImpl.AddToFreeList	sds14	differs	marks it free, wakes waiting writers, logs "Segment #"; not in our log
+StableStorageImpl.BackUpHeap	sds14,sds12~	differs	holds compactor and writers and copies the heap to a stream; `write_backup`, a VACUUM INTO and the parts
+StableStorageImpl.DoSnapshot	sds14	differs	a copy of the chain at one moment, which the backup then follows; VACUUM reads one state of the database
+StableStorageImpl.StopWriters#2	sds14	differs	the copying: lengths, then every page of the chain; `write_backup` copies rows and files
+StableStorageImpl.GetClient	sds14,sds12~	glue	the last heap opened, for tools
+StableStorageRestart.StableStorageRestart	sds14,sds12~	glue	module start: zone and the profile's name
+StableStorageRestart.StartChain	sds14	differs	opens or makes "NAME.chain", one word a segment; Drongo has config.db and msg/ only
+StableStorageRestart.InitFreeMap	sds14	differs	walks the chain to know what is free, a segment met twice is an error; SQLite finds a corrupt page itself
+StableStorageRestart.StartStableStorage	sds14	differs	opens or makes "NAME.data" with empty pages; `Db::open`
+StableStorageRestart.ReadSegments	sds14	differs	reads the whole heap once at start to find the objects, whole ones only; `collect_unplaced` looks for what a crash left
+StableStorageRestart.GetValue	sds14,sds12~	differs	"msLogging" from the profile, for the heap's log; `logging`
+StableStorageRestart.StartClient	sds14,sds12~	differs	opens a heap with its log, statistics and directory, waits 15 seconds at most for pages; `Store::open`
+StableStorageRestart.Restore	sds14,sds12~	differs	"Initializing Heap for client" or "Restoring heap for client" in the log, makes the files anew and fills them from a backup; `restore_from` replaces rows in a transaction
+StableStorageRestart.CleanUp	sds14,sds12~	differs	gives the new files up when that fails; ROLLBACK keeps the old mail
+StableStorageRestart.ActualDataRestore	sds14	differs	reads the backup's pages into the data file; `copy_tables` and the parts after it
+StableStorageRestart.RestoreHeapBits	sds14	differs	reads the backup's chain into the chain file; no chain to restore
+StableStorageRestart.DestroyClient	sds14,sds12~	differs	closes the heap and deletes its three files, for Expunge; `erase`
+MCHBitmapImpl.MCHBitmapImpl	sds14,sds12	glue	an empty start of the bit maps
+MCHBitmapImpl.FindFree	sds14	differs	the first clear bit, through a second map of full words; the free page list is SQLite's
+MCHBitmapImpl.Set	sds14	differs	marks a segment of the heap as used, and a full word in the upper map; SQLite's
+MCHBitmapImpl.Test	sds14	differs	whether a segment is used, one beyond the map is not; SQLite's too
+MCHBitmapImpl.Clear	sds14	differs	marks a segment as free, the upper map as well; DELETE leaves that to SQLite
+MCHBitmapImpl.Create	sds14	differs	a map for a number of segments with its upper maps; there is none to make
+MCHBitmapImpl.Delete	sds14,sds12	glue	does nothing, so SDS leaves the map in memory
+LKAMImpl.LKAMImpl	sds14,sds12~	glue	module start: one client of its own that keeps a spare page
+LKAMImpl.CreateClient	sds14,sds12	differs	a list of keys (two words of a name's hash and a place) for a client, in a mode that lets the list grow at the front or fill gaps; SQLite's index on the name is that list
+LKAMImpl.CreateClientInternal	sds14,sds12~	differs	sets such a list up empty, its waits 10 and 30 ticks; an index needs no set-up beyond the schema
+LKAMImpl.DestroyClient	sds14	differs	wakes who waits, then gives the list's pages back; `Db` drops with its connection
+LKAMImpl.AbortWaiters	sds14,sds12~	differs	marks the list as going and wakes readers and writers; nobody waits on a `Db` that is being dropped
+LKAMImpl.GetKeysPerSegment	sds14,sds12	differs	125 keys fit a page of a list; SQLite decides that for an index
+LKAMImpl.StartReader	sds14,sds12~	differs	lets many read a list at once, not while one writes; Drongo's one `MutexGuard` serves readers too
+LKAMImpl.EndReader	sds14,sds12~	differs	the last reader wakes a waiting writer; the guard's drop does it
+LKAMImpl.StartWriter	sds14	differs	waits until nobody reads or writes, or is told no when it may not wait; `Db::lock` always waits
+LKAMImpl.EndWriter	sds14,sds12~	differs	wakes the next writer and all readers; the guard's drop again
+LKAMImpl.BumpClientCountLocked	sds14,sds12	glue	counts who holds one page of keys
+LKAMImpl.GetNextKeys	sds14,sds12~	glue	the next page of a list, held while it is looked at
+LKAMImpl.MakeKeysNode	sds14,sds12~	differs	a new page at the front when the others are full; SQLite splits its own pages
+LKAMImpl.DestroyKeysNode	sds14,sds12~	differs	takes an empty page out of the list; SQLite reuses it
+LKAMImpl.MakePageNode	sds14,sds12~	glue	three pages of memory for a node
+LKAMImpl.FreePageNode	sds14,sds12~	glue	those three pages back
+LKAMImpl.GetTempNode	sds14,sds12~	glue	the spare page, else a new one
+LKAMImpl.GetCacheNode	sds14,sds12~	glue	takes the spare page if it is there
+LKAMImpl.FreeTempNode	sds14,sds12~	glue	keeps a page as the spare, else frees it
+LKAMImpl.MaybeSaveNode	sds14,sds12~	glue	the test and store of that spare
+LKAMImpl.Query	sds14	differs	tries every key of equal hash, newest first, until the caller finds the object is the one; a query on the name itself needs no second look
+LKAMImpl.CopyKeys	sds14	differs	a copy of a page of keys, masked to compare only an organization or domain; a WHERE on those columns does that
+LKAMImpl.BubbleSwap	sds14	differs	a key that was found moves one place forward, so names in use are found sooner; an index is as quick for all
+LKAMImpl.AddKey	sds14	differs	adds a key at the front page or in the first gap; an INSERT
+LKAMImpl.RemoveLastKey	sds14	differs	drops the oldest key of a full cache; Drongo keeps no name cache
+LKAMImpl.RemoveKeys	sds14	differs	offers each key of a hash or place to the caller, to be kept, changed or taken out; an UPDATE or DELETE
+LKAMImpl.CHNameToHash	sds14,sds12~	differs	a hash of the object part with the last characters of domain and organization; names are compared whole by `equivalent`
+LKAMImpl.GetChars	sds14	differs	folds one character of the object into 32 bits of that hash; no hash of ours needs it
+LKAMImpl.LastChar	sds14,sds12~	glue	the last character of a text, 0 without one
 NSFileSystem.NSSetLength@sds12	sds12	todo	module n/a: Mail Service file system on UNIX files
 NSFileSystem.NSExtend@sds12	sds12	todo	module n/a: Mail Service file system on UNIX files
 NSFileSystem.MakePosition@sds12	sds12	todo	module n/a: Mail Service file system on UNIX files
@@ -2378,9 +2378,9 @@ MSStatsImpl.NoteDelay@sds12	sds12	todo	module checked: delay and message-length 
 MSStatsImpl.NoteMessageLength@sds12	sds12	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
 MSStatsImpl.ReadMessageLengths@sds12	sds12	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
 MSStatsImpl.LongPercent@sds12	sds12	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSCommandExtrasImpl.SetPendingQTimeout	sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.processor	sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
-MSCommandExtrasImpl.ShowPendingQTimeout	sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.SetPendingQTimeout	sds12	todo	only in SDS 12, whose code is not decompiled yet: SetPendingQTimeout
+MSCommandExtrasImpl.processor	sds12	todo	only in SDS 12, whose code is not decompiled yet: processor
+MSCommandExtrasImpl.ShowPendingQTimeout	sds12	todo	only in SDS 12, whose code is not decompiled yet: ShowPendingQTimeout
 MSCommandExtrasImpl.SetParameterCommand@sds12	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
 MSCommandExtrasImpl.ShowParameterCommand@sds12	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
 MailboxImpl.RestartFile@sds12	sds12	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store

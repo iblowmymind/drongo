@@ -945,7 +945,7 @@ MSFormatConversionImplB.7	DistSvcConfig	match	a report says more than an old one
 MSFormatConversionImplB.22	DistSvcConfig	match	attribute 117 is the old body type: `new::OLD_BODY_TYPE`
 MSFormatConversionImplB.23	DistSvcConfig	match	the seventeen reasons onto 0, 2, 5, 7 and 8: `report::old_reason`
 MSFormatConversionImplB.16	DistSvcConfig	fixed	types 1 to 3 stay, 4 is 3, 0x15 is 0x1400; a second file or, after the body, another part doesn't fit (an_iso_6937_note_after_the_body_is_also_a_part_too_many)
-MSFormatConversionImplB.2	DistSvcConfig	match	a text by its key: `words`
+MSFormatConversionImplB.2	DistSvcConfig	match	a line of an old heading or report by its message key: `words`
 MSFormatConversionImplB.18	DistSvcConfig	match	decodes the new envelope and encodes it old: `envelope`
 MSFormatConversionImplB.49	DistSvcConfig	glue	frees both envelopes after that
 MSFormatConversionImplB.33	DistSvcConfig	differs	a queue file header in the older form, for going back to old software; Drongo's queue is its own database
@@ -991,11 +991,11 @@ MSFormatConversionImplC.27	DistSvcConfig	glue	frees the text on a failure
 MSFormatConversionImplC.10	DistSvcConfig	fixed	a report on a report is followed inwards (a_forwarded_report_on_a_report_names_whom_each_did_not_reach): `forwarded_header`
 MSFormatConversionImplC.29	DistSvcConfig	glue	frees the problems on a failure
 MSFormatConversionImplC.30	DistSvcConfig	glue	frees the envelope last looked at
-MSFormatConversionImplC.3	DistSvcConfig	match	a text by its key: `words`
+MSFormatConversionImplC.3	DistSvcConfig	match	a line about a forwarded message by its message key: `forwarded_header` has the words themselves
 MSFormatConversionImplC.12	DistSvcConfig	match	from, to, cc and reply-to lose what they share with the sender: `shown` in `forwarded_header`
 MSFormatConversionImplC.33	DistSvcConfig	fixed	domain and organization each compared by the Clearinghouse's rules (a_forwarded_name_in_the_senders_accented_domain_is_shown_without_it): `shown_name`
 MSFormatConversionImplD.0	DistSvcConfig	glue	module start, empty
-MSFormatConversionImplD.1	DistSvcConfig	match	a text by its key: `words`
+MSFormatConversionImplD.1	DistSvcConfig	match	a label of a new heading line by its message key: `new_header_lines` has the words themselves
 MSFormatConversionImplD.5	DistSvcConfig	match	gateway names, obsoletes, cross references, dates, importance, sensitivity, reply request: `new_header_lines`
 MSFormatConversionImplD.8	DistSvcConfig	match	a label and a date: `date`
 MSFormatConversionImplD.13	DistSvcConfig	glue	adds formatted characters to the note
