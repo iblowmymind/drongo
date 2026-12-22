@@ -677,18 +677,26 @@ impl Who {
 /// Simple credentials and their verifier, as a call carries them, for
 /// `who` (None: nobody).
 pub fn simple_credentials(w: &mut Writer, who: Option<&Who>) {
-    w.word(0);
-    match who {
-        Some(who) => {
-            let mut n = Writer::default();
-            who.name.write(&mut n);
-            let words: Vec<u16> = n.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect();
-            w.words(&words).words(&[who.key]);
-        }
-        None => {
-            w.words(&[]).words(&[]);
-        }
+    simple_claim(w, who);
+    simple_verifier(w, who);
+}
+
+/// Simple credentials alone.
+fn simple_claim(w: &mut Writer, who: Option<&Who>) {
+    let mut name = Writer::default();
+    if let Some(who) = who {
+        who.name.write(&mut name);
     }
+    let words: Vec<u16> = name.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect();
+    w.word(0).words(&words);
+}
+
+/// The verifier of simple credentials: the hashed password.
+fn simple_verifier(w: &mut Writer, who: Option<&Who>) {
+    match who {
+        Some(who) => w.words(&[who.key]),
+        None => w.words(&[]),
+    };
 }
 
 pub mod clearinghouse;

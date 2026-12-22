@@ -110,10 +110,42 @@ fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there(
     }
     assert_eq!(r.word().unwrap(), COURIER_SOCKET, "where to post: the Courier socket");
 
-    let reply = x.expedited(MAIL_SOCKET, ws(), &poll(1)).expect("a reject");
-    let mut r = Reader::new(&reply[10..]);
-    assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (1, 0, 2), "BeginPost needs a connection: noSuchProcedure");
+    let reply = x.expedited(MAIL_SOCKET, ws(), &poll(1)).expect("an error");
+    assert_eq!(reply[10..], [0, 3, 0, 0, 0, 6, 0, 0], "BeginPost needs a connection: OtherError use Courier");
+    let inbasket = Writer::default().long(0x55aa).word(2).word(3).word(3).word(0).word(0).long(18).word(2).word(1).done();
+    let reply = x.expedited(MAIL_SOCKET, ws(), &inbasket).expect("an error");
+    assert_eq!(reply[10..], [0, 3, 0, 0, 0, 8, 0, 0], "and so does Inbasket's Logon");
     assert!(without.expedited(MAIL_SOCKET, ws(), &poll(0)).is_none(), "no Mail Service, no answer");
+}
+
+/// SDS 14 GVDS `CHServerPacketExchanger`.
+#[test]
+fn an_expedited_clearinghouse_call_that_needs_a_connection_is_told_to_use_courier() {
+    let s = Services { clearinghouse: true, xns_organization: "Xerox".into(), xns_domain: "Dunnock".into(), ..Default::default() };
+    let x = Xns::for_services(&s).unwrap();
+    let ada = crate::chs::Name::new("Ada", "Dunnock", "Xerox");
+    let db = &x.programs.dir.db;
+    db.create_object(&ada).unwrap();
+    db.add_item(&ada, 10000, &[7; 100]).unwrap();
+    db.add_item(&ada, 10001, &[7; 400]).unwrap();
+    let call = |program: u32, version: u16, procedure: u16, args: &[u8]| {
+        let mut w = Writer::default();
+        w.long(1).word(courier::PEX_EXPEDITED_COURIER).word(3).word(3).word(0).word(9).long(program).word(version).word(procedure).bytes(args);
+        x.expedited(CLEARINGHOUSE_SOCKET, ws(), &w.done()).expect("an answer")[10..].to_vec()
+    };
+    let use_courier = [0, 3, 0, 9, 0, 1, 0, 4];
+    assert_eq!(call(2, 3, 2, &[]), use_courier, "CreateObject");
+    assert_eq!(call(2, 3, 1, &[]), use_courier, "ListDomainsServed has bulk data");
+    assert_eq!(call(127, 1, 30, &[]), use_courier, "the access lists");
+    let retrieve = |property: u32| {
+        let mut w = Writer::default();
+        ada.write(&mut w);
+        w.long(property);
+        crate::xns::client::simple_credentials(&mut w, None);
+        call(2, 3, 16, &w.done())
+    };
+    assert_eq!(retrieve(10000)[..4], [0, 2, 0, 9], "a small item comes back");
+    assert_eq!(retrieve(10001), use_courier, "one larger than a packet does not");
 }
 
 #[test]

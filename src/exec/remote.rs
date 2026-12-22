@@ -13,7 +13,8 @@ use super::{format, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::Run;
-use crate::xns::client::filing::{Failure, Filing, Handle};
+use crate::xns::authentication::Conversation;
+use crate::xns::client::filing::{Failure, Filing, Handle, Identity};
 use crate::xns::client::{clearinghouse, Who};
 use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
 use crate::xns::courier::{Outcome as Answer, Reader};
@@ -452,15 +453,14 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
     let Some((found, at)) = clearinghouse::locate(&server.client, &server.chs, &name, who.as_ref()) else {
         return Err(Unreached::Unknown);
     };
-    let mut filing = match caller {
-        Caller::User(_) => Filing::logon(&server.client, at, &found, who.as_ref()),
+    let identity = match caller {
+        Caller::User(_) => Identity::Simple(who),
         Caller::Server => {
             let me = Name::parse(&server.name(), &Name::default());
-            let own = crate::xns::authentication::own_credentials(&server.chs, &me, &found, at.host, server.clock_offset()).ok_or(Unreached::NoKey)?;
-            Filing::logon_with(&server.client, at, &found, &own)
+            Identity::Strong(Box::new(Conversation::own(&server.chs, &me, &found, at.host, server.clock_offset()).ok_or(Unreached::NoKey)?))
         }
-    }
-    .map_err(Unreached::Filing)?;
+    };
+    let mut filing = Filing::logon(&server.client, at, &found, identity).map_err(Unreached::Filing)?;
     let dir = if rest.is_empty() {
         0
     } else {

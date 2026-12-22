@@ -3,8 +3,9 @@
 //! remote directories, and the Clearinghouse's and the Mail Service's
 //! backups there.
 
-use super::{simple_credentials, Courier, Endpoint, Error, Reply, Who};
+use super::{Courier, Endpoint, Error, Reply, Who};
 use crate::chs::Name;
+use crate::xns::authentication::Conversation;
 use crate::xns::courier::{Reader, Writer};
 use crate::xns::filing::attributes::{from_v4, read_sequence, string_value, to_v4, write_sequence, Attribute, NAME, PATHNAME, VERSION};
 use crate::xns::idp::Addr;
@@ -59,8 +60,48 @@ pub type Handle = u32;
 pub struct Filing {
     courier: Courier,
     version: u16,
-    /// The session as calls carry it: token and verifier.
-    session: Vec<u8>,
+    /// The session's token.
+    token: [u8; TOKEN],
+    identity: Identity,
+}
+
+/// The bytes of a session's token.
+const TOKEN: usize = 4;
+
+/// Who a session's calls are from.  Each call carries the caller's own
+/// verifier beside the session's token: Services 11.2 checks it against
+/// the credentials of Logon on every call (NSFileCourierServerImpl
+/// CheckSessionAndVerifier), and an SDS server looks at the token alone.
+pub enum Identity {
+    /// Simple credentials; None is nobody.
+    Simple(Option<Who>),
+    Strong(Box<Conversation>),
+}
+
+impl Identity {
+    /// The credentials Logon carries, without their verifier.
+    fn credentials(&self) -> Vec<u8> {
+        match self {
+            Identity::Simple(who) => {
+                let mut w = Writer::default();
+                super::simple_claim(&mut w, who.as_ref());
+                w.done()
+            }
+            Identity::Strong(c) => c.credentials().to_vec(),
+        }
+    }
+
+    /// The verifier of the next call.
+    fn verifier(&mut self) -> Vec<u8> {
+        match self {
+            Identity::Simple(who) => {
+                let mut w = Writer::default();
+                super::simple_verifier(&mut w, who.as_ref());
+                w.done()
+            }
+            Identity::Strong(c) => c.verifier(),
+        }
+    }
 }
 
 fn answer(r: Reply) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
@@ -107,34 +148,34 @@ fn read_listing(bulk: &[u8], version: u16) -> Result<Vec<Vec<Attribute>>> {
 }
 
 impl Filing {
-    /// Log on to the File Service `service` at `at` as `who`.
-    pub fn logon(ep: &Arc<Endpoint>, at: Addr, service: &Name, who: Option<&Who>) -> Result<Filing> {
-        let mut credentials = Writer::default();
-        simple_credentials(&mut credentials, who);
-        Self::logon_with(ep, at, service, &credentials.done())
-    }
-
-    /// Log on with `credentials` and their verifier, as a call carries
-    /// them.
-    pub fn logon_with(ep: &Arc<Endpoint>, at: Addr, service: &Name, credentials: &[u8]) -> Result<Filing> {
+    /// Log on to the File Service `service` at `at`.
+    pub fn logon(ep: &Arc<Endpoint>, at: Addr, service: &Name, mut identity: Identity) -> Result<Filing> {
         let mut courier = Courier::open(ep, at)?;
-        let mut args = Writer::default();
-        service.write(&mut args);
-        let args = args.bytes(credentials).done();
         for version in [5, 4] {
+            let mut args = Writer::default();
+            service.write(&mut args);
+            let args = args.bytes(&identity.credentials()).bytes(&identity.verifier()).done();
             match courier.call(PROGRAM, version, 0, &args, None)? {
                 Reply::Reject { reason: 1, .. } => continue,
                 r => {
                     let (session, _) = answer(r)?;
-                    return Ok(Filing { courier, version, session });
+                    let token = session.first_chunk().copied().ok_or(Failure::Protocol)?;
+                    return Ok(Filing { courier, version, token, identity });
                 }
             }
         }
         Err(Failure::Protocol)
     }
 
+    /// The session as the next call carries it: the token, and the
+    /// caller's own verifier.
+    pub(super) fn session(&mut self) -> Vec<u8> {
+        [&self.token[..], &self.identity.verifier()].concat()
+    }
+
     fn call(&mut self, procedure: u16, args: &mut Writer, source: Option<&[u8]>) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
-        args.bytes(&self.session);
+        let session = self.session();
+        args.bytes(&session);
         let r = self.courier.call(PROGRAM, self.version, procedure, &args.done(), source)?;
         answer(r)
     }

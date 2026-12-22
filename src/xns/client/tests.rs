@@ -155,3 +155,59 @@ fn compare_databases_copies_what_each_clearinghouse_lacks_both_ways() {
     assert_eq!((again.pulled, again.pushed), (0, 0), "{again:?}");
     assert_eq!(again.differing, o.differing, "only the differences stay: the shared entry and each server's own entry");
 }
+
+#[test]
+fn each_filing_call_carries_the_callers_own_verifier() {
+    use super::filing::{Filing, Identity};
+    use crate::xns::authentication::{check_for, Conversation, Credentials, Freshness};
+    // Services 11.2 checks every call's verifier against the credentials
+    // of Logon (NSFileCourierServerImpl CheckSessionAndVerifier): what the
+    // server returned beside the token would be refused.
+    let a = server("verify-a", "1", "00-00-AA-00-00-5A", None);
+    let b = server("verify-b", "1", "00-00-AA-00-00-5B", Some(&hub(&a)));
+    let host = [0, 0, 0xAA, 0, 0, 0x5B];
+    let to = courier_at([0, 0, 0, 1], host);
+    let volume = Name::parse(&b.fs.volumes().unwrap()[0].name, &Name::default());
+    let ada = Name::new("Ada", "Drongo", "Xerox");
+    crate::xns::add_user(&b.chs, &ada, "secret", None, "Ada").unwrap();
+    let who = Who::new(ada.clone(), "secret");
+    let key = who.key;
+    let verifier = |session: Vec<u8>| {
+        let mut r = Reader::new(&session);
+        r.long().unwrap();
+        r.words().unwrap()
+    };
+    let mut simple = Filing::logon(&a.client, to, &volume, Identity::Simple(Some(who))).unwrap();
+    assert_eq!(verifier(simple.session()), [key], "the hashed password");
+    simple.logoff();
+
+    let dir = crate::xns::Directory { db: b.chs.clone(), server: volume.clone(), address: to, clock_offset: 0, counters: Arc::default() };
+    let own = Conversation::own(&b.chs, &ada, &volume, host, 0).expect("B keeps its volume's key");
+    let mut r = Reader::new(own.credentials());
+    r.word().unwrap();
+    let value = r.words().unwrap();
+    let mut strong = Filing::logon(&a.client, to, &volume, Identity::Strong(Box::new(own))).unwrap();
+    let mut last = 0;
+    for _ in 0..3 {
+        let c = Credentials::Strong { value: value.clone(), verifier: verifier(strong.session()) };
+        let agent = check_for(&dir, &c, &volume, Freshness::Around(60)).expect("a verifier of this conversation");
+        let stamp = u64::from_be_bytes(agent.stamp.unwrap());
+        assert!(stamp > last, "later than the call before");
+        last = stamp;
+    }
+    strong.logoff();
+}
+
+#[test]
+fn the_mail_management_and_filing_subset_programs_are_answered_and_listed() {
+    let a = server("programs-a", "1", "00-00-AA-00-00-6A", None);
+    let b = server("programs-b", "1", "00-00-AA-00-00-6B", Some(&hub(&a)));
+    b.enable_service(crate::catalog::Service::Mail).unwrap();
+    let mut c = Courier::open(&a.client, courier_at([0, 0, 0, 1], [0, 0, 0xAA, 0, 0, 0x6B])).unwrap();
+    for (program, low, high) in [(135, 2, 2), (1500, 1, 1)] {
+        let Reply::Reject { reason: 1, .. } = c.call(program, 9, 0, &[], None).unwrap() else { panic!("{program} is not exported") };
+        // And its own version is taken: only the arguments are wanting.
+        assert!(!matches!(c.call(program, low, 0, &[], None), Ok(Reply::Reject { reason: 0 | 1, .. })), "{program} version {low}");
+        assert_eq!(low, high);
+    }
+}

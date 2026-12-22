@@ -353,29 +353,68 @@ fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce
     Outcome::Return(w.done())
 }
 
-/// Strong credentials and their verifier, as a call carries them, for
-/// `initiator` to call `recipient` (at processor `host`), made here from
-/// the recipient's strong key in this server's own database as this
-/// server's Authentication Service would make them: how Drongo calls
-/// another server of a domain it keeps as itself.  None when the
-/// database has no strong key for the recipient.
-pub fn own_credentials(db: &crate::chs::Database, initiator: &Name, recipient: &Name, host: [u8; 6], clock_offset: i64) -> Option<Vec<u8>> {
-    let rkey = db.strong_key(&db.complete(recipient))?;
-    let ck = conversation_key();
-    let t = (crate::store::now_unix() + clock_offset + crate::xns::filing::tree::XEROX_EPOCH) as u32;
-    let mut sc = Writer::default();
-    sc.bytes(&ck).long(t.wrapping_add(CREDENTIALS_LIFE));
-    initiator.write(&mut sc);
-    let sealed = crypto::cbcc_encrypt(&rkey, &sc.done());
-    let mut stamp = [0u8; 8];
-    stamp[..4].copy_from_slice(&t.to_be_bytes());
-    for (s, h) in stamp.iter_mut().zip(host) {
-        *s ^= h;
+/// A strong conversation this server starts with another service: its
+/// credentials, and a verifier for each call.
+pub struct Conversation {
+    key: [u8; 8],
+    /// The credentials as a call carries them.
+    credentials: Vec<u8>,
+    recipient_host: [u8; 6],
+    clock_offset: i64,
+    /// The time and ticks of the last verifier.
+    last: (u32, u32),
+}
+
+impl Conversation {
+    /// The conversation of `initiator` with `recipient` (at processor
+    /// `host`), made here from the recipient's strong key in this server's
+    /// own database as this server's Authentication Service would make it:
+    /// how Drongo calls another server of a domain it keeps as itself.
+    /// None when the database has no strong key for the recipient.
+    pub fn own(db: &crate::chs::Database, initiator: &Name, recipient: &Name, host: [u8; 6], clock_offset: i64) -> Option<Conversation> {
+        let rkey = db.strong_key(&db.complete(recipient))?;
+        let key = conversation_key();
+        let mut sc = Writer::default();
+        sc.bytes(&key).long(xerox_now(clock_offset).wrapping_add(CREDENTIALS_LIFE));
+        initiator.write(&mut sc);
+        let sealed = crypto::cbcc_encrypt(&rkey, &sc.done());
+        let mut w = Writer::default();
+        w.word(1).word((sealed.len() / 2) as u16).bytes(&sealed);
+        Some(Conversation { key, credentials: w.done(), recipient_host: host, clock_offset, last: (0, 0) })
     }
-    let verifier = crypto::ecb_encrypt(&ck, stamp);
-    let mut w = Writer::default();
-    w.word(1).word((sealed.len() / 2) as u16).bytes(&sealed).word(4).bytes(&verifier);
-    Some(w.done())
+
+    pub fn credentials(&self) -> &[u8] {
+        &self.credentials
+    }
+
+    /// The verifier of the next call, as the call carries it: later than
+    /// the one before, since a recipient refuses one it has seen
+    /// (Services 11.2 AuthInitiatorImpl.11).
+    pub fn verifier(&mut self) -> Vec<u8> {
+        let now = xerox_now(self.clock_offset);
+        self.last = if now > self.last.0 { (now, 0) } else { (self.last.0, self.last.1.wrapping_add(1)) };
+        let mut stamp = [0u8; 8];
+        stamp[..4].copy_from_slice(&self.last.0.to_be_bytes());
+        stamp[4..].copy_from_slice(&self.last.1.to_be_bytes());
+        for (s, h) in stamp.iter_mut().zip(self.recipient_host) {
+            *s ^= h;
+        }
+        let mut w = Writer::default();
+        w.word(4).bytes(&crypto::ecb_encrypt(&self.key, stamp));
+        w.done()
+    }
+}
+
+fn xerox_now(clock_offset: i64) -> u32 {
+    (crate::store::now_unix() + clock_offset + crate::xns::filing::tree::XEROX_EPOCH) as u32
+}
+
+/// The credentials and verifier of a single call in a conversation of this
+/// server's own ([`Conversation::own`]).
+pub fn own_credentials(db: &crate::chs::Database, initiator: &Name, recipient: &Name, host: [u8; 6], clock_offset: i64) -> Option<Vec<u8>> {
+    let mut c = Conversation::own(db, initiator, recipient, host, clock_offset)?;
+    let verifier = c.verifier();
+    Some([c.credentials(), &verifier].concat())
 }
 
 /// The Authentication Service's well-known name.

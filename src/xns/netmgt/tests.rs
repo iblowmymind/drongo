@@ -126,9 +126,9 @@ fn procedure_5_lists_what_the_server_dispatches() {
         listed.push((program, low, high, name));
     }
     let numbers: Vec<u32> = listed.iter().map(|l| l.0).collect();
-    assert_eq!(numbers, [2, 127, 14, 10, 3, 30], "Clearinghouse, CHAccessControl, Authentication, Filing, GAP, Network Management; no mail, printing, Librarian or Adobe");
+    assert_eq!(numbers, [2, 127, 14, 10, 1500, 3, 30], "Clearinghouse, CHAccessControl, Authentication, Filing, FilingSubset, GAP, Network Management; no mail, printing, Librarian or Adobe");
     assert_eq!(listed[3], (10, 2, 6, "Filing".to_string()));
-    assert_eq!(listed[5], (30, 0, 0, "Network Management".to_string()));
+    assert_eq!(listed[6], (30, 0, 0, "Network Management".to_string()));
 }
 
 #[test]

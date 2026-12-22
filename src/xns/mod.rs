@@ -329,12 +329,30 @@ impl Dispatch for Caller<'_> {
     }
 }
 
+/// The calls answered on the Clearinghouse's and the Authentication
+/// Service's sockets.
+struct NameCalls<'a> {
+    programs: &'a Programs,
+    from: Addr,
+}
+
+impl Dispatch for NameCalls<'_> {
+    fn call(&self, call: &Call) -> Outcome {
+        match call.program {
+            clearinghouse::ACL_PROGRAM => clearinghouse::needs_courier(),
+            clearinghouse::PROGRAM if !clearinghouse::may_be_expedited(call.version, call.procedure) => clearinghouse::needs_courier(),
+            clearinghouse::PROGRAM => clearinghouse::in_a_packet(self.programs.call_from(call, Some(self.from))),
+            _ => self.programs.call_from(call, Some(self.from)),
+        }
+    }
+}
+
 /// The calls a Mail Service answers on the mail socket, as SDS 14's
 /// `MailTransportServerImpl.ExpeditedCheck` and
 /// `InbasketServerImpl.ExpeditedCheck` allow them: MailTransport ServerPoll
 /// (0) and version 4's MailPoll (7), Inbasket 1's MailCheck (6) and
-/// Inbasket 2's MailPoll (7).  Any other procedure needs a Courier
-/// connection.
+/// Inbasket 2's MailPoll (7).  Any other procedure is told to use
+/// Courier.
 struct MailPolls<'a>(&'a Programs);
 
 impl Dispatch for MailPolls<'_> {
@@ -342,7 +360,10 @@ impl Dispatch for MailPolls<'_> {
         match (call.program, call.procedure) {
             (mail::TRANSPORT, 0 | 7) | (mail::INBASKET, 6 | 7) => self.0.call(call),
             (mail::interserver::PROGRAM, p) if mail::interserver::expedited(call.version, p) => self.0.call(call),
-            (mail::TRANSPORT | mail::INBASKET | mail::interserver::PROGRAM, _) => Outcome::Reject(Reject::NoSuchProcedure),
+            (mail::TRANSPORT, _) if (4..=5).contains(&call.version) => mail::transport_needs_courier(),
+            (mail::INBASKET, _) if (1..=2).contains(&call.version) => mail::inbasket_needs_courier(),
+            (mail::TRANSPORT | mail::INBASKET, _) => self.0.call(call),
+            (mail::interserver::PROGRAM, _) => Outcome::Reject(Reject::NoSuchProcedure),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -470,11 +491,13 @@ impl Programs {
         ];
         if self.filing.is_some() {
             v.push(e(filing::PROGRAM, filing::VERSIONS, "Filing"));
+            v.push(e(filing::SUBSET_PROGRAM, filing::SUBSET_VERSIONS, "FilingSubset"));
         }
         if self.mail.is_some() {
             v.push(e(mail::TRANSPORT, (4, 5), "MailTransport"));
             v.push(e(mail::INBASKET, (1, 2), "Inbasket"));
             v.push(e(mail::interserver::PROGRAM, (2, 3), "MailInterserver"));
+            v.push(e(mail::netmgt::PROGRAM, (mail::netmgt::VERSION, mail::netmgt::VERSION), "MSNetMgt"));
         }
         v.push(e(gap::PROGRAM, (2, 3), "GAP"));
         if self.librarian.is_some() {
@@ -508,9 +531,11 @@ impl Programs {
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
             (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
             (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
+            (filing::SUBSET_PROGRAM, Some(f)) => f.call_subset(call.version, call.procedure, &call.args),
             (mail::TRANSPORT, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_transport(call.version, call.procedure, &call.args)),
             (mail::INBASKET, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_inbasket(call.version, call.procedure, &call.args)),
             (mail::interserver::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_interserver(call.version, call.procedure, &call.args)),
+            (mail::netmgt::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_netmgt(call.version, call.procedure, &call.args)),
             (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
@@ -733,7 +758,7 @@ impl Xns {
     /// Mail Service, its polls.
     fn expedited(&self, socket: u16, from: Addr, pex: &[u8]) -> Option<Vec<u8>> {
         match socket {
-            CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET => courier::expedited(pex, &Caller { programs: self.programs.as_ref(), from }),
+            CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET => courier::expedited(pex, &NameCalls { programs: self.programs.as_ref(), from }),
             MAIL_SOCKET if self.programs.mail.is_some() => courier::expedited(pex, &MailPolls(self.programs.as_ref())),
             _ => None,
         }

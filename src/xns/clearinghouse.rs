@@ -27,12 +27,45 @@ const UPDATE_ERROR: u16 = 4;
 const AUTHENTICATION_ERROR: u16 = 6;
 const LIST_NOT_FOUND: u16 = 7;
 const ACCESS_RIGHTS_INSUFFICIENT: u16 = 1;
+const USE_COURIER: u16 = 4;
 const OTHER: u16 = 5;
 /// Stream segments.
 const NEXT_SEGMENT: u16 = 0;
 const LAST_SEGMENT: u16 = 1;
 /// Names in one stream segment.
 const SEGMENT: usize = 100;
+
+/// The procedures an expedited (single packet) call reaches, as the
+/// `CHProtocol` table of SDS 14's GVX base marks them: RetrieveAddresses,
+/// LookupObject, ListProperties, RetrieveItem and 26.
+const EXPEDITED: [u16; 5] = [0, 4, 15, 16, 26];
+/// The most bytes of results one answer packet holds: an IDP packet's 576
+/// less its header, the Packet Exchange's, Courier's versions, and the
+/// message's type and transaction.
+const EXPEDITED_BYTES: usize = 576 - 30 - 6 - 4 - 4;
+
+/// CallError [useCourier]: what an expedited call that needs a connection
+/// gets, and one whose answer is larger than a packet (SDS 14 GVDS
+/// `CHServerPacketExchanger`: `ExpeditedCourierStubToServerMUXer`,
+/// `DispatchIt`, and `ExpeditedAccessControl` for every call of the
+/// access list program).
+pub fn needs_courier() -> Outcome {
+    Outcome::Abort { error: CALL_ERROR, args: Writer::default().word(USE_COURIER).done() }
+}
+
+/// Whether an expedited call may be made at all; another version is left
+/// to be refused as one.
+pub fn may_be_expedited(version: u16, procedure: u16) -> bool {
+    !(VERSIONS.0..=VERSIONS.1).contains(&version) || EXPEDITED.contains(&procedure)
+}
+
+/// The answer to an expedited call, if a packet holds it.
+pub fn in_a_packet(answer: Outcome) -> Outcome {
+    match answer {
+        Outcome::Return(b) if b.len() > EXPEDITED_BYTES => needs_courier(),
+        o => o,
+    }
+}
 
 impl Name {
     pub fn read(r: &mut Reader) -> Result<Name, Malformed> {

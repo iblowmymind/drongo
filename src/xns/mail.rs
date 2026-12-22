@@ -56,6 +56,7 @@ mod inbasket {
     pub const SESSION: u16 = 5;
     pub const SERVICE: u16 = 6;
     pub const TRANSFER: u16 = 7;
+    pub const OTHER: u16 = 8;
     pub const INDEX: u16 = 9;
     pub const IN_USE: u16 = 10;
 }
@@ -82,6 +83,17 @@ fn abort(error: u16, args: &[u16]) -> Outcome {
         w.word(*a);
     }
     Outcome::Abort { error, args: w.done() }
+}
+
+/// What an expedited MailTransport call to a procedure that needs a
+/// connection gets (SDS 14 `MailTransportServerImpl.ExpeditedCheck`).
+pub(super) fn transport_needs_courier() -> Outcome {
+    abort(transport::OTHER, &[0])
+}
+
+/// The same of Inbasket (`InbasketServerImpl.ExpeditedCheck`).
+pub(super) fn inbasket_needs_courier() -> Outcome {
+    abort(inbasket::OTHER, &[0])
 }
 
 /// ServiceError for an operation that may not start: serviceFull or

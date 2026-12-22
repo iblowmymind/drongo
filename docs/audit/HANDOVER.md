@@ -93,7 +93,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
 5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules). *Done 2026-12-20: even-parity byte is badKey, before the Clearinghouse is asked.*
 6. **Clearinghouse**: CHReader details, internal procedures, `CHPolicyImpl`, replication between
    servers; compare `Clearinghouse3_*` in scsx `Register` procedure by procedure. *Done 2026-12-20: compared against CHOps3; IsMember of an item is FALSE; CHPolicy limits read, not copied; replication recorded, not served.*
-7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`; *built 2026-12-21 in `src/xns/mail/netmgt.rs`, still to be exported from `src/xns/mod.rs`*),
+7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`; *built in `src/xns/mail/netmgt.rs` and exported*),
    the rest of program 30 (Drongo serves 1 and 2), 35 (`TomPImpl`).
 8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
    (34) procedures. *LogWatch done 2026-12-20: decoded from Services 11.2's `CourierServerLogWatch`
