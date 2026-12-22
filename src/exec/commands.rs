@@ -495,6 +495,10 @@ fn run_service(s: &mut Session) -> Outcome {
         match s.server.run_service(svc) {
             Ok(()) => {
                 s.say(&format!("{} run.", svc.name()))?;
+                if svc == Service::Clearinghouse {
+                    s.say("Done.  Clearinghouse database open.")?;
+                    s.say(super::chs::AVAILABLE)?;
+                }
                 if svc == Service::RemoteBatch {
                     super::rbs::on_start(s)?;
                 }
@@ -519,6 +523,7 @@ fn start_service(s: &mut Session) -> Outcome {
     for svc in pick(s, v, "No services are available to start.")? {
         s.say(&format!("Starting {}.", svc.name()))?;
         match s.server.start_service(svc) {
+            Ok(()) if svc == Service::Clearinghouse => s.say(super::chs::AVAILABLE)?,
             Ok(()) if svc == Service::RemoteBatch => super::rbs::on_start(s)?,
             Ok(()) if svc == Service::Gateway => super::gws::on_start(s)?,
             Ok(()) if svc == Service::CommunicationsMonitoring => super::cms::on_start(s)?,
@@ -543,8 +548,10 @@ fn stop_service(s: &mut Session) -> Outcome {
             s.say(if stopped { "Mail Service has stopped." } else { "Command Cancelled" })?;
             continue;
         }
-        if let Err(e) = s.server.stop_service(svc) {
-            s.say(refusal(e))?;
+        match s.server.stop_service(svc) {
+            Ok(()) if svc == Service::Clearinghouse => s.say(super::chs::UNAVAILABLE)?,
+            Ok(()) => {}
+            Err(e) => s.say(refusal(e))?,
         }
     }
     Ok(())

@@ -792,329 +792,329 @@ CHMiscPolicyControls.DBPagesTotal	sds14	differs	Total pages of the heap as a val
 CHMiscPolicyControls.MUXHeap	sds14,sds12~	differs	Pages of the Courier heap as a value of program 142
 CHMiscPolicyControls.ObjectDate	sds14,sds12~	differs	Date the program was made, as a value of program 142
 CHMiscPolicyControls.RegisterAll	sds14	differs	Registers those values and the call counts of the client stub under their names for program 142
-ChSvcTop.ChSvcTop	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.BuildCommandsCache	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.EntryEnumProc	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ListObjectEnumProc	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.SortCache	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.FreeCommandsCache	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.InitCH	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.InitProcA	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.GrowDatabase	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
-ChSvcTop.CheckForProductFactoring	sds14,sds12	differs	Drongo's Expunge Service does it for every service; software options are out of scope (owner)
-ChSvcTop.RegisterCommands	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.HelpMakeCommand	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.FreeCommandArray	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+ChSvcTop.ChSvcTop	sds14,sds12~	glue	Module start: loads the texts of the option sheets' titles
+ChSvcTop.BuildCommandsCache	sds14	glue	Reads service types from the option file Clearinghouse.adf for the sheets of GlobalView; xns::KINDS is Drongo's list
+ChSvcTop.EntryEnumProc	sds14,sds12~	glue	Takes one entry of that file into the cache
+ChSvcTop.ListObjectEnumProc	sds14,sds12~	glue	Takes one kind of List Objects into the cache
+ChSvcTop.SortCache	sds14,sds12~	glue	Sorts the cache by its names
+ChSvcTop.FreeCommandsCache	sds14,sds12~	glue	Frees the cache's three lists
+ChSvcTop.InitCH	sds14,sds12~	match	Start of the program: database opened, conversation made, commands registered; Server::start of Drongo
+ChSvcTop.InitProcA	sds14,sds12~	differs	The service must live in CHServers:CHServers and not carry another server's name or one deleted within 30 days; Drongo's name is the one genesis was given, its database has no other server in it
+ChSvcTop.GrowDatabase	sds14,sds12~	glue	Allows the database six pages at a time up to the profile's size; SQLite grows alone
+ChSvcTop.CheckForProductFactoring	sds14,sds12	glue	Always yes in SDS 14
+ChSvcTop.RegisterCommands	sds14	match	Add, Change, Delete, List, Show and the rest: the same commands with one "Service" for all types; COMMANDS has the 11.2 terminal's command for each type, and SDS's moderator commands
+ChSvcTop.HelpMakeCommand	sds14,sds12~	glue	Makes the words of a help command
+ChSvcTop.FreeCommandArray	sds14,sds12~	glue	Frees an array of commands
 ChSvcTop.HelpCommand	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.HelpListObjects	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceExpunge	sds14	differs	Drongo's Expunge Service does it for every service; software options are out of scope (owner)
-ChSvcTop.DoIt	sds14,sds12~	differs	Drongo's Expunge Service does it for every service; software options are out of scope (owner)
-ChSvcTop.PrintAuthCallProblem	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.ChStatusProc	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.ConnectProc	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.ExecTermination	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.DisconnectProc	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.AlwaysAllowed	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.CHSInitialized	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.EnabledAndStopped	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.EnabledAndStarted	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.StartCHDatabase	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.StartProc	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.StopCHDatabase	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.ChangeServiceProfile	sds14	differs	database size and the service profile: SQLite grows by itself
-ChSvcTop.Cleanup	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
-ChSvcTop.ShowServiceProfile	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
-ChSvcTop.Cleanup#2	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
-ChSvcTop.ServiceStart	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.MakeCHAvailToNetwork	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.MakeCHUnavailToNetwork	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.ServiceStop	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcTop.CHAdminSignalHandler	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
-ChSvcTop.AnnounceCHS	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
-ChSvcAuthGlossImpl.ChSvcAuthGlossImpl	sds14,sds12	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
-ChSvcAuthGlossImpl.AuthProblemToWriter	sds14	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
-ChSvcAuthGlossImpl.CallProblemToWriter	sds14	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
-ChSvcAuthGlossImpl.NSUnknown	sds14	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
-ChSvcUtilities.ChSvcUtilities	sds14	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.EnumerateType	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.AppendToList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.AppendNameToList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.FreeNameList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.GetPropsForName	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.FreePropArray	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.ProcessorProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.VerifyName	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.NameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.PatternVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.VerifyNameOrPattern	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.MemberNameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.DomainNameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.DomainPatternVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.VerifyDomain	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.OrgNameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.OrgPatternVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.VerifyOrg	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.DescriptionVerifyProc	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.NameVerifyProcForAdd	sds14,sds12~	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.MemberNameVerifyProcForAdd	sds14,sds12~	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.DomainNameVerifyProcForAdd	sds14,sds12~	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.VerifyDomainForAdd	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.VerifyNameForAdd	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.HeadOrTailIsSpace	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.ContainContChar	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.ContainNonAscii	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
-ChSvcUtilities.LengthHint	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.GetChoice	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.GetChoices	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.FreeChoices	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.GetHostNumber	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.GetInteger	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.GetNetworkNumber	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.GetText	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.FreeText	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.GetXName	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.FreeXName	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.GetYesNo	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.ReadOnly	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.NoMoreInput	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.DoesntExistWarning	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.FullNameDoesntExistWarning	sds14	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.NameAlreadyRegistered	sds14	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.Cleanup	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.ReportRCError	sds14,sds12~	match	exec/chs.rs problem: Services 11.2's text for each problem
-ChSvcUtilities.DomainNameFromReader	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.EqualNames	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.EquivalentNames	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.HostToString	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.IsPattern	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.ScanReader	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.NameIsAnAlias	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.NameIsRegistered	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.NetToString	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
-ChSvcUtilities.ReturnCodeToString	sds14,sds12~	match	exec/chs.rs problem: Services 11.2's text for each problem
-ChSvcUtilities.NSUnknown	sds14	match	exec/chs.rs problem: Services 11.2's text for each problem
-ChSvcUtilities.GetCodeWhichString	sds14	match	exec/chs.rs problem: Services 11.2's text for each problem
-ChSvcUtilities.TypeName	sds14	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.GetNameFromCommandsCache	sds14	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.FlushEntireEntry	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.LookupAndDeserialize	sds14,sds12~	match	chs/mod.rs retrieve_item, set_item; xns/mod.rs address_item
-ChSvcUtilities.FreeEntry	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.DescriptionFor	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcUtilities.SerializeAndStore	sds14,sds12~	match	chs/mod.rs retrieve_item, set_item; xns/mod.rs address_item
-ChSvcUtilities.MakeAddressList	sds14,sds12~	match	chs/mod.rs retrieve_item, set_item; xns/mod.rs address_item
-ChSvcUtilities.FreeAddressList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.Expand	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.ExpandMsg	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.Print	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.PutLine	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.PutString	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.Broadcast	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.InUse	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcUtilities.ResetInUse	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
-ChSvcAddOrChangeMisc.ChSvcAddOrChangeMisc	sds14	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.AddAlias	sds14	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
-ChSvcAddOrChangeMisc.Cleanup	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.AddService	sds14,sds12~	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
-ChSvcAddOrChangeMisc.AddWorkstation	sds14,sds12~	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
-ChSvcAddOrChangeMisc.AddServer	sds14	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
-ChSvcAddOrChangeMisc.Cleanup#2	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.ChangeWorkstation	sds14,sds12~	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
-ChSvcAddOrChangeMisc.Cleanup#3	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.ProcessorProc	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.VerifyProc	sds14	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.ChangePassword	sds14	match	exec/chs.rs change_password: one's own, or anyone's in a domain one administers
-ChSvcAddOrChangeMisc.Cleanup#4	sds14	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
-ChSvcAddOrChangeMisc.invalidChar	sds14	differs	Services 11.2 asks for the password once and then Confirm new password?; the form's second field and its character check are not needed, the line editor takes printable ASCII only (exec/mod.rs edit)
-ChSvcAddOrChangeMisc.GetPassword	sds14,sds12~	differs	Services 11.2 asks for the password once and then Confirm new password?; the form's second field and its character check are not needed, the line editor takes printable ASCII only (exec/mod.rs edit)
-ChSvcAddOrChangeMisc.VerifyPassword	sds14,sds12~	differs	Services 11.2 asks for the password once and then Confirm new password?; the form's second field and its character check are not needed, the line editor takes printable ASCII only (exec/mod.rs edit)
-ChSvcAddOrChangeMisc.UserOk	sds14	match	exec/chs.rs change_password: one's own, or anyone's in a domain one administers
-ChSvcAddOrChangeUser.ChSvcAddOrChangeUser	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.AddUser	sds14	fixed	exec/chs.rs change_user, add_user (taken, find_kind); tests change_user_offers_what_the_user_has_and_waits_for_the_confirmation, a_new_name_that_is_an_alias_or_an_object_already_is_refused
-ChSvcAddOrChangeUser.Cleanup	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.invalidChar	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.GetPassword	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.VerifyPassword	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.ChangeUser	sds14	fixed	exec/chs.rs change_user, add_user (taken, find_kind); tests change_user_offers_what_the_user_has_and_waits_for_the_confirmation, a_new_name_that_is_an_alias_or_an_object_already_is_refused
-ChSvcAddOrChangeUser.Cleanup#2	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.ProcessorProc	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.VerifyProc	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
-ChSvcAddOrChangeUser.GetLastNameIndex	sds14,sds12~	match	xns/mod.rs add_user: where the last word starts
-ChSvcAddOrChangeUser.DoWarnings	sds14	fixed	exec/chs.rs change_user, add_user (taken, find_kind); tests change_user_offers_what_the_user_has_and_waits_for_the_confirmation, a_new_name_that_is_an_alias_or_an_object_already_is_refused
-ChSvcBackup.ChSvcBackup	sds14	differs	form set-up, file and storage release
-ChSvcBackup.ServiceBackup	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.Cleanup	sds14,sds12~	differs	form set-up, file and storage release
-ChSvcBackup.ServiceRestore	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.Cleanup#2	sds14,sds12~	differs	form set-up, file and storage release
-ChSvcBackup.CompleteRestoreTransaction	sds14	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.CleanupLocalFileTransfer	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.RestoreCallBack	sds14	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.DoStore	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.Copy	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.DeleteOlderCopies	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.DoRetrieve	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.FindMostRecentBackup	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.GetLatestVersion	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.EachFile	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.PrintReasonForFailure	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.PrintRestoreStatus	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.SetupFileTransfer	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
-ChSvcBackup.SetupLocalOnlyFileTransfer	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.CleanupFileTransfer	sds14,sds12~	differs	form set-up, file and storage release
-ChSvcBackup.CloseFile	sds14,sds12~	differs	form set-up, file and storage release
-ChSvcBackup.SetRestoreFlag	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.SetBackupFlag	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.TestRestoreFlag	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcBackup.TestBackupFlag	sds14	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
-ChSvcDatabase.ChSvcDatabase	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.AddDomain	sds14,sds12~	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.DoAddDomain	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.Cleanup	sds14,sds12~	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.DeleteDomain	sds14,sds12~	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.DoDeleteDomain	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.DescribeTimeAndUser	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.CleanupTimeAndUser	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.Cleanup#2	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.SetTimeDefaults	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.DescribeTimeParms	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.CleanupBuffer	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.PrintErrorMessage	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.CompareTime	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.SetValidityBoundaries	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.GetBoundariesMsg	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.PrintBoundariesWithMsg	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.ValuePropertyOp	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.CleanupBuffer#2	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.NotifySAsOfLastDeletion	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.Cleanup#3	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.CountRecipients	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.countNames	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.BuildRecipientList	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.addNameToList	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.SendAttributes	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.SendNote	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.ServiceCompare	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.Cleanup#4	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.AddOrgAndDomainToDatabase	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
-ChSvcDatabase.FlushOrg	sds14,sds12~	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
-ChSvcDatabase.SheKnowsTheOrgPassword	sds14,sds12~	differs	owner: organization passwords are never implemented
-ChSvcDatabase.MakePassword	sds14,sds12~	differs	owner: organization passwords are never implemented
-ChSvcDatabase.FormatString	sds14	differs	owner: organization passwords are never implemented
-ChSvcDatabase.StringFromBlock	sds14	differs	owner: organization passwords are never implemented
-ChSvcDelete.ChSvcDelete	sds14	differs	form set-up and storage release
-ChSvcDelete.DeleteAlias	sds14	fixed	exec/chs.rs delete_alias refuses a name that is no alias; test a_new_name_that_is_an_alias_or_an_object_already_is_refused
-ChSvcDelete.Cleanup	sds14,sds12~	differs	form set-up and storage release
-ChSvcDelete.DeleteObject	sds14	match	exec/chs.rs delete
-ChSvcDelete.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
-ChSvcGroups.ChSvcGroups	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.NotAModeratedGroupWarning	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcGroups.AddGroup	sds14	differs	the form's Moderated choice is Change Group Moderation's here (Services 11.2's Add Group does not ask); alias and object checks as taken(); test a_new_name_that_is_an_alias_or_an_object_already_is_refused
-ChSvcGroups.Cleanup	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.NullGroupEnumerator	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.AddMember	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
-ChSvcGroups.AddModerator	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcGroups.AddInternal	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
-ChSvcGroups.Cleanup#2	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.DeleteMember	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
-ChSvcGroups.DeleteModerator	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcGroups.DeleteInternal	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
-ChSvcGroups.Cleanup#3	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.ListMembers	sds14	match	exec/chs/groups.rs list_names
-ChSvcGroups.ListModerators	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcGroups.ListInternal	sds14	match	exec/chs/groups.rs list_names
-ChSvcGroups.Cleanup#4	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.PrintAnEntry	sds14	match	exec/chs/groups.rs list_names
-ChSvcGroups.ChangeGroupAccess	sds14	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
-ChSvcGroups.Cleanup#5	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.ChangeGroupModeration	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcGroups.Cleanup#6	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.DoNothing	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.NullGroupEnumerator#2	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.ShowGroup	sds14	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
-ChSvcGroups.Cleanup#7	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.PrintAccessList	sds14	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
-ChSvcGroups.EachSelfName	sds14,sds12~	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
-ChSvcGroups.EachAdminName	sds14,sds12~	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
-ChSvcGroups.NamesLeftInSelfList	sds14,sds12~	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
-ChSvcGroups.DoNothing#2	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.ChangeDomainAccess	sds14	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
-ChSvcGroups.Cleanup#8	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.IsLastAdmin	sds14,sds12~	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
-ChSvcGroups.ChangeOrgAccess	sds14	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
-ChSvcGroups.Cleanup#9	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.IsLastAdmin#2	sds14,sds12~	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
-ChSvcGroups.IsARegisteredGroup	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
-ChSvcGroups.DoNothing#3	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
-ChSvcGroups.ResolveAlias	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
-ChSvcList.ChSvcList	sds14	differs	form set-up and storage release
-ChSvcList.ListAliases	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.Cleanup	sds14,sds12~	differs	form set-up and storage release
-ChSvcList.PrintAlias	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.PutTypeList	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.ListDomains	sds14	match	exec/chs.rs list_domains, list_organizations
-ChSvcList.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
-ChSvcList.PrintADomain	sds14	match	exec/chs.rs list_domains, list_organizations
-ChSvcList.ListOrgs	sds14	match	exec/chs.rs list_domains, list_organizations
-ChSvcList.Cleanup#3	sds14,sds12~	differs	form set-up and storage release
-ChSvcList.PrintAnOrg	sds14,sds12~	match	exec/chs.rs list_domains, list_organizations
-ChSvcList.ListObjects	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.Cleanup#4	sds14,sds12~	differs	form set-up and storage release
-ChSvcList.PrintInfo	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.ListServices	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.Cleanup#5	sds14,sds12~	differs	form set-up and storage release
-ChSvcList.PrintInfo#2	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.ListHosts	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.Cleanup#6	sds14,sds12~	differs	form set-up and storage release
-ChSvcList.PrintInfo#3	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.EnumerateAndPrint	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.CallPrintProc	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcList.GetType	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcMisc.ChSvcMisc	sds14	differs	form set-up and storage release
-ChSvcMisc.Alert	sds14,sds12~	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
-ChSvcMisc.WaitForTrouble	sds14	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
-ChSvcMisc.ChangeDefault	sds14	match	exec/chs.rs change_default, show_default, show_status
-ChSvcMisc.Cleanup	sds14,sds12~	differs	form set-up and storage release
-ChSvcMisc.ShowDefault	sds14	match	exec/chs.rs change_default, show_default, show_status
-ChSvcMisc.ShowStatus	sds14	fixed	exec/chs.rs show_status says whether the service is started
-ChSvcMisc.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
-ChSvcMisc.PrintADomain	sds14	match	exec/chs.rs change_default, show_default, show_status
-ChSvcMisc.DescribeChsDbStatusReport	sds14,sds12~	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
-ChSvcMisc.GetDate	sds14,sds12~	match	exec/chs.rs change_default, show_default, show_status
-ChSvcMisc.RegisterEvent	sds14,sds12	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
-ChSvcMisc.ReportChsDbStatus	sds14	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
-ChSvcShow.ChSvcShow	sds14	differs	form set-up and storage release
-ChSvcShow.ShowServer	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.ShowService	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.ShowWorkstation	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.ShowNetworkHost	sds14	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.Cleanup	sds14,sds12~	differs	form set-up and storage release
-ChSvcShow.ShowUser	sds14	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
-ChSvcShow.AliasPrintProc	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.ShowDomain	sds14	fixed	Pages were a quarter of the object count; now (bytes + 5000) over 512 rounded up as ShowDomain_P360 adds 0x1587 and shifts by 9; the page sum itself has no test. Administrators and servers as before
-ChSvcShow.Cleanup#3	sds14,sds12~	differs	form set-up and storage release
-ChSvcShow.AdminProc	sds14,sds12~	match	exec/chs.rs show_domain, show_organization
-ChSvcShow.EachServer	sds14	match	exec/chs.rs show_domain, show_organization
-ChSvcShow.ShowOrg	sds14	match	exec/chs.rs show_domain, show_organization
-ChSvcShow.Cleanup#4	sds14,sds12~	differs	form set-up and storage release
-ChSvcShow.AdminProc#2	sds14,sds12~	match	exec/chs.rs show_domain, show_organization
-ChSvcShow.EachServer#2	sds14	match	exec/chs.rs show_domain, show_organization
-ChSvcShow.ShowSize	sds14	differs	Drongo's own estimate of the size; one Clearinghouse serves everything (no replication)
-ChSvcShow.GetServiceInfo	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.GetUserInfo	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
-ChSvcShow.WhoServes	sds14,sds12~	differs	Drongo's own estimate of the size; one Clearinghouse serves everything (no replication)
-ChSvcShow.EachServerName	sds14,sds12~	differs	Drongo's own estimate of the size; one Clearinghouse serves everything (no replication)
-ChSvcShowHostsAndPorts.ChSvcShowHostsAndPorts	sds14	differs	form set-up and storage release
-ChSvcShowHostsAndPorts.ShowHost	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.Cleanup	sds14,sds12~	differs	form set-up and storage release
-ChSvcShowHostsAndPorts.ShowRS232CPort	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
-ChSvcShowHostsAndPorts.ResolveGeneric	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.GetMainFrameHostInfo	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.GetPortInfo	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.GetLanguage	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.GetDeviceModel	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.GetOwningClientType	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-ChSvcShowHostsAndPorts.GetLineSpeed	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcTop.ServiceExpunge	sds14	differs	Expunge Clearinghouse Service destroys the database; in Drongo an administrator deletes chs/config.db or the prefix
+ChSvcTop.DoIt	sds14,sds12~	glue	Catches the signals of that expunge
+ChSvcTop.PrintAuthCallProblem	sds14,sds12~	glue	Prints the glossary's text of a call problem
+ChSvcTop.ChStatusProc	sds14,sds12~	match	Reports started or stopped to the Executive's list of services: Server::state
+ChSvcTop.ConnectProc	sds14	differs	Says "Logged on." in the window of the service; the 11.2 terminal and Drongo's logon say nothing
+ChSvcTop.ExecTermination	sds14,sds12~	glue	Frees what a session held
+ChSvcTop.DisconnectProc	sds14	differs	Says "Logged off." there; the 11.2 terminal and Drongo's logoff say nothing
+ChSvcTop.AlwaysAllowed	sds14,sds12~	glue	Guard that is always true, any() in chs.rs
+ChSvcTop.CHSInitialized	sds14,sds12~	match	Show Status works once the database is open; Drongo has it open before the Executive answers
+ChSvcTop.EnabledAndStopped	sds14,sds12~	differs	Guard of Expunge, which Drongo has not
+ChSvcTop.EnabledAndStarted	sds14,sds12~	match	Guard of the changing commands: Access::Enabled, in a context a stopped service does not give
+ChSvcTop.StartCHDatabase	sds14,sds12~	glue	Runs StartProc under the monitor
+ChSvcTop.StartProc	sds14,sds12~	match	Opens the database, making an empty one if there is none: Database::open makes the tables
+ChSvcTop.StopCHDatabase	sds14,sds12~	glue	Closes the database under the monitor
+ChSvcTop.ChangeServiceProfile	sds14	differs	Changes the description and the most pages the database may take; no size limit in Drongo, descriptions are changed by Change Clearinghouse Service's kin
+ChSvcTop.Cleanup	sds14,sds12~	glue	Frees that dialogue's strings
+ChSvcTop.ShowServiceProfile	sds14,sds12~	differs	Shows name, description and size limit; Show Status tells the size in use
+ChSvcTop.Cleanup#2	sds14,sds12~	glue	Closes the profile file
+ChSvcTop.ServiceStart	sds14	match	"Initializing Database." then "Starting Service."; the terminal's sentences of ChSvcTop entry 69 are used
+ChSvcTop.MakeCHAvailToNetwork	sds14	fixed	Says "Clearinghouse Service functions are now available to network." once started, which Drongo did not: commands.rs start_service and run_service, test a_stopped_service_is_started_again_and_list_services_shows_it; "already started" cannot come up, only stopped ones are offered
+ChSvcTop.MakeCHUnavailToNetwork	sds14	fixed	Says "Clearinghouse Service functions are now unavailable to the network." once stopped: commands.rs stop_service, test a_stopped_service_is_started_again_and_list_services_shows_it
+ChSvcTop.ServiceStop	sds14	match	Asks before stopping, then does it: stop_service in commands.rs asks "Stop immediately?" as the 11.2 terminal
+ChSvcTop.CHAdminSignalHandler	sds14,sds12~	glue	Names the database's signals for their catchers
+ChSvcTop.AnnounceCHS	sds14	match	Client of the Executive named "Clearinghouse Service", for short "CHS": catalog.rs name and acronym
+ChSvcAuthGlossImpl.ChSvcAuthGlossImpl	sds14,sds12	glue	Empty module start
+ChSvcAuthGlossImpl.AuthProblemToWriter	sds14	glue	Six sentences for the authentication problems at logon; exec's logon says those texts, the glossary has no protocol in it
+ChSvcAuthGlossImpl.CallProblemToWriter	sds14	glue	Fourteen sentences for failed calls to an Authentication Service elsewhere; Drongo asks its own in the process
+ChSvcAuthGlossImpl.NSUnknown	sds14	glue	"?(n)" for a number nobody knows
+ChSvcUtilities.ChSvcUtilities	sds14	glue	Module start
+ChSvcUtilities.EnumerateType	sds14,sds12~	match	All objects of one property in a domain, given a pattern: chs/mod.rs list_objects
+ChSvcUtilities.AppendToList	sds14,sds12~	glue	Enumeration call-back that appends a name
+ChSvcUtilities.AppendNameToList	sds14,sds12~	glue	Appends a copied name to a linked list
+ChSvcUtilities.FreeNameList	sds14,sds12~	glue	Frees that list of names
+ChSvcUtilities.GetPropsForName	sds14,sds12~	match	Properties an object has, under its real name if an alias was given: chs/mod.rs properties
+ChSvcUtilities.FreePropArray	sds14,sds12~	glue	Frees a list of properties
+ChSvcUtilities.ProcessorProc	sds14,sds12~	differs	Asks while the user types a name on the option sheet; the terminal asks after RETURN
+ChSvcUtilities.VerifyName	sds14	match	Full name with no controls or []<>#,;* and at most three parts: refusal in chs.rs, Typed::Name; characters beyond ASCII cannot be typed at Drongo's Executive
+ChSvcUtilities.NameVerifyProc	sds14,sds12~	glue	Calls it when the field is left
+ChSvcUtilities.PatternVerifyProc	sds14,sds12~	glue	The same for a pattern
+ChSvcUtilities.VerifyNameOrPattern	sds14,sds12~	match	A pattern may have * only in its first part: legal_name with Typed::Pattern
+ChSvcUtilities.MemberNameVerifyProc	sds14,sds12~	match	A member may be the everyone pattern: Typed::Member, which also takes *:*:* as the 11.2 terminal does; test a_member_may_be_everyone_in_a_domain_of_any_name
+ChSvcUtilities.DomainNameVerifyProc	sds14,sds12~	glue	Calls VerifyDomain when the field is left
+ChSvcUtilities.DomainPatternVerifyProc	sds14,sds12~	glue	Calls VerifyDomain for a pattern
+ChSvcUtilities.VerifyDomain	sds14	match	Domain and organization without the refused characters: ask_name for "Domain Name" in chs.rs
+ChSvcUtilities.OrgNameVerifyProc	sds14,sds12~	glue	Calls VerifyOrg when the field is left
+ChSvcUtilities.OrgPatternVerifyProc	sds14,sds12~	glue	Calls VerifyOrg for a pattern
+ChSvcUtilities.VerifyOrg	sds14	match	One part without the refused characters: ask_name for "Organization Name"
+ChSvcUtilities.DescriptionVerifyProc	sds14	match	A description of ASCII and Latin letters: the line editor in exec/mod.rs takes 0x20 to 0x7E only
+ChSvcUtilities.NameVerifyProcForAdd	sds14,sds12~	glue	Calls VerifyNameForAdd when the field is left
+ChSvcUtilities.MemberNameVerifyProcForAdd	sds14,sds12~	match	A new member's name or the everyone pattern: add_to in chs/groups.rs asks with Typed::Member
+ChSvcUtilities.DomainNameVerifyProcForAdd	sds14,sds12~	glue	Calls VerifyDomainForAdd when the field is left
+ChSvcUtilities.VerifyDomainForAdd	sds14	match	A new domain's name: add_domain in chs.rs asks with the same refused characters
+ChSvcUtilities.VerifyNameForAdd	sds14	match	A new name may not begin or end with a blank either: Typed::New, test a_new_name_may_not_begin_or_end_with_a_blank
+ChSvcUtilities.HeadOrTailIsSpace	sds14	match	First or last character a blank: refusal in chs.rs
+ChSvcUtilities.ContainContChar	sds14	match	A character below 0x20: legal_name in chs.rs
+ChSvcUtilities.ContainNonAscii	sds14	match	Above 0x7E but for accents and Latin letters: nothing above 0x7E reaches a prompt of Drongo
+ChSvcUtilities.LengthHint	sds14,sds12~	glue	Lines the option sheet will have
+ChSvcUtilities.GetChoice	sds14,sds12~	glue	Choice field of the option sheet, Session::choose_many and choose
+ChSvcUtilities.GetChoices	sds14,sds12~	glue	Field with several choices
+ChSvcUtilities.FreeChoices	sds14,sds12~	glue	Frees the choices made
+ChSvcUtilities.GetHostNumber	sds14,sds12~	glue	Processor number field
+ChSvcUtilities.GetInteger	sds14,sds12~	glue	Number field
+ChSvcUtilities.GetNetworkNumber	sds14,sds12~	glue	Network number field
+ChSvcUtilities.GetText	sds14,sds12~	glue	Text field
+ChSvcUtilities.FreeText	sds14,sds12~	glue	Frees a string if there is one
+ChSvcUtilities.GetXName	sds14,sds12~	glue	Name field
+ChSvcUtilities.FreeXName	sds14,sds12~	glue	Frees a name of three parts
+ChSvcUtilities.GetYesNo	sds14,sds12~	glue	Yes or no field
+ChSvcUtilities.ReadOnly	sds14,sds12~	glue	Field that only shows something
+ChSvcUtilities.NoMoreInput	sds14,sds12~	glue	Ends the sheet and asks for its confirmation
+ChSvcUtilities.DoesntExistWarning	sds14,sds12~	match	"Warning:  No <kind> named <name> is registered.": find_kind in chs.rs
+ChSvcUtilities.FullNameDoesntExistWarning	sds14	match	The same with the name already in text: find_kind prints the completed name
+ChSvcUtilities.NameAlreadyRegistered	sds14	match	"<name> is already registered as" with every kind it is: taken in chs.rs and kinds_of
+ChSvcUtilities.Cleanup	sds14,sds12~	glue	Frees the properties and the name of that warning
+ChSvcUtilities.ReportRCError	sds14,sds12~	glue	Prints the problem and a new line, say_problem in chs.rs
+ChSvcUtilities.DomainNameFromReader	sds14	glue	Splits "domain:organization" and fills in the defaults, parse of chs.rs
+ChSvcUtilities.EqualNames	sds14,sds12~	match	Two names spelled alike to the letter: derived == of chs::Name
+ChSvcUtilities.EquivalentNames	sds14,sds12~	match	Two names alike but for case: Name::same
+ChSvcUtilities.HostToString	sds14,sds12~	match	Processor number written in the product's dashed decimal: format::processor
+ChSvcUtilities.IsPattern	sds14,sds12~	match	A name with * in any part: resolve in chs/groups.rs leaves those as typed
+ChSvcUtilities.ScanReader	sds14,sds12~	glue	Position of a character in a string
+ChSvcUtilities.NameIsAnAlias	sds14,sds12~	match	Whether looking up gives another name: taken and Name::same after lookup in chs.rs
+ChSvcUtilities.NameIsRegistered	sds14,sds12~	match	Looks a name up and, asked for a kind, whether it has that property: ask_kind and find_kind in chs.rs
+ChSvcUtilities.NetToString	sds14,sds12~	match	Network number written in dashed decimal: format::number
+ChSvcUtilities.ReturnCodeToString	sds14,sds12~	match	Text of each result code: problem in chs.rs has the same sentence for access, unknown names, size and full database
+ChSvcUtilities.NSUnknown	sds14	glue	"?(n)" for codes nobody knows
+ChSvcUtilities.GetCodeWhichString	sds14	match	"Clearinghouse problem.  Code = [name, second]" for codes without a sentence: code in chs.rs, test a_problem_without_words_for_users_is_told_by_its_code
+ChSvcUtilities.TypeName	sds14	match	Name of a property for the user; xns::KINDS has SDS's kinds with the 11.2 terminal's names for them
+ChSvcUtilities.GetNameFromCommandsCache	sds14	glue	Name of a service type out of the option file's cache
+ChSvcUtilities.FlushEntireEntry	sds14,sds12~	match	Deletes a property, and the object once nothing is left: Services' Delete works by property, chs.rs delete removes the object with all of its properties after its confirmation
+ChSvcUtilities.LookupAndDeserialize	sds14,sds12~	match	Reads one item of an object and undoes Courier's layout, not found stays empty: chs/mod.rs retrieve_item and description in chs.rs
+ChSvcUtilities.FreeEntry	sds14,sds12~	glue	Frees an item by its property's layout
+ChSvcUtilities.DescriptionFor	sds14,sds12~	glue	Layout for each property's item
+ChSvcUtilities.SerializeAndStore	sds14,sds12~	match	Writes an item, adding the property or changing it if there: chs/mod.rs set_item
+ChSvcUtilities.MakeAddressList	sds14,sds12~	glue	Makes a list of empty addresses
+ChSvcUtilities.FreeAddressList	sds14,sds12~	glue	Frees a list of addresses
+ChSvcUtilities.Expand	sds14,sds12~	glue	Text by number with names filled in, into a string
+ChSvcUtilities.ExpandMsg	sds14,sds12~	glue	Fills up to five names into a message
+ChSvcUtilities.Print	sds14,sds12~	glue	Text by number with up to five names filled in, as format! does
+ChSvcUtilities.PutLine	sds14,sds12~	glue	Prints a line
+ChSvcUtilities.PutString	sds14,sds12~	glue	Prints a string, or logs it without a window
+ChSvcUtilities.Broadcast	sds14,sds12~	differs	Tells every Executive on the server something happened; Drongo has no messages to other sessions yet
+ChSvcUtilities.InUse	sds14,sds12~	differs	One backup, restore or compare at a time; Drongo reads a finished copy of the database for a backup and swaps it whole
+ChSvcUtilities.ResetInUse	sds14,sds12~	differs	Lets the next one in
+ChSvcAddOrChangeMisc.ChSvcAddOrChangeMisc	sds14	glue	Module start
+ChSvcAddOrChangeMisc.AddAlias	sds14	match	Asks the name, then new aliases until RETURN, "Done.  X now stands for Y.": add_alias in chs.rs
+ChSvcAddOrChangeMisc.Cleanup	sds14,sds12~	glue	Frees the strings of Add Alias
+ChSvcAddOrChangeMisc.AddService	sds14,sds12~	match	Registers a service that can't do so itself: add_service in chs.rs, after Enable Manual Registration
+ChSvcAddOrChangeMisc.AddWorkstation	sds14,sds12~	match	The same sheet with kind 10005 and no choice of type: add_workstation in chs.rs
+ChSvcAddOrChangeMisc.AddServer	sds14	match	Name, network and processor number, description, confirmation, then object, kind, address and the question for another: register_service
+ChSvcAddOrChangeMisc.Cleanup#2	sds14,sds12~	glue	Frees the strings of Add Service
+ChSvcAddOrChangeMisc.ChangeWorkstation	sds14,sds12~	match	Address and description of a workstation, offered as they are: change_workstation, test change_workstation_keeps_its_processor_number_and_workarounds
+ChSvcAddOrChangeMisc.Cleanup#3	sds14,sds12~	glue	Frees the strings of Change Workstation
+ChSvcAddOrChangeMisc.ProcessorProc	sds14,sds12~	glue	Calls VerifyProc when the name field is left
+ChSvcAddOrChangeMisc.VerifyProc	sds14	match	Reads description and first address of the one named: address_of and description in chs.rs
+ChSvcAddOrChangeMisc.ChangePassword	sds14	match	User, own or as administrator of the domain, new password, "Confirm new password?": change_password
+ChSvcAddOrChangeMisc.Cleanup#4	sds14	glue	Frees that dialogue's strings
+ChSvcAddOrChangeMisc.invalidChar	sds14	glue	A character outside ASCII in a password; nothing calls it any more
+ChSvcAddOrChangeMisc.GetPassword	sds14,sds12~	match	A password of characters the keyboard has: ask_with(Hidden) takes 0x20 to 0x7E only
+ChSvcAddOrChangeMisc.VerifyPassword	sds14,sds12~	differs	Password typed twice must agree; the 11.2 terminal and Drongo ask it once and then for a confirmation
+ChSvcAddOrChangeMisc.UserOk	sds14	match	Whether the user is the one logged on, compared after filling in: change_password's own
+ChSvcAddOrChangeUser.ChSvcAddOrChangeUser	sds14	glue	Module start
+ChSvcAddOrChangeUser.AddUser	sds14	match	Names, password, description, home, aliases, confirmation, then "added" and another: add_user in chs.rs, test a_user_who_is_not_confirmed_is_asked_for_again_with_the_home_file_service_kept
+ChSvcAddOrChangeUser.Cleanup	sds14	glue	Frees the strings of Add User
+ChSvcAddOrChangeUser.invalidChar	sds14	glue	A character outside ASCII in a new user's password; not called
+ChSvcAddOrChangeUser.GetPassword	sds14,sds12~	match	A new user's password of ASCII: add_user's ask_with(Hidden)
+ChSvcAddOrChangeUser.VerifyPassword	sds14,sds12~	differs	New user's password typed twice; the 11.2 terminal asks once
+ChSvcAddOrChangeUser.ChangeUser	sds14	match	Description and home are stored, nothing else is touched: change_user with set_item and set_home
+ChSvcAddOrChangeUser.Cleanup#2	sds14,sds12~	glue	Frees the strings of Change User
+ChSvcAddOrChangeUser.ProcessorProc	sds14,sds12~	glue	Calls VerifyProc when the user's name is left
+ChSvcAddOrChangeUser.VerifyProc	sds14	match	Offers the description and home File Service a user has: change_user, test change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcAddOrChangeUser.GetLastNameIndex	sds14,sds12~	glue	Where the last blank of a name is, for the Star's sorting by last name; the user record has it: xns::add_user writes lastNameIndex
+ChSvcAddOrChangeUser.DoWarnings	sds14	match	Warns of a home that is no File Service, and goes on: find_kind called for its warning only
+ChSvcBackup.ChSvcBackup	sds14	glue	Module start: texts and attributes for the drawer and the files
+ChSvcBackup.ServiceBackup	sds14	differs	Refused when other Clearinghouses hold copies ("This is not the only"); Drongo is always the only one, and otherwise asks and says the same: backup in chs.rs, test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.Cleanup	sds14,sds12~	glue	Ends a backup's session
+ChSvcBackup.ServiceRestore	sds14	match	File Service, service name, connection, retrieval, restart, one result line: restore, test restore_says_why_it_failed_and_that_the_old_database_still_runs
+ChSvcBackup.Cleanup#2	sds14,sds12~	glue	Ends a restore's session
+ChSvcBackup.CompleteRestoreTransaction	sds14	differs	Finishes at the next start a restore that a crash cut off; Drongo's restore_from replaces the tables in one SQLite transaction
+ChSvcBackup.CleanupLocalFileTransfer	sds14,sds12~	glue	Closes the local folder
+ChSvcBackup.RestoreCallBack	sds14	match	Loads the file into the database and says which way it failed: Database::restore_from, an unreadable file leaves the old one
+ChSvcBackup.DoStore	sds14	match	Stores the database as one file named for the service: backup with store_version
+ChSvcBackup.Copy	sds14,sds12~	glue	Copies the database's pages into the stream
+ChSvcBackup.DeleteOlderCopies	sds14,sds12~	match	Deletes every other file of that name, so one is kept: store_version with 1
+ChSvcBackup.DoRetrieve	sds14,sds12~	match	Copies the newest backup to a local file first: chs/restore.tmp in restore
+ChSvcBackup.FindMostRecentBackup	sds14,sds12~	match	The newest file of that service's name, skipping one marked unfinished: Place::highest, and a store that fails leaves no file
+ChSvcBackup.GetLatestVersion	sds14	match	Lists the drawer for the name and remembers the newest
+ChSvcBackup.EachFile	sds14,sds12~	glue	Compares creation dates of two files; Drongo's versions only go up, one is kept
+ChSvcBackup.PrintReasonForFailure	sds14,sds12~	match	One sentence for each way it fails, after "Failed!  ": Filing's problems are worded by exec/remote.rs, the missing drawer and missing backup as here
+ChSvcBackup.PrintRestoreStatus	sds14,sds12~	match	Restored, not restored, no space, not compatible, corrupt: restore says restored or corrupt, a file of another version counts as corrupt
+ChSvcBackup.SetupFileTransfer	sds14	match	"Opening connection to File Service ... Done" to the drawer "Clearinghouse": backup_drawer
+ChSvcBackup.SetupLocalOnlyFileTransfer	sds14,sds12~	glue	Opens the server's local folder for it
+ChSvcBackup.CleanupFileTransfer	sds14,sds12~	glue	Closes drawer and files and ends the session: Place::finish
+ChSvcBackup.CloseFile	sds14,sds12~	glue	Closes one file
+ChSvcBackup.SetRestoreFlag	sds14,sds12~	differs	Marks a restore as begun
+ChSvcBackup.SetBackupFlag	sds14,sds12~	differs	Marks a backup as unfinished until all is stored
+ChSvcBackup.TestRestoreFlag	sds14,sds12~	differs	Whether a restore was begun and not finished; see the one transaction of restore_from
+ChSvcBackup.TestBackupFlag	sds14	differs	Whether a backup file is marked as unfinished; store_version puts the file there only when complete
+ChSvcDatabase.ChSvcDatabase	sds14	glue	Module start
+ChSvcDatabase.AddDomain	sds14,sds12~	glue	Runs the dialogue with the database's signals caught
+ChSvcDatabase.DoAddDomain	sds14	match	Domain name, "Done." or the problem: add_domain in chs.rs
+ChSvcDatabase.Cleanup	sds14,sds12~	glue	Frees the strings of Add Domain
+ChSvcDatabase.DeleteDomain	sds14,sds12~	glue	Runs that dialogue with the signals caught
+ChSvcDatabase.DoDeleteDomain	sds14	differs	Warns of the only copy, confirms and deletes: delete_domain; SDS's protection of the last copies would refuse every deletion on a lone server
+ChSvcDatabase.DescribeTimeAndUser	sds14	differs	Layout of who announced a domain's deletion and when; Drongo deletes at once after its confirmation
+ChSvcDatabase.CleanupTimeAndUser	sds14	glue	Frees that
+ChSvcDatabase.Cleanup#2	sds14	glue	Frees the strings of Delete Domain
+ChSvcDatabase.SetTimeDefaults	sds14	differs	Reads property 10075 for the days between announcement and deletion
+ChSvcDatabase.DescribeTimeParms	sds14	glue	Layout of those two numbers
+ChSvcDatabase.CleanupBuffer	sds14	glue	Frees their buffer
+ChSvcDatabase.PrintErrorMessage	sds14	match	Malformed or unknown organization or domain: delete_domain and add_domain say those through problem
+ChSvcDatabase.CompareTime	sds14	differs	Before, within or after the time for the deletion
+ChSvcDatabase.SetValidityBoundaries	sds14	differs	First and last day of it
+ChSvcDatabase.GetBoundariesMsg	sds14	glue	Puts both days into a sentence
+ChSvcDatabase.PrintBoundariesWithMsg	sds14	glue	Prints that sentence
+ChSvcDatabase.ValuePropertyOp	sds14	differs	Reads, adds or deletes property 10074 with the announcement
+ChSvcDatabase.CleanupBuffer#2	sds14	glue	Frees its buffer
+ChSvcDatabase.NotifySAsOfLastDeletion	sds14	differs	Mails the organization's administrators that a deletion was announced
+ChSvcDatabase.Cleanup#3	sds14	glue	Frees the recipients
+ChSvcDatabase.CountRecipients	sds14	glue	Counts them
+ChSvcDatabase.countNames	sds14	glue	Counts one
+ChSvcDatabase.BuildRecipientList	sds14	glue	Takes the administrators' names
+ChSvcDatabase.addNameToList	sds14	glue	Takes one of the names
+ChSvcDatabase.SendAttributes	sds14	glue	Heading of that mail, subject "Intention to Delete"
+ChSvcDatabase.SendNote	sds14	glue	Its text
+ChSvcDatabase.ServiceCompare	sds14	fixed	Remote server by name or by network and processor number, one asked after the other; Drongo asked one line for both: compare_databases, test another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number
+ChSvcDatabase.Cleanup#4	sds14	glue	Frees the strings of Compare
+ChSvcDatabase.AddOrgAndDomainToDatabase	sds14	differs	Confirms organization and domain, and copies a domain other servers have; no other servers and no organization password in Drongo, test a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.FlushOrg	sds14,sds12~	match	Takes a new organization away again when its domain fails: delete_empty_organization, test an_organization_is_not_left_behind_when_its_first_domain_is_refused_or_cannot_be_made
+ChSvcDatabase.SheKnowsTheOrgPassword	sds14,sds12~	differs	Asks the organization password; the owner decided Drongo never has one
+ChSvcDatabase.MakePassword	sds14,sds12~	differs	Makes it from the organization's name; not in Drongo
+ChSvcDatabase.FormatString	sds14	differs	Puts blanks into it, by fours
+ChSvcDatabase.StringFromBlock	sds14	differs	Thirteen letters and digits out of 64 bits, for that password
+ChSvcDelete.ChSvcDelete	sds14	glue	Module start
+ChSvcDelete.DeleteAlias	sds14	match	Alias must exist, "Deleting alias X, which stands for Y.", confirm, "Done.": delete_alias in chs.rs
+ChSvcDelete.Cleanup	sds14,sds12~	glue	Frees the strings of Delete Alias
+ChSvcDelete.DeleteObject	sds14	match	Follows an alias, says what kind of object is deleted, confirms: delete in chs.rs, kind_of
+ChSvcDelete.Cleanup#2	sds14,sds12~	glue	Frees the strings of Delete
+ChSvcGroups.ChSvcGroups	sds14	glue	Module start
+ChSvcGroups.NotAModeratedGroupWarning	sds14	match	"Warning:  Group named X is not moderated.": ask_listed with List::Moderators
+ChSvcGroups.AddGroup	sds14	match	New name, description, an empty members list, "added": add_group in chs/groups.rs; SDS's sheet asks for moderation too, which is Change Group Moderation here
+ChSvcGroups.Cleanup	sds14	glue	Frees the strings of Add Group
+ChSvcGroups.NullGroupEnumerator	sds14,sds12~	glue	Gives no members to the group being made
+ChSvcGroups.AddMember	sds14	match	Adds one name after another, one there already counts as added: add_to with List::Members
+ChSvcGroups.AddModerator	sds14	match	The same as Add Member on property 32: add_moderator, test a_group_has_moderators_only_while_it_is_moderated
+ChSvcGroups.AddInternal	sds14	match	Member of up to three parts, * first in a part, an alias replaced by what it names, unknown names warned of: ask_name with Typed::Member and resolve
+ChSvcGroups.Cleanup#2	sds14,sds12~	glue	Frees the strings of Add Member
+ChSvcGroups.DeleteMember	sds14	match	"Deleting X from Y.", a No asks again, RETURN leaves: delete_from
+ChSvcGroups.DeleteModerator	sds14	match	The same as Delete Member on property 32: delete_moderator
+ChSvcGroups.DeleteInternal	sds14	match	Body of both deletions, the name as typed first: delete_from, test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
+ChSvcGroups.Cleanup#3	sds14,sds12~	glue	Frees the strings of Delete Member
+ChSvcGroups.ListMembers	sds14	match	Every member, or "X has no members.": list_names with List::Members
+ChSvcGroups.ListModerators	sds14	match	List of property 32: list_moderators
+ChSvcGroups.ListInternal	sds14	match	Body of both lists: list_names
+ChSvcGroups.Cleanup#4	sds14,sds12~	glue	Frees the strings of List Members
+ChSvcGroups.PrintAnEntry	sds14	glue	Prints one member and counts it
+ChSvcGroups.ChangeGroupAccess	sds14	match	Admin Access? and Self Access? for a name, never both off for oneself: change_group_access, test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.Cleanup#5	sds14,sds12~	glue	Frees the strings of Change Group Access
+ChSvcGroups.ChangeGroupModeration	sds14	match	Warns that taking it away removes all moderators, then adds or deletes property 32: change_group_moderation
+ChSvcGroups.Cleanup#6	sds14	glue	Frees the strings of Change Group Moderation
+ChSvcGroups.DoNothing	sds14,sds12~	glue	Takes nothing from an enumeration
+ChSvcGroups.NullGroupEnumerator#2	sds14	glue	Gives no moderators to the list being made
+ChSvcGroups.ShowGroup	sds14	match	Name, description and access lists; the 11.2 terminal has the lists as Show Group Access: show_group and show_group_access
+ChSvcGroups.Cleanup#7	sds14	glue	Frees the strings of Show Group
+ChSvcGroups.PrintAccessList	sds14	match	Heading and the two lists merged, sorted by name: access_lines
+ChSvcGroups.EachSelfName	sds14,sds12~	glue	Sorts one name with self access
+ChSvcGroups.EachAdminName	sds14,sds12~	match	Name, then "Admin access" and with it "Self access" if on both lists: first loop of access_lines
+ChSvcGroups.NamesLeftInSelfList	sds14,sds12~	match	The names left with "Self access" alone: second loop of access_lines
+ChSvcGroups.DoNothing#2	sds14	glue	Takes nothing when only the result code is wanted
+ChSvcGroups.ChangeDomainAccess	sds14	match	Administrators of a domain; nobody takes themselves off: change_domain_access, test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.Cleanup#8	sds14,sds12~	glue	Frees the strings of Change Domain Access
+ChSvcGroups.IsLastAdmin	sds14,sds12~	match	Counts a domain's administrators and remembers the first; one left is deleted with a warning: change_access
+ChSvcGroups.ChangeOrgAccess	sds14	match	Administrators of an organization, the last one stays: change_organization_access
+ChSvcGroups.Cleanup#9	sds14	glue	Frees the strings of Change Organization Access
+ChSvcGroups.IsLastAdmin#2	sds14,sds12~	match	Counts an organization's administrators; the last cannot be deleted: change_access
+ChSvcGroups.IsARegisteredGroup	sds14	match	Whether an object has the members property: ask_kind with USER_GROUP in ask_group of chs/groups.rs, test a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.DoNothing#3	sds14	glue	Takes nothing when asking whether a group is there
+ChSvcGroups.ResolveAlias	sds14	match	Name behind an alias, or the name itself when unknown: resolve in chs/groups.rs
+ChSvcList.ChSvcList	sds14	glue	Module start
+ChSvcList.ListAliases	sds14	match	Pattern, then each alias found: list_aliases in chs/show.rs
+ChSvcList.Cleanup	sds14,sds12~	glue	Frees the strings of List Aliases
+ChSvcList.PrintAlias	sds14	match	"X stands for Y (kinds).": the line list_aliases makes
+ChSvcList.PutTypeList	sds14,sds12~	match	Every kind the object is, with commas, leaving out addresses and keys: kinds_of
+ChSvcList.ListDomains	sds14	match	Domains of an organization by pattern: list_domains in chs.rs
+ChSvcList.Cleanup#2	sds14,sds12~	glue	Frees the strings of List Domains
+ChSvcList.PrintADomain	sds14	glue	Prints "domain:organization"
+ChSvcList.ListOrgs	sds14	match	Organizations by pattern: list_organizations
+ChSvcList.Cleanup#3	sds14,sds12~	glue	Frees the strings of List Organizations
+ChSvcList.PrintAnOrg	sds14,sds12~	glue	Prints an organization
+ChSvcList.ListObjects	sds14	match	Objects of any kind given by its property: list in show.rs
+ChSvcList.Cleanup#4	sds14,sds12~	glue	Frees the strings of List Objects
+ChSvcList.PrintInfo	sds14,sds12~	match	"name, description", without the comma when there is none: list's format
+ChSvcList.ListServices	sds14	match	Service types chosen from a list; the terminal has one command for each type, as COMMANDS
+ChSvcList.Cleanup#5	sds14,sds12~	glue	Frees the strings of List Services
+ChSvcList.PrintInfo#2	sds14,sds12~	match	A service with its description: the same line of list
+ChSvcList.ListHosts	sds14	match	Host types chosen from a list; COMMANDS has List IBM 3270 Hosts and its five kin
+ChSvcList.Cleanup#6	sds14,sds12~	glue	Frees the strings of List Hosts
+ChSvcList.PrintInfo#3	sds14,sds12~	match	A host with its description: list again
+ChSvcList.EnumerateAndPrint	sds14	match	Asks the pattern, * when empty, and says when nothing was found: ask_pattern and none in show.rs
+ChSvcList.CallPrintProc	sds14,sds12~	glue	Counts and prints one found
+ChSvcList.GetType	sds14	glue	Word for a kind in "No <kind> matching", Alias for 1 and Group for 3; name_of_kind
+ChSvcMisc.ChSvcMisc	sds14	glue	Module start
+ChSvcMisc.Alert	sds14,sds12~	differs	Tells the Server Monitor of database trouble, one long event; Drongo's database has no such state
+ChSvcMisc.WaitForTrouble	sds14	differs	Every ten minutes tells the Executives of a full database, no memory or a broken neighbour; SQLite reports a full disk to the one who writes
+ChSvcMisc.ChangeDefault	sds14	match	Default domain and organization of the session: change_default in chs.rs
+ChSvcMisc.Cleanup	sds14,sds12~	glue	Frees the strings of Change Default
+ChSvcMisc.ShowDefault	sds14	match	"domain:organization" of the session: show_default
+ChSvcMisc.ShowStatus	sds14	fixed	Database, booted, uptime, domains served eight blanks in (Drongo had four); no percentage, the file has no limit: show_status, test the_status_lists_the_domains_served_eight_blanks_in
+ChSvcMisc.Cleanup#2	sds14,sds12~	glue	Frees the strings of Show Status
+ChSvcMisc.PrintADomain	sds14	glue	Prints one domain served
+ChSvcMisc.DescribeChsDbStatusReport	sds14,sds12~	differs	Layout of that event for the Server Monitor
+ChSvcMisc.GetDate	sds14,sds12~	match	Date and time of the boot in local time: format::date
+ChSvcMisc.RegisterEvent	sds14,sds12	differs	Announces event 200, "Clearinghouse database status.", to the Server Monitor; empty in SDS 14
+ChSvcMisc.ReportChsDbStatus	sds14	differs	Sends the event; there is nothing to report in Drongo
+ChSvcShow.ChSvcShow	sds14	glue	Module start
+ChSvcShow.ShowServer	sds14,sds12~	match	The same screen for kind 10024: its COMMANDS row, test a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it
+ChSvcShow.ShowService	sds14,sds12~	match	The same screen after a choice of type
+ChSvcShow.ShowWorkstation	sds14,sds12~	match	The same screen for kind 10005: show::<WORKSTATION>, test a_workstation_may_have_an_address_and_its_information_is_changed_and_shown
+ChSvcShow.ShowNetworkHost	sds14	match	Full name, description, addresses, authentication levels of a service, server or workstation: show in chs/show.rs
+ChSvcShow.Cleanup	sds14,sds12~	glue	Frees the strings of that screen
+ChSvcShow.ShowUser	sds14	match	Name, description, home File Service, Mail Services, aliases: show_user, whose Home line stays when there is none
+ChSvcShow.Cleanup#2	sds14,sds12~	glue	Frees the strings of Show User
+ChSvcShow.AliasPrintProc	sds14,sds12~	glue	Prints "Alias: X"
+ChSvcShow.ShowDomain	sds14	match	Size, administrators, servers with (UP) or (DOWN): show_domain, test a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them
+ChSvcShow.Cleanup#3	sds14,sds12~	glue	Frees the strings of Show Domain
+ChSvcShow.AdminProc	sds14,sds12~	glue	Prints an administrator of the domain eight blanks in
+ChSvcShow.EachServer	sds14	match	"name (UP)": administration; Drongo alone serves and is up when it answers
+ChSvcShow.ShowOrg	sds14	match	Administrators and servers of an organization: show_organization
+ChSvcShow.Cleanup#4	sds14,sds12~	glue	Frees the strings of Show Organization
+ChSvcShow.AdminProc#2	sds14,sds12~	glue	Prints an administrator of the organization
+ChSvcShow.EachServer#2	sds14	glue	Prints a server of the organization
+ChSvcShow.ShowSize	sds14	match	Bytes of the objects and 5000 more in pages of 512: domain_size in show_domain
+ChSvcShow.GetServiceInfo	sds14,sds12~	match	Reads kind, addresses (4) and authentication levels (8): heading and authentication
+ChSvcShow.GetUserInfo	sds14,sds12~	match	Reads properties 10003, 20000 and 31: show_user with mail::registration::servers_of
+ChSvcShow.WhoServes	sds14,sds12~	match	Members of the domain's object in CHServers; Drongo has itself: administration
+ChSvcShow.EachServerName	sds14,sds12~	glue	Asks one server whether it is up
+ChSvcShowHostsAndPorts.ChSvcShowHostsAndPorts	sds14	glue	Module start: words for Yes, No and none
+ChSvcShowHostsAndPorts.ShowHost	sds14	match	Controllers and their devices, line by line: host_lines, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.Cleanup	sds14,sds12~	glue	Frees the strings of that host
+ChSvcShowHostsAndPorts.ShowRS232CPort	sds14	match	Sixteen lines about a port in this order: port_lines
+ChSvcShowHostsAndPorts.Cleanup#2	sds14,sds12~	glue	Frees the strings of the port
+ChSvcShowHostsAndPorts.ResolveGeneric	sds14,sds12~	fixed	Property 60 if the host has it, else 20002 or 20003 for IBM and Siemens; Drongo read only the family's own: show_host, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetMainFrameHostInfo	sds14,sds12~	match	Reads kind, controllers, addresses and levels: show_host
+ChSvcShowHostsAndPorts.GetPortInfo	sds14,sds12~	match	Reads kind 10007 and data 20001: show_rs232c_port
+ChSvcShowHostsAndPorts.GetLanguage	sds14,sds12~	match	26 languages in this order, 27 in SDS 14: SERVICES_LANGUAGES of ecs/hosts.rs
+ChSvcShowHostsAndPorts.GetDeviceModel	sds14,sds12~	match	Unused, Model1 to Model5, Printer, Other: MODELS in host_lines
+ChSvcShowHostsAndPorts.GetOwningClientType	sds14	match	Unassigned to Phototypesetter, SDS 14 adds "820 Emulation": CLIENTS
+ChSvcShowHostsAndPorts.GetLineSpeed	sds14	match	19 speeds from 50 to 57600 bps: SPEEDS of ecs.rs
 ChSvcAuthMessagesFileImpl.ChSvcAuthMessagesFileImpl	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
 ChSvcAuthMessagesFileImpl.AuthGet	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
 ChSvcAuthMessagesFileImpl.Get	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code

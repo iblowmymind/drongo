@@ -396,6 +396,11 @@ fn a_port_and_a_host_are_shown_from_what_the_communication_service_registers() {
     assert!(out.replace("(More)", "").contains(shown), "{out}");
     assert!(out.contains("Controller Address: 0\nPorts On Controller: 1\nLink Type: SDLC\nLanguage: English (US)\nModel: Model2\nAccess Control: Clerks:Drongo:Xerox\n"), "{out}");
     assert!(out.contains("No Gateway Service has been registered."), "{out}");
+    // Controllers under the later families' property come first.
+    data[6] = 3;
+    srv.chs.set_item(&host, property::FUJI_HOST_DATA, &data).unwrap();
+    let out = session(&srv, &format!("clearinghouse\r{ENABLED}show ibm 3270 host\rBig Blue\r"));
+    assert!(out.contains("Model: Model3\n"), "{out}");
     // Data that stops short is said to be, not half shown.
     srv.chs.set_item(&port, property::RS232C_DATA, &[0, 6, 0]).unwrap();
     let out = session(&srv, &format!("clearinghouse\r{ENABLED}show rs232c port\rLine 1\r"));
@@ -497,4 +502,19 @@ fn services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearin
     for (n, kind) in kinds {
         assert!(out.contains(&format!("One {n}:Drongo:Xerox, {kind}\n")), "{kind}: {out}");
     }
+}
+
+#[test]
+fn another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number() {
+    let srv = server("compare");
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}compare databases\r\r7\r0-000-000-009\r"));
+    let asked = "Remote CHS name:  \n        Enter Remote CHS address:\nNetwork Number:  7\nProcessor Number:  0-000-000-009\nComparing Databases.\nDatabase Compare Aborted.\n";
+    assert!(out.contains(asked), "{out}");
+}
+
+#[test]
+fn the_status_lists_the_domains_served_eight_blanks_in() {
+    let srv = server("status");
+    let out = session(&srv, &format!("{GENESIS}show status\r"));
+    assert!(out.contains("\nDomains served:\n        CHServers:CHServers\n        Drongo:Xerox\nCHS>"), "{out}");
 }

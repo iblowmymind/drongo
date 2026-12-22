@@ -227,6 +227,11 @@ pub(super) fn show_rs232c_port(s: &mut Session) -> Outcome {
 pub(super) fn show_host<const FAMILY: u8>(s: &mut Session) -> Outcome {
     let Some(family) = Family::at(FAMILY) else { return Ok(()) };
     let Some(n) = ask_kind(s, "Name", family.property())? else { return Ok(()) };
-    let out = heading(s, &n, family.property()) + &detail(s, &n, family.data_property(), host_lines) + &authentication(s, &n);
+    // Its controllers are under the later families' property if it has
+    // one, else under its own family's (SDS 14
+    // `ChSvcShowHostsAndPorts.ResolveGeneric`).
+    let generic = s.server.chs.retrieve_item(&n, property::FUJI_HOST_DATA).is_ok();
+    let data = if generic { property::FUJI_HOST_DATA } else { family.data_property() };
+    let out = heading(s, &n, family.property()) + &detail(s, &n, data, host_lines) + &authentication(s, &n);
     s.term.put(&out).map_err(Stop::from)
 }

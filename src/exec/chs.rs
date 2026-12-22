@@ -16,6 +16,11 @@ const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, ru
     Command { words, context: Some(Service::Clearinghouse), access, when, run }
 }
 
+/// What Services 11.2 says once the service has started and stopped
+/// (`ChSvcTop` entries 8 and 89).
+pub(super) const AVAILABLE: &str = "Clearinghouse Service functions are now available to network.";
+pub(super) const UNAVAILABLE: &str = "Clearinghouse Service functions are now unavailable to the network.";
+
 fn any(_: &Session) -> bool {
     true
 }
@@ -920,7 +925,7 @@ fn show_status(s: &mut Session) -> Outcome {
         up % 60
     );
     for (o, d) in s.server.chs.all_domains().unwrap_or_default() {
-        out.push_str(&format!("    {d}:{o}\n"));
+        out.push_str(&format!("        {d}:{o}\n"));
     }
     s.term.put(&out).map_err(Stop::from)
 }
@@ -1044,11 +1049,9 @@ fn compare_databases(s: &mut Session) -> Outcome {
     s.say("Warning:  Use only according to instructions.")?;
     let typed = ask_name(s, "Remote CHS name", Typed::Name)?;
     let at = if typed.is_empty() {
-        let a = s.ask("Enter Remote CHS address")?;
-        match super::format::parse_address(&a) {
-            Some((net, host)) => crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET },
-            None => return s.say("Database Compare Aborted.").map_err(Stop::from),
-        }
+        s.say("        Enter Remote CHS address:")?;
+        let Some((net, host)) = ask_address(s, None, Blank::Refused)? else { return Ok(()) };
+        crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET }
     } else {
         let (d, o) = s.server.domain();
         let n = Name::parse(&typed, &Name::new("", &d, &o));

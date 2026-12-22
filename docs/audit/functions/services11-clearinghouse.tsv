@@ -2,419 +2,419 @@
 CHSAnnouncer.0	CHSAnnouncer	todo	module n/a: one procedure that calls CHSControl to announce the Clearinghouse Service to the Services Executive (Drongo: catalog)
 ClearinghouseSDF.0	ClearinghouseSDF	todo	module read: service description: "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub, ESRConfig, messages ClearinghouseService.messages and EventRecipients.database (Drongo: catalog, esr)
 ClearinghouseSDF.1	ClearinghouseSDF	todo	module read: service description: "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub, ESRConfig, messages ClearinghouseService.messages and EventRecipients.database (Drongo: catalog, esr)
-ChSvcTop.28	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.15	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.9	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.11	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.32	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.33	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.34	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.22	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.98	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.24	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.12	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.13	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.14	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.41	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.16	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.17	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.18	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.19	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.20	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.21	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.48	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.23	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.50	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.25	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.26	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.54	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.81	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.29	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.30	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.31	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.85	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.80	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.87	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.35	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.36	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.37	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.38	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.39	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.40	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.93	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.42	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.43	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.44	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.45	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.46	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.47	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.75	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.49	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.97	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.51	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.52	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.53	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.27	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.55	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.56	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.57	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.58	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.59	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.60	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.61	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.62	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.10	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.64	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.65	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.66	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.67	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.68	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.73	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.70	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.4	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.5	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.8	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.71	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.101	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.1	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.63	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.3	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.6	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.90	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.84	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.95	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.88	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.72	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.77	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.104	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.79	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.7	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.82	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.83	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.99	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.89	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.94	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.92	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.96	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.76	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.86	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.100	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.0	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.69	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.74	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.102	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.103	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.91	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.105	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.2	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.78	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+ChSvcTop.28	DistSvcConfig	match	Add External Communication Service is property 10006, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.15	DistSvcConfig	match	Add File Service is property 10000, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.9	DistSvcConfig	match	Add Gateway Service is property 10009, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.11	DistSvcConfig	match	Add Interactive Terminal Service is property 10008, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.32	DistSvcConfig	match	Add Mail Service is property 10004, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.33	DistSvcConfig	match	Add Print Service is property 10001, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.34	DistSvcConfig	match	Add Internetwork Routing Service is property 10002, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.22	DistSvcConfig	match	Add Workstation is property 10005, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.98	DistSvcConfig	match	Add Remote Batch Service is property 10017, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.24	DistSvcConfig	match	Change External Communication Service is property 10006, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.12	DistSvcConfig	match	Change File Service is property 10000, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.13	DistSvcConfig	match	Change Gateway Service is property 10009, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.14	DistSvcConfig	match	Change Interactive Terminal Service is property 10008, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.41	DistSvcConfig	match	Change Mail Service is property 10004, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.16	DistSvcConfig	match	Change Print Service is property 10001, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.17	DistSvcConfig	match	Change Internetwork Routing Service is property 10002, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.18	DistSvcConfig	match	Change Workstation is property 10005, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.19	DistSvcConfig	match	List Communication Interface Units is property 10020, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.20	DistSvcConfig	match	List External Communication Services is property 10006, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.21	DistSvcConfig	match	List File Services is property 10000, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.48	DistSvcConfig	match	List Fujitsu 6650 Hosts is property 10029, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.23	DistSvcConfig	match	List Gateway Services is property 10009, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.50	DistSvcConfig	match	List Hitachi 560 Hosts is property 10030, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.25	DistSvcConfig	match	List IBM 3270 Hosts is property 10010, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.26	DistSvcConfig	match	List Interactive Terminal Services is property 10008, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.54	DistSvcConfig	match	List Mail Services is property 10004, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.81	DistSvcConfig	match	List Nec 6300 Hosts is property 10031, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.29	DistSvcConfig	match	List Print Services is property 10001, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.30	DistSvcConfig	match	List Remote Batch Services is property 10017, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.31	DistSvcConfig	match	List Internetwork Routing Services is property 10002, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.85	DistSvcConfig	match	List RS232C Ports is property 10007, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.80	DistSvcConfig	match	List Servers is property 10024, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.87	DistSvcConfig	match	List Siemens 9750 Hosts is property 10012, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.35	DistSvcConfig	fixed	List Teletex Gateway Services is property 10015, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.36	DistSvcConfig	match	List Univac 50 Hosts is property 10032, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.37	DistSvcConfig	match	List Users is property 10003, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.38	DistSvcConfig	match	List Workstations is property 10005, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.39	DistSvcConfig	fixed	List Data Base Services is property 10036, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.40	DistSvcConfig	fixed	List PassThru Print Services is property 10034, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.93	DistSvcConfig	fixed	List Output Services is property 10028, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.42	DistSvcConfig	fixed	List Communications Monitoring Services is property 10035, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.43	DistSvcConfig	fixed	List Boot Services is property 10026, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.44	DistSvcConfig	match	Show Communication Interface Unit is property 10020, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.45	DistSvcConfig	match	Show Domain passes 0 for a domain: chs.rs show_domain
+ChSvcTop.46	DistSvcConfig	match	Show External Communication Service is property 10006, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.47	DistSvcConfig	match	Show File Service is property 10000, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.75	DistSvcConfig	match	Show Fujitsu 6650 Host is property 10029, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.49	DistSvcConfig	match	Show Gateway Service is property 10009, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.97	DistSvcConfig	match	Show Hitachi 560 Host is property 10030, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.51	DistSvcConfig	match	Show IBM 3270 Host is property 10010, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.52	DistSvcConfig	match	Show Interactive Terminal Service is property 10008, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.53	DistSvcConfig	match	Show Mail Service is property 10004, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.27	DistSvcConfig	match	Show Nec 6300 Host is property 10031, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.55	DistSvcConfig	match	Show Organization passes 1 for an organization: chs.rs show_organization
+ChSvcTop.56	DistSvcConfig	match	Show Print Service is property 10001, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.57	DistSvcConfig	match	Show Remote Batch Service is property 10017, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.58	DistSvcConfig	match	Show Internetwork Routing Service is property 10002, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.59	DistSvcConfig	match	Show Server is property 10024, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.60	DistSvcConfig	match	Show Siemens 9750 Host is property 10012, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.61	DistSvcConfig	fixed	Show Teletex Gateway Service is property 10015, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.62	DistSvcConfig	match	Show Univac 50 Host is property 10032, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.10	DistSvcConfig	match	Show Workstation is property 10005, the one src/exec/chs.rs COMMANDS gives that command
+ChSvcTop.64	DistSvcConfig	fixed	Show Data Base Service is property 10036, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.65	DistSvcConfig	fixed	Show PassThru Print Service is property 10034, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.66	DistSvcConfig	fixed	Show Output Service is property 10028, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.67	DistSvcConfig	fixed	Show Communications Monitoring Service is property 10035, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.68	DistSvcConfig	fixed	Show Boot Service is property 10026, the one src/exec/chs.rs COMMANDS gives that command; Drongo had another number or no such command: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcTop.73	DistSvcConfig	glue	Asks whether software option 46 is bought; options are out of scope for Drongo
+ChSvcTop.70	DistSvcConfig	differs	Start menu "Expand Database" or "Run, but don't start"; SQLite's file grows alone and a service is started by the Executive's own commands
+ChSvcTop.4	DistSvcConfig	glue	Prints the glossary's text of an authentication problem at the Executive
+ChSvcTop.5	DistSvcConfig	match	Logon makes new conversations for the new user: a Drongo Session asks the database as the user it holds, so me() in chs.rs follows the logon at once
+ChSvcTop.8	DistSvcConfig	fixed	Says "Clearinghouse Service functions are now available to network." once started, which Drongo did not: commands.rs start_service and run_service, test a_stopped_service_is_started_again_and_list_services_shows_it; "already started" cannot come up, only stopped ones are offered
+ChSvcTop.71	DistSvcConfig	differs	Expands the database by pages of the volume; SQLite needs none
+ChSvcTop.101	DistSvcConfig	glue	Frees the three strings of that dialogue
+ChSvcTop.1	DistSvcConfig	match	Guard for the Add and Change commands of services: enabled and manual registration on; the manual() guard with Access::Enabled in chs.rs
+ChSvcTop.63	DistSvcConfig	match	Guard of Add Domain: started, and enabled; Access::Enabled, and a stopped service gives no context
+ChSvcTop.3	DistSvcConfig	match	Guard of user and access commands: before any domain exists a user logged on is enough; genesis() of the Session opens the same commands
+ChSvcTop.6	DistSvcConfig	match	Guard of Show and Change Default: logged on; Access::LoggedOn on both
+ChSvcTop.90	DistSvcConfig	match	Guard of Delete Domain: started and enabled; Access::Enabled
+ChSvcTop.84	DistSvcConfig	match	Guard of Show Status: hidden only while the database is being opened, which Drongo does before it answers; Access::Anyone
+ChSvcTop.95	DistSvcConfig	match	Enable Manual Registration warns "Use only according to instructions" and sets the flag: enable_manual_registration
+ChSvcTop.88	DistSvcConfig	match	Enable Manual Registration is offered while it is off: the closure beside it in COMMANDS
+ChSvcTop.72	DistSvcConfig	match	One command uses it up: add_service and change_service clear manual_registration first
+ChSvcTop.77	DistSvcConfig	match	Logoff of the service's own conversation at stop: Drongo's service holds no conversation of its own
+ChSvcTop.104	DistSvcConfig	glue	Stops the database under a signal handler
+ChSvcTop.79	DistSvcConfig	match	Logging off drops the user's two conversations: Session forgets the user
+ChSvcTop.7	DistSvcConfig	glue	Makes a context with heap strings, default domain and organization; Session has chs_default
+ChSvcTop.82	DistSvcConfig	match	Tells the Executive the state for List Services: Server::state
+ChSvcTop.83	DistSvcConfig	match	The Clearinghouse context may always be entered: the context table in exec/mod.rs has no condition on it
+ChSvcTop.99	DistSvcConfig	glue	Sets the state to stopped
+ChSvcTop.89	DistSvcConfig	fixed	Says "Clearinghouse Service functions are now unavailable to the network." once stopped: commands.rs stop_service, test a_stopped_service_is_started_again_and_list_services_shows_it
+ChSvcTop.94	DistSvcConfig	glue	The Executive's Stop, which calls that one
+ChSvcTop.92	DistSvcConfig	match	Gives the name shown in List Services, "Clearinghouse Service: name": chs.rs service_name
+ChSvcTop.96	DistSvcConfig	glue	Gives the context's command table
+ChSvcTop.76	DistSvcConfig	glue	Frees a context at logoff
+ChSvcTop.86	DistSvcConfig	glue	Waits for the monitor so nothing is half done
+ChSvcTop.100	DistSvcConfig	match	Registers "Clearinghouse Service" and "CHS" with the Executive and program 30 for property 10021: catalog.rs has name and acronym
+ChSvcTop.0	DistSvcConfig	glue	Module start: state variables; diagnostic switch 7 turns Authentication off
+ChSvcTop.69	DistSvcConfig	match	Start of the service: opens the database, then makes it available unless told not to; run_service in commands.rs says both sentences in that order
+ChSvcTop.74	DistSvcConfig	match	Registers the commands with verb, object, procedure and guard: compared entry by entry with COMMANDS, four kinds of service were missing and are there now
+ChSvcTop.102	DistSvcConfig	glue	Registers one of them, "Add" and the like as its first word
+ChSvcTop.103	DistSvcConfig	glue	Frees the words after sorting
+ChSvcTop.91	DistSvcConfig	glue	Opens the database under the monitor
+ChSvcTop.105	DistSvcConfig	match	Before opening it finishes a pending restore, then "Done.  Clearinghouse database open.", now said by run_service; restore_from of chs/mod.rs swaps the file at once, nothing is left pending
+ChSvcTop.2	DistSvcConfig	glue	Runs a procedure with the signals of the database caught and told to the user
+ChSvcTop.78	DistSvcConfig	glue	Prints a string and a new line
 ChSvcAuthMessagesImpl.0	DistSvcConfig	glue	Module start
 ChSvcAuthMessagesImpl.3	DistSvcConfig	glue	Gives the text of a message number
 ChSvcAuthMessagesImpl.1	DistSvcConfig	glue	The built-in English texts of the commands
 ChSvcAuthMessagesImpl.2	DistSvcConfig	glue	Opens ClearinghouseService.messages, or takes the built-in texts
 ChSvcAuthMessagesImpl.4	DistSvcConfig	glue	Hands out the message handle
-ChSvcMessagesAImpl.0	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesAImpl.6	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesAImpl.3	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesAImpl.5	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesAImpl.2	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesAImpl.4	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesAImpl.1	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
-ChSvcMessagesCImpl.0	DistSvcConfig	todo	module read: CHS Executive message key tables (continued)
-ChSvcMessagesCImpl.1	DistSvcConfig	todo	module read: CHS Executive message key tables (continued)
-ChSvcMessagesCImpl.2	DistSvcConfig	todo	module read: CHS Executive message key tables (continued)
-ChSvcMessagesCImpl.3	DistSvcConfig	todo	module read: CHS Executive message key tables (continued)
-ChSvcMessagesCImpl.4	DistSvcConfig	todo	module read: CHS Executive message key tables (continued)
-ChSvcAuthGlossImpl.0	DistSvcConfig	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.3	DistSvcConfig	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.1	DistSvcConfig	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.2	DistSvcConfig	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcUtilities.0	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.16	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.24	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.44	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.18	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.7	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.26	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.2	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.14	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.4	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.3	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.30	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.25	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.5	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.9	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.19	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.12	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.38	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.53	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.42	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.23	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.56	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.50	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.40	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.21	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.29	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.27	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.31	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.8	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.32	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.11	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.37	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.1	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.33	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.17	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.13	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.43	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.15	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.39	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.57	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.45	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.47	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.52	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.46	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.54	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.55	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.49	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.48	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.51	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.20	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.28	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.6	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.35	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.34	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.41	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.36	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.22	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.10	DistSvcConfig	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcAddOrChangeCIU.0	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.7	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.1	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.6	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.2	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.4	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.3	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.5	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeCIU.8	DistSvcConfig	todo	module read: CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.0	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.12	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.4	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.11	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.2	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.1	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.9	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.7	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.6	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.10	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.8	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.13	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.5	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeIBM3270Host.3	DistSvcConfig	todo	module read: CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeMisc.0	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.9	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.5	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.3	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.11	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.6	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.8	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.1	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.7	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.2	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.10	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.12	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.4	DistSvcConfig	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeRS232CPort.0	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.23	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.4	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.29	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.24	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.3	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.2	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.5	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.16	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.13	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.18	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.9	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.21	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.11	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.22	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.30	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.27	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.25	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.14	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.12	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.8	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.17	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.1	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.6	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.19	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.10	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.7	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.15	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.31	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.32	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.33	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.26	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.20	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeRS232CPort.28	DistSvcConfig	todo	module read: CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
-ChSvcAddOrChangeUser.0	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.8	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.1	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.12	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.10	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.4	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.11	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.6	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.13	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.3	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.2	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.5	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.7	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.9	DistSvcConfig	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcBackup.0	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.18	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.2	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.4	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.5	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.3	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.7	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.21	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.22	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.17	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.10	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.19	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.23	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.20	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.1	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.14	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.12	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.6	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.15	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.11	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.24	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.25	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.16	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.13	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.8	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.9	DistSvcConfig	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcDatabase.0	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.6	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.12	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.2	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.10	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.8	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.11	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.7	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.1	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.4	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.5	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.3	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.9	DistSvcConfig	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDelete.0	DistSvcConfig	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.1	DistSvcConfig	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.3	DistSvcConfig	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.2	DistSvcConfig	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.4	DistSvcConfig	todo	module read: Delete Alias, Delete (object)
-ChSvcGroups.0	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.10	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.7	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.15	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.16	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.6	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.1	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.2	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.11	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.24	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.3	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.8	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.21	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.9	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.23	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.13	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.25	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.14	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.20	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.18	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.5	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.17	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.12	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.19	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.4	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.22	DistSvcConfig	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcList.0	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.3	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.16	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.9	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.1	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.15	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.4	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.10	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.6	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.11	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.8	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.12	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.5	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.13	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.7	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.14	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.2	DistSvcConfig	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcMisc.0	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.5	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.1	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.7	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.6	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.8	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.10	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.9	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.2	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.3	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.4	DistSvcConfig	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcQueries.0	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.7	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.12	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.1	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.2	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.3	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.4	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.5	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.6	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.8	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.9	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.10	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcQueries.11	DistSvcConfig	todo	module checked: name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
-ChSvcShow.0	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.9	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.15	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.3	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.12	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.7	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.13	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.10	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.2	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.4	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.14	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.8	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.11	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.17	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.18	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.1	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.5	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.16	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.6	DistSvcConfig	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShowHostsAndPorts.0	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.8	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.10	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.7	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.13	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.4	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.5	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.9	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.11	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.2	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.12	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.6	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.1	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.3	DistSvcConfig	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
+ChSvcMessagesAImpl.0	DistSvcConfig	glue	Module start
+ChSvcMessagesAImpl.6	DistSvcConfig	glue	Text by number; the numbers and texts were read out of this code word by word, which showed four commands Drongo lacked
+ChSvcMessagesAImpl.3	DistSvcConfig	glue	Gives the text table to XMessage in pieces
+ChSvcMessagesAImpl.5	DistSvcConfig	glue	Empty, only binds the module
+ChSvcMessagesAImpl.2	DistSvcConfig	match	Texts 68 to 136: dialogues of Add, Change, Delete and Groups, compared with those in chs.rs and chs/groups.rs
+ChSvcMessagesAImpl.4	DistSvcConfig	match	Texts 137 to 202: Show and object kinds; xns::KINDS spells the kinds as here
+ChSvcMessagesAImpl.1	DistSvcConfig	match	Texts 200 to 257 and 509: property names, Status and Show Domain; "RS232C Port" and "Communication Interface Unit" are now spelled so everywhere
+ChSvcMessagesCImpl.0	DistSvcConfig	glue	Module start: takes the message handle
+ChSvcMessagesCImpl.1	DistSvcConfig	match	Texts 258 to 318: client types of ports, languages; show.rs CLIENTS and SERVICES_LANGUAGES have the same in the same order
+ChSvcMessagesCImpl.2	DistSvcConfig	match	Texts 319 to 392: line speeds, dialers, parities, port questions; show.rs and exec/ecs.rs
+ChSvcMessagesCImpl.3	DistSvcConfig	match	Texts 412 to 443: Backup and Restore; chs.rs backup, not_restored and restore say these
+ChSvcMessagesCImpl.4	DistSvcConfig	match	Texts 444 to 528: start and stop, verbs and objects of the commands; those of the five services numbered 10015 to 10036 show which property is which
+ChSvcAuthGlossImpl.0	DistSvcConfig	glue	Empty module start
+ChSvcAuthGlossImpl.3	DistSvcConfig	glue	Six sentences for the authentication problems at logon; exec's logon says those texts, the glossary has no protocol in it
+ChSvcAuthGlossImpl.1	DistSvcConfig	glue	"?(n)" for a number nobody knows
+ChSvcAuthGlossImpl.2	DistSvcConfig	glue	Fourteen sentences for failed calls to an Authentication Service elsewhere; Drongo asks its own in the process
+ChSvcUtilities.0	DistSvcConfig	glue	Module start
+ChSvcUtilities.16	DistSvcConfig	glue	Text by number with up to five names filled in, as format! does
+ChSvcUtilities.24	DistSvcConfig	match	All objects of one property in a domain, given a pattern: chs/mod.rs list_objects
+ChSvcUtilities.44	DistSvcConfig	glue	Takes one object from that enumeration into the list
+ChSvcUtilities.18	DistSvcConfig	glue	Appends a copied name to a linked list
+ChSvcUtilities.7	DistSvcConfig	glue	Copies a string with room to its exact length
+ChSvcUtilities.26	DistSvcConfig	glue	Frees that list of names
+ChSvcUtilities.2	DistSvcConfig	glue	Frees a string if there is one
+ChSvcUtilities.14	DistSvcConfig	match	Properties an object has, under its real name if an alias was given: chs/mod.rs properties
+ChSvcUtilities.4	DistSvcConfig	glue	Makes an empty name of three parts
+ChSvcUtilities.3	DistSvcConfig	glue	Frees a name of three parts
+ChSvcUtilities.30	DistSvcConfig	glue	Frees a list of properties
+ChSvcUtilities.25	DistSvcConfig	match	"Warning:  No <kind> named <name> is registered.": find_kind in chs.rs
+ChSvcUtilities.5	DistSvcConfig	glue	Makes an empty string of a given length
+ChSvcUtilities.9	DistSvcConfig	glue	Splits "domain:organization" and fills in the defaults, parse of chs.rs
+ChSvcUtilities.19	DistSvcConfig	match	The same with the name already in text: find_kind prints the completed name
+ChSvcUtilities.12	DistSvcConfig	fixed	Name of a property for the user; numbers and names compared one by one with xns::KINDS, Boot Service (10026) and Communications Monitoring Service (10035) were wrong and four missing: test services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses
+ChSvcUtilities.38	DistSvcConfig	match	"<name> is already registered as" with every kind it is: taken in chs.rs and kinds_of
+ChSvcUtilities.53	DistSvcConfig	glue	Frees the properties and the name of that warning
+ChSvcUtilities.42	DistSvcConfig	glue	Prints the problem and a new line, say_problem in chs.rs
+ChSvcUtilities.23	DistSvcConfig	match	Text of each result code: problem in chs.rs has the same sentence for access, unknown names, size and full database
+ChSvcUtilities.56	DistSvcConfig	glue	"?(n)" for codes nobody knows
+ChSvcUtilities.50	DistSvcConfig	match	"Clearinghouse problem.  Code = [name, second]" for codes without a sentence: code in chs.rs, test a_problem_without_words_for_users_is_told_by_its_code
+ChSvcUtilities.40	DistSvcConfig	match	Two names spelled alike to the letter: derived == of chs::Name
+ChSvcUtilities.21	DistSvcConfig	match	Two names alike but for case: Name::same
+ChSvcUtilities.29	DistSvcConfig	match	Processor number written in the product's dashed decimal: format::processor
+ChSvcUtilities.27	DistSvcConfig	match	A name with * in any part: resolve in chs/groups.rs leaves those as typed
+ChSvcUtilities.31	DistSvcConfig	match	Whether looking up gives another name: taken and Name::same after lookup in chs.rs
+ChSvcUtilities.8	DistSvcConfig	glue	Copies the three parts of a name
+ChSvcUtilities.32	DistSvcConfig	match	Looks a name up and, asked for a kind, whether it has that property: ask_kind and find_kind in chs.rs
+ChSvcUtilities.11	DistSvcConfig	match	Reads one item of an object and undoes Courier's layout, not found stays empty: chs/mod.rs retrieve_item and description in chs.rs
+ChSvcUtilities.37	DistSvcConfig	match	Network number written in dashed decimal: format::number
+ChSvcUtilities.1	DistSvcConfig	glue	Text by number with names filled in, into a string
+ChSvcUtilities.33	DistSvcConfig	match	Deletes a property, and the object once nothing is left: Services' Delete works by property, chs.rs delete removes the object with all of its properties after its confirmation
+ChSvcUtilities.17	DistSvcConfig	match	Deletes the object a name stands for, looked up first: chs/mod.rs delete_object
+ChSvcUtilities.13	DistSvcConfig	glue	Layout for each property's item
+ChSvcUtilities.43	DistSvcConfig	match	Whether the named service exists in the domain: ask_kind in chs.rs
+ChSvcUtilities.15	DistSvcConfig	glue	Puts a string into a name with defaults for what is left out
+ChSvcUtilities.39	DistSvcConfig	glue	Frees an item by its property's layout
+ChSvcUtilities.57	DistSvcConfig	glue	Frees an address list for it
+ChSvcUtilities.45	DistSvcConfig	glue	Frees the name in a UserData item
+ChSvcUtilities.47	DistSvcConfig	glue	Frees a port's data with its list of speeds
+ChSvcUtilities.52	DistSvcConfig	glue	Frees the older layout of port data
+ChSvcUtilities.46	DistSvcConfig	glue	Frees a list of host controllers and their devices
+ChSvcUtilities.54	DistSvcConfig	glue	Frees an item that is one name
+ChSvcUtilities.55	DistSvcConfig	glue	Frees an item that is one string
+ChSvcUtilities.49	DistSvcConfig	glue	Nothing to free in an authentication level
+ChSvcUtilities.48	DistSvcConfig	glue	Frees the old layout of a mail gateway's data
+ChSvcUtilities.51	DistSvcConfig	glue	Frees the old layout of a host's data
+ChSvcUtilities.20	DistSvcConfig	glue	Frees a list of addresses
+ChSvcUtilities.28	DistSvcConfig	match	Writes an item, adding the property or changing it if there: chs/mod.rs set_item
+ChSvcUtilities.6	DistSvcConfig	glue	Copies a string into another with room for it
+ChSvcUtilities.35	DistSvcConfig	glue	Makes a copy of a name
+ChSvcUtilities.34	DistSvcConfig	glue	Makes a list of empty addresses
+ChSvcUtilities.41	DistSvcConfig	differs	Tells every Executive on the server something happened; Drongo has no messages to other sessions yet
+ChSvcUtilities.36	DistSvcConfig	differs	Writes such a message to the server's log too; chs.rs logs backups and restores through Server::log
+ChSvcUtilities.22	DistSvcConfig	glue	Fills up to five names into a message
+ChSvcUtilities.10	DistSvcConfig	glue	Frees a string and forgets it
+ChSvcAddOrChangeCIU.0	DistSvcConfig	glue	Module start
+ChSvcAddOrChangeCIU.7	DistSvcConfig	differs	Add Communication Interface Unit, a Clearinghouse command in 11.2: add_ciu in exec/ecs.rs; not in SDS 14; Drongo asks it in the External Communication Service context
+ChSvcAddOrChangeCIU.1	DistSvcConfig	differs	Name, description, owning service, addresses, Confirm, Add another: ask_ciu and save_ciu, which ask boards and no owner because the unit is this server's own
+ChSvcAddOrChangeCIU.6	DistSvcConfig	differs	Change Communication Interface Unit, a Clearinghouse command in 11.2: change_ciu; not in SDS 14; Drongo asks it in the External Communication Service context
+ChSvcAddOrChangeCIU.2	DistSvcConfig	differs	Reads property 10020 and the unit's addresses from the Clearinghouse: Drongo has the unit in ecs/config.db, choose_ciu
+ChSvcAddOrChangeCIU.4	DistSvcConfig	differs	"Name of owning External Communication Service", which must be one: Drongo's unit is always this server's
+ChSvcAddOrChangeCIU.3	DistSvcConfig	differs	Network and processor number of the unit: ask_ciu asks the processor number only
+ChSvcAddOrChangeCIU.5	DistSvcConfig	differs	Goes through every registered port of the owner after a unit is renamed: Drongo's ports name their unit by number (Ciu::line), so none has to change
+ChSvcAddOrChangeCIU.8	DistSvcConfig	differs	Puts the new unit's name into one port's 20102: nothing to rewrite, as ports have the unit's number
+ChSvcAddOrChangeIBM3270Host.0	DistSvcConfig	glue	Module start
+ChSvcAddOrChangeIBM3270Host.12	DistSvcConfig	differs	Add IBM 3270 Host, a Clearinghouse command in 11.2: add::<IBM> in exec/ecs/hosts.rs; not in SDS 14; Drongo asks it in the External Communication Service context
+ChSvcAddOrChangeIBM3270Host.4	DistSvcConfig	differs	Name, description, port, controllers, Confirm, Add another: ask_host and save of exec/ecs/hosts.rs, in the order of the ECS dialogue
+ChSvcAddOrChangeIBM3270Host.11	DistSvcConfig	differs	Change IBM 3270 Host, a Clearinghouse command in 11.2: change::<IBM>; not in SDS 14; Drongo asks it in the External Communication Service context
+ChSvcAddOrChangeIBM3270Host.2	DistSvcConfig	glue	Copies the list of controllers with room for one more
+ChSvcAddOrChangeIBM3270Host.1	DistSvcConfig	glue	Frees the list of controllers
+ChSvcAddOrChangeIBM3270Host.9	DistSvcConfig	glue	Takes the last controller off the list
+ChSvcAddOrChangeIBM3270Host.7	DistSvcConfig	differs	Reads 10010, 20002, 20103 and 4 for the defaults: Drongo has the host in ecs/config.db, choose_host
+ChSvcAddOrChangeIBM3270Host.6	DistSvcConfig	differs	Goes through the controllers there are, to keep, change or drop each: ask_host with ask_controller
+ChSvcAddOrChangeIBM3270Host.10	DistSvcConfig	differs	Address of a 3276 controller, its ports, each port's language, model and access, "Enter another": ask_controller asks the ECS's questions for the same data
+ChSvcAddOrChangeIBM3270Host.8	DistSvcConfig	differs	Writes 10010, 20002, 20103 and the port's address: ecs::hosts::register writes 20002 through data_item, without 20103 (names nobody reads)
+ChSvcAddOrChangeIBM3270Host.13	DistSvcConfig	glue	Frees what was written
+ChSvcAddOrChangeIBM3270Host.5	DistSvcConfig	differs	Offers the 26 languages in the Clearinghouse's order; ask_controller offers the ECS's list, LANGUAGES, and data_item stores the Clearinghouse's number for it
+ChSvcAddOrChangeIBM3270Host.3	DistSvcConfig	differs	Warns when the port is not one for 3270 emulation: family_ports only offers ports that are
+ChSvcAddOrChangeMisc.0	DistSvcConfig	glue	Module start
+ChSvcAddOrChangeMisc.9	DistSvcConfig	match	Asks the name, then new aliases until RETURN, "Done.  X now stands for Y.": add_alias in chs.rs
+ChSvcAddOrChangeMisc.5	DistSvcConfig	match	Asks "Add alias for name" until it is registered, and follows an alias: ask_object
+ChSvcAddOrChangeMisc.3	DistSvcConfig	match	Lists "Existing aliases are: " with commas: add_alias prints them before asking
+ChSvcAddOrChangeMisc.11	DistSvcConfig	glue	Prints one of those aliases after a comma
+ChSvcAddOrChangeMisc.6	DistSvcConfig	match	"New alias to be added" is refused when it is an alias or an object: ask_new
+ChSvcAddOrChangeMisc.8	DistSvcConfig	match	Registers a service that can't do so itself: add_service in chs.rs, after Enable Manual Registration
+ChSvcAddOrChangeMisc.1	DistSvcConfig	match	Name, network and processor number, description, confirmation, then object, kind, address and the question for another: register_service
+ChSvcAddOrChangeMisc.7	DistSvcConfig	match	Change of such a service offers what it has: change_service
+ChSvcAddOrChangeMisc.2	DistSvcConfig	match	Reads description and first address of the one named: address_of and description in chs.rs
+ChSvcAddOrChangeMisc.10	DistSvcConfig	match	User, own or as administrator of the domain, new password, "Confirm new password?": change_password
+ChSvcAddOrChangeMisc.12	DistSvcConfig	glue	Frees that dialogue's strings
+ChSvcAddOrChangeMisc.4	DistSvcConfig	match	Whether the user is the one logged on, compared after filling in: change_password's own
+ChSvcAddOrChangeRS232CPort.0	DistSvcConfig	glue	Module start: no default line number, no list of ports
+ChSvcAddOrChangeRS232CPort.23	DistSvcConfig	differs	Add RS232C Port, a Clearinghouse command in 11.2: add_port in exec/ecs.rs; not in SDS 14; Drongo asks it in the External Communication Service context
+ChSvcAddOrChangeRS232CPort.4	DistSvcConfig	differs	All questions about a port, Confirm, Add another: ask_port with ask_asynchronous and ask_synchronous
+ChSvcAddOrChangeRS232CPort.29	DistSvcConfig	glue	Frees what the questions made when the user stops
+ChSvcAddOrChangeRS232CPort.24	DistSvcConfig	differs	Change RS232C Port, a Clearinghouse command in 11.2: change_port; not in SDS 14; Drongo asks it in the External Communication Service context
+ChSvcAddOrChangeRS232CPort.3	DistSvcConfig	glue	Frees a list of numbers
+ChSvcAddOrChangeRS232CPort.2	DistSvcConfig	glue	Frees the list of ports read before
+ChSvcAddOrChangeRS232CPort.5	DistSvcConfig	differs	Reads 10007, 20102 and 20001 of a port for the defaults: Drongo has the port in ecs/config.db, choose_port
+ChSvcAddOrChangeRS232CPort.16	DistSvcConfig	glue	Reads the list of registered ports once
+ChSvcAddOrChangeRS232CPort.13	DistSvcConfig	differs	Line number 0 to 32767, a free one offered; Drongo's ask_port takes 1 up and offers none
+ChSvcAddOrChangeRS232CPort.18	DistSvcConfig	differs	A Xerox 873 unit with A1 to B4, or the 8000 processor: ask_port with CIU_PORTS, where four ports are offered for one board
+ChSvcAddOrChangeRS232CPort.9	DistSvcConfig	differs	"Name of External Communication Service which owns this Port": always this server's in Drongo
+ChSvcAddOrChangeRS232CPort.21	DistSvcConfig	differs	Use of the port, then the service or person it is for: ask_port asks the use, the access list has the names
+ChSvcAddOrChangeRS232CPort.11	DistSvcConfig	differs	Dialer type and number, Racal-Vadic or Ven-Tel, length, parity, stop bits, speeds, XOn and XOff: ask_asynchronous asks them in the ECS's order
+ChSvcAddOrChangeRS232CPort.22	DistSvcConfig	differs	Warns that a unit's four asynchronous ports on one board share too few speeds; Drongo's lines are TCP connections, any speed goes
+ChSvcAddOrChangeRS232CPort.30	DistSvcConfig	differs	Drops the speeds another port on the same board lacks, for that warning
+ChSvcAddOrChangeRS232CPort.27	DistSvcConfig	differs	Whether any speed is left, for that warning
+ChSvcAddOrChangeRS232CPort.25	DistSvcConfig	differs	Which three speeds are left out of the comparison, for that warning
+ChSvcAddOrChangeRS232CPort.14	DistSvcConfig	differs	1200 to 9600 bps or higher, full or half duplex, dialing hardware: ask_synchronous
+ChSvcAddOrChangeRS232CPort.12	DistSvcConfig	differs	Whether the service a port is for has its address, offering to add it: Drongo's own services have the server's
+ChSvcAddOrChangeRS232CPort.8	DistSvcConfig	differs	Writes 10007, 20001 and 20102: ecs's registration writes 10007 and 20001, the same bytes Show RS232C Port reads
+ChSvcAddOrChangeRS232CPort.17	DistSvcConfig	glue	Reads that list again after a change
+ChSvcAddOrChangeRS232CPort.1	DistSvcConfig	glue	Calls a procedure for each port on the list
+ChSvcAddOrChangeRS232CPort.6	DistSvcConfig	differs	A number typed in octal digits, 0 to 77 octal, asked again for an 8 or 9: octal in exec/ecs.rs takes up to 177 for XOn and XOff, as the ECS
+ChSvcAddOrChangeRS232CPort.19	DistSvcConfig	glue	Room for a list of speeds
+ChSvcAddOrChangeRS232CPort.10	DistSvcConfig	differs	Uses of a port on a unit, the six in this order: USES has the ECS's own list
+ChSvcAddOrChangeRS232CPort.7	DistSvcConfig	differs	Uses of a port on the 8000 processor, Interactive Terminal, Internetwork Routing, TTY Emulation, Out of service: USES offers all, as the ECS does
+ChSvcAddOrChangeRS232CPort.15	DistSvcConfig	differs	Finds the lowest free line number to offer: Drongo offers none for a new port
+ChSvcAddOrChangeRS232CPort.31	DistSvcConfig	glue	Marks a line number as used in a bit table
+ChSvcAddOrChangeRS232CPort.32	DistSvcConfig	glue	First unmarked number of that table
+ChSvcAddOrChangeRS232CPort.33	DistSvcConfig	glue	Frees that table
+ChSvcAddOrChangeRS232CPort.26	DistSvcConfig	glue	Gives one port's line number to the table
+ChSvcAddOrChangeRS232CPort.20	DistSvcConfig	differs	Whether a line number is free: line_taken in ask_port
+ChSvcAddOrChangeRS232CPort.28	DistSvcConfig	differs	"X is already assigned to port N.": ask_port says the ECS's "There is already an active entry assigned to this RS232C port."
+ChSvcAddOrChangeUser.0	DistSvcConfig	glue	Module start
+ChSvcAddOrChangeUser.8	DistSvcConfig	glue	Add User calls the common body without "change"
+ChSvcAddOrChangeUser.1	DistSvcConfig	match	Names, password, description, home, aliases, confirmation, then "added" and another: add_user in chs.rs, test a_user_who_is_not_confirmed_is_asked_for_again_with_the_home_file_service_kept
+ChSvcAddOrChangeUser.12	DistSvcConfig	glue	Frees the strings of Add User
+ChSvcAddOrChangeUser.10	DistSvcConfig	glue	Change User calls the common body with "change"
+ChSvcAddOrChangeUser.4	DistSvcConfig	match	First, middle and last name, 40 characters together, and not registered yet: ask_new_user
+ChSvcAddOrChangeUser.11	DistSvcConfig	match	Joins the two names with a blank unless one is empty: ask_new_user's join
+ChSvcAddOrChangeUser.6	DistSvcConfig	match	Offers the description and home File Service a user has: change_user, test change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcAddOrChangeUser.13	DistSvcConfig	glue	Frees the two items it read
+ChSvcAddOrChangeUser.3	DistSvcConfig	match	Password hidden, description, then "Home" File Service: the order in add_user
+ChSvcAddOrChangeUser.2	DistSvcConfig	match	Aliases until RETURN, each refused when it exists: ask_new in add_user's loop
+ChSvcAddOrChangeUser.5	DistSvcConfig	match	Warns of a home that is no File Service, and goes on: find_kind called for its warning only
+ChSvcAddOrChangeUser.7	DistSvcConfig	match	Adds the aliases once the user is there: the loop over aliases in add_user
+ChSvcAddOrChangeUser.9	DistSvcConfig	glue	Deletes the aliases again when the user could not be made; Drongo makes them after the user, so none are there
+ChSvcBackup.0	DistSvcConfig	glue	Module start: texts and attributes for the drawer and the files
+ChSvcBackup.18	DistSvcConfig	differs	Refused when other Clearinghouses hold copies ("This is not the only"); Drongo is always the only one, and otherwise asks and says the same: backup in chs.rs, test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.2	DistSvcConfig	glue	Closes drawer and files and ends the session: Place::finish
+ChSvcBackup.4	DistSvcConfig	match	Asks "File Service" until one is found, "Name not found.": ask_file_service
+ChSvcBackup.5	DistSvcConfig	match	"Opening connection to File Service ... Done" to the drawer "Clearinghouse": backup_drawer
+ChSvcBackup.3	DistSvcConfig	match	One sentence for each way it fails, after "Failed!  ": Filing's problems are worded by exec/remote.rs, the missing drawer and missing backup as here
+ChSvcBackup.7	DistSvcConfig	match	Stores the database as one file named for the service: backup with store_version
+ChSvcBackup.21	DistSvcConfig	glue	Copies the database's pages into the stream
+ChSvcBackup.22	DistSvcConfig	match	Deletes every other file of that name, so one is kept: store_version with 1
+ChSvcBackup.17	DistSvcConfig	match	File Service, service name, connection, retrieval, restart, one result line: restore, test restore_says_why_it_failed_and_that_the_old_database_still_runs
+ChSvcBackup.10	DistSvcConfig	match	Copies the newest backup to a local file first: chs/restore.tmp in restore
+ChSvcBackup.19	DistSvcConfig	differs	Finishes at the next start a restore that a crash cut off; Drongo's restore_from replaces the tables in one SQLite transaction
+ChSvcBackup.23	DistSvcConfig	glue	Frees that transaction
+ChSvcBackup.20	DistSvcConfig	match	Loads the file into the database and says which way it failed: Database::restore_from, an unreadable file leaves the old one
+ChSvcBackup.1	DistSvcConfig	glue	Closes one file
+ChSvcBackup.14	DistSvcConfig	glue	Opens the server's local folder for it
+ChSvcBackup.12	DistSvcConfig	differs	Whether a restore was begun and not finished; see the one transaction of restore_from
+ChSvcBackup.6	DistSvcConfig	match	Restored, not restored, no space, not compatible, corrupt: restore says restored or corrupt, a file of another version counts as corrupt
+ChSvcBackup.15	DistSvcConfig	differs	Leaves the mark for a finished retrieval; Drongo needs no mark
+ChSvcBackup.11	DistSvcConfig	match	The newest file of that service's name, skipping one marked unfinished: Place::highest, and a store that fails leaves no file
+ChSvcBackup.24	DistSvcConfig	match	Lists the drawer for the name and remembers the newest
+ChSvcBackup.25	DistSvcConfig	glue	Compares creation dates of two files; Drongo's versions only go up, one is kept
+ChSvcBackup.16	DistSvcConfig	differs	Marks a restore as begun
+ChSvcBackup.13	DistSvcConfig	differs	Whether a backup file is marked as unfinished; store_version puts the file there only when complete
+ChSvcBackup.8	DistSvcConfig	match	"Enter the name of the service to be restored." with this one's offered: restore
+ChSvcBackup.9	DistSvcConfig	glue	Cuts blanks or a name's quotes around that default
+ChSvcDatabase.0	DistSvcConfig	glue	Module start
+ChSvcDatabase.6	DistSvcConfig	glue	Runs the dialogue with the database's signals caught
+ChSvcDatabase.12	DistSvcConfig	match	Domain name, "Done." or the problem: add_domain in chs.rs
+ChSvcDatabase.2	DistSvcConfig	differs	Confirms organization and domain, and copies a domain other servers have; no other servers and no organization password in Drongo, test a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.10	DistSvcConfig	match	Takes a new organization away again when its domain fails: delete_empty_organization, test an_organization_is_not_left_behind_when_its_first_domain_is_refused_or_cannot_be_made
+ChSvcDatabase.8	DistSvcConfig	glue	Runs that dialogue with the signals caught
+ChSvcDatabase.11	DistSvcConfig	differs	Warns of the only copy, confirms and deletes: delete_domain; SDS's protection of the last copies would refuse every deletion on a lone server
+ChSvcDatabase.7	DistSvcConfig	fixed	Remote server by name or by network and processor number, one asked after the other; Drongo asked one line for both: compare_databases, test another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number
+ChSvcDatabase.1	DistSvcConfig	differs	Asks the organization password; the owner decided Drongo never has one
+ChSvcDatabase.4	DistSvcConfig	differs	Makes it from the organization's name; not in Drongo
+ChSvcDatabase.5	DistSvcConfig	differs	Thirteen letters and digits out of 64 bits, for that password
+ChSvcDatabase.3	DistSvcConfig	differs	Puts blanks into it, by fours
+ChSvcDatabase.9	DistSvcConfig	glue	Prints a string and a line end
+ChSvcDelete.0	DistSvcConfig	glue	Module start
+ChSvcDelete.1	DistSvcConfig	match	Alias must exist, "Deleting alias X, which stands for Y.", confirm, "Done.": delete_alias in chs.rs
+ChSvcDelete.3	DistSvcConfig	glue	Frees the strings of Delete Alias
+ChSvcDelete.2	DistSvcConfig	match	Follows an alias, says what kind of object is deleted, confirms: delete in chs.rs, kind_of
+ChSvcDelete.4	DistSvcConfig	glue	Frees the strings of Delete
+ChSvcGroups.0	DistSvcConfig	glue	Module start
+ChSvcGroups.10	DistSvcConfig	match	Whether an object has the members property: ask_kind with USER_GROUP in ask_group of chs/groups.rs, test a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.7	DistSvcConfig	match	New name, description, an empty members list, "added": add_group in chs/groups.rs; SDS's sheet asks for moderation too, which is Change Group Moderation here
+ChSvcGroups.15	DistSvcConfig	glue	Frees the strings of Add Group
+ChSvcGroups.16	DistSvcConfig	glue	Gives no members to the group being made
+ChSvcGroups.6	DistSvcConfig	match	Adds one name after another, one there already counts as added: add_to with List::Members
+ChSvcGroups.1	DistSvcConfig	match	Asks the group until one is given that is a group: ask_listed
+ChSvcGroups.2	DistSvcConfig	match	Member of up to three parts, * first in a part, an alias replaced by what it names, unknown names warned of: ask_name with Typed::Member and resolve
+ChSvcGroups.11	DistSvcConfig	match	"Deleting X from Y.", a No asks again, RETURN leaves: delete_from
+ChSvcGroups.24	DistSvcConfig	glue	Frees the strings of Add Member
+ChSvcGroups.3	DistSvcConfig	match	Name behind an alias, or the name itself when unknown: resolve in chs/groups.rs
+ChSvcGroups.8	DistSvcConfig	match	Every member, or "X has no members.": list_names with List::Members
+ChSvcGroups.21	DistSvcConfig	glue	Prints one member and counts it
+ChSvcGroups.9	DistSvcConfig	match	Admin Access? and Self Access? for a name, never both off for oneself: change_group_access, test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.23	DistSvcConfig	glue	Frees the strings of Change Group Access
+ChSvcGroups.13	DistSvcConfig	match	Name, description and access lists; the 11.2 terminal has the lists as Show Group Access: show_group and show_group_access
+ChSvcGroups.25	DistSvcConfig	glue	Frees the strings of Show Group
+ChSvcGroups.14	DistSvcConfig	glue	Sorts one name with self access
+ChSvcGroups.20	DistSvcConfig	match	Name, then "Admin access" and with it "Self access" if on both lists: first loop of access_lines
+ChSvcGroups.18	DistSvcConfig	match	The names left with "Self access" alone: second loop of access_lines
+ChSvcGroups.5	DistSvcConfig	match	Administrators of a domain; nobody takes themselves off: change_domain_access, test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.17	DistSvcConfig	glue	Frees the strings of Change Domain Access
+ChSvcGroups.12	DistSvcConfig	match	Administrators of an organization, the last one stays: change_organization_access
+ChSvcGroups.19	DistSvcConfig	glue	Frees the strings of Change Organization Access
+ChSvcGroups.4	DistSvcConfig	match	Whether a group has the members property at all, read without its members: ask_group
+ChSvcGroups.22	DistSvcConfig	glue	Stops that reading at the first member
+ChSvcList.0	DistSvcConfig	glue	Module start
+ChSvcList.3	DistSvcConfig	match	Pattern, then each alias found: list_aliases in chs/show.rs
+ChSvcList.16	DistSvcConfig	match	"X stands for Y (kinds).": the line list_aliases makes
+ChSvcList.9	DistSvcConfig	match	Every kind the object is, with commas, leaving out addresses and keys: kinds_of
+ChSvcList.1	DistSvcConfig	match	Asks the pattern, * when empty, and says when nothing was found: ask_pattern and none in show.rs
+ChSvcList.15	DistSvcConfig	glue	Counts and prints one found
+ChSvcList.4	DistSvcConfig	match	List Groups, kind 10022: its COMMANDS row
+ChSvcList.10	DistSvcConfig	match	A group with its description after a comma: list in show.rs
+ChSvcList.6	DistSvcConfig	differs	List Associated Workstations, property 30005; no command calls it, and Drongo has none
+ChSvcList.11	DistSvcConfig	glue	Prints one of those names
+ChSvcList.8	DistSvcConfig	match	Domains of an organization by pattern: list_domains in chs.rs
+ChSvcList.12	DistSvcConfig	glue	Prints "domain:organization"
+ChSvcList.5	DistSvcConfig	match	Organizations by pattern: list_organizations
+ChSvcList.13	DistSvcConfig	glue	Prints an organization
+ChSvcList.7	DistSvcConfig	match	Objects of any kind given by its property: list in show.rs
+ChSvcList.14	DistSvcConfig	match	"name, description", without the comma when there is none: list's format
+ChSvcList.2	DistSvcConfig	glue	Word for a kind in "No <kind> matching", Alias for 1 and Group for 3; name_of_kind
+ChSvcMisc.0	DistSvcConfig	glue	Module start
+ChSvcMisc.5	DistSvcConfig	differs	Every ten minutes tells the Executives of a full database, no memory or a broken neighbour; SQLite reports a full disk to the one who writes
+ChSvcMisc.1	DistSvcConfig	differs	Tells the Server Monitor of database trouble, one long event; Drongo's database has no such state
+ChSvcMisc.7	DistSvcConfig	match	Default domain and organization of the session: change_default in chs.rs
+ChSvcMisc.6	DistSvcConfig	match	"domain:organization" of the session: show_default
+ChSvcMisc.8	DistSvcConfig	fixed	Database, booted, uptime, domains served eight blanks in (Drongo had four); no percentage, the file has no limit: show_status, test the_status_lists_the_domains_served_eight_blanks_in
+ChSvcMisc.10	DistSvcConfig	glue	Frees the strings of Show Status
+ChSvcMisc.9	DistSvcConfig	glue	Prints one domain served
+ChSvcMisc.2	DistSvcConfig	match	Date and time of the boot in local time: format::date
+ChSvcMisc.3	DistSvcConfig	differs	Layout of that event for the Server Monitor
+ChSvcMisc.4	DistSvcConfig	differs	Announces event 200, "Clearinghouse database status.", to the Server Monitor; empty in SDS 14
+ChSvcQueries.0	DistSvcConfig	glue	Module start
+ChSvcQueries.7	DistSvcConfig	match	Asks a name with the default domain, refuses the characters, "*" only in a pattern: ask_name in chs.rs, test a_name_with_a_refused_character_is_asked_for_again
+ChSvcQueries.12	DistSvcConfig	glue	Yes or No with a text by number: Session::confirm
+ChSvcQueries.1	DistSvcConfig	match	Description, "none" is shown for an empty one and typed takes it away; Drongo offers an empty one as empty: ask_default
+ChSvcQueries.2	DistSvcConfig	match	A new name, no alias and no object: ask_new, test a_new_name_that_is_an_alias_or_an_object_already_is_refused
+ChSvcQueries.3	DistSvcConfig	match	A registered name, asked until it is one, followed through an alias, "Changing X: Y.": ask_kind
+ChSvcQueries.4	DistSvcConfig	glue	Reads an item for a question's default
+ChSvcQueries.5	DistSvcConfig	match	Network number, then processor number, each with what it has: ask_address
+ChSvcQueries.6	DistSvcConfig	match	One part of a name, no colon either: ask_name with Typed::Part
+ChSvcQueries.8	DistSvcConfig	match	Domain with the default for what is left out: add_domain and show_domain's parse
+ChSvcQueries.9	DistSvcConfig	match	Organization, the default one for RETURN: show_organization
+ChSvcQueries.10	DistSvcConfig	glue	"Add another <kind>?" with its answer
+ChSvcQueries.11	DistSvcConfig	glue	"Confirm this <kind> information?" with its answer
+ChSvcShow.0	DistSvcConfig	glue	Module start
+ChSvcShow.9	DistSvcConfig	match	Full name, description, addresses, authentication levels of a service, server or workstation: show in chs/show.rs
+ChSvcShow.15	DistSvcConfig	glue	Frees the strings of that screen
+ChSvcShow.3	DistSvcConfig	match	Reads kind, addresses (4) and authentication levels (8): heading and authentication
+ChSvcShow.12	DistSvcConfig	glue	Frees those items
+ChSvcShow.7	DistSvcConfig	match	Name, description, home File Service, Mail Services, aliases: show_user, whose Home line stays when there is none
+ChSvcShow.13	DistSvcConfig	glue	Frees the strings of Show User
+ChSvcShow.10	DistSvcConfig	glue	Prints "Alias: X"
+ChSvcShow.2	DistSvcConfig	glue	Frees the list of mail servers
+ChSvcShow.4	DistSvcConfig	match	Reads properties 10003, 20000 and 31: show_user with mail::registration::servers_of
+ChSvcShow.14	DistSvcConfig	glue	Frees those three
+ChSvcShow.8	DistSvcConfig	match	Size, administrators, servers with (UP) or (DOWN): show_domain, test a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them
+ChSvcShow.11	DistSvcConfig	glue	Frees the strings of Show Domain
+ChSvcShow.17	DistSvcConfig	glue	Prints an administrator of the domain eight blanks in
+ChSvcShow.18	DistSvcConfig	match	"name (UP)": administration; Drongo alone serves and is up when it answers
+ChSvcShow.1	DistSvcConfig	match	Bytes of the objects and 5000 more in pages of 512: domain_size in show_domain
+ChSvcShow.5	DistSvcConfig	match	Members of the domain's object in CHServers; Drongo has itself: administration
+ChSvcShow.16	DistSvcConfig	glue	Asks one server whether it is up
+ChSvcShow.6	DistSvcConfig	glue	Makes an empty list of mail servers
+ChSvcShowHostsAndPorts.0	DistSvcConfig	glue	Module start: words for Yes, No and none
+ChSvcShowHostsAndPorts.8	DistSvcConfig	match	Controllers and their devices, line by line: host_lines, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.10	DistSvcConfig	glue	Frees the strings of that host
+ChSvcShowHostsAndPorts.7	DistSvcConfig	match	Reads kind, controllers, addresses and levels: show_host
+ChSvcShowHostsAndPorts.13	DistSvcConfig	glue	Frees those four
+ChSvcShowHostsAndPorts.4	DistSvcConfig	match	26 languages in this order, 27 in SDS 14: SERVICES_LANGUAGES of ecs/hosts.rs
+ChSvcShowHostsAndPorts.5	DistSvcConfig	match	Unused, Model1 to Model5, Printer, Other: MODELS in host_lines
+ChSvcShowHostsAndPorts.9	DistSvcConfig	match	Sixteen lines about a port in this order: port_lines
+ChSvcShowHostsAndPorts.11	DistSvcConfig	glue	Frees the strings of the port
+ChSvcShowHostsAndPorts.2	DistSvcConfig	match	Reads kind 10007 and data 20001: show_rs232c_port
+ChSvcShowHostsAndPorts.12	DistSvcConfig	glue	Frees the port's items
+ChSvcShowHostsAndPorts.6	DistSvcConfig	match	Unassigned to Phototypesetter, SDS 14 adds "820 Emulation": CLIENTS
+ChSvcShowHostsAndPorts.1	DistSvcConfig	match	19 speeds from 50 to 57600 bps: SPEEDS of ecs.rs
+ChSvcShowHostsAndPorts.3	DistSvcConfig	fixed	Property 60 if the host has it, else 20002 or 20003 for IBM and Siemens; Drongo read only the family's own: show_host, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
 CHConvertSupport1.11	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
 CHConvertSupport1.13	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
 CHConvertSupport1.10	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
@@ -482,7 +482,7 @@ CHDBRestart.2	DistSvcConfig	todo	module n/a: database restart: version check (no
 CHDBRestart.3	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.5	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.0	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-StubStarter.0	DistSvcConfig	todo	module n/a: starts the Clearinghouse stub (no procedures)
+StubStarter.0	DistSvcConfig	glue	Starts the Courier stubs of the Clearinghouse
 CHADC.9	DistSvcConfig	differs	As AddItemProperty but takes properties 1 and 2 too, which the Clearinghouse itself uses for aliases; Drongo refuses them, having its own table of aliases
 CHADC.22	DistSvcConfig	match	Adds the group unless there are 250 properties; add_group
 CHADC.13	DistSvcConfig	fixed	Adds the credentials' own name; without one, credentialsInvalid before anything else is looked at; procedure 20, same test as AddMember

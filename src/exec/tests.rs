@@ -180,7 +180,7 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
     let srv = server("stop");
     let out = session(&srv, "stop service\r1\ry\rlist services\r", false);
     assert!(out.contains("        Select choices:\n        1    Clearinghouse Service"), "{out}");
-    assert!(out.contains("CHS: Stop immediately? (Y/N):  y\nStopping Clearinghouse Service."), "{out}");
+    assert!(out.contains("CHS: Stop immediately? (Y/N):  y\nStopping Clearinghouse Service.\nClearinghouse Service functions are now unavailable to the network.\n"), "{out}");
     // NSExecDImpl entry 31: Y is offered, and N only means not at once:
     // the service still stops.
     let out = session(&srv, "start service\r1\rstop service\r1\r\x08n\rlist services\r", false);
@@ -188,7 +188,7 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
     assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
     assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
     let out = session(&srv, "start service\r1\r", false);
-    assert!(out.contains("Starting Clearinghouse Service."), "{out}");
+    assert!(out.contains("Starting Clearinghouse Service.\nClearinghouse Service functions are now available to network.\n"), "{out}");
     assert_eq!(srv.state(Service::Clearinghouse), Some(crate::server::Run::Started));
 }
 
