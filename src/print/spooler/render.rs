@@ -88,6 +88,9 @@ impl<'a> Imaging<'a> {
     }
 }
 
+/// How many of a document's troubles its status names.
+const MAX_TOLD: usize = 50;
+
 /// What a document's request asks of its printing, and what the printer has.
 pub(super) fn request(p: &Printer, d: &Document) -> Request {
     let two_sided = |on| if on { Plex::Duplex } else { Plex::Simplex };
@@ -171,13 +174,15 @@ impl Spooler {
             _ => return Ok(()),
         }
         let _ = std::fs::remove_file(self.spool_file(d));
-        let (pages, Printed { copies: printed, instructions, warnings }) = match outcome {
+        let (pages, Printed { copies: printed, instructions, warnings, unreported }) = match outcome {
             Err((what, why)) => return self.abort(d, what, &why),
             Ok(x) => x,
         };
         let pages = engine(&d.name, p.model, pages);
         let first = printed.first().map_or(&[][..], Vec::as_slice);
         let (copies, sides) = (printed.len() as u32, first.len());
+        let each = set.banner == Banner::EveryCopy;
+        let printed_errors = !warnings.is_empty() && !d.is_test_pattern() && set.error_page != ErrorPage::Suppressed;
         let sheet = Sheet {
             document: if d.name.is_empty() { &instructions.about.name } else { &d.name },
             sender: &d.sender,
@@ -188,8 +193,11 @@ impl Spooler {
             printed: self.local(crate::store::now_unix()).date_string(),
             printer: p.name.split(':').next().unwrap_or(""),
             copies,
+            copy: 1,
+            errors_apart: printed_errors && each && copies > 1,
             pages: sides,
             warnings: &warnings,
+            unreported,
             detail: match instructions.break_page {
                 Some(BreakPage::Said(detail)) => detail,
                 Some(BreakPage::None) | None => set.banner_detail,
@@ -199,16 +207,18 @@ impl Spooler {
         let (paper, plex) = first.first().map_or((set.paper, set.plex), |s| (s.paper, s.plex));
         let banner_paper = set.banner_paper.unwrap_or(paper);
         let none = d.is_test_pattern() || set.banner == Banner::Suppressed || instructions.break_page == Some(BreakPage::None);
-        let banner = if none { Vec::new() } else { engine(&d.name, p.model, imaging.break_page(&sheet, banner_paper)) };
+        // A design can name the copy it is before, so that each has its own.
+        let designs = if each && set.banner_master.is_some() { copies.max(1) } else { 1 };
+        let banners: Vec<Vec<Page>> = if none { Vec::new() } else { (1..=designs).map(|copy| engine(&d.name, p.model, imaging.break_page(&Sheet { copy, ..sheet.clone() }, banner_paper))).collect() };
         let error_paper = set.error_paper.unwrap_or(paper);
         let errors = match set.error_page {
-            ErrorPage::Printed(detail) if !warnings.is_empty() && !d.is_test_pattern() => engine(&d.name, p.model, imaging.own(&pages::error_page(&sheet, detail, error_paper), error_paper)),
+            ErrorPage::Printed(detail) if printed_errors => engine(&d.name, p.model, imaging.own(&pages::error_page(&sheet, detail, error_paper), error_paper)),
             _ => Vec::new(),
         };
         let mut sets = Vec::new();
         for copy in 0..printed.len().max(1) {
-            if copy == 0 || set.banner == Banner::EveryCopy {
-                sets.push(around(&banner, banner_paper, plex));
+            if let Some(banner) = banners.get(copy).or_else(|| banners.first()).filter(|_| copy == 0 || each) {
+                sets.push(around(banner, banner_paper, plex));
             }
             let sides = printed.get(copy).into_iter().flatten();
             sets.push(sides.filter_map(|s| Some(Sided { paper: s.paper, plex: s.plex, page: pages.get(s.image)? })).collect());
@@ -230,7 +240,7 @@ impl Spooler {
             }
         }
         self.db.lock().execute("UPDATE documents SET copies = ?2 WHERE id = ?1", params![d.id, copies])?;
-        let told: Vec<String> = warnings.iter().map(Warning::to_string).collect();
+        let told: Vec<String> = warnings.iter().take(MAX_TOLD).map(Warning::to_string).collect();
         self.set_status(d.id, if told.is_empty() { Status::Completed } else { Status::CompletedWithWarning }, &told.join("; "), sides as u32)
     }
 }

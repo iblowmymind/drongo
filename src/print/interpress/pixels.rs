@@ -1,7 +1,7 @@
 //! Compressed pixel vectors: the decompression operators of §2.5.3 and the
 //! sequence tokens that stand for them.
 
-use super::{ccitt, vector, Error, Result, Value, MAX_VECTOR};
+use super::{ccitt, vector, Code, Error, Result, Value, MAX_VECTOR};
 
 /// Name [Xerox, …] FINDDECOMPRESSOR gives an operator for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,7 +49,7 @@ pub fn neighbours_exchanged(words: &[Value]) -> Option<Vec<Value>> {
 }
 
 fn wrong<T>(what: &str) -> Result<T> {
-    Err(Error::Master(what.into()))
+    Err(Error::Master(Code::Value, what.into()))
 }
 
 fn packed(words: &[u16]) -> Result<Vec<u16>> {
@@ -219,7 +219,7 @@ mod tests {
             ("0000 0008 0010 71", "a compressed pixel vector without its start"),
             ("0000 0008 0011 70 71", "a compressed pixel vector without its header"),
         ] {
-            assert!(matches!(samples(image), Err(Error::Master(e)) if e == why), "{image}: {why}");
+            assert!(matches!(samples(image), Err(Error::Master(_, e)) if e == why), "{image}: {why}");
         }
     }
 }

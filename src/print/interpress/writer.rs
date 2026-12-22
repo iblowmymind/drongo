@@ -1,7 +1,8 @@
 //! Writing Interpress masters in the Xerox encoding: the banner pages and
 //! test patterns the Print Service makes, and the tests' masters.
 
-use super::seq;
+use super::{accents, seq};
+use crate::xns::xchar;
 
 /// A master's tokens, written as the Xerox encoding writes them.
 #[derive(Clone, Default)]
@@ -59,10 +60,15 @@ impl Master {
         let b: Vec<u8> = [255, 255, 0].into_iter().chain(codes.iter().flat_map(|c| c.to_be_bytes())).collect();
         self.seq(seq::STRING, &b)
     }
+    /// A string of Drongo's, one `char` for each of its bytes, cut off
+    /// where a short sequence is full.
     pub fn string(self, s: &str) -> Self {
-        // A short sequence holds at most 255 bytes.
-        let b: Vec<u8> = s.bytes().take(255).collect();
-        self.seq(seq::STRING, &b)
+        if s.is_ascii() {
+            return self.seq(seq::STRING, s.as_bytes());
+        }
+        let mut codes = accents::rendered(xchar::codes(s));
+        codes.truncate(126);
+        self.codes(&codes)
     }
 }
 

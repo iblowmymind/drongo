@@ -1029,7 +1029,7 @@ PFMServiceExpungeImpl.UserSA	Printer_File_Manager	glue	registers a context for a
 PFMServiceExpungeImpl.RegisterCommands	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
 PFMServiceExpungeImpl.ConnectProc	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
 PFMServiceExpungeImpl.DisconnectProc	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
-PFMServiceExpungeImpl.DummyStatusProc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.DummyStatusProc	Printer_File_Manager	glue	a procedure that does nothing
 PFMServiceExpungeImpl.DestroyFakeService	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
 PFMServiceExpungeImpl.SetupFakeService	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
 PFMServiceExpungeImpl.XM	Printer_File_Manager	glue	registers a context for a Print Service that is no longer installed, with its profile file
@@ -1160,156 +1160,156 @@ ControlSubServiceImpl.AcquireSubServiceData	SparcPrinter_Option	glue	names, mess
 ControlSubServiceImpl.ReleaseSubServiceData	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 ControlSubServiceImpl.RegisterSubService	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 ControlSubServiceImpl.DeregisterSubService	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
-IPErrorImpl.IPErrorImpl	SparcPrinter_Option	todo	
-IPErrorImpl.CopyParameter	SparcPrinter_Option	todo	
-IPErrorImpl.FreeParameter	SparcPrinter_Option	todo	
-IPErrorImpl.FreeLogEntryList	SparcPrinter_Option	todo	
-IPErrorImpl.Create	SparcPrinter_Option	todo	
-IPErrorImpl.Destroy	SparcPrinter_Option	todo	
-IPErrorImpl.Log	SparcPrinter_Option	todo	
-IPErrorImpl.List	SparcPrinter_Option	todo	
-IPErrorImpl.Count	SparcPrinter_Option	todo	
-IPErrorImpl.CodesAndCount	SparcPrinter_Option	todo	
-IPErrorImpl.FindCodesAndCountsAndTellCaller	SparcPrinter_Option	todo	
-IPErrorImpl.HighestErrorCopy	SparcPrinter_Option	todo	
-IPErrorImpl.HighestErrorPage	SparcPrinter_Option	todo	
-IPErrorImpl.TotalErrors	SparcPrinter_Option	todo	
-RenderingCodeImpl.RenderingCodeImpl	SparcPrinter_Option	todo	
-RenderingCodeImpl.StdConvertString	SparcPrinter_Option	todo	
-RenderingCodeImpl.AppendOutput	SparcPrinter_Option	todo	
-RenderingCodeImpl.SixteenBitCharCodes	SparcPrinter_Option	todo	
-RenderingCodeImpl.SixteenBitAccentLookUp	SparcPrinter_Option	todo	
-RenderingCodeImpl.CSSelectChar	SparcPrinter_Option	todo	
-RenderingCodeImpl.StdRendSets	SparcPrinter_Option	todo	
-RenderingCodeImpl.CharSet0	SparcPrinter_Option	todo	
-RenderingCodeImpl.AccentLookUp	SparcPrinter_Option	todo	
-RenderingCodeImpl.IntrmConvertString	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.EnvironmentFINDOPERATORsImpl	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.Initialize	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.RopeFromString	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.PushMesaString	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.PushString	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.FindCurrentTime	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.GetPrinterValue	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.EQFunc	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.XStringProc	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.GetInstructionValue	SparcPrinter_Option	todo	
-EnvironmentFINDOPERATORsImpl.Init	SparcPrinter_Option	todo	
-EnvironmentFINDCOLORsImpl.EnvironmentFINDCOLORsImpl	SparcPrinter_Option	todo	
-BreakPageMessagesImpl.BreakPageMessagesImpl	SparcPrinter_Option	todo	
-BreakPageMessagesImpl.GetHandle	SparcPrinter_Option	todo	
-BreakPageMessagesImpl.RegisterMsgs	SparcPrinter_Option	todo	
-BreakPageMessagesImpl.DeleteMessages	SparcPrinter_Option	todo	
-ErrorPageMessagesImpl.ErrorPageMessagesImpl	SparcPrinter_Option	todo	
-ErrorPageMessagesImpl.RegisterMsgs	SparcPrinter_Option	todo	
-ErrorPageMessagesImpl.MessageFromKey	SparcPrinter_Option	todo	
-ErrorPageMessagesImpl.BARF	SparcPrinter_Option	todo	
-ErrorPageMessagesImpl.GetHandle	SparcPrinter_Option	todo	
-IPErrorExtraImpl.IPErrorExtraImpl	SparcPrinter_Option	todo	
-IPErrorExtraImpl.ClassLimit	SparcPrinter_Option	todo	
-IPErrorPageImpl.IPErrorPageImpl	SparcPrinter_Option	todo	
-IPErrorPageImpl.ComputeTextParameters	SparcPrinter_Option	todo	
-IPErrorPageImpl.XStringProc	SparcPrinter_Option	todo	
-IPErrorPageImpl.StringToRope	SparcPrinter_Option	todo	
-IPErrorPageImpl.CreateZone	SparcPrinter_Option	todo	
-IPErrorPageImpl.CreatePageInformation	SparcPrinter_Option	todo	
-IPErrorPageImpl.CountProc	SparcPrinter_Option	todo	
-IPErrorPageImpl.DestroyPageInformation	SparcPrinter_Option	todo	
-IPErrorPageImpl.PrintALine	SparcPrinter_Option	todo	
-IPErrorPageImpl.XStringProc#2	SparcPrinter_Option	todo	
-IPErrorPageImpl.KeyFromAtom	SparcPrinter_Option	todo	
-IPErrorPageImpl.CreatePage	SparcPrinter_Option	todo	
-IPErrorPageImpl.DoSetMedium	SparcPrinter_Option	todo	
-IPErrorPageImpl.VerboseEnumerationProc	SparcPrinter_Option	todo	
-IPErrorPageImpl.TerseEnumerationProc	SparcPrinter_Option	todo	
-IPErrorPageImpl.NumberAsReaderBody	SparcPrinter_Option	todo	
-IPErrorPageImpl.EmitLine	SparcPrinter_Option	todo	
-IPErrorPageImpl.FreeStorage	SparcPrinter_Option	todo	
-IPErrorPageImpl.XStringProc#3	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.IPBitmapDecomposerImpl	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SetImageScaling	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ReleaseData	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.AcquireData	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Msg	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.DumpVector	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.RegisterZone	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.DeRegisterZone	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.InternalLogProc	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.GetPlateRecord	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.MediumNameToIPName	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.InputDefaults	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.PushValue	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.PushVector	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.PushSequence	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.PushProperty	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.InputInstructions	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.StoreCredentials	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ShowAuthError	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ShowCallError	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SatisfyRemoteSessionRequest	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Prescan	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.LogProc	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Log	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ResetLog	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.MediumForPlate	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ConvertScanMode	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ImageScale	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.CentreImage	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.CreateContext	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.DoPlate	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.nullLogProc	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.LogProc#2	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.CopyIPVector	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.InputBreakPageInstructions	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.DoBreakPage	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.LogProc#3	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.PagesPerCopy	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.GetErrorPageCount	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.DoErrorPage	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Close	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.CapableOfDoing	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.GetProperties	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.BackgroundSetDefaultFont	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SetDefaultFont	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SetProperties	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Command	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.RegisterClient	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.AddClient	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.WithdrawClient	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.RemoveClient	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SetRemoteDirectory	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SetupIOEDirectories	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.FontControllerError	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.FontControllerStatus	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.ReleaseFontsRequest	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.LockFonts	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.UnlockFonts	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.BitmapDecomposerGenesis	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Initialize	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.Expunge	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.RegisterPrinterProperties	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.GetNamedProfile	SparcPrinter_Option	todo	
-IPBitmapDecomposerImpl.SetPrinterProperties	SparcPrinter_Option	todo	
-IPBitmapInstructionsImpl.IPBitmapInstructionsImpl	SparcPrinter_Option	todo	
-IPBitmapInstructionsImpl.ValRecFromNumber	SparcPrinter_Option	todo	
-IPBitmapInstructionsImpl.TransformationFromAny	SparcPrinter_Option	todo	
-IPBitmapInstructionsImpl.SequenceFromVector	SparcPrinter_Option	todo	
-IPBitmapInstructionsImpl.GetInstructions	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.NSIOStreamOpsImpl	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.StreamFromFile	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.GetChar	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.BlockFromBlock	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.UnsafeGetBlock	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.EndOf	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.Backup	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.Flush	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.Reset	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.CloseStream	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.GetIndex	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.SetIndex	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.GetLength	SparcPrinter_Option	todo	
-NSIOStreamOpsImpl.Init	SparcPrinter_Option	todo	
-ControlIPAtomsImpl.ControlIPAtomsImpl	SparcPrinter_Option	todo	
+IPErrorImpl.IPErrorImpl	SparcPrinter_Option	glue	makes and frees the list a document's troubles are kept in
+IPErrorImpl.CopyParameter	SparcPrinter_Option	glue	makes and frees the list a document's troubles are kept in
+IPErrorImpl.FreeParameter	SparcPrinter_Option	glue	makes and frees the list a document's troubles are kept in
+IPErrorImpl.FreeLogEntryList	SparcPrinter_Option	glue	makes and frees the list a document's troubles are kept in
+IPErrorImpl.Create	SparcPrinter_Option	glue	makes and frees the list a document's troubles are kept in
+IPErrorImpl.Destroy	SparcPrinter_Option	glue	makes and frees the list a document's troubles are kept in
+IPErrorImpl.Log	SparcPrinter_Option	fixed	kept by copy, page and class up to a limit for each class, and only counted beyond it: `report`; Drongo kept fifty in all and counted no more (test `an_error_page_goes_on_over_as_many_sheets_as_it_takes`)
+IPErrorImpl.List	SparcPrinter_Option	fixed	in the order of the pages: `error_page`, which went class by class (test `the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse`)
+IPErrorImpl.Count	SparcPrinter_Option	match	how many lines the verbose page has: `error_page` goes on as long as there are any
+IPErrorImpl.CodesAndCount	SparcPrinter_Option	fixed	terse, troubles of one page with the same class and code are one line with their number: `error_page`, which took all of a class together (test `the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse`)
+IPErrorImpl.FindCodesAndCountsAndTellCaller	SparcPrinter_Option	fixed	compares copy, page, class and code with the one before: `error_page`, which knew no code (test `the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse`)
+IPErrorImpl.HighestErrorCopy	SparcPrinter_Option	differs	the last copy with a trouble; Drongo images the copies as one and says 1
+IPErrorImpl.HighestErrorPage	SparcPrinter_Option	differs	the last page with a trouble; `error_page` does not need it
+IPErrorImpl.TotalErrors	SparcPrinter_Option	fixed	how many there were of a class, kept or not: `unreported` with those kept (test `an_error_page_goes_on_over_as_many_sheets_as_it_takes`)
+RenderingCodeImpl.RenderingCodeImpl	SparcPrinter_Option	glue	declares the module, adds a byte to the output, and a conversion that was never written
+RenderingCodeImpl.StdConvertString	SparcPrinter_Option	fixed	a name with accents in the characters a font has: `accents::rendered`; Drongo printed such a name as other bytes (test `a_name_in_other_letters_is_printed_in_them`)
+RenderingCodeImpl.AppendOutput	SparcPrinter_Option	glue	declares the module, adds a byte to the output, and a conversion that was never written
+RenderingCodeImpl.SixteenBitCharCodes	SparcPrinter_Option	match	the same for a string of two bytes a character: `xchar::codes` reads both kinds
+RenderingCodeImpl.SixteenBitAccentLookUp	SparcPrinter_Option	match	an accent of two bytes with its letter: `accents::rendered`
+RenderingCodeImpl.CSSelectChar	SparcPrinter_Option	match	a character set's change passed on, its accents left: `accents::rendered` takes those of set 0 only
+RenderingCodeImpl.StdRendSets	SparcPrinter_Option	match	changes to set 0xF1 for one: `accents::rendered` gives the set with each character
+RenderingCodeImpl.CharSet0	SparcPrinter_Option	match	changes back to set 0: `accents::rendered` gives the set with each character
+RenderingCodeImpl.AccentLookUp	SparcPrinter_Option	fixed	the forty-four letters with an accent, in seven lots: `ACCENTS` (test `an_accent_and_its_letter_are_one_character_of_a_font_and_another_stands_as_it_is`)
+RenderingCodeImpl.IntrmConvertString	SparcPrinter_Option	glue	declares the module, adds a byte to the output, and a conversion that was never written
+EnvironmentFINDOPERATORsImpl.EnvironmentFINDOPERATORsImpl	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.Initialize	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.RopeFromString	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.PushMesaString	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.PushString	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.FindCurrentTime	SparcPrinter_Option	match	the date and time when the break page is made: `Sheet::printed`
+EnvironmentFINDOPERATORsImpl.GetPrinterValue	SparcPrinter_Option	fixed	what a break page's design may ask: `value`, which knew no number of the copy and told of errors where the error page follows at once (test `a_break_page_s_design_is_told_its_copy_and_of_errors_that_are_with_another`)
+EnvironmentFINDOPERATORsImpl.EQFunc	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.XStringProc	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDOPERATORsImpl.GetInstructionValue	SparcPrinter_Option	match	an instruction by its name, or nothing: `value`
+EnvironmentFINDOPERATORsImpl.Init	SparcPrinter_Option	glue	registers the two operators and pushes strings for them
+EnvironmentFINDCOLORsImpl.EnvironmentFINDCOLORsImpl	SparcPrinter_Option	glue	registers the name Xerox/Highlight for a printer with a second color
+BreakPageMessagesImpl.BreakPageMessagesImpl	SparcPrinter_Option	glue	the message file of the break page; Drongo's texts are in `value`
+BreakPageMessagesImpl.GetHandle	SparcPrinter_Option	glue	the message file of the break page; Drongo's texts are in `value`
+BreakPageMessagesImpl.RegisterMsgs	SparcPrinter_Option	glue	the message file of the break page; Drongo's texts are in `value`
+BreakPageMessagesImpl.DeleteMessages	SparcPrinter_Option	glue	the message file of the break page; Drongo's texts are in `value`
+ErrorPageMessagesImpl.ErrorPageMessagesImpl	SparcPrinter_Option	glue	the message file of the error page; Drongo's texts are in `error_page`
+ErrorPageMessagesImpl.RegisterMsgs	SparcPrinter_Option	glue	the message file of the error page; Drongo's texts are in `error_page`
+ErrorPageMessagesImpl.MessageFromKey	SparcPrinter_Option	glue	the message file of the error page; Drongo's texts are in `error_page`
+ErrorPageMessagesImpl.BARF	SparcPrinter_Option	glue	the message file of the error page; Drongo's texts are in `error_page`
+ErrorPageMessagesImpl.GetHandle	SparcPrinter_Option	glue	the message file of the error page; Drongo's texts are in `error_page`
+IPErrorExtraImpl.IPErrorExtraImpl	SparcPrinter_Option	glue	declares the module
+IPErrorExtraImpl.ClassLimit	SparcPrinter_Option	match	the most kept of a class: `Class::most`
+IPErrorPageImpl.IPErrorPageImpl	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.ComputeTextParameters	SparcPrinter_Option	differs	how many lines a sheet has, from the height of its type; Drongo's has 48, made smaller for a small paper (`fitted`)
+IPErrorPageImpl.XStringProc	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.StringToRope	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.CreateZone	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.CreatePageInformation	SparcPrinter_Option	fixed	how many sheets it takes and what is unreported of each class: `error_page` had one sheet (test `an_error_page_goes_on_over_as_many_sheets_as_it_takes`)
+IPErrorPageImpl.CountProc	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.DestroyPageInformation	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.PrintALine	SparcPrinter_Option	differs	one line, cut at the edge; Drongo's goes on below (`broken`)
+IPErrorPageImpl.XStringProc#2	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.KeyFromAtom	SparcPrinter_Option	fixed	which of the fifteen Error-Codes a trouble has: `Code`, which Drongo did not say (test `the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse`)
+IPErrorPageImpl.CreatePage	SparcPrinter_Option	fixed	the title and the key to the classes on every sheet, then what is unreported, then the troubles: `error_page` had the unreported last (test `an_error_page_goes_on_over_as_many_sheets_as_it_takes`)
+IPErrorPageImpl.DoSetMedium	SparcPrinter_Option	match	puts the sheet on that paper: `error_page` is given `Settings::error_paper`
+IPErrorPageImpl.VerboseEnumerationProc	SparcPrinter_Option	match	a line for each: `error_page`
+IPErrorPageImpl.TerseEnumerationProc	SparcPrinter_Option	match	a line for each lot of the same: `error_page`
+IPErrorPageImpl.NumberAsReaderBody	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.EmitLine	SparcPrinter_Option	fixed	copy and page, class, code and text, or "*/*" where it is of no page: `error_page` left out the code (test `the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse`)
+IPErrorPageImpl.FreeStorage	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPErrorPageImpl.XStringProc#3	SparcPrinter_Option	glue	converts strings for the error page and frees them
+IPBitmapDecomposerImpl.IPBitmapDecomposerImpl	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.SetImageScaling	SparcPrinter_Option	differs	the scale of an engine that is not quite 300 to the inch; Drongo's pages are exact
+IPBitmapDecomposerImpl.ReleaseData	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.AcquireData	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.Msg	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.DumpVector	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.RegisterZone	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.DeRegisterZone	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.InternalLogProc	SparcPrinter_Option	match	the master's classes 0, 10, 50, 60 and 100: `Class`, from ERROR in `mod.rs`
+IPBitmapDecomposerImpl.GetPlateRecord	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.MediumNameToIPName	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.InputDefaults	SparcPrinter_Option	match	the printer's paper, its break page font and simplex unless the document says: `Instructions::of`
+IPBitmapDecomposerImpl.PushValue	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.PushVector	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.PushSequence	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.PushProperty	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.InputInstructions	SparcPrinter_Option	match	what the request asks goes before the document's own, the paper too: `Request::vector`
+IPBitmapDecomposerImpl.StoreCredentials	SparcPrinter_Option	match	the name and password for the remote directory: `RemoteDirectory`
+IPBitmapDecomposerImpl.ShowAuthError	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.ShowCallError	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.SatisfyRemoteSessionRequest	SparcPrinter_Option	match	logs on with them, or without any: `printer_file`
+IPBitmapDecomposerImpl.Prescan	SparcPrinter_Option	match	reads the instructions and which pages print before any is made: `Instructions::of` and `placing`
+IPBitmapDecomposerImpl.LogProc	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.Log	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.ResetLog	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.MediumForPlate	SparcPrinter_Option	match	the paper of one page: `placing`
+IPBitmapDecomposerImpl.ConvertScanMode	SparcPrinter_Option	differs	which way the engine scans; Drongo's pages are upright
+IPBitmapDecomposerImpl.ImageScale	SparcPrinter_Option	differs	scales the image for that engine; Drongo's pages are exact
+IPBitmapDecomposerImpl.CentreImage	SparcPrinter_Option	differs	moves the image where the engine's field is smaller than its paper; Drongo's is as large (`Medium::from`)
+IPBitmapDecomposerImpl.CreateContext	SparcPrinter_Option	match	the page to draw on: `Raster`
+IPBitmapDecomposerImpl.DoPlate	SparcPrinter_Option	match	one page of one copy is drawn: `one_page` and `print`
+IPBitmapDecomposerImpl.nullLogProc	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.LogProc#2	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.CopyIPVector	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.InputBreakPageInstructions	SparcPrinter_Option	fixed	what the break page is told of the job, the number of its copy among it: `Sheet` had none (test `a_break_page_s_design_is_told_its_copy_and_of_errors_that_are_with_another`)
+IPBitmapDecomposerImpl.DoBreakPage	SparcPrinter_Option	match	the design is drawn, or it is said that it does not come out: `break_page`, which then draws Drongo's own
+IPBitmapDecomposerImpl.LogProc#3	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.PagesPerCopy	SparcPrinter_Option	match	the pages of a copy, a blank back not among them: `Sheet::pages`
+IPBitmapDecomposerImpl.GetErrorPageCount	SparcPrinter_Option	match	whether there is an error page, and of how many sheets: `error_page`
+IPBitmapDecomposerImpl.DoErrorPage	SparcPrinter_Option	match	draws one of its sheets: `own` images them all
+IPBitmapDecomposerImpl.Close	SparcPrinter_Option	match	frees the document: `render` keeps nothing of it
+IPBitmapDecomposerImpl.CapableOfDoing	SparcPrinter_Option	match	a document that does not begin with "Interpress/" is refused: `interpress::header`
+IPBitmapDecomposerImpl.GetProperties	SparcPrinter_Option	match	paper, substitution font and directory as they are set: `Settings`
+IPBitmapDecomposerImpl.BackgroundSetDefaultFont	SparcPrinter_Option	differs	loads the new font beforehand; Drongo reads a font when it is used
+IPBitmapDecomposerImpl.SetDefaultFont	SparcPrinter_Option	match	the face a missing font is printed with: `with_substitution`
+IPBitmapDecomposerImpl.SetProperties	SparcPrinter_Option	match	US Letter, Modern and no directory for a new printer, else what is set: `add_printer` and `set_remote_directory`
+IPBitmapDecomposerImpl.Command	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.RegisterClient	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.AddClient	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.WithdrawClient	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.RemoveClient	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.SetRemoteDirectory	SparcPrinter_Option	match	a path with "/" after it, or none: `RemoteDirectory::path`
+IPBitmapDecomposerImpl.SetupIOEDirectories	SparcPrinter_Option	differs	the printer's eight folders and the same ones of the remote directory; Drongo looks for all but the fonts there (`fetched`)
+IPBitmapDecomposerImpl.FontControllerError	SparcPrinter_Option	differs	tells the clients that the fonts are not to be had; Drongo has no font controller
+IPBitmapDecomposerImpl.FontControllerStatus	SparcPrinter_Option	differs	tells them that they are loaded; Drongo has no font controller
+IPBitmapDecomposerImpl.ReleaseFontsRequest	SparcPrinter_Option	differs	asks another process to give up the fonts; Drongo only reads them
+IPBitmapDecomposerImpl.LockFonts	SparcPrinter_Option	differs	keeps the fonts to itself while it prints; Drongo only reads them
+IPBitmapDecomposerImpl.UnlockFonts	SparcPrinter_Option	differs	gives them back; Drongo only reads them
+IPBitmapDecomposerImpl.BitmapDecomposerGenesis	SparcPrinter_Option	match	a new printer's US Letter and Modern: `add_printer`
+IPBitmapDecomposerImpl.Initialize	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.Expunge	SparcPrinter_Option	glue	debugging output, conversions to and from property lists, its clients and its start and end
+IPBitmapDecomposerImpl.RegisterPrinterProperties	SparcPrinter_Option	differs	how fat an engine's dots are, by its name; Drongo's are as they are drawn
+IPBitmapDecomposerImpl.GetNamedProfile	SparcPrinter_Option	differs	finds those by name; Drongo has none
+IPBitmapDecomposerImpl.SetPrinterProperties	SparcPrinter_Option	differs	takes one engine's in use; Drongo has none
+IPBitmapInstructionsImpl.IPBitmapInstructionsImpl	SparcPrinter_Option	glue	turns an Interpress vector into GVX's property list; Drongo reads the vector itself
+IPBitmapInstructionsImpl.ValRecFromNumber	SparcPrinter_Option	glue	turns an Interpress vector into GVX's property list; Drongo reads the vector itself
+IPBitmapInstructionsImpl.TransformationFromAny	SparcPrinter_Option	glue	turns an Interpress vector into GVX's property list; Drongo reads the vector itself
+IPBitmapInstructionsImpl.SequenceFromVector	SparcPrinter_Option	glue	turns an Interpress vector into GVX's property list; Drongo reads the vector itself
+IPBitmapInstructionsImpl.GetInstructions	SparcPrinter_Option	match	the printing instructions of the master: `Instructions::of`
+NSIOStreamOpsImpl.NSIOStreamOpsImpl	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.StreamFromFile	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.GetChar	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.BlockFromBlock	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.UnsafeGetBlock	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.EndOf	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.Backup	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.Flush	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.Reset	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.CloseStream	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.GetIndex	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.SetIndex	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.GetLength	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+NSIOStreamOpsImpl.Init	SparcPrinter_Option	glue	reads an NS file as a Cedar stream; Drongo reads the whole file
+ControlIPAtomsImpl.ControlIPAtomsImpl	SparcPrinter_Option	glue	the names of the print controller's properties
 ControlIPDataImpl.ControlIPDataImpl	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 ControlIPOpsImpl.ControlIPOpsImpl	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
 ControlIPOpsImpl.SendStoppedMessageWhenFinished	SparcPrinter_Option	glue	waiting and telling between the processes of the page maker; Drongo prints one document in one thread
@@ -1698,46 +1698,46 @@ ControlOpsMessagesImpl.GetHandle	SparcPrinter_Option	glue	names, message files, 
 ControlOpsMessagesImpl.RegisterMsgs	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 ControlOpsMessagesImpl.DeleteMessages	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
 ControlOpsMessagesImpl.Init	SparcPrinter_Option	glue	names, message files, registration and locks of GVX's printing modules
-BitmapMarkerImpl.BitmapMarkerImpl	SparcPrinter_Option	todo	
-BitmapMarkerImpl.NotifyStateChange	SparcPrinter_Option	todo	
-BitmapMarkerImpl.WaitForStateChange	SparcPrinter_Option	todo	
-BitmapMarkerImpl.NotifyDataAvailable	SparcPrinter_Option	todo	
-BitmapMarkerImpl.WaitForDataAvailability	SparcPrinter_Option	todo	
-BitmapMarkerImpl.InitializeAtomValues	SparcPrinter_Option	todo	
-BitmapMarkerImpl.NotifyQueueAvailable	SparcPrinter_Option	todo	
-BitmapMarkerImpl.WaitForQueueAvailability	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Msg	SparcPrinter_Option	todo	
-BitmapMarkerImpl.MsgInt	SparcPrinter_Option	todo	
-BitmapMarkerImpl.AdjustPlateSeqPosition	SparcPrinter_Option	todo	
-BitmapMarkerImpl.IncrementPlate	SparcPrinter_Option	todo	
-BitmapMarkerImpl.AdjustBlockPosition	SparcPrinter_Option	todo	
-BitmapMarkerImpl.IncrementPagesDelivered	SparcPrinter_Option	todo	
-BitmapMarkerImpl.LocalLogProc	SparcPrinter_Option	todo	
-BitmapMarkerImpl.StartJob	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Enqueue	SparcPrinter_Option	todo	
-BitmapMarkerImpl.StartRandomBlock	SparcPrinter_Option	todo	
-BitmapMarkerImpl.StartSequentialBlock	SparcPrinter_Option	todo	
-BitmapMarkerImpl.EndSequentialBlock	SparcPrinter_Option	todo	
-BitmapMarkerImpl.SelectNextPlate	SparcPrinter_Option	todo	
-BitmapMarkerImpl.GetNextPlate	SparcPrinter_Option	todo	
-BitmapMarkerImpl.GetBuffer	SparcPrinter_Option	todo	
-BitmapMarkerImpl.DoPlate	SparcPrinter_Option	todo	
-BitmapMarkerImpl.DoEmptyPlate	SparcPrinter_Option	todo	
-BitmapMarkerImpl.DoPlateProc	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Suspend	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Flush	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Resume	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Cancel	SparcPrinter_Option	todo	
-BitmapMarkerImpl.EndJob	SparcPrinter_Option	todo	
-BitmapMarkerImpl.CurrentMarkerHandle	SparcPrinter_Option	todo	
-BitmapMarkerImpl.CapableOfDoing	SparcPrinter_Option	todo	
-BitmapMarkerImpl.GetProperties	SparcPrinter_Option	todo	
-BitmapMarkerImpl.SetProperties	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Command	SparcPrinter_Option	todo	
-BitmapMarkerImpl.AddClient	SparcPrinter_Option	todo	
-BitmapMarkerImpl.RemoveClient	SparcPrinter_Option	todo	
-BitmapMarkerImpl.EngineStatusProc	SparcPrinter_Option	todo	
-BitmapMarkerImpl.PageRecoveryProc	SparcPrinter_Option	todo	
-BitmapMarkerImpl.EnginePropertiesChangeProc	SparcPrinter_Option	todo	
-BitmapMarkerImpl.EnginePageDeliveredProc	SparcPrinter_Option	todo	
-BitmapMarkerImpl.Initialize	SparcPrinter_Option	todo	
+BitmapMarkerImpl.BitmapMarkerImpl	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.NotifyStateChange	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.WaitForStateChange	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.NotifyDataAvailable	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.WaitForDataAvailability	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.InitializeAtomValues	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.NotifyQueueAvailable	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.WaitForQueueAvailability	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.Msg	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.MsgInt	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.AdjustPlateSeqPosition	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.IncrementPlate	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.AdjustBlockPosition	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.IncrementPagesDelivered	SparcPrinter_Option	differs	which page of which block came out; Drongo's all do at once
+BitmapMarkerImpl.LocalLogProc	SparcPrinter_Option	match	tells the page maker of a trouble: `report`
+BitmapMarkerImpl.StartJob	SparcPrinter_Option	match	one job at a time: `render`
+BitmapMarkerImpl.Enqueue	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.StartRandomBlock	SparcPrinter_Option	match	the pages of a document, in the engine's order: `sets` in `render`
+BitmapMarkerImpl.StartSequentialBlock	SparcPrinter_Option	match	the break page or the error page: `around`
+BitmapMarkerImpl.EndSequentialBlock	SparcPrinter_Option	match	how many it had: `around` takes them all
+BitmapMarkerImpl.SelectNextPlate	SparcPrinter_Option	match	the next page of the copies in their order: `assemble`
+BitmapMarkerImpl.GetNextPlate	SparcPrinter_Option	match	the same, or none once canceled: `assemble`
+BitmapMarkerImpl.GetBuffer	SparcPrinter_Option	match	an empty page of the paper's size: `Raster`
+BitmapMarkerImpl.DoPlate	SparcPrinter_Option	match	a page goes to the engine: `engine`
+BitmapMarkerImpl.DoEmptyPlate	SparcPrinter_Option	match	a side with nothing goes out white: `assemble` puts in the back that is missing
+BitmapMarkerImpl.DoPlateProc	SparcPrinter_Option	match	front or back by whether its number is odd: `assemble`
+BitmapMarkerImpl.Suspend	SparcPrinter_Option	differs	holds back the pages that are ready; Drongo holds none
+BitmapMarkerImpl.Flush	SparcPrinter_Option	differs	lets out what the engine holds; Drongo has none
+BitmapMarkerImpl.Resume	SparcPrinter_Option	differs	takes up the pages it held; Drongo holds none
+BitmapMarkerImpl.Cancel	SparcPrinter_Option	match	no page after it: `cancel`
+BitmapMarkerImpl.EndJob	SparcPrinter_Option	match	waits for the last page: `render` ends with the file written
+BitmapMarkerImpl.CurrentMarkerHandle	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.CapableOfDoing	SparcPrinter_Option	differs	"unable" to staple and to turn; Drongo prints and says so in a warning
+BitmapMarkerImpl.GetProperties	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.SetProperties	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.Command	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.AddClient	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.RemoveClient	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.EngineStatusProc	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.PageRecoveryProc	SparcPrinter_Option	differs	the pages lost in a jam again; Drongo's has no jams
+BitmapMarkerImpl.EnginePropertiesChangeProc	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread
+BitmapMarkerImpl.EnginePageDeliveredProc	SparcPrinter_Option	differs	tells the queue of each page that came out; Drongo's all do at once
+BitmapMarkerImpl.Initialize	SparcPrinter_Option	glue	waiting and telling between the page maker and the engine's buffers, and its queue of blocks; Drongo images one document in one thread

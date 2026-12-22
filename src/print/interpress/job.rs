@@ -33,6 +33,8 @@ pub struct Printed {
     pub copies: Vec<Vec<Side>>,
     pub instructions: Instructions,
     pub warnings: Vec<Warning>,
+    /// How many more there were of each class.
+    pub unreported: [usize; Class::ALL.len()],
 }
 
 /// A master as it is printed: its files in place and its instructions read.
@@ -112,8 +114,8 @@ fn run(master: &[u8], env: &Environment, request: &Request, want: Want, page: &m
     } else {
         job.copies_of(&copies, &doc.block)?;
     }
-    let (copies, warnings) = (job.copies, job.ip.warnings);
-    Ok(Printed { copies, instructions: doc.instructions, warnings })
+    let (copies, warnings, unreported) = (job.copies, job.ip.warnings, job.ip.unreported);
+    Ok(Printed { copies, instructions: doc.instructions, warnings, unreported })
 }
 
 /// Read a master's skeleton: its instructions first, which say what files
@@ -128,7 +130,7 @@ fn read(master: &[u8], env: &Environment, request: &Request, ip: &mut Interp) ->
     }
     let mut wrong = Vec::new();
     let instructions = Instructions::of(&said, request, &mut wrong);
-    wrong.into_iter().for_each(|why| ip.report(Class::MasterWarning, why));
+    wrong.into_iter().for_each(|why| ip.report(Class::MasterWarning, Code::Value, why));
     let of_content = |toks: Vec<Tok>| {
         // Told again, with the content's frame, when it is printed.
         let lib = FontLibrary::default();
@@ -190,7 +192,7 @@ impl<'a> Job<'a, '_> {
                     let v = instructions::evaluate(&mut self.ip, body, &frame, None)?;
                     let mut wrong = Vec::new();
                     let own = contents.with(&v, &mut wrong);
-                    wrong.into_iter().for_each(|why| self.ip.report(Class::MasterWarning, why));
+                    wrong.into_iter().for_each(|why| self.ip.report(Class::MasterWarning, Code::Value, why));
                     Some(own)
                 }
                 None => None,
@@ -213,7 +215,7 @@ impl<'a> Job<'a, '_> {
         for (i, &copy) in self.numbers.iter().enumerate() {
             let mut wrong = Vec::new();
             let placing = self.instructions.placing(contents, copy, self.at, &mut wrong);
-            wrong.into_iter().for_each(|(class, why)| self.ip.report(class, why));
+            wrong.into_iter().for_each(|(class, code, why)| self.ip.report(class, code, why));
             let Some(p) = placing else { continue };
             let wanted = match self.want {
                 Want::All => true,

@@ -7,7 +7,7 @@
 //! has it.  Instructions a printer does not know are passed over.
 
 use super::insert::Mapping;
-use super::{kind, prop, vector, Body, Class, Interp, Item, Part, Result, Save, Value, Vector};
+use super::{kind, prop, vector, Body, Class, Code, Interp, Item, Part, Result, Save, Value, Vector};
 use crate::print::settings::{Detail, Plex};
 use crate::print::Paper;
 use crate::xns::xchar;
@@ -379,8 +379,8 @@ impl Instructions {
 
     /// How page `page` of copy `copy` is printed, both counted from 1, if
     /// it is.
-    pub(super) fn placing(&self, contents: &Contents, copy: usize, page: usize, wrong: &mut Vec<(Class, String)>) -> Option<Placing> {
-        let mut short = |name: &str| wrong.push((Class::MasterError, format!("the printing instruction {name} says nothing of copy {copy}, page {page}")));
+    pub(super) fn placing(&self, contents: &Contents, copy: usize, page: usize, wrong: &mut Vec<(Class, Code, String)>) -> Option<Placing> {
+        let mut short = |name: &str| wrong.push((Class::MasterError, Code::Value, format!("the printing instruction {name} says nothing of copy {copy}, page {page}")));
         let plex = contents.plex.filter(|_| !self.plex_asked).unwrap_or(self.plex);
         if plex == Plex::Simplex {
             let on = contents.on_simplex.or_else(|| self.on_simplex.get(page).copied());
@@ -403,11 +403,11 @@ impl Instructions {
             return None;
         };
         let medium = usize::try_from(i as i64 - self.media_lower).ok().and_then(|i| self.media.get(i)).unwrap_or_else(|| {
-            wrong.push((Class::AppearanceError, format!("there is no medium {i}: printed on the first")));
+            wrong.push((Class::AppearanceError, Code::Value, format!("there is no medium {i}: printed on the first")));
             &self.media[0]
         });
         let paper = medium.paper(&self.papers).unwrap_or_else(|| {
-            wrong.push((Class::AppearanceWarning, format!("the printer has no {}: printed on its own paper", medium.name.join("/"))));
+            wrong.push((Class::AppearanceWarning, Code::Image, format!("the printer has no {}: printed on its own paper", medium.name.join("/"))));
             self.papers.first().copied().unwrap_or(Paper::LETTER)
         });
         Some(Placing { paper, plex })

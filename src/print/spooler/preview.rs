@@ -146,6 +146,9 @@ impl Spooler {
             copies: 1,
             pages: 1,
             warnings: &[],
+            copy: 1,
+            errors_apart: false,
+            unreported: [0; Class::ALL.len()],
             detail: Detail::Verbose,
         };
         let values = |asked, name: &str| if folder == Folder::BreakPages { pages::value(&example, sheet, asked, name) } else { None };

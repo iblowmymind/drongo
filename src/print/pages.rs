@@ -8,6 +8,7 @@ use super::interpress::writer::Master;
 use super::interpress::{instructions::About, Answer, Asked, Class, Warning};
 use super::settings::Detail;
 use super::Paper;
+use crate::xns::xchar;
 
 /// Hundredths of an inch, in meters.
 fn len(m: Master, hundredths: i32) -> Master {
@@ -29,15 +30,23 @@ fn rect(m: Master, x: i32, y: i32, w: i32, h: i32) -> Master {
 }
 
 fn page(body: impl FnOnce(Master) -> Master) -> Vec<u8> {
-    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
-    body(m).op(RBRACE).op(END).0
+    pages([body])
+}
+
+fn pages(bodies: impl IntoIterator<Item = impl FnOnce(Master) -> Master>) -> Vec<u8> {
+    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE);
+    bodies.into_iter().fold(m, |m, body| body(m.op(LBRACE)).op(RBRACE)).op(END).0
 }
 
 /// A page laid out for Letter, made smaller or larger where `paper` is not
 /// near it.
 fn page_on(paper: Paper, body: impl FnOnce(Master) -> Master) -> Vec<u8> {
+    page(|m| body(fitted(m, paper)))
+}
+
+fn fitted(m: Master, paper: Paper) -> Master {
     let fit = (paper.width / 594.0).min(paper.height / 792.0);
-    page(|m| body(if (0.99..1.3).contains(&fit) { m } else { m.r((fit * 1000.0) as i32, 1000).op(SCALE).op(CONCATT) }))
+    if (0.99..1.3).contains(&fit) { m } else { m.r((fit * 1000.0) as i32, 1000).op(SCALE).op(CONCATT) }
 }
 
 /// What the pages around a document tell of it.
@@ -54,16 +63,23 @@ pub struct Sheet<'a> {
     pub printed: String,
     pub printer: &'a str,
     pub copies: u32,
+    /// Which of them a break page is before, from 1.
+    pub copy: u32,
+    /// Whether the error page is with the first copy only, while each has a
+    /// break page.
+    pub errors_apart: bool,
     /// The pages of a copy.
     pub pages: usize,
     pub warnings: &'a [Warning],
+    /// How many more there were of each class.
+    pub unreported: [usize; Class::ALL.len()],
     pub detail: Detail,
 }
 
 /// A line broken after every `width` characters.
 fn broken(line: &str, width: usize) -> Vec<String> {
-    let chars: Vec<char> = line.chars().collect();
-    chars.chunks(width).map(|c| c.iter().collect()).collect()
+    let codes: Vec<u16> = xchar::codes(line).collect();
+    codes.chunks(width).map(|c| xchar::text(c.iter().copied())).collect()
 }
 
 /// The characters of a break page's line that fit between its rules, and
@@ -130,9 +146,10 @@ pub fn value(s: &Sheet, paper: Paper, asked: Asked, name: &str) -> Option<Answer
         (Asked::Printer, "herald") => Some(Answer::Text(format!("Drongo Print Service on:  {}", s.printer))),
         (Asked::Printer, "printingdate") => Some(Answer::Text(s.printed.clone())),
         (Asked::Printer, "numberofcopies") => Some(Answer::Text(s.copies.to_string())),
+        (Asked::Printer, "currentcopynumber") if s.copies > 1 => Some(Answer::Text(s.copy.to_string())),
         (Asked::Printer, "pagespercopy") => Some(Answer::Text(s.pages.to_string())),
         (Asked::Printer, "totalpagesprinted") => Some(Answer::Text((s.pages as u64 * u64::from(s.copies)).to_string())),
-        (Asked::Printer, "errormessage") if !s.warnings.is_empty() => Some(Answer::Text("The document has errors.".into())),
+        (Asked::Printer, "errormessage") if s.errors_apart => Some(Answer::Text("The document has errors: see the error page with the first copy.".into())),
         (Asked::Printer, "stringjobname") => label("Job name"),
         (Asked::Printer, "stringjobsender") => label("Job sender"),
         (Asked::Printer, "stringjobcomment") => label("Job comment"),
@@ -149,55 +166,39 @@ pub fn value(s: &Sheet, paper: Paper, asked: Asked, name: &str) -> Option<Answer
     }
 }
 
-/// The most lines an error page has room for, and characters in one.
+/// The lines an error page has room for, and the characters in one.
 const ERROR_LINES: usize = 48;
 const ERROR_WIDTH: usize = 95;
 
-/// The error page: what went wrong in a document, each trouble with its
-/// page and class (verbose), or the first of each class and how many more
-/// there are (terse).
+/// The error page: what went wrong in a document in the order of its
+/// pages, on as many sheets as it takes.  Terse, troubles of one page that
+/// have the same class and code are one line with the first of them
+/// (SDS 14 `IPErrorPageImpl`).
 pub fn error_page(s: &Sheet, detail: Detail, paper: Paper) -> Vec<u8> {
-    let of = |c: Class| s.warnings.iter().filter(move |w| w.class == c);
-    let place = |w: &Warning| if w.page == 0 { "*/*".to_string() } else { format!("1/{}", w.page) };
-    let classes = [Class::MasterError, Class::MasterWarning, Class::AppearanceError, Class::AppearanceWarning, Class::Comment];
-    let entries: Vec<(Class, String)> = classes
-        .into_iter()
-        .flat_map(|c| -> Vec<(Class, String)> {
-            match (detail, of(c).next()) {
-                (_, None) => Vec::new(),
-                (Detail::Verbose, _) => of(c).map(|w| (c, format!("{}  {};  {}", place(w), c.text(), w.text))).collect(),
-                (Detail::Terse, Some(w)) => {
-                    let more = of(c).count() - 1;
-                    vec![(c, if more == 0 { format!("{}  {};  {}", place(w), c.text(), w.text) } else { format!("{}  {};  \"{}\" and {more} more.", place(w), c.text(), w.text) })]
-                }
-            }
-        })
-        .collect();
-    let mut lines: Vec<String> = Vec::new();
-    let mut unreported = [0usize; 5];
-    for (c, e) in entries {
-        let wrapped = broken(&e, ERROR_WIDTH);
-        if lines.len() + wrapped.len() > ERROR_LINES {
-            unreported[c as usize] += 1;
-        } else {
-            lines.extend(wrapped);
+    let mut all: Vec<&Warning> = s.warnings.iter().collect();
+    all.sort_by_key(|w| (w.page, w.class as usize));
+    let entry = |same: &[&Warning]| {
+        let w = same[0];
+        let place = if w.page == 0 { "*/*".to_string() } else { format!("1/{}", w.page) };
+        let text = if same.len() == 1 { w.text.clone() } else { format!("\"{}\" and {} more.", w.text, same.len() - 1) };
+        format!("{place}  {}  {};  {text}", w.class.text(), w.code.text())
+    };
+    let entries: Vec<String> = match detail {
+        Detail::Verbose => all.chunks(1).map(entry).collect(),
+        Detail::Terse => all.chunk_by(|a, b| (a.page, a.class, a.code) == (b.page, b.class, b.code)).map(entry).collect(),
+    };
+    let unreported = Class::ALL.into_iter().zip(s.unreported).filter(|(_, n)| *n > 0);
+    let unreported = unreported.map(|(c, n)| format!("{n} message(s) are unreported in Error-Class {}.", c.text()));
+    let lines: Vec<String> = unreported.chain(entries).flat_map(|e| broken(&e, ERROR_WIDTH)).collect();
+    pages(lines.chunks(ERROR_LINES).map(|lines| {
+        move |m| {
+            let m = text(fitted(m, paper), "Modern", 24, 100, 1000, "Error Sheet");
+            let m = text(m, "Modern", 10, 100, 970, &format!("{}  ({})", s.document, s.printed));
+            let m = text(m, "Modern", 8, 100, 945, "Error-Class: ME Master Error, MW Master Warning, AE Appearance Error, AW Appearance Warning, C Comment");
+            let m = text(m, "Modern", 8, 100, 930, "Message format: Copy/Page  Error-Class  Error-Code;  Message");
+            (0..).zip(lines).fold(m, |m, (n, l)| text(m, "Modern", 10, 100, 895 - 16 * n, l))
         }
-    }
-    for (c, n) in classes.into_iter().zip(unreported).filter(|(_, n)| *n > 0) {
-        lines.push(format!("{n} message(s) are unreported in Error-Class {}.", c.text()));
-    }
-    page_on(paper, |m| {
-        let m = text(m, "Modern", 24, 100, 1000, "Error Sheet");
-        let m = text(m, "Modern", 10, 100, 970, &format!("{}  ({})", s.document, s.printed));
-        let m = text(m, "Modern", 8, 100, 945, "Error-Class: ME Master Error, MW Master Warning, AE Appearance Error, AW Appearance Warning, C Comment");
-        let mut m = text(m, "Modern", 8, 100, 930, "Message format: Copy/Page  Error-Class;  Message");
-        let mut y = 895;
-        for l in &lines {
-            m = text(m, "Modern", 10, 100, y, l);
-            y -= 16;
-        }
-        m
-    })
+    }))
 }
 
 /// `LIB>ILF`: images the picture an IMG file left on the stack.  Under its
@@ -307,6 +308,7 @@ pub fn test_pattern(name: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::print::interpress::Code;
     use crate::print::interpress::{font::FontLibrary, raster::Colors, render, CanvasPixels, Medium};
     use crate::print::Page;
 
@@ -319,7 +321,7 @@ mod tests {
     }
 
     fn sheet<'a>(message: &'a str, warnings: &'a [Warning], detail: Detail) -> Sheet<'a> {
-        Sheet { document: "Memo", sender: "Tom Sawyer", recipient: "Becky Thatcher", message, about: About::default(), submitted: "today".into(), printed: "today".into(), printer: "Dover", copies: 2, pages: 3, warnings, detail }
+        Sheet { document: "Memo", sender: "Tom Sawyer", recipient: "Becky Thatcher", message, about: About::default(), submitted: "today".into(), printed: "today".into(), printer: "Dover", copies: 2, copy: 1, errors_apart: false, pages: 3, warnings, unreported: [0; Class::ALL.len()], detail }
     }
 
     fn says(m: &[u8], what: &str) -> bool {
@@ -336,6 +338,15 @@ mod tests {
     }
 
     #[test]
+    fn a_break_page_s_design_is_told_its_copy_and_of_errors_that_are_with_another() {
+        let ask = |s: &Sheet, name| value(s, Paper::LETTER, Asked::Printer, name);
+        let two = Sheet { copy: 2, ..sheet("", &[], Detail::Verbose) };
+        assert_eq!(ask(&two, "currentcopynumber"), Some(Answer::Text("2".into())));
+        assert_eq!(ask(&Sheet { copies: 1, ..two.clone() }, "currentcopynumber"), None);
+        assert!(ask(&two, "errormessage").is_none() && ask(&Sheet { errors_apart: true, ..two }, "errormessage").is_some());
+    }
+
+    #[test]
     fn a_long_name_goes_on_below_instead_of_past_the_break_page_s_rules() {
         let name = "Message #1 from {ksp:home:chaos}<view tester>mail>active.mail;1";
         let master = break_page(&Sheet { document: name, ..sheet("", &[], Detail::Terse) }, Paper::LETTER);
@@ -343,17 +354,39 @@ mod tests {
     }
 
     #[test]
-    fn the_error_page_lists_every_trouble_or_the_first_of_each_class() {
-        let trouble = |page, class, text: String| Warning { page, class, text };
-        let mut all: Vec<Warning> = (1..=3).map(|n| trouble(n, Class::AppearanceWarning, format!("font {n}"))).collect();
-        all.push(trouble(0, Class::MasterError, "stack underflow".into()));
+    fn the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse() {
+        let trouble = |page, class, code, text: &str| Warning { page, class, code, text: text.into() };
+        let all = [
+            trouble(2, Class::AppearanceWarning, Code::Substitution, "font 1"),
+            trouble(2, Class::AppearanceWarning, Code::Substitution, "font 2"),
+            trouble(2, Class::AppearanceWarning, Code::Image, "paper"),
+            trouble(2, Class::MasterError, Code::Parse, "stack underflow"),
+            trouble(0, Class::Comment, Code::Said, "hello"),
+        ];
         let page = |detail| error_page(&sheet("", &all, Detail::Verbose), detail, Paper::LETTER);
         let (verbose, terse) = (page(Detail::Verbose), page(Detail::Terse));
-        assert!(["*/*  ME;  stack underflow", "1/1  AW;  font 1", "1/3  AW;  font 3"].iter().all(|l| says(&verbose, l)));
-        assert!(says(&terse, "1/1  AW;  \"font 1\" and 2 more.") && !says(&terse, "1/3"));
+        let at = |m: &[u8], what: &str| m.windows(what.len()).position(|w| w == what.as_bytes());
+        let places: Vec<Option<usize>> = ["*/*  C  ERROR;  hello", "1/2  ME  Parse Failure;  stack underflow", "1/2  AW  Font Substitution;  font 1", "1/2  AW  Font Substitution;  font 2", "1/2  AW  Image Problem;  paper"].iter().map(|l| at(&verbose, l)).collect();
+        assert!(places.iter().all(Option::is_some) && places.is_sorted(), "{places:?}");
+        assert!(says(&terse, "1/2  AW  Font Substitution;  \"font 1\" and 1 more.") && says(&terse, "1/2  AW  Image Problem;  paper") && !says(&terse, "font 2"));
         assert_eq!((pages_with_ink(&verbose), pages_with_ink(&terse)), (1, 1));
-        let many: Vec<Warning> = (0..50).map(|n| trouble(1, Class::MasterError, format!("{n} {}", "long ".repeat(40)))).collect();
-        assert!(says(&error_page(&sheet("", &many, Detail::Verbose), Detail::Verbose, Paper::LETTER), "message(s) are unreported in Error-Class ME."));
+    }
+
+    #[test]
+    fn an_error_page_goes_on_over_as_many_sheets_as_it_takes() {
+        let many: Vec<Warning> = (0..50).map(|n| Warning { page: 1, class: Class::MasterError, code: Code::Parse, text: format!("{n} {}", "long ".repeat(40)) }).collect();
+        let page = error_page(&Sheet { unreported: [3, 0, 0, 0, 0], ..sheet("", &many, Detail::Verbose) }, Detail::Verbose, Paper::LETTER);
+        assert!(says(&page, "3 message(s) are unreported in Error-Class ME.") && says(&page, ";  49 long"));
+        assert_eq!(pages_with_ink(&page), 4);
+    }
+
+    #[test]
+    fn a_name_in_other_letters_is_printed_in_them() {
+        let page = |name| break_page(&Sheet { document: name, ..sheet("", &[], Detail::Terse) }, Paper::LETTER);
+        let has = |m: &[u8], codes: &[u8]| m.windows(codes.len()).any(|w| w == codes);
+        assert!(has(&page("Caf\u{C2}e"), &[0, b'f', 0xF1, 0xB1]), "an accented letter");
+        let greek = "\u{FF}\u{26}".to_string() + &"a".repeat(BREAK_WIDTH);
+        assert!(has(&page(&greek), &[0x26, b'a', 0x26, b'a']) && !says(&page(&greek), "aa"), "every line of it is Greek");
     }
 
     #[test]

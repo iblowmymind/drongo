@@ -4,7 +4,7 @@
 //! are put in place before the skeleton is read, as SDS 14's decomposer
 //! does, by the names the printing instructions map theirs to.
 
-use super::{header, op, seq, tokens, Error, Result, Tok};
+use super::{header, op, seq, tokens, Code, Error, Result, Tok};
 use std::iter::Peekable;
 
 /// How deep inserted files may insert others (SDS 14 stops at the same
@@ -102,7 +102,7 @@ impl Expansion<'_> {
 
     fn file(&mut self, name: &str, depth: usize) -> Result<()> {
         if self.braces == 0 {
-            return Err(Error::Master(format!("file {name} is inserted outside a page")));
+            return Err(Error::Master(Code::File, format!("file {name} is inserted outside a page")));
         }
         if depth >= MAX_NESTING {
             return Err(Error::Limit("inserted files nested too deeply"));
@@ -116,13 +116,13 @@ impl Expansion<'_> {
 
     fn master(&mut self, name: &str, depth: usize) -> Result<()> {
         if self.braces != 0 {
-            return Err(Error::Master(format!("master {name} is inserted inside a page")));
+            return Err(Error::Master(Code::File, format!("master {name} is inserted inside a page")));
         }
         if depth >= MAX_NESTING {
             return Err(Error::Limit("inserted files nested too deeply"));
         }
         let Some(inner) = self.read(name) else {
-            return Err(Error::Master(format!("master {name} is not on the printer")));
+            return Err(Error::Master(Code::File, format!("master {name} is not on the printer")));
         };
         // Its instructions body, if it has one, is left out.
         let start = inner.iter().position(|t| matches!(t, Tok::Op(op::BEGIN))).ok_or_else(|| in_file(name, Error::Malformed("no block".into())))?;

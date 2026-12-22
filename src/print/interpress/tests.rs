@@ -555,8 +555,8 @@ fn an_inserted_master_adds_its_pages_and_one_not_there_is_a_master_error() {
     let around = |name: &[u8]| Master::new().op(BEGIN).op(LBRACE).op(RBRACE).seq(seq::INSERT_MASTER, name).op(LBRACE).op(RBRACE).op(END).0;
     let files = [("XCS>Cover", one_page(|m| inch(m, 1)))];
     assert_eq!(with_files(&around(b"XCS>Cover"), &files).unwrap().pages.len(), 2);
-    assert!(matches!(with_files(&around(b"XCS>None"), &files), Err(Error::Master(_))));
-    assert!(matches!(with_files(&one_page(|m| m.seq(seq::INSERT_MASTER, b"XCS>Cover")), &files), Err(Error::Master(_))));
+    assert!(matches!(with_files(&around(b"XCS>None"), &files), Err(Error::Master(Code::File, _))));
+    assert!(matches!(with_files(&one_page(|m| m.seq(seq::INSERT_MASTER, b"XCS>Cover")), &files), Err(Error::Master(Code::File, _))));
 }
 
 #[test]

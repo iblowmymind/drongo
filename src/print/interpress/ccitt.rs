@@ -122,10 +122,10 @@ impl Bits<'_> {
 /// The samples of a CCITT-4 pixel vector, 1 for black.  What follows a code
 /// that stands for nothing is lost: the lines before it are the image.
 pub fn expand(words: &[u16]) -> Result<Vec<u16>> {
-    let [length, order, data @ ..] = words else { return Err(Error::Master("a CCITT-4 pixel vector without its line length".into())) };
+    let [length, order, data @ ..] = words else { return Err(Error::Master(super::Code::Value, "a CCITT-4 pixel vector without its line length".into())) };
     let width = usize::from(*length);
     if width == 0 {
-        return Err(Error::Master("a CCITT-4 pixel vector with empty lines".into()));
+        return Err(Error::Master(super::Code::Value, "a CCITT-4 pixel vector with empty lines".into()));
     }
     let mut bits = Bits { words: data, at: 0, most_significant_first: *order != 0 };
     let mut out: Vec<u16> = Vec::new();

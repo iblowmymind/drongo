@@ -6,8 +6,9 @@
 //! along the baseline and y up; the font's transformation takes them to
 //! master coordinates at the current position.
 
+use super::accents;
 use super::printer_font::PrinterFont;
-use super::{font_vector, master, prop, seq, tokens, Class, Interp, Result, Save, Tf, Tok, Value, Vector};
+use super::{font_vector, master, prop, seq, tokens, Class, Code, Interp, Result, Save, Tf, Tok, Value, Vector};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -96,7 +97,7 @@ impl Face {
     /// move the position by its escapement, amplified and corrected as its
     /// metrics say (*DOCHAR, §4.9.3).
     pub(super) fn show(&self, me: &mut Interp, f: &super::Font, code: &Value) -> Result<()> {
-        let Value::Num(c) = code else { return master("SHOW of a character code that is not a number") };
+        let Value::Num(c) = code else { return master(Code::Parse, "SHOW of a character code that is not a number") };
         let c = *c as i64;
         let at = Tf { c: me.st.cpx.round(), f: me.st.cpy.round(), ..me.st.t };
         let (to_master, metrics) = match self {
@@ -132,7 +133,8 @@ impl Face {
                 (f.m, Metrics::plain(c, (g.escapement.0 / font_em, -g.escapement.1 / font_em)))
             }
             Face::Stroke(b) => {
-                let Some(g) = u8::try_from(c).ok().and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) else {
+                let letter = u16::try_from(c).ok().and_then(accents::letter);
+                let Some(g) = letter.or(u8::try_from(c).ok()).and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) else {
                     return missing(me);
                 };
                 me.st.t = f.m.then(&at);
@@ -160,7 +162,7 @@ impl Face {
 
 /// A character its font has not got leaves nothing, and no space.
 fn missing(me: &mut Interp) -> Result<()> {
-    me.report(Class::AppearanceWarning, "characters that a font has not got are left out".into());
+    me.report(Class::AppearanceWarning, Code::Font, "characters that a font has not got are left out".into());
     Ok(())
 }
 
