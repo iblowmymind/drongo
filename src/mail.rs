@@ -307,9 +307,7 @@ impl Store {
     pub fn place_from(&self, m: &Message, since: i64, to: &[Destination]) -> Result<()> {
         for d in to {
             match d {
-                Destination::Gateway(recipient) => {
-                    self.queue_for_gateway(m.id, recipient)?;
-                }
+                Destination::Gateway(to) => self.queue_for_gateway(m.id, since, to)?,
                 Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, since, server, to)?,
                 Destination::Pending(to) => self.queue_pending(m.id, since, 0, to)?,
                 Destination::Mailbox(mailbox) => {

@@ -96,3 +96,9 @@ hand, and strong credentials issued there for it do not work, as it does not kno
 Groups on another Clearinghouse: IsMember and access lists look into subgroups of Drongo's own domains only. The
 reference asks the other server (CHIsMemberClosureImpl.ProcessName), so a member who is only in a group kept
 elsewhere is not admitted here. For the same reason a domain kept elsewhere is noSuchDomain, not wrongServer.
+
+X.400: the Services 11.2 Mail Gateway also carries mail to X.400 partners (P1 and P2 over a reliable transfer,
+OSI transport and X.25) and has the operator commands for it: Add, Change, Delete, List and Show Partner, Add,
+Delete and Show Message Domain, Add, Change, Delete and Show Mail Gateway Info, Change Code Name and Observe
+Gateway Log. Drongo has the Mail Service 10.0 booklet's Foreign Gateway and Foreign Domain commands and only
+gateways between Xerox networks.

@@ -47,13 +47,20 @@ pub struct Recipient {
     pub report: Report,
 }
 
+#[cfg(test)]
+impl From<&str> for Recipient {
+    fn from(name: &str) -> Recipient {
+        Recipient { name: Name::parse(name, &Name::default()), id: 0, report: Report::NonDelivery }
+    }
+}
+
 /// One place a message goes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Destination {
     /// A mailbox here, by its owner's distinguished name.
     Mailbox(String),
     /// A recipient in a foreign domain: the gateway queue.
-    Gateway(String),
+    Gateway(Recipient),
     /// A mailbox on another Mail Service: the forward queue.
     Elsewhere { server: String, to: Recipient },
     /// Not known yet, for want of a Clearinghouse: the pending queue.

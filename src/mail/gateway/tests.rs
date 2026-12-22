@@ -16,9 +16,10 @@ fn times_are_read_in_hours_and_minutes_and_midnight_splits_an_interval() {
 #[test]
 fn a_message_crosses_the_line_whole_and_a_damaged_frame_is_refused() {
     let m = Message { clock_offset: 0, id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![0, 1], parts: vec![(0, 3), (5, 2)] };
-    let b = encode(&m, &["Jim:Far:Xerox".into()], &[b"abc".to_vec(), b"hi".to_vec()]);
+    let to = Recipient { id: 7, report: Report::All, .."Jim:Far:Xerox".into() };
+    let b = encode(&m, std::slice::from_ref(&to), &[b"abc".to_vec(), b"hi".to_vec()]);
     let got = decode(&b).unwrap();
-    assert_eq!(got, Incoming { originator: m.originator.clone(), contents_type: 4, optional: vec![0, 1], to: vec!["Jim:Far:Xerox".into()], parts: vec![(0, b"abc".to_vec()), (5, b"hi".to_vec())] });
+    assert_eq!(got, Incoming { originator: m.originator.clone(), contents_type: 4, optional: vec![0, 1], to: vec![to], parts: vec![(0, b"abc".to_vec()), (5, b"hi".to_vec())] });
     for n in 0..b.len() {
         assert!(decode(&b[..n]).is_none(), "cut at {n}");
     }
@@ -30,6 +31,17 @@ pub(super) fn store(tag: &str) -> Store {
     Store::open(&d).unwrap()
 }
 
+/// Services 11.2 `MGWXNSPolicyImpl` entry 3 joins the intervals on both
+/// sides of midnight.
+#[test]
+fn a_calling_interval_past_midnight_ends_in_the_morning() {
+    let night = intervals(22 * 60, 2 * 60).unwrap();
+    let last = |h: u32, m: u32| last_call(&night, h * 60 + m);
+    assert_eq!([last(22, 0), last(23, 50), last(1, 44), last(1, 45), last(12, 0)], [false, false, false, true, true]);
+    let day = [Interval { start: 0, stop: 1440 }];
+    assert!(!last_call(&day, 12 * 60) && last_call(&day, 23 * 60 + 50), "one that is the whole day ends each midnight");
+}
+
 #[test]
 fn mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent() {
     let s = store("queue");
@@ -38,10 +50,11 @@ fn mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent()
     s.add_foreign_domain("Far:Xerox", "far:1").unwrap().unwrap();
     assert_eq!(s.add_foreign_domain("far:xerox", "far:1").unwrap(), Err(Refused::DomainServed));
     let id = s.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into()), crate::mail::routing::Destination::Gateway("Bob:Near:Xerox".into())]).unwrap();
-    assert_eq!(s.gateway_queue_length(), 1, "only the foreign domain's recipient is queued");
+    assert_eq!((s.gateway_queue_length(), s.pending_queue_length()), (1, 1), "a domain that is not foreign is routed anew");
+    s.off_pending_queue(id, &"Bob:Near:Xerox".into()).unwrap();
     assert!(s.message(id).unwrap().is_some(), "the queue keeps the message");
     let w = s.waiting("far:1").unwrap();
-    assert_eq!((w.len(), w[0].1.clone()), (1, vec!["Jim:Far:Xerox".to_string()]));
+    assert_eq!((w.len(), w[0].to.clone()), (1, vec!["Jim:Far:Xerox".into()]));
     s.sent("far:1", id).unwrap();
     assert!(s.message(id).unwrap().is_none(), "sent and held by nobody, it goes");
 }
@@ -59,4 +72,25 @@ fn overlapping_intervals_are_refused_and_a_renumbered_gateway_keeps_its_domains(
     assert_eq!(s.foreign_gateway("far:2").unwrap().unwrap().intervals.len(), 2);
     s.expunge_gateway().unwrap();
     assert!(s.foreign_gateways().unwrap().is_empty() && s.foreign_domains().unwrap().is_empty() && !s.is_gateway());
+}
+
+/// Services 11.2 `MGWUtilitiesImpl` entry 14 marks a message with each
+/// gateway it passed; Drongo passes none on.
+#[test]
+fn mail_from_one_gateway_for_another_goes_back_to_its_sender() {
+    let d = std::env::temp_dir().join(format!("drongo-mgw-between-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = crate::prefix::Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let s = Server::start(p).unwrap();
+    s.mail.add_foreign_gateway("127.0.0.1:1", &[Interval { start: 0, stop: 1440 }]).unwrap().unwrap();
+    for domain in ["Near:Xerox", "Far:Xerox"] {
+        s.mail.add_foreign_domain(domain, "127.0.0.1:1").unwrap().unwrap();
+    }
+    let to = Recipient { report: Report::NonDelivery, .."Jim:Far:Xerox".into() };
+    deliver(&s, &Incoming { originator: "Ann:Near:Xerox".into(), contents_type: 4, optional: Vec::new(), to: vec![to], parts: vec![(0, b"x".to_vec())] }).unwrap();
+    let waiting = s.mail.waiting("127.0.0.1:1").unwrap();
+    let names: Vec<String> = waiting.iter().flat_map(|w| &w.to).map(|r| r.name.to_string()).collect();
+    assert_eq!(names, ["Ann:Near:Xerox"], "only the report waits for the gateway");
 }

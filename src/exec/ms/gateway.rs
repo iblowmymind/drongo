@@ -8,6 +8,7 @@
 
 use super::super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
+use crate::chs::{MAX_DOMAIN, MAX_ORGANIZATION};
 use crate::mail::gateway::{intervals, registration, parse_time, time_text, Foreign, Interval, Refused};
 use crate::server::Run;
 use std::sync::atomic::Ordering;
@@ -196,15 +197,19 @@ fn delete_foreign_gateway(s: &mut Session) -> Outcome {
     }
 }
 
-/// `Domain:Organization`.
+fn is_name_part(part: &str, longest: usize) -> bool {
+    !part.is_empty() && part.len() <= longest && !part.contains([':', '*'])
+}
+
+/// `Domain:Organization`, each a name the Clearinghouse can hold.
 fn ask_domain(s: &mut Session) -> Result<Option<String>, Stop> {
     loop {
         let t = s.ask("Foreign Domain name")?.trim().to_string();
         if t.is_empty() {
             return Ok(None);
         }
-        match t.split_once(':') {
-            Some((d, o)) if !d.trim().is_empty() && !o.trim().is_empty() && !o.contains(':') && t.len() <= 80 => return Ok(Some(format!("{}:{}", d.trim(), o.trim()))),
+        match t.split_once(':').map(|(d, o)| (d.trim(), o.trim())) {
+            Some((d, o)) if is_name_part(d, MAX_DOMAIN) && is_name_part(o, MAX_ORGANIZATION) => return Ok(Some(format!("{d}:{o}"))),
             _ => s.say("Must be of the form Domain:Organization")?,
         }
     }

@@ -110,8 +110,9 @@ In the order I would do them (mail first, since GlobalView uses it now):
    hosts, Rename Service.*
 10. **49** remote line monitor, **50/51** diagnostics, the time surveyor, Services 11 Executive texts
     and prompt help where only manual words are used.
-11. Cannot be done (no code anywhere): X.400 gateway commands, 850/860 Memorywriter, FPS
-    formatting, SNA/X.25, IRS/RBS/ITS internals (manual-sourced).
+11. Cannot be done (no code anywhere): 850/860 Memorywriter, FPS formatting, SNA/X.25, IRS/RBS/ITS
+    internals (manual-sourced). X.400 has code (Services 11.2 `MGW*`, `P1Impl`, `P2Impl`), read function
+    by function, but Drongo has no X.400 half: see GAPS.md.
 
 ## Where the sources are
 

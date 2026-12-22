@@ -96,6 +96,18 @@ impl Routes {
             self.to.push(d);
         }
     }
+
+    /// Mail that came in through a gateway doesn't go out through one again,
+    /// or two gateways could send it back and forth: such recipients are
+    /// reported instead.
+    pub fn refuse_gateways(&mut self) {
+        for d in std::mem::take(&mut self.to) {
+            match d {
+                Destination::Gateway(r) => Bad::Own.note(self, r, Reason::NoSuchRecipient),
+                d => self.to.push(d),
+            }
+        }
+    }
 }
 
 /// Where a bad recipient is noted: the message's own list, for a sender
@@ -329,7 +341,7 @@ impl Router<'_> {
         }
         // A recipient in a foreign domain waits on the gateway queue.
         if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
-            return routes.add(Destination::Gateway(full.to_string()));
+            return routes.add(Destination::Gateway(r));
         }
         if wild(&full.object) {
             match self.matching(&full) {
