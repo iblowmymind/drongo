@@ -148,6 +148,11 @@ fn key_updates_answer_with_the_key_stores_errors() {
     assert_eq!(key_call(&dir, 6, &john, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), call_error(CallProblem::Other, WhichArg::NotApplicable), "not an administrator");
     assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), Outcome::Return(Vec::new()));
     assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), call_error(CallProblem::SimpleKeyAlreadyRegistered, WhichArg::NotApplicable));
+    assert_eq!(key_call(&dir, 6, &john, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), call_error(CallProblem::SimpleKeyAlreadyRegistered, WhichArg::NotApplicable), "told before the caller's rights");
+    let mut known = Writer::default();
+    clearinghouse_well_known().write(&mut known);
+    let known = known.done();
+    assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&known).word(9); }), call_error(CallProblem::BadName, WhichArg::NotApplicable));
     assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("Nobody", "Dunnock")).word(9); }), call_error(CallProblem::BadName, WhichArg::NotApplicable));
     assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("Nobody", "Elsewhere")).word(9); }), call_error(CallProblem::DomainForNewKeyUnknown, WhichArg::NotApplicable));
 }

@@ -515,7 +515,7 @@ fn change_key(dir: &Directory, a: &Agent, name: &Name, kind: Key, op: KeyOp, key
     };
     match op {
         KeyOp::Create => {
-            if crate::chs::check_name(&n, crate::chs::Which::First).is_err() {
+            if is_well_known(&n) || crate::chs::check_name(&n, crate::chs::Which::First).is_err() {
                 return call_error(CallProblem::BadName, WhichArg::NotApplicable);
             }
             if !dir.db.domain_exists(&n.organization, &n.domain) {
@@ -524,12 +524,13 @@ fn change_key(dir: &Directory, a: &Agent, name: &Name, kind: Key, op: KeyOp, key
             if dir.db.distinguished(&n).is_none() {
                 return call_error(CallProblem::BadName, WhichArg::NotApplicable);
             }
-            if !dir.db.administers(&who, &n.organization, &n.domain) {
-                return call_error(CallProblem::Other, WhichArg::NotApplicable);
-            }
+            // Told to anyone, before their rights (SDS 14 `KeyStoreImpl.CHCreate`).
             if has {
                 let p = if kind == Key::Strong { CallProblem::StrongKeyAlreadyRegistered } else { CallProblem::SimpleKeyAlreadyRegistered };
                 return call_error(p, WhichArg::NotApplicable);
+            }
+            if !dir.db.administers(&who, &n.organization, &n.domain) {
+                return call_error(CallProblem::Other, WhichArg::NotApplicable);
             }
         }
         KeyOp::Delete => {
