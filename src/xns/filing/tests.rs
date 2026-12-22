@@ -618,6 +618,17 @@ fn a_file_with_a_long_japanese_name_is_stored_and_found_again() {
 }
 
 #[test]
+fn a_volumes_root_says_everyone_may_read_it_and_nothing_of_a_drawers_list() {
+    use crate::volumes::rights;
+    let s = service_with_policy("root-access", &[("John Smith:Dunnock:Xerox", rights::ALL)], 0);
+    let sess = session(&s, 5);
+    let root = handle(open(&s, 5, &sess, 0, &[]));
+    let got = get_attributes(&s, 5, &sess, root, &[ACCESS_LIST, DEFAULT_ACCESS_LIST]);
+    let read = |defaulted| attributes::access_list_value(&vec![(["*".into(), "*".into(), "*".into()], rights::READ)], defaulted);
+    assert_eq!((value(&got, ACCESS_LIST), value(&got, DEFAULT_ACCESS_LIST)), (read(false), read(true)));
+}
+
+#[test]
 fn a_logon_is_shown_as_activity_until_logoff_and_its_calls_are_counted() {
     let (s, dir) = service("activity");
     let sess = session(&s, 6);

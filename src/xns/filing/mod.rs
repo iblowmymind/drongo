@@ -587,6 +587,13 @@ fn subtree_bytes(dir: &Path) -> u64 {
     walk(dir, 0, &mut 0)
 }
 
+/// Who may do what to a volume's root directory: everyone reads it (SDS
+/// fsadm5 CreateVolumeAttributes); only the server's administrators make
+/// drawers there.
+fn root_entries() -> attributes::Entries {
+    vec![(["*".into(), "*".into(), "*".into()], crate::volumes::rights::READ)]
+}
+
 /// What `enumerate` carries down a tree.
 struct Walk<'a> {
     scope: &'a Scope,
@@ -835,7 +842,7 @@ impl Service {
     fn default_entries(&self, dir: &Node) -> attributes::Entries {
         let mut at = dir.clone();
         loop {
-            let Node::In { share, rel } = &at else { return self.drawer_entries(0) };
+            let Node::In { share, rel } = &at else { return root_entries() };
             if let Some(e) = self.explicit(&at, DEFAULT_ACCESS_LIST) {
                 return e;
             }
@@ -864,7 +871,7 @@ impl Service {
         match (n, self.tree().parent(n)) {
             (Node::In { share, rel }, _) if rel.as_os_str().is_empty() => (self.drawer_entries(*share), true),
             (_, Some(p)) => (self.default_entries(&p), true),
-            _ => (self.drawer_entries(0), true),
+            _ => (root_entries(), false),
         }
     }
 
@@ -1287,7 +1294,6 @@ impl Service {
             VERSION => vec![c.map_or(1, Child::version)],
             // A defaulted list is given expanded, still marked defaulted
             // (SDS ExpandDefaultedAccessListAttr).
-            ACCESS_LIST if matches!(n, Node::Root(_)) => open_access_list(),
             ACCESS_LIST => {
                 let (e, defaulted) = self.access_entries(n);
                 access_list_value(&e, defaulted)

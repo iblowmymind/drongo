@@ -229,11 +229,6 @@ pub fn access_list_value(entries: &Entries, defaulted: bool) -> Vec<u16> {
     words(&w.done())
 }
 
-/// An access list granting everyone everything (`*:*:*`, fullAccess).
-pub fn open_access_list() -> Vec<u16> {
-    access_list_value(&vec![(["*".into(), "*".into(), "*".into()], crate::volumes::rights::ALL)], false)
-}
-
 /// The AccessEntryType (individual 0, alias 1, group 2, other 3) Filing 4
 /// has after an entry's name: the service takes any and gives `other`
 /// (SDS convert_access_entry_5to4).
