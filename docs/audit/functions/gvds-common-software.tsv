@@ -1100,7 +1100,7 @@ MSSiteCacheInternalImpl.PotentialHitProc	sds14,sds12~	match	a cache of what the 
 MSSiteCacheInternalImpl.StartServerProdder	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
 InbasketServerImpl.InbasketServerImpl	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.Dispatcher	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
-InbasketServerImpl.ExpeditedCheck	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ExpeditedCheck	sds14,sds12~	fixed	procedures 6 and 7 pass, others raise kind 6, sent as OtherError 0 (use Courier): mail::inbasket_needs_courier; was noSuchProcedure
 InbasketServerImpl.ExpeditedDispatcher	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.Arguments	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.Results	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
@@ -1145,7 +1145,7 @@ MailTransportServerImpl.MailTransportServerImpl	sds14,sds12~	match	src/xns/mail.
 MailTransportServerImpl.Dispatcher	sds14,sds12~	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.cleanup	sds14,sds12~	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.cleanup#2	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.ExpeditedCheck	sds14,sds12~	match	src/xns/mail.rs transport and its tests
+MailTransportServerImpl.ExpeditedCheck	sds14,sds12~	fixed	procedures 0 and 7 pass, others raise OtherError 0: mail::transport_needs_courier; was noSuchProcedure. The same error while expedited calls are switched off has no counterpart
 MailTransportServerImpl.ExpeditedDispatcher	sds14	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.Arguments	sds14,sds12~	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.Results	sds14,sds12~	match	src/xns/mail.rs transport and its tests
@@ -1201,7 +1201,7 @@ MSInterserverImpl.Dispatcher	sds14,sds12~	match	src/xns/mail/interserver.rs, for
 MSInterserverImpl.ExpeditedDispatcher	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
 MSInterserverImpl.Arguments	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
 MSInterserverImpl.Results	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
-MSInterserverImpl.ExpeditedCheck	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.ExpeditedCheck	sds14	match	versions 2 and 3, procedures 0 and 1 pass, others raise Courier's noSuchProcedure: interserver::expedited and MailPolls
 MSInterserverImpl.DoQueryUp	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
 MSInterserverImpl.DoSendCacheFlush	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
 MSInterserverImpl.DoRemoteCreateMailbox	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs

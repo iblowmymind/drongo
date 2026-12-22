@@ -636,16 +636,16 @@ CHServerDispatcher.LogWasBusyWith	sds14,sds12~	differs	the Clearinghouse's debug
 CHServerDispatcher.RegisterHistogram	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
 CHServerDispatcher.HistogramProc	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
 CHServerDispatcher.LogDescriptionOfCall	sds14	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerPacketExchanger.CHServerPacketExchanger	sds14,sds12~	match	a page buffer and marshalling
+CHServerPacketExchanger.CHServerPacketExchanger	sds14,sds12~	differs	sets the switch and registers the control for expedited calls; always on in Drongo
 CHServerPacketExchanger.RegisterControl	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
-CHServerPacketExchanger.MakeARHS	sds14,sds12~	match	a page buffer and marshalling
-CHServerPacketExchanger.ReleaseARHS	sds14,sds12~	match	a page buffer and marshalling
-CHServerPacketExchanger.SignalRemoteError	sds14,sds12~	match	a page buffer and marshalling
-CHServerPacketExchanger.ExpeditedCourierStubToServerMUXer	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
+CHServerPacketExchanger.MakeARHS	sds14,sds12~	glue	pages for a 0x103-word result sequence
+CHServerPacketExchanger.ReleaseARHS	sds14,sds12~	glue	unmaps those pages
+CHServerPacketExchanger.SignalRemoteError	sds14,sds12~	match	CHMUX describes the error's arguments into the answer packet; Outcome::Abort in courier::expedited does
+CHServerPacketExchanger.ExpeditedCourierStubToServerMUXer	sds14,sds12~	fixed	procedure 0 always, below 44 by bit 0x80000 of CHProtocol's table, else CallError 4: clearinghouse::may_be_expedited
 CHServerPacketExchanger.ExpeditedCourierServerToServerMUXer	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHServerPacketExchanger.ExpeditedAccessControl	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.DispatchIt	sds14	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	match	a page buffer and marshalling
+CHServerPacketExchanger.ExpeditedAccessControl	sds14,sds12~	fixed	CallError 4 for any call of program 127 (xns/mod.rs NameCalls)
+CHServerPacketExchanger.DispatchIt	sds14	fixed	overflow of the packet's stream raises CallError 4 in place of the results: clearinghouse::in_a_packet; its policy refusal, CallError 2, has no counterpart
+CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	glue	copies the results record out of the enclosing frame
 CHTimeImpl.CHTimeImpl	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
 CHTimeImpl.GetCurrentTime	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
 CHTimeImpl.GetTimeAfter	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy

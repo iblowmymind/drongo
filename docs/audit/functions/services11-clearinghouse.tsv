@@ -989,15 +989,15 @@ CHServerDispatcher.16	DistSvcConfig	todo	module checked: procedure dispatch; int
 CHServerDispatcher.10	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
 CHServerDispatcher.0	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
 CHServerDispatcher.9	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerPacketExchanger.5	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.2	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.1	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.6	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.3	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.8	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.7	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.0	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.4	DistSvcConfig	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
+CHServerPacketExchanger.5	DistSvcConfig	glue	allocates pages for a sequence of at most 500 words, the largest item
+CHServerPacketExchanger.2	DistSvcConfig	glue	frees the page buffer of argument results
+CHServerPacketExchanger.1	DistSvcConfig	match	builds CallError with the given problem and answers the caller: clearinghouse::needs_courier through courier::expedited
+CHServerPacketExchanger.6	DistSvcConfig	fixed	workstation calls: procedure 0, and below 44 those CHProtocol marks, else CallError useCourier: may_be_expedited; every procedure was answered
+CHServerPacketExchanger.3	DistSvcConfig	fixed	the dispatch: tooBusy is the policy's (no limit in Drongo), an answer that overflows the packet stream is CallError useCourier, now clearinghouse::in_a_packet (it went out oversize)
+CHServerPacketExchanger.8	DistSvcConfig	fixed	access list calls always get CallError useCourier (NameCalls); they were answered. Its catch phrases send no reply when the stream itself fails
+CHServerPacketExchanger.7	DistSvcConfig	differs	the same check for server-to-server calls (program 16), which Drongo does not serve
+CHServerPacketExchanger.0	DistSvcConfig	differs	module start registers the "expedited courier" control and keeps the switch; Drongo has no such control, expedited calls are always on
+CHServerPacketExchanger.4	DistSvcConfig	differs	registers the control "expedited courier" under "Incoming Requests"; Drongo copies none of CHPolicy's limits
 CHSMessagesBImpl.0	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
 CHSMessagesBImpl.5	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
 CHSMessagesBImpl.4	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
