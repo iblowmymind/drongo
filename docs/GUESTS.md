@@ -30,6 +30,10 @@ Drongo running separately. A cell says what was seen on the guest's screen.
 ViewPoint 1.0 starts, takes the time and logs on. The rest was not tested,
 because its NetCom disks are not at hand.
 
+GVX 2.3.3 copied an 80 MB file from a drawer to its workspace and back to the
+drawer; it came back the same (a0cb9c8). Mail and printing over 64 MB are
+tested in Drongo's own tests only.
+
 ## Booting from the network
 
 | Machine | Reached | Drongo |
