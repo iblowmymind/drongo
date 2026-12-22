@@ -27,12 +27,14 @@
 pub mod color;
 pub mod font;
 pub mod path;
+pub mod pixels;
 pub mod printer_font;
 pub mod raster;
 pub mod writer;
 
 use font::{Face, FontLibrary};
 use color::{ColorOp, Constant};
+use pixels::Decompressor;
 use path::{End, Joint, Pen, Trajectory};
 use raster::{Clip, Colors, Paint, Pixel, Pixels, Raster};
 use std::collections::HashMap;
@@ -212,7 +214,8 @@ impl Color {
 #[derive(Debug)]
 pub enum Operator {
     Composed { body: Rc<Body>, frame: Rc<Vec<Value>> },
-    Packed,
+    /// A pixel vector's words in, its samples out.
+    Decompress(Decompressor),
     /// A color model operator: parameters in, a color operator out.
     ColorModel(color::Model),
     /// A color operator: samples in, a constant color out.
@@ -292,8 +295,8 @@ pub enum Ins {
     Op(u16),
     /// A body operator with the body that follows it.
     Body(u16, Rc<Body>),
-    /// A packed pixel vector token: the vector, decompressed.
-    Packed(Rc<Vector>),
+    /// A compressed pixel vector token: what expands it, and its words.
+    Pixels(Decompressor, Rc<[Value]>),
 }
 
 pub type Body = Vec<Ins>;
@@ -450,6 +453,7 @@ pub mod seq {
     pub const CONTINUED: u8 = 7;
     pub const LARGE_VECTOR: u8 = 8;
     pub const PACKED_PIXEL_VECTOR: u8 = 9;
+    pub const COMPRESSED_PIXEL_VECTOR: u8 = 10;
     /// Encrypted licensed font data ("Xerox/LCE"), as the GlobalView CD's
     /// PostScript-compatible and other licensed printer fonts carry their
     /// character masks.
@@ -565,6 +569,11 @@ pub fn decode_string(d: &[u8]) -> Result<Vec<f64>> {
     Ok(out)
 }
 
+/// A pixel vector token's words.
+fn words(d: &[u8]) -> Rc<[Value]> {
+    d.chunks(2).map(|c| Value::Num(f64::from(u16::from(c[0]) << 8 | u16::from(*c.get(1).unwrap_or(&0))))).collect()
+}
+
 fn literal(kind: u8, d: Vec<u8>) -> Result<Option<Ins>> {
     let nums = |v: Vec<f64>| Value::Vec(Rc::new(Vector { lower: 0, items: v.into_iter().map(Value::Num).collect() }));
     Ok(Some(match kind {
@@ -586,13 +595,11 @@ fn literal(kind: u8, d: Vec<u8>) -> Result<Option<Ins>> {
             }
             Ins::Lit(nums(d.get(1..).unwrap_or(&[]).chunks_exact(w).map(int_be).collect()))
         }
-        seq::PACKED_PIXEL_VECTOR => {
-            let v = d.chunks(2).map(|c| Value::Num(f64::from(u16::from(c[0]) << 8 | u16::from(*c.get(1).unwrap_or(&0))))).collect();
-            Ins::Packed(Rc::new(Vector { lower: 0, items: v }))
-        }
+        seq::PACKED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Packed, words(&d)),
+        seq::COMPRESSED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Compressed, words(&d)),
         seq::INSERT_MASTER | 11 => return Err(Error::Master("a master that inserts files from the printer's environment".into())),
         seq::ENCRYPTED => return Err(Error::Encrypted),
-        10 | 12 | 13 => return Err(Error::Master("a compressed pixel vector the printer cannot decompress".into())),
+        12 | 13 => return Err(Error::Master("a compressed pixel vector the printer cannot decompress".into())),
         _ => return Ok(None),
     }))
 }
@@ -873,10 +880,7 @@ impl<'a> Interp<'a> {
                 Ins::Lit(v) => self.push(v.clone())?,
                 Ins::Op(o) => self.op(*o, frame)?,
                 Ins::Body(o, b) => self.body_op(*o, b, frame)?,
-                Ins::Packed(v) => {
-                    let s = unpack(v)?;
-                    self.push(s)?;
-                }
+                Ins::Pixels(d, v) => self.push(d.apply(v)?)?,
             }
         }
         Ok(())
@@ -1012,10 +1016,9 @@ impl<'a> Interp<'a> {
                 let (body, mut frame) = (body.clone(), (**frame).clone());
                 self.saved(save, |me| me.run(&body, &mut frame))
             }
-            Operator::Packed => {
+            Operator::Decompress(d) => {
                 let v = self.vec()?;
-                let s = unpack(&v)?;
-                self.push(s)
+                self.push(d.apply(&v.items)?)
             }
             Operator::ColorModel(m) => {
                 let params = self.vec()?;
@@ -1124,9 +1127,10 @@ impl<'a> Interp<'a> {
             }
             FINDDECOMPRESSOR => {
                 let v = self.vec()?;
-                match name_of(&v).as_str() {
-                    "xerox/packed" => self.push(Value::Op(Rc::new(Operator::Packed)))?,
-                    n => return master(format!("no decompressor {n}")),
+                let name = name_of(&v);
+                match Decompressor::named(&name) {
+                    Some(d) => self.push(Value::Op(Rc::new(Operator::Decompress(d))))?,
+                    None => return master(format!("no decompressor {name}")),
                 }
             }
             // Stack.
@@ -1877,33 +1881,6 @@ pub fn prop(v: &Vector, name: &Value) -> Option<Value> {
 /// A universal name, its identifiers joined with `/`.
 pub fn name_of(v: &Vector) -> String {
     v.items.iter().map(|x| if let Value::Id(s) = x { s.to_string() } else { "?".into() }).collect::<Vec<_>>().join("/")
-}
-
-/// [Xerox, packed]: bits per sample, samples per scan line, then the scan
-/// lines' bits in 16-bit words, each line padded to 32 bits.
-fn unpack(v: &Vector) -> Result<Value> {
-    let w: Vec<u16> = v.items.iter().map(|x| if let Value::Num(n) = x { *n as u16 } else { 0 }).collect();
-    let (bits, per_line) = match w.as_slice() {
-        [b, n, ..] if matches!(b, 1 | 2 | 4 | 8 | 16) && *n > 0 => (usize::from(*b), usize::from(*n)),
-        _ => return master("a packed pixel vector without its bits per sample and line length"),
-    };
-    let data = &w[2..];
-    let line_words = (per_line * bits).div_ceil(32) * 2;
-    let lines = data.len() / line_words;
-    if lines * per_line > MAX_VECTOR {
-        return Err(Error::Limit("pixel vector"));
-    }
-    let mut out = Vec::with_capacity(lines * per_line);
-    for l in 0..lines {
-        let line = &data[l * line_words..(l + 1) * line_words];
-        for i in 0..per_line {
-            let bit = i * bits;
-            let word = line[bit / 16];
-            let shift = 16 - bits - bit % 16;
-            out.push(Value::Num(f64::from((word >> shift) & ((1u32 << bits) - 1) as u16)));
-        }
-    }
-    Ok(vector(out))
 }
 
 /// Image a master's pages on `medium` in `colors`, giving each to `page` as
