@@ -218,6 +218,9 @@ fn the_profile_goes_in_the_its_user_profiles_drawer_of_the_home_file_service() {
     let volume = srv.fs.volumes().unwrap()[0].name.clone();
     let fs = srv.fs.shares().first().map(|s| s.server.clone()).unwrap();
     srv.fs.add_drawer(&volume, super::profile::DRAWER, "Ann Admin:Drongo:Xerox", 0).unwrap();
+    // The guide's access for the service's users.
+    use crate::volumes::rights;
+    srv.fs.set_access(&volume, super::profile::DRAWER, "*:Drongo:Xerox", rights::READ | rights::WRITE | rights::ADD).unwrap();
     let user = Name::new("John Smith", "Drongo", "Xerox");
     let mut data = vec![0u16];
     data.extend(crate::chs::name_item(&Name::parse(&fs, &Name::default())));
@@ -229,4 +232,74 @@ fn the_profile_goes_in_the_its_user_profiles_drawer_of_the_home_file_service() {
     assert!(srv.its.profile("John Smith:Drongo:Xerox").get("height").is_none(), "not kept in the prefix as well");
     let out = run(&srv, "logon\rJohn Smith\rsecret\rset height\r\rquit\r");
     assert!(out.contains("Lines per page (2 to 200, or 0): 40"), "{out}");
+    // Kept again without the right to remove files: written over.
+    run(&srv, "logon\rJohn Smith\rsecret\rset height\r\x08\x0850\rlogoff\rquit\r");
+    assert!(std::fs::read_to_string(&file).unwrap().contains("height=50"));
+    let kept = std::fs::read_dir(file.parent().unwrap()).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).count();
+    assert_eq!(kept, 1);
+    assert!(srv.its.profile("John Smith:Drongo:Xerox").get("height").is_none());
+}
+
+#[test]
+fn a_users_file_commands_obey_the_access_lists_of_this_servers_own_drawers() {
+    use crate::volumes::rights;
+    let srv = server("access");
+    let volume = srv.fs.volumes().unwrap()[0].name.clone();
+    let at = volume.split(':').next().unwrap().to_string();
+    srv.fs.add_drawer(&volume, "Payroll", "Ann Admin:Drongo:Xerox", 0).unwrap();
+    for (member, _) in srv.fs.drawer(&volume, "Payroll").unwrap().unwrap().access {
+        srv.fs.set_access(&volume, "Payroll", &member, 0).unwrap();
+    }
+    srv.fs.set_access(&volume, "Payroll", "Ann Admin:Drongo:Xerox", rights::ALL).unwrap();
+    let dir = srv.fs.drawer_dir(&volume, "Payroll");
+    std::fs::write(dir.join("Salaries"), b"all of them").unwrap();
+    std::fs::create_dir(dir.join("Old")).unwrap();
+    std::fs::write(dir.join("Old/1986"), b"those too").unwrap();
+
+    let user = |name: &str| crate::exec::User { name: name.into(), admin: false, key: None };
+    let reach = |name: &str| crate::exec::remote::resolve_for(&srv, Some(&user(name)), &format!("({at})Payroll")).unwrap();
+    let refused = Err("Access rights insufficient.".to_string());
+
+    let mut ann = reach("Ann Admin:Drongo:Xerox");
+    let all = ann.entries().unwrap();
+    let file = all.iter().find(|e| e.name == "Salaries").unwrap();
+    let folder = all.iter().find(|e| e.is_dir).unwrap();
+    assert_eq!(ann.read(file).unwrap(), b"all of them");
+
+    let mut john = reach("John Smith:Drongo:Xerox");
+    assert_eq!(john.entries().map(|_| ()), refused);
+    assert_eq!(john.read(file).map(|_| ()), refused);
+    assert_eq!(john.serialize(folder).map(|_| ()), refused);
+    assert_eq!(john.delete(file), refused);
+    assert_eq!(john.delete_dir(folder), refused);
+    assert_eq!(john.make_dir("Mine", None), refused);
+    assert_eq!(john.store_typed("Note", b"x", 0, None, None), refused);
+    assert!(dir.join("Salaries").is_file() && dir.join("Old/1986").is_file() && !dir.join("Mine").exists() && !dir.join("Note").exists());
+
+    // One who may only add can store there without being able to look.
+    srv.fs.set_access(&volume, "Payroll", "John Smith:Drongo:Xerox", rights::ADD).unwrap();
+    assert_eq!(reach("John Smith:Drongo:Xerox").store_typed("Note", b"x", 0, None, None), Ok(()));
+    assert_eq!(ann.delete(file), Ok(()));
+    assert_eq!(ann.delete_dir(folder), Ok(()));
+    assert!(!dir.join("Salaries").exists() && !dir.join("Old").exists());
+    drop((ann, john));
+    assert!(srv.filing_activity.connections().is_empty(), "the sessions end with the commands");
+}
+
+#[test]
+fn a_drawer_of_a_host_folder_keeps_the_folder_when_its_directory_is_deleted() {
+    let srv = server("host-drawer");
+    let volume = srv.fs.volumes().unwrap()[0].name.clone();
+    let at = volume.split(':').next().unwrap().to_string();
+    let host = std::env::temp_dir().join(format!("drongo-its-host-folder-{}", std::process::id()));
+    std::fs::create_dir_all(&host).unwrap();
+    std::fs::write(host.join("Kept"), b"kept").unwrap();
+    srv.fs.add_host_drawer(&volume, "Archive", "", &host).unwrap();
+    for by in [None, Some(crate::exec::User { name: "John Smith:Drongo:Xerox".into(), admin: false, key: None })] {
+        let mut root = crate::exec::remote::resolve_for(&srv, by.as_ref(), &format!("({at})")).unwrap();
+        let drawer = root.entries().unwrap().into_iter().find(|e| e.name == "Archive").unwrap();
+        assert_eq!(root.delete_dir(&drawer), Err("Access rights insufficient.".into()));
+    }
+    assert!(host.join("Kept").is_file());
+    let _ = std::fs::remove_dir_all(&host);
 }

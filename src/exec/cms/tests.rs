@@ -86,6 +86,8 @@ fn save_log_stores_a_working_log_in_a_remote_directory_under_a_time_stamp() {
     let srv = server("save");
     let vol = srv.fs.volumes().unwrap()[0].name.clone();
     srv.fs.add_drawer(&vol, "Logs", "", 0).unwrap();
+    // The guide: the service must have full access rights to the directory.
+    srv.fs.set_access(&vol, "Logs", "Line Watch:Drongo:Xerox", crate::volumes::rights::ALL).unwrap();
     run(&srv, &format!("{CMS}stop communications monitoring service\rstart communications monitoring service\rLine Watch\rWatches lines\ry\r"));
     run(&srv, &format!("{CMS}start logging\r"));
     srv.cms.capture(0, Dir::Get, b"\x01\x02");
@@ -105,6 +107,8 @@ fn auto_logging_copies_local_log_files_until_the_filing_threshold() {
     let srv = server("auto");
     let vol = srv.fs.volumes().unwrap()[0].name.clone();
     srv.fs.add_drawer(&vol, "Logs", "", 0).unwrap();
+    // The guide: the service must have full access rights to the directory.
+    srv.fs.set_access(&vol, "Logs", "Line Watch:Drongo:Xerox", crate::volumes::rights::ALL).unwrap();
     run(&srv, &format!("{CMS}stop communications monitoring service\rstart communications monitoring service\rLine Watch\rWatches lines\ry\r"));
     let out = run(&srv, &format!("{CMS}set monitoring profile\r3\r40\r100\r\r1\r1\r\ry\r({vol})Logs\r1\r1\ry\rstart logging\r"));
     assert!(out.contains("Remote Directory: ") && out.contains("Maximum number of logs stored: ") && out.contains("Store every Nth log: "), "{out}");

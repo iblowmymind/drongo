@@ -516,6 +516,16 @@ fn files_go_to_and_from_a_remote_directory_on_another_servers_file_service() {
     assert_eq!(out.matches("\nNotes.txt  ").count(), 2, "two versions are listed: {out}");
     assert!(out.contains("Notes.txt ... retrieved") && out.contains("Notes.txt\none\ntwo\n"), "{out}");
     assert!(out.contains("Notes.txt ... deleted") && out.ends_with(&format!("* not found on ({object})Stats\n!")), "{out}");
+    // A file there is written over, still its only version.
+    let user = crate::exec::User { name: tom.to_string(), admin: false, key: a.chs.simple_key(&tom) };
+    let mut place = crate::exec::remote::resolve_for(&a, Some(&user), &format!("({object})Stats")).unwrap();
+    place.store_typed("Totals", b"1", 0, None, None).unwrap();
+    let made = place.highest("Totals").unwrap();
+    place.replace(&made, b"22").unwrap();
+    let all = place.entries().unwrap();
+    assert_eq!((all.len(), all[0].version, place.read(&all[0]).unwrap()), (1, made.version, b"22".to_vec()));
+    place.delete(&all[0]).unwrap();
+    place.finish();
     assert!(std::fs::read_dir(b.fs.drawer_dir(&vol, "Stats")).unwrap().filter_map(Result::ok).all(|e| e.file_name().to_string_lossy().starts_with('.')), "B's drawer is empty again");
 }
 

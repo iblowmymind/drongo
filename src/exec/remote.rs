@@ -5,7 +5,8 @@
 //! on the working directory.
 //!
 //! A File Service of this server's (a coresident one) is reached
-//! directly; another server's through Filing, as the logged-on user,
+//! directly, its access lists and page limits as for any other session
+//! of the user's; another server's through Filing, as the logged-on user,
 //! found through the Clearinghouse.
 
 use super::{format, Access, Command, Outcome, Session, Stop};
@@ -15,6 +16,8 @@ use crate::server::Run;
 use crate::xns::client::filing::{Failure, Filing, Handle};
 use crate::xns::client::{clearinghouse, Who};
 use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
+use crate::xns::courier::{Outcome as Answer, Reader};
+use crate::xns::filing::local::{As, Local};
 use crate::xns::filing::tree::{self, Child, Meta, Node, Tree};
 
 const fn cmd(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
@@ -36,8 +39,24 @@ const MAX_SHOWN: u64 = 1 << 20;
 
 /// A directory on a coresident File Service.
 pub struct Found {
-    pub tree: Tree,
+    /// The files, as the one the directory was reached for may use them.
+    pub files: Local,
     pub dir: Node,
+}
+
+impl Found {
+    fn node(&self, c: &Child) -> Result<Node, String> {
+        self.files.tree().child_node(&self.dir, &c.host).ok_or_else(|| "File not found.".to_string())
+    }
+}
+
+/// The Executive's message for what the File Service here refused, the
+/// same as for another server's.
+fn refused(f: crate::xns::filing::Fail) -> String {
+    match f.outcome(5) {
+        Answer::Abort { error, args } => Failure::Remote { error, problem: Reader::new(&args).word().unwrap_or(0) }.message().to_string(),
+        _ => Failure::Protocol.message().to_string(),
+    }
 }
 
 /// A remote directory, reached.
@@ -116,7 +135,10 @@ impl Place {
     /// Everything in the directory, every version.
     pub fn entries(&mut self) -> Result<Vec<Entry>, String> {
         match self {
-            Place::Local(f) => Ok(f.tree.children(&f.dir).into_iter().map(Entry::from_child).collect()),
+            Place::Local(f) => {
+                f.files.may_list(&f.dir).map_err(refused)?;
+                Ok(f.files.tree().children(&f.dir).into_iter().map(Entry::from_child).collect())
+            }
             Place::Remote { filing, dir } => {
                 let v = filing.list(*dir, &[NAME, VERSION, CREATED_ON, IS_DIRECTORY, DATA_SIZE, TYPE, MODIFIED_ON, CREATED_BY]).map_err(|e| e.message().to_string())?;
                 Ok(v.iter().filter_map(|a| Entry::from_attributes(a)).collect())
@@ -136,7 +158,10 @@ impl Place {
 
     pub fn read(&mut self, e: &Entry) -> Result<Vec<u8>, String> {
         match (self, &e.local) {
-            (Place::Local(_), Some(c)) => std::fs::read(&c.path).map_err(|e| e.to_string()),
+            (Place::Local(f), Some(c)) => {
+                f.files.may_read(&f.node(c)?).map_err(refused)?;
+                std::fs::read(&c.path).map_err(|e| e.to_string())
+            }
             (Place::Remote { filing, dir }, _) => {
                 let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
                 let r = filing.retrieve(h).map_err(|e| e.message().to_string());
@@ -147,14 +172,24 @@ impl Place {
         }
     }
 
+    /// Put `data` in place of a file's content (Filing's Replace): it takes
+    /// the right to write the file, but not to add or remove any.
+    pub fn replace(&mut self, e: &Entry, data: &[u8]) -> Result<(), String> {
+        match (self, &e.local) {
+            (Place::Local(f), Some(c)) => f.files.replace(&f.node(c)?, data).map_err(refused),
+            (Place::Remote { filing, dir }, _) => {
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
+                let r = filing.replace(h, data).map_err(|e| e.message().to_string());
+                let _ = filing.close(h);
+                r
+            }
+            (Place::Local(_), None) => Err("File not found.".into()),
+        }
+    }
+
     pub fn delete(&mut self, e: &Entry) -> Result<(), String> {
         match (self, &e.local) {
-            (Place::Local(f), Some(c)) => {
-                std::fs::remove_file(&c.path).map_err(|e| e.to_string())?;
-                let mut side = f.tree.sidecar(&f.dir);
-                side.remove(&c.host);
-                f.tree.write_sidecar(&f.dir, &side).map_err(|e| e.to_string())
-            }
+            (Place::Local(f), Some(c)) => f.files.delete(&f.node(c)?).map_err(refused),
             (Place::Remote { filing, dir }, _) => {
                 let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
                 filing.delete(h).map_err(|e| e.message().to_string())
@@ -205,16 +240,18 @@ impl Place {
     pub fn make_dir(&mut self, name: &str, who: Option<tree::User>) -> Result<(), String> {
         match self {
             Place::Local(f) => {
-                if child(&f.tree, &f.dir, name.as_bytes()).is_some() {
+                f.files.may_add(&f.dir, 0).map_err(refused)?;
+                let tree = f.files.tree();
+                if child(&tree, &f.dir, name.as_bytes()).is_some() {
                     return Err("A file by that name already exists in the directory.".into());
                 }
-                let host = f.tree.new_host_name(&f.dir, name.as_bytes(), 1).ok_or("A file by that name already exists in the directory.")?;
-                let dir = f.tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
+                let host = tree.new_host_name(&f.dir, name.as_bytes(), 1).ok_or("A file by that name already exists in the directory.")?;
+                let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
                 std::fs::create_dir(dir.join(&host)).map_err(|e| e.to_string())?;
                 let now = f.tree.now();
                 let meta = Meta { name: (host != name).then(|| name.as_bytes().to_vec()), version: Some(1), file_type: Some(T_DIRECTORY), created_on: Some(now), modified_on: Some(now), created_by: who.clone(), modified_by: who, ..Meta::default() };
-                let node = f.tree.child_node(&f.dir, &host).ok_or("File not found.")?;
-                f.tree.set_meta(&node, meta).map_err(|e| e.to_string())
+                let node = tree.child_node(&f.dir, &host).ok_or("File not found.")?;
+                tree.set_meta(&node, meta).map_err(|e| e.to_string())
             }
             Place::Remote { filing, dir } => {
                 let attrs = [
@@ -232,12 +269,7 @@ impl Place {
     /// Delete a directory and everything in it.
     pub fn delete_dir(&mut self, e: &Entry) -> Result<(), String> {
         match (self, &e.local) {
-            (Place::Local(f), Some(c)) => {
-                std::fs::remove_dir_all(&c.path).map_err(|e| e.to_string())?;
-                let mut side = f.tree.sidecar(&f.dir);
-                side.remove(&c.host);
-                f.tree.write_sidecar(&f.dir, &side).map_err(|e| e.to_string())
-            }
+            (Place::Local(f), Some(c)) => f.files.delete(&f.node(c)?).map_err(refused),
             (Place::Remote { filing, dir }, _) => {
                 let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
                 filing.delete(h).map_err(|e| e.message().to_string())
@@ -248,12 +280,10 @@ impl Place {
 
     /// A file or directory with everything in it, in Filing's serialized
     /// form (Filing's Serialize).
-    pub fn serialize(&mut self, server: &crate::server::Server, e: &Entry) -> Result<Vec<u8>, String> {
+    pub fn serialize(&mut self, e: &Entry) -> Result<Vec<u8>, String> {
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => {
-                let node = f.tree.child_node(&f.dir, &c.host).ok_or("File not found.")?;
-                let me = local_filing(server);
-                crate::xns::filing::serial::serialize(&me, &node, None).map_err(|_| "Cannot serialize that file.".to_string())
+                f.files.serialize(&f.node(c)?).map_err(refused)
             }
             (Place::Remote { filing, dir }, _) => {
                 let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
@@ -267,13 +297,10 @@ impl Place {
 
     /// Make a serialized file in the directory (Filing's Deserialize),
     /// named `name` when given.
-    pub fn deserialize(&mut self, server: &crate::server::Server, name: Option<&str>, data: &[u8]) -> Result<(), String> {
+    pub fn deserialize(&mut self, name: Option<&str>, data: &[u8]) -> Result<(), String> {
         let over: Vec<Attribute> = name.map(|n| Attribute { kind: NAME, value: string_value(n.as_bytes()) }).into_iter().collect();
         match self {
-            Place::Local(f) => {
-                let me = local_filing(server);
-                crate::xns::filing::serial::deserialize(&me, &f.dir, &over, data, 0).map(|_| ()).map_err(|_| "Cannot store that serialized file.".to_string())
-            }
+            Place::Local(f) => f.files.deserialize(&f.dir, &over, data).map(|_| ()).map_err(refused),
             Place::Remote { filing, dir } => {
                 let h = filing.deserialize(*dir, &over, data).map_err(|e| e.message().to_string())?;
                 let _ = filing.close(h);
@@ -291,9 +318,11 @@ impl Place {
 }
 
 fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tree::User>, file_type: Option<u32>) -> Result<(), String> {
-    let version = child(&f.tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
-    let host = f.tree.new_host_name(&f.dir, name.as_bytes(), version).ok_or("A file by that name already exists in the directory.")?;
-    let dir = f.tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
+    f.files.may_add(&f.dir, data.len() as u64).map_err(refused)?;
+    let tree = f.files.tree();
+    let version = child(&tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
+    let host = tree.new_host_name(&f.dir, name.as_bytes(), version).ok_or("A file by that name already exists in the directory.")?;
+    let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
     crate::fs::write_atomic(&dir.join(&host), data).map_err(|e| e.to_string())?;
     let meta = Meta {
         name: (host != name).then(|| name.as_bytes().to_vec()),
@@ -305,14 +334,8 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
         modified_by: who,
         ..Meta::default()
     };
-    let node = f.tree.child_node(&f.dir, &host).ok_or("File not found.")?;
-    f.tree.set_meta(&node, meta).map_err(|e| e.to_string())
-}
-
-/// This server's own File Service, for serializing on its volumes.
-fn local_filing(server: &crate::server::Server) -> crate::xns::filing::Service {
-    let online: Vec<String> = server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state == crate::volumes::State::Online).map(|v| v.name).collect();
-    filing_over(server, Tree::new(server.fs.shares()).with_volumes(&online))
+    let node = tree.child_node(&f.dir, &host).ok_or("File not found.")?;
+    tree.set_meta(&node, meta).map_err(|e| e.to_string())
 }
 
 /// This server's File Service over `tree`, for work done on the server's
@@ -337,8 +360,11 @@ pub fn resolve(s: &Session, path: &str) -> Result<Place, &'static str> {
 /// Service is given.
 #[derive(Clone, Copy)]
 pub enum Caller<'a> {
+    /// A user; None for this server's own jobs, which its own File Service
+    /// asks nothing and another's takes as nobody's.
     User(Option<&'a super::User>),
-    /// This server itself, with its own strong credentials.
+    /// This server itself, with its own strong credentials; its own File
+    /// Service looks at the access lists for it as another's does.
     Server,
 }
 
@@ -379,6 +405,11 @@ pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, p
     resolve_as(server, Caller::User(user), path).map_err(|why| why.message())
 }
 
+fn as_user(name: &str) -> As {
+    let n = Name::parse(name, &Name::default());
+    As::User([n.organization, n.domain, n.object])
+}
+
 /// Find `path` for `caller`.
 pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) -> Result<Place, Unreached> {
     let (service, rest) = path.trim().strip_prefix('(').and_then(|r| r.split_once(')')).ok_or(Unreached::Malformed("Illegal pathname specified."))?;
@@ -392,12 +423,13 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
         return Err(Unreached::Malformed("Illegal pathname specified."));
     }
     let full = format!("{}:{}:{}", name.object, name.domain, name.organization);
-    let tree = Tree::new(server.fs.shares()).with_clock(server.clock_offset());
-    if let Some(v) = tree.volumes.iter().position(|v| v.eq_ignore_ascii_case(&full)) {
+    let service = filing_over(server, Tree::new(Vec::new())).with_activity(server.filing_activity.clone());
+    let tree = service.tree();
+    if let Some(volume) = tree.online().into_iter().find(|&v| tree.volumes[usize::from(v)].eq_ignore_ascii_case(&full)) {
         if server.state(Service::File) != Some(Run::Started) {
             return Err(Unreached::Stopped);
         }
-        let mut dir = Node::Root(u16::try_from(v).map_err(|_| Unreached::Unknown)?);
+        let mut dir = Node::Root(volume);
         for part in rest.split('/').filter(|p| !p.is_empty()) {
             let c = child(&tree, &dir, part.as_bytes()).ok_or(Unreached::NotFound)?;
             if !c.is_dir {
@@ -405,7 +437,12 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
             }
             dir = tree.child_node(&dir, &c.host).ok_or(Unreached::NotFound)?;
         }
-        return Ok(Place::Local(Found { tree, dir }));
+        let by = match caller {
+            Caller::User(Some(u)) => as_user(&u.name),
+            Caller::User(None) => As::Server,
+            Caller::Server => as_user(&server.name()),
+        };
+        return Ok(Place::Local(Found { files: Local::new(service, by, volume), dir }));
     }
     // Another server's File Service.
     let who = match caller {
@@ -435,8 +472,9 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
             }
         }
     };
-    // A file is not a directory: listing it says so.
-    if let Err(why) = filing.list(dir, &[NAME]) {
+    // A file is not a directory: listing it says so.  One that may not be
+    // listed may still take files.
+    if let Err(why) = filing.list(dir, &[NAME]).or_else(|e| if matches!(e, Failure::Remote { error: 6, problem } if problem != 5) { Ok(Vec::new()) } else { Err(e) }) {
         filing.logoff();
         return Err(match why {
             Failure::Remote { .. } if why.message() == Failure::Remote { error: u16::MAX, problem: 0 }.message() => Unreached::NotADirectory,

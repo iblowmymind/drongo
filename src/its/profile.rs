@@ -40,7 +40,12 @@ pub fn store(server: &Server, user: &User, p: &Profile) {
             let n = Name::parse(&user.name, &Name::default());
             Some([n.organization, n.domain, n.object])
         };
-        let r = place.store_version(&file, p.text().as_bytes(), server.file_time(), who, 1);
+        // The guide gives users read, write and add on the drawer, not
+        // remove: a profile there is written over, not made again.
+        let r = match place.highest(&file) {
+            Some(old) => place.replace(&old, p.text().as_bytes()),
+            None => place.store_typed(&file, p.text().as_bytes(), crate::xns::filing::tree::now(), who, None),
+        };
         place.finish();
         if r.is_ok() {
             return;

@@ -140,93 +140,93 @@ MacroOpsImpl.15	ServicesBaseConfig	todo	module n/a: compound NSFile operations f
 MacroOpsImpl.16	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
 MacroOpsImpl.17	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
 MacroOpsImpl.0	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-NSFileNameImpl.3	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.1	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.8	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.7	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.2	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.9	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.6	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.5	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.4	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.10	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileNameImpl.0	ServicesBaseConfig	todo	module n/a: NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
-NSFileDistImpl.10	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.3	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.8	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.17	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.51	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.48	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.1	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.68	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.41	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.47	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.9	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.5	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.27	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.40	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.44	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.23	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.62	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.25	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.64	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.18	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.67	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.35	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.46	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.43	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.66	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.29	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.49	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.31	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.55	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.11	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.50	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.34	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.54	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.4	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.70	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.30	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.69	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.21	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.60	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.36	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.56	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.7	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.73	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.6	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.33	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.72	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.16	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.74	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.20	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.59	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.37	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.57	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.22	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.61	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.13	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.52	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.42	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.53	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.24	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.63	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.12	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.26	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.65	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.39	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.75	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.38	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.45	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.19	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.58	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.14	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.15	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.32	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.71	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.2	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.28	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
-NSFileDistImpl.0	ServicesBaseConfig	todo	module read: client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
+NSFileNameImpl.3	ServicesBaseConfig	match	Splits "(service)pathname": without a left parenthesis no service, without the right one invalidSyntax, a service name filled up from the defaults. resolve_as does it, but every remote directory must name its service, as ServerCmdsImpl asks ("Illegal pathname specified.").
+NSFileNameImpl.1	ServicesBaseConfig	differs	Makes a string bigger when an append does not fit. Rust's String grows by itself.
+NSFileNameImpl.8	ServicesBaseConfig	match	Parses into a new record, freed again when the syntax is wrong. resolve_as gives a Place or Unreached::Malformed.
+NSFileNameImpl.7	ServicesBaseConfig	differs	Copies a parsed pathname into a new record. No such record in Drongo.
+NSFileNameImpl.2	ServicesBaseConfig	differs	Empties a parsed pathname. A Place is dropped.
+NSFileNameImpl.9	ServicesBaseConfig	differs	Frees a parsed pathname and its record. Place::finish logs off; the rest is dropped.
+NSFileNameImpl.6	ServicesBaseConfig	differs	Makes a string long enough for the full pathname, then fills it as entry 5 does. format! needs no length.
+NSFileNameImpl.5	ServicesBaseConfig	match	Writes "(object:domain:organization)pathname" to a string. set_remote shows the directory in that form.
+NSFileNameImpl.4	ServicesBaseConfig	differs	Copies a parsed pathname into another. Strings are cloned where one is kept.
+NSFileNameImpl.10	ServicesBaseConfig	differs	Sets the default domain and organization for names without them. The server's domain (Server::domain) always is that default.
+NSFileNameImpl.0	ServicesBaseConfig	differs	Module start with no default domain and organization. exec/remote.rs takes the server's own domain each time.
+NSFileDistImpl.10	ServicesBaseConfig	differs	Makes a session for no service yet, checked like entry 3; services are added as they are used. A Place is for one service.
+NSFileDistImpl.3	ServicesBaseConfig	match	Refuses to log on with an incomplete user name, simple or strong key missing. client::filing::logon_with takes ready credentials; own_credentials gives NoKey when there is none.
+NSFileDistImpl.8	ServicesBaseConfig	match	Logs off, the default session if none is given. Filing::logoff.
+NSFileDistImpl.17	ServicesBaseConfig	differs	Probe on every service of a session, the shortest time left. A client session of Drongo lasts one command.
+NSFileDistImpl.51	ServicesBaseConfig	differs	Frees the session after entry 17. Nothing is held in Drongo.
+NSFileDistImpl.48	ServicesBaseConfig	differs	One service's Probe of entry 17. No probes are sent by Drongo.
+NSFileDistImpl.1	ServicesBaseConfig	differs	Runs one call on a session: finds the volume's or the remote server's part, logs on again once when the server forgot the session and no handle was used, ends the use. client/filing.rs opens a session for each Executive command, so none gets old.
+NSFileDistImpl.68	ServicesBaseConfig	differs	Frees the session and what the handle search made after entry 1. Values are dropped in Drongo.
+NSFileDistImpl.41	ServicesBaseConfig	match	Close, a null handle refused. Filing::close; Drongo never closes a null one.
+NSFileDistImpl.47	ServicesBaseConfig	match	What entry 41 runs, then one use of the service fewer. Filing::logoff follows Filing::close in finish.
+NSFileDistImpl.9	ServicesBaseConfig	match	Logs on with a user's identity. Filing::logon takes the user who logged on to the Executive.
+NSFileDistImpl.5	ServicesBaseConfig	fixed	Logs on to a service: here as a session of the user's, elsewhere through Courier, access checked at both. Drongo's directories here had no session and checked nothing; exec/remote.rs now has filing/local.rs do it.
+NSFileDistImpl.27	ServicesBaseConfig	differs	Fills in a reference's missing service from the session. No references are kept, as at entry 25.
+NSFileDistImpl.40	ServicesBaseConfig	match	Open, for a local or remote file. resolve_as walks the tree here and calls Filing::open elsewhere.
+NSFileDistImpl.44	ServicesBaseConfig	match	The Open that entry 40 runs on the found part. The match in resolve_as is that.
+NSFileDistImpl.23	ServicesBaseConfig	match	GetAttributes, for a local or remote file. Filing::attributes.
+NSFileDistImpl.62	ServicesBaseConfig	match	What entry 23 runs. Filing::attributes on the open handle.
+NSFileDistImpl.25	ServicesBaseConfig	differs	Asks a file's reference (its ID and service). Drongo keeps no references to other servers' files.
+NSFileDistImpl.64	ServicesBaseConfig	differs	What entry 25 runs. No references, see entry 25.
+NSFileDistImpl.18	ServicesBaseConfig	differs	Asks a file's type only. Filing::attributes gives it with others.
+NSFileDistImpl.67	ServicesBaseConfig	differs	What entry 18 runs. See Filing::attributes there.
+NSFileDistImpl.35	ServicesBaseConfig	differs	Find, for a local or remote directory. Place::highest looks through a listing.
+NSFileDistImpl.46	ServicesBaseConfig	differs	What entry 35 runs with its scope copied. Place::highest has no scope.
+NSFileDistImpl.43	ServicesBaseConfig	match	List with a procedure called for each file, a null handle refused where the session has no service. Place::entries gives them all, the root's too.
+NSFileDistImpl.66	ServicesBaseConfig	match	What entry 43 runs; the null handle is taken when the session has one service. Filing::list takes handle 0 for the root.
+NSFileDistImpl.29	ServicesBaseConfig	differs	GetControls, for a local or remote file. No Drongo program uses controls of its own.
+NSFileDistImpl.49	ServicesBaseConfig	differs	What entry 29 runs, starting from the default controls (no lock, default timeout, all access). Opens in Drongo's client ask no controls, which is the same default.
+NSFileDistImpl.31	ServicesBaseConfig	differs	ChangeControls, for a local or remote file. No Drongo program uses controls of its own, as at entry 29.
+NSFileDistImpl.55	ServicesBaseConfig	differs	What entry 31 runs. No control changes, see entry 31.
+NSFileDistImpl.11	ServicesBaseConfig	differs	Create for a local or remote directory. Drongo makes remote directories by Store with isDirectory (Place::make_dir).
+NSFileDistImpl.50	ServicesBaseConfig	differs	What entry 11 runs. See make_dir there.
+NSFileDistImpl.34	ServicesBaseConfig	differs	Copy within one service, or by entry 4 to another. Drongo's commands copy through Retrieve and Store.
+NSFileDistImpl.54	ServicesBaseConfig	differs	What entry 34 runs on the found part. No copy command, see entry 34.
+NSFileDistImpl.4	ServicesBaseConfig	match	Copies a file to another service by piping its Serialize into the other's Deserialize. exec/remote.rs Place::serialize and deserialize do it through memory, for the backups and Retrieve.
+NSFileDistImpl.70	ServicesBaseConfig	match	The sink half of entry 4: Deserialize into the other service's directory. Place::deserialize on the backup's Place.
+NSFileDistImpl.30	ServicesBaseConfig	differs	ChangeAttributes, for a local or remote file. Filing::change does it for the Clearinghouse's backup files (remote only; local ones use Tree::set_meta).
+NSFileDistImpl.69	ServicesBaseConfig	differs	What entry 30 runs. See Filing::change there.
+NSFileDistImpl.21	ServicesBaseConfig	match	Delete and close. Place::delete.
+NSFileDistImpl.60	ServicesBaseConfig	match	What entry 21 runs, answering that nothing is open any more. Place::delete keeps no handle.
+NSFileDistImpl.36	ServicesBaseConfig	differs	Move within one service, or by entry 7 to another. No Drongo command moves a file.
+NSFileDistImpl.56	ServicesBaseConfig	differs	What entry 36 runs on the found part. No move command, see entry 36.
+NSFileDistImpl.7	ServicesBaseConfig	differs	Moves a file to another service: needs read and remove, copies it there, then deletes it here. No command of Drongo moves files between services.
+NSFileDistImpl.73	ServicesBaseConfig	differs	The access look of entry 7: read and remove rights, else accessRightsInsufficient. No move between services.
+NSFileDistImpl.6	ServicesBaseConfig	fixed	Deletes a file and forgets its handle. For a file here Place::delete now asks the rights and whether another session has it open.
+NSFileDistImpl.33	ServicesBaseConfig	match	Retrieve, for a local or remote file. Place::read.
+NSFileDistImpl.72	ServicesBaseConfig	match	What entry 33 runs, the session free for others while the data goes. Filing::retrieve.
+NSFileDistImpl.16	ServicesBaseConfig	match	Replace for a local or remote file. Place::replace, for the terminal users' profiles.
+NSFileDistImpl.74	ServicesBaseConfig	match	What entry 16 runs. Filing::replace on an open handle.
+NSFileDistImpl.20	ServicesBaseConfig	match	Store, for a local or remote directory. Place::store_typed.
+NSFileDistImpl.59	ServicesBaseConfig	match	What entry 20 runs, the session free for others while the data goes. Each store has its own connection.
+NSFileDistImpl.37	ServicesBaseConfig	match	Serialize, for a local or remote file. Place::serialize.
+NSFileDistImpl.57	ServicesBaseConfig	match	What entry 37 runs, the session free for others while the data goes. Each command has its own session.
+NSFileDistImpl.22	ServicesBaseConfig	match	Deserialize, for a local or remote directory. Place::deserialize.
+NSFileDistImpl.61	ServicesBaseConfig	match	What entry 22 runs, the session free for others while the data goes. Place::deserialize closes the new file after it.
+NSFileDistImpl.13	ServicesBaseConfig	differs	Create past the access checks, for the server's own programs, an error (no such procedure) for a remote one. Drongo's own jobs come as As::Server, unchecked.
+NSFileDistImpl.52	ServicesBaseConfig	differs	What entry 13 runs. See As::Server there.
+NSFileDistImpl.42	ServicesBaseConfig	differs	Marks a local file as written by a server program. Local::replace and store_local set modifiedOn and By.
+NSFileDistImpl.53	ServicesBaseConfig	differs	What entry 42 runs, refused for a remote file. The server at the other end marks its own files.
+NSFileDistImpl.24	ServicesBaseConfig	differs	Deserialize of the oldest form for local programs, no such procedure for a remote one. Nothing in Drongo keeps files in that form.
+NSFileDistImpl.63	ServicesBaseConfig	differs	What entry 24 runs, refused for a remote directory. Nothing in that form, see entry 24.
+NSFileDistImpl.12	ServicesBaseConfig	differs	Logon with somebody's credentials already checked by the caller. Drongo logs on as the Executive's user or as the server.
+NSFileDistImpl.26	ServicesBaseConfig	differs	Takes a local file out of its directory, for server programs. Drongo's programs delete by path.
+NSFileDistImpl.65	ServicesBaseConfig	differs	What entry 26 runs, refused for a remote file. See entry 26.
+NSFileDistImpl.39	ServicesBaseConfig	differs	Clears the bits entry 38 sets (FileOpsBImpl 35). Nothing to clear in Drongo.
+NSFileDistImpl.75	ServicesBaseConfig	differs	What entry 39 runs, refused for a remote file. See entry 39.
+NSFileDistImpl.38	ServicesBaseConfig	differs	Sets bits of a local file's record (FileOpsBImpl 29) for server programs. Drongo's files have no such record.
+NSFileDistImpl.45	ServicesBaseConfig	differs	What entry 38 runs, refused for a remote file. No such bits, so nothing to refuse.
+NSFileDistImpl.19	ServicesBaseConfig	differs	Move without the access check, for the server's own programs on this machine. No Drongo program moves a file so.
+NSFileDistImpl.58	ServicesBaseConfig	differs	What entry 19 runs, refused when either end is remote. As there, no such move.
+NSFileDistImpl.14	ServicesBaseConfig	differs	Turns access checks off for a session's local part. filing/local.rs chooses once, by who the directory is reached for.
+NSFileDistImpl.15	ServicesBaseConfig	differs	Turns access checks on again for a session's local part. Choice is made once in Drongo, never changed.
+NSFileDistImpl.32	ServicesBaseConfig	differs	UnifyAccessLists, for a local or remote file. No server command of Drongo asks for it.
+NSFileDistImpl.71	ServicesBaseConfig	differs	What entry 32 runs. No such command, see entry 32.
+NSFileDistImpl.2	ServicesBaseConfig	differs	Ends a content stream nobody used after an error. Client calls hold their bytes in memory.
+NSFileDistImpl.28	ServicesBaseConfig	differs	Frees what a reference points to. Rust drops values.
+NSFileDistImpl.0	ServicesBaseConfig	glue	Empty module start.
 NSSegmentDistImpl.14	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
 NSSegmentDistImpl.23	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
 NSSegmentDistImpl.6	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
@@ -262,50 +262,50 @@ NSSegmentDistImpl.34	ServicesBaseConfig	todo	module read: client-side segment (b
 NSSegmentDistImpl.13	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
 NSSegmentDistImpl.30	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
 NSSegmentDistImpl.0	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-DistributedSessionImpl.17	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.25	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.37	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.1	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.4	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.42	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.2	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.27	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.8	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.6	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.3	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.38	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.9	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.29	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.30	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.23	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.5	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.24	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.15	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.22	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.16	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.7	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.11	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.10	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.43	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.33	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.12	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.31	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.34	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.18	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.39	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.19	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.41	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.20	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.35	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.13	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.40	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.32	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.26	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.36	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.28	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.21	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.0	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
-DistributedSessionImpl.14	ServicesBaseConfig	todo	module read: client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
+DistributedSessionImpl.17	ServicesBaseConfig	differs	Makes a session for no service yet, with tables of five services and ten handles that grow. No session without a service in Drongo.
+DistributedSessionImpl.25	ServicesBaseConfig	match	Logs off everywhere and forgets the session; refused while a call uses it. Place::finish and Local's Drop, which own the session, so no call can be using it.
+DistributedSessionImpl.37	ServicesBaseConfig	match	Body of entry 25: logs off one part, here or by Courier. Same two cases as Place's.
+DistributedSessionImpl.1	ServicesBaseConfig	match	Finds a session by its token, an error when there is none. Activity's map of sessions for this server; a client session is a value nobody else holds.
+DistributedSessionImpl.4	ServicesBaseConfig	differs	Goes through the parts of a session with a procedure until it says stop. No parts to go through.
+DistributedSessionImpl.42	ServicesBaseConfig	differs	Body of entry 4: reads a part's record for the caller's procedure. No parts.
+DistributedSessionImpl.2	ServicesBaseConfig	differs	The list of services of a session that holds several. A Place has one service.
+DistributedSessionImpl.27	ServicesBaseConfig	match	What a single session is: its token and whether it is here or elsewhere. Place::Local and Place::Remote are that.
+DistributedSessionImpl.8	ServicesBaseConfig	differs	The parts' table, an error if the session is for one service. No table in Drongo.
+DistributedSessionImpl.6	ServicesBaseConfig	differs	Notes the part used last as the current one. One part only, always current.
+DistributedSessionImpl.3	ServicesBaseConfig	differs	Finds in a session the part that is on a given service, an error when none. No parts in Drongo.
+DistributedSessionImpl.38	ServicesBaseConfig	differs	Body of entry 3: compares a part's token. One part, nothing compared.
+DistributedSessionImpl.9	ServicesBaseConfig	match	Takes a part out of a session, logging off where it is. Dropping Local ends the session here, Filing::logoff elsewhere.
+DistributedSessionImpl.29	ServicesBaseConfig	match	Starts a call that may have others beside it, once no call has the session to itself. Drongo's commands use one session one call at a time.
+DistributedSessionImpl.30	ServicesBaseConfig	match	Ends a call of entry 29, waking who waits. Nobody waits for a Place.
+DistributedSessionImpl.23	ServicesBaseConfig	differs	Forgets a handle, and logs off a remote service with its last. The connection ends with finish.
+DistributedSessionImpl.5	ServicesBaseConfig	differs	Finds a handle in a session's table of handles, each with its service. A handle of Drongo's client is used on the connection it came from.
+DistributedSessionImpl.24	ServicesBaseConfig	match	Entry 15 for a handle alone. The handle goes with its Place.
+DistributedSessionImpl.15	ServicesBaseConfig	match	From a handle or a service in the attributes to the part and the handle there; no service is [service] missing, a handle with another service named is refused. A Drongo path always names its service, and a handle is never given with one.
+DistributedSessionImpl.22	ServicesBaseConfig	match	Whether a session holds several services or is for one. Always one in Drongo, as here for a Logon to a named service.
+DistributedSessionImpl.16	ServicesBaseConfig	match	Makes a session for one service already logged on to. Local::new for this server, Filing::logon's value for another.
+DistributedSessionImpl.7	ServicesBaseConfig	match	The identity a session was made with. Its user: Session.user here, the credentials given to Filing::logon elsewhere.
+DistributedSessionImpl.11	ServicesBaseConfig	match	Entry 10 with the service's name filled up first, then made current. resolve_as fills the name up with the server's domain and organization.
+DistributedSessionImpl.10	ServicesBaseConfig	match	The part for a service: the one already open, else logged on to now, on this server's volume when the service is here, else through Courier. resolve_as makes that choice, a new one for each command.
+DistributedSessionImpl.43	ServicesBaseConfig	differs	Body of entry 10: compares a part's service with the one wanted. A command asks for one service once.
+DistributedSessionImpl.33	ServicesBaseConfig	differs	Puts a new handle in the table with its service, counting it there. No table of handles, as at entry 5.
+DistributedSessionImpl.12	ServicesBaseConfig	match	Looks for a service among a call's attributes (attribute 22), the default service when it is there empty. Drongo's paths carry the service in front and resolve_as takes it off.
+DistributedSessionImpl.31	ServicesBaseConfig	differs	Lets others use the session while a call moves its data. Each command has its own.
+DistributedSessionImpl.34	ServicesBaseConfig	differs	Takes the session back once the data has moved, waiting for others. Nothing shared, nothing to take back.
+DistributedSessionImpl.18	ServicesBaseConfig	differs	Turns the access checks of the local part off, and for later local parts. As::Server is chosen at the start.
+DistributedSessionImpl.39	ServicesBaseConfig	differs	Body of entry 18, for a local part. See As::Server.
+DistributedSessionImpl.19	ServicesBaseConfig	differs	Turns the access checks of the local part on again, and for later ones. No change after the start.
+DistributedSessionImpl.41	ServicesBaseConfig	differs	Body of entry 19, for a local part. See entry 19.
+DistributedSessionImpl.20	ServicesBaseConfig	differs	Drops a service from a session, its handles first. finish drops the one.
+DistributedSessionImpl.35	ServicesBaseConfig	differs	Body of entry 20: a handle on the service that goes becomes void. The handles go with the connection.
+DistributedSessionImpl.13	ServicesBaseConfig	differs	Goes through a session's handles with a procedure. No table of handles.
+DistributedSessionImpl.40	ServicesBaseConfig	differs	Body of entry 13: reads a handle's record for the caller's procedure. No table.
+DistributedSessionImpl.32	ServicesBaseConfig	differs	Sets the session's word that entry 28's callers read. No such word.
+DistributedSessionImpl.26	ServicesBaseConfig	differs	Goes through the services for a caller. Nobody asks for them.
+DistributedSessionImpl.36	ServicesBaseConfig	differs	Body of entry 26: gives each part's name and kind. Nobody asks.
+DistributedSessionImpl.28	ServicesBaseConfig	differs	What one service's part is, null if gone. A Place cannot lose its service.
+DistributedSessionImpl.21	ServicesBaseConfig	differs	Swaps what two handles stand for. Nothing in Drongo keeps a handle that long.
+DistributedSessionImpl.0	ServicesBaseConfig	differs	Module start: one lock for all sessions, none waiting. Activity has a lock of its own.
+DistributedSessionImpl.14	ServicesBaseConfig	differs	Makes the table of sessions. Activity's map starts empty.
 RemoteRandomAccessDistImpl.4	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
 RemoteRandomAccessDistImpl.9	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
 RemoteRandomAccessDistImpl.2	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it

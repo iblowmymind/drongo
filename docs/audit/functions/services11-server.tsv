@@ -180,21 +180,21 @@ ExtendedStringImpl.6	ServicesBaseConfig	todo	module n/a: string library
 ExtendedStringImpl.2	ServicesBaseConfig	todo	module n/a: string library
 ExtendedStringImpl.8	ServicesBaseConfig	todo	module n/a: string library
 ExtendedStringImpl.9	ServicesBaseConfig	todo	module n/a: string library
-AccessFloppyImpl.0	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.9	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.10	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.13	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.11	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.12	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.7	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.14	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.2	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.3	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.1	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.4	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.6	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.8	ServicesBaseConfig	todo	module n/a: floppy drive access
-AccessFloppyImpl.5	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.0	ServicesBaseConfig	differs	Module start, no floppy open. The owner had floppies taken out of Drongo; files come through the File Manager and Filing.
+AccessFloppyImpl.9	ServicesBaseConfig	differs	Opens the floppy in the drive. The server has no drive in Drongo.
+AccessFloppyImpl.10	ServicesBaseConfig	differs	Closes the floppy, an error when none is open. The server has no drive, so no such error either.
+AccessFloppyImpl.13	ServicesBaseConfig	differs	Makes a file on the floppy, an error when the name is there. Backup goes to a file (tar.gz), not to floppies.
+AccessFloppyImpl.11	ServicesBaseConfig	differs	Deletes a file of the floppy by name. Users take files out of floppy images with another program (owner, 2026-12-21).
+AccessFloppyImpl.12	ServicesBaseConfig	differs	Finds a file of the floppy and its attributes. Installing software from floppies is not offered by Drongo.
+AccessFloppyImpl.7	ServicesBaseConfig	differs	Gives a floppy file's size and attributes. A File Manager upload has its size from the host.
+AccessFloppyImpl.14	ServicesBaseConfig	differs	Rewrites the attributes of a floppy file. No counterpart is wanted since floppies were taken out.
+AccessFloppyImpl.2	ServicesBaseConfig	differs	Reads a floppy file's attribute page, at most 187 words. The same page is no longer read by Drongo since floppies went.
+AccessFloppyImpl.3	ServicesBaseConfig	differs	Writes a floppy file's attribute page (seal 43690). Drongo writes no floppies.
+AccessFloppyImpl.1	ServicesBaseConfig	differs	Looks up a file on the open floppy by name, reading every file's attribute page once. No floppies in Drongo, by the owner's decision.
+AccessFloppyImpl.4	ServicesBaseConfig	differs	Remembers a floppy file's name and place. Drongo has no floppy directory to remember.
+AccessFloppyImpl.6	ServicesBaseConfig	differs	Finds a remembered floppy file by name, letter case apart. Nothing is remembered in Drongo.
+AccessFloppyImpl.8	ServicesBaseConfig	differs	Drops one remembered floppy file after its deletion. No floppy files are deleted by Drongo.
+AccessFloppyImpl.5	ServicesBaseConfig	differs	Forgets all remembered floppy files at Close. Nothing to forget without floppies.
 LogImpl.0	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
 LogImpl.3	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
 LogImpl.5	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
@@ -225,17 +225,17 @@ LogFileImpl.7	ServicesBaseConfig	todo	module n/a: server log file on a Pilot vol
 LogFileImpl.8	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
 LogFileImpl.2	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
 LogFileImpl.1	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
-MemoryStreamImpl.0	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.10	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.3	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.7	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.5	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.1	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.4	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.8	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.2	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.9	ServicesBaseConfig	todo	module n/a: memory stream library
-MemoryStreamImpl.6	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.0	ServicesBaseConfig	differs	The stream procedures over a piece of memory, each unused one left at the standard error. Writer and Reader in courier.rs are that for Drongo's records.
+MemoryStreamImpl.10	ServicesBaseConfig	differs	Makes a stream over a piece of memory for reading and writing. Writer and Reader are separate types.
+MemoryStreamImpl.3	ServicesBaseConfig	glue	Frees the stream's record.
+MemoryStreamImpl.7	ServicesBaseConfig	match	Moves to a byte, an error past the end. Reader only goes forward and refuses the same.
+MemoryStreamImpl.5	ServicesBaseConfig	differs	How many bytes were read or written. Reader::rest gives what is left instead.
+MemoryStreamImpl.1	ServicesBaseConfig	match	The next byte, end of stream when there is none. Reader refuses to read past the end (Malformed).
+MemoryStreamImpl.4	ServicesBaseConfig	match	The next word, high byte first. Reader::word reads big-endian.
+MemoryStreamImpl.8	ServicesBaseConfig	match	Gets up to a block of bytes, telling when the end came first. Reader gives a slice or refuses.
+MemoryStreamImpl.2	ServicesBaseConfig	match	Puts a byte, end of stream when the memory is full. Writer grows, and Filing bounds what it writes.
+MemoryStreamImpl.9	ServicesBaseConfig	match	Puts a word, high byte first. Writer::word writes big-endian.
+MemoryStreamImpl.6	ServicesBaseConfig	match	Puts a block, an error when it does not all fit. Writer::bytes appends it whole.
 XTimeImpl.3	ServicesBaseConfig	todo	module n/a: time format library
 XTimeImpl.9	ServicesBaseConfig	todo	module n/a: time format library
 XTimeImpl.2	ServicesBaseConfig	todo	module n/a: time format library
@@ -803,121 +803,121 @@ StreamOpsBImpl.18	ServicesBaseConfig	glue	marks 13's stream wrong
 StreamOpsBImpl.40	ServicesBaseConfig	match	reads the version: make_from's first In::long
 StreamOpsBImpl.15	ServicesBaseConfig	glue	adds a version's reader to the table of four
 StreamOpsBImpl.0	ServicesBaseConfig	glue	starts the table with version 3's reader
-VolumeOpsImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-VolumeOpsImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
-BNodeImpl.2	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.1	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.14	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.9	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.11	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.6	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.3	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.7	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.4	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.5	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.12	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.10	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.8	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.15	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.13	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-BNodeImpl.0	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
-IndexAImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+VolumeOpsImpl.2	ServicesBaseConfig	differs	Takes a volume's table entry for one caller, waiting for another process and refusing one being closed. Volumes serialises on its database lock; the states Closed, Open and Online are a column.
+VolumeOpsImpl.1	ServicesBaseConfig	differs	Lets go of a volume's table entry and forgets it when it was closed. Volumes takes the database lock for one statement, so nothing stays held.
+VolumeOpsImpl.20	ServicesBaseConfig	differs	One user of the volume fewer. Activity::closed takes the session away and with it the count.
+VolumeOpsImpl.3	ServicesBaseConfig	match	Finds a volume in the table by its ID, none if unknown. Volumes::volume finds it by name, none if unknown.
+VolumeOpsImpl.5	ServicesBaseConfig	differs	Gives the volume's file index, for a file operation. A drawer's host folder (Volumes::drawer_dir) is that in Drongo.
+VolumeOpsImpl.23	ServicesBaseConfig	differs	Gives the root directory's file ID as kept in the volume's entry. In Drongo every volume's root directory has the same fixed ID (tree ROOT_ID).
+VolumeOpsImpl.31	ServicesBaseConfig	match	Looks a volume up by a name whose three parts are well-formed strings, an argument error if not. Session::qualify completes the name and volume_name_problem checks a new one.
+VolumeOpsImpl.16	ServicesBaseConfig	match	Gives the ID of the volume with a name, an error when none is ready by it. Volumes::volume gives None and the Executive and Filing's SetService say so.
+VolumeOpsImpl.32	ServicesBaseConfig	differs	Gives the unique number of the volume's name in the table. Names are compared themselves in Volumes.
+VolumeOpsImpl.34	ServicesBaseConfig	differs	Which access an open volume gives. State::Online is the only state Filing serves (Volumes::served).
+VolumeOpsImpl.35	ServicesBaseConfig	differs	One user of the volume more. Activity::opened keeps the session with its volume.
+VolumeOpsImpl.4	ServicesBaseConfig	match	Finds an open volume by its name, letter case apart. The volumes table's name is COLLATE NOCASE.
+VolumeOpsImpl.26	ServicesBaseConfig	differs	Marks the volume's index as whole again after a change. See the atomic file writes of the Filing tree: no such mark is needed.
+VolumeOpsImpl.19	ServicesBaseConfig	differs	Marks the volume's index in use before a change, so a crash shows as an unfinished one. Drongo writes each file with a rename (prefix write_atomic), so nothing is left half done.
+VolumeOpsImpl.21	ServicesBaseConfig	differs	Gives back pages that were held for a write. Drongo holds none: Filing's room counts what is there against each limit before the data are kept.
+VolumeOpsImpl.22	ServicesBaseConfig	differs	Holds pages for a write, spaceProblem mediumFull when the volume would have fewer than its 50 left. The host's own StorageFull and QuotaExceeded become mediumFull (filing/mod.rs From io::Error).
+VolumeOpsImpl.28	ServicesBaseConfig	differs	Tells whether the index has changes not written yet. Drongo keeps none in memory.
+VolumeOpsImpl.18	ServicesBaseConfig	differs	How many sessions use the volume. Activity::on_volume lists them by volume name, with who they are.
+VolumeOpsImpl.39	ServicesBaseConfig	differs	The root file's ID and the size, growth and percentage of the volume's index. Drongo has no index file to tell about.
+VolumeOpsImpl.33	ServicesBaseConfig	match	The volume after a given one, a null ID at the end; an unknown one is an error. Select Volume and List Volumes take the whole list from Volumes::volumes.
+VolumeOpsImpl.8	ServicesBaseConfig	match	The next volume of the table that is ready. Volumes::volumes lists them all; the served ones are those Online.
+VolumeOpsImpl.41	ServicesBaseConfig	differs	Total, used and free pages of a volume, the 50 held back shown as used. Filing gives a drawer's use in subtreeSize, and the volume's free pages are the host's.
+VolumeOpsImpl.40	ServicesBaseConfig	match	Gives the volume's name as a string from its number. Volume::name holds it.
+VolumeOpsImpl.27	ServicesBaseConfig	differs	Sets what may be done on an open volume (all, reading, nothing) and ends the sessions that may no longer. Drongo has Offline Volume alone, which disconnects them all, as SDS 14 has.
+VolumeOpsImpl.30	ServicesBaseConfig	differs	Pages used and free of a volume, less the 50 held back. List Volumes shows ? since a host folder has no size of its own.
+VolumeOpsImpl.29	ServicesBaseConfig	match	Opens a volume, scavenging it first if it was left in the middle of a change, and reads its name. Open Volume sets State::Open; there is no half-made change to look for.
+VolumeOpsImpl.7	ServicesBaseConfig	differs	Finds the Pilot root file of the file system on a volume. A Drongo volume is the folder fs/<volume>, made by Volumes::create.
+VolumeOpsImpl.6	ServicesBaseConfig	match	Registers an opened volume's name and refuses one that another open volume has. Volumes::create answers Exists for it, and rename refuses it.
+VolumeOpsImpl.12	ServicesBaseConfig	differs	Reads the volume's name and format number (100) back from the index and calls the volume damaged when they are wrong. The name is a column of fs/config.db; Drongo has one format.
+VolumeOpsImpl.24	ServicesBaseConfig	match	Closes a volume, refused while somebody uses it. Close Volume takes only a volume that is Open, and Offline Volume first lists and disconnects its users.
+VolumeOpsImpl.36	ServicesBaseConfig	differs	Deletes every file of a Pilot volume that has a file type of the file system, leaving others. Volumes::delete removes the volume's whole folder, host drawers apart.
+VolumeOpsImpl.17	ServicesBaseConfig	match	Change Volume's new name: checked for length and characters, then unique, then written. exec/fs.rs asks through volume_name_problem and Volumes::rename writes it.
+VolumeOpsImpl.10	ServicesBaseConfig	differs	A volume name with * ) # or , (and its fifth character, the opening bracket) is refused. SDS 14's IsIllegalChar goes first: volume_name_problem refuses # : ; < ' > [ * ] , and takes brackets.
+VolumeOpsImpl.13	ServicesBaseConfig	match	Renames an open volume in the table unless another has the name. Volumes::rename returns false for a name another volume has.
+VolumeOpsImpl.11	ServicesBaseConfig	match	Writes the volume's name and time stamp in its index's first entry, refusing parts over 40, 20 and 20 characters. volume_name_problem allows 40 in each part as SDS 14 does; Volumes::create and rename keep the name.
+VolumeOpsImpl.15	ServicesBaseConfig	differs	Takes the root file's mark off a Pilot volume before it is made anew. Volumes::delete removes the folder and its row.
+VolumeOpsImpl.37	ServicesBaseConfig	match	Create Volume: a new index, the name checked and written, a root directory, then ready. Volumes::create makes the folder, its row and the Desktops directory SDS 14 adds.
+VolumeOpsImpl.14	ServicesBaseConfig	differs	Makes the volume's root directory as a file with a name, dates, type and access list of its own. Drongo's root directory is made up when it is asked for (tree Node::Root), its attributes from the drawers.
+VolumeOpsImpl.9	ServicesBaseConfig	differs	Writes the root file's ID on the Pilot volume. fs/config.db lists the volumes instead.
+VolumeOpsImpl.38	ServicesBaseConfig	differs	Marks the volume as being scavenged so that nobody opens it. Scavenge is offered only for volumes that are Open, which Filing does not serve.
+VolumeOpsImpl.25	ServicesBaseConfig	differs	Puts a rebuilt index in place after a scavenge. Volumes::scavenge repairs the folder's attribute files where they are.
+VolumeOpsImpl.0	ServicesBaseConfig	differs	Module start: an empty table of six open volumes and 50 pages held back on each. Volumes::open reads up to 64 volumes from fs/config.db and holds nothing back.
+BNodeImpl.2	ServicesBaseConfig	differs	Address and length of an index page's n-th entry. Tree::children gives a list of Child.
+BNodeImpl.1	ServicesBaseConfig	differs	Length of the entry between two offsets of an index page. No index pages in Drongo: each folder's children are read and sorted (Tree::children).
+BNodeImpl.14	ServicesBaseConfig	differs	The page number at the n-th place of an inner page. A folder's Child has its host name.
+BNodeImpl.9	ServicesBaseConfig	differs	Copies a run of entries and child pages to another inner page. Used only when index pages are split or evened.
+BNodeImpl.11	ServicesBaseConfig	differs	Moves the last n entries of a leaf to the start of the next. Evening pages is not needed with whole files either.
+BNodeImpl.6	ServicesBaseConfig	differs	Moves the entries of an inner page, as entry 4 does for a leaf. No inner pages exist in Drongo.
+BNodeImpl.3	ServicesBaseConfig	differs	Shifts the offset table of an index page to open or close a place. Inserting in a folder's attribute map needs none.
+BNodeImpl.7	ServicesBaseConfig	match	Takes an entry off a page. A deleted file's line is left out when its folder's attribute file is written again (Tree::write_sidecar).
+BNodeImpl.4	ServicesBaseConfig	differs	Moves the entries of a leaf page to open or close a gap of a size. The attribute file is written whole.
+BNodeImpl.5	ServicesBaseConfig	match	Adds an entry to a page when it fits, else says so. Tree::write_sidecar has no page that could be full; the host's full disk is mediumFull.
+BNodeImpl.12	ServicesBaseConfig	differs	Finds which place of an inner page points to a child page, an error when none. Folders name their children.
+BNodeImpl.10	ServicesBaseConfig	differs	Moves the first n entries of a leaf to the end of the one before. Evening pages is not needed with whole files.
+BNodeImpl.8	ServicesBaseConfig	differs	Adds a key and the pages on both sides of it to an inner page. There is no tree of pages to grow.
+BNodeImpl.15	ServicesBaseConfig	differs	Starts an empty index page with its level and capacity. A folder starts with no attribute file.
+BNodeImpl.13	ServicesBaseConfig	differs	Takes a key and one of its two pages off an inner page. Nothing merges in Drongo's folders.
+BNodeImpl.0	ServicesBaseConfig	glue	Empty module start.
+IndexAImpl.13	ServicesBaseConfig	match	Finds the first, last, next or previous entry for a key, or a key's exact place. List, Find and Open by name work on the sorted children (enumerate, and mod.rs's same for versions).
+IndexAImpl.1	ServicesBaseConfig	differs	Searches the index from its top or from a remembered place. Tree finds a file by its ID map or walks its folder.
+IndexAImpl.14	ServicesBaseConfig	differs	The longest entry a page takes. Drongo's attribute file has a limit for the whole folder (MAX_SIDECAR).
+IndexAImpl.12	ServicesBaseConfig	differs	Lets go of the page of an entry that was read. Child values are owned.
+IndexAImpl.5	ServicesBaseConfig	differs	Goes down the index page by page noting the way, with a look at the next page for equal keys. No pages in Drongo.
+IndexAImpl.3	ServicesBaseConfig	differs	Binary search in one page, for the first or last of equal keys. A folder's children are looked through in Tree::children.
 IndexAImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexAImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexBImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-IndexEntryImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.4	ServicesBaseConfig	match	The entry before a place, none at the start. Listing backward in Filing's sort turns the list round.
+IndexAImpl.10	ServicesBaseConfig	match	The entry after a place, none at the end. Filing's enumerate takes the next of the list.
+IndexAImpl.6	ServicesBaseConfig	match	The entry at a place, or the first of the next page. Filing's enumerate goes through its list.
+IndexAImpl.8	ServicesBaseConfig	differs	Looks whether the page before ends with the same key, for the first of equals. Equal names stand together after Filing's sort, by version.
+IndexAImpl.11	ServicesBaseConfig	differs	Looks whether the next page starts with the same key, for the last of equals. Equal names stand together after Filing's sort, highest version last.
+IndexAImpl.9	ServicesBaseConfig	differs	Looks whether a remembered place is still right by a page's time stamp. List walks a list made at the call, so changes meanwhile cannot disturb it.
+IndexAImpl.2	ServicesBaseConfig	differs	Frees the remembered way down the index. Vec frees itself.
+IndexAImpl.15	ServicesBaseConfig	match	Deletes the entry with a key, an error when it is not there, and evens the pages. Removing a file takes its name out of the folder's attribute file.
+IndexAImpl.7	ServicesBaseConfig	differs	Makes the remembered way as long as the index is deep. Enumeration's way is a Vec of Step.
+IndexAImpl.16	ServicesBaseConfig	match	Adds an entry, an error when the key is there already, splitting a full page. Filing's create gives a file of the same name the next version, or refuses it as nameNotUnique.
+IndexAImpl.17	ServicesBaseConfig	differs	The page above a page on the remembered way, an error when lost. There are no pages above.
+IndexAImpl.0	ServicesBaseConfig	glue	Module start: keeps the heap's address.
+IndexBImpl.1	ServicesBaseConfig	differs	Puts a new key in an inner page, adding a level at the top or splitting a full page. Folders in Drongo have no index levels.
+IndexBImpl.3	ServicesBaseConfig	differs	A new page of a level, linked to nothing yet. Not needed without an index.
+IndexBImpl.15	ServicesBaseConfig	differs	A new index of two pages with a key capacity, refused when the page is too small for it. A volume starts as an empty folder.
+IndexBImpl.9	ServicesBaseConfig	differs	Tells which of two leaves should give an entry to the other, or that they are even. No leaves in Drongo.
+IndexBImpl.4	ServicesBaseConfig	differs	The shortest copy of an entry's key for the page above. Drongo makes no such keys.
+IndexBImpl.14	ServicesBaseConfig	differs	Puts a new page before or after another in its level's row. No page rows.
+IndexBImpl.16	ServicesBaseConfig	differs	Splits a full leaf, shares its entries and adds the new one. No leaves.
+IndexBImpl.17	ServicesBaseConfig	differs	Frees all pages of an index, from the top. Volumes::delete removes the folder with all in it.
+IndexBImpl.19	ServicesBaseConfig	differs	Frees one page and all below it. The host's remove_dir_all does it for a folder.
+IndexBImpl.11	ServicesBaseConfig	differs	The pages at both sides of a page under the same parent. Only page joining needs it.
+IndexBImpl.7	ServicesBaseConfig	differs	Joins two leaf pages when both fit in one. The folder's attribute file is a single one.
+IndexBImpl.2	ServicesBaseConfig	differs	Takes a page out of the row of its level and frees it. Files are removed by the host.
+IndexBImpl.12	ServicesBaseConfig	differs	After a deletion, joins or evens a page less than half full with a neighbour. Tree writes the folder's attributes whole, no page gets empty.
+IndexBImpl.0	ServicesBaseConfig	glue	Module start: keeps the heap's address.
+IndexBImpl.10	ServicesBaseConfig	differs	Finds the middle key of an inner page by size. Pages are not split in Drongo.
+IndexBImpl.5	ServicesBaseConfig	differs	Joins two inner pages when both fit in one. An index matter that a host folder does not have.
+IndexBImpl.13	ServicesBaseConfig	differs	Splits a full inner page and sends its middle key up. No inner pages.
+IndexBImpl.8	ServicesBaseConfig	differs	Moves entries between two leaf pages until both are near half full. The folder's attribute file is a single one.
+IndexBImpl.6	ServicesBaseConfig	differs	Moves keys between two inner pages until both are near half full. An index matter that a host folder does not have.
+IndexBImpl.18	ServicesBaseConfig	differs	A copy of an inner page's n-th key, for entry 6. No inner pages, as said at entry 13.
+IndexEntryImpl.10	ServicesBaseConfig	match	Compares two keys field by field up to the shorter one's length; equal so far is equal. Filing's sort compares the ordering attribute and then the version.
+IndexEntryImpl.3	ServicesBaseConfig	differs	Splits an index entry into its key part and the rest. A child's name and attributes are fields of Child.
+IndexEntryImpl.4	ServicesBaseConfig	differs	Counts the fields of a key. Filing's sort has a fixed key: the ordering attribute, then the version.
+IndexEntryImpl.1	ServicesBaseConfig	differs	Takes one field (word, two words, words or string, with its descending bit) out of a packed index key. Drongo compares the attributes themselves in Filing's sort, no key is packed.
+IndexEntryImpl.5	ServicesBaseConfig	match	Compares two fields: words and two words unsigned, positions word by word with the shorter first, strings without letter case where marked, the result turned round for a descending field. Interpretation::compare and position order do so; Filing's sort turns the list round.
+IndexEntryImpl.7	ServicesBaseConfig	differs	Copies an entry, refusing a length that does not agree. Vec does it.
+IndexEntryImpl.9	ServicesBaseConfig	differs	Reads a two-word field, an error for another kind. attributes.rs read_long refuses a value of another length.
+IndexEntryImpl.8	ServicesBaseConfig	differs	Reads a one-word field, an error for another kind. attributes.rs read_word refuses a value of another length.
+IndexEntryImpl.15	ServicesBaseConfig	differs	Reads a string field, an error for another kind. attributes.rs read_string refuses a bad length.
+IndexEntryImpl.16	ServicesBaseConfig	differs	Reads a field of words with its first and last marks (firstPosition, lastPosition). position::FIRST and LAST are those two.
+IndexEntryImpl.2	ServicesBaseConfig	differs	Measures a packed key and counts its fields, for the volume's index alone. Attributes have a count in front (attributes.rs).
+IndexEntryImpl.11	ServicesBaseConfig	differs	Packs up to 12 fields into a key, cutting the last long ones when it gets too long. Drongo sorts whole values, so two long names never become equal.
+IndexEntryImpl.17	ServicesBaseConfig	differs	Total words of an entry, both parts. A Child is no packed record.
+IndexEntryImpl.6	ServicesBaseConfig	differs	Shortens a string or word field so that a key fits its page. Host file names carry the length limit in Drongo.
+IndexEntryImpl.12	ServicesBaseConfig	differs	Tells whether an entry has a second part and where. Child has its attributes as a field.
+IndexEntryImpl.13	ServicesBaseConfig	differs	Number of words of a key. Nothing in Drongo is stored by key length.
+IndexEntryImpl.14	ServicesBaseConfig	differs	Checks a stored key, for the scavenger: lengths, kinds, well-formed strings, blank padding. Volumes::scavenge checks each folder's attribute file as read by Sidecar.
+IndexEntryImpl.0	ServicesBaseConfig	glue	Empty module start.
 IndexMgrImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
 IndexMgrImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
 IndexMgrImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index

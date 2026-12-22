@@ -387,7 +387,7 @@ fn fetch(server: &Server, p: &Partner, task: &Task) -> Result<(Vec<Vec<Block>>, 
         let last = etx || i + 1 == n;
         let mut blocks = match how {
             Interp::Xns => {
-                let data = dir.serialize(server, e)?;
+                let data = dir.serialize(e)?;
                 sizes.push(data.len() as u64);
                 bsc::raw_blocks(&data, usize::from(p.block))
             }
@@ -463,12 +463,12 @@ fn fail(server: &Server, p: &Partner, entry: &Entry, why: &str, user_error: bool
         }
     }
     if let Ok(mut dir) = place(server, p, &p.submission) {
-        let copied = dir.serialize(server, entry).and_then(|data| {
+        let copied = dir.serialize(entry).and_then(|data| {
             if !dir.entries()?.iter().any(|e| e.is_dir && e.name.eq_ignore_ascii_case(ERROR_FOLDER)) {
                 dir.make_dir(ERROR_FOLDER, None)?;
             }
             let mut errors = place(server, p, &format!("{}/{ERROR_FOLDER}", p.submission))?;
-            let r = errors.deserialize(server, None, &data);
+            let r = errors.deserialize(None, &data);
             errors.finish();
             r
         });
@@ -532,7 +532,7 @@ fn file_received(server: &Server, p: &Partner, files: Vec<bsc::Received>) {
         });
         let stored = place(server, p, &p.output).and_then(|mut dir| {
             let r = if how == Interp::Xns {
-                dir.deserialize(server, None, &data).or_else(|_| dir.store_typed(&name, &data, server.file_time(), None, Some(file_type)))
+                dir.deserialize(None, &data).or_else(|_| dir.store_typed(&name, &data, crate::xns::filing::tree::now(), None, Some(file_type)))
             } else {
                 dir.store_typed(&name, &data, server.file_time(), None, Some(file_type))
             };

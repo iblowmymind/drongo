@@ -326,7 +326,7 @@ impl Server {
         s.adobe.set_locator(Box::new(move |host, directory| {
             let s = me.upgrade()?;
             match crate::exec::remote::resolve_for(&s, None, &format!("({host}){directory}")).ok()? {
-                crate::exec::remote::Place::Local(f) => Some(f.tree.file_id(&f.dir)),
+                crate::exec::remote::Place::Local(f) => Some(f.files.tree().file_id(&f.dir)),
                 other @ crate::exec::remote::Place::Remote { .. } => {
                     other.finish();
                     None

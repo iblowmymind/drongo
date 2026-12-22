@@ -71,6 +71,41 @@ fn answer(r: Reply) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
     }
 }
 
+/// Attributes as calls of `version` carry them: a Filing 4 server counts
+/// stored sizes in pages and has access lists of its own form.
+fn write_attributes(w: &mut Writer, version: u16, attributes: &[Attribute]) {
+    if version == 4 {
+        let theirs: Vec<Attribute> = attributes.iter().cloned().map(to_v4).collect();
+        write_sequence(w, &theirs);
+    } else {
+        write_sequence(w, attributes);
+    }
+}
+
+/// Attributes from a server of `version`, as Filing 5 has them.
+fn read_attributes(r: &mut Reader, version: u16) -> Result<Vec<Attribute>> {
+    let got = read_sequence(r).map_err(|_| Failure::Protocol)?;
+    Ok(if version == 4 { got.into_iter().map(from_v4).collect() } else { got })
+}
+
+/// The files of a listing: segments of attribute sequences, the last one
+/// marked.
+fn read_listing(bulk: &[u8], version: u16) -> Result<Vec<Vec<Attribute>>> {
+    let mut r = Reader::new(bulk);
+    let mut all = Vec::new();
+    for _ in 0..MAX_SEGMENTS {
+        let last = r.word().map_err(|_| Failure::Protocol)? == 1;
+        let n = r.word().map_err(|_| Failure::Protocol)?;
+        for _ in 0..n {
+            all.push(read_attributes(&mut r, version)?);
+        }
+        if last {
+            return Ok(all);
+        }
+    }
+    Err(Failure::Protocol)
+}
+
 impl Filing {
     /// Log on to the File Service `service` at `at` as `who`.
     pub fn logon(ep: &Arc<Endpoint>, at: Addr, service: &Name, who: Option<&Who>) -> Result<Filing> {
@@ -138,16 +173,14 @@ impl Filing {
             w.long(t);
         }
         let (results, _) = self.call(8, &mut w, None)?;
-        let got = read_sequence(&mut Reader::new(&results)).map_err(|_| Failure::Protocol)?;
-        Ok(if self.version == 4 { got.into_iter().map(from_v4).collect() } else { got })
+        read_attributes(&mut Reader::new(&results), self.version)
     }
 
     /// Change `attributes` (as Filing 5 has them) of an open file.
     pub fn change(&mut self, file: Handle, attributes: Vec<Attribute>) -> Result<()> {
-        let given: Vec<Attribute> = if self.version == 4 { attributes.into_iter().map(to_v4).collect() } else { attributes };
         let mut w = Writer::default();
         w.long(file);
-        write_sequence(&mut w, &given);
+        write_attributes(&mut w, self.version, &attributes);
         self.call(9, &mut w, None).map(|_| ())
     }
 
@@ -165,20 +198,7 @@ impl Filing {
         // No scope (the directory's children, in its order); immediate sink.
         w.word(0).word(1);
         let (_, bulk) = self.call(18, &mut w, None)?;
-        let bulk = bulk.unwrap_or_default();
-        let mut r = Reader::new(&bulk);
-        let mut all = Vec::new();
-        for _ in 0..MAX_SEGMENTS {
-            let last = r.word().map_err(|_| Failure::Protocol)? == 1;
-            let n = r.word().map_err(|_| Failure::Protocol)?;
-            for _ in 0..n {
-                all.push(read_sequence(&mut r).map_err(|_| Failure::Protocol)?);
-            }
-            if last {
-                return Ok(all);
-            }
-        }
-        Err(Failure::Protocol)
+        read_listing(&bulk.unwrap_or_default(), self.version)
     }
 
     /// A file's content.
@@ -197,7 +217,7 @@ impl Filing {
     pub fn deserialize(&mut self, dir: Handle, attributes: &[Attribute], data: &[u8]) -> Result<Handle> {
         let mut w = Writer::default();
         w.long(dir);
-        write_sequence(&mut w, attributes);
+        write_attributes(&mut w, self.version, attributes);
         w.word(0).word(1);
         let (results, _) = self.call(16, &mut w, Some(data))?;
         Self::handle(&results)
@@ -207,14 +227,52 @@ impl Filing {
     pub fn store(&mut self, dir: Handle, attributes: &[Attribute], data: &[u8]) -> Result<Handle> {
         let mut w = Writer::default();
         w.long(dir);
-        write_sequence(&mut w, attributes);
+        write_attributes(&mut w, self.version, attributes);
         w.word(0).word(1);
         let (results, _) = self.call(12, &mut w, Some(data))?;
         Self::handle(&results)
     }
 
+    /// Put `data` in place of a file's content (Replace).
+    pub fn replace(&mut self, file: Handle, data: &[u8]) -> Result<()> {
+        let mut w = Writer::default();
+        w.long(file);
+        write_attributes(&mut w, self.version, &[]);
+        w.word(1);
+        self.call(14, &mut w, Some(data)).map(|_| ())
+    }
+
     pub fn logoff(mut self) {
         let _ = self.call(1, &mut Writer::default(), None);
         self.courier.close();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::xns::filing::attributes::{long_value, STORED_SIZE};
+
+    #[test]
+    fn a_filing_4_servers_stored_sizes_are_pages_in_listings_and_in_what_it_is_given() {
+        let size = |n: u32| vec![Attribute { kind: STORED_SIZE, value: long_value(n) }];
+        let mut w = Writer::default();
+        w.word(1).word(1);
+        write_sequence(&mut w, &size(3));
+        let bulk = w.done();
+        assert_eq!(read_listing(&bulk, 4), Ok(vec![size(1536)]));
+        assert_eq!(read_listing(&bulk, 5), Ok(vec![size(3)]));
+        let sent = |version| {
+            let mut w = Writer::default();
+            write_attributes(&mut w, version, &size(1025));
+            read_sequence(&mut Reader::new(&w.done())).ok()
+        };
+        assert_eq!((sent(4), sent(5)), (Some(size(3)), Some(size(1025))));
+    }
+
+    #[test]
+    fn a_listing_cut_short_is_refused() {
+        assert_eq!(read_listing(&[0, 0, 0, 0], 5), Err(Failure::Protocol));
+        assert_eq!(read_listing(&[0, 1, 0, 2, 0, 0], 5), Err(Failure::Protocol));
     }
 }

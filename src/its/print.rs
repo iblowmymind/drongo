@@ -190,10 +190,17 @@ fn print_file(its: &mut Its) -> Outcome {
         Ok(pl) => pl,
         Err(_) => return its.say("Cannot establish connection to file service."),
     };
-    let entry = place.entries().ok().and_then(|v| v.into_iter().filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(&p.name) && p.version.is_none_or(|n| e.version == n)).max_by_key(|e| e.version));
-    let Some(e) = entry else {
-        place.finish();
-        return its.say("File not found.");
+    let entry = place.entries().map(|v| v.into_iter().filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(&p.name) && p.version.is_none_or(|n| e.version == n)).max_by_key(|e| e.version));
+    let e = match entry {
+        Ok(Some(e)) => e,
+        Ok(None) => {
+            place.finish();
+            return its.say("File not found.");
+        }
+        Err(why) => {
+            place.finish();
+            return its.say(&why);
+        }
     };
     let data = place.read(&e);
     place.finish();

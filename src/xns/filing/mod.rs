@@ -9,6 +9,7 @@
 
 pub mod activity;
 pub mod attributes;
+pub(crate) mod local;
 pub mod pathname;
 pub mod position;
 pub mod serial;
@@ -185,7 +186,7 @@ pub enum TransferProblem {
 }
 
 impl Fail {
-    fn outcome(self, version: u16) -> Outcome {
+    pub(crate) fn outcome(self, version: u16) -> Outcome {
         let mut w = Writer::default();
         let error = match self {
             Fail::AttributeType(p, t) => {

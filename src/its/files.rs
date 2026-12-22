@@ -137,14 +137,14 @@ fn ask_path(its: &mut Its, prompt: &str, default: &str) -> Result<Path, Stop> {
 
 /// The entry a path names: a file's highest version (or the named one,
 /// or with `lowest`, the lowest), or a directory.
-fn find(place: &mut Place, p: &Path, lowest: bool) -> Option<Entry> {
-    let mut same: Vec<Entry> = place.entries().ok()?.into_iter().filter(|e| e.name.eq_ignore_ascii_case(&p.name)).collect();
+fn find(place: &mut Place, p: &Path, lowest: bool) -> Result<Option<Entry>, String> {
+    let mut same: Vec<Entry> = place.entries()?.into_iter().filter(|e| e.name.eq_ignore_ascii_case(&p.name)).collect();
     same.sort_by_key(|e| e.version);
-    match p.version {
+    Ok(match p.version {
         Some(v) => same.into_iter().find(|e| e.version == v),
         None if lowest => same.into_iter().next(),
         None => same.pop(),
-    }
+    })
 }
 
 fn shown(p: &Path, e: &Entry) -> String {
@@ -156,15 +156,20 @@ fn shown(p: &Path, e: &Entry) -> String {
 fn open(its: &mut Its, p: &Path, lowest: bool, want_dir: bool) -> Result<(Place, Entry), Stop> {
     let mut place = reach(its, &p.dir)?;
     match find(&mut place, p, lowest) {
-        Some(e) if e.is_dir == want_dir => Ok((place, e)),
-        Some(_) => {
+        Ok(Some(e)) if e.is_dir == want_dir => Ok((place, e)),
+        Ok(Some(_)) => {
             place.finish();
             its.say(if want_dir { "Failed: Name given is not a directory." } else { "Failed: Name given is not a file." })?;
             Err(Stop::Cancel)
         }
-        None => {
+        Ok(None) => {
             place.finish();
             its.say("File not found.")?;
+            Err(Stop::Cancel)
+        }
+        Err(why) => {
+            place.finish();
+            its.say(&why)?;
             Err(Stop::Cancel)
         }
     }
@@ -291,8 +296,12 @@ fn list_dir(its: &mut Its) -> Outcome {
     let cur = its.profile.get("directory").unwrap_or("").to_string();
     let path = ask_dir(its, "Directory Name:", &cur)?;
     let mut place = reach(its, &path)?;
-    let mut v = place.entries().unwrap_or_default();
+    let v = place.entries();
     place.finish();
+    let mut v = match v {
+        Ok(v) => v,
+        Err(why) => return its.say(&why),
+    };
     v.sort_by_key(|e| (e.name.to_ascii_lowercase(), e.version));
     its.say("Directories:")?;
     for e in v.iter().filter(|e| e.is_dir) {
@@ -478,7 +487,11 @@ fn attributes(its: &mut Its) -> Outcome {
     let mut place = reach(its, &p.dir)?;
     let e = find(&mut place, &p, false);
     place.finish();
-    let Some(e) = e else { return its.say("File not found.") };
+    let e = match e {
+        Ok(Some(e)) => e,
+        Ok(None) => return its.say("File not found."),
+        Err(why) => return its.say(&why),
+    };
     its.say(&format!("File Name: {}!{}", e.name, e.version))?;
     its.say(&format!("File Type: {}", type_name(e.file_type)))?;
     its.say(&format!("Content Size: {} Bytes", e.size))?;
