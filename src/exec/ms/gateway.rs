@@ -221,7 +221,7 @@ fn unregister(s: &Session, domains: &[String]) {
 fn add_foreign_domain(s: &mut Session) -> Outcome {
     let Some(domain) = ask_domain(s)? else { return Ok(()) };
     let (d, o) = domain.split_once(':').unwrap_or_default();
-    if s.server.chs.all_domains().unwrap_or_default().iter().any(|(org, dom)| dom.eq_ignore_ascii_case(d) && org.eq_ignore_ascii_case(o)) {
+    if s.server.chs.domain_exists(o, d) {
         return say(s, "Message domain is served locally.");
     }
     if registration::gateways(&s.server.chs, d, o).is_some() {
