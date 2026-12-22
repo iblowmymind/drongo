@@ -873,7 +873,7 @@ impl<'a> Interp<'a> {
         Ok(())
     }
 
-    fn run(&mut self, body: &Body, frame: &mut Vec<Value>) -> Result<()> {
+    fn run(&mut self, body: &Body, frame: &mut [Value]) -> Result<()> {
         for ins in body {
             self.step()?;
             match ins {
@@ -886,19 +886,25 @@ impl<'a> Interp<'a> {
         Ok(())
     }
 
-    fn body_op(&mut self, o: u16, b: &Rc<Body>, frame: &mut Vec<Value>) -> Result<()> {
+    /// A body operator's body: `b MAKESIMPLECO DO` (§2.4.5), so what it
+    /// stores in its frame is its own.
+    fn nested(&mut self, b: &Body, frame: &[Value]) -> Result<()> {
+        self.run(b, &mut frame.to_vec())
+    }
+
+    fn body_op(&mut self, o: u16, b: &Rc<Body>, frame: &[Value]) -> Result<()> {
         match o {
-            op::MAKESIMPLECO => self.push(Value::Op(Rc::new(Operator::Composed { body: b.clone(), frame: Rc::new(frame.clone()) }))),
-            op::DOSAVESIMPLEBODY => self.saved(Save::NonPersistent, |me| me.run(b, frame)),
+            op::MAKESIMPLECO => self.push(Value::Op(Rc::new(Operator::Composed { body: b.clone(), frame: Rc::new(frame.to_vec()) }))),
+            op::DOSAVESIMPLEBODY => self.saved(Save::NonPersistent, |me| me.nested(b, frame)),
             op::IF => {
                 if self.num()? != 0.0 {
-                    self.run(b, frame)?;
+                    self.nested(b, frame)?;
                 }
                 Ok(())
             }
             op::IFELSE => {
                 if self.num()? != 0.0 {
-                    self.run(b, frame)?;
+                    self.nested(b, frame)?;
                     self.push(Value::Num(0.0))
                 } else {
                     self.push(Value::Num(1.0))
@@ -907,7 +913,7 @@ impl<'a> Interp<'a> {
             op::IFCOPY => {
                 // Every copy is the same copy here.
                 self.pop()?;
-                self.run(b, frame)
+                self.nested(b, frame)
             }
             _ => self.correct(b, frame),
         }
@@ -916,7 +922,7 @@ impl<'a> Interp<'a> {
     /// CORRECT: the body once without its image, to see where it ends, then
     /// again with its spaces, and if they do not suffice the gaps between
     /// its masks, adjusted to end at the measure (§4.10.1).
-    fn correct(&mut self, b: &Rc<Body>, frame: &mut Vec<Value>) -> Result<()> {
+    fn correct(&mut self, b: &Rc<Body>, frame: &[Value]) -> Result<()> {
         let length = |p: (f64, f64)| p.0.hypot(p.1);
         let start = (self.st.cpx, self.st.cpy);
         let no_image = self.st.no_image;
@@ -953,10 +959,10 @@ impl<'a> Interp<'a> {
     }
 
     /// One pass over CORRECT's body, the stack below it protected.
-    fn pass(&mut self, pass: f64, b: &Rc<Body>, frame: &mut Vec<Value>) -> Result<()> {
+    fn pass(&mut self, pass: f64, b: &Rc<Body>, frame: &[Value]) -> Result<()> {
         let before = std::mem::replace(&mut self.st.correct_pass, pass);
         self.stack.push(Item::Mark);
-        let r = self.saved(Save::NonPersistent, |me| me.run(b, frame));
+        let r = self.saved(Save::NonPersistent, |me| me.nested(b, frame));
         self.st.correct_pass = before;
         r?;
         match self.stack.pop() {
@@ -1906,7 +1912,7 @@ pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors
 
 /// Execute a body on a clean stack with DOSAVEALL, a mark protecting the
 /// stack below; what it leaves is dropped.
-fn protected(ip: &mut Interp, b: &Body, frame: &mut Vec<Value>) -> Result<()> {
+fn protected(ip: &mut Interp, b: &Body, frame: &mut [Value]) -> Result<()> {
     ip.stack.push(Item::Mark);
     let r = ip.saved(Save::All, |me| me.run(b, frame));
     while let Some(i) = ip.stack.pop() {

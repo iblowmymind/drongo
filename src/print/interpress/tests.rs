@@ -456,3 +456,19 @@ fn a_black_and_white_page_prints_the_same_on_both_printers() {
     };
     assert!(page(Colors::Black) == page(Colors::Full));
 }
+
+/// GlobalView for UNIX keeps its patterns in the frame of the body that uses
+/// them, over the fonts that the page goes on to use.
+#[test]
+fn what_a_body_stores_in_its_frame_does_not_change_its_callers() {
+    use op::*;
+    let bodies: [fn(Master) -> Master; 4] =
+        [|m| m.op(DOSAVESIMPLEBODY), |m| m.n(1).op(IF), |m| m.n(1).op(IFELSE), |m| m.op(CORRECT)];
+    for (i, operator) in bodies.into_iter().enumerate() {
+        let m = page(|m| {
+            let m = operator(m.n(100).n(0).op(FSET)).op(LBRACE).n(10).n(0).op(FSET).op(RBRACE);
+            m.n(0).n(0).n(0).op(FGET).n(100).op(MASKRECTANGLE)
+        });
+        assert_eq!(color_at(&printed(Colors::Full, &m), 50, 50), [0; 3], "operator {i}");
+    }
+}
