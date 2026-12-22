@@ -277,6 +277,11 @@ impl Session<'_> {
         }
     }
 
+    /// The same with one offered; an answer rubbed out chooses none.
+    pub fn choose_or_none(&mut self, title: &str, items: &[String], default: Option<usize>) -> Result<Option<usize>, Stop> {
+        self.choose_from(title, items, default, true)
+    }
+
     fn choose_from(&mut self, title: &str, items: &[String], default: Option<usize>, none_ok: bool) -> Result<Option<usize>, Stop> {
         if let Some(Answer::One(a)) = self.term.ask(Question::One { title, items, default, none: none_ok })? {
             return Ok(a.filter(|i| *i < items.len()));

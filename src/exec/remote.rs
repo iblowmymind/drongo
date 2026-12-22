@@ -26,7 +26,9 @@ const fn cmd(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
 }
 
 pub static COMMANDS: &[Command] = &[
+    cmd("Delete Files", delete_files),
     cmd("Delete Remote Files", delete_remote),
+    cmd("List Files", list_files),
     cmd("List Remote Files", list_remote),
     cmd("Retrieve Files", retrieve),
     cmd("Run Files", run_files),
@@ -517,37 +519,88 @@ fn child(tree: &Tree, dir: &Node, name: &[u8]) -> Option<Child> {
 /// or cannot be reached.
 fn remote(s: &mut Session) -> Result<Option<(Place, String)>, Stop> {
     let Some(path) = s.remote_dir.clone() else {
-        s.say("Remote directory not set.")?;
+        s.indented("Remote directory not set.")?;
         return Ok(None);
     };
     match resolve(s, &path) {
         Ok(f) => Ok(Some((f, path))),
         Err(why) => {
-            s.say(why.message())?;
+            s.indented(why.message())?;
             Ok(None)
         }
     }
 }
 
-/// The remote directory's files matching the pattern asked for, or None
-/// (and why said).
-fn files(s: &mut Session) -> Result<Option<(Place, Vec<Entry>)>, Stop> {
-    let Some((mut f, path)) = remote(s)? else { return Ok(None) };
-    let pattern = s.ask_default("File List", "*")?;
-    match f.matching(&pattern) {
-        Ok(v) if !v.is_empty() => Ok(Some((f, v))),
-        Ok(_) => {
-            f.finish();
-            s.say(&format!("{pattern} not found on {path}"))?;
-            Ok(None)
+/// Which versions of a file a command takes (SCSFileMgmtImpl entry 75).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Versions {
+    All,
+    Lowest,
+    Highest,
+}
+
+/// The patterns of a file list, "*.bcd, Notes.txt" (entry 20).
+fn patterns(list: &str) -> impl Iterator<Item = &str> {
+    list.split(',').map(str::trim).filter(|p| !p.is_empty())
+}
+
+/// Ask for a file list, `offered` typed in (List Files alone offers "*"),
+/// and do `act` on each file of the remote directory it names.
+fn each_remote(s: &mut Session, offered: &str, versions: Versions, mut act: impl FnMut(&mut Session, &mut Place, &Entry) -> Outcome) -> Outcome {
+    let Some((mut place, path)) = remote(s)? else { return Ok(()) };
+    let list = s.ask_default("File List", offered)?;
+    for pattern in patterns(&list) {
+        let mut found = match place.matching(pattern) {
+            Ok(v) => v,
+            Err(why) => {
+                s.indented(&why)?;
+                break;
+            }
+        };
+        if found.is_empty() {
+            s.indented(&format!("{pattern} not found on {path}"))?;
         }
-        Err(why) => {
-            f.finish();
-            s.say(&why)?;
-            Ok(None)
+        found.sort_by_key(|e| (e.name.to_ascii_lowercase(), e.version));
+        let same = |a: &Entry, b: &Entry| a.name.eq_ignore_ascii_case(&b.name);
+        match versions {
+            Versions::All => {}
+            Versions::Lowest => found.dedup_by(|later, kept| same(later, kept)),
+            Versions::Highest => {
+                found.reverse();
+                found.dedup_by(|later, kept| same(later, kept));
+                found.reverse();
+            }
+        }
+        for e in &found {
+            act(s, &mut place, e)?;
         }
     }
+    place.finish();
+    Ok(())
 }
+
+/// The same for the server's working directory: a file's name, when it was
+/// made and its bytes.
+fn each_local(s: &mut Session, offered: &str, mut act: impl FnMut(&mut Session, &str, i64, u64) -> Outcome) -> Outcome {
+    let list = s.ask_default("File List", offered)?;
+    for pattern in patterns(&list) {
+        let found = s.server.boot.list(pattern);
+        if found.is_empty() {
+            s.indented(&format!("{pattern} not found on Working Directory"))?;
+        }
+        for (name, made, bytes) in found {
+            act(s, &name, made, bytes)?;
+        }
+    }
+    Ok(())
+}
+
+/// "<name> ... " and what became of the file.
+fn told(s: &mut Session, name: &str, what: &str) -> Outcome {
+    s.say(&format!("{name} ... {what}")).map_err(Stop::from)
+}
+
+const ON_A_DIRECTORY: &str = "Cannot perform that operation on a directory.";
 
 fn unix(xerox: u32) -> i64 {
     i64::from(xerox) - tree::XEROX_EPOCH
@@ -564,51 +617,55 @@ fn set_remote(s: &mut Session) -> Outcome {
             p.finish();
             s.remote_dir = Some(path.trim().to_string());
         }
-        Err(why) => s.say(why.message())?,
+        Err(why) => s.indented(why.message())?,
     }
     Ok(())
 }
 
+fn list_files(s: &mut Session) -> Outcome {
+    each_local(s, "*", |s, name, made, _| s.say(&format::file_line(name, made)).map_err(Stop::from))
+}
+
+/// List Remote Files (entry 60): each version, "name!version", and a slash
+/// after a directory.
 fn list_remote(s: &mut Session) -> Outcome {
-    let Some((f, v)) = files(s)? else { return Ok(()) };
-    for e in v {
-        s.say(&format::file_line(&e.name, unix(e.created)))?;
-    }
-    f.finish();
-    Ok(())
+    each_remote(s, "*", Versions::All, |s, _, e| {
+        let name = format!("{}!{}{}", e.name, e.version, if e.is_dir { "/" } else { "" });
+        s.say(&format::file_line(&name, unix(e.created))).map_err(Stop::from)
+    })
 }
 
+fn delete_files(s: &mut Session) -> Outcome {
+    each_local(s, "", |s, name, _, _| {
+        let gone = std::fs::remove_file(s.server.boot.dir().join(name));
+        told(s, name, if gone.is_ok() { "deleted" } else { "unable to delete file" })
+    })
+}
+
+/// Delete Remote Files: the oldest version of each.
 fn delete_remote(s: &mut Session) -> Outcome {
-    let Some((mut f, v)) = files(s)? else { return Ok(()) };
-    for e in v {
-        if e.is_dir {
-            s.say(&format!("{} ... Cannot perform that operation on a directory.", e.name))?;
-            continue;
-        }
-        match f.delete(&e) {
-            Ok(()) => s.say(&format!("{} ... deleted", e.name))?,
-            Err(_) => s.say(&format!("{} ... unable to delete file", e.name))?,
-        }
-    }
-    f.finish();
-    Ok(())
+    each_remote(s, "", Versions::Lowest, |s, place, e| {
+        let what = match e.is_dir {
+            true => ON_A_DIRECTORY,
+            false if place.delete(e).is_ok() => "deleted",
+            false => "unable to delete file",
+        };
+        told(s, &e.name, what)
+    })
 }
 
-/// Retrieve Files: copy remote files to the working directory.
+/// Retrieve Files: copy the newest version of each remote file to the
+/// working directory.
 fn retrieve(s: &mut Session) -> Outcome {
-    let Some((mut f, v)) = files(s)? else { return Ok(()) };
-    for e in v {
+    each_remote(s, "", Versions::Highest, |s, place, e| {
         if e.is_dir {
-            s.say(&format!("{} ... Cannot perform that operation on a directory.", e.name))?;
-            continue;
+            return told(s, &e.name, ON_A_DIRECTORY);
         }
-        match f.read(&e).and_then(|data| s.server.boot.put(&e.name, &data)) {
-            Ok(()) => s.say(&format!("{} ... retrieved", e.name))?,
-            Err(why) => s.say(&format!("{} ... {why}", e.name))?,
+        match place.read(e).and_then(|data| s.server.boot.put(&e.name, &data)) {
+            Ok(()) => told(s, &e.name, "retrieved"),
+            Err(why) => told(s, &e.name, &why),
         }
-    }
-    f.finish();
-    Ok(())
+    })
 }
 
 /// The logged-on user as Filing records a file's creator.
@@ -622,59 +679,38 @@ pub fn filing_user(s: &Session) -> Option<tree::User> {
 /// Store Files: copy working-directory files to the remote directory,
 /// each as a new version of its name there.
 fn store(s: &mut Session) -> Outcome {
-    let Some((mut f, _)) = remote(s)? else { return Ok(()) };
-    let pattern = s.ask_default("File List", "*")?;
-    let files = s.server.boot.list(&pattern);
-    if files.is_empty() {
-        f.finish();
-        return s.say(&format!("{pattern} not found on Working Directory")).map_err(Stop::from);
-    }
+    let Some((mut place, _)) = remote(s)? else { return Ok(()) };
     let who = filing_user(s);
-    for (name, t, _) in files {
-        let created = u32::try_from(t + tree::XEROX_EPOCH).unwrap_or_else(|_| s.server.file_time());
-        let r = std::fs::read(s.server.boot.dir().join(&name)).map_err(|e| e.to_string()).and_then(|data| f.store_version(&name, &data, created, who.clone(), 0));
-        match r {
-            Ok(()) => s.say(&format!("{name} ... stored"))?,
-            Err(why) => s.say(&format!("{name} ... {why}"))?,
+    each_local(s, "", |s, name, made, _| {
+        let created = u32::try_from(made + tree::XEROX_EPOCH).unwrap_or_else(|_| s.server.file_time());
+        let stored = std::fs::read(s.server.boot.dir().join(name)).map_err(|e| e.to_string()).and_then(|data| place.store_version(name, &data, created, who.clone(), 0));
+        match stored {
+            Ok(()) => told(s, name, "stored"),
+            Err(why) => told(s, name, &why),
         }
-    }
-    f.finish();
+    })?;
+    place.finish();
     Ok(())
 }
 
-/// Show Files: each working-directory file's name and contents.
+/// Show Files: each working-directory file's name and, below it, its
+/// contents.
 fn show_files(s: &mut Session) -> Outcome {
-    let pattern = s.ask_default("File List", "*")?;
-    let files = s.server.boot.list(&pattern);
-    if files.is_empty() {
-        return s.say(&format!("{pattern} not found on Working Directory")).map_err(Stop::from);
-    }
-    for (name, _, bytes) in files {
-        s.say(&name)?;
-        let data = std::fs::read(s.server.boot.dir().join(&name)).unwrap_or_default();
+    each_local(s, "", |s, name, _, bytes| {
+        told(s, name, "")?;
+        let data = std::fs::read(s.server.boot.dir().join(name)).unwrap_or_default();
         let shown = &data[..data.len().min(MAX_SHOWN as usize)];
         let text: String = shown.iter().map(|&b| if b == b'\r' { '\n' } else if b == b'\n' || b == b'\t' || (0x20..0x7f).contains(&b) { b as char } else { '.' }).collect();
         s.say(&text)?;
         if bytes > MAX_SHOWN {
             s.say("...")?;
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 /// Run Files: a Services server loaded the Mesa programs named; Drongo
 /// runs no Mesa code, so each is refused.
 fn run_files(s: &mut Session) -> Outcome {
-    let pattern = s.ask("File List")?;
-    if pattern.is_empty() {
-        return Ok(());
-    }
-    let files = s.server.boot.list(&pattern);
-    if files.is_empty() {
-        return s.say(&format!("{pattern} not found on Working Directory")).map_err(Stop::from);
-    }
-    for (name, _, _) in files {
-        s.say(&format!("{name} ... not run: Drongo runs no Mesa programs."))?;
-    }
-    Ok(())
+    each_local(s, "", |s, name, _, _| told(s, name, "not run: Drongo runs no Mesa programs."))
 }

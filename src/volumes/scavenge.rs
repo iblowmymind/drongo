@@ -85,29 +85,42 @@ impl Report {
         self.problems.iter().map(|p| p.faults.len()).sum()
     }
 
-    /// The log, as Show Scavenger Log shows it.
+    /// The log, as Show Scavenger Log shows it (Services 11.2
+    /// NSFileSupportBImpl entries 9 and 13).
     pub fn text(&self, date: &dyn Fn(i64) -> String) -> String {
-        let mut v = vec![format!("Scavenge of {} {}", self.volume, date(self.started))];
-        v.push(if self.page_level { "A page-level scavenge was requested." } else { "No page-level scavenge was requested." }.into());
-        v.push(if self.page_level { " A page-level scavenge was done." } else { " No page-level scavenge was done." }.into());
+        use crate::exec::format::{elapsed, Finest};
+        let page_level = if self.page_level { "A" } else { "No" };
+        let mut v = vec![format!("Scavenge of {} {}", self.volume, date(self.started)), format!("Total elapsed time for scavenge: {}", elapsed(self.elapsed, Finest::Seconds))];
         if self.extended {
             v.push("An extended scavenge was done.".into());
         }
+        v.push(format!("{page_level} page-level scavenge was requested."));
+        v.push(format!(" {page_level} page-level scavenge was done."));
+        v.push("The scavenge was complete".into());
         v.push(format!("Total files on volume: {}", self.files));
-        v.push(format!("Total problems on volume: {}", self.problem_count()));
+        if self.problem_count() > 0 {
+            v.push(format!("Total problems on volume: {}", self.problem_count()));
+        }
         for p in &self.problems {
             v.push(" --------------------------------".into());
-            v.push(format!("Name: {}", p.name));
+            v.push(p.name.clone());
             v.push(format!("Type: {}", p.kind));
             v.push(format!("Total problems: {}", p.faults.len()));
             for f in &p.faults {
                 v.extend(f.lines());
             }
         }
-        v.push(format!("Total elapsed time for scavenge: {}", crate::exec::format::elapsed(self.elapsed, crate::exec::format::Finest::Seconds)));
-        let mut s = v.join("\n");
-        s.push('\n');
-        s
+        v.push(self.ending().into());
+        v.join("\n") + "\n"
+    }
+
+    /// The last line Show Scavenger Log shows (entry 18).
+    fn ending(&self) -> &'static str {
+        if self.problems.is_empty() {
+            "No problems found."
+        } else {
+            "End of log."
+        }
     }
 }
 

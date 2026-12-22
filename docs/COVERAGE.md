@@ -217,7 +217,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Password | yes |  |  | done |
 | Change Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Change Print Service | yes |  |  | done (after Enable Manual Registration) |
-| Change Profile | yes | yes | yes | done |
+| Change Profile | yes | yes | yes | checked (UserProfileNSExecEditorImpl entries 15, 16, 14, 19: the value as it is offered to be changed; an answer rubbed out leaves the entry without one; nothing is said at the end). Differs: Drongo's entries are fixed, so "Values to be removed" (entry 22) is not asked, and a value that cannot be is refused |
 | Change RS232C Port | yes | yes |  | done |
 | Change Sampling Rate | yes | yes |  | done |
 | Change Service Profile |  |  | yes | done (GVDS PS Executive, see Print Service) |
@@ -250,7 +250,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Desktop | yes |  |  | done |
 | Delete Domain | yes |  |  | done |
 | Delete File Drawer | yes |  |  | done |
-| Delete Files | yes | yes |  | done |
+| Delete Files | yes | yes |  | checked (SCSFileMgmtImpl entries 38, 12 and 76; lists with commas, each file's end told) |
 | Delete Font | yes |  |  | done |
 | Delete Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Delete Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
@@ -267,10 +267,10 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Old Versions | yes |  |  | done |
 | Delete Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Delete Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Delete Remote Files | yes | yes |  | done (coresident File Service directly, another server's through Filing 5/4) |
+| Delete Remote Files | yes | yes |  | checked (SCSFileMgmtImpl entries 32, 55, 12, 76 and 75: of a name without a version the oldest goes) |
 | Delete Remote Server's Event Recipient |  | yes |  | done (procedures 4 and 1 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
 | Delete RS232C Port | yes | yes |  | done |
-| Delete Scavenger Log | yes | yes |  | done |
+| Delete Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 16: the log chosen, the latest offered, goes without a question or a word) |
 | Delete Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: as IBM's; with no hosts it says "No RS232C ports found.", as its catch phrase does) |
 | Delete Target Print Service |  |  |  | done (Drongo: the printer prints its own documents again) |
 | Delete Test Pattern | yes |  |  | done |
@@ -322,7 +322,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List File Attributes | yes |  |  | done (Interactive Terminal Service user command) |
 | List File Drawers | yes |  |  | done |
 | List File Services |  |  |  | done |
-| List Files | yes | yes |  | done |
+| List Files | yes | yes |  | checked (SCSFileMgmtImpl entries 25 and 60: "*" offered, dates as `25-May-86 11:24:08`) |
 | List Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
 | List Fonts | yes |  |  | done |
 | List Foreign Domains | yes |  |  | done (External Mail Gateway, manual-sourced) |
@@ -347,11 +347,11 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
 | List Remote Batch Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
-| List Remote Files |  | yes |  | done (coresident or another server's) |
+| List Remote Files |  | yes |  | checked (SCSFileMgmtImpl entries 39, 53 and 60: every version, `name!version`) |
 | List Remote Server's Event Recipients |  | yes |  | done (procedure 4 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
 | List Routes |  |  |  | done |
 | List RS232C Ports |  | yes |  | done |
-| List Scavenger Logs |  | yes |  | done |
+| List Scavenger Logs |  | yes |  | checked (NSFileSupportBImpl entries 17 and 23) |
 | List Servers |  | yes |  | done. Read in Services 11.2 ListServersImpl entry 2: "Press Break key to cancel." before "Enquiring Network Servers from Clearinghouse..." (DiagMessageImplA messages 3 and 5; Drongo said only the second; test `exec::test::tests`), "List Servers command cancelled." on BREAK (Drongo's listing takes no BREAK) |
 | List Services |  | yes | yes | done |
 | List Siemens 9750 Hosts |  | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the labelled per-controller layout is Describe RS232C Port's for a Siemens port's default host) |
@@ -397,14 +397,14 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Restore Container | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
 | Restore File System | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
 | Restore Mail Service |  |  |  | done |
-| Retrieve Files | yes | yes |  | done (coresident or another server's) |
+| Retrieve Files | yes | yes |  | checked (SCSFileMgmtImpl entries 33, 71, 21 and 73: the newest version) |
 | Retrieve Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
 | Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
 | Run Scavenger |  | yes |  | done (at the interrupt; the Scavenge dialogue below) |
 | Run Service | yes | yes |  | fixed (NSExecDImpl entry 8: "<acronym>: Normal startup?" with Y offered, the service's own lines before "<1> run." and a blank line. Without a normal startup the Clearinghouse Service is run but not started, circuits wait, ITS asks for its resources and Print whether to stay stopped; sizes of databases do not exist in Drongo) |
 | Save Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/). Checked against NSFileSupportAImpl entries 24 and 9: the volume chosen under "Select Volume", "Normal scavenge?" with Y offered, then "The File System will be scavenged.", the line naming the options chosen and "Confirm" with Y offered, a no ending the command silently (Drongo had "Select choice", nothing offered and no confirmation); test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Not followed: Services' "<n> files found." count, and the order of the two options in the list (the array's order was not traced) |
+| Scavenge | yes | yes |  | checked against NSFileSupportAImpl entries 24, 9 and 25: "Select Volume" only when there are several, "Normal scavenge?" with Y offered, what will be done, "Confirm", each stage with "done", "<n> files found.", the time it took, and "See scavenger log for problems found." only when there are some; test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Drongo checks its own volumes; logs in fs/scavenger/ |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Authentication Level |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Set Backup Parameters | yes |  |  | done (Mail and File Service) |
@@ -463,10 +463,10 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Print Service |  |  |  | done |
-| Show Profile | yes | yes |  | done |
+| Show Profile | yes | yes |  | checked (UserProfileNSExecEditorImpl entries 18 and 20: `entry: value` lines, a blank line after each section, asked again until nothing is chosen) |
 | Show RS232C Port |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcShowHostsAndPorts`) |
 | Show RS232C Port Statistics | yes | yes |  | done (ECS: Services 11.2 ECServiceConfig read: asynchronous and host ports with "All ports", a host port's controller and devices) |
-| Show Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 6: the log chosen under "Select Scavenger Log"; entry 18 ends with "End of log.") |
+| Show Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 6: the log chosen under "Select Scavenger Log", the latest offered; entries 9 and 13 give the order of its lines; entry 18 ends with "No problems found." or "End of log.") |
 | Show Server |  |  | yes | checked, done (SDS 14 scsx ShowServer and Register -s; the Network Number grouping follows Services, not read from Register) |
 | Show Server Log |  |  |  | done |
 | Show Server Monitor Configuration | yes | yes |  | done |
@@ -511,7 +511,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
 | Stop Trace |  |  | yes | checked, done (SDS 14 scsx StopTrace, which offers names without comments) |
 | Stop Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
-| Store Files |  | yes |  | done (coresident or another server's) |
+| Store Files |  | yes |  | checked (SCSFileMgmtImpl entries 30, 69, 21 and 73) |
 | Terminal | yes | yes |  | done (Test: Drongo's addition: Services 11.2 registers no Terminal command; Drongo's screen pattern and key echo) |
 | Test |  | yes |  | done |
 | Toggle Tracing |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |

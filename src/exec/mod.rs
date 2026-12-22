@@ -305,6 +305,11 @@ impl<'a> Session<'a> {
         self.term.put("\n")
     }
 
+    /// A line eight blanks in (Services 11.2 SCSCommonImpl entries 3 and 4).
+    pub fn indented(&mut self, s: &str) -> io::Result<()> {
+        self.say(&format!("{INDENT}{s}"))
+    }
+
     pub fn prompt(&self) -> String {
         let mark = if matches!(self.logon, Logon::Enabled(_)) { '!' } else { '>' };
         match self.context {

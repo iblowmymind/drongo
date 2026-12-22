@@ -212,8 +212,13 @@ fn change_profile_walks_sections_and_entries_and_checks_values() {
     assert_eq!(srv.profile("Server", "Server Description"), "Our server");
     assert_eq!(srv.profile("Server", "Number of Remote Execs"), "3");
     let out = session(&srv, "show profile\r3\r\r", false);
-    assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 0-003\n"), "{out}");
-    assert!(out.contains("Active Service: Clearinghouse Service\n"), "{out}");
+    assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 3\n") && out.contains("Network Number: 0-001\n"), "{out}");
+    assert!(out.contains("\nActive Service: Clearinghouse Service\n") && out.contains("Pup Service\nNumber of Remote Execs: "), "{out}");
+    // UserProfileNSExecEditorImpl entry 19: the value is offered; rubbed
+    // out, the entry has none.
+    let out = session(&srv, "change profile\r3\r2\r\r2\r\x18\r\r\r", false);
+    assert!(out.contains("Server Description:  Our server\n") && !out.contains("No changes made."), "{out}");
+    assert_eq!(srv.profile("Server", "Server Description"), "");
     let out = session(&srv, "change profile\r3\r9\rlocalhost:4335\r\r\r", false);
     assert!(out.contains("The new Management Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
 }
@@ -509,13 +514,17 @@ fn files_go_to_and_from_a_remote_directory_on_a_coresident_file_service() {
     assert!(out.contains("Name not found in that domain.") && out.contains("File not found."), "{out}");
     let out = session(
         &srv,
-        "set remote directory\r(Drongo)Stats/July 87\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\r",
+        "set remote directory\r(Drongo)Stats/July 87\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\rdelete remote files\r*.x, notes.txt\rlist remote files\r\r",
         false,
     );
     assert_eq!(out.matches("Notes.txt ... stored").count(), 2, "{out}");
-    assert_eq!(out.matches("\nNotes.txt  ").count(), 2, "two versions are listed: {out}");
-    assert!(out.contains("Notes.txt ... retrieved") && out.contains("Notes.txt\none\ntwo\n"), "{out}");
-    assert!(out.contains("Notes.txt ... deleted") && out.ends_with("* not found on (Drongo)Stats/July 87\n>"), "{out}");
+    assert!(out.contains("\nNotes.txt!1                        ") && out.contains("\nNotes.txt!2                        "), "two versions are listed: {out}");
+    assert!(out.contains("Notes.txt ... retrieved") && out.contains("Notes.txt ... \none\ntwo\n"), "{out}");
+    // Delete Remote Files takes the oldest version, one each time.
+    assert_eq!(out.matches("\nNotes.txt!1 ").count(), 1, "{out}");
+    assert_eq!(out.matches("\nNotes.txt!2 ").count(), 2, "{out}");
+    assert!(out.contains("File List:  *.x, notes.txt\n        *.x not found on (Drongo)Stats/July 87\nNotes.txt ... deleted"), "{out}");
+    assert!(out.contains("Notes.txt ... deleted") && out.ends_with("        * not found on (Drongo)Stats/July 87\n>"), "{out}");
 }
 
 #[test]
@@ -565,28 +574,27 @@ fn scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem() {
     std::fs::write(tom.join(crate::xns::filing::tree::SIDECAR), format!("Here\tversion=2\nMissing\tversion=1\n%ZZbad\tversion=1\nHere2\tname={}\n", "N".repeat(120))).unwrap();
     std::fs::remove_dir_all(srv.fs.drawer_dir(&vol, "Gone")).unwrap();
     std::fs::create_dir_all(srv.fs.dir(&vol).join("Stray")).unwrap();
-    let out = session(&srv, "scavenge\r1\rn\r2\r\r", false);
-    // NSFileSupportAImpl entries 24 and 9: "Select Volume", what will be
-    // done, then "Confirm" with Y offered.
-    assert!(out.contains("        Select Volume\n"), "{out}");
+    let out = session(&srv, "scavenge\r\x08n\r2\r\r", false);
+    // NSFileSupportAImpl entries 24, 9 and 25: what will be done, then "Confirm" with Y offered.
+    assert!(!out.contains("Select Volume"), "there is only one: {out}");
     assert!(out.contains("The File System will be scavenged.\nThe page-level scavenge option will be applied during this scavenge.\nConfirm (Y/N):  Y\nScavenge started "), "{out}");
     assert!(out.contains("        Additional scavenge option(s) to be applied:\n        1    Extended scavenge\n        2    Page-level scavenge\n"), "{out}");
-    assert!(out.contains("Scavenging each page...\nScavenging directories...\nRebuilding directories...\nWriting log...\nThe scavenge was complete\nSee scavenger log for problems found.\nTotal elapsed time for scavenge: ") && out.contains(" seconds\n"), "{out}");
+    assert!(out.contains("Scavenging each page...done\nScavenging directories...done\nBuilding data structures...done\nRebuilding directories...done\nWriting log...done\n") && out.contains(" files found.  \nTotal elapsed time for scavenge: ") && out.contains(" seconds\nSee scavenger log for problems found.\n"), "{out}");
     assert!(srv.fs.drawer_dir(&vol, "Gone").is_dir(), "the drawer's folder is made again");
     let side = std::fs::read_to_string(tom.join(crate::xns::filing::tree::SIDECAR)).unwrap();
     assert!(side.contains("Here") && !side.contains("Missing") && !side.contains("ZZbad") && side.contains(&format!("name={}\n", "N".repeat(100))), "{side}");
     let orphans = srv.fs.drawers(&vol).unwrap().into_iter().find(|d| d.name.starts_with("Scavenge of ")).expect("an orphan drawer");
     assert!(srv.fs.drawer_dir(&vol, &orphans.name).join("Stray").is_dir());
-    let out = session(&srv, "list scavenger logs\rshow scavenger log\r1\r", false);
+    let out = session(&srv, "list scavenger logs\rshow scavenger log\r\r", false);
     assert!(out.contains("        Select Scavenger Log\n"), "{out}");
     assert!(out.contains(&format!("Scavenge of {vol} ")) && out.contains("A page-level scavenge was requested."), "{out}");
-    for line in ["Name: Gone\nType: fileDrawer\nTotal problems: 1\nError 16 - missing pages", "Error 8 - invalid attribute value", "Error 31 - wrong number of children\n  Old count: 3\n  New count: 2", "Error 27 - string is too long\n  attribute type: name", "Error 38 - orphan directory created", "Error 17 - orphan file"] {
+    for line in ["\nGone\nType: fileDrawer\nTotal problems: 1\nError 16 - missing pages", "Error 8 - invalid attribute value", "Error 31 - wrong number of children\n  Old count: 3\n  New count: 2", "Error 27 - string is too long\n  attribute type: name", "Error 38 - orphan directory created", "Error 17 - orphan file"] {
         assert!(out.contains(line), "{line}: {out}");
     }
     // A second scavenge finds the volume sound.
-    let out = session(&srv, "scavenge\r1\ry\r\rdelete scavenger log\r1\ry\rlist scavenger logs\r", false);
-    assert!(out.contains("No problems found."), "{out}");
-    assert!(out.contains("done") && !out.contains("No scavenger logs exist."), "one log is left: {out}");
+    let out = session(&srv, "scavenge\r\r\rshow scavenger log\r\rdelete scavenger log\r\x081\rlist scavenger logs\r", false);
+    assert!(out.contains("No problems found.\n>") && !out.contains("End of log."), "{out}");
+    assert!(!out.contains("No scavenger logs exist."), "one log is left: {out}");
 }
 
 #[test]
@@ -655,13 +663,13 @@ fn files_go_to_and_from_a_remote_directory_on_another_servers_file_service() {
     assert!(out.contains("Name not found in that domain.") && out.contains("File not found."), "{out}");
     let out = session(
         &a,
-        &format!("{logon}set remote directory\r({object})Stats\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\r"),
+        &format!("{logon}set remote directory\r({object})Stats\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\rdelete remote files\r*.x, notes.txt\rlist remote files\r\r"),
         false,
     );
     assert_eq!(out.matches("Notes.txt ... stored").count(), 2, "{out}");
-    assert_eq!(out.matches("\nNotes.txt  ").count(), 2, "two versions are listed: {out}");
-    assert!(out.contains("Notes.txt ... retrieved") && out.contains("Notes.txt\none\ntwo\n"), "{out}");
-    assert!(out.contains("Notes.txt ... deleted") && out.ends_with(&format!("* not found on ({object})Stats\n!")), "{out}");
+    assert!(out.contains("\nNotes.txt!1                        ") && out.contains("\nNotes.txt!2                        "), "two versions are listed: {out}");
+    assert!(out.contains("Notes.txt ... retrieved") && out.contains("Notes.txt ... \none\ntwo\n"), "{out}");
+    assert!(out.contains("Notes.txt ... deleted") && out.ends_with(&format!("        * not found on ({object})Stats\n!")), "{out}");
     // A file there is written over, still its only version.
     let user = crate::exec::User { name: tom.to_string(), admin: false, key: a.chs.simple_key(&tom) };
     let mut place = crate::exec::remote::resolve_for(&a, Some(&user), &format!("({object})Stats")).unwrap();

@@ -1,7 +1,7 @@
 //! The server commands, available in every context, and each service's
 //! context commands.
 
-use super::{always, format, Access, Command, Echo, Logon, Naming, Outcome, Session, Stop};
+use super::{always, format, INDENT, Access, Command, Echo, Logon, Naming, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::prefix::profile::{self, Kind};
 use crate::server::{self, Refused, Registration, Run, ServiceStartup};
@@ -18,7 +18,6 @@ pub static ALL: &[Command] = &[
     cmd("Change Profile", Access::Enabled, always, change_profile),
     cmd("Deactivate Service", Access::Enabled, always, deactivate),
     cmd("Copy Volume", Access::Enabled, always, copy_volume),
-    cmd("Delete Files", Access::Enabled, always, delete_files),
     cmd("Delete Management Token", Access::Enabled, always, delete_token),
     cmd("Delete Scavenger Log", Access::Enabled, always, delete_scavenger_log),
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
@@ -26,7 +25,6 @@ pub static ALL: &[Command] = &[
     cmd("Expunge Service", Access::Enabled, is_held, expunge_service),
     cmd("Install Service", Access::Enabled, always, install_service),
     cmd("List Executives", Access::Anyone, always, list_executives),
-    cmd("List Files", Access::LoggedOn, always, list_files),
     cmd("List Management Tokens", Access::Enabled, always, list_tokens),
     cmd("List Scavenger Logs", Access::Enabled, always, list_scavenger_logs),
     cmd("List Services", Access::Anyone, always, list_services),
@@ -81,8 +79,6 @@ fn in_context(s: &Session) -> bool {
 
 // --- Logon status ---
 
-const INDENT: &str = "        ";
-
 fn logon(s: &mut Session) -> Outcome {
     let name = s.ask_name("User name", Naming::Known)?.to_string();
     let password = s.ask_with("Password", Echo::Hidden)?;
@@ -93,18 +89,13 @@ fn logon(s: &mut Session) -> Outcome {
             s.logon = Logon::On(u);
             Ok(())
         }
-        Err(why) => indented(s, why),
+        Err(why) => s.indented(why).map_err(Stop::from),
     }
-}
-
-/// A line eight blanks in (Services 11.2 SCSCommonImpl entries 3 and 4).
-fn indented(s: &mut Session, line: &str) -> Outcome {
-    s.say(&format!("{INDENT}{line}")).map_err(Stop::from)
 }
 
 fn logoff(s: &mut Session) -> Outcome {
     if let Some(u) = s.user().cloned() {
-        indented(s, &format!("{} logged off", u.name))?;
+        s.indented(&format!("{} logged off", u.name)).map_err(Stop::from)?;
         s.server.log("Executive", &format!("{} logged off", u.name));
     }
     s.logon = Logon::Off;
@@ -129,7 +120,7 @@ fn enable(s: &mut Session) -> Outcome {
         }
         _ => {
             let (d, o) = s.server.domain();
-            indented(s, &format!("You are not a domain administrator for {d}:{o}"))
+            s.indented(&format!("You are not a domain administrator for {d}:{o}")).map_err(Stop::from)
         }
     }
 }
@@ -180,7 +171,7 @@ pub(super) fn local_date(unix: i64) -> String {
 
 fn show_time(s: &mut Session) -> Outcome {
     let line = format::show_time(server_now(s), host_utc_offset());
-    indented(s, &line)
+    s.indented(&line).map_err(Stop::from)
 }
 
 fn list_services(s: &mut Session) -> Outcome {
@@ -307,8 +298,12 @@ fn scavenge(s: &mut Session) -> Outcome {
     if vols.is_empty() {
         return s.say("No open volumes.").map_err(Stop::from);
     }
-    let Some(i) = s.choose("Select Volume", &vols)? else { return Ok(()) };
-    let volume = vols[i].clone();
+    // Entry 24: the one volume there is needs no question; of several the
+    // first is offered.
+    let volume = match vols.as_slice() {
+        [one] => one.clone(),
+        several => several[s.choose_default("Select Volume", &several.iter().map(String::as_str).collect::<Vec<_>>(), Some(0))?].clone(),
+    };
     let (mut page_level, mut extended) = (false, false);
     // NSFileSupportAImpl entry 9: "Normal scavenge?" with Y offered; the
     // options; what will be done; "Confirm" with Y offered, a no ending
@@ -333,18 +328,18 @@ fn scavenge(s: &mut Session) -> Outcome {
         return Ok(());
     }
     s.say(&format!("Scavenge started {}", log_date(crate::store::now_unix())))?;
-    s.say("Building data structures...")?;
-    if page_level {
-        s.say("Scavenging each page...")?;
+    // Entry 25: a stage ends with "done".
+    let stages = ["Scavenging directories...", "Building data structures...", "Rebuilding directories...", "Writing log..."];
+    for stage in page_level.then_some("Scavenging each page...").into_iter().chain(stages) {
+        s.say(&format!("{stage}done"))?;
     }
-    s.say("Scavenging directories...")?;
-    s.say("Rebuilding directories...")?;
-    s.say("Writing log...")?;
     match s.server.fs.scavenge(&volume, page_level, extended, &log_date) {
         Ok(r) => {
-            s.say("The scavenge was complete")?;
-            s.say(if r.problems.is_empty() { "No problems found." } else { "See scavenger log for problems found." })?;
+            s.say(&format!("{} files found.  ", r.files))?;
             s.say(&format!("Total elapsed time for scavenge: {}", format::elapsed(r.elapsed, format::Finest::Seconds)))?;
+            if r.problem_count() > 0 {
+                s.say("See scavenger log for problems found.")?;
+            }
             s.server.log("Scavenger", &format!("{volume} scavenged: {} problems.", r.problem_count()));
         }
         Err(e) => {
@@ -372,31 +367,29 @@ fn list_scavenger_logs(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-fn show_scavenger_log(s: &mut Session) -> Outcome {
-    let Some(logs) = scavenger_logs(s)? else { return Ok(()) };
-    let titles: Vec<String> = logs.iter().map(|l| l.title.clone()).collect();
-    // NSFileSupportBImpl entry 6.
-    let Some(i) = s.choose("Select Scavenger Log", &titles)? else { return Ok(()) };
-    match crate::volumes::read_log(&logs[i].path) {
-        Ok(text) => s.term.put(&text)?,
-        Err(_) => s.say("Show Scavenger Log aborted")?,
-    }
-    s.say("End of log.").map_err(Stop::from)
+/// Choose one of the logs, the latest offered (NSFileSupportBImpl entry 6).
+fn choose_log(s: &mut Session) -> Result<Option<crate::volumes::Log>, Stop> {
+    let Some(mut logs) = scavenger_logs(s)? else { return Ok(None) };
+    let titles: Vec<&str> = logs.iter().map(|l| l.title.as_str()).collect();
+    let i = s.choose_default("Select Scavenger Log", &titles, Some(titles.len() - 1))?;
+    Ok(Some(logs.swap_remove(i)))
 }
 
-fn delete_scavenger_log(s: &mut Session) -> Outcome {
-    let Some(logs) = scavenger_logs(s)? else { return Ok(()) };
-    let titles: Vec<String> = logs.iter().map(|l| l.title.clone()).collect();
-    for i in s.choose_many(&titles)? {
-        if !s.confirm(&format!("{}: Delete?", titles[i]))? {
-            continue;
-        }
-        match std::fs::remove_file(&logs[i].path) {
-            Ok(()) => s.say("done")?,
-            Err(_) => s.say("Command aborted.")?,
-        }
+fn show_scavenger_log(s: &mut Session) -> Outcome {
+    let Some(log) = choose_log(s)? else { return Ok(()) };
+    match crate::volumes::read_log(&log.path) {
+        Ok(text) => s.term.put(&text).map_err(Stop::from),
+        Err(_) => s.say("Show Scavenger Log aborted").map_err(Stop::from),
     }
-    Ok(())
+}
+
+/// Delete Scavenger Log (entry 16): the log chosen goes, without a word.
+fn delete_scavenger_log(s: &mut Session) -> Outcome {
+    let Some(log) = choose_log(s)? else { return Ok(()) };
+    match std::fs::remove_file(&log.path) {
+        Ok(()) => Ok(()),
+        Err(_) => s.say("Command aborted.").map_err(Stop::from),
+    }
 }
 
 fn show_backstop_log(s: &mut Session) -> Outcome {
@@ -739,6 +732,8 @@ fn sections() -> Vec<String> {
     v
 }
 
+/// Show Profile (UserProfileNSExecEditorImpl entries 18 and 20): section
+/// after section, "[Server]" and a line for each value.
 fn show_profile(s: &mut Session) -> Outcome {
     let list = sections();
     while let Some(i) = s.choose("Section to be shown", &list)? {
@@ -748,17 +743,13 @@ fn show_profile(s: &mut Session) -> Outcome {
             out.push_str(&format!("Server Version: {}\n", env!("CARGO_PKG_VERSION")));
         }
         for (entry, value) in s.server.prefix.section(section) {
-            let e = profile::find(section, entry);
-            let shown = match e.map(|e| e.kind) {
-                Some(Kind::Number { .. }) => value.parse::<u64>().map(format::number).unwrap_or(value),
-                _ => value,
-            };
-            out.push_str(&format!("{entry}: {shown}\n"));
-        }
-        if section == profile::SERVER {
-            for svc in s.server.prefix.active() {
-                out.push_str(&format!("Active Service: {}\n", svc.name()));
+            if entry == EXECUTIVES {
+                for svc in s.server.prefix.active() {
+                    out.push_str(&format!("Active Service: {}\n", svc.name()));
+                }
             }
+            let shown = if entry == "Network Number" { value.parse::<u64>().map(format::number).unwrap_or(value) } else { value };
+            out.push_str(&format!("{entry}: {shown}\n"));
         }
         out.push('\n');
         s.term.put(&out)?;
@@ -769,6 +760,12 @@ fn show_profile(s: &mut Session) -> Outcome {
 /// Entries read only when the server starts: the addresses it listens on.
 const AT_START: [&str; 3] = ["Executive Address", "Management Address", "ITS Address"];
 
+/// The entry of the Server section that its active services come before.
+const EXECUTIVES: &str = "Number of Remote Execs";
+
+/// Change Profile (UserProfileNSExecEditorImpl entries 15, 16, 14 and 19):
+/// each entry's value is offered to be changed; nothing left of it puts
+/// the entry back to what it is without one.
 fn change_profile(s: &mut Session) -> Outcome {
     let list = sections();
     let mut changed = false;
@@ -779,23 +776,26 @@ fn change_profile(s: &mut Session) -> Outcome {
         let labels: Vec<String> = entries.iter().map(|e| e.entry.to_string()).collect();
         while let Some(j) = s.choose("Entry to be changed", &labels)? {
             let e = entries[j];
+            let current = s.server.profile(e.section, e.entry);
             let value = match e.kind {
                 Kind::Choice(options) => {
                     let opts: Vec<String> = options.iter().map(|o| o.to_string()).collect();
-                    match s.choose(e.entry, &opts)? {
+                    let at = options.iter().position(|o| o.eq_ignore_ascii_case(&current));
+                    match s.choose_or_none(e.entry, &opts, at)? {
                         Some(k) => opts[k].clone(),
                         None => continue,
                     }
                 }
                 _ => loop {
-                    let typed = s.ask(e.entry)?;
+                    let typed = s.ask_default(e.entry, &current)?;
                     match profile::check(e.kind, &typed) {
+                        Err(_) if typed.trim().is_empty() => break e.default.to_string(),
                         Ok(v) => break v,
                         Err(why) => s.say(why)?,
                     }
                 },
             };
-            if s.server.prefix.set(e.section, e.entry, &value).is_ok() {
+            if value != current && s.server.prefix.set(e.section, e.entry, &value).is_ok() {
                 changed = true;
                 if AT_START.contains(&e.entry) && !later.contains(&e.entry) {
                     later.push(e.entry);
@@ -808,8 +808,6 @@ fn change_profile(s: &mut Session) -> Outcome {
         for entry in later {
             s.say(&format!("The new {entry} is used when the server is next started."))?;
         }
-    } else {
-        s.say("No changes made.")?;
     }
     Ok(())
 }
@@ -870,37 +868,3 @@ fn delete_token(s: &mut Session) -> Outcome {
     }
     Ok(())
 }
-
-// --- The working directory ---
-
-/// List Files: working-directory files matching a pattern, with dates.
-fn list_files(s: &mut Session) -> Outcome {
-    let pattern = s.ask_default("File List", "*")?;
-    for (name, t, _) in s.server.boot.list(&pattern) {
-        s.say(&format::file_line(&name, t))?;
-    }
-    Ok(())
-}
-
-fn delete_files(s: &mut Session) -> Outcome {
-    let pattern = s.ask("File List")?;
-    if pattern.is_empty() {
-        return Ok(());
-    }
-    let files = s.server.boot.list(&pattern);
-    let (mut n, mut pages) = (0, 0);
-    for (name, _, bytes) in files {
-        s.term.put(&format!("Deleting {name} ... "))?;
-        match std::fs::remove_file(s.server.boot.dir().join(&name)) {
-            Ok(()) => {
-                s.say("done")?;
-                n += 1;
-                pages += bytes.div_ceil(512) + 1;
-            }
-            Err(e) => s.say(&format!("not deleted: {e}"))?,
-        }
-    }
-    s.say(&format!("{n} file(s), {pages} disk pages deleted."))?;
-    Ok(())
-}
-

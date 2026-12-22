@@ -245,17 +245,12 @@ pub fn log_line(unix: i64, source: &str, message: &str) -> String {
     format!("{}  {}", local_date(unix), event(source, message))
 }
 
-const FULL_MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-/// `December 5, 1984 13:23:11`, as file listings show a file's date.
-pub fn long_date(t: DateTime) -> String {
-    format!("{} {}, {} {:02}:{:02}:{:02}", FULL_MONTHS[t.month as usize - 1], t.day, t.year, t.hour, t.minute, t.second)
-}
-
-/// A file listing's line: the name, then its date in a column.
+/// A file listing's line: the name, then its date at column 35
+/// (SCSFileMgmtImpl entry 60).
 pub fn file_line(name: &str, unix: i64) -> String {
-    let t = DateTime::from_unix(unix + crate::time::host_utc_offset());
-    format!("{name:<32}{}", long_date(t))
+    let mut line = name.to_string();
+    super::fs::to_column(&mut line, 35);
+    line + &local_date(unix)
 }
 
 /// The smallest unit a length of time is told in.
