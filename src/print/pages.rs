@@ -58,11 +58,23 @@ pub struct Sheet<'a> {
     pub detail: Detail,
 }
 
+/// A line broken after every `width` characters.
+fn broken(line: &str, width: usize) -> Vec<String> {
+    let chars: Vec<char> = line.chars().collect();
+    chars.chunks(width).map(|c| c.iter().collect()).collect()
+}
+
+/// The characters of a break page's line that fit between its rules, and
+/// the most lines the document's name or the message takes.
+const BREAK_WIDTH: usize = 60;
+const BREAK_LINES: usize = 4;
+
 /// Drongo's own break page: whom a document is for and what it is called
 /// (terse), and when, where and how much was printed (verbose), over the
 /// sender's message.
 pub fn break_page(s: &Sheet, paper: Paper) -> Vec<u8> {
-    let mut lines = vec![format!("Document: {}", s.document)];
+    let short = |line: &str| -> Vec<String> { broken(line, BREAK_WIDTH).into_iter().take(BREAK_LINES).collect() };
+    let mut lines = short(&format!("Document: {}", s.document));
     if s.detail == Detail::Verbose {
         if s.sender != s.recipient {
             lines.push(format!("Sender: {}", s.sender));
@@ -84,7 +96,7 @@ pub fn break_page(s: &Sheet, paper: Paper) -> Vec<u8> {
             y -= 40;
         }
         let m = rect(m, 75, y, 700, 6);
-        if s.message.is_empty() { m } else { text(m, "Modern", 14, 100, y - 50, s.message) }
+        (50..).step_by(25).zip(short(s.message)).fold(m, |m, (down, l)| text(m, "Modern", 14, 100, y - down, &l))
     })
 }
 
@@ -156,8 +168,7 @@ pub fn error_page(s: &Sheet, detail: Detail, paper: Paper) -> Vec<u8> {
     let mut lines: Vec<String> = Vec::new();
     let mut unreported = [0usize; 5];
     for (c, e) in entries {
-        let chars: Vec<char> = e.chars().collect();
-        let wrapped = chars.chunks(ERROR_WIDTH).map(|c| c.iter().collect::<String>());
+        let wrapped = broken(&e, ERROR_WIDTH);
         if lines.len() + wrapped.len() > ERROR_LINES {
             unreported[c as usize] += 1;
         } else {
@@ -314,6 +325,13 @@ mod tests {
         assert!(says(&terse, "Read this first") && says(&terse, "Becky Thatcher") && !says(&terse, "Pages per copy"));
         assert!(says(&verbose, "Pages per copy: 3") && says(&verbose, "Copies: 2") && !says(&verbose, "Read this first"));
         assert_eq!((pages_with_ink(&terse), pages_with_ink(&verbose)), (1, 1));
+    }
+
+    #[test]
+    fn a_long_name_goes_on_below_instead_of_past_the_break_page_s_rules() {
+        let name = "Message #1 from {ksp:home:chaos}<view tester>mail>active.mail;1";
+        let master = break_page(&Sheet { document: name, ..sheet("", &[], Detail::Terse) }, Paper::LETTER);
+        assert!(says(&master, "Document: Message #1 from {ksp:home:chaos}<view tester>mail>") && says(&master, "active.mail;1") && !says(&master, name));
     }
 
     #[test]
