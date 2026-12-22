@@ -792,6 +792,15 @@ const XNS_TIME_SOCKET: u16 = 8;
 const RIP_REQUEST: u16 = 1;
 const RIP_RESPONSE: u16 = 2;
 const PEX_CLIENT_TIME: u16 = 1;
+/// What a Time Protocol version 2 packet asks: a workstation the time, or
+/// another time server the time to set its clock by.
+const TIME_REQUEST: u16 = 1;
+const INTERNAL_TIME_REQUEST: u16 = 11;
+/// How far the clock given may be off, in milliseconds.
+const TIME_TOLERANCE: u16 = 10;
+/// Time servers follow the clock with the highest version: 0 is one nobody
+/// has set, and each setting by hand counts one up.
+const CLOCK_VERSION: u16 = 1;
 /// 1968-01-01 in seconds since 1901: a time server's clock before this is not valid.
 const WEDGED_BEFORE: u32 = 0x7e05_9280;
 
@@ -860,14 +869,12 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
     }
     let client_type = u16::from_be_bytes([payload[4], payload[5]]);
     let old = ptype == IDP_OLD_PEX && client_type == PEX_CLIENT_TIME;
-    if !old
-        && (payload.len() < 10
-            || client_type != PEX_CLIENT_TIME
-            || u16::from_be_bytes([payload[6], payload[7]]) != 2
-            || u16::from_be_bytes([payload[8], payload[9]]) != 1)
-    {
-        return None;
-    }
+    let word = |at: usize| payload.get(at..at + 2).map(|w| u16::from_be_bytes([w[0], w[1]]));
+    let internal = match (old, client_type, word(6), word(8)) {
+        (true, ..) | (_, PEX_CLIENT_TIME, Some(2), Some(TIME_REQUEST)) => false,
+        (_, PEX_CLIENT_TIME, Some(2), Some(INTERNAL_TIME_REQUEST)) => true,
+        _ => return None,
+    };
 
     let t = (store::now_unix() + clock_offset + SECONDS_1901_TO_1970) as u32;
     // A time server whose clock reads before 1968 is wedged: it answers
@@ -885,13 +892,19 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
         // DST start/end (none), three spare words.
         body.extend_from_slice(&t.to_be_bytes());
         body.extend_from_slice(&[0u8; 12]);
+    } else if internal {
+        // SDS 14 GVDS TimeServerImpl.HandleInternalTimeRequest: version 2,
+        // type 12, the time, how far it may be off, the clock's version.
+        for w in [2u16, INTERNAL_TIME_REQUEST + 1, (t >> 16) as u16, t as u16, 0, TIME_TOLERANCE, 0, CLOCK_VERSION] {
+            body.extend_from_slice(&w.to_be_bytes());
+        }
     } else {
         // Time Protocol v2 response: version 2, type 2 (response), time,
         // the zone (west 0, east 1; hours, minutes), the daylight time
-        // days, accuracy known (1), tolerance 10 ms.
+        // days, accuracy known (1), the tolerance.
         let z = zone.unwrap_or(time::Zone { east_minutes: 0, dst_start: 0, dst_end: 0 });
         let (east, hours, minutes) = z.parts();
-        for w in [2u16, 2, (t >> 16) as u16, t as u16, u16::from(east), u16::from(hours), u16::from(minutes), z.dst_start, z.dst_end, 1, 0, 10] {
+        for w in [2u16, 2, (t >> 16) as u16, t as u16, u16::from(east), u16::from(hours), u16::from(minutes), z.dst_start, z.dst_end, 1, 0, TIME_TOLERANCE] {
             body.extend_from_slice(&w.to_be_bytes());
         }
     }

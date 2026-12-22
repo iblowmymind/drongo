@@ -539,6 +539,29 @@ fn a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it() {
     assert!(ask(&broadcast, before_1968).is_none());
 }
 
+/// SDS 14 `TimeServerImpl.HandleInternalTimeRequest`: another time server
+/// that surveys the network gets the time with its error and version, so
+/// that it can set its clock by this one.
+#[test]
+fn another_time_server_can_set_its_clock_by_this_one() {
+    let mut p = vec![0u8; 40];
+    p[2..4].copy_from_slice(&40u16.to_be_bytes());
+    p[5] = IDP_PEX;
+    p[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
+    p[18..24].copy_from_slice(&[0xff; 6]);
+    p[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
+    p[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
+    p[36..38].copy_from_slice(&2u16.to_be_bytes());
+    p[38..40].copy_from_slice(&INTERNAL_TIME_REQUEST.to_be_bytes());
+    let reply = xns_rip_or_time(&p, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).expect("a time server answers another");
+    let long = |i: usize| i64::from(u32::from_be_bytes([reply[i], reply[i + 1], reply[i + 2], reply[i + 3]]));
+    assert_eq!((reply.len(), long(36)), (30 + 6 + 16, 0x0002_000c), "version 2, type 12");
+    assert!((long(40) - SECONDS_1901_TO_1970 - store::now_unix()).abs() <= 1);
+    assert_eq!((long(44), long(48)), (10, 1), "10 ms off at most, and set once");
+    p[39] = 5;
+    assert!(xns_rip_or_time(&p, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).is_none(), "nobody resets it without credentials");
+}
+
 /// Whatever a guest puts on the wire, the servers stay up: a frame that
 /// made a server panic would end the thread every later frame goes to,
 /// and the machine would be off the network until it was reset.

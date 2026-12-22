@@ -1,116 +1,116 @@
 # function	copies	status	note
-TimeServerMessagesImpl.TimeServerMessagesImpl	sds14	todo	module read: admin texts 0-16; the start-up LTP survey (CheckLTPData) not done
-TimeServerMessagesImpl.GetMessageHandle	sds14	todo	module read: admin texts 0-16; the start-up LTP survey (CheckLTPData) not done
-TimeServerMessagesImpl.DeleteMessages	sds14	todo	module read: admin texts 0-16; the start-up LTP survey (CheckLTPData) not done
-TimeServerMessagesImpl.Init	sds14	todo	module read: admin texts 0-16; the start-up LTP survey (CheckLTPData) not done
-TimeServerImpl.TimeServerImpl	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.CreateServer	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.InsertTime	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.DeleteServer	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.GetClockDrift	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.SetClockDrift	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.GetClockError	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.GetOldTimeRequests	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.GetTimeRequests	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.SetClockError	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.SetClockWobble	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.Start	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.StartReset	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.Status	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.Stop	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleInternalTimeRequest	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleNoteNewVersion	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleResetRequest	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleStartRequest	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleStatisticsRequest	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleStopRequest	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleTimeRequest	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.ConstructStatisticsReply	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.ReadValidTime	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.Reset	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.ResetProcess	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.WedgeServer	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.WedgeServerEntry	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.UnWedgeServer	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.TimeServer	sds14,sds12~	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.CopyLTParms	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.DisplayAdminMsg	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.AppendToOutput	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.ComposeAppendAndFreeArgs	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.FreeArgs	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.BuildIntegerArg	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.BuildHostIdArg	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.BuildLTPArgs	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.EqualLTP	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.CheckLTPData	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.EqualHostIDs	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.GetNetworkLTP	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.CollectReplies	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.Wait	sds14	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerLogDummy.TimeServerLogDummy	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.StartLogging	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.StopLogging	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.LogClockChange	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.LogInconsistancy	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.LogReset	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.LogStop	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.LogStart	sds14,sds12	todo	module n/a: seven empty logging procedures
-TimeServerClockImpl.TimeServerClockImpl	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.AdjustClock	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.UpVersion	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.GetParameters	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Read	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.ResetClock	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.ResyncNow	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SetParameters	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Start	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Stop	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.AdjustClockEntry	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.CheckForConsistency	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.MarkInconsistent	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.ClockSlipping	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.GetClockSlippingDelta	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.UnixAdjTime	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.PostMessage	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.PostHopCountAndNet	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.PostAdjustDelta	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.PostTimeDelta	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.CollectRepliesForReset	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.CollectRepliesForTimeRequest	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.HandleRepliesForReset	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.MaxVersion	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.HandleRepliesForTimeRequest	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.EqualHostIDs	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.ErrorInternal	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Init	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Random	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.RequestTime	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SelectNetworkNumber	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Continue	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.ExpandNetArray	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.GetHops	sds14,sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.RandomIndex	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SendNewVersionNote	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.dummyProc	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SendTimeRequest	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SurveyorProcess	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.TimeDelta	sds14,sds12~	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.TimeLastSet	sds14,sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Wait	sds14	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerImpl.TimeServerImpl@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.CreateServer@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.DeleteServer@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.GetClockError@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleInternalTimeRequest@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleNoteNewVersion@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.HandleTimeRequest@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.Wait@sds12	sds12	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerClockImpl.ResetClock@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.MarkInconsistent@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.PostAdjustDelta@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.PostTimeDelta@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Random@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SelectNetworkNumber@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.ExpandNetArray@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.SurveyorProcess@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.Wait@sds12	sds12	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
+TimeServerMessagesImpl.TimeServerMessagesImpl	sds14	glue	module start of the 18 administrator texts
+TimeServerMessagesImpl.GetMessageHandle	sds14	glue	gives the handle to texts 0 to 17
+TimeServerMessagesImpl.DeleteMessages	sds14	glue	lets the message file go
+TimeServerMessagesImpl.Init	sds14	glue	registers texts 0 to 17 with the message package
+TimeServerImpl.TimeServerImpl	sds14	glue	module start: monitors, conditions and the server's record
+TimeServerImpl.CreateServer	sds14	differs	opens the clock and forks the server in state running, after a survey of other servers' local parameters; Drongo answers as soon as the service is started and takes its parameters from the profile's Time Zone
+TimeServerImpl.InsertTime	sds14,sds12~	differs	an administrator sets the clock (AdjustClock, version one up); Drongo keeps the host's clock and moves what it gives by `ClockOffset`
+TimeServerImpl.DeleteServer	sds14	differs	aborts the server process and closes the socket; Drongo's service is a flag, `xns_time`, looked at for each packet
+TimeServerImpl.GetClockDrift	sds14,sds12~	differs	1000 ms a day unless set; the host keeps Drongo's clock, so nothing drifts from it
+TimeServerImpl.SetClockDrift	sds14,sds12~	differs	sets how far the clock may drift a day; no such number in Drongo
+TimeServerImpl.GetClockError	sds14	differs	the clock's present error, all ones when never set; Drongo always says `TIME_TOLERANCE`
+TimeServerImpl.GetOldTimeRequests	sds14,sds12~	differs	count of requests in the old form, for the desktop's status sheet; Drongo logs each answer instead of counting
+TimeServerImpl.GetTimeRequests	sds14,sds12~	differs	count of version 2 requests, as above for the new form; not counted
+TimeServerImpl.SetClockError	sds14,sds12~	differs	sets the error by hand; Drongo's is fixed
+TimeServerImpl.SetClockWobble	sds14,sds12~	differs	1000 ms over the first hour after a setting unless set; not kept
+TimeServerImpl.Start	sds14,sds12~	differs	state running, noted on the clock; Drongo starts the service from the Executive, not here
+TimeServerImpl.StartReset	sds14,sds12~	differs	forks a process that sets the clock from other servers again; Drongo never sets the host's clock
+TimeServerImpl.Status	sds14,sds12~	differs	started, stopped or resetting; Drongo has started and stopped only
+TimeServerImpl.Stop	sds14,sds12~	differs	state stopped and no more answers; the same silence comes of `xns_time` being false
+TimeServerImpl.HandleInternalTimeRequest	sds14	fixed	version 2, type 11 from another time server: version 2, type 12, the time, its error and the clock's version, and nothing for a broadcast while the clock is invalid; Drongo gave no answer (test another_time_server_can_set_its_clock_by_this_one)
+TimeServerImpl.HandleNoteNewVersion	sds14	differs	type 13 tells of a clock set by hand elsewhere, and the server sets its own by it at once; Drongo follows the host, so it is not answered (SDS answers nothing either)
+TimeServerImpl.HandleResetRequest	sds14,sds12~	differs	type 5, only when not broadcast, sets the clock from the network again without any credentials; not answered (test another_time_server_can_set_its_clock_by_this_one)
+TimeServerImpl.HandleStartRequest	sds14,sds12~	differs	type 9 starts the service for whoever sends it; Drongo takes starting only from a logged-on administrator
+TimeServerImpl.HandleStatisticsRequest	sds14,sds12~	differs	type 3 gives a caller the counts and when and by whom the clock was last set; Drongo has none of these to give
+TimeServerImpl.HandleStopRequest	sds14,sds12~	differs	type 7 stops the service for whoever sends it; Drongo takes stopping only from a logged-on administrator
+TimeServerImpl.HandleTimeRequest	sds14	match	version 2, type 2, time, zone, daylight days, tolerance known and tolerance, in that order; quiet to a broadcast while wedged: `xns_rip_or_time` (tests xns_rip_and_time_v1_v2_responses, a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it)
+TimeServerImpl.ConstructStatisticsReply	sds14,sds12~	differs	the 32 bytes of a type 4 reply; not sent
+TimeServerImpl.ReadValidTime	sds14	match	a time under 0x7E059280 wedges the server and a later good one frees it: `WEDGED_BEFORE`, looked at in each answer; the administrator's messages 4 and 5 are a log line
+TimeServerImpl.Reset	sds14,sds12~	differs	asks the clock to find the time from other servers; Drongo's comes from the host
+TimeServerImpl.ResetProcess	sds14,sds12~	differs	runs Reset in state resetting, then puts running back; no such state
+TimeServerImpl.WedgeServer	sds14,sds12~	match	marks the clock invalid from outside the monitor; Drongo keeps no mark, the clock itself is tested against `WEDGED_BEFORE`
+TimeServerImpl.WedgeServerEntry	sds14,sds12~	match	as WedgeServer under the lock, saying so once; Drongo logs each broadcast it leaves unanswered
+TimeServerImpl.UnWedgeServer	sds14	match	a valid clock answers broadcasts again; so does Drongo by the next packet, with nothing to undo
+TimeServerImpl.TimeServer	sds14,sds12~	match	socket 8, Packet Exchange client type 1; other types and short packets are dropped, as `xns_rip_or_time` does; the old Pilot form is answered there too
+TimeServerImpl.CopyLTParms	sds14	glue	copies the zone and daylight days from one record to another
+TimeServerImpl.DisplayAdminMsg	sds14	differs	posts texts to the GlobalView desktop; Drongo's administrators read the server log
+TimeServerImpl.AppendToOutput	sds14	glue	adds one text to the message being built
+TimeServerImpl.ComposeAppendAndFreeArgs	sds14	glue	fills a text's arguments, adds it, frees them
+TimeServerImpl.FreeArgs	sds14	glue	frees composed arguments
+TimeServerImpl.BuildIntegerArg	sds14	glue	makes a decimal argument
+TimeServerImpl.BuildHostIdArg	sds14	glue	makes a processor number argument
+TimeServerImpl.BuildLTPArgs	sds14	glue	makes the zone and daylight arguments of the conflict texts
+TimeServerImpl.EqualLTP	sds14	differs	whether two servers' zones and daylight days agree; only the start-up survey asks
+TimeServerImpl.CheckLTPData	sds14	differs	warns when this server's local parameters are missing or differ from the network's, and takes the network's; Drongo keeps its own Time Zone and does not survey
+TimeServerImpl.EqualHostIDs	sds14	glue	compares two processor numbers
+TimeServerImpl.GetNetworkLTP	sds14	differs	broadcasts a time request at start and waits 60 s for others' parameters; not sent by Drongo
+TimeServerImpl.CollectReplies	sds14	differs	keeps the survey's replies and the first server that disagrees; no survey in Drongo
+TimeServerImpl.Wait	sds14	glue	sleeps some seconds
+TimeServerLogDummy.TimeServerLogDummy	sds14,sds12	glue	module start of the empty log
+TimeServerLogDummy.StartLogging	sds14,sds12	glue	empty in both versions
+TimeServerLogDummy.StopLogging	sds14,sds12	glue	empty: nothing was opened
+TimeServerLogDummy.LogClockChange	sds14,sds12	glue	empty: a changed clock goes unrecorded
+TimeServerLogDummy.LogInconsistancy	sds14,sds12	glue	empty: a clock at odds goes unrecorded
+TimeServerLogDummy.LogReset	sds14,sds12	glue	empty: a reset goes unrecorded
+TimeServerLogDummy.LogStop	sds14,sds12	glue	empty: a stop goes unrecorded
+TimeServerLogDummy.LogStart	sds14,sds12	glue	empty: a start goes unrecorded
+TimeServerClockImpl.TimeServerClockImpl	sds14,sds12~	glue	module start: drift, wobble and version 0
+TimeServerClockImpl.AdjustClock	sds14,sds12~	differs	slews the UNIX clock by a delta an administrator gave and tells the network; Drongo's `ClockOffset` moves only what it gives
+TimeServerClockImpl.UpVersion	sds14,sds12~	differs	the version after a setting by hand, one up; Drongo's is always `CLOCK_VERSION`
+TimeServerClockImpl.GetParameters	sds14,sds12~	differs	drift, wobble and error for the status sheet; none kept
+TimeServerClockImpl.Read	sds14,sds12~	match	the time with its error and version, in one look at the clock; `xns_rip_or_time` reads the host's clock once for each answer
+TimeServerClockImpl.ResetClock	sds14	differs	asks the network for the time and sets the clock by the best reply; the host's clock is not Drongo's to set
+TimeServerClockImpl.ResyncNow	sds14,sds12~	differs	wakes the surveyor early; no surveyor
+TimeServerClockImpl.SetParameters	sds14,sds12~	differs	sets drift, wobble or error; none kept
+TimeServerClockImpl.Start	sds14,sds12~	differs	forks the surveyor and reads the UNIX clock; Drongo has only the reading
+TimeServerClockImpl.Stop	sds14,sds12~	differs	aborts the surveyor; none to abort
+TimeServerClockImpl.AdjustClockEntry	sds14,sds12~	differs	takes a time of a higher version, or of the same with a smaller error, and refuses to go back over four hours; Drongo takes no time from others
+TimeServerClockImpl.CheckForConsistency	sds14,sds12~	differs	compares a reply's interval with this clock's and marks it when they do not meet; no replies are collected
+TimeServerClockImpl.MarkInconsistent	sds14	differs	counts and logs a clock at odds; no such count
+TimeServerClockImpl.ClockSlipping	sds14,sds12~	differs	whether adjtime is still slewing; Drongo never slews
+TimeServerClockImpl.GetClockSlippingDelta	sds14,sds12~	differs	what is left to slew, as the Adjust Time Tool asks; always nothing here
+TimeServerClockImpl.UnixAdjTime	sds14,sds12~	differs	adjtime by at most 2147 s at a time; Drongo leaves the host's clock to the host
+TimeServerClockImpl.PostMessage	sds14,sds12~	glue	debugging line on the desktop
+TimeServerClockImpl.PostHopCountAndNet	sds14,sds12~	glue	debugging line: the network surveyed and its hops
+TimeServerClockImpl.PostAdjustDelta	sds14	glue	debugging line: the delta slewed
+TimeServerClockImpl.PostTimeDelta	sds14	glue	debugging line: the difference found
+TimeServerClockImpl.CollectRepliesForReset	sds14,sds12~	differs	the best reply to a reset's broadcasts; none sent
+TimeServerClockImpl.CollectRepliesForTimeRequest	sds14,sds12~	differs	the replies to a survey, 1000 ms added to each error for the way; none sent
+TimeServerClockImpl.HandleRepliesForReset	sds14,sds12~	match	takes type 12, version 2, time, error and version as Drongo's answer has them (test another_time_server_can_set_its_clock_by_this_one); the picking is SDS's own
+TimeServerClockImpl.MaxVersion	sds14,sds12~	differs	the higher of two clock versions; Drongo knows one
+TimeServerClockImpl.HandleRepliesForTimeRequest	sds14,sds12~	match	the same reply read by the hourly survey, a higher version winning: `CLOCK_VERSION` 1 beats a clock nobody set, 0, and yields to one set later
+TimeServerClockImpl.EqualHostIDs	sds14,sds12~	glue	tells this server's own reply from others'
+TimeServerClockImpl.ErrorInternal	sds14,sds12~	differs	error when set, plus drift for the time since, plus wobble in the first hour; Drongo's host keeps its clock, so `TIME_TOLERANCE` stays 10 ms
+TimeServerClockImpl.Init	sds14,sds12~	glue	takes the socket and the processor number
+TimeServerClockImpl.Random	sds14	glue	random number seeded by clock and address
+TimeServerClockImpl.RequestTime	sds14,sds12~	differs	broadcasts type 11 and waits 60 s; Drongo only answers it
+TimeServerClockImpl.SelectNetworkNumber	sds14	differs	picks a network by its hops to survey next; no survey
+TimeServerClockImpl.Continue	sds14,sds12~	glue	goes on with the routing table's next network
+TimeServerClockImpl.ExpandNetArray	sds14	glue	grows the list of networks
+TimeServerClockImpl.GetHops	sds14,sds12	glue	hops to a network from the router
+TimeServerClockImpl.RandomIndex	sds14,sds12~	glue	a random place in the list of networks
+TimeServerClockImpl.SendNewVersionNote	sds14,sds12~	differs	broadcasts type 13 after a setting by hand; changing the Clock Offset is not told to others, which find it at their next survey
+TimeServerClockImpl.dummyProc	sds14,sds12~	glue	empty
+TimeServerClockImpl.SendTimeRequest	sds14,sds12~	differs	one type 11 packet to a network; not sent by Drongo
+TimeServerClockImpl.SurveyorProcess	sds14	differs	every quarter hour and more, surveys one network and sets the clock by it; Drongo's host has its own time source
+TimeServerClockImpl.TimeDelta	sds14,sds12~	glue	signed difference of two times
+TimeServerClockImpl.TimeLastSet	sds14,sds12	differs	when the clock was last set, for the statistics; not kept
+TimeServerClockImpl.Wait	sds14	glue	waits on the surveyor's condition
+TimeServerImpl.TimeServerImpl@sds12	sds12	glue	SDS 12's module start, without the message texts
+TimeServerImpl.CreateServer@sds12	sds12	differs	SDS 12 starts without the survey of local parameters, which is how Drongo starts; the clock and process as in SDS 14
+TimeServerImpl.DeleteServer@sds12	sds12	differs	SDS 12 only aborts and joins its process; Drongo's flag again
+TimeServerImpl.GetClockError@sds12	sds12	differs	the error of SDS 12's clock record; fixed in Drongo
+TimeServerImpl.HandleInternalTimeRequest@sds12	sds12	fixed	SDS 12 answers broadcasts whatever its clock says, SDS 14 not before 1968; Drongo does as SDS 14 (test another_time_server_can_set_its_clock_by_this_one)
+TimeServerImpl.HandleNoteNewVersion@sds12	sds12	differs	as SDS 14, the new version compared without the lock; not acted on
+TimeServerImpl.HandleTimeRequest@sds12	sds12	differs	SDS 12 reads the local parameters each time and is silent without them; Drongo's are always there, and so always answers
+TimeServerImpl.Wait@sds12	sds12	glue	SDS 12's sleep
+TimeServerClockImpl.ResetClock@sds12	sds12	differs	SDS 12's reset, without the desktop's debugging lines; the host's clock stays the host's
+TimeServerClockImpl.MarkInconsistent@sds12	sds12	differs	SDS 12's count of clocks at odds; not kept either
+TimeServerClockImpl.PostAdjustDelta@sds12	sds12	glue	SDS 12's debugging line of a slew
+TimeServerClockImpl.PostTimeDelta@sds12	sds12	glue	SDS 12's debugging line of a difference
+TimeServerClockImpl.Random@sds12	sds12	glue	SDS 12's random number: the address alone, modulo 10
+TimeServerClockImpl.SelectNetworkNumber@sds12	sds12	differs	SDS 12's choice of a network to survey; no survey
+TimeServerClockImpl.ExpandNetArray@sds12	sds12	glue	SDS 12's growing of the list of networks
+TimeServerClockImpl.SurveyorProcess@sds12	sds12	differs	SDS 12's survey, its period from the simpler random number; Drongo's clock follows the host
+TimeServerClockImpl.Wait@sds12	sds12	glue	SDS 12's wait on the surveyor's condition

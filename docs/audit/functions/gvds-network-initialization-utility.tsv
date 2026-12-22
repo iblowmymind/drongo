@@ -1,42 +1,42 @@
 # function	copies	status	note
-GenesisUtilWinImpl.getnetworkid	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.setnetworkid	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.activateinr	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.str_to_bin	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.hex_digit	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.hex_val	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.a2i	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.GenesisUtilWinImpl	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.MakeShell	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.Transition	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.DestroyContext	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.MakeItems	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.DoLayout	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.DoApply	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.CheckGenesis	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.ApplyAnyChanges	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.SetReadOnly	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.Init	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilImpl.GenesisUtilImpl	sds14	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.UnformatNetworkNumber	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.Apply	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.Cleanup	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.ParseDomainName	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.StartCHDatabase	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.StartProc	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.AddDomain	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.DoAddDomain	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.AddOrgAndDomainToDatabase	sds14	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.FlushOrg	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.AddAdminAccess	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.AddUser	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.CHAdminSignalHandler	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilMessagesFileImpl.GenesisUtilMessagesFileImpl	sds14,sds12~	todo	module n/a: loads the external messages file (texts not on the CD)
-GenesisUtilMessagesFileImpl.GetGUMessageHandle	sds14,sds12	todo	module n/a: loads the external messages file (texts not on the CD)
-GenesisUtilMessagesFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external messages file (texts not on the CD)
-GenesisUtilWinImpl.a2i@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.MakeItems@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.DoLayout@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilWinImpl.SetReadOnly@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
-GenesisUtilImpl.GenesisUtilImpl@sds12	sds12	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
-GenesisUtilImpl.AddOrgAndDomainToDatabase@sds12	sds12	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilWinImpl.getnetworkid	sds14,sds12~	glue	reads the network number from the UNIX XNS driver
+GenesisUtilWinImpl.setnetworkid	sds14,sds12~	glue	writes the network number to the UNIX XNS driver; Drongo's is the profile's Network Number
+GenesisUtilWinImpl.activateinr	sds14,sds12~	glue	turns on routing in the UNIX XNS driver
+GenesisUtilWinImpl.str_to_bin	sds14,sds12~	glue	hexadecimal text to bytes
+GenesisUtilWinImpl.hex_digit	sds14,sds12~	glue	one hexadecimal digit
+GenesisUtilWinImpl.hex_val	sds14,sds12~	glue	two hexadecimal digits, "0x" skipped
+GenesisUtilWinImpl.a2i	sds14	glue	decimal text to a number
+GenesisUtilWinImpl.GenesisUtilWinImpl	sds14,sds12~	glue	module start of the window
+GenesisUtilWinImpl.MakeShell	sds14,sds12~	glue	the window; refused when CheckGenesis finds a Clearinghouse
+GenesisUtilWinImpl.Transition	sds14,sds12~	glue	the desktop menu follows the window
+GenesisUtilWinImpl.DestroyContext	sds14,sds12~	glue	frees the answers
+GenesisUtilWinImpl.MakeItems	sds14	differs	asks network number, Clearinghouse name, description, database size, domain and organization, organization password, then the administrator's name, password twice, description and home File Service; `dialog` asks them as a Services server does and leaves out the size (a database file has none) and the organization password (the owner's decision)
+GenesisUtilWinImpl.DoLayout	sds14	glue	lines the form's items up
+GenesisUtilWinImpl.DoApply	sds14,sds12~	match	applies once and then only shows: `run` refuses a prefix that has a name (test genesis_names_the_server_registers_its_administrator_and_runs_once)
+GenesisUtilWinImpl.CheckGenesis	sds14,sds12~	differs	refuses when any Clearinghouse answers on the network; genesis in Drongo runs before its server is on a network and names a domain of its own, so it does not look
+GenesisUtilWinImpl.ApplyAnyChanges	sds14,sds12~	differs	a database size that is no number is refused with text 14; Drongo has no size to ask
+GenesisUtilWinImpl.SetReadOnly	sds14	glue	the form after a successful Apply
+GenesisUtilWinImpl.Init	sds14,sds12~	glue	puts the tool on the desktop's menu
+GenesisUtilImpl.GenesisUtilImpl	sds14	glue	module start: heap and texts
+GenesisUtilImpl.UnformatNetworkNumber	sds14,sds12~	match	decimal first, then as the number's form says, and text 16 when neither reads: `parse_network` takes 9-999, 7777 and 3E8H (test network_numbers_are_read_in_every_form_services_and_sds_write)
+GenesisUtilImpl.Apply	sds14,sds12~	match	names, descriptions of at most 100, a password of 6 to 40, the home File Service, in this order, then database, domain, access and user: `check` and `run` (test genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); the server's name comes with its domain in one answer
+GenesisUtilImpl.Cleanup	sds14,sds12~	glue	logs off and frees the conversation
+GenesisUtilImpl.ParseDomainName	sds14,sds12~	match	exactly a domain and an organization with one colon; Drongo takes them from the server's three-part name, `qualify`
+GenesisUtilImpl.StartCHDatabase	sds14,sds12~	match	text 34 when the database does not open; Drongo's `run` gives the database's own error
+GenesisUtilImpl.StartProc	sds14,sds12~	match	a cold start of an empty database: `Database::open` on chs/config.db
+GenesisUtilImpl.AddDomain	sds14,sds12~	match	text 35 when the domain is not made; `run` gives the Clearinghouse's words for it
+GenesisUtilImpl.DoAddDomain	sds14,sds12~	match	a domain that is there already is no failure: `create_domain` leaves it be
+GenesisUtilImpl.AddOrgAndDomainToDatabase	sds14	differs	the organization, then the domain, and the organization taken away again if the domain fails; Drongo leaves it, since Apply is run again with it and `create_organization` takes one that is there
+GenesisUtilImpl.FlushOrg	sds14,sds12~	differs	takes the organization away again; not needed, as said at AddOrgAndDomainToDatabase
+GenesisUtilImpl.AddAdminAccess	sds14,sds12~	match	the administrator on the domain's and the organization's lists, already there being no failure: `set_acl` for both (test genesis_names_the_server_registers_its_administrator_and_runs_once)
+GenesisUtilImpl.AddUser	sds14,sds12~	match	the user's entry with description, both keys made from the password, then the user data with the home File Service: `add_user` (test genesis_names_the_server_registers_its_administrator_and_runs_once)
+GenesisUtilImpl.CHAdminSignalHandler	sds14,sds12~	glue	answers the database's questions while a step runs
+GenesisUtilMessagesFileImpl.GenesisUtilMessagesFileImpl	sds14,sds12~	glue	module start of the utility's texts
+GenesisUtilMessagesFileImpl.GetGUMessageHandle	sds14,sds12	glue	gives the utility's message handle
+GenesisUtilMessagesFileImpl.Init	sds14,sds12~	glue	registers the utility's texts 0 to 39
+GenesisUtilWinImpl.a2i@sds12	sds12	glue	SDS 12's decimal text to a number
+GenesisUtilWinImpl.MakeItems@sds12	sds12	differs	SDS 12's form, the same questions; the size and organization password not asked by `dialog`
+GenesisUtilWinImpl.DoLayout@sds12	sds12	glue	SDS 12's lining up of the form
+GenesisUtilWinImpl.SetReadOnly@sds12	sds12	glue	SDS 12's form after Apply
+GenesisUtilImpl.GenesisUtilImpl@sds12	sds12	glue	SDS 12's module start
+GenesisUtilImpl.AddOrgAndDomainToDatabase@sds12	sds12	differs	SDS 12's two steps with the same undoing; Drongo's `create_domain` can simply be run again

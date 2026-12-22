@@ -1,24 +1,24 @@
 # function	copies	status	note
-AdjustTimeToolMsgFileImpl.AdjustTimeToolMsgFileImpl	sds14,sds12~	todo	module n/a: loads the tool's external messages file
-AdjustTimeToolMsgFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the tool's external messages file
-AdjustTimeToolMsgFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the tool's external messages file
-AdjustTimeToolMsgFileImpl.Init	sds14,sds12~	todo	module n/a: loads the tool's external messages file
-AdjustTimeToolImpl.AdjustTimeToolImpl	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.MakeShell	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.TransitionProc	sds14,sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.FormLayout	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.MakeItems	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.SelectDirection	sds14,sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.AdjustTime	sds14	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.ForkAdjustClock	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.CheckSA	sds14	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.AddLogoffDependency	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.AddLogonDependency	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.GetClockSlippingDelta	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.UnixAdjTime	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.LogoffEvent	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.LogonEvent	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.PostMessage	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.PostAndConfirm	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.AdjustTime@sds12	sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
-AdjustTimeToolImpl.CheckSA@sds12	sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolMsgFileImpl.AdjustTimeToolMsgFileImpl	sds14,sds12~	glue	module start of the tool's texts
+AdjustTimeToolMsgFileImpl.DeleteMessages	sds14,sds12	glue	lets the tool's message file go
+AdjustTimeToolMsgFileImpl.GetMessageHandle	sds14,sds12	glue	gives the tool's message handle
+AdjustTimeToolMsgFileImpl.Init	sds14,sds12~	glue	registers the tool's texts 0 to 26
+AdjustTimeToolImpl.AdjustTimeToolImpl	sds14,sds12~	glue	module start: log-on events and the desktop's menu
+AdjustTimeToolImpl.MakeShell	sds14,sds12~	glue	the tool's window, one at a time
+AdjustTimeToolImpl.TransitionProc	sds14,sds12	glue	frees the window's items as it closes
+AdjustTimeToolImpl.FormLayout	sds14,sds12~	glue	places Direction, Delta and "seconds"
+AdjustTimeToolImpl.MakeItems	sds14,sds12~	glue	the form's items: Backward or Forward, a number, Adjust!
+AdjustTimeToolImpl.SelectDirection	sds14,sds12	glue	keeps the chosen direction
+AdjustTimeToolImpl.AdjustTime	sds14	differs	a delta of at most 1800 s, asked again when one is still being slewed; Drongo's Clock Offset in the Time profile takes any offset and holds at once, since it moves the answer and not a clock
+AdjustTimeToolImpl.ForkAdjustClock	sds14,sds12~	differs	slews the clock in its own process; Drongo saves the profile's Clock Offset
+AdjustTimeToolImpl.CheckSA	sds14	match	only a user on the access list of the server's domain, and not before the server is named; Drongo's profile editor asks for an enabled administrator
+AdjustTimeToolImpl.AddLogoffDependency	sds14,sds12~	glue	asks to hear of log-off
+AdjustTimeToolImpl.AddLogonDependency	sds14,sds12~	glue	asks to hear of log-on
+AdjustTimeToolImpl.GetClockSlippingDelta	sds14,sds12~	differs	what adjtime has left; nothing is slewed in Drongo
+AdjustTimeToolImpl.UnixAdjTime	sds14,sds12~	differs	adjtime itself; not called by Drongo
+AdjustTimeToolImpl.LogoffEvent	sds14,sds12~	glue	closes the window at log-off
+AdjustTimeToolImpl.LogonEvent	sds14,sds12~	glue	puts the tool on the menu at log-on
+AdjustTimeToolImpl.PostMessage	sds14,sds12~	glue	shows a text on the desktop
+AdjustTimeToolImpl.PostAndConfirm	sds14,sds12~	glue	shows a text and waits for Yes or No
+AdjustTimeToolImpl.AdjustTime@sds12	sds12	differs	SDS 12's form of the delta, the limit the same; Drongo's offset has no limit
+AdjustTimeToolImpl.CheckSA@sds12	sds12	match	SDS 12's check of the domain's access list; an enabled administrator in Drongo
