@@ -216,7 +216,8 @@ pub fn add_user(db: &chs::Database, user: &Name, password: &str, home: Option<&N
 }
 
 /// What kind of object a Clearinghouse entry is, by the first property
-/// it has in this list, and the property that holds its description.
+/// it has in this list, and the property that holds its description.  The
+/// names are the Services 11.2 Executive's.
 pub const KINDS: &[(u32, &str)] = &[
     (property::USER, "User"),
     (property::USER_GROUP, "Group"),
@@ -232,13 +233,23 @@ pub const KINDS: &[(u32, &str)] = &[
     (property::REMOTE_BATCH_SERVICE, "Remote Batch Service"),
     (property::BOOT_SERVICE, "Boot Service"),
     (property::GATEWAY_SERVICE, "Gateway Service"),
+    (property::COMMUNICATIONS_MONITORING_SERVICE, "Communications Monitoring Service"),
+    (property::DATA_BASE_SERVICE, "Data Base Service"),
+    (property::OUTPUT_SERVICE, "Output Service"),
+    (property::PASSTHRU_PRINT_SERVICE, "PassThru Print Service"),
+    (property::TELETEX_GATEWAY_SERVICE, "Teletex Gateway Service"),
     (property::MAIL_GATEWAY, "Mail Gateway"),
     (property::LIBRARIAN_SERVICE, "Librarian Service"),
     (property::ADOBE_SERVICE, "Adobe Service"),
     (property::AUTHENTICATION_SERVICE, "Authentication Service"),
-    (property::RS232C_PORT, "RS-232-C Port"),
+    (property::RS232C_PORT, "RS232C Port"),
+    (property::COMMUNICATIONS_INTERFACE_UNIT, "Communication Interface Unit"),
     (property::IBM3270_HOST, "IBM 3270 Host"),
-    (property::COMMUNICATIONS_INTERFACE_UNIT, "Communications Interface Unit"),
+    (property::SIEMENS_9750_HOST, "Siemens 9750 Host"),
+    (property::FUJITSU_6650_HOST, "Fujitsu 6650 Host"),
+    (property::HITACHI_560_HOST, "Hitachi 560 Host"),
+    (property::NEC_6300_HOST, "Nec 6300 Host"),
+    (property::UNIVAC_50_HOST, "Univac 50 Host"),
 ];
 
 /// An object's kind and the property holding its description, from the

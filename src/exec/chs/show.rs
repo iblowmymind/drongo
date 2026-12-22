@@ -8,57 +8,17 @@ use super::*;
 use crate::ecs::hosts::{Family, SERVICES_LANGUAGES};
 use crate::ecs::SPEEDS;
 use crate::xns::courier::{Malformed, Reader};
-
-/// A kind of object: the property that makes an object one (it holds the
-/// description) and what one is called.
-pub(super) struct Kind {
-    pub property: u32,
-    pub one: &'static str,
-}
-
-const fn kind(property: u32, one: &'static str) -> Kind {
-    Kind { property, one }
-}
-
-pub(super) static KINDS: &[Kind] = &[
-    kind(property::USER, "User"),
-    kind(property::USER_GROUP, "Group"),
-    kind(property::WORKSTATION, "Workstation"),
-    kind(property::SERVER, "Server"),
-    kind(property::CLEARINGHOUSE_SERVICE, "Clearinghouse Service"),
-    kind(property::FILE_SERVICE, "File Service"),
-    kind(property::PRINT_SERVICE, "Print Service"),
-    kind(property::MAIL_SERVICE, "Mail Service"),
-    kind(property::EXTERNAL_COMMUNICATIONS_SERVICE, "External Communication Service"),
-    kind(property::INTERACTIVE_TERMINAL_SERVICE, "Interactive Terminal Service"),
-    kind(property::INTERNETWORK_ROUTING_SERVICE, "Internetwork Routing Service"),
-    kind(property::REMOTE_BATCH_SERVICE, "Remote Batch Service"),
-    kind(property::BOOT_SERVICE, "Boot Service"),
-    kind(property::GATEWAY_SERVICE, "Gateway Service"),
-    kind(property::COMMUNICATIONS_MONITORING_SERVICE, "Communications Monitoring Service"),
-    kind(property::MAIL_GATEWAY, "Mail Gateway"),
-    kind(property::LIBRARIAN_SERVICE, "Librarian Service"),
-    kind(property::ADOBE_SERVICE, "Adobe Service"),
-    kind(property::AUTHENTICATION_SERVICE, "Authentication Service"),
-    kind(property::RS232C_PORT, "RS232C Port"),
-    kind(property::COMMUNICATIONS_INTERFACE_UNIT, "Communication Interface Unit"),
-    kind(property::IBM3270_HOST, "IBM 3270 Host"),
-    kind(property::SIEMENS_9750_HOST, "Siemens 9750 Host"),
-    kind(property::FUJITSU_6650_HOST, "Fujitsu 6650 Host"),
-    kind(property::HITACHI_560_HOST, "Hitachi 560 Host"),
-    kind(property::NEC_6300_HOST, "Nec 6300 Host"),
-    kind(property::UNIVAC_50_HOST, "Univac 50 Host"),
-];
+use crate::xns::KINDS;
 
 /// What an object with `property` is called.
 pub(super) fn name_of_kind(property: u32) -> &'static str {
-    KINDS.iter().find(|k| k.property == property).map_or("object", |k| k.one)
+    KINDS.iter().find(|(p, _)| *p == property).map_or("object", |(_, one)| one)
 }
 
 /// The kinds an object is of.
 fn kinds_of(s: &Session, n: &Name) -> Vec<&'static str> {
     let props = s.server.chs.properties(n).map(|(_, p)| p).unwrap_or_default();
-    KINDS.iter().filter(|k| props.contains(&k.property)).map(|k| k.one).collect()
+    KINDS.iter().filter(|(p, _)| props.contains(p)).map(|(_, one)| *one).collect()
 }
 
 /// The first kind an object is of.

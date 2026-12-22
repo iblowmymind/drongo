@@ -92,8 +92,15 @@ pub mod property {
     pub const FUJI_HOST_DATA: u32 = 60;
     pub const ASSOCIATED_WORKSTATION: u32 = 30005;
     pub const USER_PASSWORD: u32 = 20101;
-    /// The Services 10 Boot Service and others with no CHEntries name.
-    pub const BOOT_SERVICE: u32 = 10025;
+    /// Services with no CHEntries name; Services 11.2's Clearinghouse
+    /// lists, shows and names them by these (`ChSvcTop`'s commands,
+    /// `ChSvcUtilities` entry 12).
+    pub const TELETEX_GATEWAY_SERVICE: u32 = 10015;
+    pub const BOOT_SERVICE: u32 = 10026;
+    pub const OUTPUT_SERVICE: u32 = 10028;
+    pub const PASSTHRU_PRINT_SERVICE: u32 = 10034;
+    pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10035;
+    pub const DATA_BASE_SERVICE: u32 = 10036;
     /// A Services server itself: Services 11.2 registers every server
     /// with it (SelfRegImpl, called from NSNameImpl with 10024), and
     /// GlobalView's Remote System Administration lists the objects that
@@ -112,11 +119,6 @@ pub mod property {
     /// capabilities.  One word: 0 extended, 1 color, 2 both.  No CHEntries
     /// file names it; SDS 12 and 14's Print Service never set it.
     pub const PRINT_SERVICE_EXTENDED_SUPPORT: u32 = 20037;
-    /// Its value for a printer with color.
-    pub const EXTENDED_SUPPORT_COLOR: u16 = 1;
-    /// Drongo's number for the Communications Monitoring Service, which
-    /// Services 11 names but no CHEntries list numbers.
-    pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;
     /// The workarounds a machine needs (`workstation::Workaround`): a
     /// sequence of names.  Drongo's own, far from every number Xerox gave
     /// out, so that clients pass over it as any they don't know.

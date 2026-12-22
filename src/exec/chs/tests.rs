@@ -430,11 +430,9 @@ fn a_user_who_is_not_confirmed_is_asked_for_again_with_the_home_file_service_kep
 }
 
 #[test]
-fn a_new_name_or_password_takes_only_ascii_and_latin_letters() {
-    use super::{refusal, Typed, NOT_ASCII, REFUSED};
-    assert_eq!(refusal("Ren\u{e9}e", Typed::New), None);
-    assert_eq!(refusal("\u{6771}\u{4eac}", Typed::New), Some(NOT_ASCII));
-    assert_eq!(refusal("\u{6771}\u{4eac}", Typed::Name), None, "one that is there already may be named");
+fn a_new_name_may_not_begin_or_end_with_a_blank() {
+    use super::{refusal, Typed, REFUSED};
+    assert_eq!(refusal("Crew Two", Typed::New), None);
     assert!(refusal(" Crew", Typed::New).is_some() && refusal("Crew :Drongo", Typed::New).is_some());
     assert_eq!(refusal("Cr*w", Typed::New), Some(REFUSED));
 }
@@ -474,4 +472,29 @@ fn a_problem_without_words_for_users_is_told_by_its_code() {
     use crate::chs::{ArgumentProblem, Error, Which};
     let e = Error::Argument(ArgumentProblem::IllegalProperty, Which::Second);
     assert_eq!(super::problem(&e), "Clearinghouse problem.  Code = [illegalPropertyID, second]");
+}
+
+/// The numbers are Services 11.2's own (`ChSvcTop` entries 43, 93, 40, 42,
+/// 39 and 35 and the texts it registers them with).
+#[test]
+fn services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearinghouse_uses() {
+    let srv = server("numbers");
+    let mut keys = "clearinghouse\r".to_string();
+    let kinds = [
+        (10026, "Boot Service"),
+        (10028, "Output Service"),
+        (10034, "PassThru Print Service"),
+        (10035, "Communications Monitoring Service"),
+        (10036, "Data Base Service"),
+        (10015, "Teletex Gateway Service"),
+    ];
+    for (n, kind) in kinds {
+        let object = srv.chs.create_object(&crate::chs::Name::new(&format!("One {n}"), "Drongo", "Xerox")).unwrap();
+        srv.chs.set_item(&object, n, &crate::chs::string_item(kind)).unwrap();
+        keys.push_str(&format!("list {kind}s\r\r"));
+    }
+    let out = session(&srv, &keys);
+    for (n, kind) in kinds {
+        assert!(out.contains(&format!("One {n}:Drongo:Xerox, {kind}\n")), "{kind}: {out}");
+    }
 }

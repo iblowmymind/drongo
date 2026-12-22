@@ -92,6 +92,10 @@ pub static COMMANDS: &[Command] = &[
     cmd("List Boot Services", Access::Anyone, any, show::list::<{ property::BOOT_SERVICE }>),
     cmd("List Communications Monitoring Services", Access::Anyone, any, show::list::<{ property::COMMUNICATIONS_MONITORING_SERVICE }>),
     cmd("List Gateway Services", Access::Anyone, any, show::list::<{ property::GATEWAY_SERVICE }>),
+    cmd("List Data Base Services", Access::Anyone, any, show::list::<{ property::DATA_BASE_SERVICE }>),
+    cmd("List Output Services", Access::Anyone, any, show::list::<{ property::OUTPUT_SERVICE }>),
+    cmd("List PassThru Print Services", Access::Anyone, any, show::list::<{ property::PASSTHRU_PRINT_SERVICE }>),
+    cmd("List Teletex Gateway Services", Access::Anyone, any, show::list::<{ property::TELETEX_GATEWAY_SERVICE }>),
     cmd("List Remote Batch Services", Access::Anyone, any, show::list::<{ property::REMOTE_BATCH_SERVICE }>),
     cmd("List Communication Interface Units", Access::Anyone, any, show::list::<{ property::COMMUNICATIONS_INTERFACE_UNIT }>),
     cmd("List RS232C Ports", Access::Anyone, any, show::list::<{ property::RS232C_PORT }>),
@@ -121,6 +125,10 @@ pub static COMMANDS: &[Command] = &[
     cmd("Show Boot Service", Access::LoggedOn, any, show::show::<{ property::BOOT_SERVICE }>),
     cmd("Show Communications Monitoring Service", Access::LoggedOn, any, show::show::<{ property::COMMUNICATIONS_MONITORING_SERVICE }>),
     cmd("Show Gateway Service", Access::LoggedOn, any, show::show::<{ property::GATEWAY_SERVICE }>),
+    cmd("Show Data Base Service", Access::LoggedOn, any, show::show::<{ property::DATA_BASE_SERVICE }>),
+    cmd("Show Output Service", Access::LoggedOn, any, show::show::<{ property::OUTPUT_SERVICE }>),
+    cmd("Show PassThru Print Service", Access::LoggedOn, any, show::show::<{ property::PASSTHRU_PRINT_SERVICE }>),
+    cmd("Show Teletex Gateway Service", Access::LoggedOn, any, show::show::<{ property::TELETEX_GATEWAY_SERVICE }>),
     cmd("Show Remote Batch Service", Access::LoggedOn, any, show::show::<{ property::REMOTE_BATCH_SERVICE }>),
     cmd("Show Communication Interface Unit", Access::LoggedOn, any, show::show::<{ property::COMMUNICATIONS_INTERFACE_UNIT }>),
     cmd("Show IBM 3270 Host", Access::LoggedOn, any, show::show_host::<0>),
@@ -202,15 +210,10 @@ enum Typed {
     /// A name for a member or access list, any part of which may be or start
     /// with `*` (Services 11.2 `ChSvcGroups` entry 2).
     Member,
-    /// The name of something new.  SDS 14 (`VerifyNameForAdd`) refuses
-    /// more in its first part than in a name that is there already.
+    /// The name of something new, whose first part may not begin or end
+    /// with a blank (SDS 14 `VerifyNameForAdd`).  SDS refuses characters
+    /// beyond ASCII too; the Executive's line editor takes no such keys.
     New,
-}
-
-/// Whether a character may stand in a new name or a password (SDS 14
-/// `ContainNonAscii`, which lets ISO 6937's Latin letters through too).
-fn plain(c: char) -> bool {
-    c.is_ascii() || (c.is_alphabetic() && c < '\u{250}')
 }
 
 /// Why a typed name is refused, if it is.
@@ -220,14 +223,9 @@ fn refusal(typed: &str, how: Typed) -> Option<&'static str> {
         if object.starts_with(' ') || object.ends_with(' ') {
             return Some("Leading or trailing blanks are not allowed for the name.");
         }
-        if !object.chars().all(plain) {
-            return Some(NOT_ASCII);
-        }
     }
     (!legal_name(typed, how)).then_some(REFUSED)
 }
-
-const NOT_ASCII: &str = "Non-ASCII characters cannot be used.";
 
 /// Whether a typed name has none of the characters the Executive refuses:
 /// controls, `[ ] < > # , ;`, `*` but where a pattern or a member may have
@@ -273,18 +271,6 @@ fn ask_name_default(s: &mut Session, prompt: &str, how: Typed, default: &str) ->
             None => return Ok(typed),
             Some(why) => s.say(why)?,
         }
-    }
-}
-
-/// Ask for a new password, of characters every keyboard has (SDS 14
-/// `GetPassword`).
-fn ask_password(s: &mut Session) -> Result<String, Stop> {
-    loop {
-        let typed = s.ask_with("Password", Echo::Hidden)?;
-        if typed.chars().all(|c| plain(c) && !c.is_control()) {
-            return Ok(typed);
-        }
-        s.say(NOT_ASCII)?;
     }
 }
 
@@ -569,10 +555,6 @@ fn ask_new_user(s: &mut Session) -> Result<Option<Name>, Stop> {
             s.say("First, Middle, and Last names together (including blanks) must total 40 characters or less.")?;
             continue;
         }
-        if !full.chars().all(plain) {
-            s.say(NOT_ASCII)?;
-            continue;
-        }
         let user = parse(s, &full);
         if !taken(s, &user)? {
             return Ok(Some(user));
@@ -590,7 +572,7 @@ fn add_user(s: &mut Session) -> Outcome {
         if !may(s, &user.organization, &user.domain) {
             return denied(s);
         }
-        let password = ask_password(s)?;
+        let password = s.ask_with("Password", Echo::Hidden)?;
         let description = s.ask("Description")?;
         let home = ask_name_default(s, "\"Home\" File Service", Typed::Name, &last_home)?;
         let mut aliases: Vec<Name> = Vec::new();
@@ -668,7 +650,7 @@ fn change_password(s: &mut Session) -> Outcome {
         return s.say("Problem: You must be a Domain Administrator to change passwords other than your own.").map_err(Stop::from);
     }
     s.say(&format!("Changing User: {user}."))?;
-    let password = ask_password(s)?;
+    let password = s.ask_with("Password", Echo::Hidden)?;
     if !s.confirm("Confirm new password?")? {
         return Ok(());
     }

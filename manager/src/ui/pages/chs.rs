@@ -37,7 +37,7 @@ pub const PROPERTIES: &[(u32, &str)] = &[
     (10020, t_id!("chs-property-communications-interface-unit")),
     (10021, t_id!("chs-property-clearinghouse-service")),
     (10022, t_id!("chs-property-user-group")),
-    (10025, t_id!("chs-property-boot-service")),
+    (10026, t_id!("chs-property-boot-service")),
     (20000, t_id!("chs-property-user-data")),
     (20001, t_id!("chs-property-rs232c-data")),
     (20101, t_id!("chs-property-user-password")),
@@ -72,7 +72,7 @@ fn kind_title(kind: &str) -> String {
         FILE_SERVICE => t!("chs-kinds-file-services"),
         "Print Service" => t!("chs-kinds-print-services"),
         "Mail Service" => t!("chs-kinds-mail-services"),
-        "RS-232-C Port" => t!("chs-kinds-ports"),
+        "RS232C Port" => t!("chs-kinds-ports"),
         "Other" => t!("chs-kinds-other"),
         other => other.to_string(),
     }
