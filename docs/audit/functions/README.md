@@ -53,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**15519 of 18020 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 2501 are left; 12702 are glue and 553 out of scope.**
+**15849 of 17546 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 1697 are left; 13173 are glue and 556 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -70,7 +70,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-clearinghouse](services11-clearinghouse.tsv) | 1444 | 0 | 0 | 310 | 41 | 611 | 482 | 0 |
 | [services11-clients](services11-clients.tsv) | 1515 | 0 | 0 | 522 | 94 | 547 | 352 | 0 |
 | [services11-esr](services11-esr.tsv) | 121 | 0 | 0 | 47 | 7 | 15 | 52 | 0 |
-| [services11-executive](services11-executive.tsv) | 831 | 804 | 0 | 4 | 0 | 1 | 22 | 0 |
+| [services11-executive](services11-executive.tsv) | 831 | 0 | 0 | 271 | 27 | 37 | 493 | 3 |
 | [services11-external-communication](services11-external-communication.tsv) | 2192 | 0 | 0 | 437 | 54 | 238 | 1458 | 5 |
 | [services11-file-service](services11-file-service.tsv) | 414 | 0 | 0 | 162 | 1 | 174 | 77 | 0 |
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 0 | 0 | 25 | 1 | 7 | 88 | 0 |
@@ -92,4 +92,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 0 | 0 | 0 | 0 | 40 | 149 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
-| Total | 31275 | 2501 | 0 | 9057 | 719 | 5743 | 12702 | 553 |
+| Total | 31275 | 1697 | 0 | 9324 | 746 | 5779 | 13173 | 556 |

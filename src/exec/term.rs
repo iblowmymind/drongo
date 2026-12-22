@@ -421,8 +421,10 @@ impl Term for Channels {
         self.out.send(bytes).map_err(|_| io::ErrorKind::BrokenPipe.into())
     }
 
+    /// Seven bits (Services 11.2 NSTTYBImpl entry 2): a terminal may send
+    /// parity in the eighth.
     fn key(&mut self) -> io::Result<u8> {
-        self.keys.recv().map_err(|_| io::ErrorKind::UnexpectedEof.into())
+        self.keys.recv().map(|k| k & 0x7f).map_err(|_| io::ErrorKind::UnexpectedEof.into())
     }
 
     fn put_bytes(&mut self, b: &[u8]) -> io::Result<()> {
@@ -436,8 +438,9 @@ impl Term for Channels {
             Err(_) => Err(io::ErrorKind::UnexpectedEof.into()),
         }
     }
+
     fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
-        self.byte_within(wait)
+        Ok(self.byte_within(wait)?.map(|k| k & 0x7f))
     }
 }
 
@@ -498,6 +501,18 @@ mod tests {
         let mut got = Vec::new();
         c.read_to_end(&mut got).unwrap();
         assert!(got.ends_with(b"x\r\n"));
+    }
+
+    #[test]
+    fn keys_with_a_parity_bit_are_taken_without_it() {
+        let (typed, keys) = std::sync::mpsc::channel();
+        let (out, _shown) = std::sync::mpsc::channel();
+        let mut t = Channels { keys, out };
+        for k in [b'L' | 0x80, 0x8d, b'x' | 0x80] {
+            typed.send(k).unwrap();
+        }
+        assert_eq!((t.key().unwrap(), t.key().unwrap()), (b'L', RETURN));
+        assert_eq!(t.byte_within(std::time::Duration::ZERO).unwrap(), Some(b'x' | 0x80), "a file's bytes keep all eight");
     }
 
     #[test]

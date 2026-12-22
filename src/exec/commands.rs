@@ -393,7 +393,7 @@ fn delete_scavenger_log(s: &mut Session) -> Outcome {
 }
 
 fn show_backstop_log(s: &mut Session) -> Outcome {
-    s.say("No Backstop log exists.").map_err(Stop::from)
+    s.say("No Backstop log exists.\ndone").map_err(Stop::from)
 }
 
 // --- Drongo's network ---
@@ -667,7 +667,7 @@ fn expunge_service(s: &mut Session) -> Outcome {
             s.say("Expunging database ...")?;
         }
         match s.server.expunge_service(svc, domains) {
-            Ok(()) => s.say(&format!("{} expunged.", svc.name()))?,
+            Ok(()) => s.say(&format!("{} expunged.\n", svc.name()))?,
             Err(e) => s.say(refusal(e))?,
         }
     }
@@ -747,6 +747,9 @@ fn show_profile(s: &mut Session) -> Outcome {
                 for svc in s.server.prefix.active() {
                     out.push_str(&format!("Active Service: {}\n", svc.name()));
                 }
+            }
+            if value.is_empty() {
+                continue;
             }
             let shown = if entry == "Network Number" { value.parse::<u64>().map(format::number).unwrap_or(value) } else { value };
             out.push_str(&format!("{entry}: {shown}\n"));

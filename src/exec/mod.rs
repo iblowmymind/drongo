@@ -172,6 +172,8 @@ pub struct Pager<'a> {
     inner: &'a mut dyn Term,
     /// Lines written since the user last typed.
     lines: usize,
+    /// Characters on the present line.
+    column: usize,
 }
 
 /// The error a Ctrl-C at "(More)" ends output with.
@@ -193,24 +195,39 @@ pub(crate) fn cancelled() -> io::Error {
 
 impl<'a> Pager<'a> {
     pub fn new(inner: &'a mut dyn Term) -> Pager<'a> {
-        Pager { inner, lines: 0 }
+        Pager { inner, lines: 0, column: 0 }
     }
 
+    /// A line longer than the terminal is wide takes several of the page
+    /// (Services 11.2 NSTTYBImpl entry 1).
     pub fn put(&mut self, s: &str) -> io::Result<()> {
         let page = self.inner.page();
         if page == 0 {
             return self.inner.put(s);
         }
-        let mut rest = s;
-        while let Some(i) = rest.find('\n') {
-            self.inner.put(&rest[..=i])?;
-            rest = &rest[i + 1..];
+        let mut from = 0;
+        for (i, c) in s.char_indices() {
+            let end = match c {
+                '\n' => i + 1,
+                _ if self.column == WIDTH => i,
+                '\x08' => {
+                    self.column = self.column.saturating_sub(1);
+                    continue;
+                }
+                _ => {
+                    self.column += 1;
+                    continue;
+                }
+            };
+            self.inner.put(&s[from..end])?;
+            from = end;
+            self.column = usize::from(c != '\n');
             self.lines += 1;
             if self.lines >= page {
                 self.more()?;
             }
         }
-        self.inner.put(rest)
+        self.inner.put(&s[from..])
     }
 
     pub fn key(&mut self) -> io::Result<u8> {

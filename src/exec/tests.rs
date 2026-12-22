@@ -177,6 +177,15 @@ fn a_long_listing_stops_at_more_until_a_key_and_ctrl_c_there_cancels() {
     assert!(t.out.contains("Command Cancelled\n>"), "{:?}", t.out);
 }
 
+/// Services 11.2 NSTTYBImpl entry 1.
+#[test]
+fn a_line_wider_than_the_terminal_takes_several_lines_of_a_page() {
+    let mut t = Script::typing(" ");
+    t.page = 3;
+    super::Pager::new(&mut t).put(&format!("{}\n{}", "a".repeat(80), "b".repeat(161))).unwrap();
+    assert_eq!(t.out, format!("{}\n{}(More)\nb", "a".repeat(80), "b".repeat(160)));
+}
+
 #[test]
 fn typing_a_service_name_sets_its_context_and_reset_context_returns() {
     let srv = server("context");
@@ -219,6 +228,7 @@ fn change_profile_walks_sections_and_entries_and_checks_values() {
     let out = session(&srv, "change profile\r3\r2\r\r2\r\x18\r\r\r", false);
     assert!(out.contains("Server Description:  Our server\n") && !out.contains("No changes made."), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "");
+    assert!(!session(&srv, "show profile\r3\r\r", false).contains("Server Description"), "an entry without a value is not shown");
     let out = session(&srv, "change profile\r3\r9\rlocalhost:4335\r\r\r", false);
     assert!(out.contains("The new Management Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
 }
@@ -440,7 +450,7 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     // Before the interrupt is left, Expunge Service lists every service.
     let out = session(&srv, "expunge service\r3\ry\ry\r", false);
     assert!(out.contains("        Select choices:\n        1    Clearinghouse Service\n        2    File Service\n        3    Print Service"), "{out}");
-    assert!(out.contains("PS: Confirm (Y/N):  y\nReady to delete all Print Service data, INCLUDING font files? (Y/N):  y\nExpunging Print Service.\nPrint Service expunged."), "{out}");
+    assert!(out.contains("PS: Confirm (Y/N):  y\nReady to delete all Print Service data, INCLUDING font files? (Y/N):  y\nExpunging Print Service.\nPrint Service expunged.\n\n"), "{out}");
     assert!(srv.spool.printers().unwrap().is_empty(), "the printers, queues and fonts are gone");
     assert!(!srv.prefix.installed(Service::Print) && !srv.prefix.active().contains(&Service::Print));
     let out = session(&srv, "proceed\r", false);
@@ -694,4 +704,11 @@ fn show_server_log_gives_each_event_as_the_one_line_drongo_prints() {
     assert!(printed.ends_with("  Network Management: one two  [2Jthree"), "{printed:?}");
     let out = session(&srv, "show server log\r", false);
     assert!(out.contains(&format!("{printed}\nEnd of log.\n")), "{out:?}");
+}
+
+#[test]
+fn show_backstop_log_says_there_is_none_and_ends_with_done() {
+    let srv = server("backstop");
+    let out = session(&srv, "show backstop log\r", false);
+    assert!(out.contains("No Backstop log exists.\ndone\n"), "{out}");
 }
