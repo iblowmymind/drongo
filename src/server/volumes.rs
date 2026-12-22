@@ -42,8 +42,7 @@ impl Server {
     /// bring it online.
     pub fn volume_online(&self, volume: &str) -> Result<(), NotOnline> {
         let n = Name::parse(volume, &self.chs.default);
-        let own = n.to_string().eq_ignore_ascii_case(&self.name());
-        if !own && self.chs.distinguished(&n).is_some() && self.chs.retrieve_item(&n, property::FILE_SERVICE).is_err() {
+        if crate::xns::is_another_object(&self.chs, &n, &Name::parse(&self.name(), &Name::default()), property::FILE_SERVICE) {
             return Err(NotOnline::NotAFileService);
         }
         crate::xns::register_service(&self.chs, &n, self.courier_address(), property::FILE_SERVICE).map_err(NotOnline::Clearinghouse)?;

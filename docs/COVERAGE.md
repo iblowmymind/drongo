@@ -87,7 +87,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 |---|---|---|---|---|---|
 | Clearinghouse (2) | 2, 3 | 0 RetrieveAddresses … 23 IsMember (24) | all 24 | `Clearinghouse3_*` in scsx `Register`; PARC `CHOps3.cr`; SDS 14 `CHServerDispatcher.RealDispatch` | done; compared procedure by procedure 2026-12-20 (arguments, results and errors as CHOps3; dispatch as SDS, see Clearinghouse) |
 | CHAccessControl (127) | 1 | 30 … 41 (12) | all 12 | `CHAccessControl1_*` | done |
-| Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `Authentication3_*` | done; version 3 differences to check |
+| Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `AuthRemoteProgramImpl.Dispatcher`, `AuthServerOpsImpl`; `Authentication3_*` | done; the SDS 14 server's dispatcher looks at no version, so CheckSimpleCredentials answers a BOOLEAN alone in every version (the name beside it, `Authentication3_CheckSimpleCredentialsResults`, is a type of the file server's C library that nothing there calls) |
 | Filing (10) | 4, 5; 2, 3 (Services 11.2) | 0 Logon … 23 ReplaceBytes (24); 21 SetService up to v4, 22 and 23 from v4 | all | `FS_*`, `Filing5_*_Server` | checked procedure by procedure against `p10.v5` and `p10.v4` (2026-12-20; see File Service) |
 | Filing (10) | 6 | | not served | none in SDS 14 | n/a until a client needs it |
 | FilingSubset (1500) | 1 | Filing 6's 0-20, 22, 23 | all, in `Service::call_subset`; exported since 2026-12-22 while a File Service runs | Services 11.2 `NSFileCourierServerImpl` 5 and 16; none in SDS 14 | test `filing_subset_is_filing_six_under_its_own_program_and_version` |

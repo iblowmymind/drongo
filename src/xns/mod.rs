@@ -179,6 +179,13 @@ pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: 
     Ok(())
 }
 
+/// Whether `n` is the name of another object, which a service of the
+/// server's `prop` kind must not take over: Online Volume refuses such a
+/// volume name.
+pub fn is_another_object(db: &chs::Database, n: &Name, server: &Name, prop: u32) -> bool {
+    !n.same(server) && db.distinguished(n).is_some() && db.retrieve_item(n, prop).is_err()
+}
+
 /// Say in a print service's Clearinghouse entry whether its printer
 /// prints in color: GlobalView's Remote Printing offers color printing
 /// (its Color Processing option and color printing instructions) only to
@@ -651,20 +658,28 @@ impl Xns {
         // A failed registration leaves the database as it was; calls are
         // answered from what is there.
         let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object), &s.server_description);
+        let counters = s.directory_counters.clone().unwrap_or_default();
+        let enter = |name: &str, prop: u32, kind: &str| {
+            let n = Name::parse(name, &server);
+            if is_another_object(&db, &n, &server, prop) {
+                counters.refusals.tell(&format!("{n} is not registered as a {kind}: the Clearinghouse has another object of that name."));
+            } else {
+                let _ = register_service(&db, &n, address, prop);
+            }
+        };
         if s.xns_filing {
             for v in volumes.iter().filter(|v| !serves(v)) {
-                let _ = register_service(&db, &Name::parse(v, &server), address, property::FILE_SERVICE);
+                enter(v, property::FILE_SERVICE, "file service");
             }
         }
         if let Some(first) = printers.first().filter(|p| !serves(&p.as_str())) {
-            let _ = register_service(&db, &Name::parse(first, &server), address, property::PRINT_SERVICE);
+            enter(first, property::PRINT_SERVICE, "print service");
         }
         if let (Some(sp), Some(first)) = (&s.spooler, printers.first()) {
             let color = sp.printer(first).ok().flatten().is_some_and(|p| p.model.has_color());
             let _ = set_print_color(&db, &Name::parse(first, &server), color);
         }
         let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service::new(spooler, printer)));
-        let counters = s.directory_counters.clone().unwrap_or_default();
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), counters });
         let filing = s.xns_filing.then(|| {
             let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_volumes(&s.online_volumes).with_policy(&s.drawer_policy), dir.clone());

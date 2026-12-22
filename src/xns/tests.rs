@@ -118,6 +118,34 @@ fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there(
     assert!(without.expedited(MAIL_SOCKET, ws(), &poll(0)).is_none(), "no Mail Service, no answer");
 }
 
+/// Online Volume refuses such a name; a volume that was online when the
+/// server started took the user's entry over.
+#[test]
+fn a_volume_named_as_another_object_does_not_take_its_entry_over_at_start() {
+    let dir = std::env::temp_dir().join(format!("drongo-xns-taken-{}", std::process::id()));
+    let ada = Name::new("Ada", "Dunnock", "Xerox");
+    let db = Arc::new(chs::Database::memory(Name::new("", "Dunnock", "Xerox")));
+    db.create_organization("Xerox").unwrap();
+    db.create_domain("Xerox", "Dunnock").unwrap();
+    add_user(&db, &ada, "secret", None, "Ada").unwrap();
+    let share = |server: &str| crate::store::Share { server: server.into(), volume: "Drawer".into(), dir: dir.clone() };
+    let told = Arc::new(Mutex::new(Vec::new()));
+    let counters = Arc::new(Counters::default());
+    let t = told.clone();
+    counters.refusals.set(Arc::new(move |w: &str| t.lock().unwrap().push(w.to_string())));
+    let s = Services {
+        xns_filing: true,
+        directory: Some(db.clone()),
+        directory_counters: Some(counters),
+        shares: vec![share("Ada:Dunnock:Xerox"), share("Mark:Dunnock:Xerox")],
+        ..Default::default()
+    };
+    let _x = Xns::for_services(&s).unwrap();
+    assert!(db.retrieve_item(&ada, property::FILE_SERVICE).is_err() && db.retrieve_item(&ada, property::ADDRESS_LIST).is_err(), "still only a user");
+    assert!(db.retrieve_item(&Name::new("Mark", "Dunnock", "Xerox"), property::FILE_SERVICE).is_ok());
+    assert_eq!(*told.lock().unwrap(), ["Ada:Dunnock:Xerox is not registered as a file service: the Clearinghouse has another object of that name."]);
+}
+
 /// SDS 14 GVDS `CHServerPacketExchanger`.
 #[test]
 fn an_expedited_clearinghouse_call_that_needs_a_connection_is_told_to_use_courier() {

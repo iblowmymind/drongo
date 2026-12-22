@@ -28,7 +28,6 @@ Rows that are not done or checked:
 |---|---|
 | 16 Clearinghouse internal | not served (replication between clearinghouses) |
 | 142 Clearinghouse network management | not served (CHPolicy remote control; read) |
-| 135 Mail Service network management | built, not exported yet (one line each in `Programs::answer` and `exported`) |
 | 49 Remote line monitor | not served (decoded) |
 | 50/51 Diagnostics | not served (decoded) |
 | 35 TomP | not served (decoded) |
@@ -37,11 +36,9 @@ Rows that are not done or checked:
 | Courier programs found only in records | not read |
 | Executive help for each command (`MSHelpImpl` and the other services' help files) | not served |
 | Executive broadcasts ("MS: Backup started") | not served |
-| Authentication 3 CheckSimpleCredentials | SDS answers the name beside the yes or no (`Authentication3_CheckSimpleCredentials` results); Drongo answers version 3 as version 2 |
 | Drawer and volume changes while the Pup services run | the Pup file servers read their folders as they start, so the services go back on the network and open transport connections drop (Filing sessions and open files stay); without Pup nothing drops |
 | Validate Desktops (Services 11.2 profile entry; "Validating User Desktops ..." at Online Volume) | not served |
 | Printers added or deleted, the ITS address and the boot profile changed | the services go back on the network, dropping open connections |
-| A name of another object as an online volume's when the server starts | registered as a file service with no refusal (`xns::Xns::new`); Online Volume refuses it |
 | SDS 14 Executive differences | not followed, deliberately |
 | Copy Container, Deactivate, Display Bad Page Table, Retrieve Remote Files, Scavenge Volume | n/a |
 | List/Set/Show Software Options | out of scope (owner) |
