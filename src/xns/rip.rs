@@ -30,7 +30,7 @@ const TUPLES: usize = 90;
 
 pub type Net = [u8; 4];
 const THIS_NET: Net = [0; 4];
-const ALL_NETS: Net = [0xff; 4];
+pub const ALL_NETS: Net = [0xff; 4];
 /// Another number for all networks that Services 11.2 takes (INRImpl.35).
 const ALL_NETS_TOO: Net = [0xaa, 0xff, 0xff, 0xff];
 
@@ -44,6 +44,14 @@ fn tuples(data: &[u8], operation: u16) -> Option<Vec<Tuple>> {
         return None;
     }
     Some(rest.as_chunks::<6>().0.iter().map(|t| ([t[0], t[1], t[2], t[3]], u16::from(t[5] & 0x1f))).collect())
+}
+
+/// The broadcast that asks the Ethernet's routers how far a network is
+/// (Services 11.2 Pilot RoutingTableImpl.2).
+pub fn request(here: Here, net: Net) -> Vec<u8> {
+    let at = |host| Addr { net: here.net, host, socket: SOCKET };
+    let body = [&REQUEST.to_be_bytes()[..], &net, &INFINITY.to_be_bytes()].concat();
+    idp::build(idp::ROUTING, at([0xff; 6]), at(here.host), &body)
 }
 
 /// Response packets with these tuples, as many as they take; one with

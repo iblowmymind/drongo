@@ -40,6 +40,8 @@ const PROBE: Duration = Duration::from_secs(10);
 const FIRST_SOCKET: u16 = 0x4000;
 /// How long after a request without a connection it is sent again.
 const ASK_AGAIN: Duration = Duration::from_millis(250);
+/// How long the Ethernet's routers have to say how to reach a network.
+const ROUTE_WAIT: Duration = Duration::from_millis(250);
 /// The most answers one such request takes.
 const MAX_ANSWERS: usize = 64;
 /// The most connections open at once.
@@ -97,6 +99,11 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// Ask the Ethernet's routers how to reach a network.
+fn ask_routers(net: &PupNet, to: rip::Net) {
+    net.frame([0xff; 6], ET_XNS, &rip::request(net.here, to));
+}
+
 impl Endpoint {
     pub fn new() -> Arc<Endpoint> {
         Arc::new(Endpoint::default())
@@ -105,6 +112,9 @@ impl Endpoint {
     /// The network the services are on now.
     pub(crate) fn attach(&self, net: &Arc<PupNet>) {
         *lock(&self.net) = Some(Arc::downgrade(net));
+        // Where every other network is, rather than wait for the routers'
+        // next announcement (Services 11.2 Pilot RoutingTableImpl.6).
+        ask_routers(net, rip::ALL_NETS);
     }
 
     fn network(&self) -> Option<Arc<PupNet>> {
@@ -151,6 +161,22 @@ impl Endpoint {
         lock(&self.sockets).contains_key(&socket)
     }
 
+    /// The router to a network none has told of: they are asked, and a
+    /// little while goes by for one to answer (Services 11.2 Pilot
+    /// RoutingTableImpl.2 and .25, which waits up to 2.5 seconds).
+    fn find(&self, net: &PupNet, to: rip::Net) -> Option<rip::Route<[u8; 6]>> {
+        ask_routers(net, to);
+        let until = Instant::now() + ROUTE_WAIT;
+        while Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+            let found = lock(&self.routers).get(to);
+            if found.is_some() {
+                return found;
+            }
+        }
+        None
+    }
+
     /// Send an IDP packet: on this network to its host, otherwise through
     /// the router that reaches its network.
     fn send(&self, idp: &[u8]) -> Result<()> {
@@ -161,7 +187,10 @@ impl Endpoint {
         } else {
             // The routing service takes it if it has a circuit there;
             // otherwise a router on the Ethernet.
-            lock(&self.routers).get(p.dst.net).map_or(p.dst.host, |r| r.via)
+            let circuit = || net.router.as_ref().is_some_and(|r| r.routes().iter().any(|r| r.0 == p.dst.net));
+            let told = lock(&self.routers).get(p.dst.net);
+            let near = if told.is_some() || circuit() { told } else { self.find(&net, p.dst.net) };
+            near.map_or(p.dst.host, |r| r.via)
         };
         net.frame(mac, ET_XNS, idp);
         Ok(())

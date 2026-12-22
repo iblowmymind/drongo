@@ -62,7 +62,9 @@ fn the_profiles_network_and_processor_numbers_are_where_the_services_answer_from
     f.extend(crate::ET_XNS);
     f.extend(crate::xns::idp::build(crate::xns::idp::ROUTING, to, me, &[0, 1, 0xff, 0xff, 0xff, 0xff, 0, 16]));
     st.send(&f);
-    let r = wait(&mut st).expect("a routing response");
+    // The server asks the routers for their networks as it starts.
+    let response = |r: &Vec<u8>| crate::xns::idp::Packet::parse(&r[14..]).is_some_and(|p| p.data.starts_with(&[0, 2]));
+    let r = std::iter::from_fn(|| wait(&mut st)).find(response).expect("a routing response");
     assert_eq!(r[6..12], [0, 0, 0xAA, 0x12, 0x34, 0x56], "the frame comes from the profile's processor number");
     let p = crate::xns::idp::Packet::parse(&r[14..]).unwrap();
     assert_eq!((p.src.net, p.src.host), ([0, 0, 1, 1], [0, 0, 0xAA, 0x12, 0x34, 0x56]));

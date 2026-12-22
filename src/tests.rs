@@ -939,6 +939,46 @@ fn the_courier_and_expedited_sockets_answer_wrong_packets_with_errors() {
 }
 
 #[test]
+fn a_connection_to_the_echo_socket_gets_each_of_its_packets_back() {
+    // Services 11.2 Pilot EchoServerImpl.2: an echo request in a
+    // connection comes back as a reply, any other data as it came, all
+    // of subsequence type 0; an end is answered with an end reply.
+    let me = [2, 0, 0xaa, 1, 2, 3];
+    let mut l = LocalLink::start(services::Services::default(), 0, me);
+    let here = xns::idp::Here::default();
+    let ws = xns::idp::Addr { net: here.net, host: me, socket: 0x4001 };
+    let echo = xns::idp::Addr { net: here.net, host: here.host, socket: XNS_ECHO_SOCKET };
+    // The packet type, connection control and subsequence type, the
+    // server's ID and the data of the answer.
+    let mut send = |cc: u8, sst: u8, ours: u16, seq: u16, data: &[u8]| -> (u8, [u8; 2], u16, Vec<u8>) {
+        let mut body = vec![cc, sst];
+        for w in [0x4321, ours, seq, seq, seq + 3] {
+            body.extend_from_slice(&w.to_be_bytes());
+        }
+        body.extend_from_slice(data);
+        let mut f = here.host.to_vec();
+        f.extend_from_slice(&me);
+        f.extend_from_slice(&ET_XNS);
+        f.extend(xns::idp::build(xns::idp::SPP, echo, ws, &body));
+        l.send(&f);
+        for _ in 0..200 {
+            if let Some(r) = l.poll() {
+                let p = xns::idp::Packet::parse(&r[14..]).unwrap();
+                assert_eq!((p.src, p.dst), (echo, ws));
+                return (p.ptype, [p.data[0], p.data[1]], u16::from_be_bytes([p.data[2], p.data[3]]), p.data[12..].to_vec());
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        panic!("no answer");
+    };
+    let (ptype, _, id, _) = send(0xc0, 0, 0, 0, &[]);
+    assert_eq!(ptype, xns::idp::SPP);
+    assert_eq!(send(0x10, 7, id, 0, &[0, 1, 9, 8]), (xns::idp::SPP, [0x50, 0], id, vec![0, 2, 9, 8]));
+    assert_eq!(send(0, 0, id, 1, &[5, 5]), (xns::idp::SPP, [0x40, 0], id, vec![5, 5]));
+    assert_eq!(send(0, 254, id, 2, &[]), (xns::idp::SPP, [0x40, 255], id, Vec::new()));
+}
+
+#[test]
 fn an_xns_packet_with_a_bad_checksum_or_length_is_dropped() {
     // Services 11.2 Pilot RouterImpl.15 with ChecksumsImpl.2: a packet
     // shorter than its header, or whose checksum is neither right nor

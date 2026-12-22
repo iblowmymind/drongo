@@ -16,10 +16,10 @@ use super::spp::{Out, MAX_DATA};
 use std::io::Read;
 
 pub const VERSION: u16 = 3;
-const CALL: u16 = 0;
+pub(super) const CALL: u16 = 0;
 const REJECT: u16 = 1;
-const RETURN: u16 = 2;
-const ABORT: u16 = 3;
+pub(super) const RETURN: u16 = 2;
+pub(super) const ABORT: u16 = 3;
 /// Subsequence types: Courier messages and bulk data.
 pub const SST_COURIER: u8 = 0;
 pub const SST_BULK: u8 = 1;
@@ -279,6 +279,13 @@ impl<'a> Reader<'a> {
     pub fn words(&mut self) -> Result<Vec<u16>, Malformed> {
         let n = self.word()?;
         (0..n).map(|_| self.word()).collect()
+    }
+
+    /// The next `n` bytes.
+    pub fn take(&mut self, n: usize) -> Result<&'a [u8], Malformed> {
+        let b = self.rest().get(..n).ok_or(Malformed)?;
+        self.at += n;
+        Ok(b)
     }
 
     pub fn rest(&self) -> &'a [u8] {
@@ -683,15 +690,6 @@ impl Session {
             Phase::Receiving { into, .. } => Some(into.len()),
             _ => None,
         }
-    }
-
-    /// A call's answer is still being worked out.
-    pub fn waiting(&self) -> bool {
-        matches!(self.phase, Phase::Waiting { .. })
-    }
-
-    pub fn streaming(&self) -> bool {
-        matches!(self.phase, Phase::Stream(_))
     }
 
     /// An attention from the client: a bulk data source giving up, or a

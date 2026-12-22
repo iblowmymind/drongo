@@ -279,6 +279,10 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         }
         let procedure = (random.next() % 26) as u16;
         let version = (random.next() % 8) as u16;
+        // Behind the head of a request, so the rest of it is read.
+        let mut binding = Writer::default();
+        binding.long(1).word(3).words(&[3, 3, 0, 0, 0, 1503, 1, 1]).word(procedure).bytes(&args);
+        let _ = crate::xns::binding::answer(&binding.done(), at.host, round % 3 == 0, &[]);
         finish(fs.call(2 + version % 5, procedure, &args), &mut random);
         let _ = crate::xns::clearinghouse::call(&ch, crate::xns::clearinghouse::AsServer::Salient, 2 + version % 2, procedure, &args);
         let _ = crate::xns::clearinghouse::call_acl(&ch, 1, 30 + procedure % 13, &args);

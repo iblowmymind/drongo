@@ -301,3 +301,35 @@ fn a_routing_response_from_beyond_a_router_is_not_learned() {
     let nets: Vec<_> = lock(&ep.routers).routes().iter().map(|r| r.net).collect();
     assert_eq!(nets, [[0, 0, 0, 9]]);
 }
+
+#[test]
+fn a_network_no_router_has_told_of_is_asked_for_and_reached_at_once() {
+    use std::io::{Read, Write};
+    const ROUTER: [u8; 6] = [2, 0, 0xAA, 0, 0, 0x4B];
+    let far = Addr { net: [0, 0, 0, 9], host: [2, 0, 0xAA, 0, 0, 0x4C], socket: 0 };
+    let a = server("ask-router", "1", "00-00-AA-00-00-4A", None);
+    let mut wire = std::net::TcpStream::connect(hub(&a)).unwrap();
+    // A router that announces nothing: it answers a request for network 9
+    // and echoes for the host there.
+    std::thread::spawn(move || {
+        let here = Here { net: [0, 0, 0, 1], host: ROUTER };
+        let mut len = [0; 2];
+        while wire.read_exact(&mut len).is_ok() {
+            let mut f = vec![0; usize::from(u16::from_be_bytes(len))];
+            wire.read_exact(&mut f).unwrap();
+            let Some(p) = f.get(14..).and_then(Packet::parse) else { continue };
+            let answer = if p.ptype == idp::ROUTING && p.data == [0, 1, 0, 0, 0, 9, 0, 16] {
+                rip::answer(&f[14..], here, &[(far.net, 1)]).unwrap().remove(0)
+            } else if p.ptype == crate::IDP_ECHO && f[..6] == ROUTER && p.dst.host == far.host {
+                idp::build(crate::IDP_ECHO, p.src, p.dst, &[&[0, 2], &p.data[2..]].concat())
+            } else {
+                continue;
+            };
+            let frame = [&f[6..12], &ROUTER[..], &ET_XNS[..], &answer[..]].concat();
+            wire.write_all(&(frame.len() as u16).to_be_bytes()).unwrap();
+            wire.write_all(&frame).unwrap();
+        }
+    });
+    // The hub has the router once it hears it: until then nobody answers.
+    assert!((0..20).any(|_| a.client.echo(far, Duration::from_millis(200))));
+}

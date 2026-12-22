@@ -12,9 +12,11 @@
 
 pub mod asyn;
 pub mod authentication;
+pub mod binding;
 pub mod client;
 pub mod clearinghouse;
 pub mod error;
+pub(crate) mod echo;
 pub mod esr;
 pub mod courier;
 pub mod filing;
@@ -22,6 +24,7 @@ pub mod gap;
 pub mod printing;
 pub mod idp;
 pub mod librarian;
+mod listener;
 pub mod logwatch;
 pub mod adobe;
 pub mod mail;
@@ -41,10 +44,9 @@ use crate::chs::{self, property, Name};
 use crate::print::interpress::CanvasPixels;
 use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, SpoolFinish, Writer};
 use idp::{Addr, Packet};
-use std::collections::hash_map::Entry;
-use std::collections::{HashMap, HashSet};
+use listener::Listener;
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 pub const COURIER_SOCKET: u16 = 5;
 const CLEARINGHOUSE_SOCKET: u16 = 20;
@@ -500,16 +502,6 @@ impl Programs {
     }
 }
 
-/// The server log's line for a Courier connection that ended: how, after
-/// how long, its packet counts, and a bulk transfer it left unfinished.
-fn ended_connection(c: &spp::Connection<Courier>, how: &str, now: Duration) -> String {
-    let unfinished = match c.client.session.receiving() {
-        Some(n) => format!("; bulk data unfinished after {n} bytes"),
-        None => String::new(),
-    };
-    format!("xns: Courier connection from {:02x?} socket {} {how} after {}{unfinished}", c.remote.host, c.remote.socket, c.summary(now))
-}
-
 /// A call taking bulk data, with how it ends written to the Courier
 /// trace: how many bytes came, or that the source gave up, and the answer.
 fn traced_bulk_end(outcome: Outcome, t: Arc<crate::trace::Traces>, call: &Call) -> Outcome {
@@ -612,6 +604,11 @@ impl Programs {
         if self.logwatch.is_some() {
             v.push(e(logwatch::PROGRAM, logwatch::VERSIONS, logwatch::NAME));
         }
+        if self.esr.is_some() {
+            v.push(e(esr::REGISTRATION, (esr::VERSION, esr::VERSION), "EventRegistration"));
+            v.push(e(esr::NOTIFICATION, (esr::VERSION, esr::VERSION), "EventNotification"));
+        }
+        v.push(e(asyn::PROGRAM, asyn::VERSIONS, "AsynMessages"));
         if self.diagnostics.is_some() {
             v.push(e(diagnostics::PROGRAM, (diagnostics::VERSION, diagnostics::VERSION), diagnostics::NAME));
         }
@@ -691,8 +688,8 @@ impl spp::Client for Courier {
         self.session.poll()
     }
 
-    fn idle_limit(&self) -> Duration {
-        if self.session.streaming() || self.session.waiting() { Duration::from_secs(4 * 3600) } else { Duration::from_secs(300) }
+    fn unfinished(&self) -> Option<String> {
+        self.session.receiving().map(|n| format!("bulk data unfinished after {n} bytes"))
     }
 }
 
@@ -706,9 +703,8 @@ pub fn user_object(account: &str) -> String {
 
 pub struct Xns {
     programs: Arc<Programs>,
-    /// Open connections, by the workstation's address and connection ID.
-    conns: Mutex<HashMap<(Addr, u16), spp::Connection<Courier>>>,
-    next_id: Mutex<u16>,
+    /// The Courier socket's connections.
+    courier: Listener<Courier>,
     /// Machines the Clearinghouse is hidden from, once the log says so.
     hidden: Mutex<HashSet<[u8; 6]>>,
 }
@@ -816,7 +812,7 @@ impl Xns {
             })))
         });
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1), hidden: Mutex::default() })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), courier: Listener::new("Courier"), hidden: Mutex::default() })
     }
 
     /// An XNS frame for these services: answer it and say so.
@@ -828,6 +824,14 @@ impl Xns {
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET) => {
                 if let Some(body) = self.expedited(p.dst.socket, p.src, p.data) {
                     net.log(format!("xns: expedited call answered on socket {}", p.dst.socket));
+                    net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
+                }
+                true
+            }
+            (idp::PEX, binding::SOCKET) => {
+                let broadcast = p.dst.host[0] & 1 == 1;
+                if let Some(body) = binding::answer(p.data, net.here.host, broadcast, &self.programs.exported()) {
+                    net.log("xns: network binding answered".into());
                     net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
                 }
                 true
@@ -850,13 +854,13 @@ impl Xns {
                 true
             }
             (idp::ERROR, COURIER_SOCKET) => {
-                self.refused(net, &p);
+                self.courier.refused(net, &p);
                 true
             }
             // Another type of packet to a Packet Exchange socket or to the
             // Courier listener: invalidPacketType (Services 11.2 Pilot
             // PacketExchangeImpl, NetworkStreamMgr.12).
-            (t, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET | wsinfo::SOCKET) if t != idp::PEX => {
+            (t, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET | wsinfo::SOCKET | binding::SOCKET) if t != idp::PEX => {
                 self.reject(net, mac, &f[14..], error::INVALID_PACKET_TYPE);
                 true
             }
@@ -877,20 +881,6 @@ impl Xns {
             net.log(format!("xns: Clearinghouse searches from {processor} go unanswered: its entry has {}", Workaround::HideClearinghouse.name()));
         }
         hidden
-    }
-
-    /// An Error packet: a workstation without the socket a connection of
-    /// ours goes to has no such connection any more.
-    fn refused(&self, net: &PupNet, p: &Packet) {
-        let Some((idp::NO_SOCKET, about)) = idp::error(p) else { return };
-        let Some((mine, theirs)) = (about.ptype == idp::SPP).then(|| spp::ids(&about)).flatten() else { return };
-        let mut conns = self.conns.lock().unwrap();
-        let key = (about.dst, theirs);
-        if conns.get(&key).is_some_and(|c| c.mine() == mine) {
-            if let Some(c) = conns.remove(&key) {
-                net.log(ended_connection(&c, "gone at the workstation", net.clock.now()));
-            }
-        }
     }
 
     /// The reply to an expedited call (a PEX body) arriving on `socket`:
@@ -914,73 +904,12 @@ impl Xns {
     }
 
     fn spp(&self, net: &PupNet, p: &Packet, raw: &[u8]) -> Vec<Vec<u8>> {
-        let Some((theirs, _)) = spp::ids(p) else { return Vec::new() };
-        let now = net.clock.now();
-        let mut conns = self.conns.lock().unwrap();
-        let src_addr = Addr { net: if p.src.net == [0; 4] { net.here.net } else { p.src.net }, ..p.src };
-        let key = (src_addr, theirs);
-        // A workstation started again may choose the same socket and
-        // connection ID: its old connection would swallow the open.
-        if spp::opens(p) && conns.get(&key).is_some_and(spp::Connection::established) {
-            if let Some(c) = conns.remove(&key) {
-                net.log(ended_connection(&c, "opened again by the workstation", now));
-            }
-        }
-        let c = match conns.entry(key) {
-            Entry::Occupied(e) => e.into_mut(),
-            // A packet of no connection that cannot open one: the
-            // listener's protocolViolation (NetworkStreamMgr.12).
-            Entry::Vacant(_) if !spp::opens(p) => return error::report(raw, net.here, error::PROTOCOL_VIOLATION, 0).into_iter().collect(),
-            Entry::Vacant(e) => {
-                let id = {
-                    let mut n = self.next_id.lock().unwrap();
-                    *n = n.wrapping_add(0x9e37) | 1;
-                    *n
-                };
-                let courier = Courier { session: Session::default(), programs: self.programs.clone(), remote: src_addr };
-                let Some(c) = spp::Connection::open(p, net.here, id, courier, now) else { return Vec::new() };
-                net.log(format!("xns: Courier connection from {:02x?} socket {}", p.src.host, p.src.socket));
-                e.insert(c)
-            }
-        };
-        let out = c.receive(p, now);
-        if c.closed() {
-            if let Some(c) = conns.remove(&key) {
-                net.log(ended_connection(&c, "closed", now));
-            }
-        }
-        out
+        self.courier.receive(net, p, raw, |remote| Courier { session: Session::default(), programs: self.programs.clone(), remote })
     }
 
     /// Resend what went unacknowledged, and forget quiet connections.
     pub fn tick(&self, net: &PupNet) {
-        let now = net.clock.now();
-        let mut conns = self.conns.lock().unwrap();
-        conns.retain(|_, c| {
-            let gone = if c.closed() { Some("closed") } else { c.idle(now).then_some("quiet too long") };
-            if let Some(how) = gone {
-                net.log(ended_connection(c, how, now));
-            }
-            gone.is_none()
-        });
-        for c in conns.values_mut() {
-            for pkt in c.tick(now) {
-                net.frame(c.remote.host, ET_XNS, &pkt);
-            }
-        }
-    }
-
-    /// Run `tick` until the network is gone.
-    pub fn start_timer(self: &Arc<Self>, net: &Arc<PupNet>) {
-        let (me, net) = (self.clone(), net.clone());
-        std::thread::spawn(move || {
-            while !net.gone() {
-                // Often enough for a terminal stream's output to keep up
-                // with typing.
-                std::thread::sleep(Duration::from_millis(50));
-                me.tick(&net);
-            }
-        });
+        self.courier.tick(net);
     }
 }
 

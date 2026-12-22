@@ -5,6 +5,7 @@ use crate::chs::{property::USER_DATA, Name};
 use super::courier::{Reader, Writer};
 use super::spp::tests::{from_ws, header, ws};
 use super::*;
+use std::time::Duration;
 
 fn xns() -> Xns {
     let s = Services {
@@ -230,7 +231,7 @@ fn an_expedited_clearinghouse_call_that_needs_a_connection_is_told_to_use_courie
 fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
     let x = xns();
     let now = Duration::ZERO;
-    let mut conns: HashMap<(Addr, u16), spp::Connection<Courier>> = HashMap::new();
+    let mut conns: std::collections::HashMap<(Addr, u16), spp::Connection<Courier>> = Default::default();
     let mut send = |pkt: Vec<u8>| -> Vec<Vec<u8>> {
         let p = Packet::parse(&pkt).unwrap();
         let (theirs, _) = spp::ids(&p).unwrap();
@@ -440,7 +441,7 @@ fn a_connection_ends_when_the_workstation_says_it_has_no_such_socket() {
         let mut frame = vec![0; 14];
         frame.extend(idp::build(idp::ERROR, us, ws(), &body));
         assert!(x.receive(&net, &frame));
-        x.conns.lock().unwrap().len()
+        x.courier.open()
     };
     assert_eq!(report(1, mine), 1, "a bad checksum there is not the end of it");
     assert_eq!(report(2, mine ^ 2), 1, "nor is an older connection's packet");

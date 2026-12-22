@@ -22,12 +22,16 @@ pub(super) const ATTENTION: u8 = 0x20;
 pub(super) const EOM: u8 = 0x10;
 pub const SST_END: u8 = 254;
 pub const SST_END_REPLY: u8 = 255;
-const HEADER: usize = 12;
+pub(super) const HEADER: usize = 12;
 /// Data bytes in one packet: the IDP bound less both headers.
 pub const MAX_DATA: usize = idp::MAX_PACKET - idp::HEADER - HEADER;
 /// Packets the workstation may send beyond the next one expected.
 const WINDOW: u16 = 7;
-const IDLE: Duration = Duration::from_secs(300);
+/// How long the other end may say nothing before it is asked whether it is
+/// still there, and how many times (Services 11.2 Pilot
+/// NetworkStreamImpl.11, for a network next door).
+const PROBE: Duration = Duration::from_secs(5);
+const PROBES: u8 = 8;
 /// The most packets kept for a connection before it is given up: room
 /// for the largest bulk transfer and its answer.
 const MAX_QUEUE: usize = super::courier::MAX_BULK / MAX_DATA + 64;
@@ -59,10 +63,9 @@ pub trait Client {
     fn poll(&mut self) -> Vec<Out> {
         Vec::new()
     }
-    /// How long the other end may say nothing before the connection is
-    /// given up.
-    fn idle_limit(&self) -> Duration {
-        IDLE
+    /// What a connection ending now leaves unfinished, for the server log.
+    fn unfinished(&self) -> Option<String> {
+        None
     }
 }
 
@@ -101,6 +104,9 @@ pub struct Connection<C: Client> {
     /// The workstation has used our connection ID.
     established: bool,
     last_heard: Duration,
+    /// Probes the other end has not answered, and when the last went.
+    probes: u8,
+    probed: Duration,
     opened: Duration,
     pub counts: Counts,
     pub client: C,
@@ -136,6 +142,8 @@ impl<C: Client> Connection<C> {
             state: State::Open,
             established: false,
             last_heard: now,
+            probes: 0,
+            probed: now,
             opened: now,
             counts: Counts::default(),
             client,
@@ -157,9 +165,9 @@ impl<C: Client> Connection<C> {
         self.state == State::Closed
     }
 
-    /// The connection has been quiet too long.
-    pub fn idle(&self, now: Duration) -> bool {
-        now.saturating_sub(self.last_heard) > self.client.idle_limit()
+    /// The other end has answered none of the probes.
+    pub fn silent(&self) -> bool {
+        self.probes > PROBES
     }
 
     /// How the connection went, for the server log: how long it was
@@ -221,6 +229,7 @@ impl<C: Client> Connection<C> {
             return Vec::new();
         }
         self.last_heard = now;
+        self.probes = 0;
         self.established |= dst_id == self.mine;
         self.out.heard(ack, alloc);
         let send_ack = cc & SEND_ACK != 0;
@@ -269,11 +278,19 @@ impl<C: Client> Connection<C> {
         pkts
     }
 
-    /// Send what the client has for the other end, and resend what has
-    /// gone unacknowledged too long.
+    /// Send what the client has for the other end, resend what has gone
+    /// unacknowledged too long, and probe a quiet other end.
     pub fn tick(&mut self, now: Duration) -> Vec<Vec<u8>> {
         self.refill();
-        self.transmit(Why::Turn, now)
+        let mut pkts = self.transmit(Why::Turn, now);
+        if now.saturating_sub(self.last_heard.max(self.probed)) >= PROBE {
+            self.probed = now;
+            self.probes += 1;
+            if !self.silent() {
+                pkts.push(self.packet(SYSTEM | SEND_ACK, 0, self.out.next(), &[]));
+            }
+        }
+        pkts
     }
 }
 
@@ -346,6 +363,29 @@ pub(crate) mod tests {
         let out = c.receive(&Packet::parse(&probe).unwrap(), RESEND);
         let (cc, _, _, seq, ack, _, _) = header(&out[0]);
         assert_eq!((cc, seq, ack), (SYSTEM, 2, 2), "a probe with everything acknowledged gets a system packet");
+    }
+
+    #[test]
+    fn a_quiet_workstation_is_probed_and_given_up_when_it_answers_none() {
+        let at = |s: u64| Duration::from_secs(s);
+        let here = idp::Here { net: [0, 0, 0, 1], host: SERVER_MAC };
+        let first = from_ws(SYSTEM | SEND_ACK, 0, (0x1234, 0), 0, 0, 3, &[]);
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), here, 0x55, Upper, at(0)).unwrap();
+        c.receive(&Packet::parse(&first).unwrap(), at(0));
+        assert!(c.tick(at(4)).is_empty());
+        // One that answers stays, however long it has nothing to say.
+        for k in 1..200 {
+            let out = c.tick(at(5 * k));
+            assert_eq!((out.len(), header(&out[0]).0), (1, SYSTEM | SEND_ACK));
+            let ack = from_ws(SYSTEM, 0, (0x1234, 0x55), 0, 0, 3, &[]);
+            c.receive(&Packet::parse(&ack).unwrap(), at(5 * k));
+        }
+        for k in 200..208 {
+            assert_eq!(c.tick(at(5 * k)).len(), 1);
+            assert!(!c.silent());
+        }
+        assert!(c.tick(at(5 * 208)).is_empty());
+        assert!(c.silent(), "eight probes unanswered");
     }
 
     /// Pre-Dec 1985 Pilot (including 8037 NSInstaller) opens SPP with a SYSTEM

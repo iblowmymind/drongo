@@ -826,8 +826,7 @@ pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool,
     }
     // Anything else on the echo socket (another packet type, or not an
     // echo request) goes back as a protocol violation (Services 11.2
-    // Pilot EchoServerImpl.1; type 5 there, a debugger request, is not
-    // served here).
+    // Pilot EchoServerImpl.1); its connections are xns::echo's.
     if dst_socket == XNS_ECHO_SOCKET && ptype != xns::error::ERROR {
         return xns::error::report(&idp[..ln], here, xns::error::PROTOCOL_VIOLATION, 0);
     }
@@ -897,7 +896,7 @@ fn unclaimed_served(socket: u16, xns: bool, time: bool) -> bool {
     match socket {
         xns::rip::SOCKET | XNS_ECHO_SOCKET | xns::error::SOCKET | 9 | 10 => true,
         XNS_TIME_SOCKET => time,
-        5 | 20 | 21 | 24 | 26 => xns,
+        5 | 20 | 21 | 24 | 26 | 28 => xns,
         _ => false,
     }
 }
@@ -1099,8 +1098,20 @@ impl LocalLink {
         if let Some(c) = &client {
             c.attach(&net);
         }
-        if let Some(x) = &xns {
-            x.start_timer(&net);
+        let echo = Arc::new(xns::echo::Server::default());
+        {
+            let (net, xns, echo) = (net.clone(), xns.clone(), echo.clone());
+            std::thread::spawn(move || {
+                while !net.gone() {
+                    // Often enough for a terminal stream's output to keep up
+                    // with typing.
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                    echo.tick(&net);
+                    if let Some(x) = &xns {
+                        x.tick(&net);
+                    }
+                }
+            });
         }
         if ether3.lock().unwrap().has_pup() {
             let (ether3, net) = (ether3.clone(), net.clone());
@@ -1130,6 +1141,8 @@ impl LocalLink {
                         for r in replies {
                             net.frame(f[6..12].try_into().unwrap(), ET_XNS, &r);
                         }
+                    } else if echo.receive(&net, f) {
+                        // One of the echo server's connections.
                     } else if let Some(reply) = xns_echo_or_time(&f[14..], net.here, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
                         if reply.get(5) == Some(&IDP_ECHO) {
                             if let Some(st) = &net.stats {
