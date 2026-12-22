@@ -118,63 +118,63 @@ MSHeapScavenger.10	DistSvcConfig	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.1	DistSvcConfig	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.4	DistSvcConfig	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.15	DistSvcConfig	todo	module n/a: Mail Service heap file repair
-MSLookupsImpl.0	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.10	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.12	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.4	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.8	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.30	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.13	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.11	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.14	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.15	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.6	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.22	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.26	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.47	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.17	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.40	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.16	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.44	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.21	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.19	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.38	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.24	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.39	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.23	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.28	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.53	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.37	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.20	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.25	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.41	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.27	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.9	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.49	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.5	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.43	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.32	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.18	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.31	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.52	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.42	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.34	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.55	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.33	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.46	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.35	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.45	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.29	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.54	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.48	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.36	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.50	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.51	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.1	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.2	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.7	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.3	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.56	DistSvcConfig	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
+MSLookupsImpl.0	DistSvcConfig	glue	module start: two zones and an empty record of the service's data
+MSLookupsImpl.10	DistSvcConfig	glue	the address of that record
+MSLookupsImpl.12	DistSvcConfig	differs	decodes the two built-in keys the Mail Service asks the Clearinghouse with; Drongo asks its own Clearinghouse directly and another with the server's own key
+MSLookupsImpl.4	DistSvcConfig	glue	the one kept copy of a name
+MSLookupsImpl.8	DistSvcConfig	glue	finds or adds that copy in a sorted table
+MSLookupsImpl.30	DistSvcConfig	glue	compares two names of that table
+MSLookupsImpl.13	DistSvcConfig	glue	frees the object part of a name
+MSLookupsImpl.11	DistSvcConfig	glue	frees a name and clears it
+MSLookupsImpl.14	DistSvcConfig	differs	keeps the name of the Clearinghouse Service beside it; one name stands for the whole server here
+MSLookupsImpl.15	DistSvcConfig	match	the server's name, by which the Mail Service goes: `Router::here`
+MSLookupsImpl.6	DistSvcConfig	match	"Postmaster of NAME" cut at 40 characters: `postmaster`
+MSLookupsImpl.22	DistSvcConfig	glue	keeps the stream, log and statistics handles
+MSLookupsImpl.26	DistSvcConfig	differs	an entry for the server when it has none; a server is registered from the Executive
+MSLookupsImpl.47	DistSvcConfig	glue	the Clearinghouse call of Create
+MSLookupsImpl.17	DistSvcConfig	differs	deletes an entry; no part of the Mail Service calls it
+MSLookupsImpl.40	DistSvcConfig	glue	the Clearinghouse call of Delete
+MSLookupsImpl.16	DistSvcConfig	match	the name an alias stands for: `Database::lookup`, `Database::distinguished`
+MSLookupsImpl.44	DistSvcConfig	glue	the call of GetDistinguishedName
+MSLookupsImpl.21	DistSvcConfig	differs	an address list and the Mail or the Clearinghouse Service's property; `registered` asks for the Mail Service's, since a server without one keeps no mailboxes
+MSLookupsImpl.19	DistSvcConfig	match	a server's address from its entry: `locate`
+MSLookupsImpl.38	DistSvcConfig	glue	the call of GetNA
+MSLookupsImpl.24	DistSvcConfig	match	a property that holds a name; only the Mail Gateway asks, for its default gateway
+MSLookupsImpl.39	DistSvcConfig	glue	the call of GetName
+MSLookupsImpl.23	DistSvcConfig	differs	writes such a property; nothing calls it
+MSLookupsImpl.28	DistSvcConfig	match	the first two servers the mailboxes property names, and no such property when it names none: `servers_of`, `read_servers`, which keep up to five
+MSLookupsImpl.53	DistSvcConfig	glue	the call for the mailboxes property, again with a longer buffer when it does not fit
+MSLookupsImpl.37	DistSvcConfig	match	the time and one or two servers: `registration::record`
+MSLookupsImpl.20	DistSvcConfig	match	takes the mailboxes property off the user: `registration::keep`
+MSLookupsImpl.25	DistSvcConfig	differs	a property that holds text; nothing calls it
+MSLookupsImpl.41	DistSvcConfig	glue	the call of GetString
+MSLookupsImpl.27	DistSvcConfig	differs	writes a text property; nothing calls it either
+MSLookupsImpl.9	DistSvcConfig	match	takes a property off an entry: `Database::delete_property`
+MSLookupsImpl.49	DistSvcConfig	glue	the call of DeleteProperty
+MSLookupsImpl.5	DistSvcConfig	match	the properties an entry has, from which its kind of mail follows: `Router::look`, and `ask` for another Clearinghouse
+MSLookupsImpl.43	DistSvcConfig	glue	the call of GetProperties
+MSLookupsImpl.32	DistSvcConfig	match	whether a name has a mailbox or members: the options of `Entry`
+MSLookupsImpl.18	DistSvcConfig	glue	does nothing and says it is done
+MSLookupsImpl.31	DistSvcConfig	differs	adds a member, making the group property if it is missing; the Mail Service never does
+MSLookupsImpl.52	DistSvcConfig	glue	the calls of AddMember
+MSLookupsImpl.42	DistSvcConfig	glue	names the one member of a new group property
+MSLookupsImpl.34	DistSvcConfig	differs	takes a member away; the Mail Service never does
+MSLookupsImpl.55	DistSvcConfig	glue	the call of DeleteMember
+MSLookupsImpl.33	DistSvcConfig	differs	membership without the groups in groups; only the closure is asked for
+MSLookupsImpl.46	DistSvcConfig	glue	the call of IsMember
+MSLookupsImpl.35	DistSvcConfig	match	membership through groups in groups, for a mailbox named after a group and for moderators: `Database::is_member`, `moderates`
+MSLookupsImpl.45	DistSvcConfig	glue	the call of IsMemberClosure
+MSLookupsImpl.29	DistSvcConfig	match	the names a pattern matches that have mailboxes: `Router::matching`
+MSLookupsImpl.54	DistSvcConfig	glue	the call of Enumerate
+MSLookupsImpl.48	DistSvcConfig	glue	writes one name found to a stream
+MSLookupsImpl.36	DistSvcConfig	match	a group's members: `Database::retrieve_members`
+MSLookupsImpl.50	DistSvcConfig	glue	the call of Expand
+MSLookupsImpl.51	DistSvcConfig	glue	writes one member to a stream
+MSLookupsImpl.1	DistSvcConfig	match	one conversation with the Clearinghouse kept open between calls; none to be had says the Clearinghouse can't be asked: `Look::Unknown`
+MSLookupsImpl.2	DistSvcConfig	glue	a conversation in the name of someone given
+MSLookupsImpl.7	DistSvcConfig	match	what a Clearinghouse's answer means for mail: done, no such name, bad name, no property, not now: `Router::look`, `ask`
+MSLookupsImpl.3	DistSvcConfig	match	changes the item, or adds the property when it was missing or of the other kind: `Database::set_item`
+MSLookupsImpl.56	DistSvcConfig	glue	the two calls of SetRHs
 MSMessageKeysImpl.0	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
 MSMessageKeysImpl.5	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
 MSMessageKeysImpl.3	DistSvcConfig	todo	module read: the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
@@ -492,78 +492,78 @@ MSDatabaseConversionImpl.9	DistSvcConfig	todo	module n/a: converts an older Mail
 MSDatabaseConversionImpl.7	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
 MSDatabaseConversionImpl.22	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
 MSDatabaseConversionImpl.4	DistSvcConfig	todo	module n/a: converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
-MSMessageMgtImpl.0	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.21	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.5	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.3	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.19	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.2	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.20	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.29	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.23	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.39	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.30	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.28	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.27	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.38	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.26	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.16	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.12	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.8	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.24	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.10	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.11	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.33	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.25	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.22	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.31	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.35	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.9	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.37	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.14	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.7	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.40	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.36	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.32	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.1	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.34	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.18	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.4	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.13	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.17	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.15	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSMessageMgtImpl.6	DistSvcConfig	todo	module read: postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post
-MSPolicyImpl.0	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.16	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.4	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.18	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.5	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.9	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.14	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.22	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.6	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.10	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.11	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.29	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.13	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.1	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.30	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.28	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.2	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.17	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.7	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.19	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.20	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.21	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.3	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.23	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.24	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.25	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.12	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.26	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.27	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.15	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.8	DistSvcConfig	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
+MSMessageMgtImpl.0	DistSvcConfig	glue	module start: zones and five empty buffer places
+MSMessageMgtImpl.21	DistSvcConfig	differs	registers the counts of reports sent, statistics 108 and 109; not among those `statistics` gives
+MSMessageMgtImpl.5	DistSvcConfig	glue	a 510-word buffer to copy a message body through
+MSMessageMgtImpl.3	DistSvcConfig	glue	gives that buffer back, keeping five
+MSMessageMgtImpl.19	DistSvcConfig	match	a postmark as text: the server, then the time to the minute; used in no message a client sees, so not written
+MSMessageMgtImpl.2	DistSvcConfig	match	a message ID as five octal numbers with dashes between: `log::id`
+MSMessageMgtImpl.20	DistSvcConfig	match	a report that failed is handled apart from other mail by the contents type: `Router::report`. SDS logs "Deleted a bad piece" for an envelope it can't read, which the database never holds
+MSMessageMgtImpl.29	DistSvcConfig	glue	frees the envelope and counts the report by what became of it
+MSMessageMgtImpl.23	DistSvcConfig	match	the group's administrators hear, or the sender when a member failed for another reason than its name, who also gets the heading: `Router::report`, `report::of_list`
+MSMessageMgtImpl.39	DistSvcConfig	glue	frees the envelope, owners' names and report of a bad group
+MSMessageMgtImpl.30	DistSvcConfig	match	at most nine of the group's administrators: `owners`
+MSMessageMgtImpl.28	DistSvcConfig	match	the sender as the only one to hear, who asks for no report on it: `send_report` with answerable false
+MSMessageMgtImpl.27	DistSvcConfig	match	each owner as a recipient without a report wanted: `send_report`
+MSMessageMgtImpl.38	DistSvcConfig	match	the quoted envelope, contents truncated or no problem, the group and its bad members: `report::of_list`
+MSMessageMgtImpl.26	DistSvcConfig	glue	frees that report item
+MSMessageMgtImpl.16	DistSvcConfig	glue	reads the envelope at the start of a stored message
+MSMessageMgtImpl.12	DistSvcConfig	glue	opens the stored message to read its envelope
+MSMessageMgtImpl.8	DistSvcConfig	glue	reads the envelope undecoded and leaves the stream at the body
+MSMessageMgtImpl.24	DistSvcConfig	match	a message in a mailbox that moved goes on the queue with its own postmark and is logged: `registration::empty`
+MSMessageMgtImpl.10	DistSvcConfig	match	starts a message, given the body of another or not; the body length is held against the room left where another server gives one (`accept_forwarded`)
+MSMessageMgtImpl.11	DistSvcConfig	match	the queue entry of a new message with its priority, unspecified when it gives none: `Store::create`, `Store::place`
+MSMessageMgtImpl.33	DistSvcConfig	glue	writes one recipient after the envelope
+MSMessageMgtImpl.25	DistSvcConfig	glue	puts the entry on the queue when its recipients are written
+MSMessageMgtImpl.22	DistSvcConfig	glue	the same end for a message whose header is given
+MSMessageMgtImpl.31	DistSvcConfig	glue	writes one recipient of such a message
+MSMessageMgtImpl.35	DistSvcConfig	glue	queues such a message
+MSMessageMgtImpl.9	DistSvcConfig	fixed	the report says it was not delivered and goes to the dead letter box without contents: `report::returned`; one with nobody to go to is logged "Deleted dead letter: " (the_log_says_what_became_of_each_message)
+MSMessageMgtImpl.37	DistSvcConfig	match	a returned report asks for no report on itself: `report::returned`
+MSMessageMgtImpl.14	DistSvcConfig	fixed	by the contents type 6, no longer by a report item a poster may have added to other mail: `Router::report` (the_log_says_what_became_of_each_message)
+MSMessageMgtImpl.7	DistSvcConfig	fixed	one report, or two when contents were wanted and some got it, whole contents only when none did; nobody to tell is not logged: `report::of_message` (the_log_says_what_became_of_each_message)
+MSMessageMgtImpl.40	DistSvcConfig	match	the report asks for a report on itself only when an alternate recipient is allowed: `Written::answerable`
+MSMessageMgtImpl.36	DistSvcConfig	match	the quoted envelope, no problem, then who got it and who did not: `of_recipients`
+MSMessageMgtImpl.32	DistSvcConfig	glue	frees the item of a report to a sender
+MSMessageMgtImpl.1	DistSvcConfig	match	a heading that comes back alone loses the headings of forwarded messages: `without_forwarded_headings`
+MSMessageMgtImpl.34	DistSvcConfig	glue	frees the decoded heading
+MSMessageMgtImpl.18	DistSvcConfig	match	the priority item, or unspecified: `Message::priority`
+MSMessageMgtImpl.4	DistSvcConfig	match	without the item no contents come back and an alternate recipient is allowed: `report::options`
+MSMessageMgtImpl.13	DistSvcConfig	match	"Remailed  ID: recipient NAME": `log::remailed`
+MSMessageMgtImpl.17	DistSvcConfig	differs	11.2 sends a report that comes back twice to its own dead letter box and logs that; SDS, and Drongo with it, sends it where it returns to
+MSMessageMgtImpl.15	DistSvcConfig	differs	11.2 logs each recipient a returned report was about with the reason; SDS has no such line
+MSMessageMgtImpl.6	DistSvcConfig	fixed	"Returned ID to NAME: N good, N bad", or "Deleted dead letter: ID": `log::returned`, `log::dead_letter` (the_log_says_what_became_of_each_message)
+MSPolicyImpl.0	DistSvcConfig	glue	module start: the defaults that the profile may change
+MSPolicyImpl.16	DistSvcConfig	match	new mail for a queue wakes its reader before its time: `due_pending`, `send_due`
+MSPolicyImpl.4	DistSvcConfig	match	Process Pending and Forwarding Queues runs a reader now and waits until it is through: `send_due`
+MSPolicyImpl.18	DistSvcConfig	match	the pending queue is read again after 150 minutes and a server tried after 45; SDS reads the server's own mailbox each 5 minutes, where Drongo reads such mail on arrival
+MSPolicyImpl.5	DistSvcConfig	glue	waits for a time or for being woken
+MSPolicyImpl.9	DistSvcConfig	match	the next 11 PM or 1 AM in local time, tomorrow when it has passed: `next_check`
+MSPolicyImpl.14	DistSvcConfig	glue	now and so many days, hours and minutes
+MSPolicyImpl.22	DistSvcConfig	glue	waits for a time without being woken
+MSPolicyImpl.6	DistSvcConfig	differs	bulk mail is refused at a full object heap; Drongo's store grows with the disk
+MSPolicyImpl.10	DistSvcConfig	match	a message longer than is ever taken and one there is no room for now are told apart; Drongo answers only the first: `accept_forwarded`
+MSPolicyImpl.11	DistSvcConfig	differs	eleven values for messages of rising length, 10 less the load of the queues and the heap; `WILLINGNESS` is 10 for each
+MSPolicyImpl.29	DistSvcConfig	differs	the value for one length in 11.2, by the free part of the heap; a constant here
+MSPolicyImpl.13	DistSvcConfig	match	asks for an operation and counts it: `Policy::begin`, or `would_allow` for a poll
+MSPolicyImpl.1	DistSvcConfig	match	closed is 3 and full is 1, asked up to the operation that holds all; every one asked counts the try: `Policy::start`
+MSPolicyImpl.30	DistSvcConfig	match	the current, highest, refused and total counts: the same `Policy::start`
+MSPolicyImpl.28	DistSvcConfig	match	an operation ends: dropping `Running`
+MSPolicyImpl.2	DistSvcConfig	match	it and those it belongs to run one less, never below none: dropping `Running`, by `Op::parent`
+MSPolicyImpl.17	DistSvcConfig	match	the server's own work waits until it may run; Drongo's tries again at the next turn: `check_due`, `backup_due`
+MSPolicyImpl.7	DistSvcConfig	glue	waits until none of an operation runs
+MSPolicyImpl.19	DistSvcConfig	match	an operation's limit and whether it is open: `Policy::read`
+MSPolicyImpl.20	DistSvcConfig	match	current, highest, refused and total: `Policy::read`
+MSPolicyImpl.21	DistSvcConfig	match	how many may run at once: `Policy::set`
+MSPolicyImpl.3	DistSvcConfig	match	opens or closes an operation: `Policy::set`
+MSPolicyImpl.23	DistSvcConfig	match	every operation opens and the queue readers start: `open_all`
+MSPolicyImpl.24	DistSvcConfig	match	new calls are refused and those under way are waited for, "Mail Service will stop when last user logs off": `close_down`
+MSPolicyImpl.25	DistSvcConfig	match	the queues are sent out before the service is expunged: Shutdown Mail Service in exec/ms.rs
+MSPolicyImpl.12	DistSvcConfig	glue	wakes all that wait on a condition
+MSPolicyImpl.26	DistSvcConfig	glue	waits on a condition of the policy's monitor
+MSPolicyImpl.27	DistSvcConfig	glue	raises a signal at another process priority
+MSPolicyImpl.15	DistSvcConfig	match	every operation's limit at start: `Policy::default`
+MSPolicyImpl.8	DistSvcConfig	match	11.2's session limits, 6 to retrieve and 100 to post idle at most 120 seconds, 40 Inbaskets 300: `limits` in mail/sessions.rs
 MSQueueImpl.0	DistSvcConfig	todo	module n/a: input, pending and forward queue files
 MSQueueImpl.16	DistSvcConfig	todo	module n/a: input, pending and forward queue files
 MSQueueImpl.5	DistSvcConfig	todo	module n/a: input, pending and forward queue files

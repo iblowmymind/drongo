@@ -431,12 +431,15 @@ impl Router<'_> {
         if routes.bad.is_empty() && routes.good.is_empty() {
             return Ok(());
         }
+        let is_report = m.contents_type == heading::REPORT;
         let Some(sender) = sender else {
-            self.store.log.write(|| log::DELETED.into());
+            if is_report {
+                self.store.log.write(|| log::dead_letter(self.here, m));
+            }
             return Ok(());
         };
         self.store.log.write(|| log::returned(self.here, m, &sender, routes.good.len(), routes.bad.len()));
-        if optional_item(&m.optional, report::ITEM).is_some() {
+        if is_report {
             // A report that can't be delivered comes back to the dead
             // letter box, and ends there.
             if let Some(bad) = routes.bad.first() {

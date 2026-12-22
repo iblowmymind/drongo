@@ -111,8 +111,10 @@ pub(super) fn timeout(here: &Name, m: &Message) -> String {
     format!("Timeout on {}, priority: {}", message(here, m), priority(m.priority()).trim_end_matches('.').replace('-', " "))
 }
 
-/// What became of a message nobody is to hear about.
-pub(super) const DELETED: &str = "Deleted a bad piece of Returned Mail";
+/// A report that can't be delivered and says nobody is to hear.
+pub(super) fn dead_letter(here: &Name, m: &Message) -> String {
+    format!("Deleted dead letter: {}", message(here, m))
+}
 
 /// How forwarding a message to another Mail Service went.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

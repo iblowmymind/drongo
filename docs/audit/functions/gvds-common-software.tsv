@@ -457,58 +457,58 @@ MSHeapScavenger.ReconstructHeap	sds14	differs	rebuilds a damaged heap file objec
 MSHeapScavenger.ShowSpaceUsage	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
 MSHeapScavenger.SpaceError	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
 MSHeapScavenger.ScavengeDatabase	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
-MSLookupsImpl.MSLookupsImpl	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetMSData	sds14,sds12	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Init	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetCoresidentCH	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetMSName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetDeadLetterBox	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetMSParameters	sds14,sds12	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Create	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.CreateIt	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Delete	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.DeleteIt	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetDistinguishedName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetIt	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.IsRegisteredMS	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetNA	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetNAProc	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetNameProc	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetMailboxes	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetIt#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetMailboxes	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.RemoveMailboxes	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetString	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetStringProc	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetString	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.DeleteProperty	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.DeleteProp	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetProperties	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.GetProp	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.HasProperty	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.AddMSAccess	sds14,sds12	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.AddMember	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Add	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Enum	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.DeleteMember	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Delete#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.IsMember	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.IsIn	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.IsMemberClosure	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.IsIn#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Enumerate	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Enum#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.EnumWork	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Expand	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Exp	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.ExpandWork	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Operate	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.OperateWithIdentity	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.MyCode	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.SetRHs	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
-MSLookupsImpl.Add#2	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.MSLookupsImpl	sds14,sds12~	glue	module start: two zones and an empty record of the service's data
+MSLookupsImpl.GetMSData	sds14,sds12	glue	the address of that record
+MSLookupsImpl.Init	sds14,sds12~	differs	decodes the two built-in keys the Mail Service asks the Clearinghouse with; Drongo asks its own Clearinghouse directly and another with the server's own key
+MSLookupsImpl.SetCoresidentCH	sds14,sds12~	differs	keeps the name of the Clearinghouse Service beside it; one name stands for the whole server here
+MSLookupsImpl.SetMSName	sds14,sds12~	match	the server's name, by which the Mail Service goes: `Router::here`
+MSLookupsImpl.SetDeadLetterBox	sds14,sds12~	match	"Postmaster of NAME" cut at 40 characters: `postmaster`
+MSLookupsImpl.SetMSParameters	sds14,sds12	glue	keeps the stream, log and statistics handles
+MSLookupsImpl.Create	sds14,sds12~	differs	an entry for the server when it has none; a server is registered from the Executive
+MSLookupsImpl.CreateIt	sds14,sds12~	glue	the Clearinghouse call of Create
+MSLookupsImpl.Delete	sds14,sds12~	differs	deletes an entry; no part of the Mail Service calls it
+MSLookupsImpl.DeleteIt	sds14,sds12~	glue	the Clearinghouse call of Delete
+MSLookupsImpl.GetDistinguishedName	sds14,sds12~	match	the name an alias stands for: `Database::lookup`, `Database::distinguished`
+MSLookupsImpl.GetIt	sds14,sds12~	glue	the call of GetDistinguishedName
+MSLookupsImpl.IsRegisteredMS	sds14	differs	an address list and the Mail or the Clearinghouse Service's property; `registered` asks for the Mail Service's, since a server without one keeps no mailboxes
+MSLookupsImpl.GetNA	sds14,sds12~	match	a server's address from its entry: `locate`
+MSLookupsImpl.GetNAProc	sds14,sds12~	glue	the call of GetNA
+MSLookupsImpl.GetName	sds14,sds12~	match	a property that holds a name; only the Mail Gateway asks, for its default gateway
+MSLookupsImpl.GetNameProc	sds14,sds12~	glue	the call of GetName
+MSLookupsImpl.SetName	sds14,sds12~	differs	writes such a property; nothing calls it
+MSLookupsImpl.GetMailboxes	sds14	match	the first two servers the mailboxes property names, and no such property when it names none: `servers_of`, `read_servers`, which keep up to five
+MSLookupsImpl.GetIt#2	sds14,sds12~	glue	the call for the mailboxes property, again with a longer buffer when it does not fit
+MSLookupsImpl.SetMailboxes	sds14	match	the time and one or two servers: `registration::record`
+MSLookupsImpl.RemoveMailboxes	sds14,sds12~	match	takes the mailboxes property off the user: `registration::keep`
+MSLookupsImpl.GetString	sds14,sds12~	differs	a property that holds text; nothing calls it
+MSLookupsImpl.GetStringProc	sds14,sds12~	glue	the call of GetString
+MSLookupsImpl.SetString	sds14,sds12~	differs	writes a text property; nothing calls it either
+MSLookupsImpl.DeleteProperty	sds14,sds12~	match	takes a property off an entry: `Database::delete_property`
+MSLookupsImpl.DeleteProp	sds14,sds12~	glue	the call of DeleteProperty
+MSLookupsImpl.GetProperties	sds14,sds12~	match	the properties an entry has, from which its kind of mail follows: `Router::look`, and `ask` for another Clearinghouse
+MSLookupsImpl.GetProp	sds14,sds12~	glue	the call of GetProperties
+MSLookupsImpl.HasProperty	sds14	match	whether a name has a mailbox or members: the options of `Entry`
+MSLookupsImpl.AddMSAccess	sds14,sds12	glue	does nothing and says it is done
+MSLookupsImpl.AddMember	sds14,sds12~	differs	adds a member, making the group property if it is missing; the Mail Service never does
+MSLookupsImpl.Add	sds14	glue	the calls of AddMember
+MSLookupsImpl.Enum	sds14,sds12~	glue	names the one member of a new group property
+MSLookupsImpl.DeleteMember	sds14,sds12~	differs	takes a member away; the Mail Service never does
+MSLookupsImpl.Delete#2	sds14,sds12~	glue	the call of DeleteMember
+MSLookupsImpl.IsMember	sds14,sds12~	differs	membership without the groups in groups; only the closure is asked for
+MSLookupsImpl.IsIn	sds14,sds12~	glue	the call of IsMember
+MSLookupsImpl.IsMemberClosure	sds14,sds12~	match	membership through groups in groups, for a mailbox named after a group and for moderators: `Database::is_member`, `moderates`
+MSLookupsImpl.IsIn#2	sds14,sds12~	glue	the call of IsMemberClosure
+MSLookupsImpl.Enumerate	sds14,sds12~	match	the names a pattern matches that have mailboxes: `Router::matching`
+MSLookupsImpl.Enum#2	sds14,sds12~	glue	the call of Enumerate
+MSLookupsImpl.EnumWork	sds14,sds12~	glue	writes one name found to a stream
+MSLookupsImpl.Expand	sds14,sds12~	match	a group's members: `Database::retrieve_members`
+MSLookupsImpl.Exp	sds14,sds12~	glue	the call of Expand
+MSLookupsImpl.ExpandWork	sds14,sds12~	glue	writes one member to a stream
+MSLookupsImpl.Operate	sds14,sds12~	match	one conversation with the Clearinghouse kept open between calls; none to be had says the Clearinghouse can't be asked: `Look::Unknown`
+MSLookupsImpl.OperateWithIdentity	sds14,sds12~	glue	a conversation in the name of someone given
+MSLookupsImpl.MyCode	sds14,sds12~	match	what a Clearinghouse's answer means for mail: done, no such name, bad name, no property, not now: `Router::look`, `ask`
+MSLookupsImpl.SetRHs	sds14,sds12~	match	changes the item, or adds the property when it was missing or of the other kind: `Database::set_item`
+MSLookupsImpl.Add#2	sds14	glue	the two calls of SetRHs
 MSNetMgtCourierImpl.MSNetMgtCourierImpl	sds14,sds12~	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.CreateMailbox	sds14	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.DeleteMailbox	sds14,sds12~	match	src/xns/mail/netmgt.rs
@@ -852,100 +852,100 @@ MSBackDoorImpl.PostMail	sds14	match	test posting and reading by command; no coun
 MSBackDoorImpl.NoteRecps	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
 MSBackDoorImpl.ReadMail	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
 MSBackDoorImpl.EnumProc	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
-MSMessageMgtImpl.MSMessageMgtImpl	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.Init	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.GetBuffer	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.FreeBuffer	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.AppendPostmark	sds14	match	log and report texts only
-MSMessageMgtImpl.AppendMsgID	sds14	fixed	src/xns/mail/log.rs
-MSMessageMgtImpl.GenerateReport	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.Cleanup	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.BadGroup	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
-MSMessageMgtImpl.Cleanup#2	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.EachOwner	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.NoteOriginator	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.NoteOwners	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.CreateReportItem	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.FreeReportItem	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.EnvelopeFromStream	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.EnvelopeFromObject	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.EnvelopeListFromObject	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.Remail	sds14	match	src/xns/mail/moving.rs
-MSMessageMgtImpl.BeginWriteMessage	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.EndWriteMessage	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.NoteName	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.CommitBody	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.MSStubZoneNil	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.SpecialEndWriteMessage	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.NoteName#2	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.CommitBody#2	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.HandleOldReport	sds14	fixed	report.rs returned: tests a_returned_reports_fate_says_whether_it_or_only_its_contents_were_lost, a_report_that_cannot_be_delivered_ends_in_the_dead_letter_box
-MSMessageMgtImpl.NoteSender	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.IsReport	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.SendNewReport	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
-MSMessageMgtImpl.NoteSender#2	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.CreateReportItem#2	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.FreeReportItem#2	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.WriteReport	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
-MSMessageMgtImpl.Cleanup#3	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
-MSMessageMgtImpl.GetPriority	sds14	fixed	none given is unspecified, 48 hours: test a_message_is_given_up_after_its_prioritys_time_and_later_over_a_weekend
-MSMessageMgtImpl.GetTransportOptions	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
-MSMessageMgtImpl.LogRemail	sds14,sds12~	fixed	src/xns/mail/log.rs
-MSMessageMgtImpl.LogReturn	sds14	fixed	src/xns/mail/log.rs
-MSPolicyImpl.MSPolicyImpl	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.Activate	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.RunPeriodic	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.PeriodicWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.TimedWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.AbortTimedWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.CalculateNextHour	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.CalculateNextTime	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.WaitUntil	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.CheckFreeHeap	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.CheckLengthHint	sds14,sds12~	fixed	ForwardMessage answers 23 to a message longer than is ever taken; there is no lack of heap to answer 22 for
-MSPolicyImpl.ComputeWillingness	sds14	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.CheckOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.CheckOp	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.EndOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.EndOp	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SetOpWaitTimeout	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.DisableOpWaitTimeout	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.WaitOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.WaitForNoOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.ReadOperationControl	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.ReadOperationTotals	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SetOperationLimit	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SetOperationAllowed	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.StartUpServer	sds14	fixed	stopping waits for the sessions, starting opens every operation: src/exec/ms.rs, src/mail/policy.rs open_all
-MSPolicyImpl.StopServer	sds14	fixed	stopping waits for the sessions, starting opens every operation: src/exec/ms.rs, src/mail/policy.rs open_all
-MSPolicyImpl.ReallyStopServer	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.BroadcastCondition	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.WaitOnCondition	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SignalAtPriority	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SetDatabaseSizes	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.Init	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SetReadPendingWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.GetReadPendingWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.SetProdServersWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.GetProdServersWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
-MSPolicyImpl.SetReadMailWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.GetReadMailWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.SetWillingnessValues	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.GetWillingnessValues	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.SetPolicyPercentages	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.GetPolicyPercentages	sds14	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
-MSPolicyImpl.GetMSSiteCacheSize	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.GetDuplicateCacheSize	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.SetPolicyControls	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.GetPolicyControls	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.GetPolicyControlsInternal	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.proc	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.GetDefaultPolicyControls	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
-MSPolicyImpl.GetEntry	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.SetValue	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.GetValue	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.GetParameters	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
-MSPolicyImpl.StartTrap	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSMessageMgtImpl.MSMessageMgtImpl	sds14,sds12~	glue	module start: zones and five empty buffer places
+MSMessageMgtImpl.Init	sds14,sds12~	differs	registers the counts of reports sent, statistics 108 and 109; not among those `statistics` gives
+MSMessageMgtImpl.GetBuffer	sds14	glue	a 510-word buffer to copy a message body through
+MSMessageMgtImpl.FreeBuffer	sds14	glue	gives that buffer back, keeping five
+MSMessageMgtImpl.AppendPostmark	sds14	match	a postmark as text: the server, then the time to the minute; used in no message a client sees, so not written
+MSMessageMgtImpl.AppendMsgID	sds14	match	a message ID as five octal numbers with dashes between: `log::id`
+MSMessageMgtImpl.GenerateReport	sds14,sds12~	match	a report that failed is handled apart from other mail by the contents type: `Router::report`. SDS logs "Deleted a bad piece" for an envelope it can't read, which the database never holds
+MSMessageMgtImpl.Cleanup	sds14	glue	frees the envelope and counts the report by what became of it
+MSMessageMgtImpl.BadGroup	sds14	match	the group's administrators hear, or the sender when a member failed for another reason than its name, who also gets the heading: `Router::report`, `report::of_list`
+MSMessageMgtImpl.Cleanup#2	sds14	glue	frees the envelope, owners' names and report of a bad group
+MSMessageMgtImpl.EachOwner	sds14	match	at most nine of the group's administrators: `owners`
+MSMessageMgtImpl.NoteOriginator	sds14,sds12~	match	the sender as the only one to hear, who asks for no report on it: `send_report` with answerable false
+MSMessageMgtImpl.NoteOwners	sds14	match	each owner as a recipient without a report wanted: `send_report`
+MSMessageMgtImpl.CreateReportItem	sds14	match	the quoted envelope, contents truncated or no problem, the group and its bad members: `report::of_list`
+MSMessageMgtImpl.FreeReportItem	sds14	glue	frees that report item
+MSMessageMgtImpl.EnvelopeFromStream	sds14,sds12~	glue	reads the envelope at the start of a stored message
+MSMessageMgtImpl.EnvelopeFromObject	sds14,sds12~	glue	opens the stored message to read its envelope
+MSMessageMgtImpl.EnvelopeListFromObject	sds14,sds12~	glue	reads the envelope undecoded and leaves the stream at the body
+MSMessageMgtImpl.Remail	sds14	match	a message in a mailbox that moved goes on the queue with its own postmark and is logged: `registration::empty`
+MSMessageMgtImpl.BeginWriteMessage	sds14	match	starts a message, given the body of another or not; the body length is held against the room left where another server gives one (`accept_forwarded`)
+MSMessageMgtImpl.EndWriteMessage	sds14,sds12~	match	the queue entry of a new message with its priority, unspecified when it gives none: `Store::create`, `Store::place`
+MSMessageMgtImpl.NoteName	sds14,sds12~	glue	writes one recipient after the envelope
+MSMessageMgtImpl.CommitBody	sds14,sds12~	glue	puts the entry on the queue when its recipients are written
+MSMessageMgtImpl.MSStubZoneNil	sds14	glue	an error stub of the translation
+MSMessageMgtImpl.SpecialEndWriteMessage	sds14,sds12~	glue	the same end for a message whose header is given
+MSMessageMgtImpl.NoteName#2	sds14,sds12~	glue	writes one recipient of such a message
+MSMessageMgtImpl.CommitBody#2	sds14,sds12~	glue	queues such a message
+MSMessageMgtImpl.HandleOldReport	sds14	fixed	the report says it was not delivered and goes to the dead letter box without contents: `report::returned`; one with nobody to go to is logged "Deleted dead letter: " (the_log_says_what_became_of_each_message)
+MSMessageMgtImpl.NoteSender	sds14,sds12~	match	a returned report asks for no report on itself: `report::returned`
+MSMessageMgtImpl.IsReport	sds14	fixed	by the contents type 6, no longer by a report item a poster may have added to other mail: `Router::report` (the_log_says_what_became_of_each_message)
+MSMessageMgtImpl.SendNewReport	sds14	fixed	one report, or two when contents were wanted and some got it, whole contents only when none did; nobody to tell is not logged: `report::of_message` (the_log_says_what_became_of_each_message)
+MSMessageMgtImpl.NoteSender#2	sds14,sds12~	match	the report asks for a report on itself only when an alternate recipient is allowed: `Written::answerable`
+MSMessageMgtImpl.CreateReportItem#2	sds14	match	the quoted envelope, no problem, then who got it and who did not: `of_recipients`
+MSMessageMgtImpl.FreeReportItem#2	sds14	glue	frees the item of a report to a sender
+MSMessageMgtImpl.WriteReport	sds14	match	a heading that comes back alone loses the headings of forwarded messages: `without_forwarded_headings`
+MSMessageMgtImpl.Cleanup#3	sds14,sds12~	glue	frees the decoded heading
+MSMessageMgtImpl.GetPriority	sds14	match	the priority item, or unspecified: `Message::priority`
+MSMessageMgtImpl.GetTransportOptions	sds14	match	without the item no contents come back and an alternate recipient is allowed: `report::options`
+MSMessageMgtImpl.LogRemail	sds14,sds12~	match	"Remailed  ID: recipient NAME": `log::remailed`
+MSMessageMgtImpl.LogReturn	sds14	fixed	"Returned ID to NAME: N good, N bad", or "Deleted dead letter: ID": `log::returned`, `log::dead_letter` (the_log_says_what_became_of_each_message)
+MSPolicyImpl.MSPolicyImpl	sds14	glue	module start: the defaults that the profile may change
+MSPolicyImpl.Activate	sds14,sds12~	match	new mail for a queue wakes its reader before its time: `due_pending`, `send_due`
+MSPolicyImpl.RunPeriodic	sds14,sds12~	match	Process Pending and Forwarding Queues runs a reader now and waits until it is through: `send_due`
+MSPolicyImpl.PeriodicWait	sds14,sds12~	match	the pending queue is read again after 150 minutes and a server tried after 45; SDS reads the server's own mailbox each 5 minutes, where Drongo reads such mail on arrival
+MSPolicyImpl.TimedWait	sds14,sds12~	glue	waits for a time or for being woken
+MSPolicyImpl.AbortTimedWait	sds14,sds12~	glue	ends a reader that waits, at a stop
+MSPolicyImpl.CalculateNextHour	sds14	match	the next 11 PM or 1 AM in local time, tomorrow when it has passed: `next_check`
+MSPolicyImpl.CalculateNextTime	sds14,sds12~	glue	now and so many days, hours and minutes
+MSPolicyImpl.WaitUntil	sds14,sds12~	glue	waits for a time without being woken
+MSPolicyImpl.CheckFreeHeap	sds14,sds12~	differs	bulk mail is refused at a full object heap; Drongo's store grows with the disk
+MSPolicyImpl.CheckLengthHint	sds14,sds12~	match	a message longer than is ever taken and one there is no room for now are told apart; Drongo answers only the first: `accept_forwarded`
+MSPolicyImpl.ComputeWillingness	sds14	differs	eleven values for messages of rising length, 10 less the load of the queues and the heap; `WILLINGNESS` is 10 for each
+MSPolicyImpl.CheckOperation	sds14,sds12~	match	asks for an operation and counts it: `Policy::begin`, or `would_allow` for a poll
+MSPolicyImpl.CheckOp	sds14	match	closed is 3 and full is 1, asked up to the operation that holds all; every one asked counts the try: `Policy::start`
+MSPolicyImpl.EndOperation	sds14,sds12~	match	an operation ends: dropping `Running`
+MSPolicyImpl.EndOp	sds14	match	it and those it belongs to run one less, never below none: dropping `Running`, by `Op::parent`
+MSPolicyImpl.SetOpWaitTimeout	sds14,sds12~	glue	a time limit for waits on operations
+MSPolicyImpl.DisableOpWaitTimeout	sds14,sds12~	glue	no such limit
+MSPolicyImpl.WaitOperation	sds14,sds12~	match	the server's own work waits until it may run; Drongo's tries again at the next turn: `check_due`, `backup_due`
+MSPolicyImpl.WaitForNoOperation	sds14,sds12~	glue	waits until none of an operation runs
+MSPolicyImpl.ReadOperationControl	sds14,sds12~	match	an operation's limit and whether it is open: `Policy::read`
+MSPolicyImpl.ReadOperationTotals	sds14,sds12~	match	current, highest, refused and total: `Policy::read`
+MSPolicyImpl.SetOperationLimit	sds14,sds12~	match	how many may run at once: `Policy::set`
+MSPolicyImpl.SetOperationAllowed	sds14,sds12~	match	opens or closes an operation: `Policy::set`
+MSPolicyImpl.StartUpServer	sds14	match	every operation opens and the queue readers start: `open_all`
+MSPolicyImpl.StopServer	sds14	match	new calls are refused and those under way are waited for, "Mail Service will stop when last user logs off": `close_down`
+MSPolicyImpl.ReallyStopServer	sds14,sds12~	match	the queues are sent out before the service is expunged: Shutdown Mail Service in exec/ms.rs
+MSPolicyImpl.BroadcastCondition	sds14,sds12~	glue	wakes all that wait on a condition
+MSPolicyImpl.WaitOnCondition	sds14,sds12~	glue	waits on a condition of the policy's monitor
+MSPolicyImpl.SignalAtPriority	sds14,sds12~	glue	raises a signal at another process priority
+MSPolicyImpl.SetDatabaseSizes	sds14,sds12~	differs	25 and 85 per cent of the object heap as limits for one message and for all; no heap here
+MSPolicyImpl.Init	sds14	match	every operation's limit at start: `Policy::default`
+MSPolicyImpl.SetReadPendingWait	sds14,sds12~	differs	changes the 150 minutes and writes them to the profile; fixed here
+MSPolicyImpl.GetReadPendingWait	sds14,sds12~	differs	those minutes, their least 15 and most 1440; fixed here
+MSPolicyImpl.SetProdServersWait	sds14,sds12~	differs	changes the 45 minutes between tries of a server; fixed here
+MSPolicyImpl.GetProdServersWait	sds14,sds12~	differs	those minutes, their least 1 and most 1440; fixed here
+MSPolicyImpl.SetReadMailWait	sds14,sds12~	differs	changes the 5 minutes between looks in the server's own mailbox; there is no such wait here
+MSPolicyImpl.GetReadMailWait	sds14,sds12~	differs	those minutes; there is no such wait here
+MSPolicyImpl.SetWillingnessValues	sds14,sds12~	differs	how much each queue weighs in the willingness; not used with a constant one
+MSPolicyImpl.GetWillingnessValues	sds14,sds12~	differs	those weights, 1 each and a divider of 50; not used with a constant one
+MSPolicyImpl.SetPolicyPercentages	sds14,sds12~	differs	changes the 85 and 25 per cent; no heap here
+MSPolicyImpl.GetPolicyPercentages	sds14	differs	the 85 and 25 per cent with their defaults; no heap here
+MSPolicyImpl.GetMSSiteCacheSize	sds14	differs	300 names remembered; Drongo looks each name up
+MSPolicyImpl.GetDuplicateCacheSize	sds14	match	20 message IDs remembered for a mailbox: `DUPLICATE_CACHE`
+MSPolicyImpl.SetPolicyControls	sds14	differs	writes a limit to the profile, for the next start; Drongo keeps a changed limit until it stops
+MSPolicyImpl.GetPolicyControls	sds14	differs	a limit from the profile beside its default; Drongo has the defaults
+MSPolicyImpl.GetPolicyControlsInternal	sds14	differs	reads one limit from the profile; Drongo has no such entries
+MSPolicyImpl.proc	sds14	glue	copies a limit's two words out of the profile
+MSPolicyImpl.GetDefaultPolicyControls	sds14	match	the limits, 25 at once in all, 6 bulk transfers, 12 protocol calls and so on: `default_limit`; its closed operations are those of a server with the gateway alone
+MSPolicyImpl.GetEntry	sds14	glue	the profile's name for each operation's limit
+MSPolicyImpl.SetValue	sds14	glue	writes a number to the MS profile
+MSPolicyImpl.GetValue	sds14	glue	reads a number from that profile
+MSPolicyImpl.GetParameters	sds14	glue	reads all those numbers at start
+MSPolicyImpl.StartTrap	sds14	glue	the start's hook that reads them
 MSQueueImpl.MSQueueImpl	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
 MSQueueImpl.AddToBFM	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
 MSQueueImpl.RmFromBFM	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues

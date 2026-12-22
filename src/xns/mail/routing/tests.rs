@@ -480,8 +480,11 @@ fn the_log_says_what_became_of_each_message() {
             format!("Delivered {report} - 1 local"),
         ]
     );
-    s.router().send(Mail { return_to: None, ..mail }, &[to("Ghost", Report::NonDelivery)]).unwrap();
-    assert_eq!(lines.take()[1..], ["Deleted a bad piece of Returned Mail"]);
+    let nobody = Mail { return_to: None, ..mail };
+    s.router().send(nobody, &[to("Ghost", Report::NonDelivery)]).unwrap();
+    assert_eq!(lines.take().len(), 1, "only that it had a bad recipient");
+    s.router().send(Mail { contents_type: heading::REPORT, ..nobody }, &[to("Ghost", Report::NonDelivery)]).unwrap();
+    assert!(lines.take()[1].starts_with("Deleted dead letter: "), "a report, by its message ID");
 
     let far = Recipient { name: Name::new("Jim", "Far", "Away"), id: 9, report: Report::Never };
     let id = send(&s, &[], std::slice::from_ref(&far));
