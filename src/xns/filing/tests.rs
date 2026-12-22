@@ -310,6 +310,25 @@ fn filing_four_serializes_in_version_two_with_sizes_in_pages_and_reads_it_back()
     }
 }
 
+/// When a file was backed up (23) is an attribute the service keeps in a
+/// serialized file and also one a client stores as it likes.
+#[test]
+fn an_attribute_kept_and_stored_is_serialized_once() {
+    let (s, _dir) = service("seronce");
+    for v in [4, 5] {
+        let sess = session(&s, v);
+        let d = drawer(&s, v, &sess);
+        let f = store(&s, v, &sess, d, &[attr(NAME, string_value(format!("Backed{v}").as_bytes())), attr(23, long_value(9))], &[7; 10]);
+        let mut w = Writer::default();
+        w.long(f).word(1).bytes(&sess);
+        let Some(bulk) = sent(s.call(v, 15, &w.done())) else { panic!("serialize {v}") };
+        let mut r = Reader::new(&bulk);
+        r.long().unwrap();
+        let kinds: Vec<u32> = read_sequence(&mut r).unwrap().iter().map(|a| a.kind).collect();
+        assert_eq!(kinds.iter().filter(|k| **k == 23).count(), 1, "Filing {v}: {kinds:?}");
+    }
+}
+
 #[test]
 fn a_deserialized_file_keeps_the_modified_and_read_times_it_carries() {
     let (s, _dir) = service("sertimes");
@@ -656,14 +675,16 @@ fn a_file_access_list_decides_and_one_without_takes_its_directorys_default() {
 }
 
 /// Filing 4 gives an access entry's rights as one set word and sizes in
-/// pages (SDS convert_access_entry_4to5, convert_attribute_size_4to5).
+/// pages (SDS convert_access_entry_4to5, convert_attribute_size_4to5),
+/// and an entry's type between its name and its rights: without that word
+/// Star reads past the list ("Courier parameter inconsistency").
 #[test]
 fn a_filing_4_client_gets_access_sets_and_sizes_in_pages() {
     let (s, _) = service("v4");
     let sess = session(&s, 4);
     let d = drawer(&s, 4, &sess);
     let mut w = Writer::default();
-    w.word(1).string("Xerox").string("Dunnock").string("John Smith").word(0x10 | 0x08).bool(false);
+    w.word(1).string("Xerox").string("Dunnock").string("John Smith").word(3).word(0x10 | 0x08).bool(false);
     let v4_list = words(&w.done());
     let f = store(&s, 4, &sess, d, &[attr(NAME, string_value(b"Old")), attr(ACCESS_LIST, v4_list.clone())], &[7; 600]);
     let got = get_attributes(&s, 4, &sess, f, &[ACCESS_LIST, STORED_SIZE]);

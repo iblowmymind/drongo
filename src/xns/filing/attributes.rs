@@ -244,6 +244,12 @@ pub fn open_access_list() -> Vec<u16> {
     access_list_value(&vec![(["*".into(), "*".into(), "*".into()], crate::volumes::rights::ALL)], false)
 }
 
+/// A Filing 4 access entry is [key, type, access], where Filing 5 left
+/// the type out (NSFileCourierUtilityAImpl). SDS gives every entry the
+/// type other (convert_access_entry_5to4) and does not look at the one
+/// it is given.
+const ENTRY_TYPE_OTHER: u16 = 3;
+
 /// Filing 4 gives an entry's rights as one word, a set with read in
 /// 0x10, write 0x08, owner 0x04, add 0x02 and remove 0x01, or 0xffff
 /// for all (SDS convert_access_entry_4to5, _5to4).
@@ -286,6 +292,7 @@ fn access_list_4to5(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     let mut out = Vec::new();
     for _ in 0..n {
         let name = read_key(&mut r)?;
+        let _type = r.word()?;
         let set = r.word()?;
         let have = if set == FULL_ACCESS { crate::volumes::rights::ALL } else { V4_BITS.iter().filter(|(bit, _)| set & bit != 0).fold(0, |h, (_, r)| h | r) };
         out.push((name, have));
@@ -299,7 +306,7 @@ fn access_list_5to4(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     w.word(entries.len() as u16);
     for (name, have) in &entries {
         write_key(&mut w, name);
-        w.word(rights_to_v4_access(*have));
+        w.word(ENTRY_TYPE_OTHER).word(rights_to_v4_access(*have));
     }
     w.bool(defaulted);
     Ok(words(&w.done()))

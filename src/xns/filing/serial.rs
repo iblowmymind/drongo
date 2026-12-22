@@ -132,7 +132,10 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     if is_dir {
         kinds.extend(KEPT_DIR);
     }
-    kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k)));
+    // Merged, so that an attribute in both is written once (SDS
+    // MergeAttributeSequences): 23 is kept and stored as given.
+    let kept = version.kept();
+    kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k) && !kept.contains(k)));
     let attrs = me.present(n, &kinds);
     let attrs: Vec<Attribute> = match version {
         Version::Two => attrs.into_iter().map(to_v4).collect(),
