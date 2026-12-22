@@ -565,6 +565,16 @@ pub struct Cache {
     masters: HashMap<String, Option<Rc<Face>>>,
 }
 
+/// Why a font is printed with another: it is not installed, or the one that
+/// is, `undrawable`, can't be drawn.
+fn not_drawn(name: &str, undrawable: Option<&str>) -> String {
+    match undrawable {
+        None => format!("font {name} is not installed"),
+        Some(u) if key(u) == key(name) => format!("font {name} is installed, but Drongo cannot draw it yet"),
+        Some(u) => format!("font {name} is installed as {u}, which Drongo cannot draw yet"),
+    }
+}
+
 impl Cache {
     /// The face for a universal name, and a warning if it is not the
     /// printer's own font.
@@ -583,10 +593,7 @@ impl Cache {
             };
             let f = Rc::new(face.mapped(CodeMap::between(&key, found.name())));
             self.faces.insert(key, f.clone());
-            let why = match undrawable.first() {
-                Some(u) => format!("font {name} is installed as {u}, which Drongo cannot draw yet"),
-                None => format!("font {name} is not installed"),
-            };
+            let why = not_drawn(name, undrawable.first().map(String::as_str));
             let warning = match &found {
                 Found::Font(_) if undrawable.is_empty() => None,
                 Found::Font(n) | Found::Comparable(n) => Some(format!("{why}: printed with {n}")),
@@ -597,10 +604,7 @@ impl Cache {
         let b = Builtin::for_name(name, lib.substitution.unwrap_or(Builtin::Sans));
         let f = Rc::new(Face::Stroke(b));
         self.faces.insert(key, f.clone());
-        let why = match undrawable.first() {
-            Some(u) => format!("font {name} is installed as {u}, which Drongo cannot draw yet"),
-            None => format!("font {name} is not installed"),
-        };
+        let why = not_drawn(name, undrawable.first().map(String::as_str));
         (f, Some(format!("{why}: drawn with a built-in face")))
     }
 

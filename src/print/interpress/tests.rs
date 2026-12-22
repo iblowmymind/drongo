@@ -219,7 +219,7 @@ fn a_font_with_encrypted_masks_is_named_as_such_and_falls_back() {
     let mut lib = FontLibrary::default();
     assert!(lib.add("Xerox/XC1-3-3/Optima", enc));
     let r = render(&hyphen_in(&["Xerox", "XC1-3-3", "Optima"]), &lib, Medium::LETTER).unwrap();
-    assert_eq!(r.warnings, ["font xerox/xc1-3-3/optima is installed as xerox/xc1-3-3/optima, which Drongo cannot draw yet: drawn with a built-in face"]);
+    assert_eq!(r.warnings, ["font xerox/xc1-3-3/optima is installed, but Drongo cannot draw it yet: drawn with a built-in face"]);
 }
 
 /// A printer font as GlobalView's InterpressPrinterFonts carry them,
