@@ -363,6 +363,23 @@ fn show_logged_on_user_is_indented_and_gives_an_administrators_status() {
     assert!(out.contains(">Show Logged On user\n        User:  Huck Finn:Drongo:Xerox\n>"), "{out}");
 }
 
+#[test]
+fn enable_goes_by_who_administers_the_domain_now_not_at_logon() {
+    let srv = server("enable-now");
+    tom_administers(&srv);
+    let huck = crate::chs::Name::new("Huck Finn", "Drongo", "Xerox");
+    crate::xns::add_user(&srv.chs, &huck, "raft", None, "Huck").unwrap();
+    let domain = crate::chs::Scope::Domain("Xerox".into(), "Drongo".into());
+    let mut t = Script::typing("enable\renable\r");
+    let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
+    s.logon = Logon::On(srv.logon("Huck Finn", "raft").unwrap());
+    s.command().unwrap();
+    assert!(matches!(&s.logon, Logon::On(u) if !u.admin));
+    srv.chs.set_acl(&domain, crate::chs::AccessList::Administrators, &huck, true).unwrap();
+    s.command().unwrap();
+    assert!(matches!(&s.logon, Logon::Enabled(u) if u.admin));
+}
+
 /// Tom Sawyer (password "fence") is a domain administrator.
 pub(super) fn tom_administers(srv: &Arc<Server>) {
     let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");

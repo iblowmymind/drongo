@@ -1,86 +1,86 @@
 # function	copies	status	note
-SCMessageFileImpl.getnetworkid	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.setnetworkid	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.activateinr	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.str_to_bin	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.hex_digit	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.hex_val	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.a2i	sds14	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.SCMessageFileImpl	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.GetMessageHandle	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCMessageFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external SC messages file
-SCDataImpl.SCDataImpl	sds14,sds12~	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetGenesisFlag	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetNetworkNumber	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetNetNum	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.SetGenesisFlag	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.SetNetworkNumber	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetEnv	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetGenesisFileName	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCImpl.SCImpl	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.AnnounceServerCommands	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.StatusProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.InitializeServer	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.RegisterServer	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.FreeProfileData	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ReadServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetProfileNameEntry	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetProfileDescEntry	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetProfileServerKey	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetProfileNetNum	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ServerInitProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ServerReInitProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ServerInitProcX	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.Genesis	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetLocalNetNum	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.StoreServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ChangeServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ClientProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.DisableUser	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.EnableUser	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.IsUserAnSA	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowLog	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.proc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListServices	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListClient	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListExecutives	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowProgress	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowUser	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetMaxExecutives	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetTimeoutValue	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetWorkingDirectory	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.LogFileSizeProc	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.NetNumProc	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.RemExeProc	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.TimeoutProc	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.SerDesProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.SerNamProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.DescVerify	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.NameVerify	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.DisableHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.EnableHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowUserHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ChangeProfileHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowProfileHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowLogHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListExecutivesHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListServicesHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.IsUserDisabled	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.InSAMode	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.IsUserLoggedOn	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ScanChSets	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetChSets	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ScanValue	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.AnalyzeCom	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.AnalyzeInt	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ExpandChsets	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.StripST	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.FreeChSets	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.CheckSpaceInName	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-StartTimeoutCacheImpl.StartTimeoutCacheImpl	sds14,sds12~	todo	module n/a: SendMsg connection cache timer
+SCMessageFileImpl.getnetworkid	sds14,sds12~	differs	asks the UNIX XNS driver /dev/xr for the attached network's number; Drongo's network number is the profile's (`network_number`) or what its own routing learned
+SCMessageFileImpl.setnetworkid	sds14,sds12~	differs	hands the profile's network number to the driver; Drongo's sockets take `Services.here` straight from the profile
+SCMessageFileImpl.activateinr	sds14,sds12~	differs	turns the driver's internetwork routing on; Drongo's Internetwork Routing Service is started from the Executive (`run_service`)
+SCMessageFileImpl.str_to_bin	sds14,sds12~	glue	hexadecimal text to bytes for the driver's 6-byte addresses
+SCMessageFileImpl.hex_digit	sds14,sds12~	glue	one hexadecimal digit of str_to_bin
+SCMessageFileImpl.hex_val	sds14,sds12~	glue	walks a string a digit at a time for str_to_bin
+SCMessageFileImpl.a2i	sds14	glue	decimal text to a number, C's atoi over again
+SCMessageFileImpl.SCMessageFileImpl	sds14,sds12~	glue	module start: opens the 76 texts of the server's commands
+SCMessageFileImpl.DeleteMessages	sds14,sds12	glue	empty
+SCMessageFileImpl.GetMessageHandle	sds14,sds12~	glue	gives the server commands their message file
+SCMessageFileImpl.Init	sds14,sds12~	glue	registers SCMessages texts 0 to 75
+SCDataImpl.SCDataImpl	sds14,sds12~	glue	module start: a heap for file names
+SCDataImpl.GetGenesisFlag	sds14	differs	reads whether first installation is still to be done from the file system/Genesis; Drongo's is done when the server has a name (`genesis::done`)
+SCDataImpl.GetNetworkNumber	sds14	differs	reads the network number typed at installation from the same Genesis file; Drongo's genesis writes the profile's Network Number at once
+SCDataImpl.GetNetNum	sds14	differs	takes the long out of the Genesis file's hexadecimal field; there is no such file in Drongo
+SCDataImpl.SetGenesisFlag	sds14	differs	marks installation done in the Genesis file; naming the server does that in Drongo
+SCDataImpl.SetNetworkNumber	sds14	differs	writes the network number to the Genesis file for the next program; one program does it all in Drongo
+SCDataImpl.GetEnv	sds14	glue	getenv with Cedar strings
+SCDataImpl.GetGenesisFileName	sds14	glue	puts $SDS_TOPDIR, or /opt/XSoft/SDS, before system/Genesis
+SCImpl.SCImpl	sds14,sds12~	glue	module start: defaults of the profile record, then AnnounceServerCommands and InitializeServer
+SCImpl.AnnounceServerCommands	sds14	differs	eight commands of client 0: Enable, Disable, Show User, Change and Show Server Profile, Show Service Log, List Executives, List Services; Drongo has each under its Services 11.2 name in the Executive's table (`show_logged_on_user`, `change_profile`, `show_profile`, `show_server_log`, `list_executives`, `list_services`)
+SCImpl.StatusProc	sds14,sds12~	match	the server itself is always Started, with no text; Drongo's list has no line for the server, only for its services
+SCImpl.InitializeServer	sds14,sds12~	differs	at start reads the profile, warns when its network number is not the network's (texts 39 to 41), and enters the server in the Clearinghouse or leaves a retry; Drongo enters it at start by `put_on_network` and has no second network number to compare
+SCImpl.RegisterServer	sds14	differs	logs on as the server with the key in its profile, ten tries while authentication is busy, and enters it with property 10024; Drongo writes its own Clearinghouse directly (`register_server`), and does not register in another server's (GAPS.md)
+SCImpl.FreeProfileData	sds14,sds12~	glue	frees the profile record's strings
+SCImpl.ReadServerProfile	sds14	differs	catalogue file Server.profile: name, old name, description, key, network, Remote Execs 6, time out 30 minutes, log size 16000; Drongo's profile is `PROFILE` in config.db with Services 11.2's entries
+SCImpl.GetProfileNameEntry	sds14,sds12~	glue	takes the name out of a line of the profile
+SCImpl.GetProfileDescEntry	sds14,sds12~	glue	copies the description out of a line of the profile
+SCImpl.GetProfileServerKey	sds14	differs	the server's strong key, four words, from the profile; Drongo's server has no key of its own since it calls no other server's Authentication for itself
+SCImpl.GetProfileNetNum	sds14	glue	copies the long of the network number
+SCImpl.ServerInitProc	sds14,sds12~	differs	the first form: a new server's name and description are taken from whoever installs it; Drongo asks in `genesis` and in Change Profile
+SCImpl.ServerReInitProc	sds14,sds12~	differs	a renamed server's old entry is deleted and the new one added; Drongo takes the name from the profile, and `put_on_network` enters the new one
+SCImpl.ServerInitProcX	sds14	differs	the same for a server whose profile is there but which is not in the Clearinghouse: deletes a wrong entry and adds it anew; `register_server` mends the entry in place
+SCImpl.Genesis	sds14,sds12~	differs	whether the program was started for first installation; Drongo's is `genesis::done`
+SCImpl.GetLocalNetNum	sds14,sds12~	differs	asks a router for the network's number; Drongo's comes from the profile
+SCImpl.StoreServerProfile	sds14	differs	writes Server.profile whole at each change; Drongo sets one entry at a time (`Prefix::set`)
+SCImpl.ChangeServerProfile	sds14	differs	a form with name, description of at most 100, 1 to 8 Executives, log size 1000 to 32000; Drongo asks section and entry as Services 11.2 (`change_profile`), and a log is limited in lines (`LOG_LINES`)
+SCImpl.ClientProc	sds14,sds12~	differs	gives each client's log the new size; Drongo's one log has the fixed limit `LOG_LINES`
+SCImpl.DisableUser	sds14,sds12~	match	takes administrator mode away and keeps the user logged on: `disable`
+SCImpl.EnableUser	sds14,sds12~	fixed	asks the Clearinghouse at that moment whether the user is on the domain's administrators; Drongo went by the answer at logon, so someone added since was refused and someone taken off let in (test enable_goes_by_who_administers_the_domain_now_not_at_logon)
+SCImpl.IsUserAnSA	sds14	match	IsMember of the server domain's administrators, following groups: `administered_by`, `administers`
+SCImpl.ShowLog	sds14,sds12~	differs	asks which service's log and shows all of it, the user may stop; Drongo keeps one log and shows its last 50 lines (`show_server_log`), the Manager shows the rest
+SCImpl.proc	sds14,sds12~	glue	ShowLog's procedure that hands each line to the form
+SCImpl.ListServices	sds14,sds12~	differs	every client with its state; `list_services` in Services 11.2's form
+SCImpl.ListClient	sds14	match	name, Clearinghouse name and state for one client: Started, Starting, Stopping or Stopped; Drongo's start and stop at once, so only `Run::Started` and `Run::Stopped`
+SCImpl.ListExecutives	sds14,sds12~	match	goes over the open Executives: `list_executives`
+SCImpl.ListProc	sds14,sds12~	differs	user or "Logon Window", start time, address and service in use of one Executive; Drongo says user, status, address, start and last activity as Services 11.2
+SCImpl.ShowProgress	sds14,sds12~	glue	a message in the form while a slow command runs
+SCImpl.ShowServerProfile	sds14	differs	network number, name, description, Executives and log size in one text; `show_profile` shows a section's entries
+SCImpl.ShowUser	sds14,sds12~	differs	the user's name and ":  is enabled."; `show_logged_on_user` has the words of Services 11.2
+SCImpl.GetMaxExecutives	sds14,sds12~	match	how many Executives may be open at once, from the profile; "Number of Remote Execs", looked at by `remote_room`
+SCImpl.GetTimeoutValue	sds14,sds12~	differs	30 minutes until a form Executive is dropped; an idle Executive of Drongo's stays open
+SCImpl.GetWorkingDirectory	sds14,sds12~	glue	the UNIX directory the program runs in
+SCImpl.LogFileSizeProc	sds14	glue	copies the form's log size into the profile record
+SCImpl.NetNumProc	sds14,sds12	glue	copies the form's network number into the profile record
+SCImpl.RemExeProc	sds14,sds12	glue	copies the form's number of Executives into the profile record
+SCImpl.TimeoutProc	sds14,sds12	glue	copies the form's time out into the profile record
+SCImpl.SerDesProc	sds14,sds12~	glue	copies the form's description into the profile record
+SCImpl.SerNamProc	sds14,sds12~	glue	copies the form's name into the profile record
+SCImpl.DescVerify	sds14,sds12~	differs	refuses a description with characters outside the "Allowed ChSets" option; Drongo takes every character set
+SCImpl.NameVerify	sds14	differs	refuses a name with blanks at either end, characters outside the allowed sets, or one already taken in the Clearinghouse (texts 45, 46, 54 to 63); Drongo's `Kind::Name` checks the three parts, and a taken name is told by `register_server`
+SCImpl.DisableHelpProc	sds14,sds12~	todo	help text 14; the Executive has no help per command yet
+SCImpl.EnableHelpProc	sds14,sds12~	todo	help text 13; the Executive has no help per command yet
+SCImpl.ShowUserHelpProc	sds14,sds12~	todo	help text 25; the Executive has no help per command yet
+SCImpl.ChangeProfileHelpProc	sds14,sds12~	todo	help text 26; the Executive has no help per command yet
+SCImpl.ShowProfileHelpProc	sds14,sds12~	todo	help text 27; the Executive has no help per command yet
+SCImpl.ShowLogHelpProc	sds14,sds12~	todo	help text 28; the Executive has no help per command yet
+SCImpl.ListExecutivesHelpProc	sds14,sds12~	todo	help text 36; the Executive has no help per command yet
+SCImpl.ListServicesHelpProc	sds14,sds12~	todo	help text 37; the Executive has no help per command yet
+SCImpl.IsUserDisabled	sds14,sds12~	match	Enable is offered to a logged on user who is not enabled: `Access` in the command table
+SCImpl.InSAMode	sds14,sds12~	match	Disable and Change Server Profile are for an enabled user: `Access` in the command table
+SCImpl.IsUserLoggedOn	sds14,sds12	differs	Show commands need a user logged on; Drongo opens List Services, List Executives and Show Logged On User to anyone, and asks Enable for the profile and the log
+SCImpl.ScanChSets	sds14,sds12~	differs	whether a string has a character outside the allowed sets; Drongo allows them all
+SCImpl.GetChSets	sds14	differs	reads the administrator's option "Allowed ChSets"; Drongo has no such option
+SCImpl.ScanValue	sds14,sds12~	glue	one value of that option: a number, a range or a list
+SCImpl.AnalyzeCom	sds14	glue	the list form of the option, split at commas
+SCImpl.AnalyzeInt	sds14	glue	the range form of the option, split at the hyphen
+SCImpl.ExpandChsets	sds14,sds12~	glue	makes the array of allowed sets longer
+SCImpl.StripST	sds14	glue	takes blanks and tabs off both ends of an option's value
+SCImpl.FreeChSets	sds14,sds12~	glue	frees the array of allowed sets
+SCImpl.CheckSpaceInName	sds14	differs	a blank or tab at either end of a name part is refused; Drongo takes them off when it parses the name (`Name::parse`)
+StartTimeoutCacheImpl.StartTimeoutCacheImpl	sds14,sds12~	glue	forks the processes that drop unused SendMsg connections
 TextIOImpl.TextIOImpl	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
 TextIOImpl.LengthHint	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
 TextIOImpl.ApplyStatus	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
@@ -326,47 +326,47 @@ NSVerbsMsgFileImpl.NSVerbsMsgFileImpl	sds14,sds12~	todo	module n/a: loads the ex
 NSVerbsMsgFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external verbs messages file
 NSVerbsMsgFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the external verbs messages file
 NSVerbsMsgFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external verbs messages file
-ServerLogImpl.ServerLogImpl	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.LinkNewLog	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ParseName	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.proc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ChangeSize	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.InitializeLogData	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.OpenLogFileEntry	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.OpenLogFile	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetLogByName	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetLogByNameInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.EnableLogging	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.LoggingEnabled	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DisableLogging	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DeleteHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DeleteHandleInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetStartUpTime	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetDefaultLogProc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.RegisterLoggingProc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DefaultLogProc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ReadLog	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ReadLogInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.WriteLogEntry	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.WriteLogEntryInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.Valid	sds14,sds12~	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DebugMsg	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DebugMsgI	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ShiftLogs	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.UpdateLogWatchers	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.AddMsg	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.StartLogWatcher	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.StartInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.SetGlobalPtr	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.WatchForLines	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.Wait	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ReadLine	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.UpdateLogHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.SetLogHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.StopLogWatcher	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.RemoveItemFromQueue	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.Init	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ServerLogImpl	sds14	glue	module start: a heap, an empty list head, 512 KB a file
+ServerLogImpl.GetHandle	sds14	differs	opens or makes /opt/XSoft/logs/NAME.log for a service; the Clearinghouse's messages and Authentication's go to one file; Drongo has one table `log` with the service as `source`
+ServerLogImpl.LinkNewLog	sds14	glue	puts a log at the head of the list
+ServerLogImpl.ParseName	sds14	glue	turns blanks of a log's name into underscores for its file name
+ServerLogImpl.proc	sds14	glue	ParseName's step for one character
+ServerLogImpl.ChangeSize	sds14	differs	a log's size is the profile's number times 256, never under 512; Drongo's limit is `LOG_LINES`
+ServerLogImpl.InitializeLogData	sds14	glue	fills a log's record, start time and the wait of 30 seconds for its watchers
+ServerLogImpl.OpenLogFileEntry	sds14	glue	OpenLogFile under the monitor
+ServerLogImpl.OpenLogFile	sds14	differs	opens the file to append and gives it mode 666; Drongo's log is in config.db with the prefix's own permissions
+ServerLogImpl.GetLogByName	sds14	differs	a log by its service's name, the same special case for the Clearinghouse; LogWatch's numbers are Drongo's names (`source`)
+ServerLogImpl.GetLogByNameInternal	sds14	glue	walks the list for the name
+ServerLogImpl.EnableLogging	sds14	match	lines are kept from now on: `set_logging`
+ServerLogImpl.LoggingEnabled	sds14	match	whether a log keeps its lines, FALSE for no such log: `keeps`
+ServerLogImpl.DisableLogging	sds14	match	lines are dropped from now on; `set_logging`, but Drongo keeps those that tell of a failure
+ServerLogImpl.DeleteHandle	sds14	differs	closes a log, and deletes its files if asked; Drongo's lines stay when a service is unloaded
+ServerLogImpl.DeleteHandleInternal	sds14	differs	stops the log's watchers, and removes the file and its two older ones; no files in Drongo
+ServerLogImpl.GetStartUpTime	sds14	glue	when the log was opened, for its callers
+ServerLogImpl.GetDefaultLogProc	sds14	glue	the procedure that writes to the file
+ServerLogImpl.RegisterLoggingProc	sds14	match	a second procedure told of each line; Drongo's is `watch_log`
+ServerLogImpl.DefaultLogProc	sds14	differs	date and time, blanks to column 23, the text, a line end; Drongo keeps time and text apart and `log_line` puts them together
+ServerLogImpl.ReadLog	sds14	differs	gives the last two sizes of the log line by line until the caller has enough; Drongo reads by line number (`lines_after`, `newest`)
+ServerLogImpl.ReadLogInternal	sds14	glue	checks the handle for ReadLog
+ServerLogImpl.WriteLogEntry	sds14	differs	a text of one character is activity for character watchers and is not logged; no Drongo service writes such characters
+ServerLogImpl.WriteLogEntryInternal	sds14	match	nothing when logging is off, else the second procedure and then the file; `log` writes and then calls `watcher`
+ServerLogImpl.Valid	sds14,sds12~	glue	whether a handle is still in the list
+ServerLogImpl.DebugMsg	sds14	glue	DebugMsgI under the monitor
+ServerLogImpl.DebugMsgI	sds14	glue	the program's own debugging log, off unless asked
+ServerLogImpl.ShiftLogs	sds14	fixed	a full file becomes the second, the second the third, and the third is lost; Drongo's log grew for ever, and keeps `LOG_LINES` now (test the_oldest_lines_of_the_server_log_go_as_new_ones_come)
+ServerLogImpl.UpdateLogWatchers	sds14	glue	tells each watcher the file it reads has moved back by one
+ServerLogImpl.AddMsg	sds14	match	moves the files first when the line doesn't fit, appends, and wakes the watchers; `log`, and `written` for the watchers
+ServerLogImpl.StartLogWatcher	sds14	match	one watcher a log and address, a second start answers the first one's number: `start_watcher`
+ServerLogImpl.StartInternal	sds14	match	the look for a watcher with the same address and log: `start_watcher`
+ServerLogImpl.SetGlobalPtr	sds14	glue	puts a watcher at the head of the list
+ServerLogImpl.WatchForLines	sds14	match	starts 512 bytes a page back and sends line after line until stopped or refused: `Sender::run`, `back_log`
+ServerLogImpl.Wait	sds14	match	sleeps until the log is written, 30 seconds at most: `wait`
+ServerLogImpl.ReadLine	sds14	glue	a line of at most 512 characters with a CR at its end
+ServerLogImpl.UpdateLogHandle	sds14	glue	goes on in the newer file when an older one is read to its end
+ServerLogImpl.SetLogHandle	sds14	glue	finds the file and place so many bytes from the log's end
+ServerLogImpl.StopLogWatcher	sds14	match	takes the watcher away and stops its process: `remove`, and the `Sender` sees it is `gone`
+ServerLogImpl.RemoveItemFromQueue	sds14	glue	takes a watcher out of the list
+ServerLogImpl.Init	sds14	glue	opens the debugging log
 ServerCharWatchImpl.ServerCharWatchImpl	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
 ServerCharWatchImpl.StartCharWatcher	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
 ServerCharWatchImpl.WatchForChars	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
@@ -531,7 +531,7 @@ NSDeviceDescription.DescribeCancelCommandRes	sds14,sds12~	todo	module read: prog
 NSDeviceDescription.DescribeSendTextMessageArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
 NSDeviceDescription.DescribeSendTextMessageRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
 NSDeviceDescription.SetRC	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
-SESharedKeysImpl.SESharedKeysImpl	sds14,sds12	todo	module n/a: shared keys holder (no procedures)
+SESharedKeysImpl.SESharedKeysImpl	sds14,sds12	differs	holds the fixed DES key under which a form's password item travels; nothing sends Drongo's terminal Executive such an item
 SendMsgDescImpl.SendMsgDescImpl	sds14,sds12	todo	module read: program 1421 descriptions
 SendMsgDescImpl.DescribeSendMessageArgs	sds14,sds12~	todo	module read: program 1421 descriptions
 SendMsgDescImpl.DescribeSendMessageResults	sds14,sds12~	todo	module read: program 1421 descriptions
@@ -628,18 +628,18 @@ TextIOImpl.GetYesNo@sds12	sds12	todo	module read: form-item prompts drawn by a d
 TextIOImpl.PutMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
 TextIOImpl.PutTextMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
 TextIOImpl.PutLogMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-SelfRegImpl.AddCHEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FillInEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.UpdateCHEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.ClearCHEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.CHEntryStatus@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FreeData@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.ComparePL@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.InList@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.LookupAddresses@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FreeData#2@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.AddMyAddressList@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.ClearCH@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddCHEntry@sds12	sds12	match	results 1 entered, 2 changed, 0 down, 4 and 5 someone else's, as SDS 14; Drongo's `Entered` and `Refused`
+SelfRegImpl.FillInEntry@sds12	sds12	glue	collects name, type and properties for the procedures below
+SelfRegImpl.UpdateCHEntry@sds12	sds12	match	looks at the entry first and writes only what is wrong, as `register_server` and `enter`
+SelfRegImpl.ClearCHEntry@sds12	sds12	match	looks at the entry first and deletes only a service of the caller's
+SelfRegImpl.CHEntryStatus@sds12	sds12	match	an alias, another's object, or the caller's by address: `xns::holder` and `Holder`
+SelfRegImpl.FreeData@sds12	sds12	glue	frees the property list and address list of the look
+SelfRegImpl.ComparePL@sds12	sds12	match	properties 4 and 8 and the service's own must be there and nothing foreign; Drongo's `holder` goes by the property of the service and the address
+SelfRegImpl.InList@sds12	sds12	glue	whether a property number is in a list
+SelfRegImpl.LookupAddresses@sds12	sds12	match	the entry's address list compared with the caller's address; `holder` compares the processor number
+SelfRegImpl.FreeData#2@sds12	sds12	glue	frees the address buffer of LookupAddresses
+SelfRegImpl.AddMyAddressList@sds12	sds12	match	property 4 added, and changed when it was there already (result 30); `address_item` written whole
+SelfRegImpl.ClearCH@sds12	sds12	match	the strong key goes, then the object, a missing object being no error; `delete_object` takes the keys along
 NSDeviceImpl.Create@sds12	sds12	todo	module read: form device interface behind program 1420
 NSDeviceImpl.RegisterService@sds12	sds12	todo	module read: form device interface behind program 1420
 NSDeviceImpl.ReturnSpecialResult@sds12	sds12	todo	module read: form device interface behind program 1420
@@ -703,33 +703,33 @@ NSClientTableImpl.InitServerStructures@sds12	sds12	todo	module read: commands pe
 NSClientTableImpl.RemoveClientCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
 NSClientTableImpl.RemoveCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
 NSClientTableImpl.WorkaroundForUWS13691@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
-ServerLogImpl.ServerLogImpl@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetHandle@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ChangeSize@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.WriteToNewLog	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.InitializeLogFile	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.OpenLogFile@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.InitSESession	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetLogByName@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetLogByNameInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.EnableLogging@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.LoggingEnabled@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DisableLogging@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DeleteHandle@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DeleteHandleInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetStartUpTime@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetDefaultLogProc@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.RegisterLoggingProc@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.DefaultLogProc@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ReadLog@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.ReadLogInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.GetLine	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.WriteLogEntry@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.WriteLogEntryInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.AddMsg@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.IncrementWritable	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.CloseLogFiles	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
-ServerLogImpl.Init@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ServerLogImpl@sds12	sds12	glue	module start, 16000 bytes a log
+ServerLogImpl.GetHandle@sds12	sds12	differs	an NSFile in the catalogue for each service's log, mapped into memory; one table in Drongo
+ServerLogImpl.ChangeSize@sds12	sds12	differs	makes a new file of the size, copies the lines and swaps the contents; Drongo's limit is fixed
+ServerLogImpl.WriteToNewLog	sds12	glue	copies one line for ChangeSize
+ServerLogImpl.InitializeLogFile	sds12	glue	lays the mapped file out as records of 96 bytes
+ServerLogImpl.OpenLogFile@sds12	sds12	glue	finds the file in the catalogue or makes it
+ServerLogImpl.InitSESession	sds12	glue	a filing session under the name SECore for the log files
+ServerLogImpl.GetLogByName@sds12	sds12	match	a log by its service's name, without a special case; `newest` by `source`
+ServerLogImpl.GetLogByNameInternal@sds12	sds12	glue	the walk of the list without debugging messages
+ServerLogImpl.EnableLogging@sds12	sds12	match	sets the log's switch, an error for a log that is gone; `set_logging`
+ServerLogImpl.LoggingEnabled@sds12	sds12	match	the switch, FALSE for a log that is gone; `keeps`
+ServerLogImpl.DisableLogging@sds12	sds12	match	clears the switch; `set_logging` with FALSE
+ServerLogImpl.DeleteHandle@sds12	sds12	differs	closes the log if it is still in the list; Drongo's lines stay
+ServerLogImpl.DeleteHandleInternal@sds12	sds12	differs	unmaps the file and closes or deletes it; nothing to unmap in Drongo
+ServerLogImpl.GetStartUpTime@sds12	sds12	glue	the time the log was opened, an error for one that is gone
+ServerLogImpl.GetDefaultLogProc@sds12	sds12	glue	the procedure that writes into the mapped file
+ServerLogImpl.RegisterLoggingProc@sds12	sds12	match	sets the second procedure; `watch_log`
+ServerLogImpl.DefaultLogProc@sds12	sds12	differs	date and time, five blanks, the text and a line end; Drongo's columns are time, source and message
+ServerLogImpl.ReadLog@sds12	sds12	differs	all lines of the log from the oldest, under the monitor; `lines_after`
+ServerLogImpl.ReadLogInternal@sds12	sds12	glue	from the first record round to the writable one
+ServerLogImpl.GetLine	sds12	glue	joins the records of one line
+ServerLogImpl.WriteLogEntry@sds12	sds12	match	writes the line, an error for a log that is gone; `log`
+ServerLogImpl.WriteLogEntryInternal@sds12	sds12	match	only while the switch is on; the server's `log` asks `keeps`
+ServerLogImpl.AddMsg@sds12	sds12	fixed	cuts the line into records of 80 bytes and writes over the oldest ones when the file is full; Drongo's log had no end, now the oldest line goes (test the_oldest_lines_of_the_server_log_go_as_new_ones_come)
+ServerLogImpl.IncrementWritable	sds12	glue	the next record round, dropping the oldest line whole
+ServerLogImpl.CloseLogFiles	sds12	glue	closes the files when GlobalView ends
+ServerLogImpl.Init@sds12	sds12	glue	asks to be told when GlobalView ends
 LogWindowImpl.LogNotify@sds12	sds12	todo	module n/a: GlobalView log window
 LogWindowImpl.CreateLogInternal@sds12	sds12	todo	module n/a: GlobalView log window
 XStringUtilityImpl.ScanChsets@sds12	sds12	todo	module n/a: character-set scan and string compare
@@ -764,27 +764,27 @@ SendMsgClientImpl.TimeoutCache@sds12	sds12	todo	module read: client of program 1
 SendMsgClientImpl.CheckStamps@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
 SendMsgClientImpl.CheckRemoteSite@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
 SendMsgClientImpl.SendTextMessageInternal@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
-SCMessageFileImpl.a2i@sds12	sds12	todo	module n/a: loads the external SC messages file
-SCDataImpl.GetGenesisFlag@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetNetworkNumber@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.GetNetNum@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.SetGenesisFlag@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCDataImpl.SetNetworkNumber@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
-SCImpl.AnnounceServerCommands@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.RegisterServer@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ReadServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetProfileServerKey@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetProfileNetNum@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ServerInitProcX@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.StoreServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ChangeServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.IsUserAnSA@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ListClient@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.ShowServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.LogFileSizeProc@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.NameVerify@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.GetChSets@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.AnalyzeCom@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.AnalyzeInt@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.StripST@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
-SCImpl.CheckSpaceInName@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCMessageFileImpl.a2i@sds12	sds12	glue	the same atoi compiled for SunOS
+SCDataImpl.GetGenesisFlag@sds12	sds12	differs	the flag from a fixed file name, with message 48 broadcast when the file is missing; naming the server is Drongo's flag
+SCDataImpl.GetNetworkNumber@sds12	sds12	differs	the number from that fixed file, 0 when missing; the profile holds Drongo's
+SCDataImpl.GetNetNum@sds12	sds12	differs	copies the long out word by word; no Genesis file in Drongo
+SCDataImpl.SetGenesisFlag@sds12	sds12	differs	writes the flag to that fixed file and answers TRUE even when the file is missing; not kept apart from the name in Drongo
+SCDataImpl.SetNetworkNumber@sds12	sds12	differs	writes the number to that fixed file, FALSE when it is missing; the profile holds Drongo's
+SCImpl.AnnounceServerCommands@sds12	sds12	differs	the same eight commands, each with its enabling and help procedure, made in one array; Drongo's are in the Executive's table
+SCImpl.RegisterServer@sds12	sds12	differs	retries only while authentication says so, without a count; Drongo's own Clearinghouse is never busy
+SCImpl.ReadServerProfile@sds12	sds12	differs	the same entries through the option file package; Drongo's are in config.db
+SCImpl.GetProfileServerKey@sds12	sds12	differs	copies the key word by word; no key of its own in Drongo
+SCImpl.GetProfileNetNum@sds12	sds12	glue	copies the network number word by word
+SCImpl.ServerInitProcX@sds12	sds12	differs	a wrong entry is deleted and entered anew, then the profile stored and the commands announced; `register_server` mends it in place
+SCImpl.StoreServerProfile@sds12	sds12	differs	every entry written, the old name too, blank when there is none; Drongo keeps no old name
+SCImpl.ChangeServerProfile@sds12	sds12	differs	the same form with defaults 6, 30 and 16000; Drongo asks by section and entry
+SCImpl.IsUserAnSA@sds12	sds12	match	IsMember with both group kinds, results 3 to 7 when it can't tell; `administers` always can, the Clearinghouse being its own
+SCImpl.ListClient@sds12	sds12	match	the state words from texts 31 to 34 and the service's own remark in quotes; Drongo's services have no remark
+SCImpl.ShowServerProfile@sds12	sds12	differs	five lines under the title of text 6; Drongo's `show_profile` goes by section
+SCImpl.LogFileSizeProc@sds12	sds12	glue	copies the log size when the item was answered
+SCImpl.NameVerify@sds12	sds12	differs	the parts are looked at organization, domain, object, each for blanks and character sets; Drongo's names take all sets
+SCImpl.GetChSets@sds12	sds12	differs	reads the option from the application folder's file; no such option in Drongo
+SCImpl.AnalyzeCom@sds12	sds12	glue	splits at commas and takes each number
+SCImpl.AnalyzeInt@sds12	sds12	glue	splits at the hyphen and fills in the range
+SCImpl.StripST@sds12	sds12	glue	moves both ends of the string past blanks and tabs
+SCImpl.CheckSpaceInName@sds12	sds12	differs	TRUE for a blank or tab at either end, as SDS 14; Drongo takes them off

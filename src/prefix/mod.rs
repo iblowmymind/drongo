@@ -153,6 +153,11 @@ CREATE TABLE IF NOT EXISTS log_failures (
 );
 ";
 
+/// The lines the server log keeps: the oldest go as new ones come, as in
+/// the logs of Services and SDS (SDS 14 `ServerLogImpl` ShiftLogs drops the
+/// oldest of three files, SDS 12 writes over the oldest line).
+const LOG_LINES: i64 = 100_000;
+
 /// A prefix, open.
 pub struct Prefix {
     pub root: PathBuf,
@@ -261,7 +266,14 @@ impl Prefix {
     /// Record a line in the server log.
     pub fn log(&self, source: &str, message: &str) {
         let now = crate::store::now_unix();
-        let _ = self.config.lock().execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![now, source, message]);
+        {
+            let c = self.config.lock();
+            if c.execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![now, source, message]).is_ok() {
+                let gone = c.last_insert_rowid() - LOG_LINES;
+                let _ = c.execute("DELETE FROM log WHERE id <= ?1", [gone]);
+                let _ = c.execute("DELETE FROM log_failures WHERE line <= ?1", [gone]);
+            }
+        }
         if let Some(w) = self.watcher.get() {
             w(now, source, message);
         }
@@ -291,6 +303,20 @@ mod tests {
         let d = std::env::temp_dir().join(format!("drongo-prefix-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
+    }
+
+    #[test]
+    fn the_oldest_lines_of_the_server_log_go_as_new_ones_come() {
+        let p = Prefix::open(&temp("log-lines")).unwrap();
+        p.log_failure("Mail Service", "the oldest");
+        p.log("Mail Service", "the next");
+        let first: i64 = p.config.lock().query_row("SELECT MIN(id) FROM log", [], |r| r.get(0)).unwrap();
+        p.config.lock().execute("INSERT INTO log (id, time, source, message) VALUES (?1, 0, 'Mail Service', 'much later')", [first + LOG_LINES - 1]).unwrap();
+        p.log("Mail Service", "the newest");
+        let c = p.config.lock();
+        let kept: Vec<String> = c.prepare("SELECT message FROM log ORDER BY id").unwrap().query_map([], |r| r.get(0)).unwrap().flatten().collect();
+        assert_eq!(kept, ["the next", "much later", "the newest"]);
+        assert_eq!(c.query_row("SELECT count(*) FROM log_failures", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
     }
 
     #[test]

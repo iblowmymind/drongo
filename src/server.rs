@@ -1191,8 +1191,13 @@ impl Server {
         if !self.chs.check_password(&n, password) {
             return Err("Invalid name and password.");
         }
+        Ok(User { name: n.to_string(), admin: self.administered_by(&n), key: Some(crate::xns::authentication::hash(password)) })
+    }
+
+    /// Whether `who` administers the server's domain now.
+    pub fn administered_by(&self, who: &Name) -> bool {
         let (d, o) = self.domain();
-        Ok(User { name: n.to_string(), admin: self.chs.administers(&n, &o, &d), key: Some(crate::xns::authentication::hash(password)) })
+        self.chs.administers(who, &o, &d)
     }
 
     // --- Executives ---

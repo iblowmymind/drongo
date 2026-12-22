@@ -105,7 +105,15 @@ fn logoff(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Enable asks the Clearinghouse again (SDS 14 `SCImpl` EnableUser): the
+/// list may have changed since the logon.  A management token has no entry
+/// there and keeps the scope it was given.
 fn enable(s: &mut Session) -> Outcome {
+    if let Logon::On(u) = &mut s.logon {
+        if u.key.is_some() {
+            u.admin = s.server.administered_by(&crate::chs::Name::parse(&u.name, &crate::chs::Name::default()));
+        }
+    }
     match s.logon.clone() {
         Logon::On(u) if u.admin => {
             s.info.set_user(Some(u.clone()), true);
