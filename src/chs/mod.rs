@@ -788,14 +788,22 @@ impl Database {
     }
 
     /// The object a pattern names for reading `prop`: the first match that
-    /// has the property, or the first match of all when none has (SDS 14
-    /// `CHReaderImpl.Lookup`, `GotATypeHit`).
+    /// has the property, then the first alias whose object has it, or the
+    /// first match of all when none has (SDS 14 `CHReaderImpl.Lookup`,
+    /// `GotATypeHit`, `GotAnAliasHit`).
     fn find_with(&self, pattern: &Name, prop: u32) -> Result<Found> {
         let first = self.find(pattern, Which::First)?;
-        if pattern.object.contains('*') {
-            let p = self.complete(pattern);
-            if let Some(object) = self.list_objects(pattern, prop)?.into_iter().next() {
-                return self.find(&Name { object, ..p }, Which::First);
+        if !pattern.object.contains('*') {
+            return Ok(first);
+        }
+        let p = self.complete(pattern);
+        if let Some(object) = self.list_objects(pattern, prop)?.into_iter().next() {
+            return self.find(&Name { object, ..p }, Which::First);
+        }
+        for alias in self.list_aliases(pattern)? {
+            let f = self.find(&Name { object: alias, ..p.clone() }, Which::First)?;
+            if self.value_of(&f, prop).is_ok() {
+                return Ok(f);
             }
         }
         Ok(first)
@@ -944,7 +952,7 @@ impl Database {
     /// directly, by a member pattern, or (through `secondary`) as a member
     /// of a member that is itself a group.
     pub fn is_member(&self, pattern: &Name, prop: u32, secondary: u32, who: &Name) -> Result<(bool, Name)> {
-        let f = self.find(pattern, Which::First)?;
+        let f = self.find_with(pattern, prop)?;
         // SDS 14 `CHIsMemberClosureImpl.IsMemberClosure` turns only the
         // group lookup's noSuchObject (0x10) and missing (0x14) into errors;
         // an item property's wrongType (0x15) leaves the answer FALSE.

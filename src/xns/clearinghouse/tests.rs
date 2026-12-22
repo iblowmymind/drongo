@@ -403,6 +403,18 @@ fn a_pattern_reads_the_first_object_that_has_the_property() {
 }
 
 #[test]
+fn a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it() {
+    let dir = directory();
+    dir.db.create_object(&name("Stock Room")).unwrap();
+    dir.db.create_alias(&name("Sty"), &name("Tom Sawyer")).unwrap();
+    dir.db.add_item(&name("Tom Sawyer"), 21000, &[7]).unwrap();
+    dir.db.add_group(&name("Tom Sawyer"), 21001, &[name("John Smith")]).unwrap();
+    // "Stock Room" comes first but has neither property.
+    assert_eq!(dir.db.retrieve_item(&name("St*"), 21000).unwrap(), (name("Tom Sawyer"), vec![7]));
+    assert_eq!(dir.db.is_member(&name("St*"), 21001, 21001, &name("John Smith")).unwrap(), (true, name("Tom Sawyer")));
+}
+
+#[test]
 fn a_pattern_in_a_domain_or_organization_is_an_illegal_name() {
     let dir = directory();
     let look = |d: &str, o: &str| call_as(&dir, 4, |w| Name::new("Tom Sawyer", d, o).write(w), "", "");
