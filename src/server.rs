@@ -14,7 +14,7 @@ use crate::exec::User;
 use crate::net::{self, hub::Hub, Port};
 use crate::prefix::profile::{self, NETWORK, PUP, SERVER, TIME};
 use crate::prefix::Prefix;
-use crate::xns::gap::{Gate, Refusal, Terminal};
+use crate::xns::gap::{Caller, Gate, Refusal, Terminal};
 use crate::services::{Account, Services};
 use crate::store::{now_unix, Share};
 use crate::time::ClockOffset;
@@ -1429,7 +1429,8 @@ impl crate::xns::gap::Gateway for Gateway {
         }
     }
 
-    fn open(&self, gate: Gate, from: &str) -> Result<Terminal, Refusal> {
+    fn open(&self, gate: Gate, caller: Caller<'_>) -> Result<Terminal, Refusal> {
+        let from = caller.label();
         let server = self.0.upgrade().ok_or(Refusal::ServiceNotFound)?;
         match gate {
             Gate::Executive => {
@@ -1470,9 +1471,16 @@ impl crate::xns::gap::Gateway for Gateway {
                 }
                 let port = server.ecs.by_line(n).ok().flatten().filter(|p| p.emulation() && !p.host.is_empty()).ok_or(Refusal::NoCommunicationHardware)?;
                 let stats = server.ecs.statistics(n);
+                server.may_use(&port.access, caller).inspect_err(|why| {
+                    if *why == Refusal::UserNotAuthorized {
+                        stats.denied.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    }
+                })?;
+                // Services 11.2 GateStreamMgr: a line that is held can't
+                // be had.
                 if stats.in_use.swap(1, std::sync::atomic::Ordering::Relaxed) != 0 {
                     stats.denied.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    return Err(Refusal::TerminalAddressInUse);
+                    return Err(Refusal::TransmissionMediumUnavailable);
                 }
                 stats.begin(from, crate::time::DateTime::now().unix_seconds());
                 let (keys, key_rx) = std::sync::mpsc::channel();
@@ -1488,15 +1496,33 @@ impl crate::xns::gap::Gateway for Gateway {
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal::bytes(keys, output))
             }
-            Gate::Device { controller, address, link } => server.open_device(&controller, address, link, from),
+            Gate::Device { controller, address, link } => server.open_device(&controller, address, link, caller),
         }
     }
 }
 
 impl Server {
+    /// Whether `caller` may use a port that is open to the members of
+    /// `group`, or to everyone when that is empty (Services 11.2
+    /// GateTeletype and SNALUExecImpl): who isn't known, or can't be
+    /// looked up, isn't authenticated; who isn't a member isn't authorized.
+    fn may_use(&self, group: &str, caller: Caller<'_>) -> Result<(), Refusal> {
+        if group.is_empty() {
+            return Ok(());
+        }
+        let Caller::User(user) = caller else { return Err(Refusal::UserNotAuthenticated) };
+        let who = Name::parse(user, &Name::default());
+        let members = crate::chs::property::MEMBERS;
+        match self.chs.is_member(&Name::parse(&self.qualify(group), &Name::default()), members, members, &who) {
+            Ok((true, _)) => Ok(()),
+            Ok((false, _)) => Err(Refusal::UserNotAuthorized),
+            Err(_) => Err(Refusal::UserNotAuthenticated),
+        }
+    }
+
     /// A session with a device of an emulated controller: an IBM 3270
     /// host's terminal or printer, through its TN3270 server.
-    fn open_device(self: &Arc<Server>, controller: &str, address: u16, link: crate::xns::gap::Link, from: &str) -> Result<Terminal, Refusal> {
+    fn open_device(self: &Arc<Server>, controller: &str, address: u16, link: crate::xns::gap::Link, caller: Caller<'_>) -> Result<Terminal, Refusal> {
         use crate::ecs::hosts::{controller_name, terminal_number, Family, Screen};
         use crate::xns::gap::Link;
         if self.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
@@ -1516,18 +1542,24 @@ impl Server {
         if let Some(n) = terminal_number(address) {
             places = vec![*places.get(usize::from(n)).ok_or(Refusal::TerminalAddressInvalid)?];
         }
-        let who = Name::parse(from, &Name::default());
-        places.retain(|p| {
-            let group = host.controllers[p.controller].group(p.port);
-            let members = crate::chs::property::MEMBERS;
-            group.is_empty() || self.chs.is_member(&Name::parse(&self.qualify(group), &Name::default()), members, members, &who).is_ok_and(|(is, _)| is)
-        });
+        let from = caller.label();
         let line = self.ecs.port(&host.port).ok().flatten().map_or(0, |p| p.line);
         let sessions = self.ecs.sessions(host.family);
-        // Any terminal: the first free one; with none free the first is
-        // asked for, and counts the refusal.
-        let first = places.first().ok_or(Refusal::UserNotAuthorized)?;
-        let address = places.iter().find(|p| !sessions.in_use(&host.name, p.number)).unwrap_or(first).number;
+        // Any terminal: the first free one the caller may use.  With none,
+        // the last one's refusal is the answer (SNALUExecImpl): where that
+        // is its use, the first in use counts it.
+        let may = |p: &crate::ecs::hosts::Place| self.may_use(host.controllers[p.controller].group(p.port), caller);
+        let taken = |p: &crate::ecs::hosts::Place| sessions.in_use(&host.name, p.number);
+        let address = match (places.iter().find(|p| !taken(p) && may(p).is_ok()), places.last()) {
+            (Some(p), _) => p.number,
+            (None, Some(last)) => {
+                if !taken(last) {
+                    may(last)?;
+                }
+                places.iter().find(|p| taken(p)).unwrap_or(last).number
+            }
+            (None, None) => return Err(Refusal::TerminalAddressInvalid),
+        };
         let stop = sessions.take(&host.name, address, from, crate::time::DateTime::now().unix_seconds()).ok_or(Refusal::TerminalAddressInUse)?;
         let (keys, records) = std::sync::mpsc::channel();
         let (out_tx, output) = std::sync::mpsc::channel();
@@ -1543,7 +1575,7 @@ impl Server {
             .map_err(|_| Refusal::ServiceTooBusy)?;
         let bind = match link {
             Link::Bsc => None,
-            Link::Sdlc => Some(screen.sizes()),
+            Link::Sdlc | Link::SdlcVersion2 => Some(screen.sizes()),
         };
         Ok(Terminal { keys: crate::xns::gap::Keys::Records { host: keys, bind }, output })
     }

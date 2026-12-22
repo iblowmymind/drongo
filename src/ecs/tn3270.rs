@@ -147,7 +147,7 @@ pub fn record(data: &[u8]) -> Vec<u8> {
 const ESC: u8 = 0x27;
 
 /// A host's record as the workstation takes it: the command as a remote
-/// controller has it, on a BSC link after ESC.  A TN3270 server may send a
+/// controller has it, after ESC where the link has one.  A TN3270 server may send a
 /// local channel's command code in its place (RFC 1576, section 3.1).
 fn command(link: Link, mut record: Vec<u8>) -> Vec<u8> {
     if let Some(code) = record.first_mut() {
@@ -163,7 +163,7 @@ fn command(link: Link, mut record: Vec<u8>) -> Vec<u8> {
             c => c,
         };
     }
-    if link == Link::Bsc {
+    if link.escapes() {
         record.insert(0, ESC);
     }
     record

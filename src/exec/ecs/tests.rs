@@ -4,7 +4,7 @@ use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::prefix::Prefix;
 use crate::server::Server;
-use crate::xns::gap::{Gate, Refusal};
+use crate::xns::gap::{Caller, Gate, Refusal};
 use std::io::{Read, Write};
 use std::sync::Arc;
 
@@ -50,12 +50,12 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
 
     // The line is had only while the service runs, and once at a time.
     let gw = srv.services_now().gateway.unwrap();
-    assert!(matches!(gw.open(Gate::Line(2), "WS"), Err(Refusal::TransmissionMediumUnavailable)));
+    assert!(matches!(gw.open(Gate::Line(2), Caller::Unnamed("WS")), Err(Refusal::TransmissionMediumUnavailable)));
     srv.start_service(Service::ExternalCommunication).unwrap();
-    assert!(matches!(gw.open(Gate::Line(3), "WS"), Err(Refusal::NoCommunicationHardware)));
-    let t = gw.open(Gate::Line(2), "WS").unwrap();
+    assert!(matches!(gw.open(Gate::Line(3), Caller::Unnamed("WS")), Err(Refusal::NoCommunicationHardware)));
+    let t = gw.open(Gate::Line(2), Caller::Unnamed("WS")).unwrap();
     let (mut c, _) = l.accept().unwrap();
-    assert!(matches!(gw.open(Gate::Line(2), "WS2"), Err(Refusal::TerminalAddressInUse)));
+    assert!(matches!(gw.open(Gate::Line(2), Caller::Unnamed("WS2")), Err(Refusal::TransmissionMediumUnavailable)));
     c.write_all(b"VMS login: ").unwrap();
     let shown = t.output.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
     assert_eq!(shown, b"VMS login: ");

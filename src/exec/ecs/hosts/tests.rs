@@ -5,7 +5,7 @@ use crate::chs::{property, Name};
 use crate::ecs::hosts::Family;
 use crate::prefix::Prefix;
 use crate::server::Server;
-use crate::xns::gap::{Gate, Keys, Link, Refusal};
+use crate::xns::gap::{Caller, Gate, Keys, Link, Refusal};
 use std::io::{Read, Write};
 use std::sync::Arc;
 use std::time::Duration;
@@ -117,16 +117,16 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     let gw = srv.services_now().gateway.unwrap();
     let dev = |a| Gate::Device { controller: "Development".into(), address: a, link: Link::Bsc };
     srv.start_service(Service::ExternalCommunication).unwrap();
-    assert!(matches!(gw.open(dev(0), "WS"), Err(Refusal::TransmissionMediumUnavailable)), "emulation not started");
+    assert!(matches!(gw.open(dev(0), Caller::Unnamed("WS")), Err(Refusal::TransmissionMediumUnavailable)), "emulation not started");
     let out = run(&srv, "external communication service\rstart ibm 3270 emulation\radd ibm 3270 host\r");
     assert!(out.contains("IBM 3270 Emulation is started."), "{out}");
     assert!(!out.contains("Name:"), "hosts are not changed while emulation runs: {out}");
-    assert!(matches!(gw.open(Gate::Device { controller: "Nowhere".into(), address: 0, link: Link::Bsc }, "WS"), Err(Refusal::ControllerDoesNotExist)));
-    assert!(matches!(gw.open(dev(2), "WS"), Err(Refusal::TerminalAddressInvalid)));
+    assert!(matches!(gw.open(Gate::Device { controller: "Nowhere".into(), address: 0, link: Link::Bsc }, Caller::Unnamed("WS")), Err(Refusal::ControllerDoesNotExist)));
+    assert!(matches!(gw.open(dev(2), Caller::Unnamed("WS")), Err(Refusal::TerminalAddressInvalid)));
 
-    let t = gw.open(dev(1), "WS").unwrap();
+    let t = gw.open(dev(1), Caller::Unnamed("WS")).unwrap();
     let (mut c, _) = l.accept().unwrap();
-    assert!(matches!(gw.open(dev(1), "WS2"), Err(Refusal::TerminalAddressInUse)));
+    assert!(matches!(gw.open(dev(1), Caller::Unnamed("WS2")), Err(Refusal::TerminalAddressInUse)));
     // The port's statistics are the controller's and its devices', not an
     // asynchronous line's.
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r1\r");
@@ -143,13 +143,13 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 
     // As a real workstation names it: controller 193, any terminal (Star
     // writes 65535, XWS 255 below its screen's number).
-    let named = |c: &str, a| gw.open(Gate::Device { controller: c.into(), address: a, link: Link::Bsc }, "WS").map(|_| ());
+    let named = |c: &str, a| gw.open(Gate::Device { controller: c.into(), address: a, link: Link::Bsc }, Caller::Unnamed("WS")).map(|_| ());
     assert_eq!(named("Development#302B", 0xFFFF).unwrap_err(), Refusal::ControllerDoesNotExist);
     assert_eq!(named("Development#301B", 2).unwrap_err(), Refusal::TerminalAddressInvalid);
     let any = Gate::Device { controller: "Development#301B".into(), address: 0xFFFF, link: Link::Bsc };
-    let _first = gw.open(any.clone(), "WS").unwrap();
+    let _first = gw.open(any.clone(), Caller::Unnamed("WS")).unwrap();
     let _line = l.accept().unwrap();
-    assert!(matches!(gw.open(any, "WS3"), Err(Refusal::TerminalAddressInUse)), "no terminal is free");
+    assert!(matches!(gw.open(any, Caller::Unnamed("WS3")), Err(Refusal::TerminalAddressInUse)), "no terminal is free");
     assert_eq!(named("Development#301B", 0x05FF).unwrap_err(), Refusal::TerminalAddressInUse);
     assert_eq!(named("Development#301B", 0x0501).unwrap_err(), Refusal::TerminalAddressInUse);
     assert_eq!(named("Development#301B", 0x0502).unwrap_err(), Refusal::TerminalAddressInvalid);
@@ -163,7 +163,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     while srv.ecs.sessions(Family::Ibm3270).active() > 0 && std::time::Instant::now() < gone {
         std::thread::sleep(Duration::from_millis(5));
     }
-    assert!(matches!(gw.open(dev(1), "WS"), Err(Refusal::TransmissionMediumUnavailable)));
+    assert!(matches!(gw.open(dev(1), Caller::Unnamed("WS")), Err(Refusal::TransmissionMediumUnavailable)));
 
     let out = run(&srv, "external communication service\rdelete ibm 3270 host\r1\ry\r");
     assert!(out.contains("Warning: Development is the default host for a port. Delete it? (Y/N)"), "{out}");
@@ -445,4 +445,49 @@ fn a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this
     // A port's name is checked the same way, and is then a duplicate.
     let out = run(&srv, "external communication service\radd rs232c port\rPrinter\r");
     assert!(out.contains("reports Name has been appropriated for another use\nDuplicate name.  Try again.\n"), "{out}");
+}
+
+/// Services 11.2 GateTeletype and SNALUExecImpl: a port's access group was
+/// asked for and shown, but anyone could use an asynchronous line.
+#[test]
+fn a_line_and_a_terminal_with_an_access_group_are_only_for_its_members() {
+    use crate::ecs::{hosts, Port};
+    let srv = server("access");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = l.local_addr().unwrap().to_string();
+    let n = |o: &str| Name::new(o, "Drongo", "Xerox");
+    for o in ["Staff", "Ann", "Bob"] {
+        srv.chs.create_object(&n(o)).unwrap();
+    }
+    srv.chs.add_group(&n("Staff"), property::MEMBERS, &[n("Ann")]).unwrap();
+    let staff = n("Staff").to_string();
+    let port = |name: &str, line, access: &str| Port { name: n(name).to_string(), line, usage: 0, host: address.clone(), access: access.into(), ..Port::default() };
+    srv.ecs.put(None, &port("Vax", 2, &staff)).unwrap();
+    srv.ecs.put(None, &port("Lost", 3, "Nobody:Drongo:Xerox")).unwrap();
+    let controller = hosts::Controller { ports: 2, access: vec![String::new(), staff], ..hosts::Controller::offered(Family::Ibm3270, false) };
+    let host = hosts::Host { family: Family::Ibm3270, name: n("Dev").to_string(), description: String::new(), port: n("Vax").to_string(), phone: String::new(), controllers: vec![controller], address: address.clone() };
+    srv.ecs.put_host(None, &host).unwrap();
+    srv.start_service(Service::ExternalCommunication).unwrap();
+    run(&srv, "external communication service\rstart ibm 3270 emulation\r");
+
+    let gw = srv.services_now().gateway.unwrap();
+    let (ann, bob) = (n("Ann").to_string(), n("Bob").to_string());
+    let (ann, bob, nobody) = (Caller::User(&ann), Caller::User(&bob), Caller::Unnamed("GAP"));
+    let device = |a| Gate::Device { controller: "Dev".into(), address: a, link: Link::Sdlc };
+    let any = 0xFF;
+    let why = |gate: Gate, who| gw.open(gate, who).map(|_| ()).unwrap_err();
+    assert_eq!(why(Gate::Line(2), nobody), Refusal::UserNotAuthenticated);
+    assert_eq!(why(Gate::Line(2), bob), Refusal::UserNotAuthorized);
+    assert_eq!(why(Gate::Line(3), ann), Refusal::UserNotAuthenticated, "its group can't be looked up");
+    assert_eq!(why(device(1), nobody), Refusal::UserNotAuthenticated);
+    assert_eq!(why(device(1), bob), Refusal::UserNotAuthorized);
+    assert_eq!(srv.ecs.statistics(2).denied.load(std::sync::atomic::Ordering::Relaxed), 1, "who was known and is no member is counted");
+
+    let _line = gw.open(Gate::Line(2), ann).unwrap();
+    // Any terminal: Bob gets the open one, and then none; Ann the other.
+    let _open = gw.open(device(any), bob).unwrap();
+    assert_eq!(why(device(any), bob), Refusal::UserNotAuthorized, "the last terminal's refusal");
+    let _staff = gw.open(device(any), ann).unwrap();
+    assert_eq!(why(device(any), bob), Refusal::TerminalAddressInUse);
 }

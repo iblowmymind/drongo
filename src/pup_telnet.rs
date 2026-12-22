@@ -4,7 +4,7 @@
 //! with Timing Mark Reply and Sync (the user's interrupt) types CTRL-C.
 
 use super::bsp::{self, Closed, Conn, Token};
-use super::xns::gap::{Gate, Gateway, Keys, Terminal};
+use super::xns::gap::{Caller, Gate, Gateway, Keys, Terminal};
 use super::PupNet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -22,7 +22,7 @@ pub(super) fn listen(net: &Arc<PupNet>, host: u8, gateway: Arc<dyn Gateway>) {
 
 fn serve(c: &Conn, gateway: &dyn Gateway, log: &dyn Fn(String)) -> Result<(), Closed> {
     let from = format!("Pup {:o}#{:o}#", c.remote.net, c.remote.host);
-    let (keys, output) = match gateway.open(Gate::Executive, &from) {
+    let (keys, output) = match gateway.open(Gate::Executive, Caller::Unnamed(&from)) {
         Ok(Terminal { keys: Keys::Bytes(keys), output }) => (keys, output),
         Ok(_) => {
             c.write(b"Executive not available.\r\n")?;
@@ -83,7 +83,7 @@ mod tests {
     /// An Executive that types back what it gets in capitals, and hangs up on Q.
     struct Shouter;
     impl Gateway for Shouter {
-        fn open(&self, gate: Gate, _from: &str) -> Result<Terminal, Refusal> {
+        fn open(&self, gate: Gate, _from: Caller<'_>) -> Result<Terminal, Refusal> {
             assert_eq!(gate, Gate::Executive);
             let (keys, typed) = mpsc::channel::<u8>();
             let (out, output) = mpsc::channel();

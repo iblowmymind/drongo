@@ -14,7 +14,7 @@ use std::time::Duration;
 struct Shouting(Mutex<Vec<Gate>>);
 
 impl Gateway for Shouting {
-    fn open(&self, gate: Gate, _from: &str) -> Result<Terminal, Refusal> {
+    fn open(&self, gate: Gate, _from: Caller<'_>) -> Result<Terminal, Refusal> {
         self.0.lock().unwrap().push(gate.clone());
         if let Gate::Line(9) = gate {
             return Err(Refusal::TerminalAddressInUse);
@@ -141,6 +141,13 @@ fn create_reports_what_it_cannot_give_by_the_versions_error_numbers() {
         Outcome::Abort { error, .. } => assert_eq!(error, 15),
         o => panic!("{o:?}"),
     }
+    // Version 2 has no number for a service there is none of, nor for who
+    // may not: Services says unimplemented and inconsistentParams.
+    match call(dir, Some(gw.as_ref()), 2, 2, &create(2, &[&[0, 0, 2, 12, 0, 0, 0, 0, 1, 32009], &[2]])) {
+        Outcome::Abort { error, .. } => assert_eq!(error, 0),
+        o => panic!("{o:?}"),
+    }
+    assert_eq!([Refusal::UserNotAuthenticated, Refusal::UserNotAuthorized].map(|r| (r.number(2), r.number(3))), [(8, 18), (8, 19)]);
     // Version 3: line 4 as a direct connection.
     let line4: &[u16] = &[0, 0, 0, 2, 12, 0, 0, 0, 1, 4];
     assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[line4, &[2]])), Outcome::Stream { .. }));
@@ -194,6 +201,8 @@ fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
     let sdlc: &[u16] = &[6, 3, 0x4465, 0x7600, 3];
     assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[sdlc])), Outcome::Stream { .. }));
     assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 3, link: Link::Sdlc }));
+    assert!(matches!(call(dir, Some(gw.as_ref()), 2, 2, &create(2, &[sdlc])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 3, link: Link::SdlcVersion2 }));
     let bsc: &[u16] = &[4, 3, 0x4465, 0x7600, 0];
     assert!(matches!(call(dir, Some(gw.as_ref()), 2, 2, &create(2, &[bsc])), Outcome::Stream { .. }));
     assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 0, link: Link::Bsc }));
@@ -209,7 +218,7 @@ fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
 fn a_3270_session_marks_the_hosts_commands_and_takes_only_marked_read_modified_data() {
     let (keys, records) = std::sync::mpsc::channel();
     let (host, output) = std::sync::mpsc::channel();
-    let mut s = Session { term: Terminal { keys: Keys::Records { host: keys, bind: None }, output }, record: None, started: true, ended: false };
+    let mut s = Session { version: 3, term: Terminal { keys: Keys::Records { host: keys, bind: None }, output }, record: None, started: true, ended: false };
     host.send(vec![0x27, 0xF5, 0xC3]).unwrap();
     let sent: Vec<_> = s.poll().into_iter().map(|o| (o.sst, o.data, o.eom)).collect();
     assert_eq!(sent, [(control::UNCHAINED_3270, vec![], false), (control::NONE, vec![0x27, 0xF5, 0xC3], true)]);
@@ -227,21 +236,24 @@ fn a_3270_session_marks_the_hosts_commands_and_takes_only_marked_read_modified_d
 /// command until it was given the host's BIND.
 #[test]
 fn an_sna_3270_session_is_active_and_bound_before_its_first_command() {
-    let (keys, _records) = std::sync::mpsc::channel();
-    let (host, output) = std::sync::mpsc::channel();
-    let mut s = Session { term: Terminal { keys: Keys::Records { host: keys, bind: Some([24, 80, 32, 80]) }, output }, record: None, started: false, ended: false };
-    host.send(vec![0xF5, 0xC3]).unwrap();
-    let sent: Vec<_> = s.poll().into_iter().map(|o| (o.attention, o.sst, o.data, o.eom)).collect();
-    let none = control::NONE;
-    let want = [
-        (true, none, vec![control::MEDIUM_UP], false),
-        (true, none, vec![control::LU_ACTIVE], false),
-        (false, control::BIND_3270, vec![], false),
-        (false, none, vec![0, 1, 0, 0, 0, 24, 0, 80, 0, 32, 0, 80], true),
-        (false, control::UNCHAINED_3270, vec![], false),
-        (false, none, vec![0xF5, 0xC3], true),
-    ];
-    assert_eq!(sent, want);
+    // Version 3 says an active LU with 347B, version 2 with 370B.
+    for (version, active) in [(3, 0o347), (2, 0o370)] {
+        let (keys, _records) = std::sync::mpsc::channel();
+        let (host, output) = std::sync::mpsc::channel();
+        let mut s = Session { version, term: Terminal { keys: Keys::Records { host: keys, bind: Some([24, 80, 32, 80]) }, output }, record: None, started: false, ended: false };
+        host.send(vec![0xF5, 0xC3]).unwrap();
+        let sent: Vec<_> = s.poll().into_iter().map(|o| (o.attention, o.sst, o.data, o.eom)).collect();
+        let none = control::NONE;
+        let want = [
+            (true, none, vec![control::MEDIUM_UP], false),
+            (true, none, vec![active], false),
+            (false, control::BIND_3270, vec![], false),
+            (false, none, vec![0, 1, 0, 0, 0, 24, 0, 80, 0, 32, 0, 80], true),
+            (false, control::UNCHAINED_3270, vec![], false),
+            (false, none, vec![0xF5, 0xC3], true),
+        ];
+        assert_eq!(sent, want);
+    }
 }
 
 /// A gateway that has no lines and remembers what it refused.
@@ -249,7 +261,7 @@ fn an_sna_3270_session_is_active_and_bound_before_its_first_command() {
 struct NoLines(Mutex<Vec<String>>);
 
 impl Gateway for NoLines {
-    fn open(&self, _gate: Gate, _from: &str) -> Result<Terminal, Refusal> {
+    fn open(&self, _gate: Gate, _from: Caller<'_>) -> Result<Terminal, Refusal> {
         Err(Refusal::NoCommunicationHardware)
     }
     fn refused(&self, asked: &str, why: Refusal) {

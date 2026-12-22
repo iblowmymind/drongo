@@ -74,7 +74,7 @@ fn remote_system_administration_reaches_the_services_executive_within_the_remote
     let srv = server("gap");
     let run = srv.lock().run.clone();
     let gw = srv.services(&run).gateway.expect("a gateway");
-    let t = gw.open(Gate::Executive, "WS").unwrap();
+    let t = gw.open(Gate::Executive, Caller::Unnamed("WS")).unwrap();
     for &k in b"list services\r" {
         t.keys.send(k).unwrap();
     }
@@ -90,7 +90,7 @@ fn remote_system_administration_reaches_the_services_executive_within_the_remote
     assert_eq!(srv.executives().iter().filter(|e| e.host == "WS").count(), 1);
 
     srv.prefix.set(SERVER, "Number of Remote Execs", "1").unwrap();
-    assert!(matches!(gw.open(Gate::Executive, "WS2"), Err(Refusal::ServiceTooBusy)), "one remote Executive is the limit");
+    assert!(matches!(gw.open(Gate::Executive, Caller::Unnamed("WS2")), Err(Refusal::ServiceTooBusy)), "one remote Executive is the limit");
     drop(t);
 }
 

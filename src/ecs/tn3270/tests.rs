@@ -64,4 +64,5 @@ fn a_command_goes_with_its_remote_code_after_esc_on_a_bsc_link() {
     assert_eq!(command(Link::Bsc, vec![0x01]), [ESC, 0xF1]);
     // An SNA session's command has no ESC.
     assert_eq!(command(Link::Sdlc, vec![0x05, 0xC3]), [0xF5, 0xC3]);
+    assert_eq!(command(Link::SdlcVersion2, vec![0x05, 0xC3]), [ESC, 0xF5, 0xC3]);
 }

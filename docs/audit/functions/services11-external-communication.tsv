@@ -1174,36 +1174,36 @@ BscTimerImpl.2	RS232CCommon	todo	module n/a: BSC line protocol driver; Drongo ha
 BscConvertImpl.0	RS232CCommon	todo	module n/a: BSC line protocol driver; Drongo has no BSC line
 BscConvertImpl.1	RS232CCommon	todo	module n/a: BSC line protocol driver; Drongo has no BSC line
 BscConvertImpl.2	RS232CCommon	todo	module n/a: BSC line protocol driver; Drongo has no BSC line
-GateFramerInstance.25	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.9	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.10	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.24	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.20	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.1	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.7	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.6	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.13	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.27	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.19	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.23	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.26	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.28	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.21	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.22	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.12	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.14	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.18	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.16	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.3	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.15	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.2	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.4	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.0	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.5	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.29	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.17	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.11	RS232CCommon	todo	module n/a: byte framing for the line drivers
-GateFramerInstance.8	RS232CCommon	todo	module n/a: byte framing for the line drivers
+GateFramerInstance.25	RS232CCommon	glue	The process that waits for the wire's status and passes it on
+GateFramerInstance.9	RS232CCommon	glue	Waits for the framer's next signal
+GateFramerInstance.10	RS232CCommon	glue	Counts one more reader of the framer
+GateFramerInstance.24	RS232CCommon	glue	Counts one more end of transmission not yet read
+GateFramerInstance.20	RS232CCommon	glue	Sleeps until the next signal of a framer
+GateFramerInstance.1	RS232CCommon	glue	Leaves the framer's signal and wakes the reader
+GateFramerInstance.7	RS232CCommon	differs	The driver's twelve results as signals 300B to 312B and 320B, for BSC file stations: 3270 sessions have their own marks here (`control`), such stations none
+GateFramerInstance.6	RS232CCommon	glue	Takes one end of transmission off the count
+GateFramerInstance.13	RS232CCommon	differs	Judges a received BSC block: reader's end, DLE EOT, status of a printing station; no BSC blocks reach Drongo, the TN3270 server ends records: `Reader::feed`
+GateFramerInstance.27	RS232CCommon	glue	Counts one reader less
+GateFramerInstance.19	RS232CCommon	glue	The stream's read, with the framer's lock's address
+GateFramerInstance.23	RS232CCommon	differs	Reads blocks until the signal changes or the room is full; Drongo passes each record whole: `Session::poll`
+GateFramerInstance.26	RS232CCommon	glue	Marks the framer ended and wakes all
+GateFramerInstance.28	RS232CCommon	glue	Waits until the framer has ended
+GateFramerInstance.21	RS232CCommon	glue	The stream's write, with the write lock's address
+GateFramerInstance.22	RS232CCommon	glue	The stream's signal, with the write lock's address
+GateFramerInstance.12	RS232CCommon	differs	Sends BSC line signals (ENQ, ACK, NAK, EOT, disconnect) for a file station; TCP has none
+GateFramerInstance.14	RS232CCommon	glue	One write into the block being filled, sent when it is full or ended
+GateFramerInstance.18	RS232CCommon	differs	What a sent signal means between BSC blocks: end of block or text, transparent text on (204) and off (205), 2780 or 3780 framing; the workstation's 3270 data goes to the host as one record: `Session::data`
+GateFramerInstance.16	RS232CCommon	differs	The signals 301B to 320B back into the driver's numbers; Drongo's sessions take only marks of 3270 data: `Session::data`
+GateFramerInstance.3	RS232CCommon	glue	Gives the driver a control and turns its refusal into an abort
+GateFramerInstance.15	RS232CCommon	differs	Copies text into the block, doubling DLE in transparent text; `record` in ecs/tn3270.rs doubles IAC for the same reason
+GateFramerInstance.2	RS232CCommon	glue	Sends the block and empties it
+GateFramerInstance.4	RS232CCommon	differs	Splits a block over the buffer's size into frames with their STX and ETB or ETX; Telnet records have no size: `Reader::feed` holds up to `MAX_RECORD`
+GateFramerInstance.0	RS232CCommon	glue	Start: locks and lists empty
+GateFramerInstance.5	RS232CCommon	differs	Sets the block's beginning and end characters by station, EBCDIC or ASCII (26B or 46B for ETB); no such stations here: `create_request`
+GateFramerInstance.29	RS232CCommon	glue	Makes a framer, copying the module when it is in use
+GateFramerInstance.17	RS232CCommon	glue	Takes the module by its lock
+GateFramerInstance.11	RS232CCommon	glue	Gives the module back
+GateFramerInstance.8	RS232CCommon	glue	Ends the framer, its process and buffer
 MuxImpl.22	RS232CCommon	todo	module n/a: polled BSC (3270) multiplexer; Drongo reaches IBM hosts over TN3270
 MuxImpl.26	RS232CCommon	todo	module n/a: polled BSC (3270) multiplexer; Drongo reaches IBM hosts over TN3270
 MuxImpl.27	RS232CCommon	todo	module n/a: polled BSC (3270) multiplexer; Drongo reaches IBM hosts over TN3270
@@ -1532,138 +1532,138 @@ SNAPUImpl.2	RS232CCommon	todo	module n/a: SNA physical unit
 SNAPUImpl.14	RS232CCommon	todo	module n/a: SNA physical unit
 SNAPUImpl.13	RS232CCommon	todo	module n/a: SNA physical unit
 SNAPUImpl.0	RS232CCommon	todo	module n/a: SNA physical unit
-SNALUManagerImpl.7	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.11	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.8	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.4	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.12	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.14	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.9	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.17	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.15	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.13	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.16	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.1	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.10	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.3	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.5	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.2	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.6	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUManagerImpl.0	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.6	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.1	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.5	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.8	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.4	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.2	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.13	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.19	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.20	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.7	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.3	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.10	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.9	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.11	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.12	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.15	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.14	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.17	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.18	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.16	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUExecImpl.0	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.5	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.40	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.29	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.1	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.44	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.26	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.3	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.43	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.32	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.12	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.45	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.10	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.17	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.19	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.42	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.28	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.50	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.22	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.48	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.13	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.51	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.24	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.4	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.6	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.7	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.9	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.33	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.20	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.8	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.39	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.46	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.16	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.14	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.11	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.35	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.27	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.15	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.36	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.31	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.49	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.21	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.47	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.23	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.34	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.25	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.37	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.2	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.38	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.18	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.30	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.41	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl1.0	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.1	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.2	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.23	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.16	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.8	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.30	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.22	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.29	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.34	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.11	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.7	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.6	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.28	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.14	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.24	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.4	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.18	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.3	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.12	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.5	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.27	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.33	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.39	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.15	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.17	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.10	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.13	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.9	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.32	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.40	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.36	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.37	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.38	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.25	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.26	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.35	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.19	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.21	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.20	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.31	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
-SNALUSessionImpl2.0	RS232CCommon	todo	module n/a: SNA LU sessions; Drongo uses TN3270
+SNALUManagerImpl.7	RS232CCommon	differs	Copies the host's BIND into the terminal's statistics record; Drongo has no BIND from the TN3270 server to copy
+SNALUManagerImpl.11	RS232CCommon	match	Counts a busy reject, for the controller and, where one was asked for, the terminal, and says 15: `Sessions::take`; for any terminal Drongo counts it on the first in use
+SNALUManagerImpl.8	RS232CCommon	match	A session's begin: the user, the time, one user more, in use: `Sessions::take`
+SNALUManagerImpl.4	RS232CCommon	match	A controller by its line's name or by its own: `controller_name` and `any_host`
+SNALUManagerImpl.12	RS232CCommon	match	The line stops: each terminal is told: stopping the emulation in exec/ecs/hosts.rs
+SNALUManagerImpl.14	RS232CCommon	match	A session's end: one user less, the time, not in use: `Sessions::give_back`
+SNALUManagerImpl.9	RS232CCommon	match	Gives the controller's statistics to Show: `with_device` and the devices listed
+SNALUManagerImpl.17	RS232CCommon	match	Copies each terminal's user, times, state and rejects: `Device`
+SNALUManagerImpl.15	RS232CCommon	glue	Whether a terminal is in use, for its end
+SNALUManagerImpl.13	RS232CCommon	differs	The host has activated the controller: every LU is told; a TN3270 server has no such step
+SNALUManagerImpl.16	RS232CCommon	differs	Makes a controller: at most four, a name once, its LUs by kind, its own credentials for asking the Clearinghouse; Drongo keeps controllers in the host's record, two at most as the Executive has it: `MAX_CONTROLLERS`
+SNALUManagerImpl.1	RS232CCommon	glue	Asks the physical unit for a new start when the last session has gone
+SNALUManagerImpl.10	RS232CCommon	differs	The host has given the controller up: each LU is inactive; the TN3270 connections of Drongo end by themselves
+SNALUManagerImpl.3	RS232CCommon	glue	An LU's states put back to the beginning
+SNALUManagerImpl.5	RS232CCommon	glue	Frees a controller and its LUs
+SNALUManagerImpl.2	RS232CCommon	glue	Frees one LU's names
+SNALUManagerImpl.6	RS232CCommon	glue	Frees the controller's own names and credentials
+SNALUManagerImpl.0	RS232CCommon	glue	Start: no controllers
+SNALUExecImpl.6	RS232CCommon	match	Tells the session a signal out of band: `Session::poll` sends them as attentions
+SNALUExecImpl.1	RS232CCommon	glue	The same with the LU's lock held
+SNALUExecImpl.5	RS232CCommon	glue	Marks the LU's session wanted and tells whether the LU is active
+SNALUExecImpl.8	RS232CCommon	glue	The LU's record from its handle
+SNALUExecImpl.4	RS232CCommon	match	Whether a terminal is free, taking it if so: `Sessions::take`
+SNALUExecImpl.2	RS232CCommon	glue	Marks a terminal free again and wakes who waits
+SNALUExecImpl.13	RS232CCommon	match	Finds the controller by its name (14 if there is none), then the terminal by the address's low byte, 255 for any (16 if out of range); its high byte is the screen: `open_device`, `terminal_number`, `Screen::of`
+SNALUExecImpl.19	RS232CCommon	match	Whether the controller has an active line at all: `emulating`
+SNALUExecImpl.20	RS232CCommon	fixed	One terminal: only a display for type 6 and a printer for type 10, free, and for its group's members: 18 for a caller without a name, 19 for one who is no member, for any terminal the last one's refusal; then active as 347B for version 3, 370B for version 2. Drongo said 19 for both and 370B always: `open_device` and `may_use`, tests `a_line_and_a_terminal_with_an_access_group_are_only_for_its_members` and `an_sna_3270_session_is_active_and_bound_before_its_first_command`
+SNALUExecImpl.7	RS232CCommon	match	An LU's event from the line: down or stopped ends its session: `Sessions` stop flags end the bridge
+SNALUExecImpl.3	RS232CCommon	glue	What an event sets in the LU's record
+SNALUExecImpl.10	RS232CCommon	glue	Lets those who wait for the LU's end go on
+SNALUExecImpl.9	RS232CCommon	differs	Ends an SNA session: UNBIND answered, SHUTDOWN COMPLETE or signal sent as the state asks; the TN3270 server does that when its connection closes: `tn3270::bridge`
+SNALUExecImpl.11	RS232CCommon	differs	The LU goes active or inactive with the host's ACTLU: signals 370B/371B or 347B/350B; Drongo's LU is active as long as the TN3270 server is connected and its end ends the session
+SNALUExecImpl.12	RS232CCommon	match	The line stops: medium down and the session's end: stopping the emulation sets every session's stop flag, `Sessions`
+SNALUExecImpl.15	RS232CCommon	differs	Makes an LU: queues, states, screen size and three processes; Drongo makes a thread for each session: `tn3270::bridge`
+SNALUExecImpl.14	RS232CCommon	glue	Frees an LU once its session has gone
+SNALUExecImpl.17	RS232CCommon	glue	Sets the event stopped in an LU's record
+SNALUExecImpl.18	RS232CCommon	glue	Sleeps on an LU's condition
+SNALUExecImpl.16	RS232CCommon	glue	Empties an LU's queues and frees its buffers
+SNALUExecImpl.0	RS232CCommon	glue	Start: three empty controllers
+SNALUSessionImpl1.5	RS232CCommon	glue	Gets a buffer for one of four uses
+SNALUSessionImpl1.40	RS232CCommon	glue	Sets a sequence count
+SNALUSessionImpl1.29	RS232CCommon	differs	Puts sense data into an SNA response; the TN3270 server answers the host
+SNALUSessionImpl1.1	RS232CCommon	differs	Makes a request a negative response with its sense code; the host's TN3270 server does
+SNALUSessionImpl1.44	RS232CCommon	differs	Makes a request a positive response, with the shorter data of each kind; the TN3270 server does
+SNALUSessionImpl1.26	RS232CCommon	glue	Queues a response and ends its wait
+SNALUSessionImpl1.3	RS232CCommon	glue	Queues a request for the host, or drops it when the session is not there
+SNALUSessionImpl1.43	RS232CCommon	glue	Queues a received unit for the state machine
+SNALUSessionImpl1.32	RS232CCommon	glue	Waits for a received unit
+SNALUSessionImpl1.12	RS232CCommon	glue	Waits for a unit to send
+SNALUSessionImpl1.45	RS232CCommon	differs	The workstation's signals to the LU: 336B begins read modified data, 342B system operator data, 372B ends, 315B: `Session::data` takes 336B alone, as there is no operator behind a TN3270 server
+SNALUSessionImpl1.10	RS232CCommon	differs	The workstation has cancelled a chain: LUSTAT or CANCEL to the host; TN3270 has no chains to cancel
+SNALUSessionImpl1.17	RS232CCommon	differs	A session goes to the system operator: its state kept and reset; no SYS REQ over TN3270 (RFC 1576)
+SNALUSessionImpl1.19	RS232CCommon	glue	Whether the LU's session may go on
+SNALUSessionImpl1.42	RS232CCommon	glue	Wakes the LU's sender
+SNALUSessionImpl1.28	RS232CCommon	differs	Whether the workstation may send now, by bracket and direction; the terminal and the host's TN3270 server keep turns
+SNALUSessionImpl1.50	RS232CCommon	differs	Begins a bracket for the workstation's data; the TN3270 server does
+SNALUSessionImpl1.22	RS232CCommon	glue	Waits while the session is changing between operator and host
+SNALUSessionImpl1.48	RS232CCommon	differs	Takes the workstation's data, for the operator or the host by its state; for the host always: `Session::data`
+SNALUSessionImpl1.13	RS232CCommon	differs	Splits data for the host into request units with escapes and orders kept whole; a TN3270 record goes whole: `record` in ecs/tn3270.rs
+SNALUSessionImpl1.51	RS232CCommon	differs	How many bytes at a unit's end belong to a cut buffer address or order; nothing is cut in a TN3270 record
+SNALUSessionImpl1.24	RS232CCommon	differs	Packs data for the system operator, without the 3 or 6 bytes of the read's head; no operator behind TN3270
+SNALUSessionImpl1.4	RS232CCommon	glue	Finishes a request unit's header fields
+SNALUSessionImpl1.6	RS232CCommon	glue	Sets a request's chain and direction bits
+SNALUSessionImpl1.7	RS232CCommon	glue	Which response a unit asks for, by the BIND
+SNALUSessionImpl1.9	RS232CCommon	glue	Keeps the first-in-chain state
+SNALUSessionImpl1.33	RS232CCommon	differs	Which SNA command a session control unit is: ACTLU, DACTLU, BIND, UNBIND, SDT, CLEAR...; none reaches a TN3270 client
+SNALUSessionImpl1.20	RS232CCommon	differs	Which sense a cancelled chain has; none over TN3270
+SNALUSessionImpl1.8	RS232CCommon	glue	Waits while the LU is being ended
+SNALUSessionImpl1.39	RS232CCommon	glue	The LU's state machine's process
+SNALUSessionImpl1.46	RS232CCommon	differs	The host's units one by one: medium up first, then sequence, state and format checked, and answered; `Session::poll` says medium up first too, and the TN3270 server checks the rest
+SNALUSessionImpl1.16	RS232CCommon	glue	Copies a unit's head for its answer
+SNALUSessionImpl1.14	RS232CCommon	glue	Whether a unit is an exception answer
+SNALUSessionImpl1.11	RS232CCommon	differs	Checks a unit's sequence number, 2001 if it is wrong; TCP keeps the order
+SNALUSessionImpl1.35	RS232CCommon	differs	Counts pacing and says when to answer it; TCP paces
+SNALUSessionImpl1.27	RS232CCommon	differs	Whether a command is allowed for this kind of terminal; the TN3270 server knows it
+SNALUSessionImpl1.15	RS232CCommon	glue	Which of nine tables a unit goes to
+SNALUSessionImpl1.36	RS232CCommon	glue	Whether a unit is session control data
+SNALUSessionImpl1.31	RS232CCommon	glue	Whether a unit asks for no answer, chain or direction
+SNALUSessionImpl1.49	RS232CCommon	glue	The sender's process: queue to line
+SNALUSessionImpl1.21	RS232CCommon	glue	Tells the state machine that data has been read
+SNALUSessionImpl1.47	RS232CCommon	match	Reads for the workstation, a signal first, else the host's data: `Session::poll`
+SNALUSessionImpl1.23	RS232CCommon	glue	Waits for a signal or data for the workstation
+SNALUSessionImpl1.34	RS232CCommon	glue	Takes the signal waiting for the workstation
+SNALUSessionImpl1.25	RS232CCommon	glue	Waits for a signal out of band
+SNALUSessionImpl1.37	RS232CCommon	glue	The same, by the session's handle
+SNALUSessionImpl1.2	RS232CCommon	glue	Sets operator, host or the way between
+SNALUSessionImpl1.38	RS232CCommon	differs	A signal from the workstation ends the session (307B) or is kept; Drongo ends one at cleanup: `Session::attention`
+SNALUSessionImpl1.18	RS232CCommon	differs	The host session's states put back after the operator; none kept here
+SNALUSessionImpl1.30	RS232CCommon	differs	The host session's states kept while with the operator; none kept here
+SNALUSessionImpl1.41	RS232CCommon	glue	Whether a chain is open
+SNALUSessionImpl1.0	RS232CCommon	glue	Start: nothing
+SNALUSessionImpl2.1	RS232CCommon	glue	A flag read under the LU's lock
+SNALUSessionImpl2.2	RS232CCommon	glue	Counts a sequence number up, from -1 to 0
+SNALUSessionImpl2.23	RS232CCommon	differs	Begins a request unit for the workstation's data, numbered and sized by the host's BIND; a TN3270 record is as long as it is
+SNALUSessionImpl2.16	RS232CCommon	glue	Keeps a sense code to send
+SNALUSessionImpl2.8	RS232CCommon	glue	Compares the session's state under its lock
+SNALUSessionImpl2.30	RS232CCommon	glue	Compares the bracket state under its lock
+SNALUSessionImpl2.22	RS232CCommon	differs	Whether the workstation should signal for its turn; no turns over TN3270
+SNALUSessionImpl2.29	RS232CCommon	differs	Sends LUSTAT with the kept sense; the TN3270 server has no client status
+SNALUSessionImpl2.34	RS232CCommon	glue	Marks a cancel begun
+SNALUSessionImpl2.11	RS232CCommon	differs	Makes session control requests: SHUTDOWN COMPLETE, SIGNAL, BID, CANCEL, LUSTAT; the TN3270 server makes them
+SNALUSessionImpl2.7	RS232CCommon	glue	Keeps the bracket state to come
+SNALUSessionImpl2.6	RS232CCommon	differs	Ends the workstation's turn in a bracket; none over TN3270
+SNALUSessionImpl2.28	RS232CCommon	glue	Whether a cancel is on its way
+SNALUSessionImpl2.14	RS232CCommon	differs	Makes a NOTIFY for the system operator; no operator behind TN3270
+SNALUSessionImpl2.24	RS232CCommon	differs	Tells the operator that the terminal was switched on or off (NOTIFY and its vector); TN3270 connects instead: `bridge` in ecs/tn3270.rs
+SNALUSessionImpl2.4	RS232CCommon	glue	Copies bytes into a unit
+SNALUSessionImpl2.18	RS232CCommon	glue	Keeps whether the operator knows the terminal is on
+SNALUSessionImpl2.3	RS232CCommon	glue	Marks a negative response begun
+SNALUSessionImpl2.12	RS232CCommon	glue	Ends the workstation's data with signals 306B and 315B
+SNALUSessionImpl2.5	RS232CCommon	glue	Leaves a signal for the workstation
+SNALUSessionImpl2.27	RS232CCommon	glue	Marks a bracket asked for
+SNALUSessionImpl2.33	RS232CCommon	differs	The host's data, before it goes to the workstation: refused with 081B when not in turn, marked 342B (operator, version 3) or 335B, then read, its chain and bracket kept; `marked` says 335B before each record, and there is no operator data
+SNALUSessionImpl2.39	RS232CCommon	glue	Whether all of a unit has been read
+SNALUSessionImpl2.15	RS232CCommon	glue	Whether the workstation wants the session
+SNALUSessionImpl2.17	RS232CCommon	differs	Which bracket rule a 3270 command follows, and 0826 for a command without the read or write it needs; the TN3270 server applies it
+SNALUSessionImpl2.10	RS232CCommon	glue	Lets the workstation read a unit
+SNALUSessionImpl2.13	RS232CCommon	glue	Waits until a unit has been read
+SNALUSessionImpl2.9	RS232CCommon	glue	The turn after a unit by the table of the session's kind
+SNALUSessionImpl2.32	RS232CCommon	match	The host's data into the workstation's three buffers, an escape before a version 2 terminal's: `command` and `Session::poll`
+SNALUSessionImpl2.40	RS232CCommon	fixed	What goes before a unit: nothing for version 3, ESC for a host's command to version 2, and a write with ESC for operator data to version 2; Drongo gave version 2 none: `Link::escapes`, test `a_command_goes_with_its_remote_code_after_esc_on_a_bsc_link`
+SNALUSessionImpl2.36	RS232CCommon	glue	Copies a unit's text into the buffers
+SNALUSessionImpl2.37	RS232CCommon	glue	Copies a unit's converted text into the buffers
+SNALUSessionImpl2.38	RS232CCommon	glue	Copies bytes and keeps the counts
+SNALUSessionImpl2.25	RS232CCommon	differs	Tells the operator logon or logoff has begun (NOTIFY with the vectors 0 or 1); a TN3270 connection is the logon
+SNALUSessionImpl2.26	RS232CCommon	match	The host's BIND: signal 343B, then the screens as the workstation's parameters: `Session::poll`, test `an_sna_3270_session_is_active_and_bound_before_its_first_command`
+SNALUSessionImpl2.35	RS232CCommon	glue	Counts what the parameters take in the unit
+SNALUSessionImpl2.19	RS232CCommon	match	The screens out of the BIND: 2 is 24 by 80, 126 the default size alone, 127 default and alternate, else 12 or 24 rows by the asked screen; rows only 12, 24, 27, 32, 43 and columns 40, 80, 132: `Screen::sizes` for the terminal types a TN3270 server binds
+SNALUSessionImpl2.21	RS232CCommon	glue	Has the parameters written by Courier's rules
+SNALUSessionImpl2.20	RS232CCommon	glue	Lets the workstation read the parameters
+SNALUSessionImpl2.31	RS232CCommon	glue	The host session's states at their beginning
+SNALUSessionImpl2.0	RS232CCommon	match	The texts of the module: ESC (27) alone, ESC with a write and set buffer address for operator data, logon and logoff screens' numbers: the first is `ESC` in ecs/tn3270.rs
 SNAStateTableImpl.1	RS232CCommon	todo	module n/a: SNA state table
 SNAStateTableImpl.3	RS232CCommon	todo	module n/a: SNA state table
 SNAStateTableImpl.5	RS232CCommon	todo	module n/a: SNA state table
@@ -1704,73 +1704,73 @@ SNAStoppingImpl.1	RS232CCommon	todo	module n/a: SNA shutdown
 SNAStoppingImpl.2	RS232CCommon	todo	module n/a: SNA shutdown
 SNAStoppingImpl.3	RS232CCommon	todo	module n/a: SNA shutdown
 SNAStoppingImpl.0	RS232CCommon	todo	module n/a: SNA shutdown
-GateStreamMgr.14	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.23	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.0	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.11	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.3	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.6	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.18	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.29	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.30	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.28	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.8	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.7	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.1	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.20	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.24	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.16	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.15	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.17	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.21	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.5	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.31	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.33	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.27	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.2	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.9	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.13	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.4	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.25	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.10	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.12	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.19	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.22	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.34	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.36	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.37	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.26	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.35	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.38	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgr.32	RS232CCommon	todo	module n/a: gate streams over the hardware lines; Drongo's gateway uses TCP lines
-GateStreamMgrInstance.11	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.8	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.4	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.1	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.2	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.10	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.0	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.3	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.5	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.12	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.6	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.9	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateStreamMgrInstance.7	RS232CCommon	todo	module n/a: gate stream instances (line plumbing)
-GateTeletype.5	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.6	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.4	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.7	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.3	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.0	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.11	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.9	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.2	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.10	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.12	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.13	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.8	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.1	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
-GateTeletype.14	RS232CCommon	todo	module n/a: teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
+GateStreamMgr.14	RS232CCommon	glue	Answers 0 to a phase question of the line's process
+GateStreamMgr.23	RS232CCommon	glue	Answers 1 to a phase question of the line's process
+GateStreamMgr.0	RS232CCommon	glue	Start: empty list of held lines, the line procedures given to GateDispatcher, three driver modules started
+GateStreamMgr.11	RS232CCommon	differs	Create for a line or a device: teletype, BSC and SNA terminals, controllers, by the transports; the same choice is `create_request` and `Gateway::open`. A workstation that would be a controller (types 3 and 5) is refused there: Drongo is the host's side and has no wire to be polled on
+GateStreamMgr.3	RS232CCommon	fixed	Holds the line: a line that is held can't be had, 7, transmissionMediumUnavailable; Drongo said 15, terminalAddressInUse: `Gateway::open`, test `a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host`
+GateStreamMgr.6	RS232CCommon	differs	Reset: hangs up a line reserved before by its resource number; Drongo gives no resource for a line, so there is nothing to reset: `call`
+GateStreamMgr.18	RS232CCommon	differs	Reserves a line without a session, a first call's half; Drongo's sessions hold their line by themselves: `Transport::Reserved` is refused
+GateStreamMgr.29	RS232CCommon	differs	The line's settings from the session's type, with TTY defaults or the poll times it carries; Drongo's lines are TCP connections and the type is read past: `skip_session_parameters`
+GateStreamMgr.30	RS232CCommon	glue	Sets the RS-232-C controller: line type, speed, character length, parity, stop bits, flow control, each only where the line's kind has it
+GateStreamMgr.28	RS232CCommon	match	Whether the port is a modem or a terminal, kept with the line's record; only shown: `Port::dce`
+GateStreamMgr.8	RS232CCommon	match	A 3278 display of the Siemens or 3276 emulator on a BSC line, handed to the controller's emulation: `open_device`
+GateStreamMgr.7	RS232CCommon	match	A BSC terminal or printer handed to MuxImpl, which has the controllers: `open_device`
+GateStreamMgr.1	RS232CCommon	match	An SNA terminal (type 6) or printer (type 10) handed to SNALUExecImpl with its address, version and credentials: `open_device`
+GateStreamMgr.20	RS232CCommon	differs	A session with the BSC driver itself, for 2770 to 3780 stations (session types 0 to 6, 15, 16): a file terminal's line, which no GAP program here offers: `create_request` answers illegalTransport
+GateStreamMgr.24	RS232CCommon	differs	A teletype wants session type 11 or 22, any other is unimplemented; SDS 14 takes 12 and 21 as well, so `create_request` reads any type before a teletype. Whether the caller's user is looked at depends on there being a remote caller, as `Caller` says
+GateStreamMgr.16	RS232CCommon	differs	Makes a Siemens 9750 controller's polled line and its driver; Drongo's host connections have no polled line: `any_host` finds the controller by its entry
+GateStreamMgr.15	RS232CCommon	differs	Makes a 3276 controller's polled BSC line and its driver; the TN3270 server stands for host and line: `tn3270::bridge`
+GateStreamMgr.17	RS232CCommon	differs	Makes the SNA physical unit of an emulated controller with its LUs' groups and kinds; Drongo has them in the host's record, ready without a start: `Host::places`
+GateStreamMgr.21	RS232CCommon	differs	Dials for a session, through the line's autodialer below port 64, through the CIU from 64 on; in Drongo the port's own host is called whatever the number: `bridge`
+GateStreamMgr.5	RS232CCommon	glue	Marks a held line as waiting for its call and wakes who waits
+GateStreamMgr.31	RS232CCommon	differs	Takes a line: free at once, else waits 50 s for one that is closing, and takes one away from a session whose call has not come; a Drongo line is free or in use, and waiting for a caller does not hold it: `Statistics::in_use`
+GateStreamMgr.33	RS232CCommon	glue	Keeps the driver's handle in a held line's record
+GateStreamMgr.27	RS232CCommon	glue	Keeps whether a held line is a modem or a terminal
+GateStreamMgr.2	RS232CCommon	match	Gives the line back, unless another takes it over: the `in_use` store at the end of the line's thread
+GateStreamMgr.9	RS232CCommon	glue	A held line's state goes from opening to ready or taken over
+GateStreamMgr.13	RS232CCommon	differs	Raises data terminal ready, waits for data set ready (ring, carrier as the use asks), tells the session it is up or down; a Drongo line is up when TCP connects: `bridge`
+GateStreamMgr.4	RS232CCommon	glue	Sleeps so many milliseconds
+GateStreamMgr.25	RS232CCommon	glue	A held line's state goes from ready to in use when its call has come
+GateStreamMgr.10	RS232CCommon	match	A session's end resets the line and lowers data terminal ready: `bridge` shuts the TCP connection down both ways
+GateStreamMgr.12	RS232CCommon	match	Deletes a line's session record and gives the line back: the end of the thread in `Gateway::open`
+GateStreamMgr.19	RS232CCommon	glue	Follows the line's status until its record says stop
+GateStreamMgr.22	RS232CCommon	differs	Checks and packs a number for the local autodialers: digits and * # = < > for RS-366, any text with T or P before it for Hayes, digits % & and space for Ven-Tel, digits and = for Racal-Vadic, digits, space and : < = > for V.25bis, retries it, and says 3 to 6 for a failure; Drongo dials no number, `create_request` reads past it
+GateStreamMgr.34	RS232CCommon	match	Which dialer a port has, by its number: none can't dial, 1 Racal-Vadic, 2 Hayes, 3 Ven-Tel, 4 RS-366, 5 V.25bis, 6 and 7 Hayes with pulse or tone: `Dialer`
+GateStreamMgr.36	RS232CCommon	glue	The dialing's watch: aborts it when the create's time is over
+GateStreamMgr.37	RS232CCommon	glue	The dialing's end: stops its watch, frees the number
+GateStreamMgr.26	RS232CCommon	differs	Checks a number for a CIU's autodialer, hexadecimal digits and * # = < >, and has the CIU dial; Drongo's units have no dialer of their own and their ports call their host: `ciu_of`
+GateStreamMgr.35	RS232CCommon	glue	The CIU dialing's watch: aborts it when the time is over
+GateStreamMgr.38	RS232CCommon	glue	The CIU dialing's end: stops its watch, frees the number
+GateStreamMgr.32	RS232CCommon	glue	One more held line at the end of the list
+GateStreamMgrInstance.11	RS232CCommon	match	The line's status as the session's signals: up 321B, down 322B, others by their number, and an end closes the stream; Drongo's has up and the end: `Session::poll` and `Session::end`
+GateStreamMgrInstance.8	RS232CCommon	glue	Waits until the line's opening is known
+GateStreamMgrInstance.4	RS232CCommon	glue	Takes the next signal out of the session's list, waiting for one
+GateStreamMgrInstance.1	RS232CCommon	glue	Puts a signal at the end of the session's list
+GateStreamMgrInstance.2	RS232CCommon	glue	Marks the opening known and wakes who waits
+GateStreamMgrInstance.10	RS232CCommon	glue	The process that turns the driver's status into signals
+GateStreamMgrInstance.0	RS232CCommon	glue	Start: empty signal list
+GateStreamMgrInstance.3	RS232CCommon	match	The session's delete: hangs up, ends its processes, forgets waiting signals: `Session::end` drops the keys and with them the line's thread
+GateStreamMgrInstance.5	RS232CCommon	glue	Makes the session's record with its procedures
+GateStreamMgrInstance.12	RS232CCommon	glue	A second session gets a second copy of the module
+GateStreamMgrInstance.6	RS232CCommon	glue	Takes the module when nobody has it
+GateStreamMgrInstance.9	RS232CCommon	glue	Gives the module back
+GateStreamMgrInstance.7	RS232CCommon	glue	Puts its own wait and delete before the driver's
+GateTeletype.5	RS232CCommon	match	Reads from the line and counts the characters and two kinds of line fault (206 and 207) for the session and for the port: `bridge` counts `received`; a TCP line has neither fault
+GateTeletype.6	RS232CCommon	match	Writes to the line and counts the characters sent for the session and the port: `bridge`, `sent`
+GateTeletype.4	RS232CCommon	glue	The teletype's signal procedure, straight to the line
+GateTeletype.7	RS232CCommon	glue	The teletype's in-band mark, straight to the line
+GateTeletype.3	RS232CCommon	match	Waits for a signal and counts one kind (213): no TCP line gives it, so nothing counts
+GateTeletype.0	RS232CCommon	glue	Start: no ports, no sessions
+GateTeletype.11	RS232CCommon	match	A port joins the teletype emulation with its group and the service's own credentials: `Port::access`, by which `may_use` asks
+GateTeletype.9	RS232CCommon	glue	Takes a port's record away, or leaves that to its session's end
+GateTeletype.2	RS232CCommon	glue	Frees a port's record, its name and credentials
+GateTeletype.10	RS232CCommon	glue	Waits until a port's record has gone
+GateTeletype.12	RS232CCommon	match	Copies the present session's counts and user for Show: `LineSession`
+GateTeletype.13	RS232CCommon	match	Copies the port's counts since boot, the present session's time taken in as minimum, maximum and total: `Statistics` and `ConnectTimes`
+GateTeletype.8	RS232CCommon	fixed	A session on a teletype port: where the port has a group, a caller without a name, or one that can't be looked up, is not authenticated (18), and one who is no member not authorized (19) and counted as denied. Drongo asked for the group and never looked at it: `may_use`, test `a_line_and_a_terminal_with_an_access_group_are_only_for_its_members`
+GateTeletype.1	RS232CCommon	match	Deletes the session: the line, then the counts: the end of the thread in `Gateway::open`
+GateTeletype.14	RS232CCommon	match	A session's end: its time added to the port's total, minimum and maximum: `Statistics::end`
 QImpl.2	RS232CCommon	todo	module n/a: queue plumbing for the line drivers
 QImpl.1	RS232CCommon	todo	module n/a: queue plumbing for the line drivers
 QImpl.15	RS232CCommon	todo	module n/a: queue plumbing for the line drivers
@@ -1834,9 +1834,9 @@ RSTransducerInstance.11	RS232CCommon	todo	module n/a: RS-232-C transducer (line 
 RSTransducerInstance.9	RS232CCommon	todo	module n/a: RS-232-C transducer (line plumbing)
 RSTransducerInstance.33	RS232CCommon	todo	module n/a: RS-232-C transducer (line plumbing)
 RSTransducerInstance.34	RS232CCommon	todo	module n/a: RS-232-C transducer (line plumbing)
-GateStreamParametersImpl.0	RS232CCommon	todo	module n/a: line parameters for the gate drivers
-GateStreamParametersImpl.2	RS232CCommon	todo	module n/a: line parameters for the gate drivers
-GateStreamParametersImpl.1	RS232CCommon	todo	module n/a: line parameters for the gate drivers
+GateStreamParametersImpl.0	RS232CCommon	glue	Start: nothing
+GateStreamParametersImpl.2	RS232CCommon	match	BIND parameters: a sequence, each a choice of five words: `bind` in gap.rs, test `an_sna_3270_session_is_active_and_bound_before_its_first_command`
+GateStreamParametersImpl.1	RS232CCommon	match	The choice 0: default rows and columns, alternate rows and columns: `bind` writes one 0 and four words
 AskPortInfoImpl.0	RS232CCommon	differs	asks the RS232C driver for its lines to know whether port 0..3 are all there (then nrz/nrzi can be asked); Drongo's own ports all can: `ask_synchronous`
 AskPortInfoImpl.28	RS232CCommon	match	full or half duplex for a new port, no default: `ask_duplex`
 AskPortInfoImpl.18	RS232CCommon	match	the same with what it was offered: `ask_duplex`
@@ -2046,45 +2046,45 @@ RS232CDriverB.3	RS232CCommon	todo	module n/a: RS-232-C channel driver
 RS232CDriverB.12	RS232CCommon	todo	module n/a: RS-232-C channel driver
 RS232CDriverB.4	RS232CCommon	todo	module n/a: RS-232-C channel driver
 RS232CDriverB.10	RS232CCommon	todo	module n/a: RS-232-C channel driver
-DialupImpl.0	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.3	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.1	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.5	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.2	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.25	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.24	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.23	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.26	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.7	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.4	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.11	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.9	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.10	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.12	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.13	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.17	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.16	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.21	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.22	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.6	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.33	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.27	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.31	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.8	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.36	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.15	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.38	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.28	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.29	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.14	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.32	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.19	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.34	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.35	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.20	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.37	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.18	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
-DialupImpl.30	RS232CCommon	todo	module n/a: autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
+DialupImpl.0	RS232CCommon	glue	Start: the dialer's heap, conditions and no line cancelled
+DialupImpl.3	RS232CCommon	glue	Starts a receive on the line and keeps it in the list
+DialupImpl.1	RS232CCommon	glue	Starts a send on the line and keeps it in the list
+DialupImpl.5	RS232CCommon	glue	Waits for a receive and takes it off the list
+DialupImpl.2	RS232CCommon	glue	Waits for a send and takes it off the list
+DialupImpl.25	RS232CCommon	glue	How many RS-366 dialers the processor has
+DialupImpl.24	RS232CCommon	glue	Cancels a line's dialing by its flag
+DialupImpl.23	RS232CCommon	differs	Dials by the autodialer's kind, five of them; Drongo opens the port's host: `bridge`
+DialupImpl.26	RS232CCommon	differs	Dials for a CIU by three kinds; a unit's port opens its host the same way: `bridge`
+DialupImpl.7	RS232CCommon	glue	Makes the send and receive lists for one dialing
+DialupImpl.4	RS232CCommon	glue	Aborts what is still sent or received when dialing ends
+DialupImpl.11	RS232CCommon	glue	Puts a send or receive on its list
+DialupImpl.9	RS232CCommon	glue	Moves a finished send or receive to the free ones
+DialupImpl.10	RS232CCommon	differs	RS-366: digit by digit over the dialer's digit lines, 6 s for a pause digit, an answer within 200 s; no such hardware: `bridge`
+DialupImpl.12	RS232CCommon	glue	Hangs the RS-366 dialer up
+DialupImpl.13	RS232CCommon	differs	Racal-Vadic: the line set to the modem's speed and format, dialed, then as before; no modem: `bridge`
+DialupImpl.17	RS232CCommon	glue	Sleeps so many milliseconds between modem commands
+DialupImpl.16	RS232CCommon	differs	Wakes a Racal-Vadic modem with ENQ CR and reads its greeting; no modem
+DialupImpl.21	RS232CCommon	differs	Readies a Racal-Vadic modem for a number, telling its prompt from a local-mode refusal; no modem
+DialupImpl.22	RS232CCommon	differs	Gives a Racal-Vadic modem D and the number, then reads how the call went; no modem
+DialupImpl.6	RS232CCommon	differs	Reads a Racal-Vadic modem's answer line and knows eleven words in long and short form (dialing, on line, busy, no dial tone...); a TCP connection says only whether it came
+DialupImpl.33	RS232CCommon	glue	Another receive queued for that answer
+DialupImpl.27	RS232CCommon	glue	Drops the first receive of that answer
+DialupImpl.31	RS232CCommon	glue	The process that waits for one receive of that answer
+DialupImpl.8	RS232CCommon	differs	Ven-Tel: wakes the modem, types K and the number a key at a time at 60 ms, reads the answer for 45 s; no modem: `bridge`
+DialupImpl.36	RS232CCommon	glue	Ven-Tel's watch: aborts the wait after its seconds
+DialupImpl.15	RS232CCommon	differs	Reads a Ven-Tel answer up to $ or ! and finds ON LINE, BUSY, DEAD PHONE or NO ANSWER in it; no modem
+DialupImpl.38	RS232CCommon	glue	Another receive queued for a Ven-Tel answer
+DialupImpl.28	RS232CCommon	glue	Drops the first receive of a Ven-Tel answer
+DialupImpl.29	RS232CCommon	glue	Finds one text in another
+DialupImpl.14	RS232CCommon	differs	V.25bis: STX, the number, ETX, its answer in 46 s; no modem: `bridge`
+DialupImpl.32	RS232CCommon	glue	V.25bis' watch: aborts the wait after 46 s
+DialupImpl.19	RS232CCommon	differs	Reads a V.25bis answer: CNX, INV and the CFI kinds; no modem
+DialupImpl.34	RS232CCommon	glue	Another receive queued for a V.25bis answer
+DialupImpl.35	RS232CCommon	glue	Drops the first receive of a V.25bis answer
+DialupImpl.20	RS232CCommon	differs	Hayes: ATD and the number, its answer in 80 s; no modem: `bridge`
+DialupImpl.37	RS232CCommon	glue	Hayes' watch: aborts the wait after 80 s
+DialupImpl.18	RS232CCommon	differs	Reads a Hayes answer, digits or words (CONNECT, NO CARRIER, BUSY...), and takes carrier as an answer; no modem
+DialupImpl.30	RS232CCommon	glue	The process that waits for one receive of a Hayes answer
 CIUDialupMgrImpl.0	RS232CCommon	todo	module n/a: dial-up lines on a CIU (hardware)
 CIUDialupMgrImpl.1	RS232CCommon	todo	module n/a: dial-up lines on a CIU (hardware)
 CIUDialupMgrImpl.2	RS232CCommon	todo	module n/a: dial-up lines on a CIU (hardware)

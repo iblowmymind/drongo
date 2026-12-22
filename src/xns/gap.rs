@@ -38,8 +38,11 @@ pub mod control {
     /// An SNA session's: the host has bound it, and its BIND parameters
     /// follow (Services 11.2 SNALUSessionImpl2; the guide lacks it).
     pub const BIND_3270: u8 = 0o343;
-    /// The host's side of the terminal is active (SNALUSessionImpl1).
-    pub const LU_ACTIVE: u8 = 0o370;
+    /// The host's side of an SNA session's terminal is active: to a
+    /// version 3 workstation, and to one of version 2 (Services 11.2
+    /// SNALUExecImpl; the XWS 3.2 emulator takes either).
+    pub const LU_ACTIVE: u8 = 0o347;
+    pub const LU_ACTIVE_2: u8 = 0o370;
 }
 
 /// Service numbers a service transport names.
@@ -64,6 +67,36 @@ pub enum Link {
     /// has bound it, and whose commands have no ESC (the XWS 3.2 emulator,
     /// Em3270ComImpl and Em3270CmdProcessImpl).
     Sdlc,
+    /// sdlcTerminal of a version 2 workstation: the same session, but its
+    /// commands have the ESC (Services 11.2 SNALUSessionImpl2).
+    SdlcVersion2,
+}
+
+impl Link {
+    /// Whether each of the host's commands begins with ESC.
+    pub fn escapes(self) -> bool {
+        match self {
+            Link::Bsc | Link::SdlcVersion2 => true,
+            Link::Sdlc => false,
+        }
+    }
+}
+
+/// Who asks for a session.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Caller<'a> {
+    /// The user whose credentials were found good, by their full name.
+    User(&'a str),
+    /// Nobody known: what stands for them in the log and in statistics.
+    Unnamed(&'a str),
+}
+
+impl<'a> Caller<'a> {
+    pub fn label(self) -> &'a str {
+        match self {
+            Caller::User(s) | Caller::Unnamed(s) => s,
+        }
+    }
 }
 
 /// What a Create asks to reach.
@@ -103,7 +136,7 @@ pub enum Refusal {
 
 impl Refusal {
     /// The error's number; version 2 has none past 16, so the newer ones
-    /// are said as the older errors nearest them.
+    /// are said as Services 11.2's GateStreamService says them.
     fn number(self, version: u16) -> u16 {
         let v3 = version >= 3;
         match self {
@@ -120,11 +153,11 @@ impl Refusal {
             Refusal::ServiceTooBusy if v3 => 17,
             Refusal::ServiceTooBusy => 9,
             Refusal::UserNotAuthenticated if v3 => 18,
-            Refusal::UserNotAuthenticated => 0,
+            Refusal::UserNotAuthenticated => 8,
             Refusal::UserNotAuthorized if v3 => 19,
-            Refusal::UserNotAuthorized => 0,
+            Refusal::UserNotAuthorized => 8,
             Refusal::ServiceNotFound if v3 => 20,
-            Refusal::ServiceNotFound => 2,
+            Refusal::ServiceNotFound => 0,
         }
     }
 }
@@ -165,10 +198,9 @@ impl Terminal {
 }
 
 /// Where GAP sessions go: the server that runs the Executive and owns the
-/// lines.  `from` names who asked: the user the credentials name, or
-/// "GAP" when there were none (version 2, or anonymous).
+/// lines.
 pub trait Gateway: Send + Sync {
-    fn open(&self, gate: Gate, from: &str) -> Result<Terminal, Refusal>;
+    fn open(&self, gate: Gate, from: Caller<'_>) -> Result<Terminal, Refusal>;
 
     /// A Create that got no session: what it asked for, in words, and
     /// why.  The server logs it, so an administrator can see what a
@@ -301,7 +333,10 @@ fn read_transport(r: &mut Reader, version: u16) -> Result<Transport, Malformed> 
             Transport::Controller
         }
         4 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Bsc },
-        6 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Sdlc },
+        6 => {
+            let link = if version < 3 { Link::SdlcVersion2 } else { Link::Sdlc };
+            Transport::Device { controller: r.string()?, address: r.word()?, link }
+        }
         9 if version >= 3 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Bsc },
         10 if version >= 3 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Sdlc },
         7 if version >= 3 => Transport::Service(r.long()?),
@@ -360,9 +395,9 @@ pub fn call(dir: &Directory, gateway: Option<&dyn Gateway>, version: u16, proced
     match procedure {
         0 | 3 => Outcome::Return(Vec::new()),
         2 => {
-            let opened = create_request(args, version, dir).and_then(|(gate, user)| gateway.ok_or(Refusal::ServiceNotFound)?.open(gate, user.as_deref().unwrap_or("GAP")));
+            let opened = create_request(args, version, dir).and_then(|(gate, user)| gateway.ok_or(Refusal::ServiceNotFound)?.open(gate, user.as_deref().map_or(Caller::Unnamed("GAP"), Caller::User)));
             match opened {
-                Ok(t) => Outcome::Stream { results: Writer::default().word(0).word(1).done(), stream: Box::new(Session { term: t, record: None, started: false, ended: false }) },
+                Ok(t) => Outcome::Stream { results: Writer::default().word(0).word(1).done(), stream: Box::new(Session { term: t, version, record: None, started: false, ended: false }) },
                 Err(why) => {
                     if let Some(g) = gateway {
                         g.refused(&describe(args, version), why);
@@ -378,6 +413,8 @@ pub fn call(dir: &Directory, gateway: Option<&dyn Gateway>, version: u16, proced
 /// A session on the connection, after Create.
 struct Session {
     term: Terminal,
+    /// The protocol's version, which decides how an active LU is said.
+    version: u16,
     /// A block-mode device's message so far: read modified data the
     /// workstation marked, or none begun.
     record: Option<Vec<u8>>,
@@ -482,7 +519,7 @@ impl Stream for Session {
             self.started = true;
             out.push(attention(control::MEDIUM_UP));
             if let Keys::Records { bind: Some(screens), .. } = self.term.keys {
-                out.push(attention(control::LU_ACTIVE));
+                out.push(attention(if self.version < 3 { control::LU_ACTIVE_2 } else { control::LU_ACTIVE }));
                 out.extend(marked(control::BIND_3270, bind(screens)));
             }
         }
