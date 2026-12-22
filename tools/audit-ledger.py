@@ -2,7 +2,7 @@
 """Keep the function-by-function comparison of Drongo with the real Services code.
 
 Usage: audit-ledger.py scan REF            find the functions, keeping what is written
-       audit-ledger.py set FILE STATUS FUNCTION -- NOTE    one function compared by itself (todo and glue take several)
+       audit-ledger.py set FILE STATUS FUNCTION -- NOTE    one function compared by itself (todo, glue and scope take several)
        audit-ledger.py grouped FILE [N]    functions judged together under one note, to be compared one by one
        audit-ledger.py count               write docs/audit/functions/README.md
        audit-ledger.py next FILE [N]       the next functions to do
@@ -17,7 +17,7 @@ import collections, hashlib, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'docs', 'audit', 'functions')
-STATUSES = ('todo', 'match', 'fixed', 'differs', 'glue')
+STATUSES = ('todo', 'match', 'fixed', 'differs', 'glue', 'scope')
 COMPARED = ('match', 'fixed', 'differs')
 GLUE_NOTES = ('C library',)
 
@@ -304,13 +304,13 @@ def count():
         f.write(head + '<!-- count -->\n')
         everything = sum(total[s] for s in STATUSES)
         alone = sum(total[s] for s in COMPARED) - total['grouped']
-        f.write(f'**{alone} of {everything - total["glue"]} functions compared by themselves. {total["grouped"]} more were judged in groups '
-                f'and are to be gone back over, {total["todo"]} are left; {total["glue"]} are glue.**\n\n')
-        f.write('| Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue |\n|---|---|---|---|---|---|---|---|\n')
+        f.write(f'**{alone} of {everything - total["glue"] - total["scope"]} functions compared by themselves. {total["grouped"]} more were judged in groups '
+                f'and are to be gone back over, {total["todo"]} are left; {total["glue"]} are glue and {total["scope"]} out of scope.**\n\n')
+        f.write('| Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |\n|---|---|---|---|---|---|---|---|---|\n')
         for name, n in rows + [('Total', total)]:
             link = name if name == 'Total' else f'[{name[:-4]}]({name})'
-            f.write(f'| {link} | {sum(n[s] for s in STATUSES)} | {n["todo"]} | {n["grouped"]} | {n["match"]} | {n["fixed"]} | {n["differs"]} | {n["glue"]} |\n')
-    print(f'{alone} compared by themselves, {total["grouped"]} in groups, {total["todo"]} left, {total["glue"]} glue')
+            f.write(f'| {link} | {sum(n[s] for s in STATUSES)} | {n["todo"]} | {n["grouped"]} | {n["match"]} | {n["fixed"]} | {n["differs"]} | {n["glue"]} | {n["scope"]} |\n')
+    print(f'{alone} compared by themselves, {total["grouped"]} in groups, {total["todo"]} left, {total["glue"]} glue, {total["scope"]} out of scope')
 
 
 def set_status(name, status, args):

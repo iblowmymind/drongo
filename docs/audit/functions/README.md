@@ -6,9 +6,10 @@ compared with Drongo, one by one; only the run-time glue is left out. These ledg
 - `match`: Drongo does the same (the note says where, or with which test).
 - `fixed`: it did not, and now does; the note names the test.
 - `differs`: a deliberate difference, with its reason (the owner's decisions among them:
-  organization passwords, software options and licensing, no MakePermanent).
+  organization passwords, no MakePermanent).
 - `glue`: run-time only: PARC's C run-time under GVX, the Pilot and Mesa kernel, the C library, processor and
   device heads. Nothing with service behaviour in it may be glue.
+- `scope`: left out by the owner's word, not compared: software options and their keys.
 - `todo`: not compared yet. "module read" or "was n/a" is what the earlier, coarser list said
   ([../../coverage](../../coverage)); it does not count.
 
@@ -38,43 +39,43 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**6491 of 24099 functions compared by themselves. 3291 more were judged in groups and are to be gone back over, 14317 are left; 7705 are glue.**
+**6491 of 23947 functions compared by themselves. 3139 more were judged in groups and are to be gone back over, 14317 are left; 7705 are glue and 152 out of scope.**
 
-| Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue |
-|---|---|---|---|---|---|---|---|
-| [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 268 | 0 | 286 | 22 | 355 | 460 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 744 | 0 | 721 | 134 | 530 | 678 |
-| [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
-| [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 |
-| [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 | 0 |
-| [gvds-se-core](gvds-se-core.tsv) | 789 | 766 | 0 | 13 | 1 | 3 | 6 |
-| [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 23 | 0 | 0 | 0 | 0 | 0 |
-| [gvds-time-service](gvds-time-service.tsv) | 115 | 115 | 0 | 0 | 0 | 0 | 0 |
-| [services11-authentication](services11-authentication.tsv) | 83 | 0 | 0 | 47 | 0 | 21 | 15 |
-| [services11-boot](services11-boot.tsv) | 100 | 100 | 0 | 0 | 0 | 0 | 0 |
-| [services11-clearinghouse](services11-clearinghouse.tsv) | 1444 | 0 | 0 | 310 | 40 | 612 | 482 |
-| [services11-clients](services11-clients.tsv) | 1515 | 0 | 0 | 522 | 94 | 547 | 352 |
-| [services11-esr](services11-esr.tsv) | 121 | 121 | 0 | 0 | 0 | 0 | 0 |
-| [services11-executive](services11-executive.tsv) | 831 | 831 | 0 | 0 | 0 | 0 | 0 |
-| [services11-external-communication](services11-external-communication.tsv) | 2192 | 2050 | 0 | 0 | 0 | 0 | 142 |
-| [services11-file-service](services11-file-service.tsv) | 414 | 0 | 403 | 45 | 18 | 340 | 11 |
-| [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 121 | 0 | 0 | 0 | 0 | 0 |
-| [services11-librarian](services11-librarian.tsv) | 400 | 400 | 0 | 0 | 0 | 0 | 0 |
-| [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 1117 | 0 | 0 | 0 | 0 | 0 |
-| [services11-mail](services11-mail.tsv) | 1454 | 0 | 0 | 642 | 95 | 241 | 476 |
-| [services11-pilot](services11-pilot.tsv) | 2443 | 623 | 0 | 11 | 0 | 19 | 1790 |
-| [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 137 | 0 | 0 | 0 | 0 | 0 |
-| [services11-server-monitor](services11-server-monitor.tsv) | 226 | 226 | 0 | 0 | 0 | 0 | 0 |
-| [services11-server](services11-server.tsv) | 1822 | 0 | 152 | 441 | 48 | 852 | 481 |
-| [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 |
-| [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 |
-| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 2 | 3 | 0 | 0 | 666 |
-| [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 14 | 0 | 0 | 455 |
-| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 2720 | 2095 | 102 | 548 | 1213 |
-| [unix-gap](unix-gap.tsv) | 206 | 165 | 0 | 8 | 0 | 0 | 33 |
-| [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 0 | 16 |
-| [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 0 | 21 |
-| [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 |
-| [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 |
-| [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 14317 | 3291 | 5159 | 554 | 4069 | 7705 |
+| Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
+|---|---|---|---|---|---|---|---|---|
+| [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 268 | 0 | 286 | 22 | 355 | 460 | 0 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 744 | 0 | 721 | 134 | 530 | 678 | 0 |
+| [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [gvds-se-core](gvds-se-core.tsv) | 789 | 766 | 0 | 13 | 1 | 3 | 6 | 0 |
+| [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [gvds-time-service](gvds-time-service.tsv) | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-authentication](services11-authentication.tsv) | 83 | 0 | 0 | 47 | 0 | 21 | 15 | 0 |
+| [services11-boot](services11-boot.tsv) | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-clearinghouse](services11-clearinghouse.tsv) | 1444 | 0 | 0 | 310 | 40 | 612 | 482 | 0 |
+| [services11-clients](services11-clients.tsv) | 1515 | 0 | 0 | 522 | 94 | 547 | 352 | 0 |
+| [services11-esr](services11-esr.tsv) | 121 | 121 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-executive](services11-executive.tsv) | 831 | 831 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-external-communication](services11-external-communication.tsv) | 2192 | 2050 | 0 | 0 | 0 | 0 | 142 | 0 |
+| [services11-file-service](services11-file-service.tsv) | 414 | 0 | 403 | 45 | 18 | 340 | 11 | 0 |
+| [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 121 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-librarian](services11-librarian.tsv) | 400 | 400 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 1117 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-mail](services11-mail.tsv) | 1454 | 0 | 0 | 642 | 95 | 241 | 476 | 0 |
+| [services11-pilot](services11-pilot.tsv) | 2443 | 623 | 0 | 11 | 0 | 19 | 1790 | 0 |
+| [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 137 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-server-monitor](services11-server-monitor.tsv) | 226 | 226 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 441 | 48 | 700 | 481 | 152 |
+| [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 2 | 3 | 0 | 0 | 666 | 0 |
+| [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 14 | 0 | 0 | 455 | 0 |
+| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 2720 | 2095 | 102 | 548 | 1213 | 0 |
+| [unix-gap](unix-gap.tsv) | 206 | 165 | 0 | 8 | 0 | 0 | 33 | 0 |
+| [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 0 | 16 | 0 |
+| [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 0 | 21 | 0 |
+| [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
+| [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
+| [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
+| Total | 31804 | 14317 | 3139 | 5159 | 554 | 3917 | 7705 | 152 |
