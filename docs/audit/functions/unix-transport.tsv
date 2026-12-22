@@ -3,12 +3,12 @@ _init	xnsstart,tihelper	glue	registers the program with the UNIX Courier daemon 
 _fini	xnsstart,tihelper	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _start	xnsstart,tihelper	todo	
 __cg89_used	xnsstart,tihelper	todo	
-main	xnsstart	todo	
-fatal	xnsstart,sds12:xnsstart~	todo	
-bind_adr	xnsstart	todo	
-xns_ethernet_setup	xnsstart	todo	
+main	xnsstart	glue	xnsstart: opens the router, links each Ethernet with its network number (-n), turns routing on (-r) and starts echo; Drongo's genesis and Internetwork Routing Service settings do this
+fatal	xnsstart,sds12:xnsstart~	glue	xnsstart: prints a message and ends
+bind_adr	xnsstart	glue	xnsstart: binds the data link to packet type 0600H and reads the Ethernet address
+xns_ethernet_setup	xnsstart	glue	xnsstart: opens and binds one Ethernet, type 0600H unless told, and links it under the router
 xecho_setup	xnsstart	glue	xnsstart opens the kernel's echo module at start; `xns_echo_or_time` answers as long as the server runs
-show_xns_address	xnsstart,sds12:xnsstart~	todo	
+show_xns_address	xnsstart,sds12:xnsstart~	glue	xnsstart: an address as hexadecimal text
 cour_set_disconnect_timeout	xnsstart,tihelper,sds12:xnsstart~	todo	
 find_address	xnsstart,tihelper,sds12:xnsstart~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 find_dest_relative_netid	xnsstart,tihelper,sds12:xnsstart~	todo	
@@ -22,9 +22,9 @@ nd_set	xnsstart,tihelper,sds12:xnsstart~	todo
 set_sst	xnsstart,tihelper,sds12:xnsstart~	todo	
 str_to_bin	xnsstart,sds12:xnsstart~	glue	C library and string helpers
 xr_nd_get	xnsstart,tihelper	todo	
-xns_link	xnsstart	todo	
-xns_unlink	xnsstart,sds12:xnsstart~	todo	
-xns_ether_tos	xnsstart,sds12:xnsstart~	todo	
+xns_link	xnsstart	glue	xnsstart: sets the host number from the Ethernet unless set, links the interface and gives it its network number, then has the table filled
+xns_unlink	xnsstart,sds12:xnsstart~	glue	xnsstart: unlinks an interface
+xns_ether_tos	xnsstart,sds12:xnsstart~	glue	xnsstart: a host number as hexadecimal text
 cour_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Asks the SunOS Courier driver to connect to an address
 cour_bdt_finish	xnsstart,tihelper~	glue	Ends a bulk data transfer on the UNIX stream; GAP has none
 cour_bdt_fork	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: A process for a bulk data transfer; GAP has none
@@ -483,213 +483,213 @@ internalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	match	The same layout
 CH_NameToString	tihelper,sds12:xnshelper~	match	value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)
 CH_StringToName	tihelper	match	The same code as in fsadm5: The same with the default domain and organization for what is missing: `Name::parse`
 copy	tihelper,sds12:xnshelper~	glue	In tihelper, the same as in p10.v5: buffers, printing and prompts in C
-_init@courmux	courmux	todo	
-_fini@courmux	courmux	todo	
-_info	courmux	todo	
-_mi_driver_attach	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	todo	
-_mi_driver_detach	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	todo	
-_mi_driver_identify	courmux,pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
-_mi_driver_info	courmux,pexti~,pextim_xpe~,xecho_xr,xpe_xr,xr~,xs_xr,spcp_tcp~,nulls~	todo	
-_mi_init_modlinkage	courmux	todo	
-_mi_validate_flags	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	todo	
-cmux_addr_complete	courmux,sds12:xnsdrv.o~	todo	
-cmux_addr_req	courmux,sds12:xnsdrv.o~	todo	
-cmux_append_attn	courmux,sds12:xnsdrv.o~	todo	
-cmux_attn_put	courmux,sds12:xnsdrv.o~	todo	
-cmux_cache_conn	courmux	todo	
-cmux_call_reject	courmux	todo	
-cmux_cleanup	courmux,sds12:xnsdrv.o~	todo	
-cmux_client_err	courmux	todo	
-cmux_client_req	courmux	todo	
-cmux_close	courmux	todo	
-cmux_close_pend	courmux	todo	
-cmux_connect	courmux,sds12:xnsdrv.o~	todo	
-cmux_cmuxl_abort	courmux,sds12:xnsdrv.o~	todo	
-cmux_cmuxl_bind	courmux	todo	
-cmux_cmuxl_cleanup	courmux	todo	
-cmux_cmuxl_flush	courmux,sds12:xnsdrv.o~	todo	
-cmux_cmuxl_unbind	courmux,sds12:xnsdrv.o~	todo	
-cmux_complete_linking	courmux	todo	
-cmux_count_gq	courmux,sds12:xnsdrv.o	todo	
-cmux_dev_lookup	courmux,sds12:xnsdrv.o~	todo	
-cmux_get_conn_xport	courmux	todo	
-cmux_get_all_contexts	courmux	todo	
-cmux_get_cmux_mpprintf	courmux	todo	
-cmux_get_cmuxl_mpprintf	courmux	todo	
-cmux_get_cmuxmsg_mpprintf	courmux	todo	
-cmux_get_error_counts	courmux,sds12:xnsdrv.o~	todo	
-cmux_get_ms_til_disconnect	courmux,sds12:xnsdrv.o~	todo	
-cmux_get_registered_services	courmux	todo	
-cmux_helper_add	courmux,sds12:xnsdrv.o~	todo	
-cmux_helper_delete	courmux	todo	
-cmux_helper_lookup	courmux,sds12:xnsdrv.o~	todo	
-cmux_helper_msg	courmux	todo	
-cmux_helper_no_more_transports	courmux	todo	
-cmux_helper_reply	courmux,sds12:xnsdrv.o~	todo	
-cmux_illegal_transition	courmux	todo	
-cmux_inbound_event	courmux,sds12:xnsdrv.o~	todo	
-cmux_incoming_client_ready	courmux	todo	
-cmux_kick_waiting_client	courmux,sds12:xnsdrv.o~	todo	
-cmux_lclient_err	courmux,sds12:xnsdrv.o~	todo	
-cmux_lclient_err_transport_down	courmux	todo	
-cmux_lrput	courmux	todo	
-cmux_lrsrv	courmux	todo	
-cmux_lwput	courmux,sds12:xnsdrv.o~	todo	
-cmux_lwsrv	courmux	todo	
-cmux_muxid_lookup	courmux,sds12:xnsdrv.o~	todo	
-cmux_open	courmux	todo	
-cmux_dump	courmux	todo	
-cmux_outbound_prep	courmux	todo	
-cmux_passthru_begin	courmux,sds12:xnsdrv.o~	todo	
-cmux_passthru_begin_deferred	courmux,sds12:xnsdrv.o~	todo	
-cmux_passthru_end	courmux,sds12:xnsdrv.o~	todo	
-cmux_passthru_lrput	courmux,sds12:xnsdrv.o~	todo	
-cmux_passthru_lwsrv	courmux	todo	
-cmux_rem_addr_req	courmux,sds12:xnsdrv.o~	todo	
-cmux_rem_addr_resp	courmux	todo	
-cmux_reject_message	courmux,sds12:xnsdrv.o~	todo	
-cmux_rput	courmux	todo	
-cmux_rsrv	courmux	todo	
-cmux_schedule	courmux,sds12:xnsdrv.o~	todo	
-cmux_send_closeReply	courmux,sds12:xnsdrv.o~	todo	
-cmux_send_close	courmux,sds12:xnsdrv.o~	todo	
-cmux_server_add	courmux	todo	
-cmux_server_countdown_set	courmux,sds12:xnsdrv.o~	todo	
-cmux_server_quit	courmux,sds12:xnsdrv.o~	todo	
-cmux_server_reset_uid	courmux	todo	
-cmux_server_startup_request	courmux,sds12:xnsdrv.o~	todo	
-cmux_server_delete	courmux	todo	
-cmux_server_ilookup	courmux	todo	
-cmux_server_ready	courmux	todo	
-cmux_set_helper_dbg	courmux,sds12:xnsdrv.o~	todo	
-cmux_set_ms_til_disconnect	courmux,sds12:xnsdrv.o~	todo	
-cmux_stop_bdt_write	courmux	todo	
-cmux_strip_empties	courmux	todo	
-cmux_transition_to_idle	courmux	todo	
-cmux_unblock	courmux,sds12:xnsdrv.o~	todo	
-cmux_u32_to_be32_param	courmux,sds12:xnsdrv.o~	todo	
-cmux_wput	courmux	todo	
-cmux_wsrv	courmux	todo	
-mi_q_shuffle	courmux	todo	
-msg_frag_lengths	courmux,sds12:xnsdrv.o~	todo	
-target_comp	courmux,sds12:xnsdrv.o~	todo	
-MCODE	courmux	todo	
-TCODE	courmux	todo	
-DCODE	courmux	todo	
-disp_get_all_contexts	courmux	todo	
-disp_get_disp_mpprintf	courmux	todo	
-dispdev_close	courmux	todo	
-dispmod_close	courmux	todo	
-dispdev_open	courmux	todo	
-dispmod_openD	courmux	todo	
-dispmod_openT	courmux	todo	
-addr_strlog	courmux	todo	
-param	courmux	todo	
-disrupt_next	courmux	todo	
-record_event	courmux	todo	
-show_msgT	courmux	todo	
-show_msgD	courmux	todo	
-dispdev_wput	courmux	todo	
-dispmod_wput	courmux	todo	
-dispdev_rput	courmux	todo	
-dispmod_rput	courmux	todo	
-he_free	courmux,sds12:xnsdrv.o~	todo	
-he_alloc	courmux,sds12:xnsdrv.o	todo	
-mi_addr_scanf	courmux	todo	
-mi_allocq	courmux	todo	
-mi_bufcall	courmux,sds12:xnsdrv.o~	todo	
-mi_close_comm	courmux	todo	
-mi_free	courmux,sds12:xnsdrv.o~	todo	
-mi_gq_head	courmux,sds12:xnsdrv.o~	todo	
-mi_gq_in	courmux,sds12:xnsdrv.o~	todo	
-mi_gq_init	courmux,sds12:xnsdrv.o~	todo	
-mi_gq_out	courmux,sds12:xnsdrv.o~	todo	
-mi_iprintf	courmux	todo	
-mi_ibc_qenable	courmux,sds12:xnsdrv.o~	todo	
-mi_ibc_timer	courmux	todo	
-mi_ibc_timer_add	courmux	todo	
-mi_ibc_timer_del	courmux	todo	
-mi_mpprintf	courmux,sds12:xnsdrv.o~	todo	
-mi_mpprintf_putc	courmux	todo	
-mi_next_ptr	courmux,sds12:xnsdrv.o	todo	
-mi_open_comm	courmux	todo	
-mi_set_sth_wroff	courmux	todo	
-mi_sprintf	courmux,sds12:xnsdrv.o~	todo	
-mi_sprintf_putc	courmux,sds12:xnsdrv.o~	todo	
-mi_strcmp	courmux,sds12:xnsdrv.o~	todo	
-mi_strcmpf	courmux,sds12:xnsdrv.o~	todo	
-mi_strlen	courmux,sds12:xnsdrv.o~	todo	
-mi_strlenf	courmux,sds12:xnsdrv.o~	todo	
-mi_strlog	courmux,sds12:xnsdrv.o~	todo	
-mi_strtol	courmux	todo	
-mi_nd_get	courmux	todo	
-mi_tpi_ack_alloc	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_addr_and_opt	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_conn_con	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_conn_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_conn_req	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_data_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_data_req	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_discon_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_discon_req	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_err_ack_alloc	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_exdata_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_exdata_req	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_info_req	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_ioctl_info_req	courmux	todo	
-mi_tpi_ok_ack_alloc	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_ordrel_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_ordrel_req	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_trailer_alloc	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_uderror_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_unitdata_ind	courmux,sds12:xnsdrv.o~	todo	
-mi_tpi_unitdata_req	courmux,sds12:xnsdrv.o~	todo	
-mi_zalloc	courmux,sds12:xnsdrv.o~	todo	
-mi_bzero	courmux,sds12:xnsdrv.o~	todo	
-nd_free	courmux,sds12:xnsdrv.o~	todo	
-nd_getset	courmux	todo	
-nd_get_default	courmux,sds12:xnsdrv.o	todo	
-nd_get_long	courmux,sds12:xnsdrv.o~	todo	
-nd_get_names	courmux	todo	
-nd_load	courmux	todo	
-nd_set_default	courmux,sds12:xnsdrv.o	todo	
-nd_set_long	courmux,sds12:xnsdrv.o~	todo	
-nd_strcmp	courmux,sds12:xnsdrv.o~	todo	
-null_close	courmux	todo	
-null_lrput	courmux,sds12:xnsdrv.o~	todo	
-null_open	courmux	todo	
-null_rput	courmux,sds12:xnsdrv.o~	todo	
-null_wput	courmux,sds12:xnsdrv.o~	todo	
-hash_lookup	courmux	todo	
-pex_bind	courmux	todo	
-pex_cleanup	courmux	todo	
-pexhelp_close	courmux	todo	
-pexhelp_open	courmux	todo	
-pexhelpx_open	courmux	todo	
-pexhelp_rput	courmux	todo	
-pexhelp_wput	courmux	todo	
-pexti_close	courmux	todo	
-pexti_open	courmux	todo	
-pextim_open	courmux	todo	
-pexti_opencom	courmux	todo	
-pexti_rput	courmux	todo	
-pextim_rput	courmux	todo	
-pexti_rsrv	courmux	todo	
-pex_timer	courmux	todo	
-pextim_wput	courmux	todo	
-pextim_wput_errack	courmux	todo	
-pexti_wput	courmux	todo	
-pexti_wsrv	courmux	todo	
-pex_unbind	courmux	todo	
-spcp_cleanup	courmux	todo	
-spcp_close	courmux	todo	
-spcp_data_downstream	courmux	todo	
-spcp_data_upstream	courmux	todo	
-spcp_open	courmux	todo	
-spcp_rput	courmux	todo	
-spcp_rsrv	courmux	todo	
-spcp_wput	courmux	todo	
-spcp_wsrv	courmux	todo	
+_init@courmux	courmux	glue	loads the driver into the kernel
+_fini@courmux	courmux	glue	takes the driver out of the kernel
+_info	courmux	glue	names the driver to the kernel
+_mi_driver_attach	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	glue	makes the driver's two device files
+_mi_driver_detach	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	glue	removes the driver's device files
+_mi_driver_identify	courmux,pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	glue	whether a device node is this driver's
+_mi_driver_info	courmux,pexti~,pextim_xpe~,xecho_xr,xpe_xr,xr~,xs_xr,spcp_tcp~,nulls~	glue	gives the kernel the driver's device record
+_mi_init_modlinkage	courmux	glue	builds the list of the driver's modules for the kernel
+_mi_validate_flags	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	glue	checks once that the modules agree on their flags
+cmux_addr_complete	courmux,sds12:xnsdrv.o~	glue	the helper's answer to a program's address question goes back to it, its connection made when it asked for one
+cmux_addr_req	courmux,sds12:xnsdrv.o~	glue	a program names the server it wants, by helper number; the old connection is dropped and the address kept
+cmux_append_attn	courmux,sds12:xnsdrv.o~	glue	keeps an attention for a program that reads the stream itself
+cmux_attn_put	courmux,sds12:xnsdrv.o~	glue	gives a kept attention to the program at its place in the data
+cmux_cache_conn	courmux	differs	a client's finished connection is kept for the next call to the same server until its idle time; Drongo's `Courier::open` makes one for each use and closes it
+cmux_call_reject	courmux	glue	refuses every held call for a program whose server would not start
+cmux_cleanup	courmux,sds12:xnsdrv.o~	glue	frees the Courier driver's variables with the last stream
+cmux_client_err	courmux	glue	tells a client program its connection broke
+cmux_client_req	courmux	glue	passes a program's question to its helper and keeps it until the answer
+cmux_close	courmux	glue	closes a program's stream, after what it wrote has gone
+cmux_close_pend	courmux	match	a program that ends in the middle of a call drops the connection, an idle one goes back for reuse; in Drongo a session lives with its `Connection`
+cmux_connect	courmux,sds12:xnsdrv.o~	glue	gives a client program a kept connection to its server, or asks its helper for a new one
+cmux_cmuxl_abort	courmux,sds12:xnsdrv.o~	match	a broken connection is unbound and freed: `conns` forgets it
+cmux_cmuxl_bind	courmux	glue	ties a program to a connection
+cmux_cmuxl_cleanup	courmux	glue	frees what a connection held and closes it
+cmux_cmuxl_flush	courmux,sds12:xnsdrv.o~	glue	writes what a closing program left, then ends the connection
+cmux_cmuxl_unbind	courmux,sds12:xnsdrv.o~	glue	unties a program from its connection, which then waits for the next call
+cmux_complete_linking	courmux	glue	a new connection is ready for a client or a server; a client's waits longer when idle
+cmux_count_gq	courmux,sds12:xnsdrv.o	glue	counts a list
+cmux_dev_lookup	courmux,sds12:xnsdrv.o~	glue	finds a program's stream by its number
+cmux_get_conn_xport	courmux	glue	finds a kept idle connection to the same address
+cmux_get_all_contexts	courmux	glue	debug list of the Courier driver's streams
+cmux_get_cmux_mpprintf	courmux	glue	a program's line in the debug list
+cmux_get_cmuxl_mpprintf	courmux	glue	a connection's line in the debug list
+cmux_get_cmuxmsg_mpprintf	courmux	glue	a message's line in the debug list
+cmux_get_error_counts	courmux,sds12:xnsdrv.o~	glue	debug counts of the driver's failures
+cmux_get_ms_til_disconnect	courmux,sds12:xnsdrv.o~	glue	reads a program's idle time
+cmux_get_registered_services	courmux	glue	lists the programs served, version range and start; Drongo's is `exported`
+cmux_helper_add	courmux,sds12:xnsdrv.o~	glue	a transport's helper program registers its number, one each
+cmux_helper_delete	courmux	glue	a helper ends and its connections with it
+cmux_helper_lookup	courmux,sds12:xnsdrv.o~	glue	finds a helper by its number
+cmux_helper_msg	courmux	glue	sends a helper a message of five numbers with a block of data
+cmux_helper_no_more_transports	courmux	glue	the helper has no connection to give, so a waiting client fails
+cmux_helper_reply	courmux,sds12:xnsdrv.o~	glue	the helper's answer goes to the program that asked
+cmux_illegal_transition	courmux	match	a message out of turn breaks the connection: `Session::data` rejects or ignores what no phase expects, the one difference being that the connection stays
+cmux_inbound_event	courmux,sds12:xnsdrv.o~	match	what a packet is: stream type 0 a message, 1 bulk data, an attention of type 1 its abort, 254 and 255 the end, each with end of message or not: `Session::data`, `attention` and `receive`
+cmux_incoming_client_ready	courmux	match	a call goes to the server of its program and version, held while one is started; Drongo's programs are all in `Programs::answer`
+cmux_kick_waiting_client	courmux,sds12:xnsdrv.o~	glue	gives held calls to a server that has registered
+cmux_lclient_err	courmux,sds12:xnsdrv.o~	glue	breaks a connection on a transport error
+cmux_lclient_err_transport_down	courmux	glue	breaks a connection when the transport goes away
+cmux_lrput	courmux	match	from the network: messages are queued, a bulk abort goes ahead of them, closing packets are answered: `Session` gets them in the packets' order
+cmux_lrsrv	courmux	match	a connection's states: version pair, call, bulk either way, return; bulk data that ends with an abort of the one byte 1, the call's program called once its header is there: `Phase` and `Session::data`
+cmux_lwput	courmux,sds12:xnsdrv.o~	glue	the lower write side: queue data, pass the rest
+cmux_lwsrv	courmux	match	the same states for what a program writes: after the sink's abort bulk data is thrown away and the results still go; an idle connection is ended with 254: `Session::attention` ends the bulk data, then the message
+cmux_muxid_lookup	courmux,sds12:xnsdrv.o~	glue	finds a connection by its number
+cmux_open	courmux	glue	opens a stream and, the first time, loads the Courier driver's variables
+cmux_dump	courmux	glue	debug text of a message's bytes
+cmux_outbound_prep	courmux	differs	before the first message goes the version pair 3, 3; messages are stream type 0, bulk data 1, a source's abort an attention of 1 with byte 1: as `Session`, but `send_piece` ends bulk data it cannot read on with an end of message and the call with its abort, not with an attention
+cmux_passthru_begin	courmux,sds12:xnsdrv.o~	glue	a program reads and writes the connection itself (terminals): `Phase` Stream
+cmux_passthru_begin_deferred	courmux,sds12:xnsdrv.o~	glue	the same, once the reply has gone, as `Outcome::Stream`
+cmux_passthru_end	courmux,sds12:xnsdrv.o~	glue	the program gives the connection back to the driver
+cmux_passthru_lrput	courmux,sds12:xnsdrv.o~	glue	from the network straight to a program that reads the stream itself
+cmux_passthru_lwsrv	courmux	glue	straight to the network from a program that writes the stream itself
+cmux_rem_addr_req	courmux,sds12:xnsdrv.o~	glue	a server program asks for its caller's address; a `Caller` has `from`
+cmux_rem_addr_resp	courmux	glue	the caller's address goes back to the server program
+cmux_reject_message	courmux,sds12:xnsdrv.o~	match	a call no server takes: reject 0 without the program, 1 with the lowest and highest version served, FFFFH unspecified: `answer` with `NoSuchProgram` and `NoSuchVersion`
+cmux_rput	courmux	glue	to the program: attentions, data and errors, each held while it has no room
+cmux_rsrv	courmux	glue	gives a program what was held, attentions in their place
+cmux_schedule	courmux,sds12:xnsdrv.o~	glue	tries a held attention again after a moment
+cmux_send_closeReply	courmux,sds12:xnsdrv.o~	match	255 in answer to 254, then 5 s until the connection goes: `SST_END_REPLY` in `receive`
+cmux_send_close	courmux,sds12:xnsdrv.o~	match	254 to end a connection, then 5 s for the answer: `Spp::close`
+cmux_server_add	courmux	glue	a server registers its program number and version range, one stream each, with its user
+cmux_server_countdown_set	courmux,sds12:xnsdrv.o~	glue	a server says how many calls it takes before it ends
+cmux_server_quit	courmux,sds12:xnsdrv.o~	glue	a server registers off while it has no call
+cmux_server_reset_uid	courmux	glue	gives a server its own user back after it acted for a caller
+cmux_server_startup_request	courmux,sds12:xnsdrv.o~	glue	asks the helper to start the server of a program
+cmux_server_delete	courmux	glue	a server leaves the list and its held calls get another
+cmux_server_ilookup	courmux	match	a program and version within a server's range: the match in `Programs::answer`
+cmux_server_ready	courmux	glue	a server takes its next call, or ends after its number of calls
+cmux_set_helper_dbg	courmux,sds12:xnsdrv.o~	glue	sets the helpers' debug level
+cmux_set_ms_til_disconnect	courmux,sds12:xnsdrv.o~	glue	sets a program's idle time
+cmux_stop_bdt_write	courmux	glue	the sink aborted, so what the program still writes is thrown away
+cmux_strip_empties	courmux	glue	drops empty blocks at a message's head
+cmux_transition_to_idle	courmux	glue	a call is done: the connection ends, goes over to the program or waits for the next call
+cmux_unblock	courmux,sds12:xnsdrv.o~	glue	lets a program write again
+cmux_u32_to_be32_param	courmux,sds12:xnsdrv.o~	glue	writes a number into a helper's message
+cmux_wput	courmux	glue	a program's writes and requests, each to their function
+cmux_wsrv	courmux	glue	sends what a program wrote once it has a connection
+mi_q_shuffle	courmux	glue	moves one queue's blocks to another
+msg_frag_lengths	courmux,sds12:xnsdrv.o~	glue	debug text of a message's block sizes
+target_comp	courmux,sds12:xnsdrv.o~	glue	whether two addresses are the same
+MCODE	courmux	glue	names a stream message's kind in the debug module
+TCODE	courmux	glue	names a transport request in the debug module
+DCODE	courmux	glue	names a data link request in the debug module
+disp_get_all_contexts	courmux	glue	debug module: list of its streams
+disp_get_disp_mpprintf	courmux	glue	debug module: one stream's line and event counts
+dispdev_close	courmux	glue	debug module: closes its device
+dispmod_close	courmux	glue	debug module: closes and prints its counts
+dispdev_open	courmux	glue	debug module: opens its device
+dispmod_openD	courmux	glue	debug module: opens over a data link
+dispmod_openT	courmux	glue	debug module: opens over a transport
+addr_strlog	courmux	glue	debug module: prints an address
+param	courmux	glue	debug module: a field of a message
+disrupt_next	courmux	glue	debug module: drops or changes a packet on purpose to test the drivers
+record_event	courmux	glue	debug module: keeps the last events
+show_msgT	courmux	glue	debug module: prints a transport request
+show_msgD	courmux	glue	debug module: prints a data link request
+dispdev_wput	courmux	glue	debug module: its variables
+dispmod_wput	courmux	glue	debug module: shows what goes down
+dispdev_rput	courmux	glue	debug module: passes everything up
+dispmod_rput	courmux	glue	debug module: shows what comes up
+he_free	courmux,sds12:xnsdrv.o~	glue	driver library: frees memory kept in a stream block
+he_alloc	courmux,sds12:xnsdrv.o	glue	driver library: memory in a stream block
+mi_addr_scanf	courmux	glue	driver library: reads address parts from text
+mi_allocq	courmux	glue	driver library: makes a pair of queues
+mi_bufcall	courmux,sds12:xnsdrv.o~	glue	driver library: waits for memory and wakes a queue
+mi_close_comm	courmux	glue	driver library: takes a stream out of its list and frees it
+mi_free	courmux,sds12:xnsdrv.o~	glue	driver library: frees memory
+mi_gq_head	courmux,sds12:xnsdrv.o~	glue	driver library: takes the first of a list
+mi_gq_in	courmux,sds12:xnsdrv.o~	glue	driver library: adds to a list's end
+mi_gq_init	courmux,sds12:xnsdrv.o~	glue	driver library: makes an empty list
+mi_gq_out	courmux,sds12:xnsdrv.o~	glue	driver library: takes an entry out of its list
+mi_iprintf	courmux	glue	driver library: the formatter under its print functions, with addresses as %M
+mi_ibc_qenable	courmux,sds12:xnsdrv.o~	glue	driver library: memory has come, wake the queue
+mi_ibc_timer	courmux	glue	driver library: asks again for memory every 4 s
+mi_ibc_timer_add	courmux	glue	driver library: adds a queue to those that wait for memory
+mi_ibc_timer_del	courmux	glue	driver library: takes a queue out of those that wait for memory
+mi_mpprintf	courmux,sds12:xnsdrv.o~	glue	driver library: prints into a stream block
+mi_mpprintf_putc	courmux	glue	driver library: one character into a stream block, a new one when full
+mi_next_ptr	courmux,sds12:xnsdrv.o	glue	driver library: next stream in a list
+mi_open_comm	courmux	glue	driver library: makes a stream's private record and finds a free number
+mi_set_sth_wroff	courmux	glue	driver library: asks for room before written data
+mi_sprintf	courmux,sds12:xnsdrv.o~	glue	driver library: prints into a buffer
+mi_sprintf_putc	courmux,sds12:xnsdrv.o~	glue	driver library: one character into a buffer
+mi_strcmp	courmux,sds12:xnsdrv.o~	glue	driver library: compares strings
+mi_strcmpf	courmux,sds12:xnsdrv.o~	glue	driver library: compares strings, far memory
+mi_strlen	courmux,sds12:xnsdrv.o~	glue	driver library: string length
+mi_strlenf	courmux,sds12:xnsdrv.o~	glue	driver library: string length, far memory
+mi_strlog	courmux,sds12:xnsdrv.o~	glue	driver library: prints to the system's stream log
+mi_strtol	courmux	glue	driver library: reads a number
+mi_nd_get	courmux	glue	driver library: asks a driver below for a variable
+mi_tpi_ack_alloc	courmux,sds12:xnsdrv.o~	glue	transport message: any acknowledgement
+mi_tpi_addr_and_opt	courmux,sds12:xnsdrv.o~	glue	transport message: puts address and options in
+mi_tpi_conn_con	courmux,sds12:xnsdrv.o~	glue	transport message: connected
+mi_tpi_conn_ind	courmux,sds12:xnsdrv.o~	glue	transport message: someone connects
+mi_tpi_conn_req	courmux,sds12:xnsdrv.o~	glue	transport message: connect
+mi_tpi_data_ind	courmux,sds12:xnsdrv.o~	glue	transport message: data has come
+mi_tpi_data_req	courmux,sds12:xnsdrv.o~	glue	transport message: send data, the stream type in its second byte
+mi_tpi_discon_ind	courmux,sds12:xnsdrv.o~	glue	transport message: disconnected
+mi_tpi_discon_req	courmux,sds12:xnsdrv.o~	glue	transport message: disconnect
+mi_tpi_err_ack_alloc	courmux,sds12:xnsdrv.o~	glue	transport message: the request failed
+mi_tpi_exdata_ind	courmux,sds12:xnsdrv.o~	glue	transport message: an attention has come
+mi_tpi_exdata_req	courmux,sds12:xnsdrv.o~	glue	transport message: send an attention
+mi_tpi_info_req	courmux,sds12:xnsdrv.o~	glue	transport message: ask the packet sizes
+mi_tpi_ioctl_info_req	courmux	glue	transport message: ask the packet sizes by control call
+mi_tpi_ok_ack_alloc	courmux,sds12:xnsdrv.o~	glue	transport message: the request was taken
+mi_tpi_ordrel_ind	courmux,sds12:xnsdrv.o~	glue	transport message: the other end finished
+mi_tpi_ordrel_req	courmux,sds12:xnsdrv.o~	glue	transport message: finish
+mi_tpi_trailer_alloc	courmux,sds12:xnsdrv.o~	glue	transport message: a header block before data
+mi_tpi_uderror_ind	courmux,sds12:xnsdrv.o~	glue	transport message: a datagram failed
+mi_tpi_unitdata_ind	courmux,sds12:xnsdrv.o~	glue	transport message: a datagram has come
+mi_tpi_unitdata_req	courmux,sds12:xnsdrv.o~	glue	transport message: send a datagram
+mi_zalloc	courmux,sds12:xnsdrv.o~	glue	driver library: cleared memory
+mi_bzero	courmux,sds12:xnsdrv.o~	glue	driver library: clears memory
+nd_free	courmux,sds12:xnsdrv.o~	glue	driver variables: frees the table
+nd_getset	courmux	glue	driver variables: reads or sets one by name
+nd_get_default	courmux,sds12:xnsdrv.o	glue	driver variables: one that cannot be read
+nd_get_long	courmux,sds12:xnsdrv.o~	glue	driver variables: prints a number
+nd_get_names	courmux	glue	driver variables: lists the names
+nd_load	courmux	glue	driver variables: adds one to the table
+nd_set_default	courmux,sds12:xnsdrv.o	glue	driver variables: one that cannot be set
+nd_set_long	courmux,sds12:xnsdrv.o~	glue	driver variables: reads a number in
+nd_strcmp	courmux,sds12:xnsdrv.o~	glue	driver variables: compares names
+null_close	courmux	glue	empty driver: close
+null_lrput	courmux,sds12:xnsdrv.o~	glue	empty driver: lower side, flushes only
+null_open	courmux	glue	empty driver: open
+null_rput	courmux,sds12:xnsdrv.o~	glue	empty driver: upper side, drops data
+null_wput	courmux,sds12:xnsdrv.o~	glue	empty driver: refuses control calls, drops data
+hash_lookup	courmux	glue	finds a packet exchange stream over TCP/IP by its socket
+pex_bind	courmux	glue	packet exchange over UDP: gives a stream a socket, free ones from 3001
+pex_cleanup	courmux	glue	packet exchange over UDP: frees the variables with the last stream
+pexhelp_close	courmux	glue	packet exchange over UDP: a transport is taken away
+pexhelp_open	courmux	glue	packet exchange over UDP: a transport is added
+pexhelpx_open	courmux	glue	packet exchange over UDP: the transport that stands in for XNS is added
+pexhelp_rput	courmux	glue	packet exchange over UDP: a datagram goes to the stream of its socket
+pexhelp_wput	courmux	glue	packet exchange over UDP: a transport says its family number
+pexti_close	courmux	glue	packet exchange over UDP: closes a stream
+pexti_open	courmux	glue	packet exchange over UDP: opens a stream on one transport
+pextim_open	courmux	glue	packet exchange over UDP: opens a stream on all transports
+pexti_opencom	courmux	glue	packet exchange over UDP: the two opens' common part
+pexti_rput	courmux	glue	packet exchange over UDP: the ten bytes of sockets, ID and client type come off; answers match by ID as xpe_rput
+pextim_rput	courmux	glue	packet exchange over UDP: adds the transport's family to the sender's address
+pexti_rsrv	courmux	glue	packet exchange over UDP: passes held packets up
+pex_timer	courmux	glue	packet exchange over UDP: resends up to ten times, as xpe_timer
+pextim_wput	courmux	glue	packet exchange over UDP: binds a socket and picks the transport by family
+pextim_wput_errack	courmux	glue	packet exchange over UDP: refuses a request
+pexti_wput	courmux	glue	packet exchange over UDP: queues requests
+pexti_wsrv	courmux	glue	packet exchange over UDP: puts the ten bytes on and starts the timer, 2 s, as xpe_wsrv
+pex_unbind	courmux	glue	packet exchange over UDP: gives the socket back
+spcp_cleanup	courmux	glue	Courier over TCP: frees the variables
+spcp_close	courmux	glue	Courier over TCP: closes a stream
+spcp_data_downstream	courmux	glue	Courier over TCP: each message gets length, end and attention bits, stream type and filler to four bytes; workstations of the time call over XNS and Drongo has no such transport
+spcp_data_upstream	courmux	glue	Courier over TCP: takes the eight-byte headers off and gives data its stream type
+spcp_open	courmux	glue	Courier over TCP: opens a stream
+spcp_rput	courmux	glue	Courier over TCP: from the network
+spcp_rsrv	courmux	glue	Courier over TCP: passes held data up
+spcp_wput	courmux	glue	Courier over TCP: from the program
+spcp_wsrv	courmux	glue	Courier over TCP: sends held data
 xecho_close	courmux	glue	frees the echo module's stream
 xecho_info_req	courmux	glue	tells a UNIX program the echo module's packet sizes
 xecho_open	courmux	glue	opens a stream to the echo module, 46 bytes left for headers
@@ -895,18 +895,18 @@ xs_negCheckParamRange	courmux,sds12:xnsdrv.o~	glue	whether a setting is within i
 xs_negApplyParams	courmux	differs	packet size, window, resend times and probes as settled; Drongo keeps its own
 xs_negSystemPacket	courmux	differs	a system packet with bit 4 or 8 and the settings; Drongo's system packets carry no data
 xs_negSetParamsToPacket	courmux	glue	writes the eight settings as number and value
-_init@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
-_fini@pexti	pexti,pextim_xpe,spcp_tcp,nulls	todo	
-_info@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
-_fini@xecho_xr	xecho_xr,xpe_xr,xs_xr	todo	
-_fini@xr	xr	todo	
-xecho_setup@sds12:xnsstart	sds12:xnsstart	todo	
-main@sds12:xnsstart	sds12:xnsstart	todo	
-nit_bind	sds12:xnsstart	todo	
-xns_ethernet_setup@sds12:xnsstart	sds12:xnsstart	todo	
-nd_get@sds12:xnsstart	sds12:xnsstart	todo	
-xr_nd_get@sds12:xnsstart	sds12:xnsstart	todo	
-xns_link@sds12:xnsstart	sds12:xnsstart	todo	
+_init@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	glue	loads one of the small stream modules
+_fini@pexti	pexti,pextim_xpe,spcp_tcp,nulls	glue	unloads the packet exchange, Courier over TCP or empty module
+_info@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	glue	names one of the small stream modules to the kernel
+_fini@xecho_xr	xecho_xr,xpe_xr,xs_xr	glue	unloads the echo, packet exchange or connection module
+_fini@xr	xr	glue	unloads the router module
+xecho_setup@sds12:xnsstart	sds12:xnsstart	glue	xnsstart, SDS 12: binds the echo module to socket 2 and leaves it there; `XNS_ECHO_SOCKET`
+main@sds12:xnsstart	sds12:xnsstart	glue	xnsstart, SDS 12: the same switches, with the host number from the host table when no Ethernet is named
+nit_bind	sds12:xnsstart	glue	xnsstart, SDS 12: binds SunOS's network interface tap to an Ethernet and gives its module the host number
+xns_ethernet_setup@sds12:xnsstart	sds12:xnsstart	glue	xnsstart, SDS 12: opens the network interface tap for an Ethernet and links it
+nd_get@sds12:xnsstart	sds12:xnsstart	glue	xnsstart, SDS 12: reads a driver variable
+xr_nd_get@sds12:xnsstart	sds12:xnsstart	glue	xnsstart, SDS 12: reads a router variable as text or bytes
+xns_link@sds12:xnsstart	sds12:xnsstart	glue	xnsstart, SDS 12: links an interface with host and network number
 cour_bdt_finish@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper~	glue	In sds12:xnsstart, the same as in sds12:p3.v3: Ends a bulk data transfer as SDS 14 does; GAP has none
 cour_enter_service@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	match	In sds12:xnsstart, the same as in sds12:p3.v3: Takes calls and rejects a procedure past the last, as SDS 14: `call`
 cour_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	In sds12:xnsstart, the same as in sds12:p3.v3: A process for the connection, as SDS 14
@@ -1360,219 +1360,219 @@ timegm	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 
 timeoff	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 asctime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 access	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-load	sds12:xnsdrv.o	todo	
-xnsdrv_vdcmd	sds12:xnsdrv.o	todo	
-mystrcat	sds12:xnsdrv.o	todo	
-appendnum	sds12:xnsdrv.o	todo	
-modstat	sds12:xnsdrv.o	todo	
-clearentry	sds12:xnsdrv.o	todo	
-unload	sds12:xnsdrv.o	todo	
-cmux_cache_conn@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_call_reject@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_client_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_close_pend@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_cmuxl_bind@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_cmuxl_cleanup@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_complete_linking@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_get_conn_xport@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_get_all_contexts@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_get_cmux_mpprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_get_cmuxl_mpprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_get_registered_services@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_helper_delete@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_helper_msg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_helper_no_more_transports@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_illegal_transition@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_incoming_client_ready@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_lclient_err_transport_down@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_lrput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_lrsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_dump@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_outbound_prep@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_passthru_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_rem_addr_resp@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_rput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_server_add@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_server_reset_uid@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_server_delete@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_server_ilookup@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_server_ready@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_stop_bdt_write@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_strip_empties@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_transition_to_idle@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-cmux_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_q_shuffle@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_mpprintf_putc@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-strlog	sds12:xnsdrv.o	todo	
-log_close	sds12:xnsdrv.o	todo	
-log_deliver	sds12:xnsdrv.o	todo	
-log_open	sds12:xnsdrv.o	todo	
-log_should_deliver	sds12:xnsdrv.o	todo	
-log_wput	sds12:xnsdrv.o	todo	
-mi_addr_scanf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_allocq@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_close_comm@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_iprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_itimer	sds12:xnsdrv.o	todo	
-mi_itimer_fire	sds12:xnsdrv.o	todo	
-mi_itimer_init	sds12:xnsdrv.o	todo	
-mi_itimer_rsrv	sds12:xnsdrv.o	todo	
-mi_link_device	sds12:xnsdrv.o	todo	
-mi_ibc_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_ibc_timer_add@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_ibc_timer_del@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_mpprintf_putc#2	sds12:xnsdrv.o	todo	
-mi_open_comm@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_set_sth_wroff@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_strtol@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_timer	sds12:xnsdrv.o	todo	
-mi_timer_alloc	sds12:xnsdrv.o	todo	
-mi_timer_fire	sds12:xnsdrv.o	todo	
-mi_timer_free	sds12:xnsdrv.o	todo	
-mi_timer_valid	sds12:xnsdrv.o	todo	
-mi_nd_get@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-mi_tpi_ioctl_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+load	sds12:xnsdrv.o	glue	links the driver into a running SunOS kernel, one entry per CPU kind
+xnsdrv_vdcmd	sds12:xnsdrv.o	glue	the kernel's load, unload and status calls for the driver
+mystrcat	sds12:xnsdrv.o	glue	joins two strings for the status text
+appendnum	sds12:xnsdrv.o	glue	writes a number in hexadecimal for the status text
+modstat	sds12:xnsdrv.o	glue	gives the kernel the driver's name with its six device numbers
+clearentry	sds12:xnsdrv.o	glue	takes a module out of the kernel's table
+unload	sds12:xnsdrv.o	glue	takes the driver out of the running kernel
+cmux_cache_conn@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: a client's finished connection is kept for the next call to the same server until its idle time; Drongo's `Courier::open` makes one for each use and closes it
+cmux_call_reject@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: refuses every held call for a program whose server would not start
+cmux_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a client program its connection broke
+cmux_client_req@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: passes a program's question to its helper and keeps it until the answer
+cmux_close@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: closes a program's stream, after what it wrote has gone
+cmux_close_pend@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a program that ends in the middle of a call drops the connection, an idle one goes back for reuse; in Drongo a session lives with its `Connection`
+cmux_cmuxl_bind@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: ties a program to a connection
+cmux_cmuxl_cleanup@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: frees what a connection held and closes it
+cmux_complete_linking@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a new connection is ready for a client or a server; a client's waits longer when idle
+cmux_get_conn_xport@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: finds a kept idle connection to the same address
+cmux_get_all_contexts@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: debug list of the Courier driver's streams
+cmux_get_cmux_mpprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a program's line in the debug list
+cmux_get_cmuxl_mpprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a connection's line in the debug list
+cmux_get_registered_services@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: lists the programs served, version range and start; Drongo's is `exported`
+cmux_helper_delete@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a helper ends and its connections with it
+cmux_helper_msg@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: sends a helper a message of five numbers with a block of data
+cmux_helper_no_more_transports@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the helper has no connection to give, so a waiting client fails
+cmux_illegal_transition@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a message out of turn breaks the connection: `Session::data` rejects or ignores what no phase expects, the one difference being that the connection stays
+cmux_incoming_client_ready@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a call goes to the server of its program and version, held while one is started; Drongo's programs are all in `Programs::answer`
+cmux_lclient_err_transport_down@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: breaks a connection when the transport goes away
+cmux_lrput@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: from the network: messages are queued, a bulk abort goes ahead of them, closing packets are answered: `Session` gets them in the packets' order
+cmux_lrsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a connection's states: version pair, call, bulk either way, return; bulk data that ends with an abort of the one byte 1, the call's program called once its header is there: `Phase` and `Session::data`
+cmux_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: the same states for what a program writes: after the sink's abort bulk data is thrown away and the results still go; an idle connection is ended with 254: `Session::attention` ends the bulk data, then the message
+cmux_open@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: opens a stream and, the first time, loads the Courier driver's variables
+cmux_dump@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: debug text of a message's bytes
+cmux_outbound_prep@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: before the first message goes the version pair 3, 3; messages are stream type 0, bulk data 1, a source's abort an attention of 1 with byte 1: as `Session`, but `send_piece` ends bulk data it cannot read on with an end of message and the call with its abort, not with an attention
+cmux_passthru_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: straight to the network from a program that writes the stream itself
+cmux_rem_addr_resp@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the caller's address goes back to the server program
+cmux_rput@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: to the program: attentions, data and errors, each held while it has no room
+cmux_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: gives a program what was held, attentions in their place
+cmux_server_add@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a server registers its program number and version range, one stream each, with its user
+cmux_server_reset_uid@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: gives a server its own user back after it acted for a caller
+cmux_server_delete@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a server leaves the list and its held calls get another
+cmux_server_ilookup@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a program and version within a server's range: the match in `Programs::answer`
+cmux_server_ready@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a server takes its next call, or ends after its number of calls
+cmux_stop_bdt_write@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the sink aborted, so what the program still writes is thrown away
+cmux_strip_empties@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: drops empty blocks at a message's head
+cmux_transition_to_idle@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a call is done: the connection ends, goes over to the program or waits for the next call
+cmux_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a program's writes and requests, each to their function
+cmux_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: sends what a program wrote once it has a connection
+mi_q_shuffle@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: moves one queue's blocks to another
+mi_mpprintf_putc@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: one character into a stream block, a new one when full
+strlog	sds12:xnsdrv.o	glue	the driver's own copy of the kernel's debug log, SunOS having none that suits
+log_close	sds12:xnsdrv.o	glue	the last reader of the debug log is gone
+log_deliver	sds12:xnsdrv.o	glue	numbers and stamps a debug message for its reader
+log_open	sds12:xnsdrv.o	glue	opens the debug log
+log_should_deliver	sds12:xnsdrv.o	glue	whether a reader asked for this module's and level's debug messages
+log_wput	sds12:xnsdrv.o	glue	a debug log reader says what it wants to see
+mi_addr_scanf@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: reads address parts from text
+mi_allocq@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: makes a pair of queues
+mi_close_comm@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: takes a stream out of its list and frees it
+mi_iprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: the formatter under its print functions, with addresses as %M
+mi_itimer	sds12:xnsdrv.o	glue	sets, stops or parks a timer in the driver's timer wheel
+mi_itimer_fire	sds12:xnsdrv.o	glue	a timer has run out, its queue is woken
+mi_itimer_init	sds12:xnsdrv.o	glue	makes the timer wheel with the first timer
+mi_itimer_rsrv	sds12:xnsdrv.o	glue	runs the timers that are due
+mi_link_device	sds12:xnsdrv.o	glue	puts a module on top of a device by name
+mi_ibc_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: asks again for memory every 4 s
+mi_ibc_timer_add@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: adds a queue to those that wait for memory
+mi_ibc_timer_del@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: takes a queue out of those that wait for memory
+mi_mpprintf_putc#2	sds12:xnsdrv.o	glue	one character of formatted text into a block, growing it when full
+mi_open_comm@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: makes a stream's private record and finds a free number
+mi_set_sth_wroff@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: asks for room before written data
+mi_strtol@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: reads a number
+mi_timer	sds12:xnsdrv.o	glue	starts a message block's timer in ticks of 8 ms, or stops it
+mi_timer_alloc	sds12:xnsdrv.o	glue	a message block with a timer before its data
+mi_timer_fire	sds12:xnsdrv.o	glue	a timer's block goes into its queue
+mi_timer_free	sds12:xnsdrv.o	glue	frees a timer's block unless it is about to come
+mi_timer_valid	sds12:xnsdrv.o	glue	whether a timer's block just taken still counts
+mi_nd_get@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver library: asks a driver below for a variable
+mi_tpi_ioctl_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: transport message: ask the packet sizes by control call
 strchr@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-nd_getset@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-nd_get_names@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-nd_load@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-null_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-null_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-sc_close	sds12:xnsdrv.o	todo	
-sc_get_info	sds12:xnsdrv.o	todo	
-sc_get_names	sds12:xnsdrv.o	todo	
-sc_open	sds12:xnsdrv.o	todo	
-sc_rput	sds12:xnsdrv.o	todo	
-sc_wput	sds12:xnsdrv.o	todo	
-dev_install	sds12:xnsdrv.o	todo	
-dev_remove	sds12:xnsdrv.o	todo	
-dname_to_dindex	sds12:xnsdrv.o	todo	
-dname_to_str	sds12:xnsdrv.o	todo	
-fmodsw_install	sds12:xnsdrv.o	todo	
-fmodsw_remove	sds12:xnsdrv.o	todo	
-fname_to_str	sds12:xnsdrv.o	todo	
-get_module_names	sds12:xnsdrv.o	todo	
-spcp_activate	sds12:xnsdrv.o	todo	
-spcp_error	sds12:xnsdrv.o	todo	
-spcpopen	sds12:xnsdrv.o	todo	
-spcpclose	sds12:xnsdrv.o	todo	
-cutout_mp	sds12:xnsdrv.o	todo	
-modify_conn_req	sds12:xnsdrv.o	todo	
-modify_data_req	sds12:xnsdrv.o	todo	
-do_spcpwput	sds12:xnsdrv.o	todo	
-spcpwput	sds12:xnsdrv.o	todo	
-spcpwsrv	sds12:xnsdrv.o	todo	
-split_segment	sds12:xnsdrv.o	todo	
-do_spcprput	sds12:xnsdrv.o	todo	
-spcprput	sds12:xnsdrv.o	todo	
-spcprsrv	sds12:xnsdrv.o	todo	
-xecho_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xecho_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xecho_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xecho_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xecho_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xecho_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xnsnit_addr_get	sds12:xnsdrv.o	todo	
-xnsnit_addr_set	sds12:xnsdrv.o	todo	
-xnsnit_get_device_type	sds12:xnsdrv.o	todo	
-xnsnit_close	sds12:xnsdrv.o	todo	
-xnsnit_open	sds12:xnsdrv.o	todo	
-xnsnit_rput	sds12:xnsdrv.o	todo	
-xnsnit_rsrv	sds12:xnsdrv.o	todo	
-xnsnit_status_get	sds12:xnsdrv.o	todo	
-xnsnit_wput	sds12:xnsdrv.o	todo	
-xpe_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_mflush@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_rput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_uderror@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_unitdata_ind@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xpe_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_dequeue@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_augment_response@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_decrement_routing_table_entries@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_inbound_request@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_inbound_rip@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_send_one_request@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_update_routing_table@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_update_vanilla_routing_table@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_xrl_cache_fault@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_xrl_cache_fault_done@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xrip_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_add_device@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_bind@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_broadcast_this_packet@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_del_device@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_del_route@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_delivered_to_local_socket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_encapsulate_and_transmit@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_err_discard@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_forward@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_get_hops@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_get_relative_netid@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_get_rtr_tbls@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_get_rtt@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_bit_rotate@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_lrput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_lrsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_nd_arg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_notify@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_rcvdND_GET@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_send_packet@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_set_g_network@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_unhash@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_xrl_unhash@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xr_xrlpp_lookup@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_clean_death@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_display@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdErrorPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_initializePrivateData@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdT_BIND_ACK@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdSppPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_acceptablePacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_insertRcvdPacketInTable@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdAckOfND_GET@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_sendSystemPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_errorT_DATA_REQ@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_errorT_EXDATA_REQ@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdM_IOCTL@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdM_FLUSH@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_sendPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_sendSequencedPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_cleanupFIFO@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_getInternalMsg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_freeInternalMsg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdDelayToNet@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_rcvdT_CONN_RES@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_establish@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_listen@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_negotiate@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_negCheckParams@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_negApplyParams@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_negSystemPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
-xs_negSetParamsToPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+nd_getset@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver variables: reads or sets one by name
+nd_get_names@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver variables: lists the names
+nd_load@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver variables: adds one to the table
+null_close@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: empty driver: close
+null_open@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: empty driver: open
+sc_close	sds12:xnsdrv.o	glue	closes the list of the kernel's stream modules
+sc_get_info	sds12:xnsdrv.o	glue	prints a stream module's settings
+sc_get_names	sds12:xnsdrv.o	glue	prints the stream modules' names
+sc_open	sds12:xnsdrv.o	glue	opens the list of the kernel's stream modules
+sc_rput	sds12:xnsdrv.o	glue	passes messages up unchanged
+sc_wput	sds12:xnsdrv.o	glue	answers a question on the kernel's stream modules
+dev_install	sds12:xnsdrv.o	glue	finds a free device number for a driver
+dev_remove	sds12:xnsdrv.o	glue	gives a device number back
+dname_to_dindex	sds12:xnsdrv.o	glue	a device's number by its name
+dname_to_str	sds12:xnsdrv.o	glue	a device's stream table by its name
+fmodsw_install	sds12:xnsdrv.o	glue	puts a stream module into the kernel's table
+fmodsw_remove	sds12:xnsdrv.o	glue	takes a stream module out of the kernel's table
+fname_to_str	sds12:xnsdrv.o	glue	a stream module's table by its name
+get_module_names	sds12:xnsdrv.o	glue	writes every device's and stream module's name
+spcp_activate	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: lets a queue run again
+spcp_error	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: puts a message back until there is memory
+spcpopen	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: opens a stream with twelve bytes of state
+spcpclose	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: closes a stream, keeping up to sixteen states for the next
+cutout_mp	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: takes an emptied block out of a message
+modify_conn_req	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: an address of four bytes of host and two of port becomes an Internet socket address
+modify_data_req	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: eight bytes before each message, its length, end and attention bits and stream type, filled to four bytes; Drongo's Courier runs on `spp` only
+do_spcpwput	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: a program's connection request, data or attention
+spcpwput	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: from the program, kept in order behind held messages
+spcpwsrv	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: sends held messages
+split_segment	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: cuts a TCP segment where a message and its filler end
+do_spcprput	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: takes the eight-byte headers off, over segment borders too, and gives data its stream type and end
+spcprput	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: from the network, kept in order behind held messages
+spcprsrv	sds12:xnsdrv.o	glue	Courier over TCP in SDS 12: passes held messages up
+xecho_close@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: frees the echo module's stream
+xecho_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a UNIX program the echo module's packet sizes
+xecho_open@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: opens a stream to the echo module, 46 bytes left for headers
+xecho_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: passes held echo answers up to the program
+xecho_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: takes a program's echo requests, refusing connections and data without an address
+xecho_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: an echo request goes out as type 2, operation 1, then the program's data: `Endpoint::echo` and the Echoer's `send`
+xnsnit_addr_get	sds12:xnsdrv.o	glue	prints the Ethernet address the driver writes into frames
+xnsnit_addr_set	sds12:xnsdrv.o	glue	sets that Ethernet address, a multicast one refused
+xnsnit_get_device_type	sds12:xnsdrv.o	glue	says the device is an Ethernet
+xnsnit_close	sds12:xnsdrv.o	glue	closes the Ethernet adapter module
+xnsnit_open	sds12:xnsdrv.o	glue	opens the adapter between XNS and SunOS's raw Ethernet device
+xnsnit_rput	sds12:xnsdrv.o	match	only frames of Ethernet type 0600H and at least 44 bytes go to XNS, without their 14 byte header: as Drongo tells them by `ET_XNS`
+xnsnit_rsrv	sds12:xnsdrv.o	glue	passes received frames up
+xnsnit_status_get	sds12:xnsdrv.o	glue	prints counts of frames received and sent and their errors
+xnsnit_wput	sds12:xnsdrv.o	match	an XNS packet gets the 14 byte Ethernet header: destination, this host's address, type 0600H: `frame`
+xpe_close@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: frees a packet exchange stream and its timer
+xpe_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a UNIX program the packet exchange's sizes
+xpe_mflush@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: drops what waits to be read on a packet exchange stream
+xpe_open@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: opens a packet exchange stream and starts its exchange IDs at the clock; `exchange` makes each ID from the clock too
+xpe_rput@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: an answer is taken by its exchange ID, a request only by a program that listens; noSocket ends the exchange at once, as in `exchange`; errors 205H and 206H (go slower) double the resend time here, while `exchange` sends only twice
+xpe_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: passes held packets up to the program that asked
+xpe_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: resends every interval up to ten times and then reports a time-out; `exchange` sends twice, as ExpeditedCourierImpl does, and ends when its caller's wait is over
+xpe_uderror@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells the program the exchange failed and frees the request kept for resending; in `exchange` an empty answer says so
+xpe_unitdata_ind@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: gives a program the sender, the exchange ID, the client type and whether the packet was a broadcast; `expedited` reads the ID and client type itself
+xpe_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: queues a program's exchange requests, refusing connections
+xpe_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: builds type 4: exchange ID, client type, body; an answer keeps the ID it was asked with (`courier::expedited` gives the ID back), a request gets the next; the resend time is 2 s or the route's round trip
+xr_dequeue@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: ring of eight streams waiting for a route: take the next
+xr_augment_response@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a route goes out with its hops plus one and an unreachable one as 16; a broadcast leaves out the routes of the network it goes to: `told` and `advertise`
+xr_decrement_routing_table_entries@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: each entry loses a tick per 30 s and is lost at none, six in all: `expire` after the same 180 s; a driver that does not route keeps entries 90 s only, Drongo 180 s in both
+xr_inbound_request@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: each network named is answered with its delay or 16, all of them for FFFFFFFF, a directed request even without routing: `rip::answer`; here FFFFFFFF counts only as the first tuple and an empty request gets nothing, there anywhere and an empty one means all, as Services 11.2
+xr_inbound_rip@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: takes the same packets as SDS 14; an unknown operation goes to xr_err_discard with its silent code 1, so nothing is answered there or by `answer`
+xr_send_one_request@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: broadcasts a request for one network or all at start and on a missing route; `Endpoint` waits for the routers' 30 s broadcasts instead, so a route may take that long after a start
+xr_update_routing_table@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: a router's route: shorter wins, the same router's always, a longer one only after three silent ticks (90 s, `DOUBTED`); 16 loses it: `hear`; a hop count with more than the low five bits is masked the same
+xr_update_vanilla_routing_table@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a workstation's table: the first answer wins until a shorter one or its own router's comes, as `Endpoint::receive` into `rip::Table`
+xr_xrl_cache_fault@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: a packet for a network without a route has routers asked at most twice in a row, then after a pause; `Endpoint::send` sends to the host directly and finds the route once heard
+xr_xrl_cache_fault_done@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: wakes the streams that waited for a route, or fails their packets
+xrip_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: wakes the driver when a direct question to a router went unanswered; `Endpoint` asks none
+xr_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: every round: advertise, age the table, look at the routers' list: `tick` in the order age, tell the lost, advertise
+xr_add_device@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: links an Ethernet interface under the driver, with its network number
+xr_bind@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: gives a program its socket number, a free one when it names none; `open_socket` does it for `Endpoint`
+xr_broadcast_this_packet@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a packet for network 0 goes out on each interface with that network's number and a new checksum; Drongo has one Ethernet and `idp::build` puts its number in
+xr_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: passes an interface error to the sender's queue and drops the route after repeated ones
+xr_close@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: closes a socket and unlinks its interfaces
+xr_del_device@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: unlinks an interface and its routes; `lose_via` does it for a circuit
+xr_del_route@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: takes a network out of the table, waking who keeps it: `lose`
+xr_delivered_to_local_socket@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: the packet goes to every program on its socket, source network 0 becoming the interface's when no router was crossed; `Endpoint::receive` finds the one socket, and `Connection::open` fills the network in
+xr_encapsulate_and_transmit@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: puts the Ethernet header, type 0600H, before a packet; `PupNet::frame`
+xr_err_discard@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: drops a packet with its reason: no route 202H, hops 203H, no socket 2, a bad checksum or length nothing: `forward`, `no_socket`, `xns_checksum_ok`; 1 and 201H (unspecified) never arise in Drongo
+xr_forward@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: past 14 hops 203H, no route 202H (its own packets neither), else hops plus one, a corrected checksum and on to the router or host: `Router::forward`, whose limit is 15 as Services 11.2
+xr_get_hops@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a program how far a network is; `routes` gives `hops`
+xr_get_relative_netid@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a program this host's network number on the way to another
+xr_get_rtr_tbls@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: debug list of the routing table; Drongo's is List Routing Table
+xr_get_rtt@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: a network's round trip, first hop plus a share for each further one
+xr_bit_rotate@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: rotates a word as often as the checksum passes over the words left, for the corrected checksum
+xr_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a UNIX program the driver's packet sizes
+xr_lrput@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: drops frames too short, with a bad length or checksum, as `xns_checksum_ok`; also those from a multicast host or socket 0, which `PupNet::receive` lets through since old boot clients leave their address empty
+xr_lrsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the driver's lower read queue: timer and answers to its own questions
+xr_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the driver's lower write queue: round timer and held packets
+xr_nd_arg@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: finds the nth word of a driver variable's text
+xr_notify@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: wakes the driver's first stream
+xr_open@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: opens a stream and, the first time, loads the driver's variables and tables; its times are in `rip` as PERIOD, DOUBTED and EXPIRY
+xr_rcvdND_GET@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the driver's answer to its own question about an interface
+xr_send_packet@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: to this host up the socket, else by the route to its router or host, a missing one asked for: `Endpoint::send`
+xr_set_g_network@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: sets an interface's network number at start; Drongo's is in its profile
+xr_unhash@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: takes a stream out of the sockets' hash table
+xr_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a program's packet gets hop count 0, its source, a filler byte for an odd length and its checksum, or goes as a ring broadcast: `idp::build`
+xr_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: sends the packets that waited for a route or for room
+xr_xrl_unhash@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: takes a route out of the hash table
+xr_xrlpp_lookup@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: finds a route's place in the hash table
+xs_clean_death@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a connection given up drops its queues and timer; `Xns::tick` and `spp` remove it from the table
+xs_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells the program its connection broke; `ended_connection` logs it
+xs_close@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a program's close drops the connection without a packet, the end (254, 255) being Courier's: `Spp::close` sends those itself
+xs_display@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: debug text of a connection's addresses
+xs_rcvdErrorPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	match	the same error codes as SDS 14's end a connection, opening or open: `end_by`, corrected for both
+xs_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: tells a program the connection's packet size
+xs_initializePrivateData@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: clears a new connection and starts the connection IDs at the clock, as `next_id` does
+xs_open@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: opens a stream and loads the connection driver's variables
+xs_rcvdT_BIND_ACK@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: notes the socket the router gave
+xs_rcvdSppPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: an open connection takes packets of its host, socket and both IDs: `receive` after `conns` found it by address and ID; a listener passes them to xs_listen
+xs_acceptablePacket@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a system packet only updates the state and is answered when it asks; an attention goes ahead, data into the table: the branches of `receive`
+xs_insertRcvdPacketInTable@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: sixteen slots keep packets ahead of a lost one; `receive` drops them, counts `ahead` and has them sent again, which costs time on a line that loses packets but no data
+xs_rcvdAckOfND_GET@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the router's answer on a network's distance starts the open
+xs_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: as the program reads, the allocation grows and an acknowledgement goes when half the window is used; `receive` takes each packet at once and always allows WINDOW more
+xs_sendSystemPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: queues a system packet to be sent, one at a time
+xs_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: the upper write side: a program's requests each to their function
+xs_errorT_DATA_REQ@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: refuses data without a block or outside a connection
+xs_errorT_EXDATA_REQ@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: an attention carries one byte: `Out` with `attention` and one byte in gap.rs
+xs_rcvdM_IOCTL@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: driver variables read and set
+xs_rcvdM_FLUSH@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: drops what waits either way
+xs_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: data goes in packets with the message's stream type, the last with end of message (`EOM`), while the allocation lasts: `queue` and `transmit`
+xs_sendPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: each packet carries what was received (next expected) and the allocation: `Connection::packet`
+xs_sendSequencedPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: type 5 to the other end with both connection IDs: `Connection::packet` through `idp::build`
+xs_cleanupFIFO@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: frees the opens that wait
+xs_getInternalMsg@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: takes a spare system packet
+xs_freeInternalMsg@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: gives a spare system packet back
+xs_rcvdDelayToNet@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: the open is a system packet asking for an acknowledgement, number 0, sent once the way is known: `system(true)` in `connect`
+xs_rcvdT_CONN_RES@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: a program accepts an open: the connection gets its own ID and the first packet is run through it: `Connection::open`, then `receive`
+xs_establish@sds12:xnsdrv.o	sds12:xnsdrv.o	match	SDS 12: the answer to an open must be number 0 with our ID and one of its own, and brings the first allocation: `take` in the client, `established` in the server
+xs_listen@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: an open is a system packet, number 0, with an ID of its own and none of ours, not to or from a multicast host, and one seen before is dropped; `spp::opens` lets data open too, as some old clients do, and answers other packets with protocol violation
+xs_negotiate@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: two SDS hosts settle packet size, window and times in the open's system packets, marked by bits 4 and 8; Drongo never sets them, and an answer without them opens the connection as usual
+xs_negCheckParams@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: takes the lower of both sides' settings, the default for FFFFH or a missing one, refuses one outside its limits or given twice; Drongo takes none
+xs_negApplyParams@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: packet size, window, resend times and probes as settled; Drongo keeps its own
+xs_negSystemPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	differs	SDS 12: a system packet with bit 4 or 8 and the settings; Drongo's system packets carry no data
+xs_negSetParamsToPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	SDS 12: writes the eight settings as number and value
