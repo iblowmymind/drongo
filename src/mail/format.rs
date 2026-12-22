@@ -9,8 +9,6 @@ use crate::xns::courier::{Reader, Writer};
 
 /// The most attributes a heading holds.
 pub const MAX_ATTRIBUTES: usize = 150;
-/// The most names one attribute lists.
-const MAX_NAMES: usize = 500;
 
 /// What a heading says, as far as a terminal shows it; names are
 /// "object:domain:organization".
@@ -32,9 +30,7 @@ fn rname(w: &mut Writer, n: &str) {
 }
 
 fn read_names(v: &[u8]) -> Vec<String> {
-    let mut r = Reader::new(v);
-    let n = r.word().map_or(0, usize::from).min(MAX_NAMES);
-    (0..n).map_while(|_| RName::read(&mut r).ok()).map(|n| n.to_string()).collect()
+    RName::read_list(v).iter().map(RName::to_string).collect()
 }
 
 impl Heading {
@@ -125,6 +121,23 @@ mod tests {
             .collect();
         assert_eq!(kinds, [REPLY_TO_USERS, PRIMARY_RECIPIENTS, ORIGINATOR]);
         assert_eq!(Heading::decode(&b), h);
+    }
+
+    #[test]
+    fn a_heading_shows_every_name_of_a_long_list_and_none_of_a_broken_one() {
+        let heading = |names: &[u8]| {
+            let mut w = Writer::default();
+            w.word(1).long(COPY_RECIPIENTS).word((names.len() / 2) as u16).bytes(names);
+            Heading::decode(&w.done()).copies
+        };
+        let mut names = Writer::default();
+        names.word(600);
+        for _ in 0..600 {
+            rname(&mut names, "Tom:D:O");
+        }
+        let names = names.done();
+        assert_eq!(heading(&names).len(), 600);
+        assert!(heading(&names[..names.len() - 4]).is_empty());
     }
 
     #[test]

@@ -234,7 +234,7 @@ fn read_forwarded_old(data: &[u8]) -> Result<Forwarded, Malformed> {
     let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
         old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()), if is_report { "Undeliverable Mail" } else { "" })?
     } else {
-        vec![(0, content.to_vec())]
+        vec![(old::WHOLE_CONTENTS, content.to_vec())]
     };
     Ok(Forwarded { to: names, originator: Some(originator), return_to, contents_type: if is_report { crate::mail::heading::REPORT } else { contents_type }, optional: super::sequence(&optional), parts })
 }

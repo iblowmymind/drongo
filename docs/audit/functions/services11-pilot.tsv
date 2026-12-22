@@ -1870,42 +1870,42 @@ CourierImplN.4	ServicesPilotConfig	todo
 CourierImplN.5	ServicesPilotConfig	todo	
 CourierImplN.11	ServicesPilotConfig	todo	
 CourierImplN.0	ServicesPilotConfig	todo	
-XStreamImpl.4	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.6	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.2	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.20	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.19	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.1	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.11	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.9	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.8	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.16	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.22	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.27	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.3	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.23	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.30	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.29	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.34	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.5	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.24	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.21	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.18	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.35	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.32	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.7	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.17	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.12	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.33	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.10	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.13	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.31	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.28	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.14	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.26	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.25	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.0	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.15	ServicesPilotConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
+XStreamImpl.4	ServicesPilotConfig	glue	puts a pending transfer at the head of the list
+XStreamImpl.6	ServicesPilotConfig	match	runs an immediate transfer with the caller's procedure and closes it afterwards: `Outcome::ReceiveBulk` and `ReturnWithBulk`
+XStreamImpl.2	ServicesPilotConfig	differs	a call to another network waits 20 seconds and two for each hop; Drongo's client has fixed limits instead
+XStreamImpl.20	ServicesPilotConfig	match	the end of a stream without its end mark asks the connection for its state; in Drongo the connection owns the transfer and knows
+XStreamImpl.19	ServicesPilotConfig	match	a transfer's stream: takes it once only, as a sink or a source; `Session` has one `Phase` at a time for the same reason
+XStreamImpl.1	ServicesPilotConfig	glue	unhooks a stream from its transfer
+XStreamImpl.11	ServicesPilotConfig	match	a transfer given up sends the abort attention and marks the stream dead: `Session` does this when a source fails
+XStreamImpl.9	ServicesPilotConfig	differs	copies one machine's source to another's sink packet by packet; Drongo takes the data itself, and refuses a transfer between two others
+XStreamImpl.8	ServicesPilotConfig	match	deleting an unfinished stream sends the abort first: `Session` ends the data with the attention byte
+XStreamImpl.16	ServicesPilotConfig	match	bytes for a sink that has been aborted by the other side raise its abort; else they are sent as Bulk Data: the sending `Phase` stops the same way
+XStreamImpl.22	ServicesPilotConfig	match	a source's bytes: a new subsequence is an error, the attention byte an abort, the end of message the end (test a_source_that_goes_back_to_courier_before_the_end_aborts_its_transfer_and_the_call_is_heard)
+XStreamImpl.27	ServicesPilotConfig	match	a sink in Courier: null 0, immediate 1, passive 2 and active 3 with ten words of network, host and identifier: `Reader::bulk` reads the same
+XStreamImpl.3	ServicesPilotConfig	glue	takes a finished transfer off the list and frees it, an error if it isn't there
+XStreamImpl.23	ServicesPilotConfig	match	a source in Courier: null 0, immediate 1, passive 2 and active 3 with ten words: `Reader::bulk` reads both kinds
+XStreamImpl.30	ServicesPilotConfig	glue	makes the record of a sink or source from the client's choice of null, immediate, passive or active
+XStreamImpl.29	ServicesPilotConfig	differs	frees a sink or source, calling Cancel for an active one still pending; Drongo keeps none
+XStreamImpl.34	ServicesPilotConfig	glue	finds the record a sink or source belongs to in the list
+XStreamImpl.5	ServicesPilotConfig	match	a null source or sink moves no data: `Bulk::Null`, which each procedure answers for itself
+XStreamImpl.24	ServicesPilotConfig	differs	runs a transfer by its handle, an error for one that isn't pending; Drongo has no handles
+XStreamImpl.21	ServicesPilotConfig	differs	a sink's end: sends a block marked Bulk Data with end of message, as `Session` does with what is left; in Drongo the session, not a stream object, closes it
+XStreamImpl.18	ServicesPilotConfig	differs	calls Cancel (procedure 2) at the other party of a third-party transfer; Drongo takes part in none (`Bulk::Elsewhere`)
+XStreamImpl.35	ServicesPilotConfig	differs	a caller of Cancel closes its immediate stream; Drongo makes no such call
+XStreamImpl.32	ServicesPilotConfig	differs	remembers why the call of Cancel failed, to raise it after the connection is deleted; Drongo makes no such call
+XStreamImpl.7	ServicesPilotConfig	differs	the seven words of Send's and Receive's argument, identifier and direction; not read by Drongo
+XStreamImpl.17	ServicesPilotConfig	differs	the server of program 0: procedures 0 Send, 1 Receive, 2 Cancel; Drongo doesn't export it, so another machine is told there is no such program
+XStreamImpl.12	ServicesPilotConfig	differs	serves Send and Receive: matches the caller to the waiting transfer, copies the data and wakes the waiter
+XStreamImpl.33	ServicesPilotConfig	differs	matches a Send or Receive by identifier, direction and machine, with the errors 1 for none and 2 for one used already
+XStreamImpl.10	ServicesPilotConfig	differs	the six words of Cancel's argument, its identifier; not read by Drongo
+XStreamImpl.13	ServicesPilotConfig	differs	procedure 2, Cancel: waits for the transfer with that identifier and marks it cancelled; not exported by Drongo
+XStreamImpl.31	ServicesPilotConfig	differs	looks up the pending transfer that Cancel names, waiting once for it, else error 5; Drongo has none pending
+XStreamImpl.28	ServicesPilotConfig	differs	gives up a transfer from either side: aborts an immediate one, calls Cancel for one already elsewhere
+XStreamImpl.14	ServicesPilotConfig	differs	waits as long as both hops' delays for the other party to call Send or Receive; Drongo never offers itself as a passive party
+XStreamImpl.26	ServicesPilotConfig	differs	exports BulkDataTransfer, program 0 version 1; Drongo leaves it out as it takes no third-party transfers
+XStreamImpl.25	ServicesPilotConfig	differs	withdraws program 0 at shutdown, which Drongo never exported
+XStreamImpl.0	ServicesPilotConfig	glue	main body: an empty list with its monitor, a machine-wide counter for identifiers and the time it started
+XStreamImpl.15	ServicesPilotConfig	match	a stream's end-of-block mark goes on to the connection: the sending `Phase` marks the last packet
 ExpeditedCourierImpl.1	ServicesPilotConfig	todo	
 ExpeditedCourierImpl.6	ServicesPilotConfig	todo	
 ExpeditedCourierImpl.18	ServicesPilotConfig	todo	

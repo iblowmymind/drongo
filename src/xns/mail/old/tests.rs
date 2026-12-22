@@ -24,13 +24,17 @@ fn returned(o: Outcome) -> Vec<u8> {
 /// Lafite's MAILTRANSPORT POST as Tom: plain names, post if invalid,
 /// lists allowed, contents type 0, no envelope, immediate content.
 fn post4(s: &Arc<Service>, to: &[&str], post_anyway: bool, content: &[u8]) -> Outcome {
+    post4_of_type(s, to, post_anyway, 0, content)
+}
+
+fn post4_of_type(s: &Arc<Service>, to: &[&str], post_anyway: bool, contents_type: u32, content: &[u8]) -> Outcome {
     let mut w = Writer::default();
     agent(&mut w, "Tom Sawyer", "fence");
     w.word(to.len() as u16);
     for n in to {
         Name::new(n, "Dunnock", "Xerox").write(&mut w);
     }
-    w.bool(post_anyway).bool(true).long(0).word(0).word(1);
+    w.bool(post_anyway).bool(true).long(contents_type).word(0).word(1);
     match s.call_transport(4, 1, &w.done()) {
         Outcome::ReceiveBulk(f) => (f.0)(Ok(content.to_vec())),
         o => o,
@@ -237,6 +241,16 @@ fn an_inbasket_1_list_has_an_empty_item_for_an_attribute_the_message_lacks() {
     assert_eq!(bulk, expected.done());
 }
 
+/// `OldEnvelopeAndContentsToNew`: contents of another type than the
+/// standard message's are one part of type -1, not a heading.
+#[test]
+fn an_old_message_of_another_contents_type_is_one_part_of_no_known_type() {
+    let s = service("whole");
+    returned(post4_of_type(&s, &["John Smith"], true, 2, &[1, 2, 3, 4]));
+    let d = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().pop().unwrap();
+    assert_eq!((d.message.contents_type, d.message.parts), (2, vec![(u32::MAX, 4)]));
+}
+
 #[test]
 fn an_inbasket_1_retrieve_may_ask_for_any_contents_type() {
     let s = service("any");
@@ -334,4 +348,18 @@ fn an_inbasket_1_list_for_too_many_attributes_is_refused() {
     };
     assert!(matches!(ask(500), Outcome::Abort { error: 4, .. }), "an empty mailbox has no message 1");
     assert_eq!(ask(501), Outcome::Reject(Reject::InvalidArguments));
+}
+
+/// `FillInCommonEnvelopeFields`, `ConvertToXName`.
+#[test]
+fn an_old_client_is_told_a_gateways_sender_by_a_clearinghouse_name() {
+    let mut sender = Writer::default();
+    crate::mail::rname::tests::write_gateway(&mut sender);
+    let sender = sender.done();
+    let postmark = [sender.clone(), vec![0, 0, 0, 7]].concat();
+    let mut name = Writer::default();
+    Name::new("Lee", "Acme%R:D", "US%ATT").write(&mut name);
+    let name = name.done();
+    let items = old_items(&[(0, postmark), (5, sender)], 0);
+    assert_eq!(items, [(0, [name.clone(), vec![0, 0, 0, 7]].concat()), (2, vec![0; 4]), (4, name)]);
 }

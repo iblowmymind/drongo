@@ -121,11 +121,16 @@ pub(super) fn envelope(server: &Name, m: &crate::mail::Message, size: usize) -> 
 }
 
 /// The items an old envelope has of a new one's, with its contents type as
-/// given (`FillInCommonEnvelopeFields`): RNames lose the word that says
-/// they are XNS names, and a gateway's name is left out.
+/// given (`FillInCommonEnvelopeFields`): names in a postmark or of a sender
+/// are Clearinghouse names, a gateway's made into one.
 fn old_items(new: &[(u32, Vec<u8>)], contents_type: u32) -> Vec<(u32, Vec<u8>)> {
     let value = |kind: u32| new.iter().find(|(k, _)| *k == kind).map(|(_, v)| v.clone());
-    let plain = |v: Vec<u8>| v.strip_prefix(&[0, 0]).map(<[u8]>::to_vec);
+    let plain = |v: Vec<u8>| {
+        let mut r = Reader::new(&v);
+        let mut w = Writer::default();
+        RName::read(&mut r).ok()?.to_name().write(&mut w);
+        Some(w.bytes(r.rest()).done())
+    };
     let items = [
         (0, value(0).and_then(plain)),
         (1, value(1)),
@@ -288,7 +293,7 @@ impl Service {
                             Err(Malformed) => return abort(TRANSFER, &[0]),
                         }
                     } else {
-                        vec![(0, data)]
+                        vec![(old::WHOLE_CONTENTS, data)]
                     };
                     match me.router().post(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &optional, parts: &parts }, &to) {
                         Ok(id) => {

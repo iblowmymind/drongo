@@ -327,7 +327,7 @@ fn an_old_client_reads_a_report_without_contents_as_mail_from_the_messages_sende
         read_report(&report_item(&kind.done()))
     };
     let h = other(false);
-    assert_eq!((h.from[0].as_str(), h.subject.as_str(), h.body_type, h.note.as_str()), ("Al:Dunnock:Xerox", UNDELIVERABLE, EMPTY_BODY, ""));
+    assert_eq!((h.from[0].as_str(), h.subject.as_str(), h.body_type, h.note.as_str()), ("Al:Dunnock:Xerox", words::DELIVERY_REPORT, EMPTY_BODY, ""));
     assert_eq!(other(true).note, too_complex());
 }
 
@@ -373,5 +373,97 @@ fn a_heading_whose_forwarded_messages_are_missing_is_left_out() {
     let report = report_item(&kind.done());
     let parts = [(HEADING_PART, heading_with_forwards(&[forwarded("Al:Dunnock:Xerox", 0x9d00_0000, &[], &[2], None)]))];
     let h = decode(&to_old(&NewMessage { parts: &parts, originator: "Mail:Dunnock:Xerox", report: Some(&report), owners: &|_| Vec::new() }).attributes);
-    assert_eq!((h.from[0].as_str(), h.subject.as_str(), h.note.as_str()), ("Al:Dunnock:Xerox", UNDELIVERABLE, ""));
+    assert_eq!((h.from[0].as_str(), h.subject.as_str(), h.note.as_str()), ("Al:Dunnock:Xerox", words::DELIVERY_REPORT, ""));
+}
+
+/// `NilAttribute`: a list of names that ends early is as if it were not
+/// there, and one of any length is read.
+#[test]
+fn an_old_list_of_names_is_read_whole_or_not_at_all() {
+    let list = name_list(&vec!["Tom:D:O".to_string(); 600]);
+    assert_eq!(names(&list).len(), 600);
+    assert!(names(&list[..list.len() - 4]).is_empty());
+}
+
+/// A message forwarded beside one that itself forwarded another keeps its
+/// place: SDS 14's `ProcessForwardedHeadings` loses it.
+#[test]
+fn a_message_forwarded_after_a_deeper_one_is_shown_at_its_own_level() {
+    let named = |subject: &str, parent| forwarded("Al:Dunnock:Xerox", 0x9d00_0000, &[(new::SUBJECT, string(subject))], &[], parent);
+    let parts = vec![(HEADING_PART, heading_with_forwards(&[named("One", None), named("Two", Some(0)), named("Three", Some(1)), named("Four", Some(0)), named("Five", Some(40)), named("Six", None)]))];
+    let note = old_note(&parts);
+    let shown: Vec<(&str, usize)> = note.lines().flat_map(|l| l.split('\r')).fold((Vec::new(), 0), |(mut v, dashes), l| {
+        if !l.is_empty() && l.chars().all(|c| c == '-') {
+            return (v, l.len());
+        }
+        if let Some(s) = ["One", "Two", "Three", "Four", "Five", "Six"].iter().find(|s| l.ends_with(**s)) {
+            v.push((*s, dashes));
+        }
+        (v, dashes)
+    }).0;
+    assert_eq!(shown, [("One", 60), ("Two", 55), ("Three", 50), ("Four", 55), ("Five", 55), ("Six", 60)]);
+}
+
+/// `MaybeGetOldBodyInfo`: once a message has its body, any other part but a
+/// note is one that doesn't fit.
+#[test]
+fn an_iso_6937_note_after_the_body_is_also_a_part_too_many() {
+    let body = write_file(&Tree::default());
+    let causes = |rest: [(u32, Vec<u8>); 2]| old_note(&[vec![(HEADING_PART, vec![0, 0])], rest.to_vec()].concat());
+    assert_eq!(causes([(ISO6937_NOTE, string("a")), (2, body.clone())]), too_complex());
+    assert_eq!(causes([(2, body), (ISO6937_NOTE, string("a"))]), too_complex().repeat(2));
+}
+
+/// `GetProblemInfoList` follows a report on a report to the message that
+/// started it.
+#[test]
+fn a_forwarded_report_on_a_report_names_whom_each_did_not_reach() {
+    let mut inner = Writer::default();
+    inner.word(1).word(0);
+    failed(&mut inner, &[("Ghost:Dunnock:Xerox", 0)]);
+    let mut from = Writer::default();
+    rname(&mut from, "Post:Dunnock:Xerox");
+    let mut outer = Writer::default();
+    write_attributes(&mut outer, &[(5, from.done()), (6, report_item(&inner.done()))]);
+    outer.word(0).word(1).word(1).word(0);
+    failed(&mut outer, &[("Al:Dunnock:Xerox", 3)]);
+    let mut from = Writer::default();
+    rname(&mut from, "Mail:Dunnock:Xerox");
+    let mut one = Writer::default();
+    write_attributes(&mut one, &[(5, from.done()), (6, outer.done())]);
+    one.word(0).word(0).word(0);
+    let note = old_note(&[(HEADING_PART, heading_with_forwards(&[one.done()]))]);
+    let shown = |l: &str| ["From: ", "To: "].iter().any(|p| l.starts_with(p)) && l.contains("Service") || l.ends_with("Xerox.");
+    let lines: Vec<&str> = note.split('\r').filter(|l| shown(l)).map(|l| l.rsplit(": ").next().unwrap()).collect();
+    assert_eq!(lines, ["Mail (an XNS Mail Service)", "Al:Dunnock:Xerox.", "Post (an XNS Mail Service)", "Ghost:Dunnock:Xerox."]);
+}
+
+/// Names compare as in the Clearinghouse, where case is not only ASCII's.
+#[test]
+fn a_forwarded_name_in_the_senders_accented_domain_is_shown_without_it() {
+    let mut to = Writer::default();
+    to.word(1);
+    rname(&mut to, "Bo:\u{F1}r\u{E9}:xerox");
+    let heading = heading_with_forwards(&[forwarded("Al:\u{E1}r\u{F9}:Xerox", 0x9d00_0000, &[(new::PRIMARY_RECIPIENTS, to.done())], &[], None)]);
+    let note = old_note(&[(HEADING_PART, heading)]);
+    assert!(note.contains("\rTo: Bo\r"), "{note:?}");
+}
+
+/// `DescribeUniqueMessageIDList`: 100 at most, and a list that ends early
+/// is as if it were not there.
+#[test]
+fn a_heading_lists_up_to_a_hundred_message_ids_or_none() {
+    let ids = |said: u16, held: usize| {
+        let list = [said.to_be_bytes().to_vec(), message_id("Bo:Dunnock:Xerox", "12").repeat(held)].concat();
+        old_note(&[(HEADING_PART, heading_part(&[(8, list)]))]).matches("<12>").count()
+    };
+    assert_eq!([ids(100, 100), ids(101, 101), ids(3, 2)], [100, 0, 0]);
+}
+
+/// `InputForwardedHeadings` takes 500.
+#[test]
+fn an_old_client_is_shown_more_than_150_forwarded_messages() {
+    let one = forwarded("Al:Dunnock:Xerox", 0x9d00_0000, &[], &[], None);
+    let note = old_note(&[(HEADING_PART, heading_with_forwards(&vec![one; 200]))]);
+    assert_eq!(note.matches("Sender: ").count(), 200);
 }

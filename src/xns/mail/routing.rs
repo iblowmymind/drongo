@@ -25,6 +25,9 @@ use std::sync::Arc;
 /// recipient list.
 pub(super) const RETURN_TO: u32 = 7;
 const RECIPIENTS: u32 = 13;
+/// The items only Mail Services see (`SelectItemGroup`): returnToName, the
+/// recipients left to serve, and what X.400 said in a report.
+pub(super) const INTERNAL: [u32; 3] = [RETURN_TO, 8, 12];
 /// The most places one message goes.
 const MAX_EXPANSION: usize = 5000;
 /// The most lists one message is expanded through.

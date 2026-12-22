@@ -38,6 +38,8 @@ const NOTE_LIMIT: usize = 8000;
 /// The heading attribute holding forwarded messages' headings (MailFormat 3
 /// forwardedHeadings).
 pub(super) const FORWARDED_HEADINGS: u32 = 20;
+/// The most message IDs one attribute lists (`DescribeUniqueMessageIDList`).
+const MAX_MESSAGE_IDS: u16 = 100;
 /// The dashes before the first level of forwarded messages; each level in
 /// is five fewer (`AppendForwardedMessagesToNote` 60, `IndentDashes`).
 const FORWARD_DASHES: usize = 60;
@@ -60,6 +62,7 @@ mod line {
 pub(super) mod words {
     pub const OUT_OF_DATE: &str = "This group is out of date";
     pub const INVALID_RECIPIENTS: &str = "Invalid Recipients";
+    pub const DELIVERY_REPORT: &str = "Delivery Report";
     pub const BAD_MEMBERS: &str = "Bad Member Notification to Group Owners";
     pub const TOO_COMPLEX: &str = "NOTE: Additional parts of this message are available only via the new Mailing Protocols";
     pub const SENDER: &str = "Sender: ";
@@ -131,17 +134,12 @@ fn heading_attributes_of(b: &[u8]) -> Vec<Attribute> {
     a
 }
 
-fn read_rnames(v: &[u8]) -> Vec<RName> {
-    let mut r = Reader::new(v);
-    let n = r.word().map_or(0, usize::from).min(MAX_NAMES);
-    (0..n).map_while(|_| RName::read(&mut r).ok()).collect()
-}
-
 /// Names as an old client is given them, a missing domain or organization
-/// taken from the sender's (`ConvertRNameToXNameList`).
+/// taken from the sender's (`ConvertRNameToXNameList`), as many as an old
+/// list holds.
 fn old_names(names: &[RName], sender: Option<&str>) -> Vec<String> {
     let sender = sender.map(|s| Name::parse(s, &Name::default())).unwrap_or_default();
-    names.iter().map(|n| Name::parse(&n.to_name().to_string(), &sender).to_string()).collect()
+    names.iter().take(MAX_NAMES).map(|n| Name::parse(&n.to_name().to_string(), &sender).to_string()).collect()
 }
 
 /// An IPMessageID.
@@ -184,7 +182,7 @@ fn new_header_lines(heading: &[Attribute]) -> String {
                 }
             }
             new::AUTHORIZING_USERS | new::PRIMARY_RECIPIENTS | new::COPY_RECIPIENTS | new::REPLY_TO_USERS => {
-                let gateway: Vec<String> = read_rnames(v).iter().filter(|n| matches!(n, RName::Gateway(_))).map(RName::to_string).collect();
+                let gateway: Vec<String> = RName::read_list(v).iter().filter(|n| matches!(n, RName::Gateway(_))).map(RName::to_string).collect();
                 if !gateway.is_empty() {
                     let label = match *kind {
                         new::AUTHORIZING_USERS => words::FROM,
@@ -196,8 +194,7 @@ fn new_header_lines(heading: &[Attribute]) -> String {
                 }
             }
             line::OBSOLETES | line::CROSS_REFERENCES => {
-                let n = r.word().map_or(0, usize::from).min(MAX_NAMES);
-                let ids: Vec<String> = (0..n).map_while(|_| MessageId::read(&mut r).ok()).map(|id| id.text(RName::to_string)).collect();
+                let ids: Vec<String> = r.count(MAX_MESSAGE_IDS).and_then(|n| (0..n).map(|_| Ok(MessageId::read(&mut r)?.text(RName::to_string))).collect()).unwrap_or_default();
                 if !ids.is_empty() {
                     line(if *kind == line::OBSOLETES { words::OBSOLETES } else { words::CROSS_REFERENCES }, &ids.join(words::NAME_SEPARATOR));
                 }
@@ -219,7 +216,7 @@ fn new_header_lines(heading: &[Attribute]) -> String {
                 _ => {}
             },
             line::REPLY_REQUEST => {
-                let names: Vec<String> = read_rnames(v).iter().map(RName::to_string).collect();
+                let names: Vec<String> = RName::read_list(v).iter().map(RName::to_string).collect();
                 if !names.is_empty() {
                     line(words::PLEASE_REPLY, &names.join(words::NAME_SEPARATOR));
                 }
@@ -240,7 +237,7 @@ fn date(xerox: u32) -> String {
 fn old_heading(heading: &[Attribute], sender: Option<&str>) -> OldHeading {
     let mut h = OldHeading { body_type: EMPTY_BODY, ..OldHeading::default() };
     for (kind, v) in heading {
-        let names = || old_names(&read_rnames(v), sender);
+        let names = || old_names(&RName::read_list(v), sender);
         match *kind {
             new::AUTHORIZING_USERS => h.from = names(),
             new::PRIMARY_RECIPIENTS => h.to = names(),
@@ -301,9 +298,12 @@ fn read_envelope(v: &[u8]) -> Forwarded {
     envelope(&mut Reader::new(v)).unwrap_or_default()
 }
 
+/// The most messages one message forwards (`InputForwardedHeadings`).
+const MAX_FORWARDED: usize = 500;
+
 fn read_forwarded(v: &[u8]) -> Vec<Forwarded> {
     let mut r = Reader::new(v);
-    let n = r.word().map_or(0, usize::from).min(MAX_ATTRIBUTES);
+    let n = r.word().map_or(0, usize::from).min(MAX_FORWARDED);
     let mut out = Vec::new();
     for _ in 0..n {
         let Some(f) = (|| -> Result<Forwarded, Malformed> {
@@ -350,10 +350,10 @@ fn shown_name(n: &str, sender: Option<&str>) -> String {
     if let Some(s) = sender {
         let mut q = s.splitn(3, ':');
         let (_, sd, sg) = (q.next(), q.next().unwrap_or(""), q.next().unwrap_or(""));
-        if d.eq_ignore_ascii_case(sd) {
+        if crate::xns::xchar::equivalent(d, sd) {
             d = "";
         }
-        if g.eq_ignore_ascii_case(sg) {
+        if crate::xns::xchar::equivalent(g, sg) {
             g = "";
         }
     }
@@ -384,7 +384,8 @@ fn sent(note: &mut String, who: &str, at: Option<u32>) {
 
 /// A forwarded message's heading as text (`FormatForwardedHeader`): its
 /// sender and posting time; for a report, whom the message it is about did
-/// not reach, and that message's sender and time; a blank line; then
+/// not reach, and that message's sender and time, and so on when it was a
+/// report itself (`GetProblemInfoList`); a blank line; then
 /// subject, from, to, cc, in-reply-to and reply-to, each on its line when
 /// present, and a blank line.
 fn forwarded_header(f: &Forwarded, note: &mut String) {
@@ -392,17 +393,21 @@ fn forwarded_header(f: &Forwarded, note: &mut String) {
     if let Some(o) = &sender {
         sent(note, o, f.posted);
     }
-    if let Some(r) = f.report.as_deref().and_then(report::Report::read) {
+    let mut about = f.report.clone();
+    while let Some(report) = about.take() {
+        let Some(r) = report::Report::read(&report) else { break };
         let failed = r.failed();
-        if !failed.is_empty() {
-            let original = read_envelope(r.original);
-            let service = sender.as_deref().and_then(|s| s.split(':').next()).unwrap_or_default();
-            let author = original.originator.unwrap_or_default();
-            note.push_str(&format!("\r{}{}\r{}{service}{}", words::SUBJECT, words::RETURNED_MAIL, words::FROM, words::A_MAIL_SERVICE));
-            note.push_str(&format!("\r{}{}\r\r{}\r\r{}\r", words::TO, shown_name(&author, None), problem_text(&failed), "-".repeat(PROBLEM_DASHES)));
-            sent(note, &author, original.posted);
-            sender = Some(author);
+        if failed.is_empty() {
+            break;
         }
+        let original = read_envelope(r.original);
+        let service = sender.as_deref().and_then(|s| s.split(':').next()).unwrap_or_default();
+        let author = original.originator.unwrap_or_default();
+        note.push_str(&format!("\r{}{}\r{}{service}{}", words::SUBJECT, words::RETURNED_MAIL, words::FROM, words::A_MAIL_SERVICE));
+        note.push_str(&format!("\r{}{}\r\r{}\r\r{}\r", words::TO, shown_name(&author, None), problem_text(&failed), "-".repeat(PROBLEM_DASHES)));
+        sent(note, &author, original.posted);
+        sender = Some(author);
+        about = original.report;
     }
     note.push('\r');
     note.push_str(&new_header_lines(&f.heading));
@@ -442,30 +447,28 @@ fn forwarded_messages(heading: &[Attribute], parts: &[(u32, Vec<u8>)], indent: u
         let list = read_forwarded(v);
         let mut i = 0;
         while i < list.len() {
-            let next = forwarded_group(&list, i, None, indent, parts, note, depth);
-            i = next.max(i + 1);
+            i = forwarded_group(&list, i, &[None], indent, parts, note, depth);
         }
     }
 }
 
 /// `ProcessForwardedHeadings`: the messages from `i` on that were
-/// forwarded in `parent`, each followed by those forwarded in it; it stops
-/// at the first that belongs elsewhere and answers where it stopped.
-fn forwarded_group(list: &[Forwarded], mut i: usize, parent: Option<usize>, indent: usize, parts: &[(u32, Vec<u8>)], note: &mut String, depth: usize) -> usize {
+/// forwarded in the last of `within`, each followed by those forwarded in
+/// it; it stops at the first that was forwarded in another of `within` and
+/// answers where it stopped.  A message whose parent is none of these is
+/// shown here, as is one too deep to indent; SDS loses both, and also one
+/// that comes after another level's messages.
+fn forwarded_group(list: &[Forwarded], mut i: usize, within: &[Option<usize>], indent: usize, parts: &[(u32, Vec<u8>)], note: &mut String, depth: usize) -> usize {
     while i < list.len() {
         let f = &list[i];
-        match f.parent {
-            None if parent.is_some() => return i,
-            Some(p) if Some(p) != parent => {
-                if p + 1 == i && indent > 5 && depth < MAX_DEPTH {
-                    i = forwarded_group(list, i, Some(p), indent - 5, parts, note, depth + 1);
-                    continue;
-                }
-                // A parent that is neither this level's nor the message
-                // just before: SDS signals and goes on past it.
-                return i + 1;
+        if within.last() != Some(&f.parent) {
+            if within.contains(&f.parent) {
+                return i;
             }
-            _ => {}
+            if f.parent.is_some_and(|p| p + 1 == i) && indent > 5 && depth < MAX_DEPTH {
+                i = forwarded_group(list, i, &[within, &[f.parent]].concat(), indent - 5, parts, note, depth + 1);
+                continue;
+            }
         }
         note.push('\r');
         dashes(note, indent);
@@ -543,7 +546,7 @@ fn report_heading(m: &NewMessage, r: &report::Report) -> OldHeading {
             }
         }
         Ok(About::Recipients { .. }) | Err(Malformed) => {
-            h.subject = UNDELIVERABLE.to_string();
+            h.subject = words::DELIVERY_REPORT.to_string();
             if let Some(o) = read_envelope(r.original).originator {
                 h.from = vec![o];
             }
@@ -604,7 +607,12 @@ fn old_message(m: &NewMessage) -> (OldHeading, Option<Tree>, LeftOut) {
                 }
                 _ => left_out.part = true,
             },
-            ISO6937_NOTE => left_out.iso6937 = true,
+            // After a body it is one more part that doesn't fit
+            // (`MaybeGetOldBodyInfo`).
+            ISO6937_NOTE => {
+                left_out.iso6937 = true;
+                left_out.part |= body.is_some();
+            }
             JP1_NOTE => (left_out.jp1, left_out.part) = (true, true),
             _ => left_out.part = true,
         }

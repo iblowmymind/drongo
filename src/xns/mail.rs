@@ -168,7 +168,7 @@ fn envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
 /// `EncodeReport` leaves them out.
 fn quoted_envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
     let mut items = envelope_items(server, m);
-    items.retain(|(kind, _)| *kind != routing::RETURN_TO);
+    items.retain(|(kind, _)| !routing::INTERNAL.contains(kind));
     sequence(&items)
 }
 

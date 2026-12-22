@@ -44,6 +44,14 @@ impl Default for Person {
 }
 
 impl RName {
+    /// A heading's list of names, of any length; one that ends early counts
+    /// as empty (SDS 14 `ReplaceWithNullPrimaryValue`).
+    pub fn read_list(v: &[u8]) -> Vec<RName> {
+        let mut r = Reader::new(v);
+        let n = r.word().unwrap_or(0);
+        (0..n).map(|_| RName::read(&mut r)).collect::<Result<_, _>>().unwrap_or_default()
+    }
+
     pub fn read(r: &mut Reader) -> Result<RName, Malformed> {
         match r.word()? {
             0 => Ok(RName::Xns(Name::read(r)?)),

@@ -848,170 +848,170 @@ MailTransportServerInternalImpl.2	DistSvcConfig	glue	The next verifier for the c
 MailTransportServerInternalImpl.8	DistSvcConfig	match	Keeps the session and the bad names BeginPost found, to be answered with the message ID; `list` in `transport4` procedure 1
 MailTransportServerInternalImpl.5	DistSvcConfig	match	Bad recipients' numbers back into the names the caller gave; `transport4` numbers them by their place, test `an_unknown_recipient_comes_back_with_its_old_reason_and_name`
 MailTransportServerInternalImpl.7	DistSvcConfig	match	No such recipient and no mailbox are 0, illegal name 2, report not allowed 4, lists not allowed 6; `old_reason`
-MSFormatConversionImplA.0	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.26	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.28	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.6	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.11	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.9	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.13	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.14	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.10	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.8	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.23	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.12	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.3	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.1	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.15	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.16	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.17	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.18	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.19	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.20	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.45	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.22	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.2	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.24	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.7	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.25	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.27	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.4	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.29	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.30	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.48	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.49	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.21	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.34	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.42	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.47	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.41	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.38	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.43	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.44	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.39	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.36	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.31	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.32	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.40	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.46	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.35	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.33	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.37	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.5	DistSvcConfig	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplB.0	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.26	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.17	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.41	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.42	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.46	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.40	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.45	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.54	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.5	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.28	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.21	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.6	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.44	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.37	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.61	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.47	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.48	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.43	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.50	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.38	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.52	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.39	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.24	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.55	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.56	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.20	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.57	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.59	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.1	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.31	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.4	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.10	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.19	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.11	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.32	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.13	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.14	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.15	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.9	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.12	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.3	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.8	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.7	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.22	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.23	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.16	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.2	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.18	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.49	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.33	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.51	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.35	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.53	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.36	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.25	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.27	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.29	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.58	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.30	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.60	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.34	DistSvcConfig	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplC.0	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.14	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.15	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.16	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.21	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.22	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.23	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.32	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.25	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.19	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.20	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.28	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.24	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.18	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.31	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.17	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.13	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.1	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.7	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.11	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.5	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.4	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.8	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.6	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.2	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.9	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.26	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.27	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.10	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.29	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.30	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.3	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.12	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.33	DistSvcConfig	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplD.0	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.1	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.5	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.8	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.13	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.7	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.15	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.16	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.17	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.9	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.10	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.11	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.12	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.2	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.14	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.6	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.4	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.3	DistSvcConfig	todo	module read: format conversion helpers (within the C/D frames)
+MSFormatConversionImplA.0	DistSvcConfig	glue	module start: fetches the default zone
+MSFormatConversionImplA.26	DistSvcConfig	differs	the X.400 gateway's second postmark; Drongo has no X.400 gateway
+MSFormatConversionImplA.28	DistSvcConfig	glue	clears a set of old attributes before freeing them
+MSFormatConversionImplA.6	DistSvcConfig	glue	clears an old envelope and frees its names
+MSFormatConversionImplA.11	DistSvcConfig	glue	copies a stretch of one stream into another
+MSFormatConversionImplA.9	DistSvcConfig	match	one old attribute with its describer, nothing when it is not there: `decode` takes each by its type
+MSFormatConversionImplA.13	DistSvcConfig	fixed	a value that ends early counts as absent and no BodyType means 0: `decode`, `names` (an_old_list_of_names_is_read_whole_or_not_at_all)
+MSFormatConversionImplA.14	DistSvcConfig	match	reads the body type of an attribute list, 0 without one: `decode`
+MSFormatConversionImplA.10	DistSvcConfig	differs	a returned old envelope: SDS gives it the outer message's contents type, `from_problem` the returned one's own
+MSFormatConversionImplA.8	DistSvcConfig	differs	an old envelope item by item; SDS keeps the items before a broken one, Drongo refuses the post as malformed
+MSFormatConversionImplA.23	DistSvcConfig	match	a length as a word before a value: `Writer::word`
+MSFormatConversionImplA.12	DistSvcConfig	match	the five words of a message ID: `message_id`
+MSFormatConversionImplA.3	DistSvcConfig	match	a plain three-part name: `Name::read`
+MSFormatConversionImplA.1	DistSvcConfig	match	an old list of names, whole: `names`
+MSFormatConversionImplA.15	DistSvcConfig	match	a postmark, the server's name and the time: item 0 in `old_items`
+MSFormatConversionImplA.16	DistSvcConfig	match	a TransportProblem, the failed names and the returned envelope: `from_problem`
+MSFormatConversionImplA.17	DistSvcConfig	match	one failed name after its reason: the first loop of `from_problem`
+MSFormatConversionImplA.18	DistSvcConfig	differs	the header of a mail queue file older software left on disk; Drongo's queue is its own database
+MSFormatConversionImplA.19	DistSvcConfig	match	the list of failed names, each a reason and a name: `from_problem`
+MSFormatConversionImplA.20	DistSvcConfig	match	an old post becomes a report when it brings a TransportProblem, else asks for item 11 {true, true}: `read_forwarded_old`
+MSFormatConversionImplA.45	DistSvcConfig	match	postmark, ID, size and sender carried over as RNames: `from_problem` writes them for a returned envelope
+MSFormatConversionImplA.22	DistSvcConfig	glue	frees merged attributes
+MSFormatConversionImplA.2	DistSvcConfig	glue	frees an old list of names
+MSFormatConversionImplA.24	DistSvcConfig	glue	frees the new envelope built from an old one
+MSFormatConversionImplA.7	DistSvcConfig	glue	frees an old queue header
+MSFormatConversionImplA.25	DistSvcConfig	glue	frees the failed names of a problem
+MSFormatConversionImplA.27	DistSvcConfig	glue	frees a decoded old envelope
+MSFormatConversionImplA.4	DistSvcConfig	match	the first envelope item of a type: `optional_item`
+MSFormatConversionImplA.29	DistSvcConfig	match	old reasons 0, 2, 5 and 7 become 0, 2, 3 and 5, others 16: `from_problem`
+MSFormatConversionImplA.30	DistSvcConfig	fixed	the file's own size and type (16, 17) stay, the heading's win otherwise: `to_old`
+MSFormatConversionImplA.48	DistSvcConfig	glue	frees what a failed merge had allocated
+MSFormatConversionImplA.49	DistSvcConfig	match	how many attributes a merge gives, absent ones not counted: `to_old` writes only those there are
+MSFormatConversionImplA.21	DistSvcConfig	differs	a broken attribute is made empty; SDS clears the type when the size is broken, Drongo the size itself
+MSFormatConversionImplA.34	DistSvcConfig	match	old body types 1 to 3 stay, 0x1400 is 0x15, 4 is none, others 4: `body_part_type` (old_body_types_map_as_sds_maps_them)
+MSFormatConversionImplA.42	DistSvcConfig	fixed	heading, note, then body; contents of another type are one part of type -1: `to_new`, `WHOLE_CONTENTS` (an_old_message_of_another_contents_type_is_one_part_of_no_known_type)
+MSFormatConversionImplA.47	DistSvcConfig	glue	frees the heading and note after an old message is converted
+MSFormatConversionImplA.41	DistSvcConfig	differs	converts a mail queue older software left on disk; Drongo's queue is its own database
+MSFormatConversionImplA.38	DistSvcConfig	match	an old envelope made new, contents type 0 as standard and 6 with a report: `new_contents_type`, `from_problem`
+MSFormatConversionImplA.43	DistSvcConfig	glue	describer for an already encoded list
+MSFormatConversionImplA.44	DistSvcConfig	glue	frees the lists after an envelope is converted
+MSFormatConversionImplA.39	DistSvcConfig	differs	reads an older queue file's header; Drongo's queue is its own database
+MSFormatConversionImplA.36	DistSvcConfig	match	the attributes at the front of an old serialized file: `read_file`
+MSFormatConversionImplA.31	DistSvcConfig	match	the merged attributes then the file's contents and children: `write_file` in `to_old`
+MSFormatConversionImplA.32	DistSvcConfig	match	a long cardinal as an attribute value: `long`
+MSFormatConversionImplA.40	DistSvcConfig	differs	versions 2 and 3 of a serialized file are taken, others an error; `read_file` takes any and keeps it
+MSFormatConversionImplA.46	DistSvcConfig	glue	frees the attributes after they are written
+MSFormatConversionImplA.35	DistSvcConfig	glue	frees a serialized attribute list
+MSFormatConversionImplA.33	DistSvcConfig	match	order reply-to, cc, from, to, in-reply-to, note, subject, size, type: `attributes_of`
+MSFormatConversionImplA.37	DistSvcConfig	glue	copies one encoded value
+MSFormatConversionImplA.5	DistSvcConfig	glue	copies a list of names
+MSFormatConversionImplB.0	DistSvcConfig	glue	module start: fetches the zone and the line-end string
+MSFormatConversionImplB.26	DistSvcConfig	match	skips to a part by the sizes before it and adds its text: `note_text` of `parts[i]`
+MSFormatConversionImplB.17	DistSvcConfig	match	after the note, the forwarded messages, starting at 60 dashes, and a last line of dashes: `old_message`
+MSFormatConversionImplB.41	DistSvcConfig	match	a line end on the note: the pushes of a CR in `forwarded_group`
+MSFormatConversionImplB.42	DistSvcConfig	match	CR, the dashes, CR: `dashes`
+MSFormatConversionImplB.46	DistSvcConfig	match	every heading attribute of type 20: `forwarded_messages`
+MSFormatConversionImplB.40	DistSvcConfig	fixed	nested ones by parent; SDS loses one that follows a deeper level, Drongo shows it (a_message_forwarded_after_a_deeper_one_is_shown_at_its_own_level)
+MSFormatConversionImplB.45	DistSvcConfig	match	CR, dashes, header, its own notes, then what its heading forwards: `forwarded_group`
+MSFormatConversionImplB.54	DistSvcConfig	match	five dashes fewer a level and an error at none; `forwarded_group` goes in only while more than five are left
+MSFormatConversionImplB.5	DistSvcConfig	match	reads a counted text from the stream onto the end of the note: `note_text`
+MSFormatConversionImplB.28	DistSvcConfig	match	a lone heading whose forwarded messages' parts are missing counts as no contents: `is_bare_forwarding`
+MSFormatConversionImplB.21	DistSvcConfig	match	the size a note needs, 8000 at most: `NOTE_LIMIT`, Rust strings grow by themselves
+MSFormatConversionImplB.6	DistSvcConfig	match	notes a blank line apart, first body kept, a line for each cause: `old_message`
+MSFormatConversionImplB.44	DistSvcConfig	glue	closes the two streams of a conversion
+MSFormatConversionImplB.37	DistSvcConfig	match	converts and tells how many bytes the old form has: `content`, whose file's length `envelope` is given
+MSFormatConversionImplB.61	DistSvcConfig	glue	the counting stream's Delete, passed on
+MSFormatConversionImplB.47	DistSvcConfig	glue	the counting stream's position
+MSFormatConversionImplB.48	DistSvcConfig	glue	the counting stream's block write, passed on and counted
+MSFormatConversionImplB.43	DistSvcConfig	glue	the counting stream's byte write
+MSFormatConversionImplB.50	DistSvcConfig	glue	the counting stream's word write, two bytes
+MSFormatConversionImplB.38	DistSvcConfig	glue	the counting stream's attention, passed on
+MSFormatConversionImplB.52	DistSvcConfig	glue	the counting stream's flush, passed on
+MSFormatConversionImplB.39	DistSvcConfig	glue	the counting stream's sub-sequence type, passed on
+MSFormatConversionImplB.24	DistSvcConfig	match	only contents of type 4 or a report's go through; no parts means the report's own words: `content`, `old_message`
+MSFormatConversionImplB.55	DistSvcConfig	glue	frees the old attributes after a conversion
+MSFormatConversionImplB.56	DistSvcConfig	glue	frees the heading and envelope after a conversion
+MSFormatConversionImplB.20	DistSvcConfig	match	only a report on recipients with a failure is a problem; names, old reasons, old envelope: `problem`
+MSFormatConversionImplB.57	DistSvcConfig	glue	frees a half-made problem
+MSFormatConversionImplB.59	DistSvcConfig	glue	frees the envelope of a problem
+MSFormatConversionImplB.1	DistSvcConfig	match	surname or free name, else the first special value; organization%unit cut to 20; country%domain: `Gateway::to_name`
+MSFormatConversionImplB.31	DistSvcConfig	differs	recipients of a queued post for an old queue header (item 8), which `envelope` doesn't send
+MSFormatConversionImplB.4	DistSvcConfig	match	missing domain and organization from the sender: `old_names`
+MSFormatConversionImplB.10	DistSvcConfig	match	items 0 to 8 that are there, then 1000 for an Inbasket: `envelope`, `inbasket_envelope`
+MSFormatConversionImplB.19	DistSvcConfig	match	the returned message's envelope without a status: `old_items` in `problem`
+MSFormatConversionImplB.11	DistSvcConfig	fixed	postmark and sender as plain names, a gateway's made into one (an_old_client_is_told_a_gateways_sender_by_a_clearinghouse_name): `old_items`
+MSFormatConversionImplB.32	DistSvcConfig	glue	frees an encoded old envelope
+MSFormatConversionImplB.13	DistSvcConfig	glue	frees an old message's attributes and problem
+MSFormatConversionImplB.14	DistSvcConfig	glue	frees the fields of an old envelope
+MSFormatConversionImplB.15	DistSvcConfig	match	the long an encoded body type holds: `Reader::long`
+MSFormatConversionImplB.9	DistSvcConfig	match	any heading attribute of type 20: the test before `forwarded_messages` in `old_message`
+MSFormatConversionImplB.12	DistSvcConfig	match	part types 1 to 4 and 0x15: `is_old_body`
+MSFormatConversionImplB.3	DistSvcConfig	match	part types 5 and 6: `is_old_note`
+MSFormatConversionImplB.8	DistSvcConfig	match	part numbers of forwarded messages, nested headings too: `is_forwarded_part`
+MSFormatConversionImplB.7	DistSvcConfig	match	a report says more than an old one when contents were not delivered or some were: `fits_old_envelope`
+MSFormatConversionImplB.22	DistSvcConfig	match	attribute 117 is the old body type: `new::OLD_BODY_TYPE`
+MSFormatConversionImplB.23	DistSvcConfig	match	the seventeen reasons onto 0, 2, 5, 7 and 8: `report::old_reason`
+MSFormatConversionImplB.16	DistSvcConfig	fixed	types 1 to 3 stay, 4 is 3, 0x15 is 0x1400; a second file or, after the body, another part doesn't fit (an_iso_6937_note_after_the_body_is_also_a_part_too_many)
+MSFormatConversionImplB.2	DistSvcConfig	match	a text by its key: `words`
+MSFormatConversionImplB.18	DistSvcConfig	match	decodes the new envelope and encodes it old: `envelope`
+MSFormatConversionImplB.49	DistSvcConfig	glue	frees both envelopes after that
+MSFormatConversionImplB.33	DistSvcConfig	differs	a queue file header in the older form, for going back to old software; Drongo's queue is its own database
+MSFormatConversionImplB.51	DistSvcConfig	glue	copies a postmark for that header
+MSFormatConversionImplB.35	DistSvcConfig	differs	the names of a queue file in the older form; Drongo's queue is its own database
+MSFormatConversionImplB.53	DistSvcConfig	glue	frees those names
+MSFormatConversionImplB.36	DistSvcConfig	match	the same as from a list, but from a stream: `envelope` has the items at hand
+MSFormatConversionImplB.25	DistSvcConfig	match	from the sender when it names nobody, "Undeliverable Mail" without a subject, in-reply-to as text: `old_heading`
+MSFormatConversionImplB.27	DistSvcConfig	match	a report has the type of the message it is about, a standard one 0: `contents_type`, `old_items`
+MSFormatConversionImplB.29	DistSvcConfig	match	"[...]." and two line ends after the note, once for each cause: `LeftOut::causes`
+MSFormatConversionImplB.58	DistSvcConfig	glue	frees the text of that line
+MSFormatConversionImplB.30	DistSvcConfig	match	the file's version kept and its attributes merged with the heading's: `to_old`
+MSFormatConversionImplB.60	DistSvcConfig	glue	frees the attributes read for that
+MSFormatConversionImplB.34	DistSvcConfig	match	item 3 rewritten with the old form's size: `envelope`
+MSFormatConversionImplC.0	DistSvcConfig	glue	module start: fetches the zone
+MSFormatConversionImplC.14	DistSvcConfig	match	a name as text with its colons: `Name`'s display
+MSFormatConversionImplC.15	DistSvcConfig	glue	grows a string and adds another
+MSFormatConversionImplC.16	DistSvcConfig	differs	fields in SDS's order and words; Drongo labels the Mail Service From where SDS says Subject, and puts the new header lines on their own lines: `forwarded_header`
+MSFormatConversionImplC.21	DistSvcConfig	match	a CR: the ends of lines in `forwarded_header`
+MSFormatConversionImplC.22	DistSvcConfig	match	a label by its key: `words`
+MSFormatConversionImplC.23	DistSvcConfig	match	a label and one name: `shown_name` in `sent`
+MSFormatConversionImplC.32	DistSvcConfig	match	names ", " apart, each without its empty parts: `shown_name`
+MSFormatConversionImplC.25	DistSvcConfig	match	a line of names, none when there are none: `lines` in `forwarded_header`
+MSFormatConversionImplC.19	DistSvcConfig	match	text as it is: `push_str`
+MSFormatConversionImplC.20	DistSvcConfig	match	a label and text, nothing when empty: `shown_name`'s parts
+MSFormatConversionImplC.28	DistSvcConfig	match	a label, text and line end, nothing when empty: the filter in `forwarded_header`
+MSFormatConversionImplC.24	DistSvcConfig	match	fixed text, the 20 dashes: `PROBLEM_DASHES`
+MSFormatConversionImplC.18	DistSvcConfig	glue	clean-up after a header is written
+MSFormatConversionImplC.31	DistSvcConfig	glue	frees the attributes of a header
+MSFormatConversionImplC.17	DistSvcConfig	glue	frees the text of a header
+MSFormatConversionImplC.13	DistSvcConfig	glue	frees a message's old attributes
+MSFormatConversionImplC.1	DistSvcConfig	glue	frees a list of names in an old heading
+MSFormatConversionImplC.7	DistSvcConfig	match	"Could not deliver ..." and the reason's words: `words::problem`
+MSFormatConversionImplC.11	DistSvcConfig	glue	grows the list of problems
+MSFormatConversionImplC.5	DistSvcConfig	glue	frees one problem's text and name
+MSFormatConversionImplC.4	DistSvcConfig	glue	makes a longer string
+MSFormatConversionImplC.8	DistSvcConfig	glue	frees a string
+MSFormatConversionImplC.6	DistSvcConfig	glue	frees the list of problems
+MSFormatConversionImplC.2	DistSvcConfig	glue	frees a transport envelope
+MSFormatConversionImplC.9	DistSvcConfig	match	names grouped by old reason, in the order of the reasons, a full stop last: `problem_text`
+MSFormatConversionImplC.26	DistSvcConfig	glue	frees one problem on a failure
+MSFormatConversionImplC.27	DistSvcConfig	glue	frees the text on a failure
+MSFormatConversionImplC.10	DistSvcConfig	fixed	a report on a report is followed inwards (a_forwarded_report_on_a_report_names_whom_each_did_not_reach): `forwarded_header`
+MSFormatConversionImplC.29	DistSvcConfig	glue	frees the problems on a failure
+MSFormatConversionImplC.30	DistSvcConfig	glue	frees the envelope last looked at
+MSFormatConversionImplC.3	DistSvcConfig	match	a text by its key: `words`
+MSFormatConversionImplC.12	DistSvcConfig	match	from, to, cc and reply-to lose what they share with the sender: `shown` in `forwarded_header`
+MSFormatConversionImplC.33	DistSvcConfig	fixed	domain and organization each compared by the Clearinghouse's rules (a_forwarded_name_in_the_senders_accented_domain_is_shown_without_it): `shown_name`
+MSFormatConversionImplD.0	DistSvcConfig	glue	module start, empty
+MSFormatConversionImplD.1	DistSvcConfig	match	a text by its key: `words`
+MSFormatConversionImplD.5	DistSvcConfig	match	gateway names, obsoletes, cross references, dates, importance, sensitivity, reply request: `new_header_lines`
+MSFormatConversionImplD.8	DistSvcConfig	match	a label and a date: `date`
+MSFormatConversionImplD.13	DistSvcConfig	glue	adds formatted characters to the note
+MSFormatConversionImplD.7	DistSvcConfig	fixed	message IDs ", " apart, a list of over 100 or a broken one left out: `MAX_MESSAGE_IDS` (a_heading_lists_up_to_a_hundred_message_ids_or_none)
+MSFormatConversionImplD.15	DistSvcConfig	match	in-reply-to again only when a gateway's user wrote it: `new_header_lines`
+MSFormatConversionImplD.16	DistSvcConfig	match	a label and a word such as "high": `new_header_lines`
+MSFormatConversionImplD.17	DistSvcConfig	match	the names asked for a reply; SDS writes the bare label for an empty list, which `new_header_lines` leaves out
+MSFormatConversionImplD.9	DistSvcConfig	match	only the gateway names of a list, one label: `new_header_lines`
+MSFormatConversionImplD.10	DistSvcConfig	differs	a sender behind a gateway; Drongo's senders are Clearinghouse names, so there is no such line
+MSFormatConversionImplD.11	DistSvcConfig	match	"NAME's message <ID>": `MessageId::text`, the ID alone when it names nobody
+MSFormatConversionImplD.12	DistSvcConfig	match	a label by its key, the note made 8000 long at first: `new_header_lines`
+MSFormatConversionImplD.2	DistSvcConfig	match	the administrators of the group's members, "...:...:..." when none: `report_heading`
+MSFormatConversionImplD.14	DistSvcConfig	match	nine owners at most: `routing::owners`
+MSFormatConversionImplD.6	DistSvcConfig	fixed	subject "Delivery Report", from the message's sender (an_old_client_reads_a_report_without_contents_as_mail_from_the_messages_sender); body type stays 4 where SDS leaves 0: `report_heading`
+MSFormatConversionImplD.4	DistSvcConfig	match	the group, then each member with why: `report_heading`, `words::bad_member`
+MSFormatConversionImplD.3	DistSvcConfig	glue	the note for a report on recipients, which returns nothing
 MSInterserverImpl.0	DistSvcConfig	todo	module read: program 126 v3 (see Courier programs, 126)
 MSInterserverImpl.22	DistSvcConfig	todo	module read: program 126 v3 (see Courier programs, 126)
 MSInterserverImpl.24	DistSvcConfig	todo	module read: program 126 v3 (see Courier programs, 126)
@@ -1107,87 +1107,87 @@ MTBCImpl.8	DistSvcConfig	glue	Copies the service's addresses into the answer
 MTBCImpl.12	DistSvcConfig	glue	Copies the bad names into the answer
 MTBCImpl.7	DistSvcConfig	match	The willingness turned round: 11 less it; `transport4` procedure 0
 MTBCImpl.20	DistSvcConfig	glue	Not called by the module: hands its two arguments on
-XStreamImpl.0	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.4	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.21	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.18	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.35	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.32	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.11	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.17	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.13	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.31	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.28	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.20	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.9	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.19	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.8	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.1	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.10	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.27	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.23	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.7	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.3	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.30	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.14	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.15	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.29	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.34	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.26	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.25	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.12	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.33	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.6	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.5	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.24	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.2	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.22	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-XStreamImpl.16	MailStubConfig	todo	module n/a: client bulk data ("BulkDataTransfer") streams over Courier and SPP
-RNameImpl.0	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.25	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.9	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.31	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.27	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.26	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.16	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.8	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.18	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.10	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.29	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.33	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.13	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.4	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.32	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.24	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.17	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.5	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.36	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.28	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.19	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.2	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.35	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.30	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.21	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.34	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.15	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.11	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.6	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.12	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.22	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.14	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.7	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.3	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.23	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.20	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.1	MailStubConfig	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameExtrasImpl.0	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.2	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.3	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.4	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.1	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.5	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.6	MailStubConfig	todo	module n/a: RName to and from strings for the client library
-RNameExtrasImpl.7	MailStubConfig	todo	module n/a: RName to and from strings for the client library
+XStreamImpl.0	MailStubConfig	glue	main body: an empty list with its monitor, a machine-wide counter for identifiers and the time it started
+XStreamImpl.4	MailStubConfig	glue	puts a pending transfer at the head of the list
+XStreamImpl.21	MailStubConfig	differs	a sink's end: sends a block marked Bulk Data with end of message, as `Session` does with what is left; in Drongo the session, not a stream object, closes it
+XStreamImpl.18	MailStubConfig	differs	calls Cancel (procedure 2) at the other party of a third-party transfer; Drongo takes part in none (`Bulk::Elsewhere`)
+XStreamImpl.35	MailStubConfig	differs	a caller of Cancel closes its immediate stream; Drongo makes no such call
+XStreamImpl.32	MailStubConfig	differs	remembers why the call of Cancel failed, to raise it after the connection is deleted; Drongo makes no such call
+XStreamImpl.11	MailStubConfig	match	a transfer given up sends the abort attention and marks the stream dead: `Session` does this when a source fails
+XStreamImpl.17	MailStubConfig	differs	the server of program 0: procedures 0 Send, 1 Receive, 2 Cancel; Drongo doesn't export it, so another machine is told there is no such program
+XStreamImpl.13	MailStubConfig	differs	procedure 2, Cancel: waits for the transfer with that identifier and marks it cancelled; not exported by Drongo
+XStreamImpl.31	MailStubConfig	differs	looks up the pending transfer that Cancel names, waiting once for it, else error 5; Drongo has none pending
+XStreamImpl.28	MailStubConfig	differs	gives up a transfer from either side: aborts an immediate one, calls Cancel for one already elsewhere
+XStreamImpl.20	MailStubConfig	match	the end of a stream without its end mark asks the connection for its state; in Drongo the connection owns the transfer and knows
+XStreamImpl.9	MailStubConfig	differs	copies one machine's source to another's sink packet by packet; Drongo takes the data itself, and refuses a transfer between two others
+XStreamImpl.19	MailStubConfig	match	a transfer's stream: takes it once only, as a sink or a source; `Session` has one `Phase` at a time for the same reason
+XStreamImpl.8	MailStubConfig	match	deleting an unfinished stream sends the abort first: `Session` ends the data with the attention byte
+XStreamImpl.1	MailStubConfig	glue	unhooks a stream from its transfer
+XStreamImpl.10	MailStubConfig	differs	the six words of Cancel's argument, its identifier; not read by Drongo
+XStreamImpl.27	MailStubConfig	match	a sink in Courier: null 0, immediate 1, passive 2 and active 3 with ten words of network, host and identifier: `Reader::bulk` reads the same
+XStreamImpl.23	MailStubConfig	match	a source in Courier: null 0, immediate 1, passive 2 and active 3 with ten words: `Reader::bulk` reads both kinds
+XStreamImpl.7	MailStubConfig	differs	the seven words of Send's and Receive's argument, identifier and direction; not read by Drongo
+XStreamImpl.3	MailStubConfig	glue	takes a finished transfer off the list and frees it, an error if it isn't there
+XStreamImpl.30	MailStubConfig	glue	makes the record of a sink or source from the client's choice of null, immediate, passive or active
+XStreamImpl.14	MailStubConfig	differs	waits as long as both hops' delays for the other party to call Send or Receive; Drongo never offers itself as a passive party
+XStreamImpl.15	MailStubConfig	match	a stream's end-of-block mark goes on to the connection: the sending `Phase` marks the last packet
+XStreamImpl.29	MailStubConfig	differs	frees a sink or source, calling Cancel for an active one still pending; Drongo keeps none
+XStreamImpl.34	MailStubConfig	glue	finds the record a sink or source belongs to in the list
+XStreamImpl.26	MailStubConfig	differs	exports BulkDataTransfer, program 0 version 1; Drongo leaves it out as it takes no third-party transfers
+XStreamImpl.25	MailStubConfig	differs	withdraws program 0 at shutdown, which Drongo never exported
+XStreamImpl.12	MailStubConfig	differs	serves Send and Receive: matches the caller to the waiting transfer, copies the data and wakes the waiter
+XStreamImpl.33	MailStubConfig	differs	matches a Send or Receive by identifier, direction and machine, with the errors 1 for none and 2 for one used already
+XStreamImpl.6	MailStubConfig	match	runs an immediate transfer with the caller's procedure and closes it afterwards: `Outcome::ReceiveBulk` and `ReturnWithBulk`
+XStreamImpl.5	MailStubConfig	match	a null source or sink moves no data: `Bulk::Null`, which each procedure answers for itself
+XStreamImpl.24	MailStubConfig	differs	runs a transfer by its handle, an error for one that isn't pending; Drongo has no handles
+XStreamImpl.2	MailStubConfig	differs	a call to another network waits 20 seconds and two for each hop; Drongo's client has fixed limits instead
+XStreamImpl.22	MailStubConfig	match	a source's bytes: a new subsequence is an error, the attention byte an abort, the end of message the end (test a_source_that_goes_back_to_courier_before_the_end_aborts_its_transfer_and_the_call_is_heard)
+XStreamImpl.16	MailStubConfig	match	bytes for a sink that has been aborted by the other side raise its abort; else they are sent as Bulk Data: the sending `Phase` stops the same way
+RNameImpl.0	MailStubConfig	glue	main body: the three characters colon, semicolon and quote, which `Fields` has written out
+RNameImpl.25	MailStubConfig	glue	frees a name's strings by its record
+RNameImpl.9	MailStubConfig	glue	frees each string and keeps the empty record
+RNameImpl.31	MailStubConfig	match	object, domain, organization, or every field of a gateway name; its one caller, the queue reader, meets only Clearinghouse names in Drongo, compared as `chs::Name` compares
+RNameImpl.27	MailStubConfig	glue	copies a Clearinghouse name into a new record
+RNameImpl.26	MailStubConfig	glue	copies a name into newly allocated storage
+RNameImpl.16	MailStubConfig	glue	copies string by string, a null name stays null
+RNameImpl.8	MailStubConfig	glue	frees the pairs of a gateway name
+RNameImpl.18	MailStubConfig	glue	frees the units of a gateway name
+RNameImpl.10	MailStubConfig	glue	frees the one or four strings of a person's name
+RNameImpl.29	MailStubConfig	glue	frees a name and its storage
+RNameImpl.33	MailStubConfig	glue	frees a list and its storage
+RNameImpl.13	MailStubConfig	glue	frees each name of a list
+RNameImpl.4	MailStubConfig	glue	frees by kind, but not the shared empty name
+RNameImpl.32	MailStubConfig	match	the two kinds 0 and 1, any other an error: `RName::read`
+RNameImpl.24	MailStubConfig	glue	allocates empty pairs
+RNameImpl.17	MailStubConfig	glue	allocates empty units
+RNameImpl.5	MailStubConfig	glue	allocates an empty person's name of either kind
+RNameImpl.36	MailStubConfig	glue	allocates an empty name of either kind
+RNameImpl.28	MailStubConfig	glue	allocates a list, nil for none
+RNameImpl.19	MailStubConfig	glue	allocates the names of a list
+RNameImpl.2	MailStubConfig	glue	allocates the 12 or 21 longs of a record
+RNameImpl.35	MailStubConfig	match	a gateway name has no Clearinghouse name, which callers must be ready for: `RName::xns` gives None
+RNameImpl.30	MailStubConfig	match	kind 0 around a Clearinghouse name: `RName::Xns`
+RNameImpl.21	MailStubConfig	match	kind, then three strings or the gateway record: `RName::read`; an all-empty name stands for none
+RNameImpl.34	MailStubConfig	match	a count of names, any number (SDS 65535): `Reader::count` without a limit in BeginPost
+RNameImpl.15	MailStubConfig	match	type and value of each pair; `Gateway` derives its comparison over `specific`
+RNameImpl.11	MailStubConfig	match	same kind and the same strings; `Person` derives its comparison
+RNameImpl.6	MailStubConfig	glue	copies the pairs
+RNameImpl.12	MailStubConfig	glue	copies the units
+RNameImpl.22	MailStubConfig	glue	copies the one or four strings
+RNameImpl.14	MailStubConfig	match	four strings, units, person, pairs: `Gateway::read`
+RNameImpl.7	MailStubConfig	match	at most 10 pairs: `MAX_PAIRS`
+RNameImpl.3	MailStubConfig	match	kind 0 one string, kind 1 four: `Person` in `Gateway::read`
+RNameImpl.23	MailStubConfig	match	at most 20 units: `MAX_UNITS`, test a_gateway_name_with_too_many_units_is_malformed
+RNameImpl.20	MailStubConfig	glue	asks a zone for storage
+RNameImpl.1	MailStubConfig	glue	is a list empty
+RNameExtrasImpl.0	MailStubConfig	glue	empty main body
+RNameExtrasImpl.2	MailStubConfig	match	appends a name of either kind: `Display for RName`
+RNameExtrasImpl.3	MailStubConfig	glue	makes the text's buffer, 82 bytes or 1,024, and appends the name
+RNameExtrasImpl.4	MailStubConfig	glue	makes a buffer of 1,024 bytes and appends the gateway name
+RNameExtrasImpl.1	MailStubConfig	fixed	as SDS, but a free name ends with the units' rules, which differs only when it is empty; Drongo writes it as SDS does (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameExtrasImpl.5	MailStubConfig	match	the quote before a separator inside a name: `Fields::append`
+RNameExtrasImpl.6	MailStubConfig	match	colons owed by empty fields: `Fields::major`
+RNameExtrasImpl.7	MailStubConfig	match	semicolons owed by empty parts: `Fields::minor`
 MailCommonCourierImpl.0	MailStubConfig	glue	Module start; sets the mail socket, 26
 MailCommonCourierImpl.3	MailStubConfig	match	The socket for expedited mail calls is 26; MAIL_SOCKET
 MailCommonCourierImpl.2	MailStubConfig	match	Credentials, then the verifier; `Service::credentials`
@@ -1213,49 +1213,49 @@ MailTransportCourierImpl.11	MailStubConfig	match	The posting data, posting anywa
 MailTransportCourierImpl.12	MailStubConfig	fixed	Recipients, contents type, size and at most 500 body part types; MAX_PARTS, test `a_post_with_too_many_items_or_body_parts_is_refused_and_not_misread`
 MailTransportCourierImpl.13	MailStubConfig	match	The session, the type, then the source; `transport` procedure 8
 MailTransportCourierImpl.14	MailStubConfig	match	Up to twelve willingnesses, the addresses, then the server's name; `transport` procedure 0
-MailTransportEnvelopeFormatImpl.0	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.23	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.24	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.15	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.9	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.18	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.22	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.3	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.42	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.41	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.10	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.33	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.7	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.16	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.17	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.21	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.14	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.39	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.30	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.12	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.31	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.1	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.5	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.4	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.25	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.26	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.27	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.28	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.29	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.19	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.20	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.13	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.2	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.34	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.35	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.36	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.37	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.38	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.6	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.8	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.11	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.40	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.32	MailStubConfig	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
+MailTransportEnvelopeFormatImpl.0	MailStubConfig	glue	empty main body
+MailTransportEnvelopeFormatImpl.23	MailStubConfig	match	item 6 is the quoted envelope, then the fate, then the kind of report: `Report::read`
+MailTransportEnvelopeFormatImpl.24	MailStubConfig	match	items in any order, each by its group; a mail server's `read_forwarded` and an old client's `from_new` take them likewise and pass over what they do not know
+MailTransportEnvelopeFormatImpl.15	MailStubConfig	fixed	the quoted envelope keeps only the items clients may see: `quoted_envelope` (test a_report_quotes_no_items_that_are_only_for_mail_services)
+MailTransportEnvelopeFormatImpl.9	MailStubConfig	match	items 0 to 5, then the optional ones: `envelope_items`; Drongo keeps the poster's order where SDS puts the user's own last
+MailTransportEnvelopeFormatImpl.18	MailStubConfig	match	items 6, 9 to 11 and 13 to 16 are written back as given: `envelope_items` copies their words
+MailTransportEnvelopeFormatImpl.22	MailStubConfig	match	an item of any other type keeps its words: `envelope_items`
+MailTransportEnvelopeFormatImpl.3	MailStubConfig	glue	frees each item's words and the list
+MailTransportEnvelopeFormatImpl.42	MailStubConfig	glue	frees an envelope with or without its internal part
+MailTransportEnvelopeFormatImpl.41	MailStubConfig	glue	words an envelope takes when written, three more for each item; a Vec grows by itself
+MailTransportEnvelopeFormatImpl.10	MailStubConfig	glue	allocates a list of item pointers
+MailTransportEnvelopeFormatImpl.33	MailStubConfig	match	item 15, at most ten words; Drongo passes it on by its length
+MailTransportEnvelopeFormatImpl.7	MailStubConfig	match	an RName and the time: item 0 of `envelope_items`
+MailTransportEnvelopeFormatImpl.16	MailStubConfig	match	item 14 is one word, which `Message::priority` reads
+MailTransportEnvelopeFormatImpl.17	MailStubConfig	match	at most 500 body parts: MAX_PARTS
+MailTransportEnvelopeFormatImpl.21	MailStubConfig	match	two booleans, contents wanted and alternate recipient allowed: `report::options`
+MailTransportEnvelopeFormatImpl.14	MailStubConfig	differs	item 12, at most four lists; only the X.400 gateway writes it, and Drongo's gateway makes no X.400 reports
+MailTransportEnvelopeFormatImpl.39	MailStubConfig	differs	looks for item 12 in an envelope or in the report it holds; nothing in Drongo asks for it
+MailTransportEnvelopeFormatImpl.30	MailStubConfig	glue	frees the lists of item 12
+MailTransportEnvelopeFormatImpl.12	MailStubConfig	glue	allocates a list of types and words
+MailTransportEnvelopeFormatImpl.31	MailStubConfig	match	type and words are kept as they came: the catch-all arm of `read_forwarded`
+MailTransportEnvelopeFormatImpl.1	MailStubConfig	match	7 return-to name, 8 recipients, 12 X.400 information: routing's INTERNAL
+MailTransportEnvelopeFormatImpl.5	MailStubConfig	match	9 postmark, 10 name, 11 transport options, 13 recipients, 14 priority, 15 conversion, 16 a word; Drongo reads those it acts on, 11 and 14, and hands on the rest
+MailTransportEnvelopeFormatImpl.4	MailStubConfig	match	0 postmark, 1 message ID, 2 contents type, 3 table of contents, 4 size, 5 originator: the order `envelope_items` writes
+MailTransportEnvelopeFormatImpl.25	MailStubConfig	match	defaults for an item before it is read; contents not wanted, alternate allowed are those of `report::options`
+MailTransportEnvelopeFormatImpl.26	MailStubConfig	match	0 to 5 primary, 6 report, 7, 8 and 12 internal, 9 to 16 otherwise defined, all else the user's: routing's INTERNAL and `options_allowed`
+MailTransportEnvelopeFormatImpl.27	MailStubConfig	glue	cuts the list of items to those found
+MailTransportEnvelopeFormatImpl.28	MailStubConfig	glue	cuts the list of the user's items to those found
+MailTransportEnvelopeFormatImpl.29	MailStubConfig	glue	how many items to allocate; the originator counts only when there is one, and Drongo always has one
+MailTransportEnvelopeFormatImpl.19	MailStubConfig	match	7, 8 and 12 where they are not empty; Drongo sends another Mail Service 7 and writes the recipients before the envelope: `forward::stream`
+MailTransportEnvelopeFormatImpl.20	MailStubConfig	match	0 to 5 in order: `envelope_items`
+MailTransportEnvelopeFormatImpl.13	MailStubConfig	glue	the number an item record was made with
+MailTransportEnvelopeFormatImpl.2	MailStubConfig	glue	the envelope inside either form of the record
+MailTransportEnvelopeFormatImpl.34	MailStubConfig	glue	words a report takes when written
+MailTransportEnvelopeFormatImpl.35	MailStubConfig	glue	one word by its own describer
+MailTransportEnvelopeFormatImpl.36	MailStubConfig	match	any number of recipients: `report::non_delivered`
+MailTransportEnvelopeFormatImpl.37	MailStubConfig	match	kind 0 a list's name and failures, kind 1 delivered and failed: `of_list`, `of_recipients` and `Report::about`
+MailTransportEnvelopeFormatImpl.38	MailStubConfig	match	0 with 0 or 1, or 1 with the reason and a postmark: `report::fate` writes it, `Report::read` reads it
+MailTransportEnvelopeFormatImpl.6	MailStubConfig	match	envelope, fate, kind, one after another: `of_recipients`
+MailTransportEnvelopeFormatImpl.8	MailStubConfig	match	items 2 and 4 are one long each: `envelope_items`
+MailTransportEnvelopeFormatImpl.11	MailStubConfig	match	any number of recipients: `of_recipients` and `Report::about`
+MailTransportEnvelopeFormatImpl.40	MailStubConfig	match	a part's type, then its bytes: item 3 of `envelope_items`
+MailTransportEnvelopeFormatImpl.32	MailStubConfig	differs	any number of bytes in each list of item 12, which Drongo never writes
 InbasketCourierImpl.0	MailStubConfig	glue	Module start, empty
 InbasketCourierImpl.13	MailStubConfig	match	The arguments of Inbasket 2's procedures 0 to 9; `Service::inbasket`
 InbasketCourierImpl.15	MailStubConfig	differs	Results for RetrieveEnvelope, ChangeBodyPartsStatus (whether the message was deleted, in SDS 14), Logon, MailCheck, MailPoll and GetSize; `Service::inbasket` as SDS 14
@@ -1274,137 +1274,137 @@ InbasketCourierImpl.6	MailStubConfig	match	A name's three parts as strings; `Nam
 InbasketCourierImpl.12	MailStubConfig	match	Inbasket's error argument, one word; `abort`
 InbasketCourierImpl.2	MailStubConfig	match	Two words: new messages, then all; `Service::state`. 11.2 has one routine for this and for a message's status
 InbasketCourierImpl.1	MailStubConfig	match	Up to 500 Booleans; a message has no more parts than MAX_PARTS
-MailStubDispatcherImpl.0	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.3	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.6	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.7	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.14	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.15	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.12	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.13	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.8	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.9	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.10	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.11	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.4	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.5	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.2	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.1	MailStubConfig	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailTransportExtrasImpl.0	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.25	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.37	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.33	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.2	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.29	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.30	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.24	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.35	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.32	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.23	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.26	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.13	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.4	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.15	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.12	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.27	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.28	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.31	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.6	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.38	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.34	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.1	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.16	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.10	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.7	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.17	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.36	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.14	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.8	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.3	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.21	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.22	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.20	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.18	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.5	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.9	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.19	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailTransportExtrasImpl.11	MailStubConfig	todo	module n/a: client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
-MailStubSvs8vs10Impl.0	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailStubSvs8vs10Impl.1	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailStubSvs8vs10Impl.2	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailStubSvs8vs10Impl.3	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailStubSvs8vs10Impl.4	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailStubSvs8vs10Impl.5	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailStubSvs8vs10Impl.6	MailStubConfig	todo	module n/a: client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
-MailFormatImpl.0	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.51	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.52	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.8	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.19	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.24	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.7	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.34	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.42	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.29	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.37	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.9	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.3	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.13	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.2	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.22	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.23	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.27	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.20	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.46	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.18	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.4	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.10	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.47	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.25	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.26	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.21	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.17	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.15	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.30	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.31	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.32	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.6	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.5	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.16	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.36	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.11	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.38	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.39	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.40	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.28	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.35	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.43	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.44	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.45	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.1	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.41	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.14	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.49	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.12	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.48	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.50	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.33	MailStubConfig	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-InbasketExtrasImpl.0	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.7	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.6	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.11	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.5	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.13	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.12	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.3	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.15	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.9	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.10	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.14	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.8	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.1	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.2	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
-InbasketExtrasImpl.4	MailStubConfig	todo	module n/a: client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
+MailStubDispatcherImpl.0	MailStubConfig	glue	main body: the client's heap
+MailStubDispatcherImpl.3	MailStubConfig	match	a client keeps to one call at a time on a session and stays on its connection: `Sessions::with` needs no more
+MailStubDispatcherImpl.6	MailStubConfig	match	Logon, polls and posts come on a new Courier connection, kept only for a session: `Service::call_inbasket` and `transport` take either
+MailStubDispatcherImpl.7	MailStubConfig	match	one packet to the mail socket of the server: MAIL_SOCKET
+MailStubDispatcherImpl.14	MailStubConfig	match	a result is read by the call's own layout, an error by its number: `Dispatch` answers with one or the other
+MailStubDispatcherImpl.15	MailStubConfig	glue	hands an error's arguments to its reader
+MailStubDispatcherImpl.12	MailStubConfig	match	closes the connection after Logoff or a failed call; a session left behind goes after its idle time (`drop_idle`)
+MailStubDispatcherImpl.13	MailStubConfig	glue	the address of a Mail Service on this machine
+MailStubDispatcherImpl.8	MailStubConfig	match	credentials from a conversation with the server's name, or none at all, which `credentials` reads as nobody
+MailStubDispatcherImpl.9	MailStubConfig	glue	may calls to this machine skip the network
+MailStubDispatcherImpl.10	MailStubConfig	glue	lets calls to this machine skip the network
+MailStubDispatcherImpl.11	MailStubConfig	glue	makes calls to this machine use the network
+MailStubDispatcherImpl.4	MailStubConfig	glue	keeps the procedure that serves a program on this machine
+MailStubDispatcherImpl.5	MailStubConfig	glue	finds the procedure for a program and version on this machine
+MailStubDispatcherImpl.2	MailStubConfig	glue	waits until no other call uses the client's session
+MailStubDispatcherImpl.1	MailStubConfig	glue	lets the next call use the client's session
+MailTransportExtrasImpl.0	MailStubConfig	glue	main body: an empty table of the best servers for eleven sizes, which times out after 30 seconds
+MailTransportExtrasImpl.25	MailStubConfig	match	picks a server, BeginPost, then each body part, then EndPost: `transport` procedures 1, 8 and 9 take that order
+MailTransportExtrasImpl.37	MailStubConfig	glue	frees the encoded envelope after a post
+MailTransportExtrasImpl.33	MailStubConfig	glue	writes one body part's stream to the server
+MailTransportExtrasImpl.2	MailStubConfig	match	the best server of the last poll for the message's size, asked again itself first; every Drongo server says WILLINGNESS for every size
+MailTransportExtrasImpl.29	MailStubConfig	match	the session out of procedure 2's results, kept with its connection: `begin_retrieval`
+MailTransportExtrasImpl.30	MailStubConfig	match	next envelope, or an empty one after the last, which ends the client's loop: procedure 5 of `transport`
+MailTransportExtrasImpl.24	MailStubConfig	match	the contents as bulk data to a stream: procedure 4 of `transport`
+MailTransportExtrasImpl.35	MailStubConfig	glue	reads the contents' stream from the server
+MailTransportExtrasImpl.32	MailStubConfig	match	a session call without results: procedure 3 of `transport`
+MailTransportExtrasImpl.23	MailStubConfig	match	a session call without results, then the connection closes: procedure 6 of `transport`
+MailTransportExtrasImpl.26	MailStubConfig	match	one word, is there mail, on a connection of its own or expedited: `transport` procedure 7
+MailTransportExtrasImpl.13	MailStubConfig	glue	frees an envelope's names, items and table of contents
+MailTransportExtrasImpl.4	MailStubConfig	glue	frees the list of refused recipients
+MailTransportExtrasImpl.15	MailStubConfig	glue	copies the list of refused recipients, a number and a reason each
+MailTransportExtrasImpl.12	MailStubConfig	glue	frees a list of recipients
+MailTransportExtrasImpl.27	MailStubConfig	glue	frees the names of a user's mailboxes
+MailTransportExtrasImpl.28	MailStubConfig	glue	gives the table of best servers
+MailTransportExtrasImpl.31	MailStubConfig	glue	sets the table of best servers
+MailTransportExtrasImpl.6	MailStubConfig	match	ServerPoll by broadcast to the mail socket, ring by ring: Drongo answers it through `Dispatch` on MAIL_SOCKET and stays silent when closed
+MailTransportExtrasImpl.38	MailStubConfig	glue	goes on to farther networks until one has answered
+MailTransportExtrasImpl.34	MailStubConfig	match	reads willingness, address and server name, in that order: the results of procedure 0 in `transport`
+MailTransportExtrasImpl.1	MailStubConfig	match	MailPoll goes expedited first and over Courier when the answer is OtherError 0: `transport_needs_courier`
+MailTransportExtrasImpl.16	MailStubConfig	glue	joins the envelope items a program gives with the user's
+MailTransportExtrasImpl.10	MailStubConfig	glue	the entry for a size, after a new poll when it was used 16 times or is too old
+MailTransportExtrasImpl.7	MailStubConfig	glue	is a time longer ago than so many seconds
+MailTransportExtrasImpl.17	MailStubConfig	glue	polls all servers and keeps the best for each size
+MailTransportExtrasImpl.36	MailStubConfig	match	a nearer server wins unless its willingness is lower: ten is the best, WILLINGNESS
+MailTransportExtrasImpl.14	MailStubConfig	glue	empties the table of best servers
+MailTransportExtrasImpl.8	MailStubConfig	match	one number to compare servers by, from an answer's willingness and distance; the same WILLINGNESS from every Drongo server leaves the distance to decide
+MailTransportExtrasImpl.3	MailStubConfig	match	a size's number of octal digits less one: the index into the sequence procedure 0 of `transport` writes
+MailTransportExtrasImpl.21	MailStubConfig	glue	frees a delivery report
+MailTransportExtrasImpl.22	MailStubConfig	match	a session's token comes first in it: `Service::read_session`
+MailTransportExtrasImpl.20	MailStubConfig	match	a new verifier for each call, so no two calls carry the same: `Service::credentials` checks it
+MailTransportExtrasImpl.18	MailStubConfig	glue	lets one process poll at a time
+MailTransportExtrasImpl.5	MailStubConfig	glue	wakes those that waited for the poll
+MailTransportExtrasImpl.9	MailStubConfig	glue	waits for the other process's poll
+MailTransportExtrasImpl.19	MailStubConfig	glue	forgets a server that failed
+MailTransportExtrasImpl.11	MailStubConfig	glue	same host, network and socket
+MailStubSvs8vs10Impl.0	MailStubConfig	glue	empty main body
+MailStubSvs8vs10Impl.1	MailStubConfig	glue	starts an Authentication conversation for a client
+MailStubSvs8vs10Impl.2	MailStubConfig	glue	ends a client's Authentication conversation
+MailStubSvs8vs10Impl.3	MailStubConfig	glue	the client's own Authentication failures as mail errors
+MailStubSvs8vs10Impl.4	MailStubConfig	glue	gives an old program the errors of the new mail interface as version 4 signals; on the wire Drongo sends version 4's own (`transport4`)
+MailStubSvs8vs10Impl.5	MailStubConfig	glue	gives a new program the errors of version 4 as the new interface's
+MailStubSvs8vs10Impl.6	MailStubConfig	match	asks the Clearinghouse for property 31 of a user and reads the servers' names, best first: the item `mail::registration` writes
+MailFormatImpl.0	MailStubConfig	glue	main body: clears the flag that lets stream errors through
+MailFormatImpl.51	MailStubConfig	match	no stream is an error, else the first level of `DecodeInternal`: `Heading::decode` always has bytes
+MailFormatImpl.52	MailStubConfig	match	no stream is an error, else the first level of `EncodeInternal`: `Heading::encode` writes to its own buffer
+MailFormatImpl.8	MailStubConfig	glue	frees a heading's three groups
+MailFormatImpl.19	MailStubConfig	glue	allocates empty slots for the second group's attributes
+MailFormatImpl.24	MailStubConfig	glue	allocates slots of type -1 for the users' attributes
+MailFormatImpl.7	MailStubConfig	match	a long type, then a sequence of up to 65,535 words: what `Heading::encode` writes and `heading_attributes_of` reads
+MailFormatImpl.34	MailStubConfig	match	attribute 16 is one Courier BOOLEAN; Drongo passes it on unread and `from_new` names it in the too-complex line
+MailFormatImpl.42	MailStubConfig	match	attribute 14 is one word; `from_new` reads it as a word
+MailFormatImpl.29	MailStubConfig	differs	attribute 17 is a sequence of at most one word; Drongo hands it on without checking the count
+MailFormatImpl.37	MailStubConfig	match	attribute 15 is one word, passed on as posted
+MailFormatImpl.9	MailStubConfig	match	attributes 11 and 12 are a long, passed on as posted
+MailFormatImpl.3	MailStubConfig	match	a message ID is an RName, then a string: `MessageId` in from_new.rs reads the two in this order
+MailFormatImpl.13	MailStubConfig	differs	attributes 8 and 9 hold at most 100 message IDs; Drongo is only the carrier and passes longer lists on
+MailFormatImpl.2	MailStubConfig	match	the count of attributes and of headings is one word, the first of `Heading::encode`
+MailFormatImpl.22	MailStubConfig	glue	drops the unused slots of the second group after decoding
+MailFormatImpl.23	MailStubConfig	glue	drops the unused slots of the users' attributes after decoding
+MailFormatImpl.27	MailStubConfig	glue	allocates cleared records for the forwarded messages
+MailFormatImpl.20	MailStubConfig	glue	maps scratch memory in three growing sizes for the forwarded headings; the largest sets their greatest length only in the client
+MailFormatImpl.46	MailStubConfig	match	counts the attributes that hold something, as `Heading::encode` counts the ones it pushed
+MailFormatImpl.18	MailStubConfig	differs	over 150 attributes is an error to SDS's client; `Heading::decode` shows what the first 150 say
+MailFormatImpl.4	MailStubConfig	match	a forwarded message's own body parts are a sequence of words: `read_forwarded` reads them so
+MailFormatImpl.10	MailStubConfig	match	a CHOICE of nothing (0) or the word of the heading it was forwarded in (1): `read_forwarded` reads both
+MailFormatImpl.47	MailStubConfig	match	an attribute's type is a long cardinal, written by `Writer::long`
+MailFormatImpl.25	MailStubConfig	differs	a second-group value that can't be read is dropped with a warning; Drongo's terminal shows none of these attributes and mail clients get the bytes
+MailFormatImpl.26	MailStubConfig	fixed	a primary value that can't be read becomes empty; Drongo kept the names before the break (test a_heading_shows_every_name_of_a_long_list_and_none_of_a_broken_one)
+MailFormatImpl.21	MailStubConfig	differs	an unknown attribute is kept for the client; `Heading::decode` steps over it since the terminal has no use for it
+MailFormatImpl.17	MailStubConfig	match	the count, then the primary, second-group and users' attributes; Drongo writes primary ones only, in that place
+MailFormatImpl.15	MailStubConfig	glue	frees one attribute of the second group by its type
+MailFormatImpl.30	MailStubConfig	glue	frees the second group's list
+MailFormatImpl.31	MailStubConfig	glue	frees one attribute's words
+MailFormatImpl.32	MailStubConfig	glue	frees the names, subject and message IDs
+MailFormatImpl.6	MailStubConfig	glue	unmaps the scratch memory
+MailFormatImpl.5	MailStubConfig	glue	frees a message ID's name and string
+MailFormatImpl.16	MailStubConfig	glue	frees a list of message IDs
+MailFormatImpl.36	MailStubConfig	glue	frees the users' attributes
+MailFormatImpl.11	MailStubConfig	glue	allocates words from the caller's zone
+MailFormatImpl.38	MailStubConfig	match	one attribute off the stream, its value set aside by length: the loop of `Heading::decode` does the same
+MailFormatImpl.39	MailStubConfig	glue	allocates the record for a second-group type
+MailFormatImpl.40	MailStubConfig	match	the second group is 6, 8, 9, 11, 12, 14 to 20; `mod heading` in src/mail.rs has the same numbers for those Drongo names
+MailFormatImpl.28	MailStubConfig	match	the primary group is 1 to 5, 7, 10 and 13, as numbered in `mod heading`
+MailFormatImpl.35	MailStubConfig	match	a count, then for each message envelope, heading, body parts and parent, in the order of `read_forwarded`
+MailFormatImpl.43	MailStubConfig	match	a forwarded message's envelope is an ordinary list of envelope items: `read_forwarded` reads it as one
+MailFormatImpl.44	MailStubConfig	differs	over 500 forwarded headings is an error in the writing client; Drongo never composes a forwarded message
+MailFormatImpl.45	MailStubConfig	differs	writes a forwarded message's envelope as items; only composing clients do, Drongo does not
+MailFormatImpl.1	MailStubConfig	match	type, length in words, value: the closing loop of `Heading::encode`
+MailFormatImpl.41	MailStubConfig	differs	attribute 20's type, its length in words with the count, then the headings; nothing in Drongo writes attribute 20
+MailFormatImpl.14	MailStubConfig	fixed	the whole value becomes empty, a list of names too (test a_heading_shows_every_name_of_a_long_list_and_none_of_a_broken_one)
+MailFormatImpl.49	MailStubConfig	match	1 to 5, 7, 10, 13 primary, 6, 8, 9, 11, 12, 14 to 20 second group, the rest users': `from_new` counts 1 to 20 as known
+MailFormatImpl.12	MailStubConfig	match	the form of each second-group type, as the numbers in the comments of `from_new` take them
+MailFormatImpl.48	MailStubConfig	differs	cuts attribute 19 to 2,000 bytes on writing; Drongo composes none of these attributes
+MailFormatImpl.50	MailStubConfig	fixed	13, 5, 3, 4, 7, 2, 10, 1 and none that is empty (test a_heading_leaves_out_what_is_empty_and_lists_replies_first_as_sds_does)
+MailFormatImpl.33	MailStubConfig	differs	users' attributes last; Drongo composes none
+InbasketExtrasImpl.0	MailStubConfig	glue	main body: counts of local, expedited and Courier calls
+InbasketExtrasImpl.7	MailStubConfig	match	session, anchor and state out of procedure 5's results: `inbasket`, and the connection is kept
+InbasketExtrasImpl.6	MailStubConfig	match	new and total from procedure 7, on a connection of its own or expedited: `inbasket`
+InbasketExtrasImpl.11	MailStubConfig	match	a long, the mailbox's size, from procedure 9: `inbasket`
+InbasketExtrasImpl.5	MailStubConfig	match	procedure 4, then the connection closes: `inbasket`
+InbasketExtrasImpl.13	MailStubConfig	match	new and total from procedure 6 of a session: `inbasket`
+InbasketExtrasImpl.12	MailStubConfig	match	envelope, status and index from procedure 2 of `inbasket`; one flag bit is kept for each body part; 11.2 fetches the body of a kind 4 message at once
+InbasketExtrasImpl.3	MailStubConfig	match	the parts asked for, in one stream: procedure 8 of `inbasket`
+InbasketExtrasImpl.15	MailStubConfig	glue	reads the parts' stream from the server
+InbasketExtrasImpl.9	MailStubConfig	match	range, known or not, user status: procedure 0 of `inbasket`
+InbasketExtrasImpl.10	MailStubConfig	match	index and pairs, answered with whether the message went: procedure 3 of `inbasket`
+InbasketExtrasImpl.14	MailStubConfig	match	a range: procedure 1 of `inbasket`
+InbasketExtrasImpl.8	MailStubConfig	glue	frees an envelope and its body part flags
+InbasketExtrasImpl.1	MailStubConfig	match	MailCheck and MailPoll go expedited first and over Courier when the answer is OtherError 0: `inbasket_needs_courier`
+InbasketExtrasImpl.2	MailStubConfig	match	only a Logon's result holds a session: `Service::write_session`
+InbasketExtrasImpl.4	MailStubConfig	match	each of the ten procedures carries a new verifier, a session's or a name's: `Service::read_session` and `credentials` read it where it stands
 MSPatternsImpl.0	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
 MSPatternsImpl.6	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
 MSPatternsImpl.3	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
@@ -1414,42 +1414,42 @@ MSPatternsImpl.8	MailStubConfig	todo	module read: the mail stub's copy of Patter
 MSPatternsImpl.7	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
 MSPatternsImpl.4	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
 MSPatternsImpl.5	MailStubConfig	todo	module read: the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
-MailStreamImpl.0	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.15	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.3	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.10	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.13	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.6	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.8	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.4	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.7	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.1	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.5	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.38	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.30	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.14	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.19	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.32	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.22	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.29	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.26	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.20	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.12	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.17	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.23	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.36	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.16	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.9	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.25	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.24	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.21	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.27	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.31	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.33	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.28	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.37	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.34	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.35	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.18	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.2	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.11	MailStubConfig	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
+MailStreamImpl.0	MailStubConfig	glue	main body: the client's heap
+MailStreamImpl.15	MailStubConfig	match	each old recipient becomes an RName with its place in the list and a report wanted: Drongo's version 4 post does the same in src/xns/mail/old.rs
+MailStreamImpl.3	MailStubConfig	match	old names become RNames in order: `rname_list` in src/mail/old.rs
+MailStreamImpl.10	MailStubConfig	glue	deletes the connection and frees the stream
+MailStreamImpl.13	MailStubConfig	glue	one long by the caller's description
+MailStreamImpl.6	MailStubConfig	match	any word but 0 is true, as `Reader::bool` reads it
+MailStreamImpl.8	MailStubConfig	match	two words, the high one first: `Reader::long`
+MailStreamImpl.4	MailStubConfig	glue	aborts an unfinished connection and frees the stream
+MailStreamImpl.7	MailStubConfig	differs	the old reader takes serialized versions 2 and 3 and steps over the attributes; `to_new` keeps them and writes version 2
+MailStreamImpl.1	MailStubConfig	match	version 2 and no attributes before a body without its own: `Tree::default` with `write_file`
+MailStreamImpl.5	MailStubConfig	match	the forms of the nine old attributes: four lists of names, three strings, two longs; `attributes_of` in from_new.rs writes the same
+MailStreamImpl.38	MailStubConfig	differs	at most 500 names in an old list; Drongo reads the first 500 of more
+MailStreamImpl.30	MailStubConfig	match	each of the old attributes in turn, in the order given: `write_attributes`
+MailStreamImpl.14	MailStubConfig	match	4674, 4677, 4672, 4690, 4687, 9, 4676, 16, 17: `mod attr` in src/mail/old.rs; riding in a new heading 16 and 17 are 116 and 117
+MailStreamImpl.19	MailStubConfig	glue	frees the converted heading
+MailStreamImpl.32	MailStubConfig	glue	frees the name and the string of a message ID
+MailStreamImpl.22	MailStubConfig	match	each refused recipient's own name with its old reason, in the order refused: the version 4 post's answer
+MailStreamImpl.29	MailStubConfig	glue	a stream that puts empty attributes before the body
+MailStreamImpl.26	MailStubConfig	match	0 and 1 become 0, 2 stays 2, 3 becomes 6, 4 stays 4: `old_reason` in src/xns/mail/old.rs
+MailStreamImpl.20	MailStubConfig	glue	steps over the attributes before the first bytes are read
+MailStreamImpl.12	MailStubConfig	glue	writes empty attributes before the first bytes
+MailStreamImpl.17	MailStubConfig	glue	writes empty attributes for a body without bytes
+MailStreamImpl.23	MailStubConfig	match	message ID, authorizing, to, cc, reply-to, in reply to, subject, then 116 and 117 when not 0 and not all ones: `to_new`
+MailStreamImpl.36	MailStubConfig	differs	the sender's name and the time as text; Drongo's server gives its own message number as the text, unique as well
+MailStreamImpl.16	MailStubConfig	match	blocks of words with a last flag, then whether the last byte counts: `read_content`
+MailStreamImpl.9	MailStubConfig	glue	a stream that packs and unpacks the blocks of a serialized file
+MailStreamImpl.25	MailStubConfig	match	whole words go out in a block that isn't the last, an odd byte is held back: `write_content` makes the same blocks from bytes it has together
+MailStreamImpl.24	MailStubConfig	match	the last block, whether its last byte counts, and no children: `write_content` and the 0 of `write_tree`
+MailStreamImpl.21	MailStubConfig	match	the nine old attributes by kind, the later of two winning: `decode` in src/mail/old.rs
+MailStreamImpl.27	MailStubConfig	differs	the older client's Retrieve: logs on, takes the envelope and note, gives the file to its caller; only programs in one image with it use it
+MailStreamImpl.31	MailStubConfig	glue	frees the envelope and the note after Retrieve
+MailStreamImpl.33	MailStubConfig	differs	hands the retrieved file to the caller as a stream without its attributes; Drongo is the server here
+MailStreamImpl.28	MailStubConfig	differs	the older client's Send: finds a Mail Service, posts and lists who couldn't be served; Drongo's own mail is put in by `Store::post`
+MailStreamImpl.37	MailStubConfig	differs	writes the heading as the first body part of a post; the server receives it
+MailStreamImpl.34	MailStubConfig	differs	writes the caller's file as a body part of a post; the server receives it
+MailStreamImpl.35	MailStubConfig	glue	frees the note, the parts and the heading after Send
+MailStreamImpl.18	MailStubConfig	differs	lets the client put a file's attributes before its bytes, once and first; the server receives them
+MailStreamImpl.2	MailStubConfig	match	0 or 1 as a word: `Writer::bool`
+MailStreamImpl.11	MailStubConfig	match	the high word first: `Writer::long`

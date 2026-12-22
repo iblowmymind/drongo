@@ -527,3 +527,13 @@ fn what_an_old_mail_service_has_no_form_for_goes_back_to_its_sender() {
     let got = mail_of(&s, "Tom Sawyer").pop().unwrap();
     assert_eq!(read_report(&got).1, Kind::Other { good: Vec::new(), bad: vec![(name("John Smith"), 5, 8)] });
 }
+
+/// `EncodeReport` quotes the envelope without the internal items, which a
+/// poster may have given.
+#[test]
+fn a_report_quotes_no_items_that_are_only_for_mail_services() {
+    let m = crate::mail::Message { id: 1, posted: 0, originator: name("Tom Sawyer").to_string(), contents_type: 4, optional: super::super::sequence(&[7, 8, 12, 14].map(|kind| (kind, vec![0, 0]))), parts: Vec::new() };
+    let quoted = super::super::quoted_envelope(&name("Mail"), &m);
+    let kinds: Vec<u32> = items(&quoted).into_iter().map(|(kind, _)| kind).collect();
+    assert_eq!(kinds, [0, 1, 2, 3, 4, 5, 14]);
+}

@@ -58,6 +58,9 @@ pub const OLD_STANDARD_MESSAGE: u32 = 0;
 pub const SERIALIZED_VERSION: u32 = 2;
 /// BodyType for a message that is only its note.
 pub const EMPTY_BODY: u32 = 4;
+/// The type of the one body part that holds an old message whose contents
+/// are not a standard message's (`OldEnvelopeAndContentsToNew`).
+pub const WHOLE_CONTENTS: u32 = u32::MAX;
 /// Body part types for files (MailFormat 3).
 const VP_FOLDER: u32 = 1;
 const VP_DOCUMENT: u32 = 3;
@@ -189,11 +192,12 @@ fn words_of(v: &[u8]) -> Reader<'_> {
     Reader::new(v)
 }
 
-/// An old NAME.LIST (plain Clearinghouse names) as "o:d:g" strings.
+/// An old NAME.LIST (plain Clearinghouse names) as "o:d:g" strings; one
+/// that ends early is as if it were not there (`NilAttribute`).
 fn names(v: &[u8]) -> Vec<String> {
     let mut r = words_of(v);
-    let n = r.word().map_or(0, usize::from).min(MAX_NAMES);
-    (0..n).map_while(|_| crate::chs::Name::read(&mut r).ok().map(|n| n.to_string())).collect()
+    let n = r.word().unwrap_or(0);
+    (0..n).map(|_| crate::chs::Name::read(&mut r).map(|n| n.to_string())).collect::<Result<_, _>>().unwrap_or_default()
 }
 
 fn name_list(names: &[String]) -> Vec<u8> {

@@ -1,166 +1,166 @@
 # function	copies	status	note
-RNameImpl.RNameImpl	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.AppendGatewayRName	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.AppendString	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.AppendMajor	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.AppendMinor	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.AppendRName	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.ClearRName	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.ClearRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.CompareRNames	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
-RNameImpl.Match	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
-RNameImpl.CopyXName	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.CopyRName	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.CopyRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreeGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreeOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreePersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreeRName	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreeRNameList	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreeRNameListDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.FreeRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.GatewayRNameToXString	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.GetRNameType	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.MakeGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.MakeOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.MakePersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.MakeRName	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.MakeRNameList	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.MakeRNameListDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.MakeRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.XNameFromRName	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.RNameFromXName	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.RNameToXString	sds14,sds12~	fixed	src/mail/rname.rs
-RNameImpl.DescribeRName	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.DescribeRNameList	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.DescribeRNameArray	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.CompareGWSpecificInfo	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
-RNameImpl.ComparePersonal	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
-RNameImpl.CopyGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.CopyOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.CopyPersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.DescribeGatewayRecord	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.DescribeGWSpecificInfo	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.DescribeReaderBodyArray	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.DescribePersonalRecord	sds14	match	src/mail/rname.rs
-RNameImpl.DescribeOrgUnits	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.DescribeOrgUnitsArray	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.NullDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
-MailTransportImpl.MailTransportImpl	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.Post	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.CleanUp	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.myProc	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.GetServer	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.Logon	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.RetrieveEnvelope	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.RetrieveContent	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.myProc#2	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.AbortRetrieval	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.Logoff	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.MailPoll	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.ClearEnvelope	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.ClearInvalidNameList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.CopyInvalidNameList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.FreeRecipientList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.FreeLocations	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.GetLocations	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.GetPostingSlot	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.SetPostingSlot	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.ServerPollBroadcast	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.NextRing	sds14,sds12	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.ResponseProc	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.DoServerPollBroadcast	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.DoDirectServerPoll	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.InspectPollResponse	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.DirectServerPoll	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.GetServerCache	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.SetServerCache	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.Call	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.EncodeList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.IsOld	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.RefreshCache	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.InspectPollResponse#2	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.ComputeIndex	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.FreeReport	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.GetToken	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.NewVerifier	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.ShouldIDoRefresh	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.RefreshCompleted	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.WaitForRefresh	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.PurgeCache	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.GetCacheEntry	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-MailTransportImpl.IsEqual	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
-InbasketImpl.InbasketImpl	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.Logon	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.MailPoll	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.GetSize	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.Logoff	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.MailCheck	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.RetrieveEnvelope	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.RetrieveBodyParts	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.myProc	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.ChangeMessageStatus	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.ChangeBodyPartsStatus	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.Delete	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.FreeInbasketEnvelope	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.Call	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.GetToken	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-InbasketImpl.NewVerifier	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
-MailFormatImpl.MailFormatImpl	sds14,sds12	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.Decode	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.Encode	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.CreateOtherDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.CreateUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeValueArrayProc	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeBoolean	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeImportance	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeImmutable	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeImmutArray	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeSensitivity	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeTime	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeUniqueMessageID	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeUniqueMessageIDList	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescrUMIListArray	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.ShrinkOtherDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.ShrinkUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.AllocateHeadings	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.AllocateScratchMap	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.CalculateNumberOfAtt	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DecodeInternal	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeAssociatedBodyParts	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeBPIArray	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeIndexOfParentHeading	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DescribeLC	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DeserializeDefinedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DeserializePrimaryAttribute	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DeserializeUserDefinedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.EncodeInternal	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeDefinedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeEncodedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreePrimaryAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeScratchMap	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeUniqueMessageID	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeUniqueMessageIDList	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.FreeUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.GetEncodedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.GetDefinedAttributeRecord	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.GetDefinedType	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.GetPrimaryType	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.InputForwardedHeadings	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.DecodeEnvelope	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.OutputForwardedHeadings	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.EncodeEnvelope	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.OutputAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.RealOutputOfForwardedHeadings	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.ReplaceWithNullPrimaryValue	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.SelectAttGroup	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.SelectParameters	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.SerializeDefinedAttributes	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.SerializePrimaryAttributes	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-MailFormatImpl.SerializeUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+RNameImpl.RNameImpl	sds14,sds12~	glue	main body: the three characters colon, semicolon and quote, which `Fields` has written out
+RNameImpl.AppendGatewayRName	sds14,sds12~	fixed	country, administration, private, organization, units, then the surname before the rest of a person's name, then each pair: `Display for Gateway` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.AppendString	sds14,sds12~	fixed	a quote goes before a colon, a semicolon or a quote: `Fields::append` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.AppendMajor	sds14,sds12~	fixed	an empty field only owes one more colon: `Fields::major` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.AppendMinor	sds14,sds12~	fixed	an empty part owes a semicolon, the last part of a field owes the next one a colon: `Fields::minor` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.AppendRName	sds14,sds12~	fixed	a Clearinghouse name as itself, else the gateway name: `Display for RName` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.ClearRName	sds14,sds12~	glue	frees a name's strings by its record
+RNameImpl.ClearRNameRecord	sds14,sds12~	glue	frees each string and keeps the empty record
+RNameImpl.CompareRNames	sds14,sds12~	match	object, domain, organization, or every field of a gateway name; its one caller, the queue reader, meets only Clearinghouse names in Drongo, compared as `chs::Name` compares
+RNameImpl.Match	sds14,sds12~	match	compares two strings by the Clearinghouse's pattern rules, any case: `chs::matches`
+RNameImpl.CopyXName	sds14,sds12~	glue	copies a Clearinghouse name into a new record
+RNameImpl.CopyRName	sds14,sds12~	glue	copies a name into newly allocated storage
+RNameImpl.CopyRNameRecord	sds14,sds12~	glue	copies string by string, a null name stays null
+RNameImpl.FreeGWSpecificInfo	sds14,sds12~	glue	frees the pairs of a gateway name
+RNameImpl.FreeOrgUnits	sds14,sds12~	glue	frees the units of a gateway name
+RNameImpl.FreePersonalRecord	sds14,sds12~	glue	frees the one or four strings of a person's name
+RNameImpl.FreeRName	sds14,sds12~	glue	frees a name and its storage
+RNameImpl.FreeRNameList	sds14,sds12~	glue	frees a list and its storage
+RNameImpl.FreeRNameListDesc	sds14,sds12~	glue	frees each name of a list
+RNameImpl.FreeRNameRecord	sds14,sds12~	glue	frees by kind, but not the shared empty name
+RNameImpl.GatewayRNameToXString	sds14,sds12~	fixed	up to 1,024 characters as text: `Display for Gateway` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.GetRNameType	sds14,sds12~	match	the two kinds 0 and 1, any other an error: `RName::read`
+RNameImpl.MakeGWSpecificInfo	sds14,sds12~	glue	allocates empty pairs
+RNameImpl.MakeOrgUnits	sds14,sds12~	glue	allocates empty units
+RNameImpl.MakePersonalRecord	sds14,sds12~	glue	allocates an empty person's name of either kind
+RNameImpl.MakeRName	sds14,sds12~	glue	allocates an empty name of either kind
+RNameImpl.MakeRNameList	sds14,sds12~	glue	allocates a list, nil for none
+RNameImpl.MakeRNameListDesc	sds14,sds12~	glue	allocates the names of a list
+RNameImpl.MakeRNameRecord	sds14,sds12~	glue	allocates the 12 or 21 longs of a record
+RNameImpl.XNameFromRName	sds14,sds12~	match	a gateway name has no Clearinghouse name, which callers must be ready for: `RName::xns` gives None
+RNameImpl.RNameFromXName	sds14,sds12~	match	kind 0 around a Clearinghouse name: `RName::Xns`
+RNameImpl.RNameToXString	sds14,sds12~	fixed	a name of either kind as text: `Display for RName` (test a_gateway_name_is_shown_field_by_field_and_named_for_an_old_client)
+RNameImpl.DescribeRName	sds14,sds12~	match	kind, then three strings or the gateway record: `RName::read`; an all-empty name stands for none
+RNameImpl.DescribeRNameList	sds14,sds12~	match	a count of names, any number (SDS 65535): `Reader::count` without a limit in BeginPost
+RNameImpl.DescribeRNameArray	sds14,sds12~	match	the names after each other: the recipients' loop around `RName::read`
+RNameImpl.CompareGWSpecificInfo	sds14,sds12~	match	type and value of each pair; `Gateway` derives its comparison over `specific`
+RNameImpl.ComparePersonal	sds14,sds12~	match	same kind and the same strings; `Person` derives its comparison
+RNameImpl.CopyGWSpecificInfo	sds14,sds12~	glue	copies the pairs
+RNameImpl.CopyOrgUnits	sds14,sds12~	glue	copies the units
+RNameImpl.CopyPersonalRecord	sds14,sds12~	glue	copies the one or four strings
+RNameImpl.DescribeGatewayRecord	sds14,sds12~	match	four strings, units, person, pairs: `Gateway::read`
+RNameImpl.DescribeGWSpecificInfo	sds14,sds12~	match	at most 10 pairs: `MAX_PAIRS`
+RNameImpl.DescribeReaderBodyArray	sds14,sds12~	match	type then value of each pair: `Gateway::read` into `specific`
+RNameImpl.DescribePersonalRecord	sds14	match	kind 0 one string, kind 1 four: `Person` in `Gateway::read`
+RNameImpl.DescribeOrgUnits	sds14,sds12~	match	at most 20 units: `MAX_UNITS`, test a_gateway_name_with_too_many_units_is_malformed
+RNameImpl.DescribeOrgUnitsArray	sds14,sds12~	match	one string each: `Gateway::read` into `units`
+RNameImpl.NullDesc	sds14,sds12~	glue	is a list empty
+MailTransportImpl.MailTransportImpl	sds14	glue	main body: an empty table of the best servers for eleven sizes, which times out after 30 seconds
+MailTransportImpl.Post	sds14	match	picks a server, BeginPost, then each body part, then EndPost: `transport` procedures 1, 8 and 9 take that order
+MailTransportImpl.CleanUp	sds14,sds12~	glue	frees the encoded envelope after a post
+MailTransportImpl.myProc	sds14,sds12~	glue	writes one body part's stream to the server
+MailTransportImpl.GetServer	sds14	match	the best server of the last poll for the message's size, asked again itself first; every Drongo server says WILLINGNESS for every size
+MailTransportImpl.Logon	sds14,sds12~	match	the session out of procedure 2's results, kept with its connection: `begin_retrieval`
+MailTransportImpl.RetrieveEnvelope	sds14,sds12~	match	next envelope, or an empty one after the last, which ends the client's loop: procedure 5 of `transport`
+MailTransportImpl.RetrieveContent	sds14,sds12~	match	the contents as bulk data to a stream: procedure 4 of `transport`
+MailTransportImpl.myProc#2	sds14,sds12~	glue	reads the contents' stream from the server
+MailTransportImpl.AbortRetrieval	sds14,sds12~	match	a session call without results: procedure 3 of `transport`
+MailTransportImpl.Logoff	sds14,sds12~	match	a session call without results, then the connection closes: procedure 6 of `transport`
+MailTransportImpl.MailPoll	sds14,sds12~	match	one word, is there mail, on a connection of its own or expedited: `transport` procedure 7
+MailTransportImpl.ClearEnvelope	sds14	glue	frees an envelope's names, items and table of contents
+MailTransportImpl.ClearInvalidNameList	sds14,sds12~	glue	frees the list of refused recipients
+MailTransportImpl.CopyInvalidNameList	sds14,sds12~	glue	copies the list of refused recipients, a number and a reason each
+MailTransportImpl.FreeRecipientList	sds14,sds12~	glue	frees a list of recipients
+MailTransportImpl.FreeLocations	sds14,sds12~	glue	frees the names of a user's mailboxes
+MailTransportImpl.GetLocations	sds14	match	property 31 of a user, 2 no such user, 4 Clearinghouse down: `mail::registration` keeps that property for each mailbox
+MailTransportImpl.GetPostingSlot	sds14,sds12~	glue	gives the table of best servers
+MailTransportImpl.SetPostingSlot	sds14,sds12~	glue	sets the table of best servers
+MailTransportImpl.ServerPollBroadcast	sds14,sds12~	match	ServerPoll by broadcast to the mail socket, ring by ring: Drongo answers it through `Dispatch` on MAIL_SOCKET and stays silent when closed
+MailTransportImpl.NextRing	sds14,sds12	glue	goes on to farther networks until one has answered
+MailTransportImpl.ResponseProc	sds14,sds12~	match	reads willingness, address and server name, in that order: the results of procedure 0 in `transport`
+MailTransportImpl.DoServerPollBroadcast	sds14,sds12~	glue	one process asks, the others wait for its answer
+MailTransportImpl.DoDirectServerPoll	sds14,sds12~	glue	asks the server used last before all others
+MailTransportImpl.InspectPollResponse	sds14,sds12~	match	keeps the last server while it answers 10, the best, as WILLINGNESS says
+MailTransportImpl.DirectServerPoll	sds14,sds12~	match	the same ServerPoll over a Courier connection: `transport` procedure 0 answers it as it does a broadcast
+MailTransportImpl.GetServerCache	sds14	glue	gives the table and its age
+MailTransportImpl.SetServerCache	sds14	glue	sets the table and its age
+MailTransportImpl.Call	sds14	match	MailPoll goes expedited first and over Courier when the answer is OtherError 0: `transport_needs_courier`
+MailTransportImpl.EncodeList	sds14,sds12~	glue	joins the envelope items a program gives with the user's
+MailTransportImpl.IsOld	sds14,sds12~	glue	is a time longer ago than so many seconds
+MailTransportImpl.RefreshCache	sds14,sds12~	glue	polls all servers and keeps the best for each size
+MailTransportImpl.InspectPollResponse#2	sds14	match	a nearer server wins unless its willingness is lower: ten is the best, WILLINGNESS
+MailTransportImpl.ComputeIndex	sds14,sds12~	match	a size's number of octal digits less one: the index into the sequence procedure 0 of `transport` writes
+MailTransportImpl.FreeReport	sds14,sds12~	glue	frees a delivery report
+MailTransportImpl.GetToken	sds14,sds12~	match	a session's token comes first in it: `Service::read_session`
+MailTransportImpl.NewVerifier	sds14	match	a new verifier for each call, so no two calls carry the same: `Service::credentials` checks it
+MailTransportImpl.ShouldIDoRefresh	sds14,sds12~	glue	lets one process poll at a time
+MailTransportImpl.RefreshCompleted	sds14,sds12~	glue	wakes those that waited for the poll
+MailTransportImpl.WaitForRefresh	sds14,sds12~	glue	waits for the other process's poll
+MailTransportImpl.PurgeCache	sds14,sds12~	glue	forgets a server that failed
+MailTransportImpl.GetCacheEntry	sds14,sds12~	glue	the best server for one size
+MailTransportImpl.IsEqual	sds14,sds12~	glue	same host, network and socket
+InbasketImpl.InbasketImpl	sds14,sds12~	glue	main body: counts of local, expedited and Courier calls
+InbasketImpl.Logon	sds14,sds12~	match	session, anchor and state out of procedure 5's results: `inbasket`, and the connection is kept
+InbasketImpl.MailPoll	sds14,sds12~	match	new and total from procedure 7, on a connection of its own or expedited: `inbasket`
+InbasketImpl.GetSize	sds14,sds12~	match	a long, the mailbox's size, from procedure 9: `inbasket`
+InbasketImpl.Logoff	sds14,sds12~	match	procedure 4, then the connection closes: `inbasket`
+InbasketImpl.MailCheck	sds14,sds12~	match	new and total from procedure 6 of a session: `inbasket`
+InbasketImpl.RetrieveEnvelope	sds14	match	envelope, status and index from procedure 2 of `inbasket`; one flag bit is kept for each body part; 11.2 fetches the body of a kind 4 message at once
+InbasketImpl.RetrieveBodyParts	sds14	match	the parts asked for, in one stream: procedure 8 of `inbasket`
+InbasketImpl.myProc	sds14,sds12~	glue	reads the parts' stream from the server
+InbasketImpl.ChangeMessageStatus	sds14,sds12~	match	range, known or not, user status: procedure 0 of `inbasket`
+InbasketImpl.ChangeBodyPartsStatus	sds14,sds12~	match	index and pairs, answered with whether the message went: procedure 3 of `inbasket`
+InbasketImpl.Delete	sds14,sds12~	match	a range: procedure 1 of `inbasket`
+InbasketImpl.FreeInbasketEnvelope	sds14,sds12~	glue	frees an envelope and its body part flags
+InbasketImpl.Call	sds14	match	MailCheck and MailPoll go expedited first and over Courier when the answer is OtherError 0: `inbasket_needs_courier`
+InbasketImpl.GetToken	sds14,sds12~	match	only a Logon's result holds a session: `Service::write_session`
+InbasketImpl.NewVerifier	sds14	match	each of the ten procedures carries a new verifier, a session's or a name's: `Service::read_session` and `credentials` read it where it stands
+MailFormatImpl.MailFormatImpl	sds14,sds12	glue	main body: clears the flag that lets stream errors through
+MailFormatImpl.Decode	sds14,sds12~	match	no stream is an error, else the first level of `DecodeInternal`: `Heading::decode` always has bytes
+MailFormatImpl.Encode	sds14,sds12~	match	no stream is an error, else the first level of `EncodeInternal`: `Heading::encode` writes to its own buffer
+MailFormatImpl.FreeAttributes	sds14,sds12~	glue	frees a heading's three groups
+MailFormatImpl.CreateOtherDefinedAttributes	sds14,sds12~	glue	allocates empty slots for the second group's attributes
+MailFormatImpl.CreateUserDefinedAttributes	sds14,sds12~	glue	allocates slots of type -1 for the users' attributes
+MailFormatImpl.DescribeAttribute	sds14,sds12~	match	a long type, then a sequence of up to 65,535 words: what `Heading::encode` writes and `heading_attributes_of` reads
+MailFormatImpl.DescribeValueArrayProc	sds14,sds12~	match	the words of an attribute's value as they are, `Reader::words`
+MailFormatImpl.DescribeBoolean	sds14,sds12~	match	attribute 16 is one Courier BOOLEAN; Drongo passes it on unread and `from_new` names it in the too-complex line
+MailFormatImpl.DescribeImportance	sds14,sds12~	match	attribute 14 is one word; `from_new` reads it as a word
+MailFormatImpl.DescribeImmutable	sds14,sds12~	differs	attribute 17 is a sequence of at most one word; Drongo hands it on without checking the count
+MailFormatImpl.DescribeImmutArray	sds14,sds12~	differs	the word of attribute 17, handed on unread by Drongo
+MailFormatImpl.DescribeSensitivity	sds14,sds12~	match	attribute 15 is one word, passed on as posted
+MailFormatImpl.DescribeTime	sds14,sds12~	match	attributes 11 and 12 are a long, passed on as posted
+MailFormatImpl.DescribeUniqueMessageID	sds14,sds12~	match	a message ID is an RName, then a string: `MessageId` in from_new.rs reads the two in this order
+MailFormatImpl.DescribeUniqueMessageIDList	sds14,sds12~	differs	attributes 8 and 9 hold at most 100 message IDs; Drongo is only the carrier and passes longer lists on
+MailFormatImpl.DescrUMIListArray	sds14,sds12~	differs	each ID of attributes 8 and 9 by the message ID describer; a carrier doesn't take them apart
+MailFormatImpl.ShrinkOtherDefinedAttributes	sds14,sds12~	glue	drops the unused slots of the second group after decoding
+MailFormatImpl.ShrinkUserDefinedAttributes	sds14,sds12~	glue	drops the unused slots of the users' attributes after decoding
+MailFormatImpl.AllocateHeadings	sds14,sds12~	glue	allocates cleared records for the forwarded messages
+MailFormatImpl.AllocateScratchMap	sds14,sds12~	glue	maps scratch memory in three growing sizes for the forwarded headings; the largest sets their greatest length only in the client
+MailFormatImpl.CalculateNumberOfAtt	sds14	match	counts the attributes that hold something, as `Heading::encode` counts the ones it pushed
+MailFormatImpl.DecodeInternal	sds14,sds12~	differs	over 150 attributes is an error to SDS's client; `Heading::decode` shows what the first 150 say
+MailFormatImpl.DescribeAssociatedBodyParts	sds14,sds12~	match	a forwarded message's own body parts are a sequence of words: `read_forwarded` reads them so
+MailFormatImpl.DescribeBPIArray	sds14,sds12~	match	each body part's number is one word in `Forwarded::parts`
+MailFormatImpl.DescribeIndexOfParentHeading	sds14,sds12~	match	a CHOICE of nothing (0) or the word of the heading it was forwarded in (1): `read_forwarded` reads both
+MailFormatImpl.DescribeLC	sds14,sds12~	match	an attribute's type is a long cardinal, written by `Writer::long`
+MailFormatImpl.DeserializeDefinedAttribute	sds14,sds12~	differs	a second-group value that can't be read is dropped with a warning; Drongo's terminal shows none of these attributes and mail clients get the bytes
+MailFormatImpl.DeserializePrimaryAttribute	sds14	fixed	a primary value that can't be read becomes empty; Drongo kept the names before the break (test a_heading_shows_every_name_of_a_long_list_and_none_of_a_broken_one)
+MailFormatImpl.DeserializeUserDefinedAttribute	sds14,sds12~	differs	an unknown attribute is kept for the client; `Heading::decode` steps over it since the terminal has no use for it
+MailFormatImpl.EncodeInternal	sds14,sds12~	match	the count, then the primary, second-group and users' attributes; Drongo writes primary ones only, in that place
+MailFormatImpl.FreeDefinedAttribute	sds14,sds12~	glue	frees one attribute of the second group by its type
+MailFormatImpl.FreeDefinedAttributes	sds14,sds12~	glue	frees the second group's list
+MailFormatImpl.FreeEncodedAttribute	sds14,sds12~	glue	frees one attribute's words
+MailFormatImpl.FreePrimaryAttributes	sds14,sds12~	glue	frees the names, subject and message IDs
+MailFormatImpl.FreeScratchMap	sds14,sds12~	glue	unmaps the scratch memory
+MailFormatImpl.FreeUniqueMessageID	sds14,sds12~	glue	frees a message ID's name and string
+MailFormatImpl.FreeUniqueMessageIDList	sds14,sds12~	glue	frees a list of message IDs
+MailFormatImpl.FreeUserDefinedAttributes	sds14,sds12~	glue	frees the users' attributes
+MailFormatImpl.GetEncodedAttribute	sds14,sds12~	match	one attribute off the stream, its value set aside by length: the loop of `Heading::decode` does the same
+MailFormatImpl.GetDefinedAttributeRecord	sds14,sds12~	glue	allocates the record for a second-group type
+MailFormatImpl.GetDefinedType	sds14,sds12~	match	the second group is 6, 8, 9, 11, 12, 14 to 20; `mod heading` in src/mail.rs has the same numbers for those Drongo names
+MailFormatImpl.GetPrimaryType	sds14,sds12~	match	the primary group is 1 to 5, 7, 10 and 13, as numbered in `mod heading`
+MailFormatImpl.InputForwardedHeadings	sds14	match	a count, then for each message envelope, heading, body parts and parent, in the order of `read_forwarded`
+MailFormatImpl.DecodeEnvelope	sds14,sds12~	match	a forwarded message's envelope is an ordinary list of envelope items: `read_forwarded` reads it as one
+MailFormatImpl.OutputForwardedHeadings	sds14,sds12~	differs	over 500 forwarded headings is an error in the writing client; Drongo never composes a forwarded message
+MailFormatImpl.EncodeEnvelope	sds14,sds12~	differs	writes a forwarded message's envelope as items; only composing clients do, Drongo does not
+MailFormatImpl.OutputAttribute	sds14,sds12~	match	type, length in words, value: the closing loop of `Heading::encode`
+MailFormatImpl.RealOutputOfForwardedHeadings	sds14,sds12~	differs	attribute 20's type, its length in words with the count, then the headings; nothing in Drongo writes attribute 20
+MailFormatImpl.ReplaceWithNullPrimaryValue	sds14,sds12~	fixed	the whole value becomes empty, a list of names too (test a_heading_shows_every_name_of_a_long_list_and_none_of_a_broken_one)
+MailFormatImpl.SelectAttGroup	sds14,sds12~	match	1 to 5, 7, 10, 13 primary, 6, 8, 9, 11, 12, 14 to 20 second group, the rest users': `from_new` counts 1 to 20 as known
+MailFormatImpl.SelectParameters	sds14	match	the form of each second-group type, as the numbers in the comments of `from_new` take them
+MailFormatImpl.SerializeDefinedAttributes	sds14	differs	cuts attribute 19 to 2,000 bytes on writing; Drongo composes none of these attributes
+MailFormatImpl.SerializePrimaryAttributes	sds14	fixed	13, 5, 3, 4, 7, 2, 10, 1 and none that is empty (test a_heading_leaves_out_what_is_empty_and_lists_replies_first_as_sds_does)
+MailFormatImpl.SerializeUserDefinedAttributes	sds14,sds12~	differs	users' attributes last; Drongo composes none
 XPatternsImpl.XPatternsImpl	sds14,sds12	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
 XPatternsImpl.MatchPatternAndLiteralStrings	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
 XPatternsImpl.MatchPart	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
@@ -219,71 +219,71 @@ InbasketCourierImpl.DescribeXName	sds14,sds12~	match	A name's three parts as str
 InbasketCourierImpl.DescribeState	sds14,sds12~	match	Two words: new messages, then all; `Service::state`. 11.2 has one routine for this and for a message's status
 InbasketCourierImpl.DescribeBoolList	sds14,sds12~	match	Up to 500 Booleans; a message has no more parts than MAX_PARTS
 InbasketCourierImpl.DescribeBooleanArray	sds14,sds12~	glue	Goes through the Booleans
-MailTransportEnvelopeFormatImpl.MailTransportEnvelopeFormatImpl	sds14,sds12	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DecodeReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DecodeVariantEnvelope	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.EncodeReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.EncodeVariantEnvelope	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.EncodeOtherDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.EncodeUserDefinedItems	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.FreeEncodedList	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.FreeVariantEnvelope	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.SizeOfVariantEnvelope	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.CreateOtherDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeConverted	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeConvertItemArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribePostmark	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribePriority	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeTableOfContents	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeTOCArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeTransportOptions	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeX400SpecificReportInformation	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeX400InfoArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.GetX400SpecificInfo	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.FreeX400Info	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.CreateUserDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DecodeUserDefinedItem	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.LookupInternalItem	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.LookupOtherDefinedItem	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.LookupPrimaryItem	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.MakeDefinedItemRecord	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.SelectItemGroup	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.ShrinkOtherDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.ShrinkUserDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.CalculateNumberOfItems	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.EncodeInternalItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.EncodePrimaryItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.GetDefinedItemType	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.GetTransportEnvelope	sds14,sds12	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.SizeOfReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeDeliveredRecipientList	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeDelRecipArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeDeliveryReport	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeFate	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeInternalReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeLongCardinal	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeNonDeliveredRecipientList	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeNonDelRecArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeTableOfContentsEntry	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeX400ReportItem	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailTransportEnvelopeFormatImpl.DescribeX400RIArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
-MailStubDispatcherImpl.MailStubDispatcherImpl	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.CallWithSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.CallWithoutSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.ExpediteCall	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.ExpeditedReponseProc	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.ProvideErrorArgs	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.DeleteSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.LocalPostingSlot	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.MakeConversation	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.LocalCalls	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.AllowLocalCalls	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.DisallowLocalCalls	sds14,sds12	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.RegisterLocalDispatcher	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.GetLocalDispatcher	sds14	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.MapAuthError	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.AcquireSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MailStubDispatcherImpl.ReleaseSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailTransportEnvelopeFormatImpl.MailTransportEnvelopeFormatImpl	sds14,sds12	glue	empty main body
+MailTransportEnvelopeFormatImpl.DecodeReport	sds14,sds12~	match	item 6 is the quoted envelope, then the fate, then the kind of report: `Report::read`
+MailTransportEnvelopeFormatImpl.DecodeVariantEnvelope	sds14,sds12~	match	items in any order, each by its group; a mail server's `read_forwarded` and an old client's `from_new` take them likewise and pass over what they do not know
+MailTransportEnvelopeFormatImpl.EncodeReport	sds14,sds12~	fixed	the quoted envelope keeps only the items clients may see: `quoted_envelope` (test a_report_quotes_no_items_that_are_only_for_mail_services)
+MailTransportEnvelopeFormatImpl.EncodeVariantEnvelope	sds14,sds12~	match	items 0 to 5, then the optional ones: `envelope_items`; Drongo keeps the poster's order where SDS puts the user's own last
+MailTransportEnvelopeFormatImpl.EncodeOtherDefinedItems	sds14,sds12~	match	items 6, 9 to 11 and 13 to 16 are written back as given: `envelope_items` copies their words
+MailTransportEnvelopeFormatImpl.EncodeUserDefinedItems	sds14	match	an item of any other type keeps its words: `envelope_items`
+MailTransportEnvelopeFormatImpl.FreeEncodedList	sds14,sds12~	glue	frees each item's words and the list
+MailTransportEnvelopeFormatImpl.FreeVariantEnvelope	sds14,sds12~	glue	frees an envelope with or without its internal part
+MailTransportEnvelopeFormatImpl.SizeOfVariantEnvelope	sds14	glue	words an envelope takes when written, three more for each item; a Vec grows by itself
+MailTransportEnvelopeFormatImpl.CreateOtherDefinedItems	sds14,sds12~	glue	allocates a list of item pointers
+MailTransportEnvelopeFormatImpl.DescribeConverted	sds14,sds12~	match	item 15, at most ten words; Drongo passes it on by its length
+MailTransportEnvelopeFormatImpl.DescribeConvertItemArray	sds14,sds12~	glue	the words of item 15
+MailTransportEnvelopeFormatImpl.DescribePostmark	sds14,sds12~	match	an RName and the time: item 0 of `envelope_items`
+MailTransportEnvelopeFormatImpl.DescribePriority	sds14,sds12~	match	item 14 is one word, which `Message::priority` reads
+MailTransportEnvelopeFormatImpl.DescribeTableOfContents	sds14,sds12~	match	at most 500 body parts: MAX_PARTS
+MailTransportEnvelopeFormatImpl.DescribeTOCArray	sds14,sds12~	match	type and length of each body part, two longs: item 3 of `envelope_items`
+MailTransportEnvelopeFormatImpl.DescribeTransportOptions	sds14,sds12~	match	two booleans, contents wanted and alternate recipient allowed: `report::options`
+MailTransportEnvelopeFormatImpl.DescribeX400SpecificReportInformation	sds14,sds12~	differs	item 12, at most four lists; only the X.400 gateway writes it, and Drongo's gateway makes no X.400 reports
+MailTransportEnvelopeFormatImpl.DescribeX400InfoArray	sds14,sds12~	differs	the lists of item 12, which Drongo never writes
+MailTransportEnvelopeFormatImpl.GetX400SpecificInfo	sds14	differs	looks for item 12 in an envelope or in the report it holds; nothing in Drongo asks for it
+MailTransportEnvelopeFormatImpl.FreeX400Info	sds14,sds12~	glue	frees the lists of item 12
+MailTransportEnvelopeFormatImpl.CreateUserDefinedItems	sds14,sds12~	glue	allocates a list of types and words
+MailTransportEnvelopeFormatImpl.DecodeUserDefinedItem	sds14	match	type and words are kept as they came: the catch-all arm of `read_forwarded`
+MailTransportEnvelopeFormatImpl.LookupInternalItem	sds14,sds12~	match	7 return-to name, 8 recipients, 12 X.400 information: routing's INTERNAL
+MailTransportEnvelopeFormatImpl.LookupOtherDefinedItem	sds14	match	9 postmark, 10 name, 11 transport options, 13 recipients, 14 priority, 15 conversion, 16 a word; Drongo reads those it acts on, 11 and 14, and hands on the rest
+MailTransportEnvelopeFormatImpl.LookupPrimaryItem	sds14,sds12~	match	0 postmark, 1 message ID, 2 contents type, 3 table of contents, 4 size, 5 originator: the order `envelope_items` writes
+MailTransportEnvelopeFormatImpl.MakeDefinedItemRecord	sds14,sds12~	match	defaults for an item before it is read; contents not wanted, alternate allowed are those of `report::options`
+MailTransportEnvelopeFormatImpl.SelectItemGroup	sds14,sds12~	match	0 to 5 primary, 6 report, 7, 8 and 12 internal, 9 to 16 otherwise defined, all else the user's: routing's INTERNAL and `options_allowed`
+MailTransportEnvelopeFormatImpl.ShrinkOtherDefinedItems	sds14,sds12~	glue	cuts the list of items to those found
+MailTransportEnvelopeFormatImpl.ShrinkUserDefinedItems	sds14,sds12~	glue	cuts the list of the user's items to those found
+MailTransportEnvelopeFormatImpl.CalculateNumberOfItems	sds14	glue	how many items to allocate; the originator counts only when there is one, and Drongo always has one
+MailTransportEnvelopeFormatImpl.EncodeInternalItems	sds14,sds12~	match	7, 8 and 12 where they are not empty; Drongo sends another Mail Service 7 and writes the recipients before the envelope: `forward::stream`
+MailTransportEnvelopeFormatImpl.EncodePrimaryItems	sds14,sds12~	match	0 to 5 in order: `envelope_items`
+MailTransportEnvelopeFormatImpl.GetDefinedItemType	sds14,sds12~	glue	the number an item record was made with
+MailTransportEnvelopeFormatImpl.GetTransportEnvelope	sds14,sds12	glue	the envelope inside either form of the record
+MailTransportEnvelopeFormatImpl.SizeOfReport	sds14,sds12~	glue	words a report takes when written
+MailTransportEnvelopeFormatImpl.DescribeDeliveredRecipientList	sds14,sds12~	match	any number of recipients: `of_recipients` and `Report::about`
+MailTransportEnvelopeFormatImpl.DescribeDelRecipArray	sds14,sds12~	match	recipient, then the time it was delivered: `of_recipients`
+MailTransportEnvelopeFormatImpl.DescribeDeliveryReport	sds14	match	kind 0 a list's name and failures, kind 1 delivered and failed: `of_list`, `of_recipients` and `Report::about`
+MailTransportEnvelopeFormatImpl.DescribeFate	sds14	match	0 with 0 or 1, or 1 with the reason and a postmark: `report::fate` writes it, `Report::read` reads it
+MailTransportEnvelopeFormatImpl.DescribeInternalReport	sds14,sds12~	match	envelope, fate, kind, one after another: `of_recipients`
+MailTransportEnvelopeFormatImpl.DescribeLongCardinal	sds14,sds12~	match	items 2 and 4 are one long each: `envelope_items`
+MailTransportEnvelopeFormatImpl.DescribeNonDeliveredRecipientList	sds14,sds12~	match	any number of recipients: `report::non_delivered`
+MailTransportEnvelopeFormatImpl.DescribeNonDelRecArray	sds14,sds12~	match	recipient, then the reason as one word: `report::non_delivered`
+MailTransportEnvelopeFormatImpl.DescribeTableOfContentsEntry	sds14,sds12~	match	a part's type, then its bytes: item 3 of `envelope_items`
+MailTransportEnvelopeFormatImpl.DescribeX400ReportItem	sds14,sds12~	differs	any number of bytes in each list of item 12, which Drongo never writes
+MailTransportEnvelopeFormatImpl.DescribeX400RIArray	sds14,sds12~	differs	the bytes of item 12's lists, which Drongo never writes
+MailStubDispatcherImpl.MailStubDispatcherImpl	sds14,sds12~	glue	main body: the client's heap
+MailStubDispatcherImpl.CallWithSession	sds14,sds12~	match	a client keeps to one call at a time on a session and stays on its connection: `Sessions::with` needs no more
+MailStubDispatcherImpl.CallWithoutSession	sds14,sds12~	match	Logon, polls and posts come on a new Courier connection, kept only for a session: `Service::call_inbasket` and `transport` take either
+MailStubDispatcherImpl.ExpediteCall	sds14,sds12~	match	one packet to the mail socket of the server: MAIL_SOCKET
+MailStubDispatcherImpl.ExpeditedReponseProc	sds14,sds12~	match	a result is read by the call's own layout, an error by its number: `Dispatch` answers with one or the other
+MailStubDispatcherImpl.ProvideErrorArgs	sds14,sds12~	glue	hands an error's arguments to its reader
+MailStubDispatcherImpl.DeleteSession	sds14,sds12~	match	closes the connection after Logoff or a failed call; a session left behind goes after its idle time (`drop_idle`)
+MailStubDispatcherImpl.LocalPostingSlot	sds14,sds12~	glue	the address of a Mail Service on this machine
+MailStubDispatcherImpl.MakeConversation	sds14,sds12~	match	credentials from a conversation with the server's name, or none at all, which `credentials` reads as nobody
+MailStubDispatcherImpl.LocalCalls	sds14,sds12~	glue	may calls to this machine skip the network
+MailStubDispatcherImpl.AllowLocalCalls	sds14,sds12~	glue	lets calls to this machine skip the network
+MailStubDispatcherImpl.DisallowLocalCalls	sds14,sds12	glue	makes calls to this machine use the network
+MailStubDispatcherImpl.RegisterLocalDispatcher	sds14,sds12~	glue	keeps the procedure that serves a program on this machine
+MailStubDispatcherImpl.GetLocalDispatcher	sds14	glue	finds the procedure for a program and version on this machine
+MailStubDispatcherImpl.MapAuthError	sds14,sds12~	glue	turns the client's own Authentication failures into the mail interface's errors
+MailStubDispatcherImpl.AcquireSession	sds14,sds12~	glue	waits until no other call uses the client's session
+MailStubDispatcherImpl.ReleaseSession	sds14,sds12~	glue	lets the next call use the client's session
 MSMsgsImpl.MSMsgsImpl	sds14,sds12~	glue	loads the message file
 MSMsgsImpl.DeleteMessages	sds14,sds12	glue	loads the message file
 MSMsgsImpl.InitMSMessages	sds14,sds12~	glue	loads the message file
@@ -1336,43 +1336,43 @@ MSFormatConversionImplA.MSFormatConversionImplA	sds14,sds12~	glue	allocation, cl
 MSFormatConversionImplA.AddGWPostmark	sds14	differs	the X.400 gateway's second postmark; Drongo has no X.400 gateway
 MSFormatConversionImplA.ClearAttributes	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.ClearEnvelope	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.CopyContents	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.CopyContents	sds14	glue	copies a stretch of one stream into another
 MSFormatConversionImplA.DecodeAttribute	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DecodeAttributeList	sds14	fixed	the body file keeps every attribute the old message came with (name, type, size), and no BodyType means a body of type 0
+MSFormatConversionImplA.DecodeAttributeList	sds14	fixed	a value that ends early counts as absent and no BodyType means 0: `decode`, `names` (an_old_list_of_names_is_read_whole_or_not_at_all)
 MSFormatConversionImplA.DecodeAttributeType	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DecodeReturnedEnvelope	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DecodeVariantEnvelope	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DecodeVariantEnvelope	sds14	differs	an old envelope item by item; SDS keeps the items before a broken one, Drongo refuses the post as malformed
 MSFormatConversionImplA.DescribeCardinal	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DescribeName	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DescribeNameList	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeNameArray	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeNameArray	sds14	match	names behind their count, without a limit of its own: `name_list`
 MSFormatConversionImplA.DescribePostmark	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DescribeProblem	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DescribeProblemRecord	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DescribeOldSLHeader	sds14,sds12~	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
 MSFormatConversionImplA.DescribeUndeliverables	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeUndeliveredName	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.FillInNewEnvelopeFields	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.FillInCommonFields	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeUndeliveredName	sds14	match	the reason word, then the name: `problem` writes them, `from_problem` reads them
+MSFormatConversionImplA.FillInNewEnvelopeFields	sds14	match	an old post becomes a report when it brings a TransportProblem, else asks for item 11 {true, true}: `read_forwarded_old`
+MSFormatConversionImplA.FillInCommonFields	sds14	match	postmark, ID, size and sender carried over as RNames: `from_problem` writes them for a returned envelope
 MSFormatConversionImplA.FreeMergedAttributes	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.FreeNameList	sds14	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.FreeNewEnvelopeFields	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeNameList	sds14	glue	frees an old list of names
+MSFormatConversionImplA.FreeNewEnvelopeFields	sds14	glue	frees the new envelope built from an old one
 MSFormatConversionImplA.FreeOldSLHeader	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.FreeUndeliverables	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeUndeliverables	sds14	glue	frees the failed names of a problem
 MSFormatConversionImplA.FreeVariantEnvelope	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.LookupEnvelopeAttribute	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.LookupEnvelopeAttribute	sds14	match	the first envelope item of a type: `optional_item`
 MSFormatConversionImplA.MapOldToNewReason	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.MergeMailingAndFilingAttributes	sds14	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
+MSFormatConversionImplA.MergeMailingAndFilingAttributes	sds14	fixed	the file's own size and type (16, 17) stay, the heading's win otherwise: `to_old`
 MSFormatConversionImplA.Cleanup	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.NewLength	sds14	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
+MSFormatConversionImplA.NewLength	sds14	match	how many attributes a merge gives, absent ones not counted: `to_old` writes only those there are
 MSFormatConversionImplA.NilAttribute	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.OldBodyTypeToNew	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.OldEnvelopeAndContentsToNew	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.FreeAllocatedStorage	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.OldSLToNew	sds14	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
+MSFormatConversionImplA.OldSLToNew	sds14	differs	converts a mail queue older software left on disk; Drongo's queue is its own database
 MSFormatConversionImplA.OldToNewEnvelope	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.DescribeEncodedList	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
-MSFormatConversionImplA.DescribeEnvelopeItem	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeEnvelopeItem	sds14	match	a long type and a counted run of words: `item`
 MSFormatConversionImplA.DescribeEnvelopeItemValue	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.FreeAllocatedStorage#2	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.ReadOldSLHeader	sds14,sds12~	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
@@ -1381,78 +1381,78 @@ MSFormatConversionImplA.SerializeAttributesAndNote	sds14,sds12~	fixed	the body f
 MSFormatConversionImplA.SerializeLongCardinal	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
 MSFormatConversionImplA.SerializeOldAttributes	sds14,sds12~	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
 MSFormatConversionImplA.FreeAllocatedStorage#3	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.FreeAttrList	sds14	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.AttributesToAttributeList	sds14	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
-MSFormatConversionImplA.CopyData	sds14	glue	allocation, clean-up and copying of Mesa records
-MSFormatConversionImplA.CopyNameList	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeAttrList	sds14	glue	frees a serialized attribute list
+MSFormatConversionImplA.AttributesToAttributeList	sds14	match	order reply-to, cc, from, to, in-reply-to, note, subject, size, type: `attributes_of`
+MSFormatConversionImplA.CopyData	sds14	glue	copies one encoded value
+MSFormatConversionImplA.CopyNameList	sds14	glue	copies a list of names
 MSFormatConversionImplB.MSFormatConversionImplB	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.AppendBodyPartToString	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AppendBodyPartToString	sds14	match	skips to a part by the sizes before it and adds its text: `note_text` of `parts[i]`
 MSFormatConversionImplB.AppendForwardedMessagesToNote	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.AppendCR	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.AppendDashes	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.AppendForwardedMessages	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.ProcessForwardedHeadings	sds14	differs	a list whose parent indexes skip a level makes SDS signal and lose the entry; Drongo goes on past it
-MSFormatConversionImplB.AppendOneForwardedMessage	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.IndentDashes	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.AR11683	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
-MSFormatConversionImplB.ConvertBodyParts	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.AppendForwardedMessages	sds14	match	every heading attribute of type 20: `forwarded_messages`
+MSFormatConversionImplB.ProcessForwardedHeadings	sds14	fixed	nested ones by parent; SDS loses one that follows a deeper level, Drongo shows it (a_message_forwarded_after_a_deeper_one_is_shown_at_its_own_level)
+MSFormatConversionImplB.AppendOneForwardedMessage	sds14	match	CR, dashes, header, its own notes, then what its heading forwards: `forwarded_group`
+MSFormatConversionImplB.IndentDashes	sds14	match	five dashes fewer a level and an error at none; `forwarded_group` goes in only while more than five are left
+MSFormatConversionImplB.AR11683	sds14	match	a lone heading whose forwarded messages' parts are missing counts as no contents: `is_bare_forwarding`
+MSFormatConversionImplB.ConvertBodyParts	sds14	match	notes a blank line apart, first body kept, a line for each cause: `old_message`
 MSFormatConversionImplB.Cleanup	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.ConvertMailFormat	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.ConvertMailFormat	sds14	match	converts and tells how many bytes the old form has: `content`, whose file's length `envelope` is given
 MSFormatConversionImplB.MyDelete	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.MyGetPosition	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.MyPutBlock	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MyPutBlock	sds14,sds12~	glue	the counting stream's block write, passed on and counted
 MSFormatConversionImplB.MyPutByte	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.MyPut16	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.MyPut32	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.MySendAttention	sds14	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.MySendNow	sds14	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MySendAttention	sds14	glue	the counting stream's attention, passed on
+MSFormatConversionImplB.MySendNow	sds14	glue	the counting stream's flush, passed on
 MSFormatConversionImplB.MySetSST	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.ConvertMailFormatUsingMySink	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
 MSFormatConversionImplB.Cleanup#2	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.CleanupLocals	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.ConvertReportToProblem	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.ConvertReportToProblem	sds14	match	only a report on recipients with a failure is a problem; names, old reasons, old envelope: `problem`
 MSFormatConversionImplB.Cleanup#3	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.CleanupLocals#2	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.ConvertToXName	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
-MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
-MSFormatConversionImplB.ConvertRNameToXNameList	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
-MSFormatConversionImplB.EncodeVariantEnvelope	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.ConvertToXName	sds14	match	surname or free name, else the first special value; organization%unit cut to 20; country%domain: `Gateway::to_name`
+MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	differs	recipients of a queued post for an old queue header (item 8), which `envelope` doesn't send
+MSFormatConversionImplB.ConvertRNameToXNameList	sds14	match	missing domain and organization from the sender: `old_names`
+MSFormatConversionImplB.EncodeVariantEnvelope	sds14	match	items 0 to 8 that are there, then 1000 for an Inbasket: `envelope`, `inbasket_envelope`
 MSFormatConversionImplB.EncodeReturnedEnvelope	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.FillInCommonEnvelopeFields	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.FreeOldEnvelope	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.FreeOldEnvelopeFields	sds14	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.FreeOldTransportEnvelopeFields	sds14	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.FreeOldEnvelopeFields	sds14	glue	frees an old envelope and its problem
+MSFormatConversionImplB.FreeOldTransportEnvelopeFields	sds14	glue	frees the fields of an old envelope
 MSFormatConversionImplB.GetOldBodyType	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
-MSFormatConversionImplB.HasForwardedHeadings	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.HasForwardedHeadings	sds14	match	any heading attribute of type 20: the test before `forwarded_messages` in `old_message`
 MSFormatConversionImplB.IsCompatibleWithOldBody	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.IsCompatibleWithOldNote	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.IsISO6937Note	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.IsJP1TextNote	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.IsForwardedBodyPart	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.IsFullyCompatibleWithOldEnvelope	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.IsForwardedBodyPart	sds14	match	part numbers of forwarded messages, nested headings too: `is_forwarded_part`
+MSFormatConversionImplB.IsFullyCompatibleWithOldEnvelope	sds14	match	a report says more than an old one when contents were not delivered or some were: `fits_old_envelope`
 MSFormatConversionImplB.IsOldBodyType	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
 MSFormatConversionImplB.MapNewToOldReason	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.MaybeGetOldBodyInfo	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.MaybeGetOldBodyInfo	sds14	fixed	types 1 to 3 stay, 4 is 3, 0x15 is 0x1400; a second file or, after the body, another part doesn't fit (an_iso_6937_note_after_the_body_is_also_a_part_too_many)
 MSFormatConversionImplB.MsgToString	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.NewListToOldEnvelope	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.NewListToOldEnvelope	sds14	match	decodes the new envelope and encodes it old: `envelope`
 MSFormatConversionImplB.FreeAllocatedStorage	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.NewSLHeaderToOld	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
 MSFormatConversionImplB.CopyPostmark	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
 MSFormatConversionImplB.NewSLNamesToOld	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
 MSFormatConversionImplB.NewStreamToOldEnvelope	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.NewToOldAttributes	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
-MSFormatConversionImplB.NewToOldTransportEnvelope	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
-MSFormatConversionImplB.PrependTooComplexMessage	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.NewToOldAttributes	sds14	match	from the sender when it names nobody, "Undeliverable Mail" without a subject, in-reply-to as text: `old_heading`
+MSFormatConversionImplB.NewToOldTransportEnvelope	sds14	match	a report has the type of the message it is about, a standard one 0: `contents_type`, `old_items`
+MSFormatConversionImplB.PrependTooComplexMessage	sds14	match	"[...]." and two line ends after the note, once for each cause: `LeftOut::causes`
 MSFormatConversionImplB.SerializeOldMailingAndFilingAttributes	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
 MSFormatConversionImplB.Cleanup#4	sds14,sds12~	glue	clean-up, and a stream that counts what is written
-MSFormatConversionImplB.UpdateContentsSize	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.UpdateContentsSize	sds14	match	item 3 rewritten with the old form's size: `envelope`
 MSFormatConversionImplC.MSFormatConversionImplC	sds14,sds12~	glue	allocation and clean-up
-MSFormatConversionImplC.FormatForwardedHeader	sds14	differs	fixed to SDS's text and lines, but not copied: the Mail Service labelled Subject instead of From, new header lines run on after the date, and an in-reply-to that swallows the note so far
+MSFormatConversionImplC.FormatForwardedHeader	sds14	differs	fields in SDS's order and words; Drongo labels the Mail Service From where SDS says Subject, and puts the new header lines on their own lines: `forwarded_header`
 MSFormatConversionImplC.AppendCR	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
 MSFormatConversionImplC.AppendKey	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
 MSFormatConversionImplC.AppendXNameField	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendNameListField	sds14	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.AppendNameListFieldWithCR	sds14	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendNameListField	sds14	match	names ", " apart, each without its empty parts: `shown_name`
+MSFormatConversionImplC.AppendNameListFieldWithCR	sds14	match	a line of names, none when there are none: `lines` in `forwarded_header`
 MSFormatConversionImplC.AppendSTRING	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
 MSFormatConversionImplC.AppendReader	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
 MSFormatConversionImplC.AppendReaderField	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
@@ -1461,40 +1461,40 @@ MSFormatConversionImplC.AppendTime	sds14,sds12~	match	src/mail/old/from_new.rs s
 MSFormatConversionImplC.Cleanup	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.CleanupLocals	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.FreeNote	sds14,sds12~	glue	allocation and clean-up
-MSFormatConversionImplC.FreeOldAttributes	sds14	glue	allocation and clean-up
-MSFormatConversionImplC.FreeNameList	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.FreeOldAttributes	sds14	glue	frees a message's old attributes
+MSFormatConversionImplC.FreeNameList	sds14	glue	frees a list of names in an old heading
 MSFormatConversionImplC.AppendProblemDescription	sds14,sds12~	fixed	src/mail/old/from_new.rs problem_text: a forwarded report says whom its message did not reach
-MSFormatConversionImplC.AppendToProblemInfoList	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.AppendToProblemInfoList	sds14	glue	grows the list of problems
 MSFormatConversionImplC.ClearProblemInfo	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.FreeProblemDescription	sds14,sds12~	glue	allocation and clean-up
-MSFormatConversionImplC.FreeProblemInfoList	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.FreeProblemInfoList	sds14	glue	frees the list of problems
 MSFormatConversionImplC.FreeTransportEnvelope	sds14,sds12~	glue	allocation and clean-up
-MSFormatConversionImplC.GetProblemInfo	sds14	fixed	src/mail/old/from_new.rs problem_text: a forwarded report says whom its message did not reach
+MSFormatConversionImplC.GetProblemInfo	sds14	match	names grouped by old reason, in the order of the reasons, a full stop last: `problem_text`
 MSFormatConversionImplC.Cleanup#2	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.CleanupLocals#2	sds14,sds12~	glue	allocation and clean-up
-MSFormatConversionImplC.GetProblemInfoList	sds14	fixed	src/mail/old/from_new.rs problem_text: a forwarded report says whom its message did not reach
+MSFormatConversionImplC.GetProblemInfoList	sds14	fixed	a report on a report is followed inwards (a_forwarded_report_on_a_report_names_whom_each_did_not_reach): `forwarded_header`
 MSFormatConversionImplC.Cleanup#3	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.CleanupLocals#3	sds14,sds12~	glue	allocation and clean-up
 MSFormatConversionImplC.MsgToString	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
 MSFormatConversionImplC.UnqualifyAttributeNames	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
-MSFormatConversionImplC.UnqualifyNameList	sds14	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.UnqualifyNameList	sds14	fixed	domain and organization each compared by the Clearinghouse's rules (a_forwarded_name_in_the_senders_accented_domain_is_shown_without_it): `shown_name`
 MSFormatConversionImplD.MSFormatConversionImplD	sds14,sds12	glue	module start
 MSFormatConversionImplD.MsgToString	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.ExpandNewHeaderParts	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.ExpandNewHeaderParts	sds14	match	gateway names, obsoletes, cross references, dates, importance, sensitivity, reply request: `new_header_lines`
 MSFormatConversionImplD.PrependDate	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.PrependMessageIDs	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependMessageIDs	sds14	fixed	message IDs ", " apart, a list of over 100 or a broken one left out: `MAX_MESSAGE_IDS` (a_heading_lists_up_to_a_hundred_message_ids_or_none)
 MSFormatConversionImplD.PrependMessageID	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
 MSFormatConversionImplD.PrependKeyValue	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.PrependRNameList	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.PrependGatewayRNameList	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependRNameList	sds14	match	the names asked for a reply; SDS writes the bare label for an empty list, which `new_header_lines` leaves out
+MSFormatConversionImplD.PrependGatewayRNameList	sds14	match	only the gateway names of a list, one label: `new_header_lines`
 MSFormatConversionImplD.PrependGatewayRName	sds14,sds12~	differs	a sender named by an X.400 gateway; Drongo keeps XNS senders only
 MSFormatConversionImplD.AppendMessageID	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
 MSFormatConversionImplD.AppendLabel	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.MakeGroupOwnersList	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.EachOwner	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.MakeOldReportAttributes	sds14	differs	built, but the body type of a report on a message is empty (4) where SDS leaves 0 with no body, and its subject (key 0x160, newer than the message file at hand) is Undeliverable Mail
-MSFormatConversionImplD.GetBadGroupText	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSFormatConversionImplD.MakeRecipientInfoNote	sds14,sds12	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.MakeGroupOwnersList	sds14	match	the administrators of the group's members, "...:...:..." when none: `report_heading`
+MSFormatConversionImplD.EachOwner	sds14	match	nine owners at most: `routing::owners`
+MSFormatConversionImplD.MakeOldReportAttributes	sds14	fixed	subject "Delivery Report", from the message's sender (an_old_client_reads_a_report_without_contents_as_mail_from_the_messages_sender); body type stays 4 where SDS leaves 0: `report_heading`
+MSFormatConversionImplD.GetBadGroupText	sds14	match	the group, then each member with why: `report_heading`, `words::bad_member`
+MSFormatConversionImplD.MakeRecipientInfoNote	sds14,sds12	glue	the note for a report on recipients, which does nothing
 MSInterserverBCImpl.MSInterserverBCImpl	sds14	glue	module start and clean-up
 MSInterserverBCImpl.DoForwardMessage	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
 MSInterserverBCImpl.DoSendCacheFlush	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
@@ -1553,47 +1553,47 @@ MTBCImpl.FreePostArgs	sds14,sds12~	glue	Frees a post's names and items
 MTBCImpl.ConvertToOldRes	sds14	match	ServerPoll's willingness is 11 less the fourth of version 5's, 10 when there are fewer than three; MailPoll adds TRUE; `transport4`, test `version_4_server_poll_gives_one_willingness_from_version_5s`
 MTBCImpl.CopyNSAddress	sds14	glue	Copies the service's addresses into the answer
 MTBCImpl.CopyUndeliverables	sds14	glue	Copies the bad names into the answer
-MailStreamImpl.MailStreamImpl	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.ConvertToRecipientsList	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.ConvertToRNameList	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DeleteProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DescribeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DeserializeBoolean	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DeserializeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DestroySerializer	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.EatAttributes	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.EmptyAttributes	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.EncodeAttribute	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DescribeQNameList	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.DescribeNameArray	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.EncodeAttributeList	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.EncodeAttributeType	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.FreeNewAttributes	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.FreeUniqueMessageID	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.InvalidNamesToUndeliverables	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.MakeSerializer	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.MapNewToOldReason	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.ModifiedGetProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.ModifiedPutProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.ModifiedSendNowProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.OldAttributesRecordToNew	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.MakeUniqueMessageID	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.OldGetProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.OldMakeSerializer	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.OldPutProc	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.OldSendNowProc	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.OldToNewAttributes	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.Retrieve	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.FreeAllocatedStorage	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.BodyProc	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.Send	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.AttributesProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.BodyProc#2	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.FreeAllocatedStorage#2	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.SendFilingAttributes	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.SerializeBoolean	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.SerializeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MailStreamImpl.Init	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.MailStreamImpl	sds14,sds12~	glue	main body: the client's heap
+MailStreamImpl.ConvertToRecipientsList	sds14	match	each old recipient becomes an RName with its place in the list and a report wanted: Drongo's version 4 post does the same in src/xns/mail/old.rs
+MailStreamImpl.ConvertToRNameList	sds14	match	old names become RNames in order: `rname_list` in src/mail/old.rs
+MailStreamImpl.DeleteProc	sds14,sds12~	glue	deletes the connection and frees the stream
+MailStreamImpl.DescribeLongCardinal	sds14,sds12~	glue	one long by the caller's description
+MailStreamImpl.DeserializeBoolean	sds14,sds12~	match	any word but 0 is true, as `Reader::bool` reads it
+MailStreamImpl.DeserializeLongCardinal	sds14,sds12~	match	two words, the high one first: `Reader::long`
+MailStreamImpl.DestroySerializer	sds14,sds12~	glue	aborts an unfinished connection and frees the stream
+MailStreamImpl.EatAttributes	sds14,sds12~	differs	the old reader takes serialized versions 2 and 3 and steps over the attributes; `to_new` keeps them and writes version 2
+MailStreamImpl.EmptyAttributes	sds14,sds12~	match	version 2 and no attributes before a body without its own: `Tree::default` with `write_file`
+MailStreamImpl.EncodeAttribute	sds14	match	the forms of the nine old attributes: four lists of names, three strings, two longs; `attributes_of` in from_new.rs writes the same
+MailStreamImpl.DescribeQNameList	sds14,sds12~	differs	at most 500 names in an old list; Drongo reads the first 500 of more
+MailStreamImpl.DescribeNameArray	sds14	match	old lists hold plain Clearinghouse names, without the choice of an RName: `name_list`
+MailStreamImpl.EncodeAttributeList	sds14	match	each of the old attributes in turn, in the order given: `write_attributes`
+MailStreamImpl.EncodeAttributeType	sds14,sds12~	match	4674, 4677, 4672, 4690, 4687, 9, 4676, 16, 17: `mod attr` in src/mail/old.rs; riding in a new heading 16 and 17 are 116 and 117
+MailStreamImpl.FreeNewAttributes	sds14	glue	frees the converted heading
+MailStreamImpl.FreeUniqueMessageID	sds14,sds12~	glue	frees the name and the string of a message ID
+MailStreamImpl.InvalidNamesToUndeliverables	sds14	match	each refused recipient's own name with its old reason, in the order refused: the version 4 post's answer
+MailStreamImpl.MakeSerializer	sds14,sds12~	glue	a stream that puts empty attributes before the body
+MailStreamImpl.MapNewToOldReason	sds14,sds12~	match	0 and 1 become 0, 2 stays 2, 3 becomes 6, 4 stays 4: `old_reason` in src/xns/mail/old.rs
+MailStreamImpl.ModifiedGetProc	sds14,sds12~	glue	steps over the attributes before the first bytes are read
+MailStreamImpl.ModifiedPutProc	sds14,sds12~	glue	writes empty attributes before the first bytes
+MailStreamImpl.ModifiedSendNowProc	sds14,sds12~	glue	writes empty attributes for a body without bytes
+MailStreamImpl.OldAttributesRecordToNew	sds14	match	message ID, authorizing, to, cc, reply-to, in reply to, subject, then 116 and 117 when not 0 and not all ones: `to_new`
+MailStreamImpl.MakeUniqueMessageID	sds14,sds12~	differs	the sender's name and the time as text; Drongo's server gives its own message number as the text, unique as well
+MailStreamImpl.OldGetProc	sds14,sds12~	match	blocks of words with a last flag, then whether the last byte counts: `read_content`
+MailStreamImpl.OldMakeSerializer	sds14,sds12~	glue	a stream that packs and unpacks the blocks of a serialized file
+MailStreamImpl.OldPutProc	sds14	match	whole words go out in a block that isn't the last, an odd byte is held back: `write_content` makes the same blocks from bytes it has together
+MailStreamImpl.OldSendNowProc	sds14	match	the last block, whether its last byte counts, and no children: `write_content` and the 0 of `write_tree`
+MailStreamImpl.OldToNewAttributes	sds14	match	the nine old attributes by kind, the later of two winning: `decode` in src/mail/old.rs
+MailStreamImpl.Retrieve	sds14	differs	the older client's Retrieve: logs on, takes the envelope and note, gives the file to its caller; only programs in one image with it use it
+MailStreamImpl.FreeAllocatedStorage	sds14	glue	frees the envelope and the note after Retrieve
+MailStreamImpl.BodyProc	sds14	differs	hands the retrieved file to the caller as a stream without its attributes; Drongo is the server here
+MailStreamImpl.Send	sds14	differs	the older client's Send: finds a Mail Service, posts and lists who couldn't be served; Drongo's own mail is put in by `Store::post`
+MailStreamImpl.AttributesProc	sds14,sds12~	differs	writes the heading as the first body part of a post; the server receives it
+MailStreamImpl.BodyProc#2	sds14	differs	writes the caller's file as a body part of a post; the server receives it
+MailStreamImpl.FreeAllocatedStorage#2	sds14	glue	frees the note, the parts and the heading after Send
+MailStreamImpl.SendFilingAttributes	sds14,sds12~	differs	lets the client put a file's attributes before its bytes, once and first; the server receives them
+MailStreamImpl.SerializeBoolean	sds14	match	0 or 1 as a word: `Writer::bool`
+MailStreamImpl.SerializeLongCardinal	sds14,sds12~	match	the high word first: `Writer::long`
+MailStreamImpl.Init	sds14,sds12~	glue	makes the heap for the older mail client
 MGWControlImplA.MGWControlImplA	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
 MGWControlImplA.GetWellKnownName	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
 MGWControlImplA.IsGatewayObject	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach

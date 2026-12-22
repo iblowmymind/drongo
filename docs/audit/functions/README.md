@@ -38,12 +38,12 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**4502 of 24971 functions compared by themselves. 4904 more were judged in groups and are to be gone back over, 15565 are left; 6833 are glue.**
+**5012 of 24698 functions compared by themselves. 4615 more were judged in groups and are to be gone back over, 15071 are left; 7106 are glue.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue |
 |---|---|---|---|---|---|---|---|
 | [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 268 | 0 | 286 | 22 | 355 | 460 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 741 | 1613 | 887 | 356 | 596 | 227 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 741 | 1321 | 885 | 287 | 581 | 313 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 | 0 |
@@ -61,8 +61,8 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 121 | 0 | 0 | 0 | 0 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 400 | 0 | 0 | 0 | 0 | 0 |
 | [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 1117 | 0 | 0 | 0 | 0 | 0 |
-| [services11-mail](services11-mail.tsv) | 1454 | 1215 | 0 | 132 | 33 | 13 | 61 |
-| [services11-pilot](services11-pilot.tsv) | 2443 | 659 | 0 | 0 | 0 | 0 | 1784 |
+| [services11-mail](services11-mail.tsv) | 1454 | 757 | 3 | 340 | 48 | 67 | 242 |
+| [services11-pilot](services11-pilot.tsv) | 2443 | 623 | 0 | 11 | 0 | 19 | 1790 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 137 | 0 | 0 | 0 | 0 | 0 |
 | [services11-server-monitor](services11-server-monitor.tsv) | 226 | 226 | 0 | 0 | 0 | 0 | 0 |
 | [services11-server](services11-server.tsv) | 1822 | 0 | 152 | 441 | 48 | 852 | 481 |
@@ -77,4 +77,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 15565 | 4904 | 4804 | 714 | 3888 | 6833 |
+| Total | 31804 | 15071 | 4615 | 5021 | 660 | 3946 | 7106 |
