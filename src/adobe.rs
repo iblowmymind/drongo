@@ -16,7 +16,7 @@
 //! Everything is kept in `adobe/config.db`; a field list is kept as its
 //! Courier standard representation.
 
-use crate::prefix::{Db, Error};
+use crate::prefix::{Db, Error, SETTINGS};
 use crate::xns::courier::{Malformed, Reader, Writer};
 use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
@@ -771,7 +771,16 @@ fn blob(fields: &[Field]) -> Vec<u8> {
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { db: Db::open(&dir.join("config.db"), SCHEMA)?, clients: AtomicU32::new(0), storing: Mutex::default(), activity: Mutex::default(), locator: std::sync::OnceLock::new() })
+        Ok(Store { db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, clients: AtomicU32::new(0), storing: Mutex::default(), activity: Mutex::default(), locator: std::sync::OnceLock::new() })
+    }
+
+    /// The name and description the service is registered under.
+    pub fn name(&self) -> Option<(String, String)> {
+        self.db.service_name()
+    }
+
+    pub fn set_name(&self, name: &str, description: &str) -> Result<(), Error> {
+        self.db.set_service_name(name, description)
     }
 
     fn row(r: &rusqlite::Row) -> rusqlite::Result<System> {

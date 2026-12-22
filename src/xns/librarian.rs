@@ -13,20 +13,22 @@
 //! | 0 | Create | session, libject | verifier |
 //! | 1 | Destroy | session, libject | verifier |
 //! | 2 | Read | session, libject, atoms | properties, locked, verifier |
-//! | 3 | Unlock (check in) | session, libject | verifier |
-//! | 4 | Lock (check out) | session, libject | verifier |
+//! | 3 | Lock (check out) | session, libject | verifier |
+//! | 4 | Unlock (check in) | session, libject | verifier |
 //! | 5 | Write | session, libject, properties | verifier |
 //! | 6 | ReadAndLock | session, libject, atoms | properties, locked, verifier |
 //! | 7 | WriteAndUnlock | session, libject, properties | verifier |
 //! | 8 | Logon | database, credentials, verifier | session |
-//! | 9 | Logoff | session | — |
+//! | 9 | Logoff | session | nothing |
 //! | 10 | Atom | session, STRING | CARDINAL, verifier |
 //! | 11 | AtomName | session, CARDINAL | STRING, verifier |
 //! | 12 | Next | session, after, pattern, condition, user | libject, verifier |
 //!
 //! The names are Drongo's (the code has no symbols); what each does is
 //! what its LibServImpl worker does.  Errors are one Courier error each,
-//! numbered as LibPropList's ERROR codes, with no arguments.
+//! numbered as LibPropList's ERROR codes, with no arguments.  Version 1
+//! (LibBCImpl) has the same procedures, but numbers its errors otherwise,
+//! has no XString properties, and gives CheckOutUser as a STRING.
 
 use super::authentication::{self, Agent, Credentials};
 use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
@@ -34,11 +36,14 @@ use super::Directory;
 use crate::chs::{property, Name};
 use crate::librarian::{Store, CHANGE_TIME, CHECK_OUT_USER};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 pub use crate::librarian::{PROGRAM, VERSIONS};
 
-/// LibCourierServImpl's session table: 40 entries.
+/// LibCourierServImpl's session table: 40 entries, any of which may be
+/// taken over once it has been idle for `IDLE` when all are in use.
 pub const MAX_SESSIONS: usize = 40;
+pub const IDLE: Duration = Duration::from_secs(300);
 /// LibCourierSvcImpl's bounds: properties in a list, atoms asked for,
 /// words in a SEQUENCE value, strings in a SEQUENCE OF STRING value.
 pub const MAX_PROPERTIES: usize = 160;
@@ -57,8 +62,10 @@ pub mod error {
     pub const AUTHENTICATION: u16 = 3;
     /// No database of that name ("No such database.").
     pub const NO_SUCH_DATABASE: u16 = 4;
-    /// The session table or the libject table is full ("Out of virtual
-    /// memory").
+    /// The database can't be used now ("Database is unavailable."), or
+    /// every session is in use.
+    pub const UNAVAILABLE: u16 = 5;
+    /// The libject or atom table is full ("Out of virtual memory").
     pub const NO_SPACE: u16 = 6;
     /// No libject of that name ("Not found.").
     pub const NO_SUCH_LIBJECT: u16 = 11;
@@ -72,11 +79,50 @@ pub mod error {
     pub const NOT_YOURS: u16 = 15;
     /// The session is not one this server made, or is closed.
     pub const BAD_SESSION: u16 = 16;
-    /// A property list or value too big.
-    pub const TOO_BIG: u16 = 18;
+    /// A property's name is too long.
+    pub const LONG_NAME: u16 = 17;
+    /// The property is the Librarian's own: ChangeTime or CheckOutUser.
+    pub const READ_ONLY: u16 = 18;
+    /// The property's value is of a kind the Librarian doesn't keep.
     pub const BAD_PROPERTY: u16 = 19;
+    /// No property has that atom.
+    pub const NO_SUCH_ATOM: u16 = 20;
     /// Anything else ("Unknown librarian error.").
     pub const INTERNAL: u16 = 21;
+
+    /// An error's number in version 1 (LibBCImpl entry 1).
+    pub fn in_version_1(e: u16) -> u16 {
+        match e {
+            0 => 7,
+            1 | 3 => 6,
+            2 => 8,
+            4 | 8 => 5,
+            5 => 10,
+            7 | 9 => 20,
+            11 => 13,
+            12 => 11,
+            13 => 14,
+            14 => 12,
+            15 => 19,
+            16 => 9,
+            17 => 15,
+            18 => 17,
+            19 => 18,
+            20 => 1,
+            21 => 0,
+            _ => 21,
+        }
+    }
+}
+
+/// The longest property name (LibServUtils entry 14 refuses 250).
+const MAX_PROPERTY_NAME: usize = 249;
+
+/// The program's version, as the caller has it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Version {
+    One,
+    Two,
 }
 
 /// A property value's CHOICE tag and the words in it (LibCourierSvcImpl
@@ -114,6 +160,20 @@ struct Property {
 }
 
 impl Property {
+    fn tag(&self) -> u16 {
+        Reader::new(&self.choice).word().unwrap_or_default()
+    }
+
+    /// As version 1 has it (LibBCImpl entry 26): CheckOutUser a STRING,
+    /// and no other XString.
+    fn in_version_1(self) -> Result<Property, u16> {
+        match self.tag() {
+            0..=5 => Ok(self),
+            6 if self.atom == CHECK_OUT_USER => Ok(Property::string(self.atom, 3, &self.text().unwrap_or_default())),
+            _ => Err(error::BAD_PROPERTY),
+        }
+    }
+
     fn read(r: &mut Reader) -> Result<Property, Malformed> {
         let atom = r.word()?;
         let start = r.rest();
@@ -198,14 +258,46 @@ fn encode(ps: &[Property]) -> Vec<u8> {
 }
 
 /// Put `new` in a list in place of the property with its atom, or at the
-/// end (LibServImpl's merge, 0x1355).
-fn merge(list: &mut Vec<Property>, new: Property) -> Result<(), u16> {
-    match list.iter().position(|p| p.atom == new.atom) {
-        Some(i) => list[i] = new,
-        None if list.len() >= MAX_PROPERTIES => return Err(error::TOO_BIG),
+/// end.
+fn set(list: &mut Vec<Property>, new: Property) {
+    match list.iter_mut().find(|p| p.atom == new.atom) {
+        Some(p) => *p = new,
         None => list.push(new),
     }
+}
+
+/// Merge a caller's property into a libject's (LibServImpl entry 21): an
+/// empty value takes the property away.  ChangeTime and CheckOutUser are
+/// the Librarian's own.
+fn merge(list: &mut Vec<Property>, new: Property) -> Result<(), u16> {
+    if new.atom == CHANGE_TIME || new.atom == CHECK_OUT_USER {
+        return Err(error::READ_ONLY);
+    }
+    match new.tag() {
+        0 => list.retain(|p| p.atom != new.atom),
+        1..=7 => set(list, new),
+        _ => return Err(error::BAD_PROPERTY),
+    }
     Ok(())
+}
+
+/// The libject's new properties once it is let go of at `time`:
+/// CheckOutUser stays, naming who had it last.
+fn let_go(list: &mut Vec<Property>, time: u32) {
+    set(list, Property::long(CHANGE_TIME, time));
+}
+
+/// Checkin Libject: let go of a libject whoever has it checked out, at
+/// `time` (since 1901).
+pub fn release(store: &Store, database: &str, libject: &str, time: u32) -> Result<(), u16> {
+    let _one = store.change();
+    let (b, by) = store.properties(database, libject).map_err(|_| error::UNAVAILABLE)?.ok_or(error::NO_SUCH_LIBJECT)?;
+    if by.is_none() {
+        return Err(error::NOT_LOCKED);
+    }
+    let mut ps = decode(&b);
+    let_go(&mut ps, time);
+    store.set_properties(database, libject, &encode(&ps), None).map_err(|_| error::UNAVAILABLE)
 }
 
 /// A property list on the wire (LibCourierSvcImpl entry 2): a word (the
@@ -227,9 +319,13 @@ fn write_list(w: &mut Writer, ps: &[Property]) {
     }
 }
 
+/// Told what the Librarian's log says while tracing is on.
+pub type Trace = Arc<dyn Fn(&str) + Send + Sync>;
+
 /// An open session.
 struct Open {
     stamp: u16,
+    used: Instant,
     database: String,
     user: String,
     agent: Agent,
@@ -237,9 +333,17 @@ struct Open {
     writer: bool,
 }
 
+/// What becomes of the checkout after a Write.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum After {
+    Keep,
+    LetGo,
+}
+
 pub struct Service {
     store: Arc<Store>,
     dir: Arc<Directory>,
+    trace: Trace,
     sessions: Mutex<Vec<Option<Open>>>,
     /// This run of the server: a session from an earlier run is refused.
     instance: u16,
@@ -256,23 +360,26 @@ fn xns_now(dir: &Directory) -> u32 {
 }
 
 impl Service {
-    pub fn new(store: Arc<Store>, dir: Arc<Directory>) -> Service {
+    pub fn new(store: Arc<Store>, dir: Arc<Directory>, trace: Trace) -> Service {
         let t = crate::store::now_unix() as u16;
-        Service { store, dir, sessions: Mutex::new((0..MAX_SESSIONS).map(|_| None).collect()), instance: t | 1, next_stamp: Mutex::new(t.rotate_left(7) | 1) }
+        Service { store, dir, trace, sessions: Mutex::new((0..MAX_SESSIONS).map(|_| None).collect()), instance: t | 1, next_stamp: Mutex::new(t.rotate_left(7) | 1) }
     }
 
     pub fn call(&self, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-        if !VERSIONS.contains(&version) {
-            return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS[0], high: VERSIONS[1] });
-        }
+        let v = match version {
+            1 => Version::One,
+            2 => Version::Two,
+            _ => return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS[0], high: VERSIONS[1] }),
+        };
         let mut r = Reader::new(args);
-        match self.dispatch(procedure, &mut r) {
+        match self.dispatch(v, procedure, &mut r) {
+            Ok(Outcome::Abort { error, args }) if v == Version::One => Outcome::Abort { error: error::in_version_1(error), args },
             Ok(o) => o,
             Err(Malformed) => Outcome::Reject(Reject::InvalidArguments),
         }
     }
 
-    fn dispatch(&self, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    fn dispatch(&self, version: Version, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         if procedure == 8 {
             let database = r.string()?;
             let c = Credentials::read(r)?;
@@ -285,7 +392,8 @@ impl Service {
         let verifier = r.words()?;
         if procedure == 9 {
             return Ok(match self.session(handle) {
-                Ok(_) => {
+                Ok((database, user, ..)) => {
+                    self.traced(&format!("{database}: closed by {user}"));
                     self.sessions.lock().unwrap_or_else(|p| p.into_inner())[usize::from(handle[0])] = None;
                     Outcome::Return(Vec::new())
                 }
@@ -300,20 +408,15 @@ impl Service {
         let done = match procedure {
             10 => {
                 let name = r.string()?;
-                match self.store.atom(name.trim()) {
-                    Ok(Some(a)) if !name.trim().is_empty() => {
-                        w.word(a);
-                        Ok(())
-                    }
-                    Ok(_) => Err(error::NO_SPACE),
-                    Err(_) => Err(error::INTERNAL),
-                }
+                self.atom(&name).map(|a| {
+                    w.word(a);
+                })
             }
             11 => {
                 let atom = r.word()?;
-                let name = self.store.atom_name(atom).ok().flatten().unwrap_or_default();
-                w.string(&name);
-                Ok(())
+                self.atom_name(atom).map(|name| {
+                    w.string(&name);
+                })
             }
             12 => {
                 let after = r.string()?;
@@ -326,15 +429,16 @@ impl Service {
             }
             _ => {
                 let libject = r.string()?;
-                if libject.is_empty() || libject.len() > 200 {
+                if libject.is_empty() {
                     return Ok(abort(error::NO_SUCH_LIBJECT));
                 }
-                let changes = matches!(procedure, 0 | 1 | 3 | 4 | 5 | 7);
+                let changes = matches!(procedure, 0 | 1 | 3 | 4 | 5 | 6 | 7);
                 if changes && !writer {
                     return Ok(abort(error::ACCESS_DENIED));
                 }
+                let _one = changes.then(|| self.store.change());
                 match procedure {
-                    0 => self.create(&database, &libject),
+                    0 => self.create(&database, &libject, &user),
                     1 => self.destroy(&database, &libject),
                     2 | 6 => {
                         let n = usize::from(r.word()?);
@@ -342,19 +446,24 @@ impl Service {
                             return Err(Malformed);
                         }
                         let atoms = (0..n).map(|_| r.word()).collect::<Result<Vec<_>, _>>()?;
-                        if procedure == 6 && !writer {
-                            return Ok(abort(error::ACCESS_DENIED));
-                        }
-                        self.read(&database, &libject, &atoms, (procedure == 6).then_some(user.as_str())).map(|(ps, locked)| {
+                        self.read(&database, &libject, &atoms, (procedure == 6).then_some(user.as_str())).and_then(|(ps, locked)| {
+                            let ps = match version {
+                                Version::One => ps.into_iter().map(Property::in_version_1).collect::<Result<Vec<_>, _>>()?,
+                                Version::Two => ps,
+                            };
                             write_list(&mut w, &ps);
                             w.bool(locked);
+                            Ok(())
                         })
                     }
-                    3 => self.unlock(&database, &libject, &user),
-                    4 => self.lock(&database, &libject, &user),
+                    3 => self.lock(&database, &libject, &user),
+                    4 => self.unlock(&database, &libject, &user),
                     _ => {
                         let ps = read_list(r)?;
-                        self.write(&database, &libject, ps).and_then(|()| if procedure == 7 { self.unlock(&database, &libject, &user) } else { Ok(()) })
+                        if version == Version::One && ps.iter().any(|p| p.tag() > 5) {
+                            return Err(Malformed);
+                        }
+                        self.write(&database, &libject, ps, &user, if procedure == 7 { After::LetGo } else { After::Keep })
                     }
                 }
             }
@@ -368,65 +477,108 @@ impl Service {
         })
     }
 
-    /// Logon: open `database` for the caller (LibCourierServImpl entry 17
-    /// and LibServImpl 37/39).  The database is named alone or as a
-    /// three-part name.
-    fn logon(&self, database: &str, c: &Credentials) -> Outcome {
-        let object = database.split(':').next().unwrap_or("").trim();
-        let Some(db) = self.store.database(object) else { return abort(error::NO_SUCH_DATABASE) };
-        let agent = match authentication::check(&self.dir, c) {
-            Ok(a) => a,
-            Err(_) => return abort(error::AUTHENTICATION),
-        };
-        if db.strong && agent.conversation.is_none() {
-            return abort(error::STRONG_REQUIRED);
+    fn traced(&self, what: &str) {
+        if self.store.tracing() {
+            (self.trace)(what);
         }
+    }
+
+    /// Atom (LibServUtils entry 14): no name has atom 0.
+    fn atom(&self, name: &str) -> Result<u16, u16> {
+        match name.len() {
+            0 => Ok(0),
+            1..=MAX_PROPERTY_NAME => self.store.atom(name).map_err(|_| error::INTERNAL)?.ok_or(error::NO_SPACE),
+            _ => Err(error::LONG_NAME),
+        }
+    }
+
+    fn atom_name(&self, atom: u16) -> Result<String, u16> {
+        match atom {
+            0 => Ok(String::new()),
+            a => self.store.atom_name(a).map_err(|_| error::INTERNAL)?.ok_or(error::NO_SUCH_ATOM),
+        }
+    }
+
+    /// Logon: open `database` for the caller (LibCourierServImpl entry 17
+    /// and LibServImpl 37, 39 and 57), checked in this order: the
+    /// credentials, the database, a session to have, strong credentials
+    /// where they are needed, and the groups.  The database is named alone
+    /// or as a three-part name.
+    fn logon(&self, database: &str, c: &Credentials) -> Outcome {
+        match self.open(database, c) {
+            Ok(mut w) => Outcome::Return(w.done()),
+            Err(e) => abort(e),
+        }
+    }
+
+    fn open(&self, database: &str, c: &Credentials) -> Result<Writer, u16> {
+        let agent = authentication::check(&self.dir, c).map_err(|_| error::AUTHENTICATION)?;
+        let object = database.split(':').next().unwrap_or("").trim();
+        let db = self.store.database(object).ok_or(error::NO_SUCH_DATABASE)?;
+        let mut sessions = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
+        let slot = sessions
+            .iter()
+            .position(Option::is_none)
+            .or_else(|| sessions.iter().position(|o| o.as_ref().is_some_and(|o| o.used.elapsed() > IDLE)))
+            .ok_or(error::UNAVAILABLE)?;
         let who = agent.name.clone().unwrap_or_default();
+        let user = if who.object.is_empty() { String::new() } else { who.to_string() };
+        self.traced(&format!("{}: opening for {user}", db.name));
+        if db.strong && agent.conversation.is_none() {
+            return Err(error::STRONG_REQUIRED);
+        }
+        // Anyone, the user named, or a member of the group named.
         let member = |group: &str| {
             let g = group.trim();
-            g == "*" || (!who.object.is_empty() && self.dir.db.is_member(&Name::parse(g, &self.dir.server), property::MEMBERS, property::MEMBERS, &who).is_ok_and(|(m, _)| m))
+            let n = Name::parse(g, &self.dir.server);
+            g == "*" || (!who.object.is_empty() && (n.same(&who) || self.dir.db.is_member(&n, property::MEMBERS, property::MEMBERS, &who).is_ok_and(|(m, _)| m)))
         };
         let writer = member(&db.writers);
         if !writer && !member(&db.readers) {
-            return abort(error::ACCESS_DENIED);
+            return Err(error::ACCESS_DENIED);
         }
-        let mut sessions = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-        let Some(slot) = sessions.iter().position(Option::is_none) else { return abort(error::NO_SPACE) };
         let stamp = {
             let mut s = self.next_stamp.lock().unwrap_or_else(|p| p.into_inner());
             *s = s.wrapping_add(1).max(1);
             *s
         };
         let reply = agent.reply_verifier(&self.dir).unwrap_or_default();
-        let user = if who.object.is_empty() { String::new() } else { who.to_string() };
-        sessions[slot] = Some(Open { stamp, database: db.name, user, agent, writer });
-        Outcome::Return(Writer::default().word(slot as u16).word(stamp).word(self.instance).words(&reply).done())
+        sessions[slot] = Some(Open { stamp, used: Instant::now(), database: db.name, user, agent, writer });
+        let mut w = Writer::default();
+        w.word(slot as u16).word(stamp).word(self.instance).words(&reply);
+        Ok(w)
     }
 
     /// The session a handle names: its database, user, whether a writer,
     /// and the agent that opened it.
     fn session(&self, h: [u16; 3]) -> Result<(String, String, bool, Agent), u16> {
-        let sessions = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-        match sessions.get(usize::from(h[0])) {
-            Some(Some(o)) if o.stamp == h[1] && self.instance == h[2] => Ok((o.database.clone(), o.user.clone(), o.writer, o.agent.clone())),
+        let mut sessions = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
+        match sessions.get_mut(usize::from(h[0])) {
+            Some(Some(o)) if o.stamp == h[1] && self.instance == h[2] => {
+                o.used = Instant::now();
+                Ok((o.database.clone(), o.user.clone(), o.writer, o.agent.clone()))
+            }
             _ => Err(error::BAD_SESSION),
         }
     }
 
-    fn create(&self, database: &str, libject: &str) -> Result<(), u16> {
-        let ps = [Property::long(CHANGE_TIME, xns_now(&self.dir)), Property::string(CHECK_OUT_USER, 6, "")];
-        match self.store.create_libject(database, libject, &encode(&ps)) {
+    /// Create (LibServImpl 0x376): whoever makes a libject has it checked
+    /// out, to give it its properties.
+    fn create(&self, database: &str, libject: &str, user: &str) -> Result<(), u16> {
+        let ps = [Property::long(CHANGE_TIME, xns_now(&self.dir)), Property::string(CHECK_OUT_USER, 6, user)];
+        match self.store.create_libject(database, libject, &encode(&ps), user) {
             Ok(true) => Ok(()),
             Ok(false) => Err(error::EXISTS),
-            Err(_) => Err(error::INTERNAL),
+            Err(_) => Err(error::UNAVAILABLE),
         }
     }
 
+    /// Destroy (LibServImpl 0x42c): checked out or not.
     fn destroy(&self, database: &str, libject: &str) -> Result<(), u16> {
         match self.store.destroy_libject(database, libject) {
             Ok(true) => Ok(()),
             Ok(false) => Err(error::NO_SUCH_LIBJECT),
-            Err(_) => Err(error::INTERNAL),
+            Err(_) => Err(error::UNAVAILABLE),
         }
     }
 
@@ -434,24 +586,34 @@ impl Service {
         match self.store.properties(database, libject) {
             Ok(Some((b, by))) => Ok((decode(&b), by)),
             Ok(None) => Err(error::NO_SUCH_LIBJECT),
-            Err(_) => Err(error::INTERNAL),
+            Err(_) => Err(error::UNAVAILABLE),
         }
     }
 
     fn put(&self, database: &str, libject: &str, ps: &[Property], by: Option<&str>) -> Result<(), u16> {
-        self.store.set_properties(database, libject, &encode(ps), by).map_err(|_| error::INTERNAL)
+        self.store.set_properties(database, libject, &encode(ps), by).map_err(|_| error::UNAVAILABLE)
     }
 
-    /// Read (and, for ReadAndLock, check out as `lock_for`): the
-    /// properties asked for (all of them for none) and whether the
-    /// libject is checked out.
+    /// A libject its caller has checked out (LibServImpl entry 20).
+    fn own(&self, database: &str, libject: &str, user: &str) -> Result<Vec<Property>, u16> {
+        match self.get(database, libject)? {
+            (_, None) => Err(error::NOT_LOCKED),
+            (_, Some(by)) if !by.eq_ignore_ascii_case(user) => Err(error::NOT_YOURS),
+            (ps, Some(_)) => Ok(ps),
+        }
+    }
+
+    /// Read (LibServImpl entry 18): the properties asked for, in that
+    /// order and empty where the libject has none, or all of them if none
+    /// is asked for; and whether it is checked out.  ReadAndLock then
+    /// checks it out as `lock_for`, so CheckOutUser is who had it last.
     fn read(&self, database: &str, libject: &str, atoms: &[u16], lock_for: Option<&str>) -> Result<(Vec<Property>, bool), u16> {
+        let (ps, by) = self.get(database, libject)?;
+        let asked = if atoms.is_empty() { ps } else { atoms.iter().map(|a| ps.iter().find(|p| p.atom == *a).cloned().unwrap_or(Property { atom: *a, choice: Writer::default().word(0).done() })).collect() };
         if let Some(user) = lock_for {
             self.lock(database, libject, user)?;
         }
-        let (ps, by) = self.get(database, libject)?;
-        let ps = if atoms.is_empty() { ps } else { ps.into_iter().filter(|p| atoms.contains(&p.atom)).collect() };
-        Ok((ps, by.is_some()))
+        Ok((asked, by.is_some() || lock_for.is_some()))
     }
 
     /// Check out: refused if already out; CheckOutUser becomes the
@@ -461,35 +623,33 @@ impl Service {
         if by.is_some() {
             return Err(error::LOCKED);
         }
-        merge(&mut ps, Property::string(CHECK_OUT_USER, 6, user))?;
+        set(&mut ps, Property::string(CHECK_OUT_USER, 6, user));
         self.put(database, libject, &ps, Some(user))
     }
 
     /// Check in: only who checked it out may (LibServImpl 0x4dd and
-    /// 0x147e); CheckOutUser stays, naming who had it last, and
-    /// ChangeTime becomes now.
+    /// 0x147e).
     fn unlock(&self, database: &str, libject: &str, user: &str) -> Result<(), u16> {
-        let (mut ps, by) = self.get(database, libject)?;
-        let Some(by) = by else { return Err(error::NOT_LOCKED) };
-        if !by.eq_ignore_ascii_case(user) {
-            return Err(error::NOT_YOURS);
-        }
-        merge(&mut ps, Property::long(CHANGE_TIME, xns_now(&self.dir)))?;
+        let mut ps = self.own(database, libject, user)?;
+        let_go(&mut ps, xns_now(&self.dir));
         self.put(database, libject, &ps, None)
     }
 
-    /// Write: merge properties into a checked-out libject (LibServImpl
-    /// 0x11ba).
-    fn write(&self, database: &str, libject: &str, new: Vec<Property>) -> Result<(), u16> {
-        let (mut ps, by) = self.get(database, libject)?;
-        let Some(by) = by else { return Err(error::NOT_LOCKED) };
+    /// Write: merge properties into a libject the caller has checked out
+    /// (LibServImpl 0x11ba), all of them or none.
+    fn write(&self, database: &str, libject: &str, new: Vec<Property>, user: &str, after: After) -> Result<(), u16> {
+        let mut ps = self.own(database, libject, user)?;
         for p in new {
             merge(&mut ps, p)?;
         }
-        if encode(&ps).len() > 64 * 1024 {
-            return Err(error::TOO_BIG);
+        if ps.len() > MAX_PROPERTIES {
+            return Err(error::INTERNAL);
         }
-        self.put(database, libject, &ps, Some(&by))
+        set(&mut ps, Property::long(CHANGE_TIME, xns_now(&self.dir)));
+        self.put(database, libject, &ps, match after {
+            After::Keep => Some(user),
+            After::LetGo => None,
+        })
     }
 
     /// The next libject after `after` matching `pattern` (`*` and `#`;
@@ -512,7 +672,7 @@ impl Service {
         };
         match self.store.next_libject(database, after, &mut keep) {
             Ok(n) => Ok(n.unwrap_or_default()),
-            Err(_) => Err(error::INTERNAL),
+            Err(_) => Err(error::UNAVAILABLE),
         }
     }
 }

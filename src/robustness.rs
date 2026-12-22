@@ -255,7 +255,7 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     let manager = crate::xns::authentication::own_credentials(&ch.db, &Name::new("U", "Dunnock", "Xerox"), &ch.server, ch.address.host, ch.clock_offset).unwrap();
     let lib_store = Arc::new(crate::librarian::Store::open(&dir.join("lib")).unwrap());
     lib_store.create("Tools").unwrap();
-    let lib = crate::xns::librarian::Service::new(lib_store, ch.clone());
+    let lib = crate::xns::librarian::Service::new(lib_store, ch.clone(), Arc::new(|_| {}));
     let mut lib_logon = Writer::default();
     lib_logon.string("Tools").word(0).words(&user).word(1).word(hash("p"));
     let Outcome::Return(lib_session) = lib.call(2, 8, &lib_logon.done()) else { panic!("librarian logon") };

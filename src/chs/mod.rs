@@ -105,6 +105,10 @@ pub mod property {
     /// `ChSvcUtilities` entry 12).
     pub const TELETEX_GATEWAY_SERVICE: u32 = 10015;
     pub const BOOT_SERVICE: u32 = 10026;
+    /// A database of the Librarian Service, and one of the Adobe Service
+    /// (what Register Database and Register System pass `AccessCHImpl`).
+    pub const LIBRARIAN_DATABASE: u32 = 10025;
+    pub const ADOBE_DATABASE: u32 = 10027;
     pub const OUTPUT_SERVICE: u32 = 10028;
     pub const PASSTHRU_PRINT_SERVICE: u32 = 10034;
     pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10035;

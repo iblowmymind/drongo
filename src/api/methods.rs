@@ -262,7 +262,7 @@ pub static METHODS: &[Method] = &[
     m("librarian.databases", Scope::Read, "The Librarian's databases: readers, writers, authentication level, backup path and whether each is registered.", librarian::librarian_databases),
     m("librarian.database.create", Scope::Admin, "Create a database {name}.", librarian::librarian_database_create),
     m("librarian.database.destroy", Scope::Admin, "Destroy a database and its libjects while the Librarian is stopped {name}.", librarian::librarian_database_destroy),
-    m("librarian.database.set", Scope::Admin, "Change a database's settings {name, readers?, writers?, authentication? (strong, simple), backupPath?, versions? (1-99)}.", librarian::librarian_database_set),
+    m("librarian.database.set", Scope::Admin, "Change a database's settings {name, readers?, writers?, authentication? (strong, simple), backupPath?, versions? (1-100)}.", librarian::librarian_database_set),
     m("librarian.database.register", Scope::Admin, "Register a database in the Clearinghouse {name}.", librarian::librarian_database_register),
     m("librarian.database.unregister", Scope::Admin, "Take a database out of the Clearinghouse {name}.", librarian::librarian_database_unregister),
     m("librarian.libjects", Scope::Read, "A database's libjects by name, who has each checked out and when each last changed {database, match?, checkedOut?, offset?, limit? (100)} -> {libjects, total}.", librarian::librarian_libjects),

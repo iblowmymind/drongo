@@ -62,11 +62,15 @@ fn a_system_is_put_listed_shown_and_registered_with_the_guides_words() {
     assert!(out.contains("Adobe systems\n        1. Personnel Records:Drongo:Xerox\nEnter System number (1..1):  1\n"), "{out}");
     assert!(out.contains("Invalid Time Entered!\n"), "{out}");
     assert!(out.contains("System Parameters for Personnel Records:Drongo:Xerox\n        Host: ") && out.contains("        Version: 1\n        Next Submit Number: 22\n        Start Time: 23:00:00\n        Stop Time: 04:00:00\n"), "{out}");
-    let out = run(&srv, &format!("adobe service\rregister system\rPersonnel Records\rregister system\r{SYSTEM}\ry\rfind database/service\r{SYSTEM}\rfind database/service\rDrongo:Drongo:Xerox\rshow client activity\r"));
+    let service = crate::chs::Name::new("Drongo Adobe", "Drongo", "Xerox");
+    crate::exec::databases::Keeper::Adobe.give(&srv, &service.to_string(), "").unwrap();
+    srv.chs.create_object(&service).unwrap();
+    srv.chs.add_item(&service, crate::chs::property::ADOBE_SERVICE, &crate::chs::string_item("")).unwrap();
+    let out = run(&srv, &format!("adobe service\rregister system\rPersonnel Records\rregister system\r{SYSTEM}\ry\rfind database/service\r{SYSTEM}\rfind database/service\rDrongo Adobe:Drongo:Xerox\rshow client activity\r"));
     assert!(out.contains("Name not entered in proper format\n"), "{out}");
     assert!(out.contains(&format!("Registering {SYSTEM}\nConfirm (Y/N):  y\nDone.\n")), "{out}");
-    assert!(out.contains(&format!("Service Name:  {SYSTEM}\nDrongo:Drongo:Xerox\n")), "{out}");
-    assert!(out.contains(&format!("Service Name:  Drongo:Drongo:Xerox\n{SYSTEM}\n")), "{out}");
+    assert!(out.contains(&format!("Service Name:  {SYSTEM}\nDrongo Adobe:Drongo:Xerox\n")), "{out}");
+    assert!(out.contains(&format!("Service Name:  Drongo Adobe:Drongo:Xerox\n{SYSTEM}\n")), "{out}");
     assert!(out.contains("        Client Count: 0\n"), "{out}");
     assert!(srv.adobe.system(SYSTEM).unwrap().registered);
     let out = run(&srv, &format!("adobe service\runregister system\r{SYSTEM}\ry\rfind database/service\r{SYSTEM}\r"));

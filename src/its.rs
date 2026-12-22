@@ -14,7 +14,7 @@ pub mod print;
 pub mod xmodem;
 
 use crate::exec::term::Term;
-use crate::prefix::{Db, Error};
+use crate::prefix::{Db, Error, SETTINGS};
 use crate::server::Server;
 use rusqlite::{params, OptionalExtension};
 use std::collections::{BTreeMap, VecDeque};
@@ -112,12 +112,12 @@ pub struct Store {
 }
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS profiles (user TEXT PRIMARY KEY COLLATE NOCASE, profile TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
+";
 
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { db: Db::open(&dir.join("config.db"), SCHEMA)?, sessions: Mutex::default(), tracer: Mutex::default(), trace: Mutex::default() })
+        Ok(Store { db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, sessions: Mutex::default(), tracer: Mutex::default(), trace: Mutex::default() })
     }
 
     pub fn profile(&self, user: &str) -> Profile {
@@ -130,25 +130,16 @@ impl Store {
         Ok(())
     }
 
-    fn setting(&self, k: &str) -> Option<String> {
-        self.db.lock().query_row("SELECT value FROM settings WHERE key = ?1", params![k], |r| r.get(0)).optional().ok().flatten()
-    }
-
-    fn set_setting(&self, k: &str, v: &str) -> Result<(), Error> {
-        self.db.lock().execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![k, v])?;
-        Ok(())
-    }
-
     /// How many users may be on at once, and the file pages each has.
     pub fn resources(&self) -> (usize, u32) {
-        let users = self.setting("users").and_then(|v| v.parse().ok()).unwrap_or(MAX_SESSIONS).clamp(1, MAX_SESSIONS);
-        let pages = self.setting("pages").and_then(|v| v.parse().ok()).unwrap_or(200).min(MAX_PAGES);
+        let users = self.db.setting("users").and_then(|v| v.parse().ok()).unwrap_or(MAX_SESSIONS).clamp(1, MAX_SESSIONS);
+        let pages = self.db.setting("pages").and_then(|v| v.parse().ok()).unwrap_or(200).min(MAX_PAGES);
         (users, pages)
     }
 
     pub fn set_resources(&self, users: usize, pages: u32) -> Result<(), Error> {
-        self.set_setting("users", &users.clamp(1, MAX_SESSIONS).to_string())?;
-        self.set_setting("pages", &pages.min(MAX_PAGES).to_string())
+        self.db.set_setting("users", Some(&users.clamp(1, MAX_SESSIONS).to_string()))?;
+        self.db.set_setting("pages", Some(&pages.min(MAX_PAGES).to_string()))
     }
 
     /// The bytes a user may move in one file: the pages each user has
@@ -164,12 +155,11 @@ impl Store {
     /// The name and description the ITS is registered by (Rename); None
     /// while it goes by the server's.
     pub fn name(&self) -> Option<(String, String)> {
-        Some((self.setting("name")?, self.setting("description").unwrap_or_default()))
+        self.db.service_name()
     }
 
     pub fn set_name(&self, name: &str, description: &str) -> Result<(), Error> {
-        self.set_setting("name", name)?;
-        self.set_setting("description", description)
+        self.db.set_service_name(name, description)
     }
 
     fn slots(&self) -> std::sync::MutexGuard<'_, [Option<Slot>; MAX_SESSIONS]> {

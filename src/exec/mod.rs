@@ -42,6 +42,7 @@ pub mod salient;
 pub mod gws;
 pub mod its;
 pub mod librarian;
+pub mod databases;
 pub mod adobe;
 pub mod rbs;
 pub mod sds;

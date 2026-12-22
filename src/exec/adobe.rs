@@ -5,10 +5,11 @@
 //! Guide's (610E00220, chapter 2), whose examples prompt "Adobe!" when
 //! enabled.
 
+use super::databases::Keeper;
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::adobe::{ar_file, parse_ar, parse_description, render_description, show_clock, show_runs, write_ar, Field, Info, Item, Kind, Possibility, System, Tool, Value, MAX_LENGTH, MAX_SUBMIT};
 use crate::catalog::Service;
-use crate::chs::{property, Name};
+use crate::chs::Name;
 use crate::server::{Run, Server};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
@@ -211,11 +212,6 @@ fn put_description(s: &mut Session) -> Outcome {
     }
 }
 
-/// The service's own name: the server's.
-fn service(server: &Server) -> Name {
-    Name::parse(&server.name(), &Name::default())
-}
-
 /// "Enter Fully-qualified DataBase Name": a name with its domain and
 /// organization.
 fn full_name(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
@@ -231,22 +227,6 @@ fn full_name(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
     Ok(Some(Name::parse(typed.trim(), &Name::default())))
 }
 
-/// Put a system in the Clearinghouse: its object, whose adobeService
-/// property names the service it lives on, and the service's group of
-/// the systems it supports (AccessCHImpl, with CHEntries' adobeService).
-pub fn register(server: &Server, n: &Name) -> crate::chs::Result<()> {
-    let db = &server.chs;
-    if db.distinguished(n).is_none() {
-        db.create_object(n)?;
-    }
-    let me = service(server);
-    db.set_item(n, property::ADOBE_SERVICE, &crate::chs::name_item(&me))?;
-    if db.add_member(&me, property::ADOBE_SERVICE, n).is_err() {
-        db.add_group(&me, property::ADOBE_SERVICE, std::slice::from_ref(n))?;
-    }
-    Ok(())
-}
-
 fn register_system(s: &mut Session) -> Outcome {
     let Some(n) = full_name(s, "Enter Fully-qualified DataBase Name")? else { return Ok(()) };
     let Some(x) = s.server.adobe.system(&n.to_string()) else { return say(s, "this system does not exist") };
@@ -254,7 +234,7 @@ fn register_system(s: &mut Session) -> Outcome {
     if !s.confirm("Confirm")? {
         return Ok(());
     }
-    match register(&s.server, &n) {
+    match Keeper::Adobe.register(&s.server, &n) {
         Ok(()) => {
             let _ = s.server.adobe.set_registered(&x.name, true);
             say(s, "Done.")
@@ -269,8 +249,7 @@ fn unregister_system(s: &mut Session) -> Outcome {
     if !s.confirm("Confirm")? {
         return Ok(());
     }
-    let gone = s.server.chs.delete_object(&n).is_ok();
-    let _ = s.server.chs.delete_member(&service(&s.server), property::ADOBE_SERVICE, &n);
+    let gone = Keeper::Adobe.unregister(&s.server, &n).is_ok();
     if let Some(x) = s.server.adobe.system(&n.to_string()) {
         let _ = s.server.adobe.set_registered(&x.name, false);
     }
@@ -280,15 +259,15 @@ fn unregister_system(s: &mut Session) -> Outcome {
 /// Find DataBase/Service: a system's service, or a service's systems.
 fn find(s: &mut Session) -> Outcome {
     let Some(n) = full_name(s, "Enter Fully-qualified DataBase or Service Name")? else { return Ok(()) };
-    if let Some(service) = s.server.chs.retrieve_item(&n, property::ADOBE_SERVICE).ok().and_then(|(_, item)| crate::chs::item_name(&item)) {
+    if let Some(service) = Keeper::Adobe.keeper(&s.server, &n) {
         return say(s, &service.to_string());
     }
-    match s.server.chs.retrieve_members(&n, property::ADOBE_SERVICE) {
-        Ok((_, members)) => {
-            let text: String = members.iter().map(|m| format!("{m}\n")).collect();
+    match Keeper::Adobe.kept(&s.server, &n) {
+        Some(systems) => {
+            let text: String = systems.iter().map(|m| format!("{m}\n")).collect();
             s.term.put(&text).map_err(Stop::from)
         }
-        Err(_) => say(s, "DataBase/Service does not exist"),
+        None => say(s, "DataBase/Service does not exist"),
     }
 }
 

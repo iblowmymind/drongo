@@ -403,10 +403,7 @@ impl Server {
                 s.keep_file_backups(now);
             }
             if s.state(Service::Librarian) == Some(Run::Started) {
-                for d in s.librarian.backups_due(now) {
-                    let ok = crate::exec::librarian::back_up(&s, &d).is_ok();
-                    s.librarian.backed_up(&d.name, ok, now);
-                }
+                crate::exec::librarian::round(&s, now);
             }
         });
     }
@@ -658,6 +655,19 @@ impl Server {
                         self.ecs.delete_ciu(&c.name)?;
                     }
                 }
+                // Every database, with its entry, and the service's own
+                // (LibServControl entries 18 and 32).
+                Service::Librarian => {
+                    let k = crate::exec::databases::Keeper::Librarian;
+                    for d in self.librarian.databases() {
+                        let _ = k.unregister(self, &crate::exec::librarian::ch_name(self, &d.name));
+                        self.librarian.destroy(&d.name)?;
+                    }
+                    if k.given(self).is_some() {
+                        crate::exec::selfreg::delete(self, &k.name(self), k.property());
+                    }
+                    self.librarian.forget_name()?;
+                }
                 Service::InternetworkRouting => {
                     for c in self.irs.circuits()? {
                         self.irs.delete(c.id)?;
@@ -798,8 +808,12 @@ impl Server {
                 }
             }
             Service::ServerMonitor => self.sms.start_session(),
-            Service::Librarian => self.log("Librarian Service", "Starting Librarian Service"),
-            Service::Adobe => self.log("Adobe Service", "Starting Adobe Service"),
+            Service::Librarian | Service::Adobe => {
+                self.log(s.name(), &format!("Starting {}", s.name()));
+                if let Some(k) = crate::exec::databases::Keeper::of(s) {
+                    self.enter(k.given(self), k.property());
+                }
+            }
             Service::InteractiveTerminal => {
                 self.enter(self.its.name(), crate::exec::its::PROPERTY);
                 let (users, pages) = self.its.resources();

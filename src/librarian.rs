@@ -10,13 +10,13 @@
 //! Courier CHOICE.  Checking a libject out locks it and sets its
 //! CheckOutUser property; checking it in unlocks it and sets ChangeTime.
 //!
-//! Each database is a SQLite file `lib/<name>.db` holding its libjects;
-//! `lib/config.db` holds the databases' settings and the atoms.
+//! Each database is a SQLite file `lib/<name>.LibDB` holding its
+//! libjects; `lib/config.db` holds the databases' settings, the atoms and
+//! the name the service is registered under.
 
-use crate::prefix::{Db, Error};
+use crate::prefix::{Db, Error, SETTINGS};
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
-use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
@@ -27,7 +27,9 @@ pub const VERSIONS: [u16; 2] = [1, 2];
 /// The longest database name.
 pub const MAX_NAME: usize = 40;
 /// The most backup versions a database keeps.
-pub const MAX_VERSIONS: u32 = 99;
+pub const MAX_VERSIONS: u32 = 100;
+/// What a database's file and its backups are called after its name.
+pub const FILE_TYPE: &str = "LibDB";
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS databases (
@@ -36,8 +38,10 @@ CREATE TABLE IF NOT EXISTS databases (
     writers TEXT NOT NULL DEFAULT '*',
     strong INTEGER NOT NULL DEFAULT 0,
     backup_path TEXT NOT NULL DEFAULT '',
-    versions INTEGER NOT NULL DEFAULT 3,
-    registered INTEGER NOT NULL DEFAULT 0
+    versions INTEGER NOT NULL DEFAULT 2,
+    registered INTEGER NOT NULL DEFAULT 0,
+    changed INTEGER NOT NULL DEFAULT 0,
+    backed_up INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS atoms (
     id INTEGER PRIMARY KEY,
@@ -57,8 +61,7 @@ const LIBJECTS: &str = "
 CREATE TABLE IF NOT EXISTS libjects (
     name TEXT PRIMARY KEY COLLATE NOCASE,
     checked_out_by TEXT,
-    properties BLOB NOT NULL DEFAULT x'',
-    data BLOB NOT NULL DEFAULT x''
+    properties BLOB NOT NULL DEFAULT x''
 );
 ";
 
@@ -107,25 +110,60 @@ pub struct Store {
     dir: PathBuf,
     db: Db,
     tracing: AtomicBool,
-    /// When each database's next automatic backup is due (Unix time).
-    due: Mutex<HashMap<String, i64>>,
+    round: Mutex<Round>,
+    changing: Mutex<()>,
 }
 
-/// Automatic backups: every 24 hours, again in half an hour after one
-/// fails (the Administrator's Guide, 3.3.1).
-pub const BACKUP_EVERY: i64 = 24 * 3600;
+/// The rounds of backups (LibBackupImpl entry 16): one a day, as soon as
+/// the day has changed, and one whenever Backup Databases asks.  A round
+/// some database failed in comes again half an hour later.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Round {
+    /// None yet: the server has just started, and waits for the next day.
+    Fresh,
+    /// The last one ended well on this day (days since 1970).
+    Done { day: i64 },
+    /// One is to come at this time (Unix).
+    Due { at: i64 },
+    /// One is being made.
+    Running,
+}
+
+/// How long a failed round of backups waits to be tried again.
 pub const BACKUP_RETRY: i64 = 1800;
 
-/// Database names: letters and digits ("Special characters not
-/// allowed").
+/// What a database's name may not have in it (LibServControl entry 41).
+pub const SPECIAL: [char; 8] = [')', '(', '*', '#', '\'', '/', '!', ':'];
+
+/// "Special characters not allowed", nor any that can't be typed.
 pub fn name_ok(name: &str) -> bool {
-    !name.is_empty() && name.len() <= MAX_NAME && name.chars().all(|c| c.is_ascii_alphanumeric())
+    !name.trim().is_empty() && name.chars().count() <= MAX_NAME && !name.contains(SPECIAL) && !name.chars().any(char::is_control)
 }
 
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { dir: dir.to_path_buf(), db: Db::open(&dir.join("config.db"), SCHEMA)?, tracing: AtomicBool::new(true), due: Mutex::default() })
+        Ok(Store { dir: dir.to_path_buf(), db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, tracing: AtomicBool::new(true), round: Mutex::new(Round::Fresh), changing: Mutex::new(()) })
+    }
+
+    /// Held while a libject is read and changed, so that of two who check
+    /// one out at the same moment only one has it (LibServImpl entry 32's
+    /// single writer).
+    pub fn change(&self) -> std::sync::MutexGuard<'_, ()> {
+        self.changing.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// The name and description the service is registered under.
+    pub fn name(&self) -> Option<(String, String)> {
+        self.db.service_name()
+    }
+
+    pub fn set_name(&self, name: &str, description: &str) -> Result<(), Error> {
+        self.db.set_service_name(name, description)
+    }
+
+    pub fn forget_name(&self) -> Result<(), Error> {
+        self.db.set_setting("name", None)
     }
 
     pub fn databases(&self) -> Vec<Database> {
@@ -142,7 +180,7 @@ impl Store {
 
     /// The file a database's libjects are kept in.
     pub fn file(&self, name: &str) -> PathBuf {
-        self.dir.join(format!("{name}.db"))
+        self.dir.join(format!("{}.{FILE_TYPE}", crate::xns::filing::tree::host_name(name.to_lowercase().as_bytes())))
     }
 
     /// Create a database: false if one of that name exists.
@@ -151,7 +189,7 @@ impl Store {
             return Ok(false);
         }
         Db::open(&self.file(name), LIBJECTS)?;
-        self.db.lock().execute("INSERT INTO databases (name) VALUES (?1)", params![name])?;
+        self.db.lock().execute("INSERT INTO databases (name, changed) VALUES (?1, ?2)", params![name, crate::store::now_unix()])?;
         Ok(true)
     }
 
@@ -166,7 +204,7 @@ impl Store {
     }
 
     fn set(&self, name: &str, column: &str, value: &dyn rusqlite::ToSql) -> Result<(), Error> {
-        self.db.lock().execute(&format!("UPDATE databases SET {column} = ?2 WHERE name = ?1"), params![name, value])?;
+        self.db.lock().execute(&format!("UPDATE databases SET {column} = ?2, changed = ?3 WHERE name = ?1"), params![name, value, crate::store::now_unix()])?;
         Ok(())
     }
 
@@ -191,6 +229,12 @@ impl Store {
         self.set(name, "registered", &registered)
     }
 
+    /// Note that a database's libjects have changed, for its next backup.
+    fn touch(&self, name: &str) -> Result<(), Error> {
+        self.db.lock().execute("UPDATE databases SET changed = ?2 WHERE name = ?1", params![name, crate::store::now_unix()])?;
+        Ok(())
+    }
+
     fn libjects_db(&self, name: &str) -> Result<Db, Error> {
         Db::open(&self.file(name), LIBJECTS)
     }
@@ -199,26 +243,6 @@ impl Store {
         let db = self.libjects_db(database)?;
         let c = db.lock();
         Ok(c.query_row("SELECT name, checked_out_by FROM libjects WHERE name = ?1", params![name], |r| Ok(Libject { name: r.get(0)?, checked_out_by: r.get(1)? })).optional()?)
-    }
-
-    /// Store a libject's contents (new or replacing), checked in.
-    pub fn put_libject(&self, database: &str, name: &str, data: &[u8]) -> Result<(), Error> {
-        let db = self.libjects_db(database)?;
-        db.lock().execute("INSERT INTO libjects (name, data) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET data = ?2", params![name, data])?;
-        Ok(())
-    }
-
-    pub fn check_out(&self, database: &str, name: &str, by: &str) -> Result<(), Error> {
-        let db = self.libjects_db(database)?;
-        db.lock().execute("UPDATE libjects SET checked_out_by = ?2 WHERE name = ?1", params![name, by])?;
-        Ok(())
-    }
-
-    /// Checkin Libject: let go of a checkout without new contents.
-    pub fn check_in(&self, database: &str, name: &str) -> Result<(), Error> {
-        let db = self.libjects_db(database)?;
-        db.lock().execute("UPDATE libjects SET checked_out_by = NULL WHERE name = ?1", params![name])?;
-        Ok(())
     }
 
     /// The atom standing for a property name, made if new; None when the
@@ -241,11 +265,12 @@ impl Store {
         Ok(self.db.lock().query_row("SELECT name FROM atoms WHERE id = ?1", params![atom], |r| r.get(0)).optional()?)
     }
 
-    /// Make a libject with the given properties: false if one of that
-    /// name exists.
-    pub fn create_libject(&self, database: &str, name: &str, properties: &[u8]) -> Result<bool, Error> {
+    /// Make a libject with the given properties, checked out by whoever
+    /// makes it: false if one of that name exists.
+    pub fn create_libject(&self, database: &str, name: &str, properties: &[u8], checked_out_by: &str) -> Result<bool, Error> {
         let db = self.libjects_db(database)?;
-        let n = db.lock().execute("INSERT OR IGNORE INTO libjects (name, properties) VALUES (?1, ?2)", params![name, properties])?;
+        let n = db.lock().execute("INSERT OR IGNORE INTO libjects (name, properties, checked_out_by) VALUES (?1, ?2, ?3)", params![name, properties, checked_out_by])?;
+        self.touch(database)?;
         Ok(n == 1)
     }
 
@@ -253,6 +278,7 @@ impl Store {
     pub fn destroy_libject(&self, database: &str, name: &str) -> Result<bool, Error> {
         let db = self.libjects_db(database)?;
         let n = db.lock().execute("DELETE FROM libjects WHERE name = ?1", params![name])?;
+        self.touch(database)?;
         Ok(n == 1)
     }
 
@@ -268,7 +294,7 @@ impl Store {
     pub fn set_properties(&self, database: &str, name: &str, properties: &[u8], checked_out_by: Option<&str>) -> Result<(), Error> {
         let db = self.libjects_db(database)?;
         db.lock().execute("UPDATE libjects SET properties = ?2, checked_out_by = ?3 WHERE name = ?1", params![name, properties, checked_out_by])?;
-        Ok(())
+        self.touch(database)
     }
 
     /// The first libject name after `after` (by name, case ignored) that
@@ -311,7 +337,7 @@ impl Store {
 
     /// A database's file as one block, for a backup.
     pub fn snapshot(&self, name: &str) -> Result<Vec<u8>, Error> {
-        let tmp = self.dir.join(format!("{name}.backup"));
+        let tmp = self.dir.join(format!("{}.backup", crate::xns::filing::tree::host_name(name.as_bytes())));
         let _ = std::fs::remove_file(&tmp);
         self.libjects_db(name)?.lock().execute("VACUUM INTO ?1", params![tmp.to_string_lossy()])?;
         let data = std::fs::read(&tmp)?;
@@ -319,34 +345,80 @@ impl Store {
         Ok(data)
     }
 
-    /// Recover a database from a backup: its libjects are replaced.
+    /// Recover a database from a backup: its libjects are replaced, or
+    /// left as they are if the backup is no good.
     pub fn recover(&self, name: &str, data: &[u8]) -> Result<(), Error> {
+        let bad = || Error::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, "not a Librarian database backup"));
         if !data.starts_with(b"SQLite format 3\0") {
-            return Err(Error::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, "not a Librarian database backup")));
+            return Err(bad());
         }
-        crate::fs::write_atomic(&self.file(name), data)?;
-        if self.database(name).is_none() {
-            self.db.lock().execute("INSERT INTO databases (name) VALUES (?1)", params![name])?;
+        let file = self.file(name);
+        let new = file.with_extension("recovered");
+        crate::fs::write_atomic(&new, data)?;
+        let whole = Db::open(&new, "").is_ok_and(|db| db.lock().query_row("SELECT COUNT(checked_out_by) + COUNT(properties) FROM libjects", [], |r| r.get::<_, i64>(0)).is_ok());
+        let clear = |of: &Path, exts: &[&str]| {
+            for ext in exts {
+                let _ = std::fs::remove_file(PathBuf::from(format!("{}{ext}", of.display())));
+            }
+        };
+        if !whole {
+            clear(&new, &["", "-wal", "-shm"]);
+            return Err(bad());
         }
+        clear(&new, &["-wal", "-shm"]);
+        clear(&file, &["-wal", "-shm"]);
+        std::fs::rename(&new, &file)?;
+        self.touch(name)
+    }
+
+    /// Backup Databases: a round is due at once, unless one is being made.
+    pub fn ask_round(&self, now: i64) {
+        let mut round = self.round.lock().unwrap_or_else(|p| p.into_inner());
+        if *round != Round::Running {
+            *round = Round::Due { at: now };
+        }
+    }
+
+    /// Begin a round of backups if one is due at `now`; `offset` is how
+    /// far the server's zone is from Greenwich, in seconds.
+    pub fn begin_round(&self, now: i64, offset: i64) -> bool {
+        let today = (now + offset).div_euclid(24 * 3600);
+        let mut round = self.round.lock().unwrap_or_else(|p| p.into_inner());
+        let due = match *round {
+            Round::Fresh => {
+                *round = Round::Done { day: today };
+                false
+            }
+            Round::Done { day } => day != today,
+            Round::Due { at } => at <= now,
+            Round::Running => false,
+        };
+        if due {
+            *round = Round::Running;
+        }
+        due
+    }
+
+    /// Note how a round of backups went.
+    pub fn round_ended(&self, ok: bool, now: i64, offset: i64) {
+        *self.round.lock().unwrap_or_else(|p| p.into_inner()) = if ok { Round::Done { day: (now + offset).div_euclid(24 * 3600) } } else { Round::Due { at: now + BACKUP_RETRY } };
+    }
+
+    /// The databases a round backs up: those with a backup path that have
+    /// changed since their last backup.
+    pub fn to_back_up(&self) -> Vec<Database> {
+        let changed: Vec<String> = {
+            let c = self.db.lock();
+            let Ok(mut q) = c.prepare("SELECT name FROM databases WHERE backup_path <> '' AND changed >= backed_up") else { return Vec::new() };
+            q.query_map([], |r| r.get(0)).map(|rows| rows.flatten().collect()).unwrap_or_default()
+        };
+        self.databases().into_iter().filter(|d| changed.contains(&d.name)).collect()
+    }
+
+    /// Note that a database's backup, begun at `began`, was stored.
+    pub fn backed_up(&self, name: &str, began: i64) -> Result<(), Error> {
+        self.db.lock().execute("UPDATE databases SET backed_up = ?2 WHERE name = ?1", params![name, began])?;
         Ok(())
-    }
-
-    /// The databases with a backup path whose automatic backup is due at
-    /// `now`; one seen for the first time is due a day later.
-    pub fn backups_due(&self, now: i64) -> Vec<Database> {
-        let mut due = self.due.lock().unwrap_or_else(|p| p.into_inner());
-        self.databases()
-            .into_iter()
-            .filter(|d| !d.backup_path.is_empty())
-            .filter(|d| *due.entry(d.name.to_lowercase()).or_insert(now + BACKUP_EVERY) <= now)
-            .collect()
-    }
-
-    /// Note how a database's backup went: the next is due a day later,
-    /// or half an hour later if it failed.
-    pub fn backed_up(&self, name: &str, ok: bool, now: i64) {
-        let next = now + if ok { BACKUP_EVERY } else { BACKUP_RETRY };
-        self.due.lock().unwrap_or_else(|p| p.into_inner()).insert(name.to_lowercase(), next);
     }
 
     /// Toggle Tracing: true if tracing is now on.

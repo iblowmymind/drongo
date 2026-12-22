@@ -118,7 +118,35 @@ impl Db {
     pub fn lock(&self) -> MutexGuard<'_, Connection> {
         self.0.lock().unwrap_or_else(|p| p.into_inner())
     }
+
+    /// A service's setting (a store whose schema has `SETTINGS`).
+    pub fn setting(&self, key: &str) -> Option<String> {
+        self.lock().query_row("SELECT value FROM settings WHERE key = ?1", params![key], |r| r.get(0)).optional().ok().flatten()
+    }
+
+    pub fn set_setting(&self, key: &str, value: Option<&str>) -> Result<()> {
+        let c = self.lock();
+        match value {
+            Some(v) => c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![key, v])?,
+            None => c.execute("DELETE FROM settings WHERE key = ?1", params![key])?,
+        };
+        Ok(())
+    }
+
+    /// The name and description a service is registered under, if it has
+    /// been given one of its own.
+    pub fn service_name(&self) -> Option<(String, String)> {
+        Some((self.setting("name")?, self.setting("description").unwrap_or_default()))
+    }
+
+    pub fn set_service_name(&self, name: &str, description: &str) -> Result<()> {
+        self.set_setting("name", Some(name))?;
+        self.set_setting("description", Some(description))
+    }
 }
+
+/// The table of a service's settings, for its store's schema.
+pub const SETTINGS: &str = "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
 
 const CONFIG_SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS profile (

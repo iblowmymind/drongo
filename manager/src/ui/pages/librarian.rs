@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use std::time::Duration;
 
 /// The most backup versions a database keeps.
-const MAX_VERSIONS: u32 = 99;
+const MAX_VERSIONS: u32 = 100;
 /// Libjects on a page of the list.
 const PAGE: usize = 200;
 

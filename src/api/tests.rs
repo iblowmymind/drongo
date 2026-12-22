@@ -848,14 +848,14 @@ fn librarian_databases_are_made_set_registered_and_destroyed_through_the_api() {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
     };
-    let r = call(&s, &admin, "librarian.database.create", json!({"name": "Mesa-Sources"}));
+    let r = call(&s, &admin, "librarian.database.create", json!({"name": "Mesa:Sources"}));
     assert_eq!(r["error"]["message"], "Illegal database name.  Special characters not allowed.", "{r}");
     ok(call(&s, &admin, "librarian.database.create", json!({"name": "Sources"})));
     let r = call(&s, &admin, "librarian.database.create", json!({"name": "sources"}));
     assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
     let d = ok(call(&s, &admin, "librarian.database.set", json!({"name": "Sources", "readers": "Engineers", "writers": "*", "authentication": "strong", "backupPath": "(Drongo)Backups", "versions": 5})));
-    assert_eq!((d["readers"].as_str(), d["writers"].as_str(), d["authentication"].as_str(), d["backupPath"].as_str(), d["versions"].as_u64()), (Some("Engineers:Drongo:Xerox"), Some("*"), Some("strong"), Some("(Drongo)Backups"), Some(5)), "{d}");
-    let r = call(&s, &admin, "librarian.database.set", json!({"name": "Sources", "versions": 100}));
+    assert_eq!((d["readers"].as_str(), d["writers"].as_str(), d["authentication"].as_str(), d["backupPath"].as_str(), d["versions"].as_u64()), (Some("Engineers:Drongo:Xerox"), Some("*"), Some("strong"), Some("(Drongo)Backups/"), Some(5)), "{d}");
+    let r = call(&s, &admin, "librarian.database.set", json!({"name": "Sources", "versions": 101}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
     assert_eq!(ok(call(&s, &admin, "librarian.database.register", json!({"name": "Sources"}))), "Sources:Drongo:Xerox");
     let all = ok(call(&s, &operate, "librarian.databases", Value::Null));
@@ -863,9 +863,9 @@ fn librarian_databases_are_made_set_registered_and_destroyed_through_the_api() {
     ok(call(&s, &admin, "librarian.database.unregister", json!({"name": "Sources"})));
     assert!(s.chs.distinguished(&crate::chs::Name::new("Sources", "Drongo", "Xerox")).is_none());
 
-    s.librarian.put_libject("Sources", "Alpha.mesa", b"a").unwrap();
-    s.librarian.put_libject("Sources", "Beta.mesa", b"b").unwrap();
-    s.librarian.check_out("Sources", "Beta.mesa", "Ann Admin:Drongo:Xerox").unwrap();
+    s.librarian.create_libject("Sources", "Alpha.mesa", b"", "Ann Admin:Drongo:Xerox").unwrap();
+    s.librarian.set_properties("Sources", "Alpha.mesa", b"", None).unwrap();
+    s.librarian.create_libject("Sources", "Beta.mesa", b"", "Ann Admin:Drongo:Xerox").unwrap();
     let alpha = json!({"name": "Alpha.mesa", "checkedOutBy": null, "changed": null});
     let beta = json!({"name": "Beta.mesa", "checkedOutBy": "Ann Admin:Drongo:Xerox", "changed": null});
     let list = |params: Value| ok(call(&s, &operate, "librarian.libjects", params));
@@ -1055,7 +1055,7 @@ fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_o
     assert_eq!(call(&s, &admin, "adobe.system.register", json!({"name": "Personnel Records"}))["error"]["message"], "Name not entered in proper format");
     done(call(&s, &admin, "adobe.system.register", json!({"name": name})));
     assert!(s.adobe.system(&name).unwrap().registered);
-    assert!(s.chs.retrieve_item(&crate::chs::Name::parse(&name, &crate::chs::Name::default()), crate::chs::property::ADOBE_SERVICE).is_ok());
+    assert!(s.chs.retrieve_item(&crate::chs::Name::parse(&name, &crate::chs::Name::default()), crate::chs::property::ADOBE_DATABASE).is_ok());
 
     let r = call(&s, &operate, "adobe.system.update", json!({"name": name, "first": 4, "last": 24}));
     assert_eq!(r["result"]["updates"], "4-24", "{r}");

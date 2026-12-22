@@ -800,7 +800,14 @@ impl Xns {
             })
         });
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
-        let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
+        let librarian = s.librarian.clone().map(|store| {
+            let logger = s.logger.clone();
+            Arc::new(librarian::Service::new(store, dir.clone(), Arc::new(move |what| {
+                if let Some(log) = &logger {
+                    log(crate::catalog::Service::Librarian.name(), what);
+                }
+            })))
+        });
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
         Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1), hidden: Mutex::default() })
     }

@@ -6,7 +6,8 @@
 use super::{bad, refused, Call, Fault};
 use crate::adobe::{show_clock, show_runs, Kind, System, MAX_SUBMIT};
 use crate::catalog::Service;
-use crate::chs::{property, Name};
+use crate::chs::Name;
+use crate::exec::databases::Keeper;
 use crate::server::Run;
 use serde_json::{json, Value};
 
@@ -127,7 +128,7 @@ pub fn adobe_system_register(c: &Call) -> Result<Value, Fault> {
     started(c)?;
     let n = full_name(c)?;
     let x = c.server.adobe.system(&n.to_string()).ok_or_else(|| refused("this system does not exist"))?;
-    crate::exec::adobe::register(c.server, &n).map_err(|_| refused("RegisterDatabase not successful."))?;
+    Keeper::Adobe.register(c.server, &n).map_err(|_| refused("RegisterDatabase not successful."))?;
     c.server.adobe.set_registered(&x.name, true).map_err(|e| failed(&e))?;
     Ok(Value::Null)
 }
@@ -135,9 +136,7 @@ pub fn adobe_system_register(c: &Call) -> Result<Value, Fault> {
 pub fn adobe_system_unregister(c: &Call) -> Result<Value, Fault> {
     started(c)?;
     let n = full_name(c)?;
-    let gone = c.server.chs.delete_object(&n).is_ok();
-    let me = Name::parse(&c.server.name(), &Name::default());
-    let _ = c.server.chs.delete_member(&me, property::ADOBE_SERVICE, &n);
+    let gone = Keeper::Adobe.unregister(c.server, &n).is_ok();
     if let Some(x) = c.server.adobe.system(&n.to_string()) {
         c.server.adobe.set_registered(&x.name, false).map_err(|e| failed(&e))?;
     }

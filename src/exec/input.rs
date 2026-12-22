@@ -179,9 +179,14 @@ impl Session<'_> {
     /// A Clearinghouse name in full, the server's domain and organization
     /// for what is left out (entries 22, 33, 38 and 42).
     pub fn ask_name(&mut self, prompt: &str, naming: Naming) -> Result<Name, Stop> {
+        self.ask_name_default(prompt, naming, "")
+    }
+
+    /// The same with a name offered.
+    pub fn ask_name_default(&mut self, prompt: &str, naming: Naming, default: &str) -> Result<Name, Stop> {
         let (d, o) = self.server.domain();
         let defaults = Name::new("", &d, &o);
-        self.ask_until(prompt, "", |a| {
+        self.ask_until(prompt, default, |a| {
             let n = Name::parse(a, &defaults);
             let parts = [n.object.as_str(), n.domain.as_str(), n.organization.as_str()];
             let long = |part: &str, most: usize| part.chars().count() > most;

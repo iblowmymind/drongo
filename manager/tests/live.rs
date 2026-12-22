@@ -592,8 +592,7 @@ fn the_server_monitor_terminal_and_librarian_pages_reads_parse_and_their_changes
     let dbs = model::parse::<Vec<model::LibDatabase>>("librarian.databases", call(&mut c, "librarian.databases", json!({}))).unwrap();
     let d = dbs.first().expect("the database");
     assert_eq!((d.writers.as_str(), d.authentication.as_str(), d.registered), ("Staff:Drongo:Xerox", "strong", true));
-    s.librarian.put_libject("Sources", "Defs.mesa", b"x").unwrap();
-    s.librarian.check_out("Sources", "Defs.mesa", "Alice Ames:Drongo:Xerox").unwrap();
+    s.librarian.create_libject("Sources", "Defs.mesa", b"", "Alice Ames:Drongo:Xerox").unwrap();
     let l = model::parse::<model::Libjects>("librarian.libjects", call(&mut c, "librarian.libjects", json!({"database": "Sources", "limit": 200}))).unwrap();
     assert_eq!(l.libjects.first().and_then(|l| l.checked_out_by.as_deref()), Some("Alice Ames:Drongo:Xerox"));
     call(&mut c, "librarian.libject.checkin", json!({"database": "Sources", "name": "Defs.mesa"}));

@@ -17,7 +17,7 @@ pub mod bsc;
 pub mod ebcdic;
 pub mod run;
 
-use crate::prefix::{Db, Error};
+use crate::prefix::{Db, Error, SETTINGS};
 use rusqlite::{params, OptionalExtension};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -455,7 +455,7 @@ pub struct Store {
 }
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS partners (name TEXT PRIMARY KEY COLLATE NOCASE, partner TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
+";
 
 /// The most partners kept.
 pub const MAX_PARTNERS: usize = 64;
@@ -464,7 +464,7 @@ impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store {
-            db: Db::open(&dir.join("config.db"), SCHEMA)?,
+            db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?,
             current: Mutex::default(),
             interpretation: Mutex::default(),
             stats: Mutex::default(),
@@ -473,35 +473,21 @@ impl Store {
         })
     }
 
-    fn setting(&self, k: &str) -> Option<String> {
-        self.db.lock().query_row("SELECT value FROM settings WHERE key = ?1", params![k], |r| r.get(0)).optional().ok().flatten()
-    }
-
-    fn set_setting(&self, k: &str, v: Option<&str>) -> Result<(), Error> {
-        let c = self.db.lock();
-        match v {
-            Some(v) => c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![k, v])?,
-            None => c.execute("DELETE FROM settings WHERE key = ?1", params![k])?,
-        };
-        Ok(())
-    }
-
     /// The service's Clearinghouse name and description, once given.
     pub fn name(&self) -> Option<(String, String)> {
-        Some((self.setting("name")?, self.setting("description").unwrap_or_default()))
+        self.db.service_name()
     }
 
     pub fn set_name(&self, name: &str, description: &str) -> Result<(), Error> {
-        self.set_setting("name", Some(&field(name)))?;
-        self.set_setting("description", Some(&field(description)))
+        self.db.set_service_name(&field(name), &field(description))
     }
 
     pub fn port(&self) -> Option<Port> {
-        self.setting("port").map(|t| Port::parse(&t))
+        self.db.setting("port").map(|t| Port::parse(&t))
     }
 
     pub fn set_port(&self, p: Option<&Port>) -> Result<(), Error> {
-        self.set_setting("port", p.map(Port::text).as_deref())
+        self.db.set_setting("port", p.map(Port::text).as_deref())
     }
 
     pub fn partners(&self) -> Vec<Partner> {

@@ -5,6 +5,7 @@
 
 use super::{bad, ch, refused, Call, Fault};
 use crate::catalog::Service;
+use crate::exec::databases::Keeper;
 use crate::exec::librarian as exec;
 use crate::librarian::{name_ok, Database, Shown, MAX_VERSIONS};
 use crate::server::Run;
@@ -34,7 +35,7 @@ fn database(c: &Call, key: &str) -> Result<Database, Fault> {
     if typed.is_empty() {
         return Err(bad(format!("\"{key}\" is empty")));
     }
-    let n = exec::ch_name_at(c.server, typed);
+    let n = exec::ch_name(c.server, typed);
     c.server.librarian.database(&n.object).ok_or_else(|| refused("No such database."))
 }
 
@@ -76,13 +77,13 @@ fn group(c: &Call, typed: &str) -> String {
     if typed.is_empty() || typed == "*" {
         "*".to_string()
     } else {
-        exec::ch_name_at(c.server, typed).to_string()
+        exec::ch_name(c.server, typed).to_string()
     }
 }
 
 /// librarian.database.set: Set Readers, Set Writers, Set Authentication
 /// Level and Set Backup Path {name, readers?, writers?, authentication?
-/// (strong, simple), backupPath?, versions? (1-99)}.
+/// (strong, simple), backupPath?, versions? (1-100)}.
 pub fn librarian_database_set(c: &Call) -> Result<Value, Fault> {
     let d = database(c, "name")?;
     let strong = match c.params.get("authentication") {
@@ -95,7 +96,7 @@ pub fn librarian_database_set(c: &Call) -> Result<Value, Fault> {
     };
     let path = match c.params.get("backupPath") {
         None | Some(Value::Null) => None,
-        Some(_) => Some(c.text("backupPath")?.trim().to_string()),
+        Some(_) => Some(exec::folder(c.text("backupPath")?.trim())),
     };
     let versions = match c.number("versions")? {
         None => d.versions,
@@ -122,17 +123,19 @@ pub fn librarian_database_set(c: &Call) -> Result<Value, Fault> {
 /// librarian.database.register: Register Database {name}.
 pub fn librarian_database_register(c: &Call) -> Result<Value, Fault> {
     let d = database(c, "name")?;
-    let n = exec::ch_name_at(c.server, c.text("name")?.trim());
-    exec::register(c.server, &n).map_err(|e| ch(&e))?;
+    let n = exec::ch_name(c.server, c.text("name")?.trim());
+    Keeper::Librarian.register(c.server, &n).map_err(|e| ch(&e))?;
     c.server.librarian.set_registered(&d.name, true).map_err(|e| refused(e.to_string()))?;
     Ok(Value::String(n.to_string()))
 }
 
 /// librarian.database.unregister: Unregister Database {name}.
 pub fn librarian_database_unregister(c: &Call) -> Result<Value, Fault> {
-    let d = database(c, "name")?;
-    let n = exec::ch_name_at(c.server, c.text("name")?.trim());
-    exec::unregister(c.server, &d, &n);
+    let name = c.text("name")?.trim();
+    if name.is_empty() {
+        return Err(bad("\"name\" is empty"));
+    }
+    exec::unregister(c.server, &exec::ch_name(c.server, name)).map_err(|e| ch(&e))?;
     Ok(Value::Null)
 }
 
@@ -156,19 +159,12 @@ pub fn librarian_libject_checkin(c: &Call) -> Result<Value, Fault> {
     if name.is_empty() {
         return Err(bad("\"name\" is empty"));
     }
-    match c.server.librarian.libject(&d.name, name) {
-        Ok(Some(l)) if l.checked_out_by.is_none() => Err(refused("Not checked out.")),
-        Ok(Some(l)) => {
-            c.server.librarian.check_in(&d.name, &l.name).map_err(|_| refused("Unknown librarian error."))?;
-            Ok(Value::Null)
-        }
-        Ok(None) => Err(refused("Not found.")),
-        Err(_) => Err(refused("Database is unavailable.")),
-    }
+    crate::xns::librarian::release(&c.server.librarian, &d.name, name, c.server.file_time()).map(|()| Value::Null).map_err(|e| refused(exec::problem(e)))
 }
 
 /// librarian.backup: Backup Databases: each database with a backup path,
-/// now, with the server's own credentials.  Each answer says how its
+/// now, whether or not it has changed, with the server's own
+/// credentials.  Each answer says how its
 /// backup went, a failure as the Executive words it.
 pub fn librarian_backup(c: &Call) -> Result<Value, Fault> {
     let mut out = Vec::new();
@@ -176,9 +172,7 @@ pub fn librarian_backup(c: &Call) -> Result<Value, Fault> {
         if d.backup_path.is_empty() {
             continue;
         }
-        let r = exec::back_up(c.server, &d);
-        c.server.librarian.backed_up(&d.name, r.is_ok(), crate::store::now_unix());
-        out.push(match r {
+        out.push(match exec::back_up(c.server, &d) {
             Ok(()) => json!({"database": d.name, "ok": true}),
             Err(why) => json!({"database": d.name, "ok": false, "error": exec::backup_failed(&d, &why)}),
         });

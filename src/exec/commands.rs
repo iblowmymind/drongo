@@ -535,6 +535,8 @@ fn begin(s: &mut Session, svc: Service) -> Outcome {
         Service::Gateway => super::gws::on_start(s),
         Service::CommunicationsMonitoring => super::cms::on_start(s),
         Service::Print => super::ps::on_start(s),
+        Service::Librarian => super::databases::Keeper::Librarian.on_start(s),
+        Service::Adobe => super::databases::Keeper::Adobe.on_start(s),
         Service::Mail => {
             s.say(&format!("Mail Service name is {}.", s.server.name()))?;
             s.say("Mail Service started.").map_err(Stop::from)
@@ -650,6 +652,10 @@ fn expunge_service(s: &mut Session) -> Outcome {
             continue;
         }
         if svc == Service::Print && !s.confirm("Ready to delete all Print Service data, INCLUDING font files?")? {
+            continue;
+        }
+        // LibServControl entry 18.
+        if svc == Service::Librarian && !(s.confirm_default("Expunge service will delete all databases.  Confirm", false)? && s.confirm_default("Are you sure?", false)?) {
             continue;
         }
         s.say(&format!("Expunging {}.", svc.name()))?;

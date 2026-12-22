@@ -17,8 +17,7 @@
 //! it sends and receives through a [`Tap`].  Drongo has no SNA or X.25
 //! software, so only RS-232C monitoring captures anything.
 
-use crate::prefix::{Db, Error};
-use rusqlite::{params, OptionalExtension};
+use crate::prefix::{Db, Error, SETTINGS};
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, Weak};
@@ -253,7 +252,6 @@ pub struct Store {
 
 const NOT_LOGGING: u32 = u32::MAX;
 
-const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -279,7 +277,7 @@ impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store {
-            db: Db::open(&dir.join("config.db"), SCHEMA)?,
+            db: Db::open(&dir.join("config.db"), SETTINGS)?,
             run: Mutex::default(),
             watching: AtomicU32::new(NOT_LOGGING),
             filing: Mutex::default(),
@@ -292,26 +290,16 @@ impl Store {
         *lock(&self.server) = server;
     }
 
-    fn setting(&self, k: &str) -> Option<String> {
-        self.db.lock().query_row("SELECT value FROM settings WHERE key = ?1", params![k], |r| r.get(0)).optional().ok().flatten()
-    }
-
-    fn set_setting(&self, k: &str, v: &str) -> Result<(), Error> {
-        self.db.lock().execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![k, v])?;
-        Ok(())
-    }
-
     pub fn name(&self) -> Option<(String, String)> {
-        Some((self.setting("name")?, self.setting("description").unwrap_or_default()))
+        self.db.service_name()
     }
 
     pub fn set_name(&self, name: &str, description: &str) -> Result<(), Error> {
-        self.set_setting("name", name)?;
-        self.set_setting("description", description)
+        self.db.set_service_name(name, description)
     }
 
     pub fn profile(&self) -> Profile {
-        self.setting("profile").map(|t| Profile::parse(&t)).unwrap_or_default()
+        self.db.setting("profile").map(|t| Profile::parse(&t)).unwrap_or_default()
     }
 
     /// Change the profile; logging stops, as every Set command does.
@@ -321,7 +309,7 @@ impl Store {
     }
 
     fn save_profile(&self, p: &Profile) -> Result<(), Error> {
-        self.set_setting("profile", &p.text())
+        self.db.set_setting("profile", Some(&p.text()))
     }
 
     /// Start logging into the working log not last used.

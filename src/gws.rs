@@ -10,11 +10,10 @@
 //! The line is a TCP connection carrying BSC characters (see
 //! [`crate::rbs::bsc`]); the GWS answers calls at its line address.
 
-use crate::prefix::{Db, Error};
+use crate::prefix::{Db, Error, SETTINGS};
 use crate::rbs::bsc::{self, Frame, Station};
 use crate::rbs::{ebcdic, Duplex};
 use crate::server::Server;
-use rusqlite::{params, OptionalExtension};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -152,7 +151,6 @@ pub struct Store {
     worker: Mutex<Option<Worker>>,
 }
 
-const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -161,37 +159,23 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { db: Db::open(&dir.join("config.db"), SCHEMA)?, state: Mutex::default(), stats: Mutex::default(), worker: Mutex::default() })
-    }
-
-    fn setting(&self, k: &str) -> Option<String> {
-        self.db.lock().query_row("SELECT value FROM settings WHERE key = ?1", params![k], |r| r.get(0)).optional().ok().flatten()
-    }
-
-    fn set_setting(&self, k: &str, v: Option<&str>) -> Result<(), Error> {
-        let c = self.db.lock();
-        match v {
-            Some(v) => c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![k, v])?,
-            None => c.execute("DELETE FROM settings WHERE key = ?1", params![k])?,
-        };
-        Ok(())
+        Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, state: Mutex::default(), stats: Mutex::default(), worker: Mutex::default() })
     }
 
     pub fn name(&self) -> Option<(String, String)> {
-        Some((self.setting("name")?, self.setting("description").unwrap_or_default()))
+        self.db.service_name()
     }
 
     pub fn set_name(&self, name: &str, description: &str) -> Result<(), Error> {
-        self.set_setting("name", Some(name))?;
-        self.set_setting("description", Some(description))
+        self.db.set_service_name(name, description)
     }
 
     pub fn config(&self) -> Option<Config> {
-        self.setting("config").map(|t| Config::parse(&t))
+        self.db.setting("config").map(|t| Config::parse(&t))
     }
 
     pub fn set_config(&self, c: Option<&Config>) -> Result<(), Error> {
-        self.set_setting("config", c.map(Config::text).as_deref())
+        self.db.set_setting("config", c.map(Config::text).as_deref())
     }
 
     pub fn state(&self) -> LineState {
