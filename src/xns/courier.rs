@@ -10,6 +10,7 @@
 //! between the call and its return, in subsequence type 1 ending with an
 //! end of message (CrRPCSImpl's ServerSendBulkData).
 
+use super::idp::Addr;
 use super::spool::Spool;
 use super::spp::{Out, MAX_DATA};
 use std::io::Read;
@@ -247,6 +248,16 @@ impl<'a> Reader<'a> {
         Ok(u32::from(self.word()?) << 16 | u32::from(self.word()?))
     }
 
+    /// A NetworkAddress, as `Addr::bytes` marshals it.
+    pub fn address(&mut self) -> Result<Addr, Malformed> {
+        let mut w = [0u16; 6];
+        for w in &mut w {
+            *w = self.word()?;
+        }
+        let b: Vec<u8> = w.iter().flat_map(|w| w.to_be_bytes()).collect();
+        Ok(Addr::read(&b))
+    }
+
     pub fn bool(&mut self) -> Result<bool, Malformed> {
         Ok(self.word()? != 0)
     }
@@ -332,6 +343,14 @@ impl Writer {
         self.b.extend_from_slice(&bytes);
         if bytes.len() & 1 == 1 {
             self.b.push(0);
+        }
+        self
+    }
+
+    /// Words of a record or an array: without a sequence's count.
+    pub fn plain(&mut self, w: &[u16]) -> &mut Self {
+        for &w in w {
+            self.word(w);
         }
         self
     }

@@ -2,13 +2,13 @@
 //! (see `crate::ecs::tcp`).  As with ports, the entry is changed while the
 //! service is stopped.
 
-use super::super::{Access, Command, Outcome, Session, Stop};
+use super::super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::tcp::Entry;
 use crate::server::Run;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::ExternalCommunication), access, when, run }
+    Command { words, context: Some(Context::Service(Service::ExternalCommunication)), access, when, run }
 }
 
 pub static COMMANDS: &[Command] = &[

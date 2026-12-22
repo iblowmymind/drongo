@@ -256,7 +256,7 @@ fn preset(kind: &Kind) -> Option<Value> {
 
 /// Xerox's name for a command, where Drongo's Executive has another.
 pub fn name(c: &Command) -> Option<&'static str> {
-    Some(match (c.context?, c.words) {
+    Some(match (c.service()?, c.words) {
         (Service::Clearinghouse, "Backup") => "Service Backup",
         (Service::Clearinghouse, "Restore") => "Service Restore",
         (Service::Clearinghouse, "Enable Manual Registration") => "Service Manual Registration",
@@ -280,7 +280,7 @@ pub fn name(c: &Command) -> Option<&'static str> {
 /// A short text on what a command does and takes, for the [?] button.
 pub fn help(name: &str, c: &Command, form: Option<&Form>) -> String {
     let mut out = format!("{name}\n\n");
-    let what = about(c.context, c.words);
+    let what = about(c.service(), c.words);
     if !what.is_empty() {
         out.push_str(&format!("{what}\n\n"));
     }
@@ -308,7 +308,7 @@ pub struct Kinded {
 }
 
 pub fn kind(c: &Command) -> Option<Kinded> {
-    if c.context != Some(Service::Clearinghouse) {
+    if c.service() != Some(Service::Clearinghouse) {
         return None;
     }
     let (verb, kinds) = c.words.split_once(' ')?;
@@ -368,7 +368,7 @@ const ONE_PART: &str = "Please enter Organization name.";
 
 /// The form for a command, where Xerox's servers have one.
 pub fn of(s: &Session, c: &Command) -> Option<Form> {
-    match c.context? {
+    match c.service()? {
         Service::Clearinghouse => clearinghouse(s, c.words),
         Service::Mail => mail(s, c.words),
         _ => None,

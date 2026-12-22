@@ -6,14 +6,14 @@
 //! enabled.
 
 use super::databases::Keeper;
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::adobe::{ar_file, parse_ar, parse_description, render_description, show_clock, show_runs, write_ar, Field, Info, Item, Kind, Possibility, System, Tool, Value, MAX_LENGTH, MAX_SUBMIT};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::{Run, Server};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Adobe), access, when, run }
+    Command { words, context: Some(Context::Service(Service::Adobe)), access, when, run }
 }
 
 fn started(s: &Session) -> bool {

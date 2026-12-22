@@ -286,6 +286,9 @@ pub struct Services {
     /// The server log's watchers and the log, for LogWatch; None serves
     /// no LogWatch.
     pub logwatch: Option<crate::xns::logwatch::Served>,
+    /// The echo tests between servers and the counters other servers may
+    /// ask for; None serves no diagnostics.
+    pub diagnostics: Option<crate::xns::diagnostics::Served>,
     /// The Internetwork Routing Service's router, while it is started:
     /// packets for other networks go through it.
     pub router: Option<std::sync::Arc<dyn Router>>,
@@ -398,6 +401,7 @@ impl Services {
             esr: None,
             netmgt: None,
             logwatch: None,
+            diagnostics: None,
             external_communication: false,
             interactive_terminal: false,
             router: None,

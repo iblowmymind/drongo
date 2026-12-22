@@ -7,7 +7,7 @@
 //! workstation's terminal emulation finds it.  Drongo adds two prompts,
 //! the addresses the port's line reaches and is called at.
 
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::Family;
 use crate::ecs::Port;
@@ -20,7 +20,7 @@ mod show;
 pub mod tcp;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::ExternalCommunication), access, when, run }
+    Command { words, context: Some(Context::Service(Service::ExternalCommunication)), access, when, run }
 }
 
 pub static COMMANDS: &[Command] = &[

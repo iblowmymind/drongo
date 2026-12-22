@@ -6,7 +6,7 @@
 //! (prompts, interval messages, transfer states).  A phone number is a
 //! `host:port` in Drongo.
 
-use super::super::{Access, Command, Outcome, Session, Stop};
+use super::super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{MAX_DOMAIN, MAX_ORGANIZATION};
 use crate::mail::gateway::{intervals, registration, parse_time, time_text, Foreign, Interval, Refused};
@@ -14,7 +14,7 @@ use crate::server::Run;
 use std::sync::atomic::Ordering;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Mail), access, when, run }
+    Command { words, context: Some(Context::Service(Service::Mail)), access, when, run }
 }
 
 fn stopped(s: &Session) -> bool {

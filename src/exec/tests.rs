@@ -133,7 +133,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Add, Change, "), "{out}");
-    assert!(out.contains(" Stop,\n        Store, Test, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n        Mail, ") && out.ends_with("Print, Pup, Remote, Server, Time\n>"), "{out}");
+    assert!(out.contains(" Stop,\n        Store, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n") && out.ends_with("Mail, Print, Pup, Remote, Server, Test, Time\n>"), "{out}");
     // A line of all 80 columns is wrapped by the terminal as well, and
     // leaves a blank one (seen in GlobalView for UNIX).
     assert!(out.lines().all(|l| l.len() < 80), "{out}");

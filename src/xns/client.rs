@@ -167,6 +167,15 @@ impl Endpoint {
         Ok(())
     }
 
+    /// How many routers away a network is: by the Ethernet's routers, else
+    /// by this server's own circuits.  0 for this one, and for one no
+    /// router names.
+    pub fn hops(&self, to: [u8; 4]) -> u16 {
+        let Some(net) = self.network().filter(|n| n.here.net != to) else { return 0 };
+        let near = lock(&self.routers).get(to).map(|r| r.hops);
+        near.or_else(|| net.router.as_ref()?.routes().into_iter().find(|r| r.0 == to).map(|r| r.1)).unwrap_or(0)
+    }
+
     /// The other networks at most `hops` routers away, nearest first: by
     /// this server's own circuits and by the Ethernet's routers.
     pub fn networks(&self, hops: u16) -> Vec<[u8; 4]> {

@@ -5,7 +5,7 @@
 //! the Executive.
 
 use super::databases::{refusal, Keeper};
-use super::{Access, Command, Naming, Outcome, Session, Stop};
+use super::{Access, Command, Context, Naming, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::librarian::{name_ok, Database, FILE_TYPE, MAX_VERSIONS};
@@ -13,7 +13,7 @@ use crate::server::{Run, Server};
 use crate::xns::librarian::{error, release};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Librarian), access, when, run }
+    Command { words, context: Some(Context::Service(Service::Librarian)), access, when, run }
 }
 
 fn started(s: &Session) -> bool {

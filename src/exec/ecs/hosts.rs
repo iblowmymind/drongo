@@ -11,7 +11,7 @@
 
 use super::short;
 use super::super::input::Naming;
-use super::super::{Access, Command, Outcome, Session, Stop};
+use super::super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::{self, Controller, Family, Host, BSC_BUFFERS, BUFFERS, LANGUAGES, PORTS, SIEMENS_ADDRESSES, SIEMENS_BUFFER};
 use crate::ecs::Port;
@@ -53,7 +53,7 @@ fn stoppable<const F: u8>(s: &Session) -> bool {
 }
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::ExternalCommunication), access, when, run }
+    Command { words, context: Some(Context::Service(Service::ExternalCommunication)), access, when, run }
 }
 
 /// One family's seven commands, with its own words for Assign and List.

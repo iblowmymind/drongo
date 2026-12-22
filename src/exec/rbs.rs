@@ -5,14 +5,14 @@
 //! (`Enter line address (host:port):`), since its RS-232-C port is a TCP
 //! connection.
 
-use super::{format, selfreg, Access, Command, Outcome, Session, Stop};
+use super::{format, selfreg, Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::rbs::{self, Bid, Device, Duplex, FileType, Interp, Interpretation, LineUsage, Partner, Peer, Port, Speed, Spooler, StationType};
 use crate::server::Run;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::RemoteBatch), access, when, run }
+    Command { words, context: Some(Context::Service(Service::RemoteBatch)), access, when, run }
 }
 
 fn started(s: &Session) -> bool {

@@ -6,7 +6,7 @@
 //! (`Enter line address (host:port):`), since its port is a TCP
 //! connection.
 
-use super::{selfreg, Access, Command, Outcome, Session, Stop};
+use super::{selfreg, Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::gws::{Config, Stats, SPEEDS};
@@ -14,7 +14,7 @@ use crate::rbs::Duplex;
 use crate::server::Run;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Gateway), access, when, run }
+    Command { words, context: Some(Context::Service(Service::Gateway)), access, when, run }
 }
 
 fn started(s: &Session) -> bool {

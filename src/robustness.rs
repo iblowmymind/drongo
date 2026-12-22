@@ -267,6 +267,8 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     let adobe_target = adobe_target.done();
     let forms = crate::xns::salient::tests::Scripted::default();
     let at = crate::xns::idp::Addr { net: [0, 0, 0, 1], host: [2, 0, 0xaa, 0, 0, 1], socket: 3000 };
+    // Not on a network, so no echo test sends anything.
+    let diagnostics = crate::xns::diagnostics::Served { tests: Arc::default(), client: crate::xns::client::Endpoint::new(), ethernet: Arc::default() };
     for round in 0..4000 {
         let len = random.next() as usize % 160;
         let mut args = random.bytes(len);
@@ -296,6 +298,7 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         // Half the Adobe calls name a system at its version.
         let adobe_args = if round % 2 == 0 { [adobe_target.as_slice(), &args].concat() } else { args.clone() };
         finish(adobe.call(2, procedure, &adobe_args), &mut random);
+        let _ = crate::xns::diagnostics::call(&diagnostics, Some(at), 0, 1, procedure % 9, &args);
         let _ = attributes::read_scope(&mut Reader::new(&args));
         let _ = attributes::Filter::read(&mut Reader::new(&args));
         let _ = serial::read_stream(&mut Reader::new(&args), 1000);

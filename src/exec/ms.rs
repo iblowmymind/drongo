@@ -7,7 +7,7 @@
 //! mail service it names (MailStubConfig `GetLocations`, Mail `MailboxExists`).
 
 use super::term::Term;
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::mail::backup::{Automatic, Why};
@@ -23,12 +23,12 @@ use super::format;
 use super::fs::to_column;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Mail), access, when: super::always, run }
+    Command { words, context: Some(Context::Service(Service::Mail)), access, when: super::always, run }
 }
 
 /// `InSAModeAndStarted`: mailboxes are made and taken by a running service.
 const fn while_started(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Mail), access: Access::Enabled, when: started, run }
+    Command { words, context: Some(Context::Service(Service::Mail)), access: Access::Enabled, when: started, run }
 }
 
 fn started(s: &Session) -> bool {
@@ -58,7 +58,7 @@ pub static COMMANDS: &[Command] = &[
     while_started("Delete Mailboxes", delete_mailboxes),
     cmd("Force Backup", Access::Enabled, force_backup),
     cmd("List Mailboxes", Access::LoggedOn, list_mailboxes),
-    Command { words: "Restore Mail Service", context: Some(Service::Mail), access: Access::Enabled, when: stopped, run: restore },
+    Command { words: "Restore Mail Service", context: Some(Context::Service(Service::Mail)), access: Access::Enabled, when: stopped, run: restore },
     cmd("Set Backup Parameters", Access::Enabled, set_backup_parameters),
     cmd("Show Activity", Access::LoggedOn, show_activity),
     cmd("Show Backup Parameters", Access::LoggedOn, show_backup_parameters),

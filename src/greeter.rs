@@ -225,9 +225,10 @@ fn named(server: &Server, t: &mut dyn Term, kind: Kind, typed: &str) -> Result<O
     let here = Name::new("", &domain, &organization);
     let n = Name::parse(typed, &here);
     if [&n.object, &n.domain, &n.organization].iter().any(|part| part.contains('*')) {
-        let (found, complete) = matching(server, &n, kind);
+        let (found, complete) = matching(server, &n, kind.property());
         for (i, f) in found.iter().enumerate() {
-            t.put(&format!("{:>4}  {} -- {}\n", i + 1, short(&f.name, &here), f.description))?;
+            let description = if f.description.is_empty() { "no description." } else { &f.description };
+            t.put(&format!("{:>4}  {} -- {description}\n", i + 1, short(&f.name, &here)))?;
         }
         if !complete {
             t.put("Warning: Some Clearinghouse's could not be contacted.   More matches may exist.\n")?;
@@ -315,19 +316,19 @@ fn locate(server: &Server, n: &Name, kind: Kind) -> Result<(Name, Addr), Unlocat
 }
 
 /// One name a pattern matched.
-struct Found {
-    name: Name,
-    at: Addr,
-    description: String,
+pub(crate) struct Found {
+    pub name: Name,
+    pub at: Addr,
+    pub description: String,
 }
 
-/// The names of a type a pattern matches, and whether every Clearinghouse
+/// The names with the property `kind` a pattern matches, and whether every Clearinghouse
 /// that should have been asked was (GreeterUserImpl entries 17 and 26 to
 /// 28: the organizations, their domains, then the objects).
-fn matching(server: &Server, pattern: &Name, kind: Kind) -> (Vec<Found>, bool) {
+pub(crate) fn matching(server: &Server, pattern: &Name, kind: u32) -> (Vec<Found>, bool) {
     let mut found = Vec::new();
     let entry = |name: Name, addresses: &[u16], described: Option<Vec<u16>>| {
-        let description = described.and_then(|d| crate::chs::item_string(&d)).filter(|d| !d.is_empty()).unwrap_or_else(|| "no description.".into());
+        let description = described.and_then(|d| crate::chs::item_string(&d)).unwrap_or_default();
         clearinghouses::read_addresses(addresses).first().map(|&at| Found { name, at, description })
     };
     let scopes: Vec<Name> = server
@@ -339,11 +340,11 @@ fn matching(server: &Server, pattern: &Name, kind: Kind) -> (Vec<Found>, bool) {
         .filter(|scope| crate::chs::covers(&Name { object: "*".into(), ..pattern.clone() }, scope))
         .collect();
     for scope in &scopes {
-        for object in server.chs.list_objects(scope, kind.property()).unwrap_or_default() {
+        for object in server.chs.list_objects(scope, kind).unwrap_or_default() {
             let name = Name { object, ..scope.clone() };
             let item = |prop| server.chs.retrieve_item(&name, prop).ok().map(|(_, item)| item);
             let addresses = item(property::ADDRESS_LIST).unwrap_or_default();
-            found.extend(entry(name.clone(), &addresses, item(kind.property())));
+            found.extend(entry(name.clone(), &addresses, item(kind)));
         }
     }
     if !scopes.is_empty() {
@@ -356,7 +357,7 @@ fn matching(server: &Server, pattern: &Name, kind: Kind) -> (Vec<Found>, bool) {
     }
     let there = clearinghouses::ask_others(&server.client, None, |c| {
         let c = c.ok()?;
-        let objects = c.matching(pattern, kind.property()).ok()?;
+        let objects = c.matching(pattern, kind).ok()?;
         if c.sent_elsewhere() {
             return None;
         }
@@ -364,7 +365,7 @@ fn matching(server: &Server, pattern: &Name, kind: Kind) -> (Vec<Found>, bool) {
         for object in objects {
             let name = Name { object, ..pattern.clone() };
             let addresses = c.item(&name, property::ADDRESS_LIST).ok()?.unwrap_or_default();
-            let described = c.item(&name, kind.property()).ok()?;
+            let described = c.item(&name, kind).ok()?;
             found.extend(entry(name, &addresses, described));
         }
         Some(found)

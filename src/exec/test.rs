@@ -1,62 +1,71 @@
-//! The diagnostics the Test command makes available (Services 11.2
-//! DiagnosticsConfig; Basic Troubleshooting of Network Services, "Server
-//! on-line diagnostics"): Show Ethernet Statistics counts the services'
-//! own interface; the tests of hardware Drongo has not got (an 873
-//! Communication Interface Unit, an auto-dialer, RS-232C lines) answer
-//! as the Services software does when that hardware is absent.
+//! The diagnostics, the context Test (Services 11.2 DiagnosticsConfig;
+//! Basic Troubleshooting of Network Services, "Server on-line
+//! diagnostics"), whose commands anyone may give (`DiagnosticsImpl` entry
+//! 13 registers them without a test of who asks): the echo test, the
+//! servers there are and the Ethernet's counters.  The tests of hardware
+//! Drongo has not got (an 873 Communication Interface Unit, an
+//! auto-dialer, RS-232C lines) answer as the Services software does when
+//! that hardware is absent.
 
 use super::format::{Misplaced, Place};
-use super::{format, Access, Command, Outcome, Session, Stop};
+use super::{format, Access, Command, Context, Outcome, Session, Stop};
+use crate::catalog::Service;
 use crate::chs::{self, Name};
 use crate::net::EtherCount;
+use crate::server::Run;
 use crate::time::{host_utc_offset, DateTime};
+use crate::xns::client;
+use crate::xns::diagnostics::{Counts, EchoTest, Event, Failure, Pace, Pattern, Plan};
 use crate::xns::idp::Addr;
+use std::time::{Duration, Instant};
 
-const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: None, access, when: diagnostics, run }
+const fn cmd(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
+    Command { words, context: Some(Context::Test), access: Access::Anyone, when: super::always, run }
 }
 
 pub static COMMANDS: &[Command] = &[
-    Command { words: "Test", context: None, access: Access::Enabled, when: super::always, run: test },
-    cmd("Dialer", Access::Enabled, dialer),
-    cmd("CIU", Access::Enabled, ciu),
-    cmd("Echo", Access::Enabled, echo),
-    cmd("List Servers", Access::Enabled, list_servers),
-    cmd("Terminal", Access::Enabled, terminal),
-    cmd("RS232C", Access::Enabled, rs232c),
-    cmd("Show Ethernet Statistics", Access::Enabled, show_ethernet_statistics),
+    cmd("Dialer", dialer),
+    cmd("CIU", ciu),
+    cmd("Echo", echo),
+    cmd("List Servers", list_servers),
+    cmd("Terminal", terminal),
+    cmd("RS232C", rs232c),
+    cmd("Show Ethernet Statistics", show_ethernet_statistics),
 ];
 
-fn diagnostics(s: &Session) -> bool {
-    s.diagnostics.is_some()
-}
+/// What the context says when it is set.
+pub(super) const AVAILABLE: &str = "The Diagnostics commands are now available.";
+/// The last line of the longer tests.
+const DONE: &str = "Done.";
 
-/// What the diagnostics keep for one Executive: the counters at the last
-/// Reset statistics counters, and when.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Diagnostics {
-    pub reset: Option<(EtherCount, i64)>,
-}
-
-fn test(s: &mut Session) -> Outcome {
-    if s.diagnostics.is_none() {
-        s.diagnostics = Some(Diagnostics::default());
-    }
-    s.say("The Diagnostics commands are now available.").map_err(Stop::from)
-}
-
-fn dialer(s: &mut Session) -> Outcome {
-    s.say("No RS232C port with dialer found. Test aborted.").map_err(Stop::from)
-}
-
-fn rs232c(s: &mut Session) -> Outcome {
-    // Drongo's ports are lines to Telnet hosts: there is no RS-232C
-    // hardware to loop back.
-    let line = match s.server.ecs.ports() {
-        Ok(p) if !p.is_empty() => "The RS232C software is not running. Cannot do test.",
-        _ => "No RS232C port found. Test aborted.",
+/// Whether the RS-232C tests can begin, once what keeps them is said
+/// (`RS232CTestImpl` entry 3): not without the External Communication
+/// Service; while it is only stopped, they are for local ports.
+fn lines_run(s: &mut Session) -> Result<bool, Stop> {
+    let (line, run) = match s.server.state(Service::ExternalCommunication) {
+        None => ("The RS232C software is not running. Cannot do test.", false),
+        Some(Run::Started) => return Ok(true),
+        Some(_) => ("NOTE: The External Communication Service's CIU Service is not running. Should run test on local ports only.", true),
     };
-    s.say(line).map_err(Stop::from)
+    s.say(line)?;
+    Ok(run)
+}
+
+/// Dialer: a port of the External Communication Service is a line to a
+/// host's Telnet server, so none has a dialer.
+fn dialer(s: &mut Session) -> Outcome {
+    if lines_run(s)? {
+        s.say("No RS232C port with dialer found. Test aborted.")?;
+    }
+    Ok(())
+}
+
+/// RS232C: nor is any port an RS-232C line that could be looped back.
+fn rs232c(s: &mut Session) -> Outcome {
+    if lines_run(s)? {
+        s.say("No RS232C port found. Test aborted.")?;
+    }
+    Ok(())
 }
 
 const CHOICES: [&str; 3] = ["Statistics since server was booted", "Incremental statistics since reset", "Reset statistics counters"];
@@ -73,18 +82,18 @@ fn show_ethernet_statistics(s: &mut Session) -> Outcome {
     let now = DateTime::now().unix_seconds();
     let count = s.server.ethernet.read();
     let booted = s.server.started;
-    let diag = s.diagnostics.get_or_insert_with(Diagnostics::default);
-    let text = match (choice, diag.reset) {
+    let text = match (choice, s.statistics_reset) {
         (0, _) => statistics(Some((count, booted)), now, " since server was booted", false),
         (_, base) => statistics(base.map(|(b, at)| (count.since(b), at)), now, " since reset", true),
     };
     let text = if choice == 2 {
-        diag.reset = Some((count, now));
+        s.statistics_reset = Some((count, now));
         format!("{text}Statistics counters reset\n")
     } else {
         text
     };
-    s.term.put(&text).map_err(Stop::from)
+    s.term.put(&text)?;
+    s.say(DONE).map_err(Stop::from)
 }
 
 /// How long `seconds` is, as ShowEtherStatImpl entry 5 says it: days,
@@ -137,52 +146,48 @@ pub fn statistics(counted: Option<(EtherCount, i64)>, now: i64, label: &str, rat
 #[cfg(test)]
 mod tests;
 
-/// How long an echo is waited for before it counts as timed out
-/// (Drongo's; the Services value is not known).
-const ECHO_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
-/// The echo packet sizes Services asks for, in bytes; a packet's first
-/// two are its sequence number (Services keeps the answer less 2).
+/// The echo packet sizes Services asks for, in bytes, the sequence number
+/// included.
 const ECHO_SIZES: std::ops::RangeInclusive<u32> = 2..=512;
 /// The longest delay between packets Services takes, in milliseconds.
 const MAX_DELAY: u32 = 32767;
+/// How long an echo test sends (`EchoTestImpl` entry 20): five minutes,
+/// and no more packets than a CARDINAL counts.
+const ECHO_DURATION: Duration = Duration::from_secs(300);
 /// Results are shown this often while the test runs.
-const INTERMEDIATE: std::time::Duration = std::time::Duration::from_secs(45);
-const PATTERNS: [&str; 4] = ["All 0's", "All 1's", "Constant", "Incrementing"];
+const INTERMEDIATE: Duration = Duration::from_secs(45);
+/// How often the keys are looked at while it runs.
+const TURN: Duration = Duration::from_millis(50);
+/// The data patterns as they are offered (entry 19).
+const PATTERNS: [&str; 4] = ["Incrementing", "All 0's", "All 1's", "Constant"];
 
-/// An echo test's counts.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct EchoCounts {
-    pub attempted: u64,
-    pub good: u64,
-    pub late: u64,
-    pub timed_out: u64,
-    pub unexpected: u64,
-    pub bad_data: u64,
-    /// Round trips of the good packets, in milliseconds.
-    pub delay_total: u64,
-}
-
-impl EchoCounts {
-    pub fn text(&self, title: &str) -> String {
-        let avg = self.delay_total.checked_div(self.good).unwrap_or(0);
-        let pct = (self.good * 100).checked_div(self.attempted).unwrap_or(0);
-        format!(
-            "{title}\nTotal number of packets attempted = {}\nTotal number of good packets received = {}\nNumber of late packets = {}\nNumber of timed-out packets = {}\nNumber of unexpected packets = {}\nAverage round trip delay in milliseconds = {avg}\nPercent packets transmitted that were received correctly = {pct}\n",
-            self.attempted, self.good, self.late, self.timed_out, self.unexpected
-        )
+/// An echo test's counts as `EchoTestImpl` entry 15 shows them: a title
+/// between blank lines, the packets attempted and good, what went wrong
+/// only when it did, and at the end the average delay and the percentage.
+/// Bad data is not told of here.
+pub fn echo_results(c: &Counts, last: bool) -> String {
+    let mut out = format!("\n{}\n\n", if last { "Final Results" } else { "Intermediate Results" });
+    count_line(&mut out, "Total number of packets attempted", c.attempted.into());
+    count_line(&mut out, "Total number of good packets received", c.good.into());
+    for (name, n) in [("Number of timed-out packets", c.timed_out), ("Number of late packets", c.late), ("Number of unexpected packets", c.unexpected)] {
+        if n > 0 {
+            count_line(&mut out, name, n.into());
+        }
     }
+    if last {
+        count_line(&mut out, "Average round trip delay in milliseconds", c.average_delay.into());
+        let good = (u64::from(c.good) * 100).checked_div(c.attempted.into()).unwrap_or(0);
+        count_line(&mut out, "Percent packets transmitted that were received correctly", good);
+    }
+    out
 }
 
-/// The data of echo packet `n` bytes long in `pattern`.
-pub fn echo_data(pattern: usize, constant: u8, n: usize) -> Vec<u8> {
-    (0..n)
-        .map(|i| match pattern {
-            0 => 0,
-            1 => 0xff,
-            2 => constant,
-            _ => i as u8,
-        })
-        .collect()
+/// A network address in decimal, octal and hexadecimal, three blanks in
+/// (`EchoTestImpl` entry 1, `ListServersImpl` entry 4).
+fn three_ways(a: Addr) -> String {
+    let net = u32::from_be_bytes(a.net);
+    let host = a.host.iter().fold(0u64, |h, &b| h << 8 | u64::from(b));
+    format!("    = {}. = {net:o}B.{host:o}B. = {}.\n", format::net_and_host(net, a.host), hex_address(net, host))
 }
 
 /// What "?" at the echo destination prompt shows.
@@ -209,16 +214,32 @@ pub(super) fn whereabouts(server: &crate::server::Server, typed: &str) -> Result
     })
 }
 
+/// One end of an echo test: what it was called, and where it is.
+#[derive(Clone)]
+struct Partner {
+    name: String,
+    at: Addr,
+}
+
 /// Where an echo goes or comes from (`prompt`): a name looked up in the
 /// Clearinghouse, or a network address.
-fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<Addr>, Stop> {
+///
+/// Offers `last` when there is one, and takes nothing typed for `none`.
+fn echo_partner(s: &mut Session, prompt: &str, last: Option<Partner>, none: Option<Partner>) -> Result<Partner, Stop> {
+    let offered = last.as_ref().map_or("", |p| p.name.as_str()).to_string();
     loop {
-        let typed = s.ask_help(prompt, ECHO_HELP)?;
+        let typed = super::input::ask_helped(&mut s.term, prompt, super::Echo::Plain, &offered, &mut |t| t.put(&format!("{ECHO_HELP}\n")))?;
+        if let Some(last) = last.as_ref().filter(|p| p.name == typed) {
+            return Ok(last.clone());
+        }
         if typed.is_empty() {
-            return Ok(None);
+            match &none {
+                Some(p) => return Ok(p.clone()),
+                None => continue,
+            }
         }
         let (net, name) = match whereabouts(&s.server, &typed) {
-            Ok(Whereabouts::At(a)) => return Ok(Some(a)),
+            Ok(Whereabouts::At(at)) => return Ok(Partner { name: typed, at }),
             Ok(Whereabouts::Named { net, name }) => (net, name),
             Err(part) => {
                 again(s, match part {
@@ -240,8 +261,8 @@ fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<Addr>, Stop>
             again(s, why)?;
             continue;
         }
-        if let Some((_, at)) = crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, None) {
-            return Ok(Some(Addr { net: net.unwrap_or(at.net), ..at }));
+        if let Some((found, at)) = client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, None) {
+            return Ok(Partner { name: found.to_string(), at: Addr { net: net.unwrap_or(at.net), ..at } });
         }
         match s.server.chs.retrieve_item(&n, chs::property::ADDRESS_LIST) {
             Ok(_) | Err(chs::Error::Property(..)) => again(s, "! could not look up name in the Clearinghouse.")?,
@@ -256,150 +277,145 @@ fn again(s: &mut Session, why: &str) -> Outcome {
     s.say("Please try again.").map_err(Stop::from)
 }
 
-/// Echo: packets to another machine's echo socket and back, until Break
-/// (Ctrl-C), with the Services 11.2 diagnostics' questions in their order
-/// (EchoTestImpl), feedback characters and results.  A remote source is
-/// asked for, but Drongo starts no test on another server (Services does
-/// that with Courier program 50).
+/// Echo (`EchoTestImpl` entry 20): packets from this server or another to
+/// a third machine's echo socket and back, until Break (Ctrl-C).
 fn echo(s: &mut Session) -> Outcome {
-    use super::term::Term as _;
     let remote = s.choose_default("Echo Source:", &["Local", "Remote"], Some(0))? == 1;
-    let here = s.server.here();
-    let from = if remote {
-        let Some(a) = echo_destination(s, "Echo source name or address")? else { return Ok(()) };
-        a
-    } else {
-        Addr { net: here.net, host: here.host, socket: 0 }
+    let here = Partner { name: s.server.name(), at: Addr { net: s.server.here().net, host: s.server.here().host, socket: 0 } };
+    // This server named as the source, or none, is local all the same.
+    let from = if remote { echo_partner(s, "Echo source name or address", None, Some(here.clone()))? } else { here.clone() };
+    let from = Some(from).filter(|f| f.at.host != here.at.host);
+    let listed = s.server.echo_tests.listed.lock().ok().and_then(|l| l.clone()).map(|(name, at)| Partner { name, at });
+    let to = echo_partner(s, "Echo destination name or address", listed, None)?;
+    let feedback = from.is_none() && s.confirm_default("Display real-time feedback ?", false)?;
+    let pattern = s.choose_default("Data pattern:", &PATTERNS, Some(0))?;
+    let data = match pattern {
+        0 => Pattern::Incrementing,
+        1 => Pattern::Zeros,
+        2 => Pattern::Ones,
+        _ => Pattern::Constant(s.ask_number("Enter constant value", 0..=255, Some(170))? as u16),
     };
-    let Some(to) = echo_destination(s, "Echo destination name or address")? else { return Ok(()) };
-    if to.net == from.net && to.host == from.host {
+    let min = s.ask_number("Minimum packet size in bytes", ECHO_SIZES, Some(*ECHO_SIZES.start()))?;
+    let max = s.ask_number("Maximum packet size in bytes", ECHO_SIZES, Some(*ECHO_SIZES.end()))?;
+    let pace = if s.confirm_default("Wait for response before sending next packet", true)? {
+        Pace::Answered
+    } else {
+        Pace::Every(Duration::from_millis(s.ask_number("Enter delay between packets in milliseconds", 0..=MAX_DELAY, Some(100))?.into()))
+    };
+    let plan = Plan { to: to.at, count: u16::MAX, duration: ECHO_DURATION, sizes: (min as u16, max as u16), pattern: data, pace, check: true };
+    let text = echo_parameters(&here, from.as_ref(), &to, &plan, PATTERNS[pattern], feedback);
+    s.term.put(&text)?;
+    if from.as_ref().unwrap_or(&here).at.host == to.at.host {
         return s.say("Echo test source and destination identical.  Test not run.").map_err(Stop::from);
     }
-    if from.net != here.net || from.host != here.host {
-        return s.say("Echo source is remote.\nDrongo does not start an echo test on another server.  Test not run.").map_err(Stop::from);
-    }
-    let feedback = s.confirm("Display real-time feedback ?")?;
-    let items: Vec<String> = PATTERNS.iter().map(|p| (*p).to_string()).collect();
-    let pattern = s.choose("Data pattern:", &items)?.unwrap_or(0);
-    let constant = if pattern == 2 { s.ask_number("Enter constant value", 0..=255, Some(170))? as u8 } else { 0 };
-    let min = s.ask_number("Minimum packet size in bytes", ECHO_SIZES, Some(*ECHO_SIZES.start()))?;
-    let max = s.ask_number("Maximum packet size in bytes", min..=*ECHO_SIZES.end(), Some(*ECHO_SIZES.end()))?;
-    let wait = s.confirm("Wait for response before sending next packet")?;
-    let delay = if wait { 0 } else { s.ask_number("Enter delay between packets in milliseconds", 0..=MAX_DELAY, Some(100))? };
-    let addr = |a: Addr| format::host_address(u32::from_be_bytes(a.net), a.host, 0);
-    let mut text = format!("  Echo Test Parameters\nEcho source is local.\nLocal network Address: {}\nEcho destination: {}\n", addr(Addr { net: here.net, host: here.host, socket: 0 }), addr(to));
-    if to.net != here.net {
-        text.push_str("Echo partners are on different networks\n");
-    }
-    text.push_str(&format!("Data pattern: {}\n", PATTERNS[pattern]));
-    if wait {
-        text.push_str("The test will wait for a response before sending the next packet.\n");
-    } else {
-        text.push_str(&format!("The test will NOT wait for a response before sending the next packet: Delay between packets = {delay}\n"));
-    }
-    if feedback {
-        text.push_str("Real-time feedback keys:\n        Each '!' represents a successful echo operation.\n        Each '?' represents no packet echoed back during waiting period.\n        Each '#' represents a packet echoed back late.\n        Each '*' represents an unexpected packet received\n        Each '~' represents a packet echoed with bad data but good CRC.\n        Each ':' marks largest size packet has just been transmitted.\n");
-    }
-    s.term.put(&text)?;
-    let echoer = match crate::xns::client::Echoer::open(&s.server.client) {
-        Ok(e) => e,
-        Err(_) => return s.say("the network is not reachable").map_err(Stop::from),
+    let ep = s.server.client.clone();
+    let test = match &from {
+        None => EchoTest::here(&ep, plan, feedback),
+        Some(f) => EchoTest::there(&ep, f.at, plan),
     };
-    s.say("Echo test is started. Press Break key to stop.")?;
-    let mut c = EchoCounts::default();
-    // Sent and not yet answered: when, and what was sent.
-    let mut pending: std::collections::HashMap<u16, (std::time::Instant, Vec<u8>)> = std::collections::HashMap::new();
-    let mut timed_out: std::collections::HashSet<u16> = std::collections::HashSet::new();
-    let (mut seq, mut size) = (0u16, min);
-    let column = std::cell::Cell::new(0usize);
-    let mut last_report = std::time::Instant::now();
-    let mark = |s: &mut Session, ch: char| -> Result<(), Stop> {
-        if feedback {
-            s.term.put(&ch.to_string())?;
-            column.set(column.get() + 1);
-            if column.get() == 64 {
-                column.set(0);
-                s.term.put("\n")?;
+    match test {
+        Ok(test) => match watch(s, &test)? {
+            Ok(last) => {
+                s.term.put(&echo_results(&last, true))?;
+                s.say(DONE).map_err(Stop::from)
             }
-        }
-        Ok(())
-    };
-    loop {
-        // Break (Ctrl-C) stops the test; other keys are ignored.
-        match s.term.byte_within(std::time::Duration::ZERO) {
-            Ok(Some(3)) | Err(_) => break,
-            _ => {}
-        }
-        seq = seq.wrapping_add(1);
-        let data = echo_data(pattern, constant, size as usize - 2);
-        c.attempted += 1;
-        if echoer.send(to, seq, &data).is_ok() {
-            pending.insert(seq, (std::time::Instant::now(), data));
-        }
-        // Answers until this packet's (waiting) or the delay is over.
-        let started = std::time::Instant::now();
-        let until = if wait { ECHO_WAIT } else { std::time::Duration::from_millis(delay as u64) };
-        loop {
-            let left = until.saturating_sub(started.elapsed());
-            let Some(e) = echoer.recv(left) else { break };
-            if let Some((when, sent)) = pending.remove(&e.seq) {
-                if e.data.get(..sent.len()) == Some(&sent[..]) {
-                    c.good += 1;
-                    c.delay_total += when.elapsed().as_millis() as u64;
-                    mark(s, '!')?;
-                } else {
-                    c.bad_data += 1;
-                    mark(s, '~')?;
-                }
-            } else if timed_out.remove(&e.seq) {
-                c.late += 1;
-                mark(s, '#')?;
-            } else {
-                c.unexpected += 1;
-                mark(s, '*')?;
-            }
-            if wait && !pending.contains_key(&seq) {
-                break;
-            }
-        }
-        let expired: Vec<u16> = pending.iter().filter(|(_, (when, _))| when.elapsed() >= ECHO_WAIT).map(|(k, _)| *k).collect();
-        for k in expired {
-            pending.remove(&k);
-            timed_out.insert(k);
-            c.timed_out += 1;
-            mark(s, '?')?;
-        }
-        if timed_out.len() > 1000 {
-            timed_out.clear();
-        }
-        if size >= max {
-            mark(s, ':')?;
-            size = min;
-        } else {
-            size = (size + 2).min(max);
-        }
-        if last_report.elapsed() >= INTERMEDIATE {
-            last_report = std::time::Instant::now();
-            s.term.put(&format!("\n{}", c.text("Intermediate Results")))?;
-            column.set(0);
-        }
+            Err(f) => s.say(failure(&f)).map_err(Stop::from),
+        },
+        Err(f) => s.say(failure(&f)).map_err(Stop::from),
     }
-    s.term.put(&format!("\n{}", c.text("Final Results"))).map_err(Stop::from)
 }
 
-/// CIU: wait for an 873 Communication Interface Unit's boot request.
-/// Drongo emulates no CIU, so none comes; Break gives up sooner.
+/// The parameters of a test as `EchoTestImpl` entry 14 shows them before
+/// it starts.
+fn echo_parameters(here: &Partner, from: Option<&Partner>, to: &Partner, plan: &Plan, pattern: &str, feedback: bool) -> String {
+    let partner = |label: &str, p: &Partner| format!("{label}{}\n{}", p.name, three_ways(p.at));
+    let mut text = format!("{}\n  Echo Test Parameters\n\n", format::date(DateTime::from_unix(DateTime::now().unix_seconds() + host_utc_offset())));
+    text.push_str(&partner("Local network Address: ", here));
+    text.push_str(&partner("Echo Source: ", from.unwrap_or(here)));
+    text.push_str(if from.is_some() { "Echo source is remote.\n" } else { "Echo source is local.\n" });
+    text.push_str(&partner("Echo destination: ", to));
+    if to.at.net != from.unwrap_or(here).at.net {
+        text.push_str("Echo partners are on different networks\n");
+    }
+    text.push_str(&format!("Data pattern: {pattern}"));
+    if let Pattern::Constant(c) = plan.pattern {
+        text.push_str(&format!(" = {c}"));
+    }
+    text.push_str(&format!("\nMinimum packet size in bytes: {}\nMaximum packet size in bytes: {}\n", plan.sizes.0, plan.sizes.1));
+    match plan.pace {
+        Pace::Answered => text.push_str("The test will wait for a response before sending the next packet.\n"),
+        Pace::Every(d) => text.push_str(&format!("The test will NOT wait for a response before sending the next packet: Delay between packets = {}\n", d.as_millis())),
+    }
+    if feedback {
+        text.push_str("Real-time feedback keys:\n");
+        for (event, means) in [
+            (Event::Good, "represents a successful echo operation."),
+            (Event::TimedOut, "represents no packet echoed back during waiting period."),
+            (Event::Late, "represents a packet echoed back late."),
+            (Event::BadData, "represents a packet echoed with bad data but good CRC."),
+            (Event::Largest, "marks largest size packet has just been transmitted."),
+            (Event::Unexpected, "represents an unexpected packet received"),
+        ] {
+            text.push_str(&format!("        Each '{}' {means}\n", event.mark()));
+        }
+    }
+    text
+}
+
+/// Show how a test goes until Break, and give its last counts; or why
+/// the server it runs on can't.
+fn watch(s: &mut Session, test: &EchoTest) -> Result<Result<Counts, Failure>, Stop> {
+    use super::term::{Term as _, CTRL_C};
+    s.say("Echo test is started. Press Break key to stop.")?;
+    let mut shown = Instant::now();
+    loop {
+        let marks: String = test.events().into_iter().map(Event::mark).collect();
+        if !marks.is_empty() {
+            s.term.put(&marks)?;
+        }
+        // Other keys than Break are ignored.
+        match s.term.key_within(TURN) {
+            Ok(Some(CTRL_C)) => return Ok(test.counts(true)),
+            Ok(_) => {}
+            Err(_) => {
+                let _ = test.counts(true);
+                return Err(Stop::Hangup);
+            }
+        }
+        if shown.elapsed() >= INTERMEDIATE {
+            shown = Instant::now();
+            match test.counts(false) {
+                Ok(c) => s.term.put(&echo_results(&c, false))?,
+                Err(f) => return Ok(Err(f)),
+            }
+        }
+    }
+}
+
+/// What the Executive says when a test can't go on.
+fn failure(f: &Failure) -> &'static str {
+    match f {
+        Failure::NotServed => "No diagnostic at remote or remote diagnostic has wrong version.",
+        Failure::Refused => client::filing::Failure::Protocol.message(),
+        Failure::Net(e) => client::filing::Failure::Net(e.clone()).message(),
+    }
+}
+
+/// CIU (`CIUTestImpl` entry 1): wait two minutes, or until Break, for an
+/// 873 Communication Interface Unit's boot request.  Drongo emulates no
+/// CIU, so none comes.
 fn ciu(s: &mut Session) -> Outcome {
-    use super::term::Term as _;
-    if s.server.state(crate::catalog::Service::ExternalCommunication) != Some(crate::server::Run::Started) {
-        return s.say("NOTE: The External Communication Service's CIU Service is not running. Should run test on local ports only.").map_err(Stop::from);
+    use super::term::{Term as _, CTRL_C};
+    if !lines_run(s)? {
+        return Ok(());
     }
     s.say("Now manually boot the unit. The test will take 2 minutes.\nPress Break key to abort.")?;
-    let end = std::time::Instant::now() + std::time::Duration::from_secs(120);
-    while std::time::Instant::now() < end {
-        match s.term.byte_within(std::time::Duration::from_millis(500)) {
-            Ok(Some(3)) | Err(_) => return Ok(()),
-            _ => {}
+    let end = Instant::now() + Duration::from_secs(120);
+    while Instant::now() < end {
+        match s.term.key_within(Duration::from_millis(500)) {
+            Ok(Some(CTRL_C)) => break,
+            Ok(_) => {}
+            Err(_) => return Err(Stop::Hangup),
         }
     }
     s.say("No boot request was received within the time limit.").map_err(Stop::from)
@@ -428,36 +444,45 @@ fn terminal(s: &mut Session) -> Outcome {
     }
 }
 
-/// List Servers (Test): the servers registered under a pattern, with
-/// their addresses in decimal, octal and hexadecimal (descriptions are
-/// not listed: a server's description belongs to its services' entries).
+/// List Servers (`ListServersImpl` entry 2): the servers a pattern names,
+/// domain by domain, each with its description and its address.
 fn list_servers(s: &mut Session) -> Outcome {
-    let typed = s.ask_default("Pattern", "*")?;
-    if typed.matches(':').count() > 2 {
-        return s.say("Error: There are more than 2 \":\"s in name. ").map_err(Stop::from);
-    }
     let (d, o) = s.server.domain();
-    let pattern = crate::chs::Name::parse(&typed, &crate::chs::Name::new("*", &d, &o));
-    // Services 11.2 ListServersImpl entry 2: DiagMessageImplA's messages 3
-    // and 5.
-    s.say("Press Break key to cancel.")?;
-    s.say("Enquiring Network Servers from Clearinghouse...")?;
-    let names = s.server.chs.list_objects(&pattern, crate::chs::property::ADDRESS_LIST).unwrap_or_default();
-    if names.is_empty() {
-        return s.say("No servers found.").map_err(Stop::from);
+    let pattern = loop {
+        let typed = s.ask_default("Pattern", "*")?;
+        let n = Name::parse(&typed, &Name::new("*", &d, &o));
+        let wrong = if typed.matches(':').count() > 2 {
+            "Error: There are more than 2 \":\"s in name. "
+        } else if n.object.len() > chs::MAX_OBJECT || n.domain.len() > chs::MAX_DOMAIN || n.organization.len() > chs::MAX_ORGANIZATION {
+            " Error: Invalid name. "
+        } else {
+            break n;
+        };
+        s.say(&format!("{wrong}Please try again."))?;
+    };
+    s.say(&format!("Servers matching \"{pattern}\"\n\nPress Break key to cancel.\nEnquiring Network Servers from Clearinghouse..."))?;
+    let (found, complete) = crate::greeter::matching(&s.server, &pattern, chs::property::SERVER);
+    if !complete {
+        s.say("All clearinghouses serving that domain are unavailable.")?;
     }
-    let mut out = if pattern.object == "*" { format!("Servers in {}:{}\n", pattern.domain, pattern.organization) } else { format!("Servers matching \"{typed}\"\n") };
-    for n in names {
-        let full = crate::chs::Name::new(&n, &pattern.domain, &pattern.organization);
-        let addr = s.server.chs.retrieve_item(&full, crate::chs::property::ADDRESS_LIST).ok().and_then(|(_, item)| crate::xns::client::clearinghouse::read_addresses(&item).first().copied());
-        out.push_str(&format!("{n}\n"));
-        if let Some(a) = addr {
-            let net = u32::from_be_bytes(a.net);
-            let host = a.host.iter().fold(0u64, |h, &b| h << 8 | u64::from(b));
-            out.push_str(&format!("    {}\n    {net:o}B.{host:o}B.\n    {}.\n", format::host_address(net, a.host, 0), hex_address(net, host)));
+    if let (Some(f), Ok(mut listed)) = (found.first(), s.server.echo_tests.listed.lock()) {
+        *listed = Some((f.name.to_string(), f.at));
+    }
+    let mut out = String::new();
+    let mut under: Option<(&str, &str)> = None;
+    for f in &found {
+        let domain = (f.name.domain.as_str(), f.name.organization.as_str());
+        if under != Some(domain) {
+            under = Some(domain);
+            out.push_str(&format!("\nServers in {}:{}\n", domain.0, domain.1));
         }
+        out.push_str(&format!("{}  ({})\n{}", f.name.object, f.description, three_ways(f.at)));
     }
-    s.term.put(&out).map_err(Stop::from)
+    if found.is_empty() {
+        out.push_str("No servers found.\n");
+    }
+    s.term.put(&out)?;
+    s.say(DONE).map_err(Stop::from)
 }
 
 /// `3CH.0AA000011H`: hexadecimal numbers start with a numeral.

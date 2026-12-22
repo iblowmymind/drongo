@@ -8,7 +8,7 @@
 //! network behind it, so an SVC's line is a TCP line too, asked after the
 //! remote host's X.121 address.
 
-use super::{format, Access, Command, Outcome, Session, Stop};
+use super::{format, Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::irs::{valid_line, x121_ok, Circuit, Kind, Snapshot, State, X25Network, MAX_SVCS, NETWORK_TYPES, SPEEDS, X25_SPEEDS};
 use crate::server::Run;
@@ -16,7 +16,7 @@ use crate::time::{host_utc_offset, DateTime};
 use std::sync::atomic::Ordering::Relaxed;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::InternetworkRouting), access, when: started, run }
+    Command { words, context: Some(Context::Service(Service::InternetworkRouting)), access, when: started, run }
 }
 
 pub static COMMANDS: &[Command] = &[

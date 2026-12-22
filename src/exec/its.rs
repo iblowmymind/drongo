@@ -4,7 +4,7 @@
 //! what Services asked when the service was run without a normal
 //! startup (number of users, file pages per user).
 
-use super::{format, selfreg, Access, Command, Outcome, Session, Stop};
+use super::{format, selfreg, Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::server::Run;
@@ -13,7 +13,7 @@ use crate::server::Run;
 pub const PROPERTY: u32 = property::INTERACTIVE_TERMINAL_SERVICE;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::InteractiveTerminal), access, when, run }
+    Command { words, context: Some(Context::Service(Service::InteractiveTerminal)), access, when, run }
 }
 
 fn always(_: &Session) -> bool {

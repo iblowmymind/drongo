@@ -5,14 +5,14 @@
 //! (Show Active Log, Show Monitoring Profile, Help, Set Remote Log
 //! Handling's last message), the words are Drongo's.
 
-use super::{selfreg, Access, Command, Outcome, Session, Stop};
+use super::{selfreg, Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::cms::{Banner, Format, Level, Profile, Protocol, Remote, BYTES, ENTRIES, LOCAL_LINE, MAX_COMMENT};
 use crate::server::{Run, Server};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::CommunicationsMonitoring), access, when, run }
+    Command { words, context: Some(Context::Service(Service::CommunicationsMonitoring)), access, when, run }
 }
 
 fn started(s: &Session) -> bool {

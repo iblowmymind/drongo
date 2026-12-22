@@ -192,6 +192,8 @@ pub struct Server {
     pub ethernet: Arc<crate::net::EtherStats>,
     /// Where this server's own connections to other servers start.
     pub client: Arc<crate::xns::client::Endpoint>,
+    /// The echo tests run here for other servers, and there for this one.
+    pub echo_tests: Arc<crate::xns::diagnostics::Tests>,
     /// The server log's watchers on other machines, and its logs'
     /// logging (LogWatch).
     pub logwatch: Arc<crate::xns::logwatch::Watchers>,
@@ -307,6 +309,7 @@ impl Server {
             traces,
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
+            echo_tests: Arc::default(),
             client: Arc::default(),
             logwatch: Arc::default(),
             salient: Default::default(),
@@ -572,6 +575,11 @@ impl Server {
     }
 
     // --- Services ---
+
+    /// What the on-line diagnostics work with.
+    pub fn diagnostics(&self) -> crate::xns::diagnostics::Served {
+        crate::xns::diagnostics::Served { tests: self.echo_tests.clone(), client: self.client.clone(), ethernet: self.ethernet.clone() }
+    }
 
     pub fn state(&self, s: Service) -> Option<Run> {
         self.lock().run.get(&s).copied()
@@ -1141,6 +1149,7 @@ impl Server {
             esr: Some(self.esr.clone()),
             netmgt: Some(Arc::new(NetMgt(self.me.clone()))),
             logwatch: Some(crate::xns::logwatch::Served { watchers: self.logwatch.clone(), host: Arc::new(LogWatch(self.me.clone())) }),
+            diagnostics: Some(self.diagnostics()),
             external_communication: on(Service::ExternalCommunication),
             interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
             router: on(Service::InternetworkRouting).then(|| {

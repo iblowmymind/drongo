@@ -1,7 +1,7 @@
 //! The Clearinghouse Service context (CHS): the commands of the
 //! Clearinghouse Service booklet and the Services 11 messages.
 
-use super::{Access, Command, Echo, Outcome, Session, Stop};
+use super::{Access, Command, Context, Echo, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem, Which};
 use crate::chs::workstation::{Workaround, Workstation};
@@ -14,7 +14,7 @@ mod groups;
 mod show;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Clearinghouse), access, when, run }
+    Command { words, context: Some(Context::Service(Service::Clearinghouse)), access, when, run }
 }
 
 /// What Services 11.2 says once the service has started and stopped

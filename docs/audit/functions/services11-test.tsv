@@ -1,5 +1,5 @@
 # function	copies	status	note
-DiagnosticsImpl.0	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.0	DiagnosticsConfig	match	at boot registers the context and exports the program: both are always there in Drongo (`Context::Test`, `Programs`)
 DiagnosticsImpl.2	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
 DiagnosticsImpl.3	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
 DiagnosticsImpl.4	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
@@ -7,309 +7,309 @@ DiagnosticsImpl.5	DiagnosticsConfig	todo	module read: Test commands registered; 
 DiagnosticsImpl.6	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
 DiagnosticsImpl.7	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
 DiagnosticsImpl.8	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.1	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.1	DiagnosticsConfig	fixed	entering Test says "The Diagnostics commands are now available." (`AVAILABLE`); test the_diagnostics_are_a_context_of_their_own_open_to_anyone
 DiagnosticsImpl.10	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.11	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.12	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.9	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.14	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.13	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.15	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.16	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-CIUTestImpl.0	DiagnosticsConfig	todo	module n/a: CIU hardware test
-CIUTestImpl.2	DiagnosticsConfig	todo	module n/a: CIU hardware test
-CIUTestImpl.3	DiagnosticsConfig	todo	module n/a: CIU hardware test
-CIUTestImpl.1	DiagnosticsConfig	todo	module n/a: CIU hardware test
-CIUTestImpl.4	DiagnosticsConfig	todo	module n/a: CIU hardware test
-CIUTestImpl.5	DiagnosticsConfig	todo	module n/a: CIU hardware test
-CIUTestImpl.6	DiagnosticsConfig	todo	module n/a: CIU hardware test
-DialerTestImpl.0	DiagnosticsConfig	todo	module n/a: dialer hardware test
-DialerTestImpl.2	DiagnosticsConfig	todo	module n/a: dialer hardware test
-DialerTestImpl.4	DiagnosticsConfig	todo	module n/a: dialer hardware test
-DialerTestImpl.3	DiagnosticsConfig	todo	module n/a: dialer hardware test
-DialerTestImpl.1	DiagnosticsConfig	todo	module n/a: dialer hardware test
-EchoTestImpl.0	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.20	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.21	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.9	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.3	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.8	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.2	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.13	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.18	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.19	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.11	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.6	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.7	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.10	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.15	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.16	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.12	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.1	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.14	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.4	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.5	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-EchoTestImpl.17	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
-FloppyTestImpl.0	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.5	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.9	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.7	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.11	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.12	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.13	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.14	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.8	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.6	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.10	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.2	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.3	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.4	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestImpl.1	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestSupportImpl.0	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestSupportImpl.1	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestSupportImpl.2	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestSupportImpl.3	DiagnosticsConfig	todo	module n/a: floppy hardware test
-FloppyTestSupportImpl.4	DiagnosticsConfig	todo	module n/a: floppy hardware test
-ListServersImpl.0	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.2	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.3	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.7	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.4	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.5	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.6	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-ListServersImpl.1	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
-RS232CTestImpl.0	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.13	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.3	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.4	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.16	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.17	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.18	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.14	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.20	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.21	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.22	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.23	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.15	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.19	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.12	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.10	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.5	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.6	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.1	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.2	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.9	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.7	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.8	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-RS232CTestImpl.11	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
-ShowEtherStatImpl.0	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.12	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.9	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.10	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.5	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.6	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.2	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.4	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.3	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.1	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.8	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.11	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-ShowEtherStatImpl.7	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
-DiagMessageImplA.0	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.2	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.3	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.4	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.1	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.6	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.7	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.8	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplA.5	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
-DiagMessageImplB.0	DiagnosticsConfig	todo	module n/a: floppy test texts
-DiagMessageImplB.1	DiagnosticsConfig	todo	module n/a: floppy test texts
-DiagMessageImplB.3	DiagnosticsConfig	todo	module n/a: floppy test texts
-DiagMessageImplB.2	DiagnosticsConfig	todo	module n/a: floppy test texts
-DiagSDF.0	DiagnosticsConfig	todo	module n/a: service descriptor file
-DiagSDF.1	DiagnosticsConfig	todo	module n/a: service descriptor file
-DiagSDF.2	DiagnosticsConfig	todo	module n/a: service descriptor file
-ListNetworkServersImpl.0	DiagnosticsConfig	todo	module read: Clearinghouse enumeration of servers with address and description, as Drongo List Servers
-ListNetworkServersImpl.1	DiagnosticsConfig	todo	module read: Clearinghouse enumeration of servers with address and description, as Drongo List Servers
-ListNetworkServersImpl.2	DiagnosticsConfig	todo	module read: Clearinghouse enumeration of servers with address and description, as Drongo List Servers
-FloppyOnlineDiagnosticsImpl.0	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.34	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.36	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.37	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.14	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.39	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.40	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.41	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.42	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.43	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.38	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.45	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.35	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.24	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.6	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.16	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.15	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.5	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.7	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.30	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.21	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.44	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.13	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.33	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.1	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.10	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.17	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.18	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.19	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.32	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.25	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.26	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.4	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.9	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.3	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.28	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.12	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.27	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.22	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.2	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.8	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.31	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.11	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.23	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.20	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-FloppyOnlineDiagnosticsImpl.29	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
-OnlineKeyboardDiscriptionsImpl.0	DiagnosticsConfig	todo	module n/a: keyboard hardware test
-OnlineKeyboardDisplayDiagImpl.0	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.2	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.6	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.3	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.1	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.4	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.7	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.11	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.8	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.9	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.10	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.5	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.12	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.13	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.14	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-OnlineKeyboardDisplayDiagImpl.15	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
-DiagClient.0	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.9	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.10	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.8	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.14	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.22	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.11	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.5	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.2	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.3	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.1	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.20	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.26	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.18	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.21	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.13	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.16	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.27	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.15	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.25	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.17	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.24	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.19	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.23	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.12	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.6	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.7	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagClient.4	DiagnosticsConfig	todo	module read: program 51 decoded; not served
-DiagDescriptions.0	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.3	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.1	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.14	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.21	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.5	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.6	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.7	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.8	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.9	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.10	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.11	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.12	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.13	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.2	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.4	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.16	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.17	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.18	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.19	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.15	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagDescriptions.20	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
-DiagServer.0	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.4	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.6	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.2	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.5	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.3	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.1	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.8	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.9	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.10	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.11	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.12	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.7	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.20	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.15	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.13	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.22	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.17	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.21	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.14	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.23	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.16	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.18	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-DiagServer.19	DiagnosticsConfig	todo	module read: program 50 decoded; not served
-EtherDiagEchoImpl.0	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.7	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.3	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.15	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.6	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.9	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.4	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.19	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.18	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.10	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.8	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.12	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.5	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.14	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.17	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.2	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.16	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.11	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.1	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-EtherDiagEchoImpl.13	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
-RS232CDiagnosticImpl.0	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.3	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.12	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.17	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.10	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.4	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.7	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.9	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.1	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.5	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.21	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.15	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.8	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.18	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.14	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.20	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.16	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.13	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.2	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.19	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.6	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
-RS232CDiagnosticImpl.11	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+DiagnosticsImpl.11	DiagnosticsConfig	match	the context's test procedure is empty: nothing keeps anyone out (`Access::Anyone`)
+DiagnosticsImpl.12	DiagnosticsConfig	glue	an empty procedure in the context's record
+DiagnosticsImpl.9	DiagnosticsConfig	glue	another empty procedure in the context's record
+DiagnosticsImpl.14	DiagnosticsConfig	glue	an empty procedure called when the context's state changes
+DiagnosticsImpl.13	DiagnosticsConfig	fixed	registers CIU, Dialer, Echo, Floppy, List Servers, RS232C and Show Ethernet Statistics for the context (`COMMANDS`); in Drongo they were commands of every context, some for enabled users only; Floppy left out, Terminal Drongo's own; test the_diagnostics_are_a_context_of_their_own_open_to_anyone
+DiagnosticsImpl.15	DiagnosticsConfig	fixed	makes Test a context like a service's, open to anyone (`Context::Test`); Drongo had none; test the_diagnostics_are_a_context_of_their_own_open_to_anyone
+DiagnosticsImpl.16	DiagnosticsConfig	match	a count's line: ten columns, twelve blanks, the text (`count_line`)
+CIUTestImpl.0	DiagnosticsConfig	glue	gets the message handle and heap at load
+CIUTestImpl.2	DiagnosticsConfig	fixed	CIU: goes on only when the lines run (`lines_run`); Drongo never looked at the External Communication Service; test tests_of_hardware_drongo_has_not_got_say_so_as_services_does
+CIUTestImpl.3	DiagnosticsConfig	match	the command's test, always true: anyone may give it (`Access::Anyone`)
+CIUTestImpl.1	DiagnosticsConfig	fixed	says to boot the unit, waits 120 s or until Break, then tells what came (`ciu`); Drongo's wait never ended at the real Executive, whose pager waited for a key; test tests_of_hardware_drongo_has_not_got_say_so_as_services_does
+CIUTestImpl.4	DiagnosticsConfig	differs	nested: prints the booted unit's address and microcode version; Drongo has no unit to hear from
+CIUTestImpl.5	DiagnosticsConfig	differs	nested: takes a unit's boot request and ends the wait; no unit can send one
+CIUTestImpl.6	DiagnosticsConfig	match	nested: looks for Break while the test waits (`key_within` with CTRL_C in `ciu`)
+DialerTestImpl.0	DiagnosticsConfig	glue	gets the message handle and heap at load
+DialerTestImpl.2	DiagnosticsConfig	fixed	Dialer: goes on only when the lines run, then looks for ports with a dialer: "No RS232C port with dialer found. Test aborted." (`dialer`); test tests_of_hardware_drongo_has_not_got_say_so_as_services_does
+DialerTestImpl.4	DiagnosticsConfig	glue	nested: takes a chosen port's dialer kind
+DialerTestImpl.3	DiagnosticsConfig	match	Dialer's own test, always true: anyone may give it (`Access::Anyone`)
+DialerTestImpl.1	DiagnosticsConfig	differs	asks for the number and dials it; Drongo's ports are lines to Telnet hosts and none has a dialer
+EchoTestImpl.0	DiagnosticsConfig	glue	gets the two message handles at load
+EchoTestImpl.20	DiagnosticsConfig	fixed	Echo: its questions, parameters, start, intermediate and final results (`echo`, `watch`); Drongo sent no remote test, ended without "Done." and at the real Executive sent one packet for each key typed; test an_echo_test_to_another_server_shows_its_parameters_its_marks_and_its_results
+EchoTestImpl.21	DiagnosticsConfig	fixed	nested: prints a packet's mark, ! # ? ~ : or * (`Event::mark`); test an_echo_test_to_another_server_shows_its_parameters_its_marks_and_its_results
+EchoTestImpl.9	DiagnosticsConfig	match	a parameter's line of Echo's own texts: text, ": ", value (`echo_parameters`)
+EchoTestImpl.3	DiagnosticsConfig	match	the same for the common texts, for sizes and pattern (`echo_parameters`)
+EchoTestImpl.8	DiagnosticsConfig	fixed	the help at the address prompts: examples of names and of addresses in four forms (`ECHO_HELP`); test echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults
+EchoTestImpl.2	DiagnosticsConfig	fixed	asks for a name or address, tells what is wrong and asks again (`echo_partner`); an empty destination is asked again, not taken; test an_echo_partner_that_cannot_be_reached_by_what_was_typed_is_asked_for_again
+EchoTestImpl.13	DiagnosticsConfig	match	"Echo Source:" Local or Remote, Local offered (`echo`)
+EchoTestImpl.18	DiagnosticsConfig	fixed	the destination, offering the first server List Servers found (`Tests` field listed); test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+EchoTestImpl.19	DiagnosticsConfig	fixed	"Data pattern:" in the order Incrementing, All 0's, All 1's, Constant with Incrementing offered (`PATTERNS`); test echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults
+EchoTestImpl.11	DiagnosticsConfig	match	the constant, 0 to 255, 170 offered (`echo`)
+EchoTestImpl.6	DiagnosticsConfig	match	smallest and largest size, 2 to 512, with 2 and 512 offered (`ECHO_SIZES`)
+EchoTestImpl.7	DiagnosticsConfig	fixed	"Wait for response before sending next packet" with Yes offered; test echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults
+EchoTestImpl.10	DiagnosticsConfig	match	the delay, 0 to 32767 ms, 100 offered (`MAX_DELAY`)
+EchoTestImpl.15	DiagnosticsConfig	fixed	the results: title, attempted and good always, other counts when not 0, averages at the end (`echo_results`); Drongo had a layout of its own; test echo_results_leave_out_what_did_not_happen_and_give_the_averages_at_the_end
+EchoTestImpl.16	DiagnosticsConfig	match	this server's name and address as the local end (`echo`)
+EchoTestImpl.12	DiagnosticsConfig	fixed	the list of feedback keys and their meanings (`echo_parameters`); test an_echo_test_to_another_server_shows_its_parameters_its_marks_and_its_results
+EchoTestImpl.1	DiagnosticsConfig	fixed	an address in decimal, octal and hexadecimal (`three_ways`); test an_echo_test_to_another_server_shows_its_parameters_its_marks_and_its_results
+EchoTestImpl.14	DiagnosticsConfig	fixed	the parameters shown before the test: date, both ends, different networks, pattern, sizes, pace (`echo_parameters`); test an_echo_test_to_another_server_shows_its_parameters_its_marks_and_its_results
+EchoTestImpl.4	DiagnosticsConfig	match	the sentence for each reason a test can't run, among them "No diagnostic at remote or remote diagnostic has wrong version." (`failure`)
+EchoTestImpl.5	DiagnosticsConfig	glue	pulses to seconds
+EchoTestImpl.17	DiagnosticsConfig	match	waits between looks, and says when intermediate results are due (`INTERMEDIATE` in `watch`)
+FloppyTestImpl.0	DiagnosticsConfig	scope	gets its texts; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.5	DiagnosticsConfig	scope	Floppy: asks which test and runs it; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.9	DiagnosticsConfig	scope	nested: shows a table of numbers; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.7	DiagnosticsConfig	scope	nested: shows a table of errors; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.11	DiagnosticsConfig	scope	nested: shows a sector; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.12	DiagnosticsConfig	scope	nested: writes a line to the log; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.13	DiagnosticsConfig	scope	nested: asks the user to do something with the drive; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.14	DiagnosticsConfig	scope	nested: a yes or no question about the drive; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.8	DiagnosticsConfig	scope	nested: which kind of diskette; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.6	DiagnosticsConfig	scope	Display Summary Log; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.10	DiagnosticsConfig	scope	nested: a number in hexadecimal; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.2	DiagnosticsConfig	scope	puts a question with its hint; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.3	DiagnosticsConfig	scope	puts a request and waits for a key; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.4	DiagnosticsConfig	scope	chooses one side or two and the density; the floppy test, left out with all floppies (owner)
+FloppyTestImpl.1	DiagnosticsConfig	scope	logs one of the floppy texts; the floppy test, left out with all floppies (owner)
+FloppyTestSupportImpl.0	DiagnosticsConfig	scope	an empty body; the floppy test, left out with all floppies (owner)
+FloppyTestSupportImpl.1	DiagnosticsConfig	scope	a number's hexadecimal digits; the floppy test, left out with all floppies (owner)
+FloppyTestSupportImpl.2	DiagnosticsConfig	scope	lays out a table with headings; the floppy test, left out with all floppies (owner)
+FloppyTestSupportImpl.3	DiagnosticsConfig	scope	lays out a sector's words in a base; the floppy test, left out with all floppies (owner)
+FloppyTestSupportImpl.4	DiagnosticsConfig	scope	a line of such a layout; the floppy test, left out with all floppies (owner)
+ListServersImpl.0	DiagnosticsConfig	glue	makes room for the first server's name at load
+ListServersImpl.2	DiagnosticsConfig	fixed	List Servers: asks a pattern, heading, "Enquiring Network Servers from Clearinghouse...", the servers, "Done." (`list_servers`); test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+ListServersImpl.3	DiagnosticsConfig	fixed	nested: "Servers in" each domain when it changes (`list_servers`); test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+ListServersImpl.7	DiagnosticsConfig	fixed	nested: a server's name and its description in brackets; test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+ListServersImpl.4	DiagnosticsConfig	match	nested: its address in decimal, octal and hexadecimal (`three_ways`)
+ListServersImpl.5	DiagnosticsConfig	fixed	nested: ends on Break and keeps the first server for Echo to offer (`Tests` field listed); Drongo writes the whole list at once, Break ends its display; test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+ListServersImpl.6	DiagnosticsConfig	glue	nested: frees names and credentials
+ListServersImpl.1	DiagnosticsConfig	fixed	asks the pattern with `*` offered, tells of too many colons or too long a name and asks again; test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+RS232CTestImpl.0	DiagnosticsConfig	glue	gets the message handles and heap at load
+RS232CTestImpl.13	DiagnosticsConfig	match	RS232C's own test, always true: anyone may give it (`Access::Anyone`)
+RS232CTestImpl.3	DiagnosticsConfig	fixed	whether the lines' software is there: "Cannot do test" without it, a NOTE when it is only stopped (`lines_run`); Drongo always said the first; test tests_of_hardware_drongo_has_not_got_say_so_as_services_does
+RS232CTestImpl.4	DiagnosticsConfig	match	collects the ports to choose from, those with a dialer or all; Drongo has none of either and says so (`dialer`, `rs232c`)
+RS232CTestImpl.16	DiagnosticsConfig	glue	nested: a larger table of ports
+RS232CTestImpl.17	DiagnosticsConfig	glue	nested: adds a port to the table
+RS232CTestImpl.18	DiagnosticsConfig	glue	nested: frees the tables
+RS232CTestImpl.14	DiagnosticsConfig	fixed	RS232C: goes on only when the lines run, then "No RS232C port found. Test aborted." (`rs232c`); the test itself needs a line; test tests_of_hardware_drongo_has_not_got_say_so_as_services_does
+RS232CTestImpl.20	DiagnosticsConfig	differs	nested: the parameters of the loopback test; no line gets so far
+RS232CTestImpl.21	DiagnosticsConfig	differs	nested: a number's line among those parameters; not reached
+RS232CTestImpl.22	DiagnosticsConfig	differs	nested: Break or DEL ends the command; Drongo's command ends by itself
+RS232CTestImpl.23	DiagnosticsConfig	differs	nested: marks for each modem signal going on or off; no signals
+RS232CTestImpl.15	DiagnosticsConfig	differs	nested: prints a frame's mark, or the reason the test failed; no frames
+RS232CTestImpl.19	DiagnosticsConfig	differs	nested: shows a port as it is chosen; none can be
+RS232CTestImpl.12	DiagnosticsConfig	glue	turns a port's dialer kind into the test's
+RS232CTestImpl.10	DiagnosticsConfig	differs	shows a chosen port's settings; none can be chosen
+RS232CTestImpl.5	DiagnosticsConfig	glue	takes the test's settings out of a port's record
+RS232CTestImpl.6	DiagnosticsConfig	glue	turns a duplex or line kind into the test's
+RS232CTestImpl.1	DiagnosticsConfig	differs	asks which loopback the test is for; not reached without a port
+RS232CTestImpl.2	DiagnosticsConfig	differs	asks the line's speed; not reached without a port
+RS232CTestImpl.9	DiagnosticsConfig	differs	asks the data pattern, as Echo does; not reached without a port
+RS232CTestImpl.7	DiagnosticsConfig	differs	asks the constant, 0 to 255; not reached without a port
+RS232CTestImpl.8	DiagnosticsConfig	differs	asks the sizes, 2 to 600; not reached without a port
+RS232CTestImpl.11	DiagnosticsConfig	differs	the loopback test's results; there are none
+ShowEtherStatImpl.0	DiagnosticsConfig	glue	gets the message handle and heap at load
+ShowEtherStatImpl.12	DiagnosticsConfig	fixed	Show Ethernet Statistics: asks which, shows it, "Done." at the end (`show_ethernet_statistics`); Drongo left out the last line; test ethernet_statistics_are_laid_out_as_show_ether_stat_impl_lays_them_out
+ShowEtherStatImpl.9	DiagnosticsConfig	match	"Interval choices:" with its three answers (`CHOICES`)
+ShowEtherStatImpl.10	DiagnosticsConfig	match	seconds into days, hours, minutes and seconds (`elapsed`)
+ShowEtherStatImpl.5	DiagnosticsConfig	match	says such a time, leaving out what is 0, one and many apart (`elapsed`)
+ShowEtherStatImpl.6	DiagnosticsConfig	match	the counters by name, the echo server's two always, the others when not 0 (`statistics`)
+ShowEtherStatImpl.2	DiagnosticsConfig	match	the heading, the time since the base, and for an increment the rates (`statistics`)
+ShowEtherStatImpl.4	DiagnosticsConfig	match	since boot: the counters without rates (`show_ethernet_statistics`)
+ShowEtherStatImpl.3	DiagnosticsConfig	match	whether this session has reset the counters before (`statistics_reset`)
+ShowEtherStatImpl.1	DiagnosticsConfig	match	a rate in bits per second, none when no time has passed (`statistics`)
+ShowEtherStatImpl.8	DiagnosticsConfig	match	since the reset, or that there is no base yet (`show_ethernet_statistics`)
+ShowEtherStatImpl.11	DiagnosticsConfig	glue	frees the session's saved counters
+ShowEtherStatImpl.7	DiagnosticsConfig	match	shows the increment, then takes the counters as the new base (`show_ethernet_statistics`)
+DiagMessageImplA.0	DiagnosticsConfig	glue	registers the module's texts at load
+DiagMessageImplA.2	DiagnosticsConfig	fixed	the texts of CIU: "Now manually boot the unit." and what follows are said as here (`ciu`); test tests_of_hardware_drongo_has_not_got_say_so_as_services_does
+DiagMessageImplA.3	DiagnosticsConfig	match	the texts of Dialer; of them Drongo can come to "No RS232C port with dialer found. Test aborted." only (`dialer`)
+DiagMessageImplA.4	DiagnosticsConfig	fixed	the texts common to the tests: context, sizes, patterns, "is now available" (`AVAILABLE`, `echo`); test echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults
+DiagMessageImplA.1	DiagnosticsConfig	fixed	the texts of Echo: parameters, marks, results (`echo_parameters`, `echo_results`); Drongo had worded them itself; test an_echo_test_to_another_server_shows_its_parameters_its_marks_and_its_results
+DiagMessageImplA.6	DiagnosticsConfig	differs	the texts of RS232C; Drongo can come only to those about missing lines and ports (`rs232c`, `lines_run`)
+DiagMessageImplA.7	DiagnosticsConfig	fixed	the texts of List Servers (`list_servers`); test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+DiagMessageImplA.8	DiagnosticsConfig	match	the texts of Show Ethernet Statistics (`statistics`)
+DiagMessageImplA.5	DiagnosticsConfig	glue	registers each group of texts once
+DiagMessageImplB.0	DiagnosticsConfig	scope	registers the texts of the floppy test, which is left out with all floppies (owner)
+DiagMessageImplB.1	DiagnosticsConfig	scope	the 153 texts of the floppy test (owner: no floppies)
+DiagMessageImplB.3	DiagnosticsConfig	scope	nested: puts those floppy texts in a table
+DiagMessageImplB.2	DiagnosticsConfig	scope	registers the floppy texts once
+DiagSDF.0	DiagnosticsConfig	glue	runs entry 1 at load
+DiagSDF.1	DiagnosticsConfig	glue	names the files the diagnostics need, RS232CCommon.bcd and a message file, for the installer
+DiagSDF.2	DiagnosticsConfig	glue	gets a text by its key for entry 1
+ListNetworkServersImpl.0	DiagnosticsConfig	glue	an empty body
+ListNetworkServersImpl.1	DiagnosticsConfig	match	enumerates the names a pattern fits that have the server property (`greeter::matching`)
+ListNetworkServersImpl.2	DiagnosticsConfig	fixed	looks up each one's address and description; Drongo gave no description; a server without an address is left out by Drongo, where Services shows it at 0; test list_servers_in_test_gives_each_ones_description_and_address_and_offers_the_first_to_echo
+FloppyOnlineDiagnosticsImpl.0	DiagnosticsConfig	scope	sets the counts and buffers; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.34	DiagnosticsConfig	scope	the standard test; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.36	DiagnosticsConfig	scope	the exerciser; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.37	DiagnosticsConfig	scope	formats a diskette; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.14	DiagnosticsConfig	scope	fills the buffers with a word; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.39	DiagnosticsConfig	scope	cleans the read and write heads; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.40	DiagnosticsConfig	scope	passes its arguments on; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.41	DiagnosticsConfig	scope	shows the summary log's counts; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.42	DiagnosticsConfig	scope	formats for the test; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.43	DiagnosticsConfig	scope	makes a user's diskette; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.38	DiagnosticsConfig	scope	verifies the diagnostic diskette; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.45	DiagnosticsConfig	scope	an empty procedure; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.35	DiagnosticsConfig	scope	reads the first track's label; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.24	DiagnosticsConfig	scope	reads a header's status; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.6	DiagnosticsConfig	scope	maps a sector buffer; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.16	DiagnosticsConfig	scope	fails when a header can't be read; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.15	DiagnosticsConfig	scope	clears a buffer; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.5	DiagnosticsConfig	scope	clears the counts; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.7	DiagnosticsConfig	scope	counts the words two buffers differ in; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.30	DiagnosticsConfig	scope	a status's column in the counts; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.21	DiagnosticsConfig	scope	copies a buffer; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.44	DiagnosticsConfig	scope	unmaps a buffer; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.13	DiagnosticsConfig	scope	random operations at random places; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.33	DiagnosticsConfig	scope	whether the diskette is the diagnostic one; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.1	DiagnosticsConfig	scope	fails on a fatal status; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.10	DiagnosticsConfig	scope	puts the panel's code back; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.17	DiagnosticsConfig	scope	finds the density of a track; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.18	DiagnosticsConfig	scope	formats every track; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.19	DiagnosticsConfig	scope	the diagnostic diskette's signature; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.32	DiagnosticsConfig	scope	fills a buffer with random words; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.25	DiagnosticsConfig	scope	a random place on the diskette; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.26	DiagnosticsConfig	scope	fills a buffer with the worst pattern; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.4	DiagnosticsConfig	scope	the drive's shape and state; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.9	DiagnosticsConfig	scope	finds the drive, asking when there are several; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.3	DiagnosticsConfig	scope	counts an operation's status; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.28	DiagnosticsConfig	scope	a random yes or no; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.12	DiagnosticsConfig	scope	the next random number; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.27	DiagnosticsConfig	scope	reads the headers of a track on both sides; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.22	DiagnosticsConfig	scope	reads every sector of a track; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.2	DiagnosticsConfig	scope	sets the drive's density and sector size; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.8	DiagnosticsConfig	scope	reads a header, five times at most; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.31	DiagnosticsConfig	scope	checks that a header names its own place; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.11	DiagnosticsConfig	scope	the write and read part of the standard test; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.23	DiagnosticsConfig	scope	formats a track and writes and reads it back; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.20	DiagnosticsConfig	scope	writes a sector, reads it and compares; the floppy test, left out with all floppies (owner)
+FloppyOnlineDiagnosticsImpl.29	DiagnosticsConfig	scope	the same with the worst pattern; the floppy test, left out with all floppies (owner)
+OnlineKeyboardDiscriptionsImpl.0	DiagnosticsConfig	scope	the pictures of the keyboards; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.0	DiagnosticsConfig	scope	an empty body; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.2	DiagnosticsConfig	scope	checks the character display and the keys of a terminal; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.6	DiagnosticsConfig	scope	nested in it: puts a string on the display; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.3	DiagnosticsConfig	scope	shows each key typed on the maintenance panel; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.1	DiagnosticsConfig	scope	names each key typed by its code; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.4	DiagnosticsConfig	scope	draws a pattern on a bitmap display; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.7	DiagnosticsConfig	scope	nested: lines across it; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.11	DiagnosticsConfig	scope	nested: lines down it; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.8	DiagnosticsConfig	scope	nested: redraws it all; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.9	DiagnosticsConfig	scope	nested: asks to invert it or to end; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.10	DiagnosticsConfig	scope	nested: its border and middle cross; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.5	DiagnosticsConfig	scope	draws the keyboard and blackens each key pressed; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.12	DiagnosticsConfig	scope	nested: level lines of the first keyboard; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.13	DiagnosticsConfig	scope	nested: level lines of the second keyboard; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.14	DiagnosticsConfig	scope	nested: upright lines of the first keyboard; the workstation display and keyboard test, which no command of the server calls
+OnlineKeyboardDisplayDiagImpl.15	DiagnosticsConfig	scope	nested: upright lines of the second keyboard; the workstation display and keyboard test, which no command of the server calls
+DiagClient.0	DiagnosticsConfig	glue	sets the lock and empties the two lists of tests with feedback
+DiagClient.9	DiagnosticsConfig	differs	remembers the feedback procedure of an echo test by handle; Drongo asks a remote test for no feedback, as the Executive does
+DiagClient.10	DiagnosticsConfig	differs	remembers the three feedback procedures of an RS-232-C test; no such test is run
+DiagClient.8	DiagnosticsConfig	differs	dispatches program 51, procedures 8 to 11; Drongo does not export 51, as it never asks for feedback
+DiagClient.14	DiagnosticsConfig	differs	calls procedure 1, dial a number on another server's line; Drongo has no dialer command to need it
+DiagClient.22	DiagnosticsConfig	glue	opens the Courier connection of entry 14
+DiagClient.11	DiagnosticsConfig	differs	takes procedure 8, an echo test's event, and hands it to the test's procedure; Drongo's own tests hand theirs over directly (`Running`)
+DiagClient.5	DiagnosticsConfig	differs	exports program 51 while a test with feedback runs; not needed without remote feedback
+DiagClient.2	DiagnosticsConfig	differs	takes program 51 back with the last such test
+DiagClient.3	DiagnosticsConfig	glue	finds, and on request unlinks, an echo test in the list
+DiagClient.1	DiagnosticsConfig	glue	finds, and on request unlinks, an RS-232-C test in the list
+DiagClient.20	DiagnosticsConfig	differs	asks another server, or this one, for its echo server's counts (procedure 3); no command calls it with another server, so Drongo only answers the procedure (`answer`)
+DiagClient.26	DiagnosticsConfig	glue	opens the Courier connection of entry 20
+DiagClient.18	DiagnosticsConfig	fixed	gets an echo test's counts here or by procedure 5 and stops it when told to (`EchoTest::counts`); Drongo could not run a remote test; test an_echo_from_a_remote_source_is_run_by_that_server
+DiagClient.21	DiagnosticsConfig	glue	opens the Courier connection of entry 18
+DiagClient.13	DiagnosticsConfig	glue	frees a node of the lists
+DiagClient.16	DiagnosticsConfig	fixed	starts an echo test here or by procedure 4 on the source (`EchoTest::here`, `EchoTest::there`); Drongo refused a remote source; test an_echo_from_a_remote_source_is_run_by_that_server
+DiagClient.27	DiagnosticsConfig	glue	opens the Courier connection of entry 16
+DiagClient.15	DiagnosticsConfig	match	the Ethernet counters: this machine's directly for the command (`EtherCount` in `show_ethernet_statistics`); the remote half, procedure 2, is used by no command
+DiagClient.25	DiagnosticsConfig	glue	opens the Courier connection of entry 15
+DiagClient.17	DiagnosticsConfig	differs	starts an RS-232-C loopback test here or by procedure 6; Drongo has no RS-232-C line
+DiagClient.24	DiagnosticsConfig	glue	opens the Courier connection of entry 17
+DiagClient.19	DiagnosticsConfig	differs	gets an RS-232-C test's counts by procedure 7; there is no such test
+DiagClient.23	DiagnosticsConfig	glue	opens the Courier connection of entry 19
+DiagClient.12	DiagnosticsConfig	differs	takes procedure 10, an RS-232-C test's event; none is ever started
+DiagClient.6	DiagnosticsConfig	differs	takes procedure 9, "a key to hold the test?", and answers one word; no RS-232-C test asks it
+DiagClient.7	DiagnosticsConfig	differs	takes procedure 11, a modem signal's change; no RS-232-C test tells it
+DiagClient.4	DiagnosticsConfig	glue	waits for the lock once so that a test just started is in the list; followed by the module's catch phrases
+DiagDescriptions.0	DiagnosticsConfig	glue	the table that numbers Courier's failures
+DiagDescriptions.3	DiagnosticsConfig	differs	one word: the answer to feedback procedure 9, which Drongo does not serve
+DiagDescriptions.1	DiagnosticsConfig	match	one word: whether to give the counts since boot, the argument of procedure 2 (`answer`)
+DiagDescriptions.14	DiagnosticsConfig	differs	the argument of the dial procedure: a line, a number as a sequence and a dialer type; Drongo refuses procedure 1 before reading it
+DiagDescriptions.21	DiagnosticsConfig	differs	its nested part: the digits of the number by the dialer's kind; not read by Drongo
+DiagDescriptions.5	DiagnosticsConfig	differs	one word: how dialling went; Drongo answers procedure 1 with remote error 2 instead
+DiagDescriptions.6	DiagnosticsConfig	fixed	six words, three long numbers: packets echoed, bytes echoed, the time; Drongo did not serve procedure 3; test the_ethernet_and_echo_counters_are_given_with_the_time
+DiagDescriptions.7	DiagnosticsConfig	fixed	two words: the handle of the echo test started (`Handle`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagDescriptions.8	DiagnosticsConfig	fixed	the counts of an echo test: long numbers and a sequence of delays (`Counts::write`, `Counts::read`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagDescriptions.9	DiagnosticsConfig	fixed	three words: an echo test's handle and whether to stop it; test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagDescriptions.10	DiagnosticsConfig	match	three words, handle and event, of feedback procedure 8 (`Teller::tell` writes them for a caller that asked for feedback)
+DiagDescriptions.11	DiagnosticsConfig	differs	two words: the handle of an RS-232-C test; none is started
+DiagDescriptions.12	DiagnosticsConfig	differs	four words: a modem signal, its state and the handle; no RS-232-C test tells it
+DiagDescriptions.13	DiagnosticsConfig	fixed	eighteen words: where to, how many, how long, sizes, pattern, pace, checking, feedback (`Plan::write`, `Plan::read`); test an_echo_test_is_asked_for_in_the_eighteen_words_of_services
+DiagDescriptions.2	DiagnosticsConfig	glue	marks the 37 counters as long numbers for entry 4
+DiagDescriptions.4	DiagnosticsConfig	fixed	the 37 Ethernet counters and the time, the results of procedure 2 (`counters`); Drongo did not serve it; test the_ethernet_and_echo_counters_are_given_with_the_time
+DiagDescriptions.16	DiagnosticsConfig	differs	the 17 long counts of an RS-232-C test; there is none to give
+DiagDescriptions.17	DiagnosticsConfig	differs	three words: an RS-232-C test's handle and whether to stop it; refused unread
+DiagDescriptions.18	DiagnosticsConfig	differs	the parameters of an RS-232-C test; refused unread
+DiagDescriptions.19	DiagnosticsConfig	differs	three words of feedback procedure 9; never sent
+DiagDescriptions.15	DiagnosticsConfig	differs	three words of feedback procedure 10; never sent
+DiagDescriptions.20	DiagnosticsConfig	match	runs a remote call and turns its failures into the caller's: not served, refused, connection lost (`Failure`, told by `failure`)
+DiagServer.0	DiagnosticsConfig	glue	sets the lock and empties the lists of callers
+DiagServer.4	DiagnosticsConfig	match	keeps a Courier connection to the caller who asked for an echo test's feedback (`Teller`)
+DiagServer.6	DiagnosticsConfig	differs	the same for an RS-232-C test, which Drongo has not got
+DiagServer.2	DiagnosticsConfig	glue	closes a Courier connection
+DiagServer.5	DiagnosticsConfig	fixed	dispatches program 50, procedures 1 to 7 (`answer`); Drongo did not serve the program; test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagServer.3	DiagnosticsConfig	glue	finds, and on request unlinks, an echo test's caller
+DiagServer.1	DiagnosticsConfig	glue	finds, and on request unlinks, an RS-232-C test's caller
+DiagServer.8	DiagnosticsConfig	fixed	procedure 3: the echo server's counts and the time (`answer`); test the_ethernet_and_echo_counters_are_given_with_the_time
+DiagServer.9	DiagnosticsConfig	fixed	procedure 5: an echo test's counts, stopping it when told to; an unknown handle is remote error 1 (`Tests::results`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagServer.10	DiagnosticsConfig	differs	procedure 7, an RS-232-C test's counts: Drongo starts none and answers remote error 2
+DiagServer.11	DiagnosticsConfig	fixed	procedure 2: the Ethernet's counters and the time (`counters`); test the_ethernet_and_echo_counters_are_given_with_the_time
+DiagServer.12	DiagnosticsConfig	differs	procedure 1, dial: Drongo has no dialer and answers remote error 2
+DiagServer.7	DiagnosticsConfig	match	sends an echo test's event to its caller by program 51 procedure 8 (`Teller::tell`)
+DiagServer.20	DiagnosticsConfig	glue	opens the Courier connection of entry 7
+DiagServer.15	DiagnosticsConfig	fixed	procedure 4: starts an echo test for another server, with feedback when asked (`Tests::lend`); Drongo also keeps at most four and ends one nobody asks after for ten minutes; test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagServer.13	DiagnosticsConfig	differs	asks an RS-232-C test's caller for a key by procedure 9; no such test
+DiagServer.22	DiagnosticsConfig	glue	opens the Courier connection of entry 13
+DiagServer.17	DiagnosticsConfig	differs	sends an RS-232-C test's event by procedure 10; no such test
+DiagServer.21	DiagnosticsConfig	glue	opens the Courier connection of entry 17
+DiagServer.14	DiagnosticsConfig	differs	sends a modem signal's change by procedure 11; no such test
+DiagServer.23	DiagnosticsConfig	glue	opens the Courier connection of entry 14
+DiagServer.16	DiagnosticsConfig	differs	procedure 6, start an RS-232-C test: Drongo has no line and answers remote error 2
+DiagServer.18	DiagnosticsConfig	fixed	exports "CommOnlineDiags", program 50 version 1 (in `src/xns/mod.rs`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+DiagServer.19	DiagnosticsConfig	glue	takes the export back, and the module's catch phrases; a server never calls it
+EtherDiagEchoImpl.0	DiagnosticsConfig	glue	sets the time slice in pulses at load
+EtherDiagEchoImpl.7	DiagnosticsConfig	fixed	clears the counts and sets the 13 limits of the delays' table (`Counts`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+EtherDiagEchoImpl.3	DiagnosticsConfig	match	reads the driver's counters and the echo server's with the time (`counters`)
+EtherDiagEchoImpl.15	DiagnosticsConfig	glue	frees a node
+EtherDiagEchoImpl.6	DiagnosticsConfig	fixed	makes the next packet's data and waits out the delay before it goes; the test's packets grow a word at a time (`Running::run`); test a_test_sends_each_size_in_turn_and_stops_sending_at_its_count
+EtherDiagEchoImpl.9	DiagnosticsConfig	match	waits for the answer to the packet sent and counts a time-out when none comes (`Running::listen`, `Running::give_up`)
+EtherDiagEchoImpl.4	DiagnosticsConfig	match	judges an answer: wrong type or data is bad, an older sequence number late, the rest good (`Running::answered`)
+EtherDiagEchoImpl.19	DiagnosticsConfig	fixed	nested: compares the data with the pattern, incrementing or a repeated word (`data`); test a_packet_counts_on_from_its_sequence_number_or_repeats_a_word
+EtherDiagEchoImpl.18	DiagnosticsConfig	glue	nested: are all words the same
+EtherDiagEchoImpl.10	DiagnosticsConfig	fixed	the test: drops what waits, sends until count, time or stop, growing from the smallest size to the largest and round again (`Running::run`); test a_test_sends_each_size_in_turn_and_stops_sending_at_its_count
+EtherDiagEchoImpl.8	DiagnosticsConfig	match	the listener of a test that does not wait for answers (`Running::listen` until the next packet is due)
+EtherDiagEchoImpl.12	DiagnosticsConfig	differs	counts as unexpected the packets waiting on the socket at the start; Drongo's socket is new and empty then, so it counts answers to nothing sent
+EtherDiagEchoImpl.5	DiagnosticsConfig	fixed	fills a packet: sequence number, then 0, all ones, counting on, or a constant (`data`); test a_packet_counts_on_from_its_sequence_number_or_repeats_a_word
+EtherDiagEchoImpl.14	DiagnosticsConfig	fixed	the echo server's packets and bytes with the time, for procedure 3 (`answer`); test the_ethernet_and_echo_counters_are_given_with_the_time
+EtherDiagEchoImpl.17	DiagnosticsConfig	fixed	a test's counts, with the driver's counted since its start, stopping it when told to (`Tests::results`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+EtherDiagEchoImpl.2	DiagnosticsConfig	match	builds the echo request, type 2 operation 1, and tells when the largest size went out (`Event::Largest`)
+EtherDiagEchoImpl.16	DiagnosticsConfig	fixed	starts a test: socket, answer time by the routers on the way, 1500 ms where the way is unknown (`Running::start`); test a_packet_nobody_answers_is_given_up
+EtherDiagEchoImpl.11	DiagnosticsConfig	match	whether the test's time is up (`Running::stopped`)
+EtherDiagEchoImpl.1	DiagnosticsConfig	fixed	adds a delay to the total and to its place in the table (`Counts::round_trip`); test another_server_starts_a_test_reads_its_counts_and_stops_it
+EtherDiagEchoImpl.13	DiagnosticsConfig	match	waits until the delay between packets is over (`Pace::Every` in `Running::run`)
+RS232CDiagnosticImpl.0	DiagnosticsConfig	glue	sets the lock and heap at load
+RS232CDiagnosticImpl.3	DiagnosticsConfig	differs	the next sequence number of an RS-232-C test's packets, 1000 to 9999; Drongo drives no RS-232-C line
+RS232CDiagnosticImpl.12	DiagnosticsConfig	differs	opens a line and has its automatic dialer call a number; there is no line or dialer
+RS232CDiagnosticImpl.17	DiagnosticsConfig	differs	nested: gives dialling up after 59 s; nothing dials
+RS232CDiagnosticImpl.10	DiagnosticsConfig	differs	opens a line and starts the loopback test's sender, receiver and watch; there is no line
+RS232CDiagnosticImpl.4	DiagnosticsConfig	differs	watches a loopback test and ends it when its time is up or nothing moves; no such test
+RS232CDiagnosticImpl.7	DiagnosticsConfig	differs	sets the line's speed, framing, parity and modem signals and waits for the modem; no modem
+RS232CDiagnosticImpl.9	DiagnosticsConfig	differs	how long a line of a given speed is waited for at the end; no line
+RS232CDiagnosticImpl.1	DiagnosticsConfig	differs	tells the caller of each modem signal that changed; Drongo's ports are network connections without them
+RS232CDiagnosticImpl.5	DiagnosticsConfig	differs	the loopback test's sender with five buffers; no line to send on
+RS232CDiagnosticImpl.21	DiagnosticsConfig	differs	nested: fills a frame with number, text or pattern and an ETX; no frames are sent
+RS232CDiagnosticImpl.15	DiagnosticsConfig	differs	nested: counts a frame sent or not sent; none is
+RS232CDiagnosticImpl.8	DiagnosticsConfig	differs	the loopback test's receiver with six buffers; no line to hear on
+RS232CDiagnosticImpl.18	DiagnosticsConfig	differs	nested: offers the line a buffer; no line
+RS232CDiagnosticImpl.14	DiagnosticsConfig	differs	nested: counts how a frame came: good, break, parity, framing, overrun, checksum; Drongo's counts stay unwritten without frames
+RS232CDiagnosticImpl.20	DiagnosticsConfig	differs	nested: takes the sequence number out of a frame; no frames
+RS232CDiagnosticImpl.16	DiagnosticsConfig	differs	nested: checks a frame's number and pattern and counts wrong bits; no frames
+RS232CDiagnosticImpl.13	DiagnosticsConfig	differs	gives a loopback test's counts and ends it when told to; no such test
+RS232CDiagnosticImpl.2	DiagnosticsConfig	differs	ends a loopback test and closes the line; no such test
+RS232CDiagnosticImpl.19	DiagnosticsConfig	glue	nested: marks the test as ending, once
+RS232CDiagnosticImpl.6	DiagnosticsConfig	differs	whether a loopback test's time is up; no such test
+RS232CDiagnosticImpl.11	DiagnosticsConfig	differs	whether a wait has lasted its seconds; followed by the module's catch phrases for busy and missing lines

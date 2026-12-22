@@ -2,7 +2,7 @@
 //! texts are those of Services 11.2 (`SMOperatorImpl`,
 //! `SMOperatorSupport`, `SMS.messages`).
 
-use super::{format, Access, Command, Outcome, Session, Stop};
+use super::{format, Access, Command, Context, Outcome, Session, Stop};
 use super::remote::Unreached;
 use super::test::Whereabouts;
 use crate::catalog::Service;
@@ -17,7 +17,7 @@ use crate::xns::esr::{self, Failure};
 use crate::xns::idp::Addr;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::ServerMonitor), access, when, run }
+    Command { words, context: Some(Context::Service(Service::ServerMonitor)), access, when, run }
 }
 
 /// Every command but Start is there only while the service is started

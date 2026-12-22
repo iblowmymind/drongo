@@ -80,6 +80,42 @@ pub struct User {
     pub key: Option<u16>,
 }
 
+impl Command {
+    /// The service it is for; None for the server's and Test's.
+    pub fn service(&self) -> Option<Service> {
+        match self.context? {
+            Context::Service(s) => Some(s),
+            Context::Test => None,
+        }
+    }
+}
+
+/// What a session's commands beside the server's are for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Context {
+    Service(Service),
+    /// The on-line diagnostics.  Services runs them as a service; here
+    /// they are always there.
+    Test,
+}
+
+impl Context {
+    pub const fn name(self) -> &'static str {
+        match self {
+            Context::Service(s) => s.name(),
+            Context::Test => "Test",
+        }
+    }
+
+    /// What the prompt shows.
+    const fn acronym(self) -> &'static str {
+        match self {
+            Context::Service(s) => s.acronym(),
+            Context::Test => "Test",
+        }
+    }
+}
+
 /// Who may use a command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
@@ -116,9 +152,9 @@ pub type Outcome = Result<(), Stop>;
 #[derive(Clone, Copy)]
 pub struct Command {
     pub words: &'static str,
-    /// The service whose context it belongs to; None for server commands,
+    /// The context it belongs to; None for server commands,
     /// which every context has.
-    pub context: Option<Service>,
+    pub context: Option<Context>,
     pub access: Access,
     /// Whether the command exists in the server's present state.
     pub when: fn(&Session) -> bool,
@@ -134,7 +170,7 @@ pub fn always(_: &Session) -> bool {
 struct CommandLine<'c> {
     prompt: &'c str,
     cmds: &'c [&'static Command],
-    contexts: &'c [Service],
+    contexts: &'c [Context],
 }
 
 impl CommandLine<'_> {
@@ -290,15 +326,16 @@ pub struct Session<'a> {
     pub server: Arc<Server>,
     pub term: Pager<'a>,
     pub logon: Logon,
-    pub context: Option<Service>,
+    pub context: Option<Context>,
     /// This Executive as List Executives shows it.
     pub info: Arc<ExecInfo>,
     /// Whether the session is remote (Quit Connection ends it).
     pub remote: bool,
     /// The Clearinghouse context's default domain (Change Default).
     pub chs_default: Option<crate::chs::Name>,
-    /// The diagnostics, once Test has made them available.
-    pub diagnostics: Option<test::Diagnostics>,
+    /// The Ethernet's counters at the last Reset statistics counters, and
+    /// when that was.
+    pub statistics_reset: Option<(crate::net::EtherCount, i64)>,
     /// The remote directory Set Remote Directory named.
     pub remote_dir: Option<String>,
     /// Enable Manual Registration was given: the next Add or Change Print
@@ -315,7 +352,7 @@ impl Drop for Session<'_> {
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);
-        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, diagnostics: None, remote_dir: None, manual_registration: false }
+        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, statistics_reset: None, remote_dir: None, manual_registration: false }
     }
 
     pub fn say(&mut self, s: &str) -> io::Result<()> {
@@ -398,10 +435,10 @@ impl<'a> Session<'a> {
             .collect()
     }
 
-    /// The contexts that can be set: the services running, but not the
-    /// one already set.
-    fn contexts(&self) -> Vec<Service> {
-        self.server.contexts().into_iter().filter(|s| Some(*s) != self.context).collect()
+    /// The contexts that can be set: the services running and Test, but not
+    /// the one already set.
+    fn contexts(&self) -> Vec<Context> {
+        self.server.contexts().into_iter().map(Context::Service).chain([Context::Test]).filter(|c| Some(*c) != self.context).collect()
     }
 
     /// Run commands until the user goes.
@@ -454,7 +491,10 @@ impl<'a> Session<'a> {
             Some(Line::Context(s)) => {
                 self.term.put("\n")?;
                 self.context = Some(s);
-                Ok(())
+                match s {
+                    Context::Service(_) => Ok(()),
+                    Context::Test => self.say(test::AVAILABLE).map_err(Stop::from),
+                }
             }
             Some(Line::Command(c)) => {
                 self.term.put("\n")?;
@@ -480,7 +520,7 @@ fn matches_words(name: &str, typed: &[&str]) -> bool {
 #[derive(Clone, Copy)]
 enum Line {
     Command(&'static Command),
-    Context(Service),
+    Context(Context),
 }
 
 impl Line {
@@ -494,7 +534,7 @@ impl Line {
 
 /// The one command or context the words typed name, if they name exactly
 /// one: one they spell out wins over longer ones they begin.
-fn resolve(cmds: &[&'static Command], contexts: &[Service], typed: &[&str]) -> Option<Line> {
+fn resolve(cmds: &[&'static Command], contexts: &[Context], typed: &[&str]) -> Option<Line> {
     let all = cmds.iter().map(|c| Line::Command(c)).chain(contexts.iter().map(|s| Line::Context(*s)));
     let found: Vec<Line> = all.filter(|l| matches_words(l.name(), typed)).collect();
     if let [one] = found.as_slice() {
@@ -506,14 +546,14 @@ fn resolve(cmds: &[&'static Command], contexts: &[Service], typed: &[&str]) -> O
 }
 
 /// Every name SPACE, ESC and `?` work over: commands and context names.
-fn names<'c>(cmds: &'c [&'static Command], contexts: &'c [Service]) -> impl Iterator<Item = &'static str> + 'c {
+fn names<'c>(cmds: &'c [&'static Command], contexts: &'c [Context]) -> impl Iterator<Item = &'static str> + 'c {
     cmds.iter().map(|c| c.words).chain(contexts.iter().map(|s| s.name()))
 }
 
 /// The line with its last word completed, or None if what is typed names
 /// nothing.  A word several begin goes as far as they agree; after a blank
 /// the next word is begun.
-fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str) -> Option<String> {
+fn completion(cmds: &[&'static Command], contexts: &[Context], buf: &str) -> Option<String> {
     let mut typed: Vec<&str> = buf.split_whitespace().collect();
     if buf.is_empty() || buf.ends_with(' ') {
         typed.push("");
@@ -562,7 +602,7 @@ const WIDTH: usize = 80;
 /// match on a line, the first in full and the rest by what follows the
 /// verb ("List Executives, Services, Volumes").  Every line starts a new
 /// one; empty when nothing matches.
-fn help(cmds: &[&'static Command], contexts: &[Service], buf: &str) -> String {
+fn help(cmds: &[&'static Command], contexts: &[Context], buf: &str) -> String {
     let typed: Vec<&str> = buf.split_whitespace().collect();
     let own: Vec<&'static str> = cmds.iter().filter(|c| c.context.is_some()).map(|c| c.words).collect();
     let server: Vec<&'static str> = cmds.iter().filter(|c| c.context.is_none()).map(|c| c.words).collect();

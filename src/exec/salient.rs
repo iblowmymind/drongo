@@ -367,9 +367,9 @@ impl Term for FormTerm {
 }
 
 /// The server's commands a form can't have: the window logs on and off,
-/// closes and names the service by itself, and Test is typed at.
+/// closes and names the service by itself.
 fn typed_only(words: &str) -> bool {
-    matches!(words, "Logon" | "Logoff" | "Quit Connection" | "Reset Context" | "Test")
+    matches!(words, "Logon" | "Logoff" | "Quit Connection" | "Reset Context")
 }
 
 /// The first words of a service's buttons, in the order Xerox's servers
@@ -496,7 +496,7 @@ fn serve(server: &Arc<Server>, line: Line, services: &[Service], jobs: Receiver<
             _ if s.logon == Logon::Off => Told::Done(Code::BadCredentials),
             Ask::Service(n) => match services.get(n).filter(|x| server.contexts().contains(x)) {
                 Some(x) => {
-                    s.context = Some(*x);
+                    s.context = Some(super::Context::Service(*x));
                     Told::Done(Code::Normal)
                 }
                 None => Told::Done(Code::ServiceDown),

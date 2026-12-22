@@ -218,7 +218,11 @@ pub fn processor(b: [u8; 6]) -> String {
 }
 
 pub fn host_address(net: u32, host: [u8; 6], socket: u16) -> String {
-    format!("{}.{}.{}", number(u64::from(net)), processor(host), number(u64::from(socket)))
+    format!("{}.{}", net_and_host(net, host), number(u64::from(socket)))
+}
+
+pub fn net_and_host(net: u32, host: [u8; 6]) -> String {
+    format!("{}.{}", number(u64::from(net)), processor(host))
 }
 
 /// `6-Apr-87 14:01:51`.

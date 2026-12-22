@@ -1,3 +1,4 @@
+use super::super::Context;
 use super::*;
 use crate::prefix::Prefix;
 use crate::xns::salient::Executives as _;
@@ -162,7 +163,7 @@ fn no_group_of_commands_is_longer_than_globalviews_menu() {
     let mut term = crate::exec::term::Script::typing("");
     let mut s = Session::new(d.server.clone(), &mut term, "test".into(), true);
     for service in Service::ALL {
-        s.context = Some(service);
+        s.context = Some(Context::Service(service));
         let (server, own) = commands(&s);
         for list in [server, own] {
             let first = |b: &Button| b.name.split(' ').next().unwrap_or("").to_string();
@@ -289,6 +290,6 @@ fn another_machine_cannot_use_an_open_executive() {
 #[test]
 fn every_clearinghouse_command_has_help() {
     for c in crate::exec::chs::COMMANDS {
-        assert_ne!(about::about(c.context, c.words), "", "{}", c.words);
+        assert_ne!(about::about(c.service(), c.words), "", "{}", c.words);
     }
 }

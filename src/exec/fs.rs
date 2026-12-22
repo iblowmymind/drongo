@@ -5,7 +5,7 @@
 //! folders, not disk drives, so Create Volume and Open Volume ask for no
 //! drive; List Volumes is Drongo's own.
 
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::volumes::{rights, Added, Drawer, State, DESKTOPS};
@@ -14,7 +14,7 @@ mod backup;
 pub use backup::COMMANDS as BACKUP_COMMANDS;
 
 pub(super) const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::File), access, when: super::always, run }
+    Command { words, context: Some(Context::Service(Service::File)), access, when: super::always, run }
 }
 
 pub static COMMANDS: &[Command] = &[

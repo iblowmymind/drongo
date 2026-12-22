@@ -2,13 +2,13 @@
 //! List Boot Statistics.
 //! List Boot Files is Drongo's: the database as the profile numbered it.
 
-use super::{Access, Command, Outcome, Session};
+use super::{Access, Command, Context, Outcome, Session};
 use crate::boot_service::{parse_profile, FileType};
 use crate::catalog::Service;
 use std::sync::atomic::Ordering;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Boot), access, when: super::always, run }
+    Command { words, context: Some(Context::Service(Service::Boot)), access, when: super::always, run }
 }
 
 pub static COMMANDS: &[Command] = &[

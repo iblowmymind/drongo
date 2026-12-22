@@ -108,7 +108,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
    RS232C Port's, not List's. Still open: whether the Fujitsu-family ports are bit-synchronous or BSC
    (set inside RS232CCommon's AskPortInfo, not found), Describe's IBM and Fujitsu-family default
    hosts, Rename Service.*
-10. **49** remote line monitor, **50/51** diagnostics, the time surveyor, Services 11 Executive texts
+10. **49** remote line monitor, the time surveyor, Services 11 Executive texts
     and prompt help where only manual words are used.
 11. Cannot be done (no code anywhere): 850/860 Memorywriter, FPS formatting, SNA/X.25, IRS/RBS/ITS
     internals (manual-sourced). X.400 has code (Services 11.2 `MGW*`, `P1Impl`, `P2Impl`), read function

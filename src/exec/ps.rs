@@ -3,7 +3,7 @@
 //! Maintenance Guide show them.  Install Font is Drongo's own: a font
 //! comes from a file on the server's host, not from a file service.
 
-use super::{Access, Command, Outcome, Session, Stop};
+use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property::PRINT_SERVICE, Name};
 use crate::print::spooler::{DataFile, Folder, Power, Printer, Settings, Stat, Status, Switch};
@@ -15,12 +15,12 @@ mod jobs;
 mod parameters;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Print), access, when: super::always, run }
+    Command { words, context: Some(Context::Service(Service::Print)), access, when: super::always, run }
 }
 
 /// A command available only while the Print Service is started.
 const fn started_cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Service::Print), access, when: started, run }
+    Command { words, context: Some(Context::Service(Service::Print)), access, when: started, run }
 }
 
 fn started(s: &Session) -> bool {

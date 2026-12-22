@@ -482,7 +482,12 @@ impl Term for Script {
         Ok(())
     }
 
-    fn key_within(&mut self, _wait: std::time::Duration) -> io::Result<Option<u8>> {
+    /// A key typed ahead comes a little into the wait, so that a test
+    /// under way gets some time.
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        if self.ahead {
+            std::thread::sleep(wait.min(std::time::Duration::from_millis(50)));
+        }
         Ok(if self.ahead { self.keys.pop_front() } else { None })
     }
 }

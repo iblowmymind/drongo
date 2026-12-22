@@ -48,7 +48,7 @@ impl Addr {
         b
     }
 
-    fn read(b: &[u8]) -> Addr {
+    pub(super) fn read(b: &[u8]) -> Addr {
         Addr { net: [b[0], b[1], b[2], b[3]], host: [b[4], b[5], b[6], b[7], b[8], b[9]], socket: u16::from_be_bytes([b[10], b[11]]) }
     }
 }
