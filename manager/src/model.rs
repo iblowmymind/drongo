@@ -1234,6 +1234,8 @@ pub struct PrintFile {
     pub name: String,
     pub bytes: u64,
     pub created: i64,
+    /// A font whose characters are encrypted, so Drongo can't draw them.
+    pub encrypted: bool,
 }
 
 /// A page as a picture (`print.document.preview`, `print.file.preview`);

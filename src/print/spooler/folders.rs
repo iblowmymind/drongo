@@ -188,6 +188,21 @@ impl Spooler {
         v
     }
 
+    /// Whether a font's characters are encrypted.  Each file is read once,
+    /// and again only when it has changed.
+    pub fn is_encrypted(&self, font: &DataFile) -> bool {
+        let read = self.encrypted.lock().unwrap_or_else(|p| p.into_inner()).get(&font.path).copied();
+        match read {
+            Some((bytes, created, encrypted)) if (bytes, created) == (font.bytes, font.created) => encrypted,
+            _ => {
+                let Ok(file) = std::fs::read(&font.path) else { return false };
+                let encrypted = interpress::font::is_encrypted(&file);
+                self.encrypted.lock().unwrap_or_else(|p| p.into_inner()).insert(font.path.clone(), (font.bytes, font.created, encrypted));
+                encrypted
+            }
+        }
+    }
+
     /// The contents of a file in a folder, its name in any case.
     pub fn data_file(&self, printer: &str, folder: Folder, name: &str) -> Option<Vec<u8>> {
         let f = self.data_files(printer, folder).into_iter().find(|f| f.name.eq_ignore_ascii_case(name))?;
@@ -234,6 +249,7 @@ impl Spooler {
         match self.data_files(printer, folder).into_iter().find(|f| f.name.eq_ignore_ascii_case(name)) {
             None => Ok(false),
             Some(f) => {
+                self.encrypted.lock().unwrap_or_else(|p| p.into_inner()).remove(&f.path);
                 std::fs::remove_file(f.path)?;
                 Ok(true)
             }

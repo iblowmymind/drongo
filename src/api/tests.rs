@@ -713,6 +713,18 @@ fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
     let fonts = call(&s, &admin, "print.files", json!({"printer": "Laser", "folder": "FNT"}));
     let names: Vec<&str> = fonts["result"].as_array().unwrap().iter().filter_map(|f| f["name"].as_str()).collect();
     assert_eq!(names, ["Xerox.XC1-1-1.Elite.Printwheel", "Xerox.XC1-3-3.Modern"], "{fonts}");
+    // A font put in with its characters encrypted says so, and no longer
+    // once a plain one takes its place.
+    let encrypted = || {
+        let fonts = call(&s, &admin, "print.files", json!({"printer": "Laser", "folder": "FNT"}));
+        fonts["result"].as_array().unwrap().iter().filter(|f| f["encrypted"] == true).filter_map(|f| f["name"].as_str().map(str::to_string)).collect::<Vec<_>>()
+    };
+    assert!(encrypted().is_empty());
+    let add = |data: &[u8]| call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Xerox.XC1:e3:e3.Modern.ip", "data": methods::base64(data)}));
+    add(b"Interpress/Xerox/3.0 \xce\x0bXerox/LCE\x01\x02");
+    assert_eq!(encrypted(), ["Xerox.XC1-3-3.Modern"]);
+    add(master);
+    assert!(encrypted().is_empty());
 }
 
 /// Rule: server.stop is the Executive's Stop Server: admin only, refused

@@ -306,6 +306,9 @@ pub struct Spooler {
     log: Mutex<Option<Logger>>,
     /// Fetches a file from a printer's Remote Alternate directory.
     fetch: Mutex<Option<Fetch>>,
+    /// Which font files hold their characters encrypted, with the size and
+    /// time of the file read.
+    encrypted: Mutex<std::collections::HashMap<PathBuf, (u64, i64, bool)>>,
     /// Seals the password keys kept for those directories.
     sealer: Arc<Sealer>,
     /// How far the server's clock is from the host's, in seconds.
@@ -442,7 +445,7 @@ impl Spooler {
                 }
             }
         }
-        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), sealer, clock_offset: AtomicI64::new(0) });
+        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), encrypted: Mutex::default(), sealer, clock_offset: AtomicI64::new(0) });
         // A document found in progress at restart is tried once more; one
         // found in progress again is aborted.
         let found: Vec<(i64, String, bool)> = {

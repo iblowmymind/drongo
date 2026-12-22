@@ -7,7 +7,8 @@
 //! master coordinates at the current position.
 
 use super::printer_font::PrinterFont;
-use super::{font_vector, master, prop, Interp, Result, Save, Tf, Value, Vector};
+use super::{font_vector, master, prop, seq, tokens, Interp, Result, Save, Tf, Tok, Value, Vector};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::OnceLock;
@@ -15,6 +16,15 @@ use std::sync::OnceLock;
 /// The most installed fonts a printer keeps, and bytes of one.
 pub const MAX_FONTS: usize = 2000;
 pub const MAX_FONT_BYTES: usize = 8 << 20;
+
+/// A font's file without the NSInterop (PC File Access) wrapping that one
+/// copied from the GlobalView CD as it is keeps; Install Font takes it off.
+fn unwrapped(file: &[u8]) -> Cow<'_, [u8]> {
+    match crate::pcfa::parse(file) {
+        Ok(item) if !item.is_dir => Cow::Owned(item.data),
+        _ => Cow::Borrowed(file),
+    }
+}
 
 #[derive(Debug)]
 pub enum Face {
@@ -57,11 +67,9 @@ impl Face {
     /// The face of an installed font's file; None if it is of a kind Drongo
     /// cannot draw.
     fn installed(file: &Rc<[u8]>) -> Option<Face> {
-        // A file copied from the GlobalView CD as it is keeps its NSInterop
-        // (PC File Access) wrapping; Install Font takes it off.
-        let m = match crate::pcfa::parse(file) {
-            Ok(item) if !item.is_dir => Rc::from(item.data),
-            _ => file.clone(),
+        let m: Rc<[u8]> = match unwrapped(file) {
+            Cow::Owned(inside) => inside.into(),
+            Cow::Borrowed(_) => file.clone(),
         };
         match PrinterFont::parse(m.clone()) {
             Some(p) => Some(Face::Printer { font: Rc::new(p), map: CodeMap::Same }),
@@ -581,6 +589,12 @@ pub fn font_files(dir: &std::path::Path) -> Vec<(String, std::path::PathBuf)> {
         .collect();
     v.sort();
     v
+}
+
+/// Whether a font's file holds its characters encrypted, which only a Xerox
+/// printer can undo.
+pub fn is_encrypted(file: &[u8]) -> bool {
+    matches!(tokens(&unwrapped(file)), Ok(t) if t.iter().any(|t| matches!(t, Tok::Seq(seq::ENCRYPTED, _))))
 }
 
 /// The codes a font's file has characters for, lowest first; None if

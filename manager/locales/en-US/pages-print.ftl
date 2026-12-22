@@ -119,6 +119,8 @@ print-added-files = { $count ->
 }
 print-col-file = File
 print-col-added = Added
+# In red beside a font whose characters are encrypted.
+print-font-encrypted = Encrypted
 print-delete-file-ask = Delete File…
 print-delete-file-title = Delete File
 print-delete-file-text = Delete { $name } from { $printer }?

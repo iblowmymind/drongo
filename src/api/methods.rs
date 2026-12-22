@@ -210,7 +210,7 @@ pub static METHODS: &[Method] = &[
     m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", print::printer_delete),
     m("print.statistics", Scope::Read, "A printer's counts since the last reset, since the server started and in all {printer}.", print::statistics),
     m("print.statistics.reset", Scope::Operate, "Set a printer's counts back to zero, the totals kept {printer}.", print::statistics_reset),
-    m("print.files", Scope::Read, "The files in a printer's folder {printer, folder (BP, FNT, FRM, IMG, LIB, LGO, SEQ, SPL, TP, XCS)}.", print::files),
+    m("print.files", Scope::Read, "The files in a printer's folder {printer, folder (BP, FNT, FRM, IMG, LIB, LGO, SEQ, SPL, TP, XCS)}; encrypted is true of a font whose characters are.", print::files),
     m("print.file.add", Scope::Admin, "Put a file in a printer's folder, raw or NSInterop-wrapped {printer, folder, name, data (base64)} -> {name it has there}.", print::file_add),
     m("print.file.delete", Scope::Admin, "Delete a file from a printer's folder {printer, folder, name}.", print::file_delete),
     m("print.testPattern", Scope::Operate, "Print a test pattern {printer, name (a file of the TP folder), copies? (1 to 100)} -> {id}.", print::test_pattern),

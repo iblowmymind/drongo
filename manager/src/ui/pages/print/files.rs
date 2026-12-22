@@ -3,7 +3,7 @@
 
 use super::super::super::grid::{Col, Grid};
 use super::super::super::kit::{self, Fetch, Here, Sort};
-use super::super::super::{frame, widgets};
+use super::super::super::{frame, style, widgets};
 use super::Dialog;
 use crate::fleet::Allowed;
 use crate::model::{PrintFile, Printer};
@@ -128,7 +128,12 @@ impl Files {
         let clicked = Grid::new("print-files", &columns).sort(&mut self.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
             let Some(f) = rows.get(r) else { return };
             match c {
-                0 => drop(ui.label(widgets::strong(ui, &f.name)).on_hover_text(&f.name)),
+                0 => frame::right(ui, |ui| {
+                    if f.encrypted {
+                        ui.colored_label(style::error(ui.visuals()), t!("print-font-encrypted"));
+                    }
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.label(widgets::strong(ui, &f.name)).on_hover_text(&f.name));
+                }),
                 1 => drop(ui.label(kit::bytes(f.bytes as f64))),
                 _ => drop(ui.label(kit::when(f.created)).on_hover_text(kit::stamp(f.created))),
             }

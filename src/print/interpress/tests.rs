@@ -216,6 +216,9 @@ fn a_font_with_encrypted_masks_is_named_as_such_and_falls_back() {
     let enc = Master::new().op(BEGIN).op(LBRACE).id("characterMasks").seq(seq::ENCRYPTED, b"Xerox/LCE \x01\x02");
     let enc = enc.n(2).op(MAKEVEC).op(RBRACE).op(END).0;
     assert!(matches!(font_vector(&enc), Err(Error::Encrypted)));
+    assert!(font::is_encrypted(&enc));
+    let wrapped = crate::pcfa::write(&crate::pcfa::Item { name: b"Optima".to_vec(), file_type: 4499, data: enc.clone(), ..Default::default() }, 3_000_000_000);
+    assert!(font::is_encrypted(&wrapped), "as copied from the CD");
     let mut lib = FontLibrary::default();
     assert!(lib.add("Xerox/XC1-3-3/Optima", enc));
     let r = render(&hyphen_in(&["Xerox", "XC1-3-3", "Optima"]), &lib, Medium::LETTER).unwrap();

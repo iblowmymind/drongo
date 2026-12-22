@@ -352,7 +352,9 @@ pub fn statistics_reset(c: &Call) -> Answer {
 
 pub fn files(c: &Call) -> Answer {
     let p = printer(c, "printer")?;
-    Ok(c.server.spool.data_files(&p.name, folder(c)?).iter().map(|f| json!({"name": f.name, "bytes": f.bytes, "created": f.created})).collect())
+    let folder = folder(c)?;
+    let encrypted = |f| folder == Folder::Fonts && c.server.spool.is_encrypted(f);
+    Ok(c.server.spool.data_files(&p.name, folder).iter().map(|f| json!({"name": f.name, "bytes": f.bytes, "created": f.created, "encrypted": encrypted(f)})).collect())
 }
 
 pub fn file_add(c: &Call) -> Answer {
