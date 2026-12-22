@@ -284,3 +284,12 @@ fn a_printer_that_stops_starts_or_prints_a_test_pattern_is_told_in_the_log() {
     }
     assert_eq!(*said.lock().unwrap(), want);
 }
+
+#[test]
+fn a_document_a_user_cancels_is_counted_with_the_aborted_ones_once() {
+    let s = spooler("cancel-count");
+    let id = queued(&s, "Report", &Options::default());
+    assert!(s.cancel(id).unwrap());
+    assert!(!s.cancel(id).unwrap());
+    assert_eq!(s.stat("P:D:O", Stat::Aborted), (1, 1));
+}

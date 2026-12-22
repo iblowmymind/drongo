@@ -244,6 +244,13 @@ pub struct Document {
     pub options: Options,
 }
 
+impl Document {
+    /// A test pattern has no banner page and is counted by itself.
+    fn is_test_pattern(&self) -> bool {
+        self.sender == "Test Pattern"
+    }
+}
+
 /// A request's priority (Printing's priorityHint): higher prints first.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Priority {
@@ -859,16 +866,21 @@ impl Spooler {
         self.kick();
         if let Some(d) = self.document(id)? {
             let _ = std::fs::remove_file(self.spool_file(&d));
+            // "The number of documents that users canceled or the Print
+            // Service aborted" (Guide to System Administration Activities).
+            if n > 0 && !d.is_test_pattern() {
+                self.count(&d.printer, Stat::Aborted);
+            }
         }
         Ok(n > 0)
     }
 
     fn set_status(&self, id: i64, s: Status, message: &str, pages: u32) -> Result<()> {
         let message: String = message.chars().take(500).collect();
-        if let Some(d) = self.document(id)?.filter(|d| d.sender != "Test Pattern") {
+        if let Some(d) = self.document(id)?.filter(|d| !d.is_test_pattern()) {
             match s {
                 Status::Completed | Status::CompletedWithWarning => self.count(&d.printer, Stat::Printed),
-                Status::Aborted | Status::Canceled => self.count(&d.printer, Stat::Aborted),
+                Status::Aborted => self.count(&d.printer, Stat::Aborted),
                 _ => {}
             }
         }
@@ -1088,7 +1100,7 @@ impl Spooler {
                 let chosen = d.options.pages.map_or(0..pages.len(), |range| selected(range, pages.len()));
                 let when = self.local_time();
                 let banner = match p.banner {
-                    _ if d.sender == "Test Pattern" => None,
+                    _ if d.is_test_pattern() => None,
                     Banner::Suppressed => None,
                     b => {
                         let to = if d.options.recipient.is_empty() { &d.sender } else { &d.options.recipient };
