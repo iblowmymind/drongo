@@ -1,0 +1,1743 @@
+# function	copies	status	note
+PairVectorImpl.PairVectorImpl	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Create	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.ValidVector	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Flatten	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.ObliterateValue	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Destroy	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.StoreNewValue	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Append	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Concat	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Copy	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.DuplicateSequence	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.DuplicateValue	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.DestroySequence	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Delete	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Reset	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.First	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Next	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Find	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindNext	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.SetValue	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Indent	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.InsertSpaces	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Exdent	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendID	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.NumberToString	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendNumber	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendValue	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendSequence	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendAtom	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendPairRecord	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AppendVector	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.EstimatedSequenceStringSize	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.EstimatedStringSize	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.DisplayEstimateInfo	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.VectorToString	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.SkipWhiteSpace	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Skip	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetHex	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetID	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetValue	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetCardinal	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetElementLength	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetString	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetAtom	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetNumeric	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetSequence	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.GetVector	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.StringToVector	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.CheckPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AtomFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.BooleanFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.CardinalFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.CharFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.IdFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.IntFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.PointerFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.RealFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.XStringFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.SequenceFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.VectorFromValRec	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.AtomFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.BooleanFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.CardinalFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.CharFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.IdFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.IntFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.PointerFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.RealFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.XStringFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.SequenceFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.VectorFromPair	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindAtom	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindBoolean	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindCardinal	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindChar	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindId	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindInt	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindPointer	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindReal	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindXString	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindSequence	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.FindVector	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PairVectorImpl.Init	core	glue	the typed name-and-value lists GVX's printing modules hand each other (atom, boolean, number, string, ID, list): Drongo's are Rust structures
+PrintServiceImpl.PrintServiceImpl	core	glue	only declares the module
+BackupVectorImpl.BackupVectorImpl	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Backup	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.PrintElapsedTime	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.BackupByName	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Cleanup	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Restore	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Cleanup#2	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.RestoreByName	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Cleanup#3	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.DestroyByName	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Cleanup#4	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.PutXString	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.InternalBackup	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Cleanup#5	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.InternalRestore	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.Cleanup#6	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.GetXString	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.OpenFile	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.OpenDirectory	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.DeleteOldBackupVectorFiles	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+BackupVectorImpl.DeleteRoutine	core	glue	writes such a list to an NS file and reads it back; Drongo keeps the same facts in config.db
+PropertiesDBImpl.PropertiesDBImpl	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.ValidHandle	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.Valid	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.Create	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.Destroy	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.Acquire	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.Release	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.InternalBackup	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.Backup	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.GetValue	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.GetMultipleValues	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.GetAllValues	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.SetValue	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.SetMultipleValues	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.DeleteValue	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.HandleFromName	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+PropertiesDBImpl.NameFromHandle	core	glue	a named list kept in a file with a lock around it; Drongo keeps settings in config.db
+JobProcessingOpsImpl.JobProcessingOpsImpl	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.LockServiceData	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.UnlockServiceData	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.Msg	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.PUNT	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.LocalMachineName	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.ServiceName	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.ServiceIDFromJobID	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.JobIDFromServiceID	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.ExistingServices	core	match	the printers there are: `Spooler::printers`
+JobProcessingOpsImpl.ListServices	core	match	each of them, until the caller has enough: `Spooler::printers`
+JobProcessingOpsImpl.NotifyJobDone	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RegisterJobDoneProc	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RegisterJobStatusProc	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.DumpVector	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.DebugJobStatus	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.TransmitJobStatus	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RegisterStatusProc	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.DisableService	core	match	stops a printer at once: `stop_printing_now`
+JobProcessingOpsImpl.EnableService	core	match	starts it: `set_printing`
+JobProcessingOpsImpl.DebugStatus	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.TransmitStatus	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.SetLocalFilingSession	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.SetRemoteFilingSession	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RequestRemoteFilingSession	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RegisterRemoteFilingSessionRequest	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RegisterService	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.DeRegisterService	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.GetServiceProperties	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.GetDefaultServiceProperties	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.GetServicePropertiesProc	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.SetServiceProperties	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.DeleteServiceProperties	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.ResetToDefaultPropertyValues	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.SetServicePropertiesProc	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.BackupVector	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.RestoreVector	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.CapableOfProcessing	core	differs	asks every printer package whether it can do the job's options; Drongo has one renderer that takes them all
+JobProcessingOpsImpl.ProcessJob	core	match	gives the job to its printer, or says that none is there: `next` with `print_or_forward`
+JobProcessingOpsImpl.StopService	core	match	stopped now, stopping after the job, or not running: `stop_printing_now` and `set_printing`
+JobProcessingOpsImpl.StartService	core	match	started, already running or unable: `set_printing`; Drongo's printer is never unable
+JobProcessingOpsImpl.RegisterOperationalProcs	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.Init	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.Initialize	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.Expunge	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.BackgroundCancel	core	glue	the table of printer packages loaded into GVX and the calls handed on to them, with debugging output; Drongo's printers are rows and one renderer
+JobProcessingOpsImpl.CancelJob	core	match	the printer that has the job lets it go, or no printer has it: `cancel`, which `render` looks for between pages
+JobProcessingOpsImpl.SuspendJob	core	differs	asks the printer to hold a job half printed, which no printer of SDS 14 and no command does; not in Drongo
+JobProcessingOpsImpl.ResumeJob	core	differs	the way back from that; not in Drongo
+JobProcessingOpsImpl.Command	core	differs	a printer package's own command, sent to all of them; Drongo's printers have settings only (`change`)
+JobProcessingOpsImpl.DirectedCommand	core	differs	the same sent to one printer; Drongo's `change` takes the printer's name
+TransactionRequestImpl.TransactionRequestImpl	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.FindFileSize	core	differs	the size of the document from its attributes, to make its file; Drongo takes the bulk data and has the size then
+TransactionRequestImpl.SetSpoolingClientData	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.SetAborted	core	differs	a sender's slot is told to stop; Drongo's transfer ends with its connection
+TransactionRequestImpl.GetAborted	core	differs	whether it was told; Drongo has no slots
+TransactionRequestImpl.EvaluateServiceList	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.AbortSpooling	core	differs	stops one document while it arrives; no command does in SDS 14, in Drongo a broken connection does
+TransactionRequestImpl.Print	core	match	refused while queuing is stopped unless it is a test pattern, else an ID, a place in the queue, the bulk data and the job waits: `submit_with` after the check in `src/xns/printing.rs`
+TransactionRequestImpl.FinishProc	core	match	the bulk data came whole, was broken off or was stopped: only whole masters reach `submit_with`
+TransactionRequestImpl.GetJobStatus	core	match	the state of one job: `document`
+TransactionRequestImpl.GetJobProperties	core	match	what is known of one job: `document`
+TransactionRequestImpl.GetServiceProperties	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.CancelJob	core	differs	not while it is still arriving; in Drongo it is no job until it is there (`cancel`)
+TransactionRequestImpl.DeleteJob	core	differs	not while it is still arriving; in Drongo it is no job until it is there (`delete`)
+TransactionRequestImpl.OtherCommand	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.SetServiceProperties	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.ResetStatistics	core	differs	does nothing here, the Print Service counts for itself; Drongo's is `reset_statistics`
+TransactionRequestImpl.SetJobProperties	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.SetJobPriority	core	match	SALow to SAHigh are 101 to 105, any other refused: `Priority::ALL`
+TransactionRequestImpl.StartService	core	match	printing, then queuing: the two switches `Part::Both` turns
+TransactionRequestImpl.StopService	core	match	queuing, then printing: `stop` with `Part::Both`
+TransactionRequestImpl.StartProcessing	core	match	printing alone: `Part::Printing`
+TransactionRequestImpl.StopProcessing	core	match	printing alone, now or after the job: `stop` with `Part::Printing`
+TransactionRequestImpl.StartSpooling	core	match	queuing alone, an error when it is on already: `Part::Queuing`
+TransactionRequestImpl.StopSpooling	core	match	queuing alone, an error when it is off already: `stop` with `Part::Queuing`
+TransactionRequestImpl.GetSpoolerStatus	core	match	available, busy, disabled or full: the spooler field of GetPrinterStatus in `src/xns/printing.rs`
+TransactionRequestImpl.ExpungeService	core	differs	does nothing; Drongo's `delete_printer` does
+TransactionRequestImpl.Register	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.UnRegister	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.RegisterServiceStatusProc	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.Initialize	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.RegisterJobStatusProc	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.RegisterJobStatusProc2	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.RegisterRemoteSessionRequestProc	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.RegisterPQWatcher	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.SetJobRemoteFilingSession	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.ListJobs	core	match	the jobs a filter names: `documents`
+TransactionRequestImpl.ListServices	core	match	the printers: `printers`
+TransactionRequestImpl.ListProc	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.ListDevices	core	differs	does nothing; Drongo has no list of devices
+TransactionRequestImpl.ReleaseJob	core	match	whether the password fitted: `Release::WrongPassword`
+TransactionRequestImpl.JobStatusReport	core	match	a finished job makes room, so a full queue takes jobs again: `documents` counted anew in GetPrinterStatus
+TransactionRequestImpl.ServiceStatusReport	core	match	a printer that changes tells those that listen: `say`
+TransactionRequestImpl.CapableForAttribute	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.CheckInit	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.ConvertJobAttributes	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.GetClientID	core	match	a unique ID from the clock: the row's own number in Drongo
+TransactionRequestImpl.GetServiceID	core	glue	the front of the printing core for GVX's own modules: passes the call on or builds its lists
+TransactionRequestImpl.InternalStartProcessing	core	match	what became of starting, as an error of its own: `cannot start` never happens in Drongo
+TransactionRequestImpl.InternalStopProcessing	core	match	what became of stopping, as an error of its own: `problem` in the Executive
+TransactionRequestImpl.AcquireClientID	core	differs	ten senders at a time, the tenth makes the spooler "busy" and one more is refused; Drongo takes as many as connect
+TransactionRequestImpl.ReleaseClientID	core	differs	frees the slot; Drongo has none
+TransactionRequestImpl.GetClientCount	core	differs	how many send now; Drongo does not count them
+TransactionRequestImpl.SetSpoolingEnabled	core	match	queuing on or off, kept for the next start: `set_queuing`
+TransactionRequestImpl.GetSpoolingEnabled	core	match	whether it is on: `Printer::queuing`
+TransactionRequestImpl.SetSpoolingStatus	core	differs	remembers available, busy or full; Drongo works it out when asked
+TransactionRequestImpl.GetSpoolingID	core	differs	the slot a document is arriving in; Drongo has none
+TransactionRequestImpl.InitSpoolingStatus	core	match	queuing as it was before the restart, on when nothing is kept: `queuing_by` in the printer's row
+TransactionRequestImpl.SetDefalutSpStatus	core	match	queuing is on for a new printer: a new row has no `queuing_by`
+TransactionRequestImpl.SetSpStatusToPropertiesDB	core	match	writes it at every change: `set_queuing`
+TransactionRequestImpl.CheckIfTestPattern	core	match	told by one attribute: the sender `TEST_PATTERN`
+JCAtomDefsImpl.JCAtomDefsImpl	core	glue	makes the atoms that name states, reasons and properties
+JCAtomDefsImpl.InitAtoms	core	glue	makes the atoms that name states, reasons and properties
+JCStatusHandlerImpl.JCStatusHandlerImpl	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.CheckInit	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.Initialize	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.RegisterStatusWatcher	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.RegisterJobStatusReport	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.RegisterServiceStatusReport	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.InternalJobStatusReportRegister	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.InternalSvcStatusReportRegister	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCStatusHandlerImpl.ServiceStatusReport	core	differs	stops the printer once the job in hand is done when that was asked; Drongo's `stop_printing_now` or `set_printing` decide it at once
+JCStatusHandlerImpl.JobStatusReport	core	match	a job that starts printing says so, with its pages and copies once known: `set_status` in `print_or_forward` and `render`
+JCStatusHandlerImpl.JobDoneReport	core	fixed	completed, aborted or canceled with its reason; one stopped by the system waits again before all users' jobs, where Drongo left it in its place: `stop_printing_now`; test a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next
+JCStatusHandlerImpl.ChangeJobStatusTo	core	match	pages and copies are written with the final state: `set_status`
+JCStatusHandlerImpl.TurnOffTPAttribute	core	differs	a job stops being a test pattern when it is done; Drongo's stays one, so it is never counted as a document (`is_test_pattern`)
+JCStatusHandlerImpl.SetStopSvcOnReady	core	differs	notes that printing is to stop after this job; Drongo's `next` finds the printer stopped
+JCStatusHandlerImpl.JPStopSvc	core	match	stops the printer: `set_printing`
+JCStatusHandlerImpl.StopOnServiceReady	core	differs	whether that was noted; Drongo needs no note
+JCStatusHandlerImpl.ReSetStopSvcOnReady	core	differs	forgets it; Drongo needs no note
+JCStatusHandlerImpl.NotifyClients	core	glue	the lists of procedures inside GVX that are told of a change of state
+JCSchedulerImpl.JCSchedulerImpl	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.Start	core	match	printing goes on with the first waiting job, an error when it is on: `set_printing`
+JCSchedulerImpl.Stop	core	match	no further job is taken: `next` skips a stopped printer
+JCSchedulerImpl.Abort	core	match	the scheduler ends with the service: `run` ends when the spooler is dropped
+JCSchedulerImpl.Initialize	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.LockThisJob	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.UnLockThisJob	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.ThisJobIsLocked	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.NotifyFirstJobPending	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.NotifyServiceReady	core	glue	processes, conditions and the lock that keeps two callers from one job; Drongo changes a document in one SQL statement
+JCSchedulerImpl.CheckServicesReadiness	core	match	the printer must be started and able: `printing == Switch::Started` in `next`
+JCSchedulerImpl.JobScheduler	core	match	one job after another, the first waiting one, while printing is started and a printer is ready; one no printer can do is aborted: `Spooler::run`
+JCSchedulerImpl.SendTestPatterns	core	differs	a test pattern goes ahead of the queue with printing stopped, the printer started for it alone; Drongo's `print_test_pattern` prints beside the queue
+JCSchedulerImpl.CheckIfTestPattern	core	match	whether the job is one: `is_test_pattern`
+JobControlImpl.JobControlImpl	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.Initialize	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.StartService	core	match	printing starts: `set_printing`
+JobControlImpl.StopService	core	match	printing stops, at once or after this job: `stop_printing_now` and `set_printing`
+JobControlImpl.ExpungeService	core	differs	answers "not implemented"; Drongo deletes a printer (`delete_printer`)
+JobControlImpl.ListServices	core	match	each printer, or that there is none: `printers`
+JobControlImpl.RelayListProc	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.GetServiceProperties	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.GetDefaultServiceProperties	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.SetServiceProperties	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.ResetToDefaultProperties	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.DeleteServiceProperties	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.ResetStatistics	core	differs	answers "not implemented" here, the Print Service has its own; Drongo's is `reset_statistics`
+JobControlImpl.OtherCommand	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.RegisterPQWatcher	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.RegisterJobStatusProc	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.RegisterServiceStatusProc	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.RegisterRemoteSessionRequestProc	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.SetDefaultRemoteFilingSession	core	glue	the filing session jobs use that have none
+JobControlImpl.ClearQueue	core	differs	drops finished jobs; Drongo keeps them (`delete` one by one)
+JobControlImpl.SetQueueSize	core	differs	sets how many jobs are kept; Drongo's `MAX_QUEUE` is fixed
+JobControlImpl.CapableOfProcessing	core	differs	asks each printer before the job is taken; Drongo's 4045 and color printer take every Interpress master and say what they could not do
+JobControlImpl.PrepareToSpoolJob	core	match	an ID and a place in the queue: the row `submit_with` makes
+JobControlImpl.StartSpoolingJob	core	differs	the document is named after itself, else the job, else nothing, 100 bytes at most; Drongo takes Printing's printObjectName whole
+JobControlImpl.EndSpoolingJob	core	match	the master is there: `kick`
+JobControlImpl.DeleteJob	core	differs	a waiting or printing job is canceled first and deleted once it is done; Drongo's commands cancel (`cancel`) and delete (`delete`) apart
+JobControlImpl.CleanUp	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.CancelJob	core	match	a waiting or held one is canceled at once, a printing one when the printer lets go, a finished one not at all: `cancel`
+JobControlImpl.CleanUp#2	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.GetJobProperties	core	match	what is known of a job, or that it is not there: `document`
+JobControlImpl.InternalGetJobProperties	core	match	the same by its ID: `document`
+JobControlImpl.LookAndPick	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.SetJobProperties	core	differs	several named properties in one call, each answered done or not; Drongo changes one by its own method
+JobControlImpl.SetIt	core	differs	one of them, a missing job told: false from `set_priority`
+JobControlImpl.SetJobPriority	core	match	not for a job that is printed or done: `status IN (0, 8)` in `set_priority`
+JobControlImpl.SetJobRemoteFilingSession	core	glue	gives a job the filing session it waited for and lets it go on
+JobControlImpl.CleanUp#3	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.FindJobs	core	match	every job that fits, with the properties asked for: `documents`
+JobControlImpl.LookAndPick#2	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.SuspendJob	core	differs	answers "not implemented"; Drongo has none
+JobControlImpl.ResumeJob	core	differs	the other half of SuspendJob, "not implemented" as well; Drongo has none
+JobControlImpl.ReleaseJob	core	match	only a held job, only with the right password: `Spooler::release`
+JobControlImpl.CleanUp#4	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.LookForAName	core	differs	the first name that is not empty of the document's and the job's; a request without one is "Untitled" in Drongo
+JobControlImpl.BuildInfoVector	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.AppendFound	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.AppendNotFound	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JobControlImpl.RemoteFilingSessionRequest	core	differs	asks the sender for a filing session and cancels the job when none comes in time; Printing 3 has no such question, and Drongo's `Fetch` uses the printer's own
+JobControlImpl.UnSafeCancelJob	core	differs	the cancellation of that; Drongo asks nothing
+JobControlImpl.ConstructResultVec	core	glue	passes the call on, or gathers and frees the pair vectors of its answer
+JCTestPatternsControlImpl.JCTestPatternsControlImpl	core	glue	the monitor around the test pattern flag
+JCTestPatternsControlImpl.ReleaseData	core	glue	the monitor around the test pattern flag
+JCTestPatternsControlImpl.AcquireData	core	glue	the monitor around the test pattern flag
+JCTestPatternsControlImpl.ProcessingTestPattern	core	match	whether one is printed now: `is_test_pattern` of what is in progress
+JCTestPatternsControlImpl.PleaseWaitStartTestPattern	core	differs	a pattern waits while printing stops; Drongo's prints on a thread of its own
+JCTestPatternsControlImpl.StartTestPattern	core	match	says so: "has started printing a test pattern" in `print_test_pattern`
+JCTestPatternsControlImpl.EndTestPattern	core	match	and when it is done: "has finished printing a test pattern"
+PrintQueueWatcherImpl.PrintQueueWatcherImpl	core	glue	wakes the watchers inside GVX when the queue gets its first or loses its last document, in forked processes; Drongo's printing thread waits on a condition instead
+PrintQueueWatcherImpl.SetPQWatcher	core	glue	wakes the watchers inside GVX when the queue gets its first or loses its last document, in forked processes; Drongo's printing thread waits on a condition instead
+PrintQueueWatcherImpl.Increase	core	differs	one more finished, unfinished or waiting job; Drongo counts the rows of `documents` when it is asked
+PrintQueueWatcherImpl.Decrease	core	differs	one job fewer in one of three counters; Drongo has no counters to keep right, `Spooler::documents` counts
+PrintQueueWatcherImpl.CheckCurrentState	core	glue	wakes the watchers inside GVX when the queue gets its first or loses its last document, in forked processes; Drongo's printing thread waits on a condition instead
+PrintQueueWatcherImpl.Reset	core	differs	sets one or all of the three counters to 0 when the queue goes; Drongo has none
+PrintQueueWatcherImpl.ShowCounter	core	differs	finished, unfinished, waiting or the first two together; Drongo's `submit_with` counts the unfinished with `documents`
+PrintQueueImpl.PrintQueueImpl	core	glue	the four file names of a queue entry
+PrintQueueImpl.AllocateQESpace	core	match	gives a job its place before its master arrives and refuses it when the queue is full: `submit_with`, `Submitted::QueueFull`
+PrintQueueImpl.StartSpooling	core	differs	writes the entry first, as "spooling", then the master into its file; Drongo writes the whole master and its row in one transaction, so no half document is ever listed
+PrintQueueImpl.EndSpooling	core	match	the job waits, or is held when it has a password; a master that did not come whole is thrown away: `submit_with`
+PrintQueueImpl.GetJobToProcess	core	match	the first waiting job in the queue's order, and one more try counted: `Spooler::next`
+PrintQueueImpl.MoveJob	core	differs	puts a job before another and gives it that one's priority; no command of the Print Service calls it, and Drongo has none
+PrintQueueImpl.ValidityCheck	core	differs	what MoveJob refuses: a job that is spooled, printed or done; Drongo has no MoveJob
+PrintQueueImpl.ChangeStatus	core	match	another state for one job, by its ID: `set_status`
+PrintQueueImpl.ChangePriority	core	match	another priority for one job, by its ID: `set_priority`
+PrintQueueImpl.ClearQueue	core	differs	drops the finished jobs; Drongo keeps their record and PDF until an enabled user deletes them (`delete`)
+PrintQueueImpl.GetQueueSize	core	differs	40, or what was set; Drongo's is the constant `MAX_QUEUE`
+PrintQueueImpl.SetQueueSize	core	differs	sets it; no command of SDS 14 does, and Drongo's `MAX_QUEUE` is fixed
+PrintQueueImpl.ListJob	core	match	every job from one end of the queue to the other: `Spooler::documents`, now in the order they print
+PrintQueueImpl.SetRemoteSession	core	glue	keeps the filing session a job's files are read with; Drongo's `Fetch` opens its own each time
+PrintQueueImpl.SetJobPassword	core	match	keeps the release password with the job: `Options::release_key`
+PrintQueueImpl.SetJobProperty	core	differs	any property of a waiting job, by its name; Drongo has a method for each that a command changes (`set_priority`, `set_status`, `release`)
+PrintQueueImpl.ExpungePQ	core	match	deletes the queue with everything in it: `delete_printer`
+PrintQueueImpl.DeleteJob	core	match	only a finished job can go: `Spooler::delete`
+PrintQueueImpl.GetPQDirectory	core	glue	the folder and session for another module
+PrintQueueImpl.Initialize	core	fixed	a job found printing is tried once more before all others, or waits for its password again if it has one, and is aborted the second time; Drongo left it in its place and printed a released one unasked: `Spooler::open`; test a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next
+PrintQueueImpl.GetPQData	core	glue	gives a job to the caller when the filter fits
+PrintQueueImpl.AbortSpooling	core	match	throws the half master away; Drongo has none, the row is only made with the master there
+PrintQueueImpl.AttrProcForList	core	match	reads a stored job back, one that was still arriving is dropped as aborted: `Spooler::row`; Drongo stores none half
+PrintQueueImpl.ChangeName	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.DestroyQE	core	match	the entry, its vectors and its master go: `Spooler::delete`, with `history_file`
+PrintQueueImpl.GetFileName	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetHoldingName	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetNewFileName	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetPassword	core	match	simple, strong or none; Printing 3 carries only the simple one, a missing one is none: `release_key`
+PrintQueueImpl.GetPosition	core	fixed	behind the last waiting job of the same or a higher priority: `ORDER BY priority DESC, place, id` in `next`; test a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next
+PrintQueueImpl.InternalAllocateQESpace	core	differs	refuses when 40 jobs (the size set) are unfinished and drops the oldest finished one when both together pass that; Drongo takes `MAX_QUEUE` unfinished and keeps `HISTORY` finished
+PrintQueueImpl.InternalChangeStatus	core	fixed	a finished job never changes again; one that waits again goes behind the last of its priority, where Drongo went by its age: `LAST_PLACE` in `release`, `stop_printing_now` and `open`; test a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next
+PrintQueueImpl.InternalChangePriority	core	fixed	nothing when it is the same, else a waiting job goes behind the last of the new priority, where Drongo put an older job before younger ones: `set_priority`; test a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next
+PrintQueueImpl.InternalSetQueueSize	core	differs	drops the oldest finished jobs down to the size; Drongo lists the `HISTORY` newest
+PrintQueueImpl.InternalSetJobPassword	core	match	the kind of password and its value: `release_key`, always the 16-bit hash
+PrintQueueImpl.LocateHandle	core	match	a job by its ID, or "no such job": `Spooler::document`
+PrintQueueImpl.MakeQEInactive	core	match	a finished job's master goes, its record stays: `spool_file` removed in `cancel` and `render`
+PrintQueueImpl.OpenFileAndReMakeMap	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.ReName	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.Requeue	core	fixed	unlinks the job and links it in at its new place: `LAST_PLACE`; test a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next
+PrintQueueImpl.UpdateVector	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.CheckInit	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.CopyXStringVector	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.CreateFile	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.CreateQueueDir	core	match	makes the queue's folders when they are missing: `create_dir_all` in `submit_with`
+PrintQueueImpl.DeleteFileByID	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.DestroyVector	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.EvaluateFilter	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateCondition	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateMatches	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateAnd	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateOr	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluatePairMatch	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluatePair	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateTime	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateAtom	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateBoolean	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateCardinal	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateCharacter	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateID	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateInteger	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateReal	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateString	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateStringMatch	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.EvaluateCharacterMatch	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.FindPair	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.FindString	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.GetCardinalInVec	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.GetNameFromReal	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetRealFromQE	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetStatus	core	match	the state and the reason kept with it: `status` and `message` in `row`
+PrintQueueImpl.GetStringFromBody	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetVectorInVector	core	glue	the small query language over a job's pair vectors, which only GVX's own modules use; Drongo asks SQLite
+PrintQueueImpl.GetXStringFromBody	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.KnownStatus	core	match	one of the seven states: `Status::from_code`
+PrintQueueImpl.MakePrivateStringBody	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.MakeStatusBody	core	match	writes both beside the job: `set_status`
+PrintQueueImpl.CloseAllQEFileHandle	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.CloseFile	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.OpenFileByID	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.MakeMap	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.ResetPtr	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.PQStage	core	match	finished, printing, waiting, held or arriving, in that order in the queue: the `CASE status` in `documents`
+PrintQueueImpl.SetAtoms	core	glue	makes the atoms of this module
+PrintQueueImpl.GetDir	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.GetPointerAndSession	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+PrintQueueImpl.ListPointers	core	glue	the heads of its lists, for a debugger
+PrintQueueImpl.GetQinfo	core	match	the size and the three counts: `pending` in the API's printer list
+PrintQueueImpl.MakeInactive	core	match	the same for another module: `cancel`
+PrintQueueImpl.Destroy	core	glue	empty
+PrintQueueImpl.IDFromFakeID	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
+LPUIApplicationFolderImpl.LPUIApplicationFolderImpl	Local_Printing	todo	
+LPUIApplicationFolderImpl.InternalName	Local_Printing	todo	
+StatusQueueImpl.StatusQueueImpl	Local_Printing	todo	
+StatusQueueImpl.RegisterStatusProcessor	Local_Printing	todo	
+StatusQueueImpl.CopyStatus	Local_Printing	todo	
+StatusQueueImpl.DestroyStatus	Local_Printing	todo	
+StatusQueueImpl.Init	Local_Printing	todo	
+StatusQueueImpl.HandleJobStatus	Local_Printing	todo	
+StatusQueueImpl.HandleServiceStatus	Local_Printing	todo	
+StatusQueueImpl.Enqueue	Local_Printing	todo	
+StatusQueueImpl.PushStatus	Local_Printing	todo	
+StatusQueueImpl.WaitSpaceAvailable	Local_Printing	todo	
+StatusQueueImpl.AdvanceWriter	Local_Printing	todo	
+StatusQueueImpl.PreIncrementCheck	Local_Printing	todo	
+StatusQueueImpl.IncrementUnreadItems	Local_Printing	todo	
+StatusQueueImpl.ConsumeStatus	Local_Printing	todo	
+StatusQueueImpl.ProcessStatus	Local_Printing	todo	
+StatusQueueImpl.GetItemFromQueue	Local_Printing	todo	
+StatusQueueImpl.WaitItemAvailable	Local_Printing	todo	
+StatusQueueImpl.AdvanceReader	Local_Printing	todo	
+StatusQueueImpl.DecrementUnreadItems	Local_Printing	todo	
+StatusQueueImpl.BackDoorEnqueue	Local_Printing	todo	
+StatusQueueImpl.Enable	Local_Printing	todo	
+StatusQueueImpl.Disable	Local_Printing	todo	
+StatusHandlerMessagesFileImpl.StatusHandlerMessagesFileImpl	Local_Printing	todo	
+StatusHandlerMessagesFileImpl.GetHandle	Local_Printing	todo	
+StatusHandlerMessagesFileImpl.Init	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.StatusHandlerMsgUtilityImpl	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.GetSvcStatusMessage	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.GetJobStatusMessage	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.ComposeWithDoc	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.ComposeMsg	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.ComposeWithSvc	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.GetDocNameFromID	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.Init	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.PutATOMString	Local_Printing	todo	
+StatusHandlerMsgUtilityImpl.UnRegisteredStatus	Local_Printing	todo	
+LocalStatusWindowImpl.LocalStatusWindowImpl	Local_Printing	todo	
+LocalStatusWindowImpl.Post	Local_Printing	todo	
+LocalStatusWindowImpl.Register	Local_Printing	todo	
+LocalStatusWindowImpl.MakeDoc	Local_Printing	todo	
+LocalStatusWindowImpl.ClearLog	Local_Printing	todo	
+LocalStatusWindowImpl.RegisterMsgProc	Local_Printing	todo	
+LocalStatusWindowImpl.UnRegisterMsgProc	Local_Printing	todo	
+LocalStatusWindowImpl.AppendMessage	Local_Printing	todo	
+LocalStatusWindowImpl.SaveMessage	Local_Printing	todo	
+LocalStatusWindowImpl.InternalAppendMessage	Local_Printing	todo	
+LocalStatusWindowImpl.AddCRAndBlanks	Local_Printing	todo	
+LocalStatusWindowImpl.ProcessStatus	Local_Printing	todo	
+LocalStatusWindowImpl.DisplaySvcStatusProc	Local_Printing	todo	
+LocalStatusWindowImpl.DisplayJobStatusProc	Local_Printing	todo	
+LocalStatusWindowImpl.DisplayMsg	Local_Printing	todo	
+LocalStatusWindowImpl.DecreaseMsg	Local_Printing	todo	
+LocalStatusWindowImpl.Logon	Local_Printing	todo	
+LocalStatusWindowImpl.Logoff	Local_Printing	todo	
+LocalStatusWindowImpl.Init	Local_Printing	todo	
+BGPMessagesFileImpl.BGPMessagesFileImpl	Local_Printing	todo	
+BGPMessagesFileImpl.GetHandle	Local_Printing	todo	
+BGPMessagesFileImpl.Init	Local_Printing	todo	
+BackgroundPrintingImpl.BackgroundPrintingImpl	Local_Printing	todo	
+BackgroundPrintingImpl.XM	Local_Printing	todo	
+BackgroundPrintingImpl.All	Local_Printing	todo	
+BackgroundPrintingImpl.CancellAllPending	Local_Printing	todo	
+BackgroundPrintingImpl.ListProc	Local_Printing	todo	
+BackgroundPrintingImpl.CancelCurrentJob	Local_Printing	todo	
+BackgroundPrintingImpl.CancelAll	Local_Printing	todo	
+BackgroundPrintingImpl.CountActiveJobs	Local_Printing	todo	
+BackgroundPrintingImpl.ListProc#2	Local_Printing	todo	
+BackgroundPrintingImpl.FindJob	Local_Printing	todo	
+BackgroundPrintingImpl.ListProc#3	Local_Printing	todo	
+BackgroundPrintingImpl.GetCurrentJobID	Local_Printing	todo	
+BackgroundPrintingImpl.ListProc#4	Local_Printing	todo	
+BackgroundPrintingImpl.RegisterBGP	Local_Printing	todo	
+BackgroundPrintingImpl.BackgroundProc	Local_Printing	todo	
+BackgroundPrintingImpl.AbortProc	Local_Printing	todo	
+BackgroundPrintingImpl.ReleaseBGP	Local_Printing	todo	
+BackgroundPrintingImpl.WaitForSpooling	Local_Printing	todo	
+BackgroundPrintingImpl.WaitForInProgress	Local_Printing	todo	
+BackgroundPrintingImpl.ActiveJobWatcher	Local_Printing	todo	
+BackgroundPrintingImpl.DeactiveJobWatcher	Local_Printing	todo	
+BackgroundPrintingImpl.SetLogoffProp	Local_Printing	todo	
+BackgroundPrintingImpl.StartAgain	Local_Printing	todo	
+BackgroundPrintingImpl.StopService	Local_Printing	todo	
+BackgroundPrintingImpl.Started	Local_Printing	todo	
+BackgroundPrintingImpl.AttemptingIdle	Local_Printing	todo	
+BackgroundPrintingImpl.AttemptingSuspend	Local_Printing	todo	
+BackgroundPrintingImpl.AttemptingTerminate	Local_Printing	todo	
+BackgroundPrintingImpl.AttemptingLogoff	Local_Printing	todo	
+BackgroundPrintingImpl.CanLogoff	Local_Printing	todo	
+BackgroundPrintingImpl.PreLogoff	Local_Printing	todo	
+BackgroundPrintingImpl.Resume	Local_Printing	todo	
+BackgroundPrintingImpl.Logon	Local_Printing	todo	
+BackgroundPrintingImpl.ReStart	Local_Printing	todo	
+BackgroundPrintingImpl.GetServiceID	Local_Printing	todo	
+BackgroundPrintingImpl.StartBGP	Local_Printing	todo	
+BackgroundPrintingImpl.SvcStatusProc	Local_Printing	todo	
+BackgroundPrintingImpl.Init	Local_Printing	todo	
+SAMsgFileImpl.SAMsgFileImpl	Local_Printing	todo	
+SAMsgFileImpl.GetMessageHandle	Local_Printing	todo	
+SAMsgFileImpl.InitMsgs	Local_Printing	todo	
+LPSystemAdminAImpl.LPSystemAdminAImpl	Local_Printing	todo	
+LPSystemAdminAImpl.GetFormSWInfo	Local_Printing	todo	
+LPSystemAdminAImpl.GetPartialFormSW	Local_Printing	todo	
+LPSystemAdminAImpl.MakeSystemParmsItems	Local_Printing	todo	
+LPSystemAdminAImpl.FindSW	Local_Printing	todo	
+LPSystemAdminAImpl.LPSAMenuProc	Local_Printing	todo	
+LPSystemAdminAImpl.SystemParmsLayout	Local_Printing	todo	
+LPSystemAdminAImpl.LocalProcessMenuItems	Local_Printing	todo	
+LPSystemAdminAImpl.ClosingSheet	Local_Printing	todo	
+LPSystemAdminAImpl.NullHints	Local_Printing	todo	
+LPSystemAdminAImpl.Length	Local_Printing	todo	
+LPSystemAdminAImpl.FreeTextHints	Local_Printing	todo	
+LPSystemAdminAImpl.PFDirChoiceChangeProc	Local_Printing	todo	
+LPSystemAdminAImpl.GetDefaultFontInfo	Local_Printing	todo	
+LPSystemAdminAImpl.ResolveCurrentChoice	Local_Printing	todo	
+LPSystemAdminAImpl.GetBreakPageEnabledInfo	Local_Printing	todo	
+LPSystemAdminAImpl.GetErrorPageEnabledInfo	Local_Printing	todo	
+LPSystemAdminAImpl.GetPlexChoices	Local_Printing	todo	
+LPSystemAdminAImpl.GetWhichPFDirChoices	Local_Printing	todo	
+LPSystemAdminAImpl.GetRemoteDirectoryInfo	Local_Printing	todo	
+LPSystemAdminAImpl.GetManualFeedInfo	Local_Printing	todo	
+LPSystemAdminAImpl.GetResolutionInfo	Local_Printing	todo	
+LPSystemAdminAImpl.GetCurrentChoice	Local_Printing	todo	
+LPSystemAdminAImpl.ChoiceRecordForProp	Local_Printing	todo	
+LPSystemAdminAImpl.GetFirstChoice	Local_Printing	todo	
+LPSystemAdminAImpl.ValidatePair	Local_Printing	todo	
+LPSystemAdminAImpl.PostLPSAMsg	Local_Printing	todo	
+LPSystemAdminAImpl.GetCurrentValueAtom	Local_Printing	todo	
+LPSystemAdminAImpl.IndexFromAtom	Local_Printing	todo	
+LPSystemAdminAImpl.ValueAsString	Local_Printing	todo	
+LPSystemAdminAImpl.AllocateForChoiceRecord	Local_Printing	todo	
+LPSystemAdminAImpl.ComposeTextChoices	Local_Printing	todo	
+LPSystemAdminAImpl.GetChoiceFromXStr	Local_Printing	todo	
+LPSystemAdminAImpl.PostMessage	Local_Printing	todo	
+LPSystemAdminAImpl.PostMessageFromKey	Local_Printing	todo	
+LPSystemAdminAImpl.PostChoiceChanged	Local_Printing	todo	
+LPSystemAdminAImpl.IndexFromString	Local_Printing	todo	
+LPSystemAdminAImpl.GetRemoteDirVisibility	Local_Printing	todo	
+LPSystemAdminAImpl.GetServiceID	Local_Printing	todo	
+LPSystemAdminAImpl.GetSparcPrinterProperties	Local_Printing	todo	
+LPSystemAdminAImpl.CreateSupportedResolutionChoices	Local_Printing	todo	
+LPSystemAdminAImpl.InitSystemAdmin	Local_Printing	todo	
+LPSystemAdminAImpl.RegisterZone	Local_Printing	todo	
+LPSystemAdminBImpl.LPSystemAdminBImpl	Local_Printing	todo	
+LPSystemAdminBImpl.XM	Local_Printing	todo	
+LPSystemAdminBImpl.GetFormSWInfo	Local_Printing	todo	
+LPSystemAdminBImpl.GetPartialFormSW	Local_Printing	todo	
+LPSystemAdminBImpl.MakePrinterMediaItems	Local_Printing	todo	
+LPSystemAdminBImpl.FindSW	Local_Printing	todo	
+LPSystemAdminBImpl.GetAndMassageDisplayUnits	Local_Printing	todo	
+LPSystemAdminBImpl.CurrentMediaHints	Local_Printing	todo	
+LPSystemAdminBImpl.FreeHints	Local_Printing	todo	
+LPSystemAdminBImpl.LayoutPrinterMediaItems	Local_Printing	todo	
+LPSystemAdminBImpl.ResetPrinterMediaValues	Local_Printing	todo	
+LPSystemAdminBImpl.ResolveValue	Local_Printing	todo	
+LPSystemAdminBImpl.MassagedNameIfAvailable	Local_Printing	todo	
+LPSystemAdminBImpl.PostChoiceChanged	Local_Printing	todo	
+LPSystemAdminBImpl.GetMediumDescription	Local_Printing	todo	
+LPSystemAdminBImpl.GetMediumInfo	Local_Printing	todo	
+LPSystemAdminBImpl.GetMassagedMediumName	Local_Printing	todo	
+LPSystemAdminBImpl.GetMediumName	Local_Printing	todo	
+LPSystemAdminBImpl.GetMedium	Local_Printing	todo	
+LPSystemAdminBImpl.GetDimensionInfo	Local_Printing	todo	
+LPSystemAdminBImpl.GetUnitsChoices	Local_Printing	todo	
+LPSystemAdminBImpl.GetMediumChoices	Local_Printing	todo	
+LPSystemAdminBImpl.GetMediumChoicesVector	Local_Printing	todo	
+LPSystemAdminBImpl.GetCurrentMediumChoice	Local_Printing	todo	
+LPSystemAdminBImpl.GetUpdatedMediumChoice	Local_Printing	todo	
+LPSystemAdminBImpl.GetCurrentUnits	Local_Printing	todo	
+LPSystemAdminBImpl.AllocateForMediaHints	Local_Printing	todo	
+LPSystemAdminBImpl.AllocateItemArray	Local_Printing	todo	
+LPSystemAdminBImpl.SaveMediumNameForHints	Local_Printing	todo	
+LPSystemAdminBImpl.ComposeTrayTitle	Local_Printing	todo	
+LPSystemAdminBImpl.UnitsFromAtom	Local_Printing	todo	
+LPSystemAdminBImpl.ComposeDimString	Local_Printing	todo	
+LPSystemAdminBImpl.ProcessUserProfileDisplayUnit	Local_Printing	todo	
+LPSystemAdminBImpl.DesiredPrecision	Local_Printing	todo	
+LPSystemAdminBImpl.ComposePropAtom	Local_Printing	todo	
+LPSystemAdminBImpl.XStringFromPair	Local_Printing	todo	
+LPSystemAdminBImpl.KeyToProp	Local_Printing	todo	
+LPSystemAdminBImpl.GetMaxTextWidthD	Local_Printing	todo	
+LPSystemAdminBImpl.RegisterZone	Local_Printing	todo	
+LPSAStartupImpl.LPSAStartupImpl	Local_Printing	todo	
+LPSASystemValuesImpl.LPSASystemValuesImpl	Local_Printing	todo	
+LPSASystemValuesImpl.GetCurrentSystemValues	Local_Printing	todo	
+LPSASystemValuesImpl.PruneByBuildingNew	Local_Printing	todo	
+LPSASystemValuesImpl.GetDesiredPropsVec	Local_Printing	todo	
+LPSASystemValuesImpl.CreateDefaultsVec	Local_Printing	todo	
+LPSASystemValuesImpl.Init	Local_Printing	todo	
+LPSATakeDownImpl.LPSATakeDownImpl	Local_Printing	todo	
+LPSATakeDownImpl.ProcessMenuItems	Local_Printing	todo	
+LPSATakeDownImpl.DoCloseShellStuff	Local_Printing	todo	
+LPSATakeDownImpl.SetWindowItemValues	Local_Printing	todo	
+LPSATakeDownImpl.ValidWindow	Local_Printing	todo	
+LPSATakeDownImpl.NewValuesValid	Local_Printing	todo	
+LPSATakeDownImpl.GetChangedSysParmValues	Local_Printing	todo	
+LPSATakeDownImpl.GetLegitPropName	Local_Printing	todo	
+LPSATakeDownImpl.GetChangedPrinterMediaValues	Local_Printing	todo	
+LPSATakeDownImpl.FindMedDesc	Local_Printing	todo	
+LPSATakeDownImpl.ValidTextChoice	Local_Printing	todo	
+LPSATakeDownImpl.CurrentMediaHints	Local_Printing	todo	
+LPSATakeDownImpl.ChangedPropOK	Local_Printing	todo	
+LPSATakeDownImpl.ChoiceRecordForProp	Local_Printing	todo	
+LPSATakeDownImpl.DirectorySyntaxValid	Local_Printing	todo	
+LPSATakeDownImpl.ExpandDirPath	Local_Printing	todo	
+LPSATakeDownImpl.ComposeValidationMsg	Local_Printing	todo	
+LPSATakeDownImpl.ProcessMediaItems	Local_Printing	todo	
+LPSATakeDownImpl.DynamicChoiceProp	Local_Printing	todo	
+LPSATakeDownImpl.ComposeMessage	Local_Printing	todo	
+LPSATakeDownImpl.ComposeTrayTitle	Local_Printing	todo	
+LPSATakeDownImpl.NonNull	Local_Printing	todo	
+LPSATakeDownImpl.ExtractNewValue	Local_Printing	todo	
+LPSATakeDownImpl.ValidMediumName	Local_Printing	todo	
+LPSATakeDownImpl.ProcessUnitsItems	Local_Printing	todo	
+LPSATakeDownImpl.GetValidTextValue	Local_Printing	todo	
+LPSATakeDownImpl.GetValidTextChoiceValue	Local_Printing	todo	
+LPSATakeDownImpl.ValidText	Local_Printing	todo	
+LPSATakeDownImpl.GetValidChoiceAsAtom	Local_Printing	todo	
+LPSATakeDownImpl.GetValidChoiceAsProp	Local_Printing	todo	
+LPSATakeDownImpl.GetChoiceAsString	Local_Printing	todo	
+LPSATakeDownImpl.GetValidBooleanValue	Local_Printing	todo	
+LPSATakeDownImpl.MakePair	Local_Printing	todo	
+LPSATakeDownImpl.PostBadValueMessage	Local_Printing	todo	
+LPSATakeDownImpl.RegisterZones	Local_Printing	todo	
+LPSAChoicesImpl.LPSAChoicesImpl	Local_Printing	todo	
+LPSAChoicesImpl.RegisterNotifyProcs	Local_Printing	todo	
+LPSAChoicesImpl.WatchDirs	Local_Printing	todo	
+LPSAChoicesImpl.StartUpDirReader	Local_Printing	todo	
+LPSAChoicesImpl.ReadFontDir	Local_Printing	todo	
+LPSAChoicesImpl.MakeSequenceOfFilenames	Local_Printing	todo	
+LPSAChoicesImpl.attrProc	Local_Printing	todo	
+LPSAChoicesImpl.ReduceFilenamesToFamilies	Local_Printing	todo	
+LPSAChoicesImpl.RecordStartOfEdit	Local_Printing	todo	
+LPSAChoicesImpl.SetWriteInProgress	Local_Printing	todo	
+LPSAChoicesImpl.ClearWriteInProgress	Local_Printing	todo	
+LPSAChoicesImpl.WriteDirFlagEntry	Local_Printing	todo	
+LPSAChoicesImpl.QueryWriteInProgress	Local_Printing	todo	
+LPSAChoicesImpl.QueryWriteInProgressEntry	Local_Printing	todo	
+LPSAChoicesImpl.BuildFontFamilyList	Local_Printing	todo	
+LPSAChoicesImpl.CountSections	Local_Printing	todo	
+LPSAChoicesImpl.CountFamilies	Local_Printing	todo	
+LPSAChoicesImpl.FillArray	Local_Printing	todo	
+LPSAChoicesImpl.GetFamilyName	Local_Printing	todo	
+LPSAChoicesImpl.GetBaseSetPattern	Local_Printing	todo	
+LPSAChoicesImpl.Match	Local_Printing	todo	
+LPSAChoicesImpl.GetFontOptionsFile	Local_Printing	todo	
+LPSAChoicesImpl.xstringCallBack	Local_Printing	todo	
+LPSAChoicesImpl.GetServiceID	Local_Printing	todo	
+LPSAChoicesImpl.RegisterZones	Local_Printing	todo	
+LPSASetValuesImpl.LPSASetValuesImpl	Local_Printing	todo	
+LPSASetValuesImpl.SetSysParmValues	Local_Printing	todo	
+LPSASetValuesImpl.SetPrinterMediaValues	Local_Printing	todo	
+LPSASetValuesImpl.SetValue	Local_Printing	todo	
+LPSASetValuesImpl.SetMediaItems	Local_Printing	todo	
+LPSASetValuesImpl.ChoiceRecordForProp	Local_Printing	todo	
+LPSASetValuesImpl.ChoiceIndexFromValueAtom	Local_Printing	todo	
+LPSASetValuesImpl.ChoiceIndexFromXString	Local_Printing	todo	
+LPSASetValuesImpl.PostChoiceChanged	Local_Printing	todo	
+LPSASetValuesImpl.RegisterZones	Local_Printing	todo	
+SAWindowImpl.SAWindowImpl	Local_Printing	todo	
+SAWindowImpl.Init	Local_Printing	todo	
+SAWindowImpl.Acquire	Local_Printing	todo	
+SAWindowImpl.Release	Local_Printing	todo	
+SAWindowImpl.Busy	Local_Printing	todo	
+SAWindowImpl.RegisterWithBackEnd	Local_Printing	todo	
+SAWindowImpl.RegisterAttnMenuItem	Local_Printing	todo	
+SAWindowImpl.AdjustMenuItem	Local_Printing	todo	
+SAWindowImpl.InvokeSAWindow	Local_Printing	todo	
+SAWindowImpl.AcquireAndOpen	Local_Printing	todo	
+SAWindowImpl.OpenSAWindow	Local_Printing	todo	
+SAWindowImpl.WhenWindowCloses	Local_Printing	todo	
+SAWindowImpl.enumSWs	Local_Printing	todo	
+SAWindowImpl.StatusWindowCalling	Local_Printing	todo	
+SAWindowImpl.GetPrintableServiceName	Local_Printing	todo	
+SAWindowImpl.GetName	Local_Printing	todo	
+SAWindowImpl.OpenServiceProfile	Local_Printing	todo	
+SAWindowImpl.MakeLinkWindowItems	Local_Printing	todo	
+SAWindowImpl.LinkChangeProc	Local_Printing	todo	
+SAWindowImpl.LayoutLinkItems	Local_Printing	todo	
+SAWindowImpl.ProcessMenuItems	Local_Printing	todo	
+SAWindowImpl.AddRedisplayItem	Local_Printing	todo	
+SAWindowImpl.Redisplay	Local_Printing	todo	
+SAWindowImpl.RedisplayPrivate	Local_Printing	todo	
+SAWindowImpl.GetCurrentServiceID	Local_Printing	todo	
+SAWindowImpl.RegisterZones	Local_Printing	todo	
+CommandSWImpl.CommandSWImpl	Local_Printing	todo	
+CommandSWImpl.FindSW	Local_Printing	todo	
+CommandSWImpl.PostMsg	Local_Printing	todo	
+CommandSWImpl.MakeCommandSWItems	Local_Printing	todo	
+CommandSWImpl.LayoutCommandSW	Local_Printing	todo	
+CommandSWImpl.GetFormSWInfo	Local_Printing	todo	
+CommandSWImpl.GetPartialFormSW	Local_Printing	todo	
+CommandSWImpl.MakeStoppingChoices	Local_Printing	todo	
+CommandSWImpl.StartPrinting	Local_Printing	todo	
+CommandSWImpl.StopPrinting	Local_Printing	todo	
+CommandSWImpl.ShowStatus	Local_Printing	todo	
+CommandSWImpl.MakeDocOfStatusWindow	Local_Printing	todo	
+CommandSWImpl.ClearStatusWindow	Local_Printing	todo	
+CommandSWImpl.ComposeMsg	Local_Printing	todo	
+LPDiagMessagesFileImpl.LPDiagMessagesFileImpl	Local_Printing	todo	
+LPDiagMessagesFileImpl.GetHandle	Local_Printing	todo	
+LPDiagMessagesFileImpl.Init	Local_Printing	todo	
+LPDiagnosticImpl.LPDiagnosticImpl	Local_Printing	todo	
+LPDiagnosticImpl.Init	Local_Printing	todo	
+LPDiagnosticImpl.ProcessStatus	Local_Printing	todo	
+LPDiagnosticImpl.RegisterHerald	Local_Printing	todo	
+LPDiagnosticImpl.RegisterLPBackEnd	Local_Printing	todo	
+LPDiagnosticImpl.RetryWithBackEnd	Local_Printing	todo	
+LPDiagnosticImpl.MakeShell	Local_Printing	todo	
+LPDiagnosticImpl.MyTransitionProc	Local_Printing	todo	
+LPDiagnosticImpl.GetServiceID	Local_Printing	todo	
+LPDiagnosticImpl.ShowShell	Local_Printing	todo	
+LPDiagnosticImpl.MakeItems	Local_Printing	todo	
+LPDiagnosticImpl.LPDNeutralPopupProc	Local_Printing	todo	
+LPDiagnosticImpl.DoLayout	Local_Printing	todo	
+LPDiagnosticImpl.NullHints	Local_Printing	todo	
+LPDiagnosticImpl.FreeTextHints	Local_Printing	todo	
+LPDiagnosticImpl.FreeTestPatternChoices	Local_Printing	todo	
+LPDiagnosticImpl.FreeMediumChoices	Local_Printing	todo	
+LPDiagnosticImpl.ComposeMediumChoices	Local_Printing	todo	
+LPDiagnosticImpl.InternalCloseProc	Local_Printing	todo	
+LPDiagnosticImpl.DoCommand	Local_Printing	todo	
+LPDiagnosticImpl.PrintTestPattern	Local_Printing	todo	
+LPDiagnosticImpl.CallbackProc	Local_Printing	todo	
+LPDiagnosticImpl.ConvertMediaAndAppend	Local_Printing	todo	
+LPDiagnosticImpl.ConvertCopySelectAndAppend	Local_Printing	todo	
+LPDiagnosticImpl.ShowStatistics	Local_Printing	todo	
+LPDiagnosticImpl.ResetStatistics	Local_Printing	todo	
+LPDiagnosticImpl.MakeDocument	Local_Printing	todo	
+LPDiagnosticImpl.ClearLog	Local_Printing	todo	
+LPDiagnosticImpl.FreeHints	Local_Printing	todo	
+LPDiagnosticImpl.GetStatistisLog	Local_Printing	todo	
+LPDiagnosticImpl.Append	Local_Printing	todo	
+LPDiagnosticImpl.AppendSTRING	Local_Printing	todo	
+LPDiagnosticImpl.MakeHints	Local_Printing	todo	
+LPDiagnosticImpl.AttrProcForList	Local_Printing	todo	
+LPDiagnosticImpl.TestPatternHints	Local_Printing	todo	
+LPDiagnosticImpl.DiagStatusProc	Local_Printing	todo	
+LPDiagnosticImpl.DiagJobStatusProc	Local_Printing	todo	
+LPDiagnosticImpl.OpenOrCreateFile	Local_Printing	todo	
+LPDiagnosticImpl.DisplayTRErrotMsg	Local_Printing	todo	
+LPDiagnosticImpl.Display	Local_Printing	todo	
+LPDiagnosticImpl.DisplaySTRING	Local_Printing	todo	
+LPDiagnosticImpl.AppendMessage	Local_Printing	todo	
+LPICMessagesFileImpl.LPICMessagesFileImpl	Local_Printing	todo	
+LPICMessagesFileImpl.GetHandle	Local_Printing	todo	
+LPICMessagesFileImpl.RegisterMsgs	Local_Printing	todo	
+LPICShellImpl.LPICShellImpl	Local_Printing	todo	
+LPICShellImpl.Create	Local_Printing	todo	
+LPICShellImpl.CreateFgndShell	Local_Printing	todo	
+LPICShellImpl.DoMenuStuff	Local_Printing	todo	
+LPICShellImpl.SetDebugCommands	Local_Printing	todo	
+LPICShellImpl.MergeMenuArrays	Local_Printing	todo	
+LPICShellImpl.MyDestroyProc	Local_Printing	todo	
+LPICShellImpl.ContainerWidth	Local_Printing	todo	
+LPICShellImpl.DiscardProc	Local_Printing	todo	
+LPICShellImpl.MakeVisibleProc	Local_Printing	todo	
+LPICShellImpl.WaitIfNotGone	Local_Printing	todo	
+LPIconContainerImpl.LPIconContainerImpl	Local_Printing	todo	
+LPIconContainerImpl.PrivateActOn	Local_Printing	todo	
+LPIconContainerImpl.PrivateCanYouTake	Local_Printing	todo	
+LPIconContainerImpl.PrivateColumnCount	Local_Printing	todo	
+LPIconContainerImpl.PrivateConvertItem	Local_Printing	todo	
+LPIconContainerImpl.PrivateDeleteItems	Local_Printing	todo	
+LPIconContainerImpl.PrivateGetLength	Local_Printing	todo	
+LPIconContainerImpl.PrivateSetBusy	Local_Printing	todo	
+LPIconContainerImpl.PrivateItemGeneric	Local_Printing	todo	
+LPIconContainerImpl.PrivateStringOfItem	Local_Printing	todo	
+LPIconContainerImpl.GetStatString	Local_Printing	todo	
+LPIconContainerImpl.MakeDateString	Local_Printing	todo	
+LPIconContainerImpl.PrivateTake	Local_Printing	todo	
+LPIconContainerImpl.MyItemDepth	Local_Printing	todo	
+LPIconContainerImpl.MyFreeMark	Local_Printing	todo	
+LPIconContainerImpl.MyGetGlobalChangeProc	Local_Printing	todo	
+LPIconContainerImpl.MyIndexFromMark	Local_Printing	todo	
+LPIconContainerImpl.MyIsBusy	Local_Printing	todo	
+LPIconContainerImpl.MyMoveOrCreateMark	Local_Printing	todo	
+LPIconContainerImpl.MySetBusy	Local_Printing	todo	
+LPIconContainerImpl.MySetMark	Local_Printing	todo	
+LPIconContainerImpl.MySetGlobalChangeProc	Local_Printing	todo	
+LPIconContainerImpl.GetBWSSource	Local_Printing	todo	
+LPIconContainerImpl.GetLPICSource	Local_Printing	todo	
+LPIconContainerImpl.GetLPICSourceData	Local_Printing	todo	
+LPIconContainerImpl.AddToEndOfList	Local_Printing	todo	
+LPIconContainerImpl.AddToTopOfList	Local_Printing	todo	
+LPIconContainerImpl.DeleteFromList	Local_Printing	todo	
+LPIconContainerImpl.ClearLinkedList	Local_Printing	todo	
+LPIconContainerImpl.LocateHandle	Local_Printing	todo	
+LPIconContainerImpl.UpdatePositions	Local_Printing	todo	
+LPIconContainerImpl.ExtractDocumentInfo	Local_Printing	todo	
+LPIconContainerImpl.MakeDisplayStatus	Local_Printing	todo	
+LPIconContainerImpl.DisplayDocNameAndStatus	Local_Printing	todo	
+LPIconContainerImpl.RecordNameAndStatus	Local_Printing	todo	
+LPIconContainerImpl.Redisplay	Local_Printing	todo	
+LPIconContainerImpl.CancelDoc	Local_Printing	todo	
+LPIconContainerImpl.GetDateString	Local_Printing	todo	
+LPIconContainerImpl.GetStatusString	Local_Printing	todo	
+LPIconContainerImpl.GetSubStatusString	Local_Printing	todo	
+LPIconContainerImpl.GetPriorityString	Local_Printing	todo	
+LPIconContainerImpl.PropsLayout	Local_Printing	todo	
+LPIconContainerImpl.PropsMakeItemsProc	Local_Printing	todo	
+LPIconContainerImpl.PropsMenuItemProc	Local_Printing	todo	
+LPIconContainerImpl.AfterPropsClose	Local_Printing	todo	
+LPIconContainerImpl.MakePropertySheet	Local_Printing	todo	
+LPIconContainerImpl.CreateSource	Local_Printing	todo	
+LPIconContainerImpl.PrivateTransitionProc	Local_Printing	todo	
+LPIconContainerImpl.PrivateDestroyZoneProc	Local_Printing	todo	
+LPIconContainerImpl.MakeContainer	Local_Printing	todo	
+LPBackEndMessagesFileImpl.LPBackEndMessagesFileImpl	Local_Printing	todo	
+LPBackEndMessagesFileImpl.GetHandle	Local_Printing	todo	
+LPBackEndMessagesFileImpl.InitMessageFile	Local_Printing	todo	
+LPBackEndImpl.LPBackEndImpl	Local_Printing	todo	
+LPBackEndImpl.Init	Local_Printing	todo	
+LPBackEndImpl.NextInto	Local_Printing	todo	
+LPBackEndImpl.NextOutOf	Local_Printing	todo	
+LPBackEndImpl.GetServiceID	Local_Printing	todo	
+LPBackEndImpl.ThisItemIsNeutral	Local_Printing	todo	
+LPBackEndImpl.MakeForm	Local_Printing	todo	
+LPBackEndImpl.MakeItems	Local_Printing	todo	
+LPBackEndImpl.DoLayout	Local_Printing	todo	
+LPBackEndImpl.TrayChangeProc	Local_Printing	todo	
+LPBackEndImpl.MenuItem	Local_Printing	todo	
+LPBackEndImpl.SetDefaults	Local_Printing	todo	
+LPBackEndImpl.SetNeutralness	Local_Printing	todo	
+LPBackEndImpl.SetTextItem	Local_Printing	todo	
+LPBackEndImpl.SetChoiceItem	Local_Printing	todo	
+LPBackEndImpl.ApplyAnyChanges	Local_Printing	todo	
+LPBackEndImpl.SetNeutralness#2	Local_Printing	todo	
+LPBackEndImpl.SetValue	Local_Printing	todo	
+LPBackEndImpl.SetValue#2	Local_Printing	todo	
+LPBackEndImpl.SetValue#3	Local_Printing	todo	
+LPBackEndImpl.BackEndNeutralPopupProc	Local_Printing	todo	
+LPBackEndImpl.FeedModeChangeProc	Local_Printing	todo	
+LPBackEndImpl.FreeMediumModeChoices	Local_Printing	todo	
+LPBackEndImpl.ComposeMediumModeChoices	Local_Printing	todo	
+LPBackEndImpl.FreeColorChoices	Local_Printing	todo	
+LPBackEndImpl.ComposeColorChoices	Local_Printing	todo	
+LPBackEndImpl.FreeFeedChoices	Local_Printing	todo	
+LPBackEndImpl.ComposeFeedChoices	Local_Printing	todo	
+LPBackEndImpl.FreeManualFeedChoices	Local_Printing	todo	
+LPBackEndImpl.ComposeManualFeedChoices	Local_Printing	todo	
+LPBackEndImpl.FreeMediumChoices	Local_Printing	todo	
+LPBackEndImpl.ComposeMediumChoices	Local_Printing	todo	
+LPBackEndImpl.Print	Local_Printing	todo	
+LPBackEndImpl.CallProc	Local_Printing	todo	
+LPBackEndImpl.dummyCancelProc	Local_Printing	todo	
+LPBackEndImpl.CleanUp	Local_Printing	todo	
+LPBackEndImpl.ComposeSenderCredentialsVector	Local_Printing	todo	
+LPBackEndImpl.TranslateManualFeedMode	Local_Printing	todo	
+LPBackEndImpl.CheckNeutralNess	Local_Printing	todo	
+LPBackEndImpl.AttemptRetry	Local_Printing	todo	
+LPBackEndImpl.PostRetrySheet	Local_Printing	todo	
+LPBackEndImpl.RetryChoiceSheet	Local_Printing	todo	
+LPBackEndImpl.RetryMakeItems	Local_Printing	todo	
+LPBackEndImpl.RetryMenuItemsProc	Local_Printing	todo	
+LPBackEndImpl.UserHasConfirmed	Local_Printing	todo	
+LPBackEndImpl.ComposeMsg	Local_Printing	todo	
+LPBackEndImpl.ConvertCopySelectAndAppend	Local_Printing	todo	
+LPBackEndImpl.ConvertCreationDateAndAppend	Local_Printing	todo	
+LPBackEndImpl.ConvertMediaAndAppend	Local_Printing	todo	
+LPBackEndImpl.ConvertMediaSelectAndAppend	Local_Printing	todo	
+LPBackEndImpl.DisplayTRErrotMsg	Local_Printing	todo	
+LPBackEndImpl.StatusProc	Local_Printing	todo	
+LPBackEndImpl.FreeOptions	Local_Printing	todo	
+LPBackEndImpl.DefaultOptions	Local_Printing	todo	
+LPBackEndImpl.DimensionsDescription	Local_Printing	todo	
+LPBackEndImpl.PaperDescription	Local_Printing	todo	
+LPBackEndImpl.MediumDescription	Local_Printing	todo	
+LPBackEndImpl.OptionsDescription	Local_Printing	todo	
+LPBackEndImpl.CopyMove	Local_Printing	todo	
+LPBackEndImpl.Free	Local_Printing	todo	
+LPBackEndImpl.FreeAndDelete	Local_Printing	todo	
+LPBackEndImpl.DestroyProc	Local_Printing	todo	
+LPBackEndImpl.MinDimsChangeProc	Local_Printing	todo	
+LPBackEndImpl.AttemptingLogoffProc	Local_Printing	todo	
+LPBackEndImpl.LogoffProc	Local_Printing	todo	
+LPBackEndImpl.LogonProc	Local_Printing	todo	
+LPBackEndImpl.GetColorOptionValue	Local_Printing	todo	
+LPBackEndImpl.GetDefaultPrintOptions	Local_Printing	todo	
+LPInvocationImpl.LPInvocationImpl	Local_Printing	todo	
+LPInvocationImpl.VerifyLPIcon	Local_Printing	todo	
+LPInvocationImpl.DividerConvertProc	Local_Printing	todo	
+LPInvocationImpl.DividerGenericProc	Local_Printing	todo	
+LPInvocationImpl.ContaineeConvertProc	Local_Printing	todo	
+LPInvocationImpl.BasicPrintDescription	Local_Printing	todo	
+LPInvocationImpl.ContaineeGenericProc	Local_Printing	todo	
+LPInvocationImpl.CleanUp	Local_Printing	todo	
+LPInvocationImpl.ServiceAlive	Local_Printing	todo	
+LPInvocationImpl.BranchingOut	Local_Printing	todo	
+LPInvocationImpl.FreeData	Local_Printing	todo	
+LPInvocationImpl.NewFileTypeFreeProc	Local_Printing	todo	
+LPInvocationImpl.FreeNew	Local_Printing	todo	
+LPInvocationImpl.FreeAndDeleteNew	Local_Printing	todo	
+LPInvocationImpl.CopyMoveNew	Local_Printing	todo	
+LPInvocationImpl.UnRegisterMenuItem	Local_Printing	todo	
+LPInvocationImpl.RegisterMenuItem	Local_Printing	todo	
+LPInvocationImpl.MakeLPIconPopupMenu	Local_Printing	todo	
+LPInvocationImpl.SetContaineeImplementation	Local_Printing	todo	
+LPInvocationImpl.Init	Local_Printing	todo	
+PFMContainerMessagesFileImpl.PFMContainerMessagesFileImpl	Local_Printing	todo	
+PFMContainerMessagesFileImpl.GetHandle	Local_Printing	todo	
+PFMContainerMessagesFileImpl.RegisterMsgs	Local_Printing	todo	
+PFMFolderPSheetImpl.PFMFolderPSheetImpl	Local_Printing	todo	
+PFMFolderPSheetImpl.GetNameItem	Local_Printing	todo	
+PFMFolderPSheetImpl.MakePropertySheet	Local_Printing	todo	
+PFMFolderPSheetImpl.MakeItems	Local_Printing	todo	
+PFMFolderPSheetImpl.DoLayout	Local_Printing	todo	
+PFMFolderPSheetImpl.MenuItemProc	Local_Printing	todo	
+PFMFolderPSheetImpl.SortedChanged	Local_Printing	todo	
+PFMFolderPSheetImpl.ApplyAnyChanges	Local_Printing	todo	
+PFMFolderPSheetImpl.PostFormatProc	Local_Printing	todo	
+PFMFolderPSheetImpl.SetSortItemsVisibility	Local_Printing	todo	
+PFMFolderPSheetImpl.SetDefaults	Local_Printing	todo	
+NewContainerImpl.NewContainerImpl	Local_Printing	todo	
+NewContainerImpl.MakePFDirMenuItem	Local_Printing	todo	
+NewContainerImpl.CreateContainerWindow	Local_Printing	todo	
+NewContainerImpl.MakeDirMenuItem	Local_Printing	todo	
+NewContainerImpl.DirContainerMenuProc	Local_Printing	todo	
+NewContainerImpl.OpenDirContainer	Local_Printing	todo	
+NewContainerImpl.WhenWindowCloses	Local_Printing	todo	
+NewContainerImpl.RemoveItemFromHerald	Local_Printing	todo	
+NewContainerImpl.RegisterWithBackEnd	Local_Printing	todo	
+NewContainerShellImpl.NewContainerShellImpl	Local_Printing	todo	
+NewContainerShellImpl.Create	Local_Printing	todo	
+NewContainerShellImpl.CreateFgndShell	Local_Printing	todo	
+NewContainerShellImpl.DoMenuStuff	Local_Printing	todo	
+NewContainerShellImpl.SetDebugCommands	Local_Printing	todo	
+NewContainerShellImpl.MergeMenuArrays	Local_Printing	todo	
+NewContainerShellImpl.MyDestroyProc	Local_Printing	todo	
+NewContainerShellImpl.ContainerWidth	Local_Printing	todo	
+NewContainerShellImpl.DiscardProc	Local_Printing	todo	
+NewContainerShellImpl.MakeVisibleProc	Local_Printing	todo	
+NewContainerShellImpl.WaitIfNotGone	Local_Printing	todo	
+NewContainerShellImpl.MyCloseLegalProc	Local_Printing	todo	
+NewContainerShellImpl.MyEnumProc	Local_Printing	todo	
+NewContainerSourceImpl.NewContainerSourceImpl	Local_Printing	todo	
+NewContainerSourceImpl.CreateSource	Local_Printing	todo	
+NewContainerSourceImpl.PrivateActOn	Local_Printing	todo	
+NewContainerSourceImpl.PrivateCanYouTake	Local_Printing	todo	
+NewContainerSourceImpl.PrivateColumnCount	Local_Printing	todo	
+NewContainerSourceImpl.PrivateConvertItem	Local_Printing	todo	
+NewContainerSourceImpl.PrivateDeleteItems	Local_Printing	todo	
+NewContainerSourceImpl.PrivateGetLength	Local_Printing	todo	
+NewContainerSourceImpl.PrivateItemGeneric	Local_Printing	todo	
+NewContainerSourceImpl.PrivateStringOfItem	Local_Printing	todo	
+NewContainerSourceImpl.PrivateTake	Local_Printing	todo	
+NewContainerSourceImpl.MyItemDepth	Local_Printing	todo	
+NewContainerSourceImpl.MyFreeMark	Local_Printing	todo	
+NewContainerSourceImpl.MyGetGlobalChangeProc	Local_Printing	todo	
+NewContainerSourceImpl.MyIndexFromMark	Local_Printing	todo	
+NewContainerSourceImpl.MyIsBusy	Local_Printing	todo	
+NewContainerSourceImpl.MyMoveOrCreateMark	Local_Printing	todo	
+NewContainerSourceImpl.MySetBusy	Local_Printing	todo	
+NewContainerSourceImpl.MySetMark	Local_Printing	todo	
+NewContainerSourceImpl.MySetGlobalChangeProc	Local_Printing	todo	
+NewContainerSourceImpl.GetBWSSource	Local_Printing	todo	
+NewContainerSourceImpl.GetPFMSource	Local_Printing	todo	
+NewContainerSourceImpl.MakeControlledDirRec	Local_Printing	todo	
+NewContainerSourceImpl.EditDirectory	Local_Printing	todo	
+NewContainerSourceImpl.SaveDirectory	Local_Printing	todo	
+NewContainerSourceImpl.FindItemWithProc	Local_Printing	todo	
+NewContainerSourceImpl.PFMNotifyProc	Local_Printing	todo	
+NewContainerSourceImpl.OKToDelete	Local_Printing	todo	
+NewContainerSourceImpl.ChangeNameOfFileTaken	Local_Printing	todo	
+NewContainerSourceImpl.CheckIncomingFontFiles	Local_Printing	todo	
+NewContainerSourceImpl.DoActualCheck	Local_Printing	todo	
+NewContainerSourceImpl.FileTypeOK	Local_Printing	todo	
+NewContainerSourceImpl.IsFontFile	Local_Printing	todo	
+NewContainerSourceImpl.CheckIfDirClosed	Local_Printing	todo	
+NewContainerSourceImpl.ReviseFileName	Local_Printing	todo	
+NewContainerSourceImpl.ChangeFileName	Local_Printing	todo	
+NewContainerSourceImpl.SetBreakPage	Local_Printing	todo	
+NewContainerSourceImpl.IncludesBreakPage	Local_Printing	todo	
+NewContainerSourceImpl.CheckMoveOutBreakPage	Local_Printing	todo	
+NewContainerSourceImpl.IncludesDefaultFont	Local_Printing	todo	
+NewContainerSourceImpl.Init	Local_Printing	todo	
+PFMContainerClientImpl.PFMContainerClientImpl	Local_Printing	todo	
+PFMContainerClientImpl.Match	Local_Printing	todo	
+PFMContainerClientImpl.GetPattern	Local_Printing	todo	
+PFMContainerClientImpl.CheckForDefaultFont	Local_Printing	todo	
+PFMContainerClientImpl.CheckSection	Local_Printing	todo	
+PFMContainerClientImpl.SetDefaultFont	Local_Printing	todo	
+PFMContainerClientImpl.IsDefaultFont	Local_Printing	todo	
+PFMContainerClientImpl.GetFontOptionsFile	Local_Printing	todo	
+PFMContainerClientImpl.xstringCallBack	Local_Printing	todo	
+PFMServiceExpungeMessagesFileImpl.PFMServiceExpungeMessagesFileImpl	Printer_File_Manager	todo	
+PFMServiceExpungeMessagesFileImpl.GetHandle	Printer_File_Manager	todo	
+PFMServiceExpungeMessagesFileImpl.RegisterMsgs	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.PFMServiceExpungeImpl	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.OpenServiceProfile	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.CloseServiceProfile	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.DeleteServiceProfile	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.GetServiceName	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.GetName	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.GetServiceDesc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.GetDesc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.GetServiceKey	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.GetKey	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.ExpungePrintingVolume	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.ExpungeService	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.Cleanup	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.ExpungeServiceHelpProc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.UserSA	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.RegisterCommands	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.ConnectProc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.DisconnectProc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.DummyStatusProc	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.DestroyFakeService	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.SetupFakeService	Printer_File_Manager	todo	
+PFMServiceExpungeImpl.XM	Printer_File_Manager	todo	
+PrinterFileMgmtMessagesFileImpl.PrinterFileMgmtMessagesFileImpl	Printer_File_Manager	todo	
+PrinterFileMgmtMessagesFileImpl.GetHandle	Printer_File_Manager	todo	
+PrinterFileMgmtMessagesFileImpl.RegisterMsgs	Printer_File_Manager	todo	
+PrintingVolumeImpl.PrintingVolumeImpl	Printer_File_Manager	todo	
+PrintingVolumeImpl.GetSession	Printer_File_Manager	todo	
+PrintingVolumeImpl.OpenVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.InitVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.ConvertVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.ScavengeVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.DirectoryExists	Printer_File_Manager	todo	
+PrintingVolumeImpl.CreateUnixDir	Printer_File_Manager	todo	
+PrintingVolumeImpl.SetVolumeOpen	Printer_File_Manager	todo	
+PrintingVolumeImpl.ResetVolumeOpen	Printer_File_Manager	todo	
+PrintingVolumeImpl.QueryVolumeOpen	Printer_File_Manager	todo	
+PrintingVolumeImpl.GetPrintingVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.GetPrintingVolumePathString	Printer_File_Manager	todo	
+PrintingVolumeImpl.OpenPrintingVolumeRoot	Printer_File_Manager	todo	
+PrintingVolumeImpl.RepairPrintingVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.PostMessageInternal	Printer_File_Manager	todo	
+PrintingVolumeImpl.PostXReader	Printer_File_Manager	todo	
+PrintingVolumeImpl.ClearVolumeInitialized	Printer_File_Manager	todo	
+PrintingVolumeImpl.RestoreVolumeInitialized	Printer_File_Manager	todo	
+PrintingVolumeImpl.InitDirectoryNames	Printer_File_Manager	todo	
+PrintingVolumeImpl.ParentDir	Printer_File_Manager	todo	
+PrintingVolumeImpl.CheckADF	Printer_File_Manager	todo	
+PrintingVolumeImpl.GetDirectoryName	Printer_File_Manager	todo	
+PrintingVolumeImpl.GetTheName	Printer_File_Manager	todo	
+PrintingVolumeImpl.RemoveItemFromHerald	Printer_File_Manager	todo	
+PrintingVolumeImpl.ExpungePrintingVolume	Printer_File_Manager	todo	
+PrintingVolumeImpl.PFMExpungeProc	Printer_File_Manager	todo	
+PrintingVolumeImpl.RegisterExpungeInHerald	Printer_File_Manager	todo	
+PrintingVolumeImpl.InitializeVolume	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.PrinterFileMgmtImpl	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.ModuleInitialized	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.SetModuleInitialized	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.ResetModuleInitialized	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.GetPrintingVolumeService	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.CreatePrinterFileDirectory	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.SetPrinterFileFolderNames	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.CreatePrinterFileFolders	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.OpenPrinterFileDirectory	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.OpenPFDirInternal	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.OpenPrinterFileFolder	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.Available	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.InitializePFDir	Printer_File_Manager	todo	
+PrinterFileMgmtImpl.Cleanup	Printer_File_Manager	todo	
+PrinterFileClientImpl.PrinterFileClientImpl	Printer_File_Manager	todo	
+PrinterFileClientImpl.Register	Printer_File_Manager	todo	
+PrinterFileClientImpl.UnRegister	Printer_File_Manager	todo	
+PrinterFileClientImpl.RegisterNotifyProc	Printer_File_Manager	todo	
+PrinterFileClientImpl.IDFromName	Printer_File_Manager	todo	
+PrinterFileClientImpl.NameFromID	Printer_File_Manager	todo	
+PrinterFileClientImpl.NotifyClients	Printer_File_Manager	todo	
+PrinterFileClientImpl.ActiveID	Printer_File_Manager	todo	
+PrinterFileClientImpl.GetNextID	Printer_File_Manager	todo	
+PrinterFileClientImpl.ValidID	Printer_File_Manager	todo	
+PrinterFileClientImpl.ValidName	Printer_File_Manager	todo	
+PrinterFileClientImpl.FindClientByID	Printer_File_Manager	todo	
+PrinterFileClientImpl.FindClientByName	Printer_File_Manager	todo	
+PrinterFileClientImpl.SupportedDir	Printer_File_Manager	todo	
+PrinterFileClientImpl.FindNotifyProcForDir	Printer_File_Manager	todo	
+PrinterFileClientImpl.FreeClient	Printer_File_Manager	todo	
+PrinterFileClientImpl.FreeNotificationRecs	Printer_File_Manager	todo	
+PrinterFileClientImpl.InitClientModule	Printer_File_Manager	todo	
+PrinterFileClientImpl.InitLicensingTokens	Printer_File_Manager	todo	
+PrinterFileAccessImpl.PrinterFileAccessImpl	Printer_File_Manager	todo	
+PrinterFileAccessImpl.LockDir	Printer_File_Manager	todo	
+PrinterFileAccessImpl.UnlockDir	Printer_File_Manager	todo	
+PrinterFileAccessImpl.DirLocked	Printer_File_Manager	todo	
+PrinterFileAccessImpl.DirLockedInternal	Printer_File_Manager	todo	
+PrinterFileAccessImpl.DirStatus	Printer_File_Manager	todo	
+PrinterFileAccessImpl.DirStatusInternal	Printer_File_Manager	todo	
+PrinterFileAccessImpl.AcquireDirLock	Printer_File_Manager	todo	
+PrinterFileAccessImpl.ReleaseDirLock	Printer_File_Manager	todo	
+PrinterFileAccessImpl.LockAndDirMatch	Printer_File_Manager	todo	
+PrinterFileAccessImpl.ValidDir	Printer_File_Manager	todo	
+PrinterFileAccessImpl.ValidLock	Printer_File_Manager	todo	
+PrinterFileAccessImpl.InitAccessModule	Printer_File_Manager	todo	
+PrinterFileMgmtStartupImpl.PrinterFileMgmtStartupImpl	Printer_File_Manager	todo	
+FontFileNameImpl.FontFileNameImpl	Printer_File_Manager	todo	
+FontFileNameImpl.ReviseXS	Printer_File_Manager	todo	
+FontFileNameImpl.Revise	Printer_File_Manager	todo	
+FontFileNameImpl.IsFontFile	Printer_File_Manager	todo	
+FontFileNameImpl.ReviseFileName	Printer_File_Manager	todo	
+FontFileNameImpl.ChangeFileName	Printer_File_Manager	todo	
+FontFileNameImpl.DoesStringContainToken	Printer_File_Manager	todo	
+FontProductFactoringImpl.FontProductFactoringImpl	Printer_File_Manager	todo	
+FontProductFactoringImpl.CheckPFAndUniqueness	Printer_File_Manager	todo	
+FontProductFactoringImpl.SelectionPFOKAndUnique	Printer_File_Manager	todo	
+FontProductFactoringImpl.EnumerateFile	Printer_File_Manager	todo	
+FontProductFactoringImpl.MeetsPFReqs	Printer_File_Manager	todo	
+FontProductFactoringImpl.DoPFCheck	Printer_File_Manager	todo	
+FontProductFactoringImpl.UniqueInFontDir	Printer_File_Manager	todo	
+FontProductFactoringImpl.FileUniqueInDir	Printer_File_Manager	todo	
+FontProductFactoringImpl.Match	Printer_File_Manager	todo	
+FontProductFactoringImpl.IsFontFile	Printer_File_Manager	todo	
+FontProductFactoringImpl.GetPattern	Printer_File_Manager	todo	
+FontProductFactoringImpl.CheckForDefaultFont	Printer_File_Manager	todo	
+FontProductFactoringImpl.CheckSection	Printer_File_Manager	todo	
+FontProductFactoringImpl.SetDefaultFont	Printer_File_Manager	todo	
+FontProductFactoringImpl.IsDefaultFont	Printer_File_Manager	todo	
+FontProductFactoringImpl.GetFontOptionsFile	Printer_File_Manager	todo	
+FontProductFactoringImpl.xstringCallBack	Printer_File_Manager	todo	
+FontProductFactoringImpl.Init	Printer_File_Manager	todo	
+FontProductFactoringImpl.CountSections	Printer_File_Manager	todo	
+FontProductFactoringImpl.FillPFArray	Printer_File_Manager	todo	
+FontProductFactoringImpl.getVersion	Printer_File_Manager	todo	
+FontProductFactoringImpl.getFeatureName	Printer_File_Manager	todo	
+PrinterFileTypesImpl.PrinterFileTypesImpl	Printer_File_Manager	todo	
+PrinterFileTypesImpl.GetPrinterFileName	Printer_File_Manager	todo	
+PrinterFileTypesImpl.FreePrinterFileName	Printer_File_Manager	todo	
+PrinterFileTypesImpl.CheckPFFileType	Printer_File_Manager	todo	
+SparcPrinterDataImpl.SparcPrinterDataImpl	SparcPrinter_Option	todo	
+SparcPrinterDataImpl.InternalName	SparcPrinter_Option	todo	
+SparcPrinterDataImpl.PropertiesDBName	SparcPrinter_Option	todo	
+ControlAtomsImpl.ControlAtomsImpl	SparcPrinter_Option	todo	
+ControlDataImpl.ControlDataImpl	SparcPrinter_Option	todo	
+ControlDataImpl.ReleaseData	SparcPrinter_Option	todo	
+ControlDataImpl.AcquireData	SparcPrinter_Option	todo	
+ControlDataImpl.Msg	SparcPrinter_Option	todo	
+ControlDataImpl.MsgV	SparcPrinter_Option	todo	
+ControlDataImpl.PostPVError	SparcPrinter_Option	todo	
+ControlSubServiceImpl.ControlSubServiceImpl	SparcPrinter_Option	todo	
+ControlSubServiceImpl.AcquireSubServiceData	SparcPrinter_Option	todo	
+ControlSubServiceImpl.ReleaseSubServiceData	SparcPrinter_Option	todo	
+ControlSubServiceImpl.RegisterSubService	SparcPrinter_Option	todo	
+ControlSubServiceImpl.DeregisterSubService	SparcPrinter_Option	todo	
+IPErrorImpl.IPErrorImpl	SparcPrinter_Option	todo	
+IPErrorImpl.CopyParameter	SparcPrinter_Option	todo	
+IPErrorImpl.FreeParameter	SparcPrinter_Option	todo	
+IPErrorImpl.FreeLogEntryList	SparcPrinter_Option	todo	
+IPErrorImpl.Create	SparcPrinter_Option	todo	
+IPErrorImpl.Destroy	SparcPrinter_Option	todo	
+IPErrorImpl.Log	SparcPrinter_Option	todo	
+IPErrorImpl.List	SparcPrinter_Option	todo	
+IPErrorImpl.Count	SparcPrinter_Option	todo	
+IPErrorImpl.CodesAndCount	SparcPrinter_Option	todo	
+IPErrorImpl.FindCodesAndCountsAndTellCaller	SparcPrinter_Option	todo	
+IPErrorImpl.HighestErrorCopy	SparcPrinter_Option	todo	
+IPErrorImpl.HighestErrorPage	SparcPrinter_Option	todo	
+IPErrorImpl.TotalErrors	SparcPrinter_Option	todo	
+RenderingCodeImpl.RenderingCodeImpl	SparcPrinter_Option	todo	
+RenderingCodeImpl.StdConvertString	SparcPrinter_Option	todo	
+RenderingCodeImpl.AppendOutput	SparcPrinter_Option	todo	
+RenderingCodeImpl.SixteenBitCharCodes	SparcPrinter_Option	todo	
+RenderingCodeImpl.SixteenBitAccentLookUp	SparcPrinter_Option	todo	
+RenderingCodeImpl.CSSelectChar	SparcPrinter_Option	todo	
+RenderingCodeImpl.StdRendSets	SparcPrinter_Option	todo	
+RenderingCodeImpl.CharSet0	SparcPrinter_Option	todo	
+RenderingCodeImpl.AccentLookUp	SparcPrinter_Option	todo	
+RenderingCodeImpl.IntrmConvertString	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.EnvironmentFINDOPERATORsImpl	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.Initialize	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.RopeFromString	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.PushMesaString	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.PushString	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.FindCurrentTime	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.GetPrinterValue	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.EQFunc	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.XStringProc	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.GetInstructionValue	SparcPrinter_Option	todo	
+EnvironmentFINDOPERATORsImpl.Init	SparcPrinter_Option	todo	
+EnvironmentFINDCOLORsImpl.EnvironmentFINDCOLORsImpl	SparcPrinter_Option	todo	
+BreakPageMessagesImpl.BreakPageMessagesImpl	SparcPrinter_Option	todo	
+BreakPageMessagesImpl.GetHandle	SparcPrinter_Option	todo	
+BreakPageMessagesImpl.RegisterMsgs	SparcPrinter_Option	todo	
+BreakPageMessagesImpl.DeleteMessages	SparcPrinter_Option	todo	
+ErrorPageMessagesImpl.ErrorPageMessagesImpl	SparcPrinter_Option	todo	
+ErrorPageMessagesImpl.RegisterMsgs	SparcPrinter_Option	todo	
+ErrorPageMessagesImpl.MessageFromKey	SparcPrinter_Option	todo	
+ErrorPageMessagesImpl.BARF	SparcPrinter_Option	todo	
+ErrorPageMessagesImpl.GetHandle	SparcPrinter_Option	todo	
+IPErrorExtraImpl.IPErrorExtraImpl	SparcPrinter_Option	todo	
+IPErrorExtraImpl.ClassLimit	SparcPrinter_Option	todo	
+IPErrorPageImpl.IPErrorPageImpl	SparcPrinter_Option	todo	
+IPErrorPageImpl.ComputeTextParameters	SparcPrinter_Option	todo	
+IPErrorPageImpl.XStringProc	SparcPrinter_Option	todo	
+IPErrorPageImpl.StringToRope	SparcPrinter_Option	todo	
+IPErrorPageImpl.CreateZone	SparcPrinter_Option	todo	
+IPErrorPageImpl.CreatePageInformation	SparcPrinter_Option	todo	
+IPErrorPageImpl.CountProc	SparcPrinter_Option	todo	
+IPErrorPageImpl.DestroyPageInformation	SparcPrinter_Option	todo	
+IPErrorPageImpl.PrintALine	SparcPrinter_Option	todo	
+IPErrorPageImpl.XStringProc#2	SparcPrinter_Option	todo	
+IPErrorPageImpl.KeyFromAtom	SparcPrinter_Option	todo	
+IPErrorPageImpl.CreatePage	SparcPrinter_Option	todo	
+IPErrorPageImpl.DoSetMedium	SparcPrinter_Option	todo	
+IPErrorPageImpl.VerboseEnumerationProc	SparcPrinter_Option	todo	
+IPErrorPageImpl.TerseEnumerationProc	SparcPrinter_Option	todo	
+IPErrorPageImpl.NumberAsReaderBody	SparcPrinter_Option	todo	
+IPErrorPageImpl.EmitLine	SparcPrinter_Option	todo	
+IPErrorPageImpl.FreeStorage	SparcPrinter_Option	todo	
+IPErrorPageImpl.XStringProc#3	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.IPBitmapDecomposerImpl	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SetImageScaling	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ReleaseData	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.AcquireData	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Msg	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.DumpVector	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.RegisterZone	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.DeRegisterZone	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.InternalLogProc	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.GetPlateRecord	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.MediumNameToIPName	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.InputDefaults	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.PushValue	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.PushVector	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.PushSequence	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.PushProperty	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.InputInstructions	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.StoreCredentials	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ShowAuthError	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ShowCallError	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SatisfyRemoteSessionRequest	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Prescan	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.LogProc	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Log	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ResetLog	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.MediumForPlate	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ConvertScanMode	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ImageScale	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.CentreImage	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.CreateContext	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.DoPlate	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.nullLogProc	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.LogProc#2	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.CopyIPVector	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.InputBreakPageInstructions	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.DoBreakPage	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.LogProc#3	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.PagesPerCopy	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.GetErrorPageCount	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.DoErrorPage	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Close	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.CapableOfDoing	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.GetProperties	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.BackgroundSetDefaultFont	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SetDefaultFont	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SetProperties	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Command	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.RegisterClient	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.AddClient	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.WithdrawClient	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.RemoveClient	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SetRemoteDirectory	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SetupIOEDirectories	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.FontControllerError	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.FontControllerStatus	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.ReleaseFontsRequest	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.LockFonts	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.UnlockFonts	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.BitmapDecomposerGenesis	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Initialize	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.Expunge	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.RegisterPrinterProperties	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.GetNamedProfile	SparcPrinter_Option	todo	
+IPBitmapDecomposerImpl.SetPrinterProperties	SparcPrinter_Option	todo	
+IPBitmapInstructionsImpl.IPBitmapInstructionsImpl	SparcPrinter_Option	todo	
+IPBitmapInstructionsImpl.ValRecFromNumber	SparcPrinter_Option	todo	
+IPBitmapInstructionsImpl.TransformationFromAny	SparcPrinter_Option	todo	
+IPBitmapInstructionsImpl.SequenceFromVector	SparcPrinter_Option	todo	
+IPBitmapInstructionsImpl.GetInstructions	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.NSIOStreamOpsImpl	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.StreamFromFile	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.GetChar	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.BlockFromBlock	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.UnsafeGetBlock	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.EndOf	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.Backup	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.Flush	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.Reset	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.CloseStream	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.GetIndex	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.SetIndex	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.GetLength	SparcPrinter_Option	todo	
+NSIOStreamOpsImpl.Init	SparcPrinter_Option	todo	
+ControlIPAtomsImpl.ControlIPAtomsImpl	SparcPrinter_Option	todo	
+ControlIPDataImpl.ControlIPDataImpl	SparcPrinter_Option	todo	
+ControlIPOpsImpl.ControlIPOpsImpl	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SendStoppedMessageWhenFinished	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SendStoppedMessageIfStoppedElseSendReadyMessage	SparcPrinter_Option	todo	
+ControlIPOpsImpl.ResetReadyFlag	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SendReadyMessage	SparcPrinter_Option	todo	
+ControlIPOpsImpl.WaitForCancelToFinish	SparcPrinter_Option	todo	
+ControlIPOpsImpl.NotifyCancelFinished	SparcPrinter_Option	todo	
+ControlIPOpsImpl.NotifyStateChange	SparcPrinter_Option	todo	
+ControlIPOpsImpl.WaitForStateChange	SparcPrinter_Option	todo	
+ControlIPOpsImpl.ReleaseData	SparcPrinter_Option	todo	
+ControlIPOpsImpl.AcquireData	SparcPrinter_Option	todo	
+ControlIPOpsImpl.CancelJob	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SuspendJob	SparcPrinter_Option	todo	
+ControlIPOpsImpl.ResumeJob	SparcPrinter_Option	todo	
+ControlIPOpsImpl.Disable	SparcPrinter_Option	todo	
+ControlIPOpsImpl.Enable	SparcPrinter_Option	todo	
+ControlIPOpsImpl.Command	SparcPrinter_Option	todo	
+ControlIPOpsImpl.NotifyDecomposerOfMarkerProperties	SparcPrinter_Option	todo	
+ControlIPOpsImpl.Init	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SetResolutionsSupported	SparcPrinter_Option	todo	
+ControlIPOpsImpl.InitSubServiceProperties	SparcPrinter_Option	todo	
+ControlIPOpsImpl.TransmitStatus	SparcPrinter_Option	todo	
+ControlIPOpsImpl.TransmitJobStatus	SparcPrinter_Option	todo	
+ControlIPOpsImpl.NotifyJobDone	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SubServiceStopped	SparcPrinter_Option	todo	
+ControlIPOpsImpl.SubServiceStarted	SparcPrinter_Option	todo	
+ControlIPOpsImpl.ReadyNextJob	SparcPrinter_Option	todo	
+ControlIPOpsImpl.Expunge	SparcPrinter_Option	todo	
+ControlIPOpsImpl.Msg	SparcPrinter_Option	todo	
+ControlIPOpsImpl.MsgV	SparcPrinter_Option	todo	
+ControlIPOpsImpl.PostPVError	SparcPrinter_Option	todo	
+ControlIPPropertiesImpl.ControlIPPropertiesImpl	SparcPrinter_Option	todo	
+ControlIPPropertiesImpl.GetProperties	SparcPrinter_Option	todo	
+ControlIPPropertiesImpl.SetDefaultSubServiceProperties	SparcPrinter_Option	todo	
+ControlIPPropertiesImpl.FindProperty	SparcPrinter_Option	todo	
+ControlIPPropertiesImpl.SetProperties	SparcPrinter_Option	todo	
+ControlIPPropertiesImpl.DefaultMedium	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.ControlProcessIPJobImpl	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.DumpVector	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.CapableOfDoing	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.NotifyJobDone	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.BlockDeliveredProc	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.PlateDeliveredProc	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.MarkerLogProc	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.RecordMarkerProperties	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.SetResolution	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.CopyPageNumberFromBlockPlate	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.ZapMarkerBlock	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.MediumNameToIPName	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.FixMedium	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.FixDefaultMedium	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.ProcessJob	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.DoProcessJobSafetyNet	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.DoProcessJob	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.SendRequeueMessage	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.CancelledBeforeMarking	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.CancelledAfterMarking	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.TerminatedBeforeMarking	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.TerminatedAfterMarking	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.Terminated	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.ProcessMarkerRequestsAndCheckForCancel	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.LookupMediumEntry	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.MatchOtherWithMediumName	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.Cleanup	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.ProcessJobComment	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.RemoveSpaces	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.SubstituteMediumMessage	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.MergeBlocks	SparcPrinter_Option	todo	
+ControlProcessIPJobImpl.MergeDocBlocks	SparcPrinter_Option	todo	
+PrintingCoreDownloadImpl.PrintingCoreDownloadImpl	SparcPrinter_Option	todo	
+PrintingCoreDownloadImpl.DownloadFile	SparcPrinter_Option	todo	
+PrintingCoreDownloadImpl.GetFile	SparcPrinter_Option	todo	
+PrintingCoreDownloadImpl.xstringCallBack	SparcPrinter_Option	todo	
+PrinterOptionDownloadImpl.PrinterOptionDownloadImpl	SparcPrinter_Option	todo	
+PrinterOptionDownloadImpl.DownloadFile	SparcPrinter_Option	todo	
+PrinterOptionDownloadImpl.GetFile	SparcPrinter_Option	todo	
+PrinterOptionDownloadImpl.xstringCallBack	SparcPrinter_Option	todo	
+LoadRedFoxPrintMgrImpl.LoadRedFoxPrintMgrImpl	SparcPrinter_Option	todo	
+LoadRedFoxPrintMgrImpl.Init	SparcPrinter_Option	todo	
+LoadRedFoxPrintMgrImpl.GetDirectoryName	SparcPrinter_Option	todo	
+LoadRedFoxPrintMgrImpl.GetTheName	SparcPrinter_Option	todo	
+PSExecSparcMessagesFileImpl.PSExecSparcMessagesFileImpl	SparcPrinter_Option	todo	
+PSExecSparcMessagesFileImpl.GetHandle	SparcPrinter_Option	todo	
+PSExecSparcMessagesFileImpl.MSG	SparcPrinter_Option	todo	
+PSExecSparcMessagesFileImpl.InitMessageFile	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.PSExecSparcPrinterShowStatusImpl	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.DetermineFeedMode	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.DeterminePlexMode	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.DetermineSupportedMedia	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.CreatePaperTrayMsg	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.CreatePaperSizeMsg	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.DesiredPrecision	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.DetermineSupportedResolution	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.GetPrinterProperties	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.GetServiceID	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.InsertOperationalParms	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.InsertPrinterType	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.ShowStatusProc	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.TimeToRegister	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.Init	SparcPrinter_Option	todo	
+PSExecSparcPrinterShowStatusImpl.RegisterZones	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.PSExecSparcPrinterChangeParmsImpl	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.ChangeSparcPrinterParameters	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.Cleanup	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.GetCurrentFeedMode	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.GetCurrentResolutionChoice	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.SetProperties	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.SetPaperFeed	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.SetResolution	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.CreateSupportedResolutionChoices	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.GetServiceID	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.GetSparcPrinterProperties	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.HelpProc	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.RegisterCommand	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.MakeChoices	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.TimeToRegister	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.Initialize	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.Init	SparcPrinter_Option	todo	
+PSExecSparcPrinterChangeParmsImpl.RegisterZones	SparcPrinter_Option	todo	
+PSExecIPParmMessagesFileImpl.PSExecIPParmMessagesFileImpl	SparcPrinter_Option	todo	
+PSExecIPParmMessagesFileImpl.GetHandle	SparcPrinter_Option	todo	
+PSExecIPParmMessagesFileImpl.MSG	SparcPrinter_Option	todo	
+PSExecIPParmMessagesFileImpl.InitMessageFile	SparcPrinter_Option	todo	
+PSIPParametersImpl.PSIPParametersImpl	SparcPrinter_Option	todo	
+PSIPParametersImpl.CheckDefaultFontInstalled	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetCurrentFontList	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetFontDescription	SparcPrinter_Option	todo	
+PSIPParametersImpl.ChangeSystemParametersInternal	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetCurrentSvcIDAndSetProps	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetCurrentSysParms	SparcPrinter_Option	todo	
+PSIPParametersImpl.PruneByBuildingNew	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetDesiredSystemParameters	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetDefaultFontInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetDefaultMediumInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetBreakPageEnabledInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetBreakPageFreqInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetBreakPageFormatInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetBreakPageMediumInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetBreakPageMasterInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetErrorPageEnabledInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetErrorPageFormatInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetErrorPageMediumInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetWhichPFDirInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetRemoteDirectoryInfo	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetCurrentValuesPair	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetMediumName	SparcPrinter_Option	todo	
+PSIPParametersImpl.ReadBreakPageDir	SparcPrinter_Option	todo	
+PSIPParametersImpl.SetCredentialSession	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetCredentialSession	SparcPrinter_Option	todo	
+PSIPParametersImpl.MakeSequenceOfFilenamesTemp	SparcPrinter_Option	todo	
+PSIPParametersImpl.attrProc	SparcPrinter_Option	todo	
+PSIPParametersImpl.MakeDefaultSystemParameters	SparcPrinter_Option	todo	
+PSIPParametersImpl.GetServiceID	SparcPrinter_Option	todo	
+PSIPParametersImpl.RegisterZones	SparcPrinter_Option	todo	
+PSIPParametersImpl.Initialize	SparcPrinter_Option	todo	
+PSIPParametersImpl.InitX	SparcPrinter_Option	todo	
+PSIPParametersImpl.Init	SparcPrinter_Option	todo	
+PSIPParametersImpl.TimeToRegister	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.PSExecIPShowStatusImpl	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.CreatePaperSizeMsg	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.DesiredPrecision	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetAltRemoteDirInfo	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetBreakPageInfo	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetCredentialsInfo	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetErrorPageInfo	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetDefaultFontInfo	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetDefaultMediumInfo	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.GetServiceID	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.InsertOperationalParms	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.IPShowStatus	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.TimeToRegister	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.Init	SparcPrinter_Option	todo	
+PSExecIPShowStatusImpl.RegisterZones	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.PSExecChangeIPParmsImpl	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.CreateMediaName	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.ChangeIPParameters	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.Cleanup	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.CreateIdentity	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetCurrentFontList	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetFontDescription	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetMediumName	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetDescription	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetCurrentData	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.MakeSelectValuesAtom	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.PostAuthErrorMsg	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.PostEmptyPassword	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.StoreValues	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.VerifyFileDirectory	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.ComposeValidationMsg	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.proc	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.ConvertKeyToSequence	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.ConvertKeySequenceToKey	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.ConvertSessionToCardinal	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.ConvertCardinalToSession	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.DesiredPrecision	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.EmptyXName	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetCredentialKey	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetCredentialName	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetCredentialSession	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.HelpProc	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.RegisterCommand	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.SetCredentialSession	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.Initialize	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.TimeToRegister	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.WriteToProfile	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.Init	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.InitCredentials	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.Cleanup#2	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetCredName	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.GetKey	SparcPrinter_Option	todo	
+PSExecChangeIPParmsImpl.StoreProperties	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_Initialize	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_AttachShareMemory	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_CreateShmBuf	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_DetachShareMemory	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_OpenDriver	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_CloseDriver	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_StartJob	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_EndJob	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_Print	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_GetTrayInfo	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_SetPrinterMode	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_ProbePrinter	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_ReceivePtrMsg	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RF_SetRFVDHandlerDebug	SparcPrinter_Option	todo	
+RedFoxEngineImpl.SendMsgToPrinterManager	SparcPrinter_Option	todo	
+RedFoxEngineImpl.RedFoxEngineImpl	SparcPrinter_Option	todo	
+RedFoxEngineImpl.DebugMessage	SparcPrinter_Option	todo	
+RedFoxEngineImpl.DebugMessageNum	SparcPrinter_Option	todo	
+RedFoxEngineImpl.DebugMessageNum2	SparcPrinter_Option	todo	
+RedFoxEngineImpl.ReportError	SparcPrinter_Option	todo	
+RedFoxEngineImpl.DisableService	SparcPrinter_Option	todo	
+RedFoxEngineImpl.IncrementRefCount	SparcPrinter_Option	todo	
+RedFoxEngineImpl.DecrementRefCount	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FindFreeBuffer	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FindBitmap	SparcPrinter_Option	todo	
+RedFoxEngineImpl.OpenDriver	SparcPrinter_Option	todo	
+RedFoxEngineImpl.CloseDriver	SparcPrinter_Option	todo	
+RedFoxEngineImpl.SetEngineErrorArray	SparcPrinter_Option	todo	
+RedFoxEngineImpl.CheckError	SparcPrinter_Option	todo	
+RedFoxEngineImpl.ResetDrumOrToner	SparcPrinter_Option	todo	
+RedFoxEngineImpl.CheckMediumSubstitution	SparcPrinter_Option	todo	
+RedFoxEngineImpl.PrepareForPrint	SparcPrinter_Option	todo	
+RedFoxEngineImpl.ErrorHandler	SparcPrinter_Option	todo	
+RedFoxEngineImpl.ErrorRecovery	SparcPrinter_Option	todo	
+RedFoxEngineImpl.PrinterReadyHandler	SparcPrinter_Option	todo	
+RedFoxEngineImpl.AddPrintQElement	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FreePrintedQElement	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FreeAllPrintQ	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FreeAllPrintedQ	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FreeAllBuffers	SparcPrinter_Option	todo	
+RedFoxEngineImpl.MovePrintQtoPrintedQ	SparcPrinter_Option	todo	
+RedFoxEngineImpl.MoveAllPrintedQtoPrintQ	SparcPrinter_Option	todo	
+RedFoxEngineImpl.AddPrinterEventQElement	SparcPrinter_Option	todo	
+RedFoxEngineImpl.GetPrinterEventQElement	SparcPrinter_Option	todo	
+RedFoxEngineImpl.WaitForPageAndPrinterReady	SparcPrinter_Option	todo	
+RedFoxEngineImpl.BroadcastPrinterReady	SparcPrinter_Option	todo	
+RedFoxEngineImpl.NotifySlowPrintReady	SparcPrinter_Option	todo	
+RedFoxEngineImpl.NotifyCheckPrinterIdle	SparcPrinter_Option	todo	
+RedFoxEngineImpl.WaitForWakeWatcher	SparcPrinter_Option	todo	
+RedFoxEngineImpl.NotifyWakeWatcher	SparcPrinter_Option	todo	
+RedFoxEngineImpl.ReleaseStateLock	SparcPrinter_Option	todo	
+RedFoxEngineImpl.AcquireStateLock	SparcPrinter_Option	todo	
+RedFoxEngineImpl.WaitForPrinterEvent	SparcPrinter_Option	todo	
+RedFoxEngineImpl.PrintLoop	SparcPrinter_Option	todo	
+RedFoxEngineImpl.MessageReceiveLoop	SparcPrinter_Option	todo	
+RedFoxEngineImpl.EventsProcessLoop	SparcPrinter_Option	todo	
+RedFoxEngineImpl.WatcherProcessLoop	SparcPrinter_Option	todo	
+RedFoxEngineImpl.Initialize	SparcPrinter_Option	todo	
+RedFoxEngineImpl.Cleanup	SparcPrinter_Option	todo	
+RedFoxEngineImpl.StartJob	SparcPrinter_Option	todo	
+RedFoxEngineImpl.GetPlateSequence	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FreePlateSequence	SparcPrinter_Option	todo	
+RedFoxEngineImpl.WaitForBuffer	SparcPrinter_Option	todo	
+RedFoxEngineImpl.WaitForEngineIdle	SparcPrinter_Option	todo	
+RedFoxEngineImpl.GetBitmapBuffer	SparcPrinter_Option	todo	
+RedFoxEngineImpl.Print	SparcPrinter_Option	todo	
+RedFoxEngineImpl.PrintEmptyPlate	SparcPrinter_Option	todo	
+RedFoxEngineImpl.FreeBitmapBuffer	SparcPrinter_Option	todo	
+RedFoxEngineImpl.Flush	SparcPrinter_Option	todo	
+RedFoxEngineImpl.Cancel	SparcPrinter_Option	todo	
+RedFoxEngineImpl.EndJob	SparcPrinter_Option	todo	
+RedFoxEngineImpl.Command	SparcPrinter_Option	todo	
+RedFoxEngineImpl.GetEngineProperties	SparcPrinter_Option	todo	
+RedFoxEngineImpl.ResumePrintQueue	SparcPrinter_Option	todo	
+RedFoxEngineImpl.SetEngineProperties	SparcPrinter_Option	todo	
+RedFoxEngineImpl.DeleteEngineProperties	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.RedFoxEnginePropsImpl	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.ReplacePropsCache	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.CopyPropsCache	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.GetCurrentMedia	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.DebugMessage	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.CreateSequence	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.DestroySequence	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.SetValue	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.CheckMediumMatch	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.CheckMediumName	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.SetCurrentMedia	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.SetCurrentMediaToDefault	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.SetAllToDefault	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.GetMediumFromMD	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.FindTrayForMD	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.MDFromTrayInternal	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.GetDeviceDimensions	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.BitmapFromTrayInternal	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.BitmapFromDimensions	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.IntializePropsCache	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.Cleanup	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.InitializePrinterProfileValues	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.Cleanup#2	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.Initialize	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.UpdateProperties	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.CleanUp	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.GetProperties	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.SetProperties	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.CleanUp#2	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.DeleteProperties	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.GetTrayFromMedium	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.BitmapFromTray	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.MDFromTray	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.ResolvePropertyPrecedence	SparcPrinter_Option	todo	
+RedFoxEnginePropsImpl.SetMarkerStatus	SparcPrinter_Option	todo	
+MediumOpsImpl.MediumOpsImpl	SparcPrinter_Option	todo	
+MediumOpsImpl.IsKnownMedium	SparcPrinter_Option	todo	
+MediumOpsImpl.CreateMDFromMedium	SparcPrinter_Option	todo	
+MediumOpsImpl.CreateMDFromMediumName	SparcPrinter_Option	todo	
+MediumOpsImpl.DimensionsFromMD	SparcPrinter_Option	todo	
+MediumOpsImpl.DimensionsFromMedium	SparcPrinter_Option	todo	
+MediumOpsImpl.DimensionsFromMediumName	SparcPrinter_Option	todo	
+MediumOpsImpl.MediumFromMediumName	SparcPrinter_Option	todo	
+MediumOpsImpl.MediumNameFromMedium	SparcPrinter_Option	todo	
+MediumOpsImpl.EquivalentMedium	SparcPrinter_Option	todo	
+MediumOpsImpl.EquivalentMediumNames	SparcPrinter_Option	todo	
+MediumOpsImpl.Init	SparcPrinter_Option	todo	
+MediumOpsImpl.StuffIt	SparcPrinter_Option	todo	
+RedFoxPlateSequenceImpl.RedFoxPlateSequenceImpl	SparcPrinter_Option	todo	
+RedFoxPlateSequenceImpl.GetPlateSequence	SparcPrinter_Option	todo	
+RedFoxPlateSequenceImpl.CreateSimplexSequence	SparcPrinter_Option	todo	
+RedFoxPlateSequenceImpl.RecoverySimplexPlate	SparcPrinter_Option	todo	
+RedFoxPlateSequenceImpl.FreePlateSequence	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.RedFoxVideoDriverImpl	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.Initialize	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.CreateShmBuf	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.AttachShareMemory	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.DetachShareMemory	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.OpenDriver	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.CloseDriver	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.StartJob	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.EndJob	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.Print	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.GetTrayInfo	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.SetPrinterMode	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.ProbePrinter	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.ReceivePtrMsg	SparcPrinter_Option	todo	
+RedFoxVideoDriverImpl.SetRFVDHandlerDebug	SparcPrinter_Option	todo	
+RedFoxEngineProfileImpl.RedFoxEngineProfileImpl	SparcPrinter_Option	todo	
+RedFoxEngineProfileImpl.Init	SparcPrinter_Option	todo	
+ControlOpsImpl.ControlOpsImpl	SparcPrinter_Option	todo	
+ControlOpsImpl.GetServiceName	SparcPrinter_Option	todo	
+ControlOpsImpl.BARF	SparcPrinter_Option	todo	
+ControlOpsImpl.InitSubServices	SparcPrinter_Option	todo	
+ControlOpsImpl.Init	SparcPrinter_Option	todo	
+ControlOpsImpl.InitServiceProperties	SparcPrinter_Option	todo	
+ControlOpsImpl.CapableOfDoing	SparcPrinter_Option	todo	
+ControlOpsImpl.ProcessJob	SparcPrinter_Option	todo	
+ControlOpsImpl.ReadyNextJob	SparcPrinter_Option	todo	
+ControlOpsImpl.SubServiceStarted	SparcPrinter_Option	todo	
+ControlOpsImpl.StartService	SparcPrinter_Option	todo	
+ControlOpsImpl.StopServiceNOW	SparcPrinter_Option	todo	
+ControlOpsImpl.SubServiceStopped	SparcPrinter_Option	todo	
+ControlOpsImpl.StopService	SparcPrinter_Option	todo	
+ControlOpsImpl.Expunge	SparcPrinter_Option	todo	
+ControlOpsImpl.CancelJob	SparcPrinter_Option	todo	
+ControlOpsImpl.SuspendJob	SparcPrinter_Option	todo	
+ControlOpsImpl.ResumeJob	SparcPrinter_Option	todo	
+ControlOpsImpl.Command	SparcPrinter_Option	todo	
+ControlPropertiesImpl.ControlPropertiesImpl	SparcPrinter_Option	todo	
+ControlPropertiesImpl.ProcessStatus	SparcPrinter_Option	todo	
+ControlPropertiesImpl.GetPropertyProc	SparcPrinter_Option	todo	
+ControlPropertiesImpl.SetDefaultServiceProperties	SparcPrinter_Option	todo	
+ControlPropertiesImpl.FindProperty	SparcPrinter_Option	todo	
+ControlPropertiesImpl.SetPropertyProc	SparcPrinter_Option	todo	
+ControlOpsMessagesImpl.ControlOpsMessagesImpl	SparcPrinter_Option	todo	
+ControlOpsMessagesImpl.GetHandle	SparcPrinter_Option	todo	
+ControlOpsMessagesImpl.RegisterMsgs	SparcPrinter_Option	todo	
+ControlOpsMessagesImpl.DeleteMessages	SparcPrinter_Option	todo	
+ControlOpsMessagesImpl.Init	SparcPrinter_Option	todo	
+BitmapMarkerImpl.BitmapMarkerImpl	SparcPrinter_Option	todo	
+BitmapMarkerImpl.NotifyStateChange	SparcPrinter_Option	todo	
+BitmapMarkerImpl.WaitForStateChange	SparcPrinter_Option	todo	
+BitmapMarkerImpl.NotifyDataAvailable	SparcPrinter_Option	todo	
+BitmapMarkerImpl.WaitForDataAvailability	SparcPrinter_Option	todo	
+BitmapMarkerImpl.InitializeAtomValues	SparcPrinter_Option	todo	
+BitmapMarkerImpl.NotifyQueueAvailable	SparcPrinter_Option	todo	
+BitmapMarkerImpl.WaitForQueueAvailability	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Msg	SparcPrinter_Option	todo	
+BitmapMarkerImpl.MsgInt	SparcPrinter_Option	todo	
+BitmapMarkerImpl.AdjustPlateSeqPosition	SparcPrinter_Option	todo	
+BitmapMarkerImpl.IncrementPlate	SparcPrinter_Option	todo	
+BitmapMarkerImpl.AdjustBlockPosition	SparcPrinter_Option	todo	
+BitmapMarkerImpl.IncrementPagesDelivered	SparcPrinter_Option	todo	
+BitmapMarkerImpl.LocalLogProc	SparcPrinter_Option	todo	
+BitmapMarkerImpl.StartJob	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Enqueue	SparcPrinter_Option	todo	
+BitmapMarkerImpl.StartRandomBlock	SparcPrinter_Option	todo	
+BitmapMarkerImpl.StartSequentialBlock	SparcPrinter_Option	todo	
+BitmapMarkerImpl.EndSequentialBlock	SparcPrinter_Option	todo	
+BitmapMarkerImpl.SelectNextPlate	SparcPrinter_Option	todo	
+BitmapMarkerImpl.GetNextPlate	SparcPrinter_Option	todo	
+BitmapMarkerImpl.GetBuffer	SparcPrinter_Option	todo	
+BitmapMarkerImpl.DoPlate	SparcPrinter_Option	todo	
+BitmapMarkerImpl.DoEmptyPlate	SparcPrinter_Option	todo	
+BitmapMarkerImpl.DoPlateProc	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Suspend	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Flush	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Resume	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Cancel	SparcPrinter_Option	todo	
+BitmapMarkerImpl.EndJob	SparcPrinter_Option	todo	
+BitmapMarkerImpl.CurrentMarkerHandle	SparcPrinter_Option	todo	
+BitmapMarkerImpl.CapableOfDoing	SparcPrinter_Option	todo	
+BitmapMarkerImpl.GetProperties	SparcPrinter_Option	todo	
+BitmapMarkerImpl.SetProperties	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Command	SparcPrinter_Option	todo	
+BitmapMarkerImpl.AddClient	SparcPrinter_Option	todo	
+BitmapMarkerImpl.RemoveClient	SparcPrinter_Option	todo	
+BitmapMarkerImpl.EngineStatusProc	SparcPrinter_Option	todo	
+BitmapMarkerImpl.PageRecoveryProc	SparcPrinter_Option	todo	
+BitmapMarkerImpl.EnginePropertiesChangeProc	SparcPrinter_Option	todo	
+BitmapMarkerImpl.EnginePageDeliveredProc	SparcPrinter_Option	todo	
+BitmapMarkerImpl.Initialize	SparcPrinter_Option	todo	

@@ -161,9 +161,16 @@ impl Document {
     }
 }
 
+/// The place behind every other document: SDS 14's
+/// `PrintQueueImpl.GetPosition` puts a document that joins the queue, takes
+/// another priority, is released or is put back after the last one of its
+/// own priority.
+const LAST_PLACE: &str = "(SELECT COALESCE(MAX(place), 0) + 1 FROM documents)";
+
 /// A document's priority, higher printing first: Printing's priorityHint
 /// gives the middle three, an enabled user the outer two (Change Job
-/// Priority).
+/// Priority), and one put back in the queue while it was printed takes
+/// "System Higher", so it is printed next.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Priority {
     SaLow = -1,
@@ -172,9 +179,11 @@ pub enum Priority {
     Normal = 1,
     High = 2,
     SaHigh = 3,
+    SystemHigher = 4,
 }
 
 impl Priority {
+    /// Those an enabled user may give a document.
     pub const ALL: [Priority; 5] = [Priority::SaLow, Priority::Low, Priority::Normal, Priority::High, Priority::SaHigh];
     /// Those a user may give their own documents.
     pub const USER: [Priority; 3] = [Priority::Low, Priority::Normal, Priority::High];
@@ -186,6 +195,7 @@ impl Priority {
             Priority::Normal => "Normal",
             Priority::High => "High",
             Priority::SaHigh => "SAHigh",
+            Priority::SystemHigher => "System Higher",
         }
     }
 
@@ -199,6 +209,7 @@ impl Priority {
             0 => Priority::Low,
             2 => Priority::High,
             3 => Priority::SaHigh,
+            4 => Priority::SystemHigher,
             _ => Priority::Normal,
         }
     }
@@ -349,7 +360,7 @@ impl Target {
 }
 
 /// The columns added since the tables were first made.
-const ADDED: [(&str, &str, &str); 24] = [
+const ADDED: [(&str, &str, &str); 25] = [
     ("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"),
     ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"),
     ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"),
@@ -374,6 +385,7 @@ const ADDED: [(&str, &str, &str); 24] = [
     ("documents", "staple", "INTEGER NOT NULL DEFAULT 0"),
     ("documents", "two_sided", "INTEGER NOT NULL DEFAULT 0"),
     ("documents", "paper", "TEXT NOT NULL DEFAULT ''"),
+    ("documents", "place", "INTEGER NOT NULL DEFAULT 0"),
 ];
 
 /// The Print Service's words for a paper size: "8.5\" x 11\"".
@@ -440,8 +452,10 @@ impl Spooler {
             }
         }
         let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), encrypted: Mutex::default(), sealer, clock_offset: AtomicI64::new(0) });
-        // A document found in progress at restart is tried once more; one
-        // found in progress again is aborted.
+        // A document found in progress at restart is tried once more, before
+        // the others, and one with a release key waits to be released again;
+        // one found in progress again is aborted (SDS 14
+        // `PrintQueueImpl.Initialize`).
         let found: Vec<(i64, String, bool)> = {
             let c = s.db.lock();
             let mut q = c.prepare("SELECT id, printer, retried FROM documents WHERE status = 1")?;
@@ -453,7 +467,7 @@ impl Spooler {
                 s.db.lock().execute("UPDATE documents SET status = 6, message = 'Purged at recovery' WHERE id = ?1", [id])?;
                 s.count(&printer, Stat::PurgedAtRecovery);
             } else {
-                s.db.lock().execute("UPDATE documents SET status = 0, retried = 1 WHERE id = ?1", [id])?;
+                s.db.lock().execute(&format!("UPDATE documents SET status = CASE release_key WHEN 65535 THEN 0 ELSE 8 END, priority = CASE release_key WHEN 65535 THEN 4 ELSE priority END, place = {LAST_PLACE}, retried = 1 WHERE id = ?1"), [id])?;
                 s.count(&printer, Stat::RecoveryRetries);
             }
         }
@@ -685,10 +699,11 @@ impl Spooler {
     }
 
     /// Stop printing without letting the document in hand finish: it goes
-    /// back in the queue.
+    /// back in the queue, before the others (SDS 14
+    /// `JCStatusHandlerImpl.JobDoneReport`).
     pub fn stop_printing_now(&self, name: &str, by: Switch) -> Result<()> {
         self.set_printing(name, &by)?;
-        self.db.lock().execute("UPDATE documents SET status = 0 WHERE printer = ?1 AND status = 1 AND sender <> ?2", [name, TEST_PATTERN])?;
+        self.db.lock().execute(&format!("UPDATE documents SET status = 0, priority = 4, place = {LAST_PLACE} WHERE printer = ?1 AND status = 1 AND sender <> ?2"), [name, TEST_PATTERN])?;
         Ok(())
     }
 
@@ -735,14 +750,20 @@ impl Spooler {
         Ok(c.query_row(&format!("SELECT {} FROM documents WHERE id = ?1", Self::COLUMNS), [id], Self::row).optional()?)
     }
 
-    /// A printer's documents, oldest first: the queue (pending and in
-    /// progress) or, with `done`, the newest finished too.
+    /// A printer's documents: its queue in the order it is printed (what is
+    /// in progress, what waits, what is held), or, with `done`, the newest
+    /// finished too, oldest first.
     pub fn documents(&self, printer: &str, done: bool) -> Result<Vec<Document>> {
         let c = self.db.lock();
         let filter = if done { "" } else { "AND status IN (0, 1, 8)" };
         let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE printer = ?1 {filter} ORDER BY id DESC LIMIT ?2", Self::COLUMNS))?;
         let mut v: Vec<Document> = q.query_map(params![printer, HISTORY], Self::row)?.collect::<std::result::Result<_, _>>()?;
         v.reverse();
+        if !done {
+            let mut q = c.prepare("SELECT id FROM documents WHERE printer = ?1 AND status IN (0, 1, 8) ORDER BY CASE status WHEN 1 THEN 0 WHEN 0 THEN 1 ELSE 2 END, priority DESC, place, id")?;
+            let order: Vec<i64> = q.query_map([printer], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+            v.sort_by_key(|d| order.iter().position(|id| *id == d.id));
+        }
         Ok(v)
     }
 
@@ -769,7 +790,7 @@ impl Spooler {
             let mut c = self.db.lock();
             let t = c.transaction()?;
             t.execute(
-                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16)",
+                &format!("INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, place) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16, {LAST_PLACE})"),
                 params![
                     printer,
                     name,
@@ -809,7 +830,7 @@ impl Spooler {
         if d.options.release_key != Some(crate::xns::authentication::hash(password)) {
             return Ok(Release::WrongPassword);
         }
-        self.db.lock().execute("UPDATE documents SET status = 0 WHERE id = ?1 AND status = 8", [id])?;
+        self.db.lock().execute(&format!("UPDATE documents SET status = 0, place = {LAST_PLACE} WHERE id = ?1 AND status = 8"), [id])?;
         self.kick();
         Ok(Release::Released)
     }
@@ -838,10 +859,10 @@ impl Spooler {
         Ok(true)
     }
 
-    /// Give a queued document another priority; false if it is no longer
-    /// waiting.
+    /// Give a queued document another priority, after the others that have
+    /// it; false if it is no longer waiting.
     pub fn set_priority(&self, id: i64, p: Priority) -> Result<bool> {
-        Ok(self.db.lock().execute("UPDATE documents SET priority = ?2 WHERE id = ?1 AND status IN (0, 8)", params![id, p as i64])? > 0)
+        Ok(self.db.lock().execute(&format!("UPDATE documents SET priority = ?2, place = CASE priority WHEN ?2 THEN place ELSE {LAST_PLACE} END WHERE id = ?1 AND status IN (0, 8)"), params![id, p as i64])? > 0)
     }
 
     fn set_status(&self, id: i64, s: Status, message: &str, pages: u32) -> Result<()> {
@@ -1019,7 +1040,7 @@ impl Spooler {
     fn next(&self) -> Option<Document> {
         let printing: Vec<String> = self.printers().ok()?.into_iter().filter(|p| p.printing == Switch::Started).map(|p| p.name).collect();
         let c = self.db.lock();
-        let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE status = 0 ORDER BY priority DESC, id", Self::COLUMNS)).ok()?;
+        let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE status = 0 ORDER BY priority DESC, place, id", Self::COLUMNS)).ok()?;
         let v: Vec<Document> = q.query_map([], Self::row).ok()?.flatten().collect();
         v.into_iter().find(|d| printing.iter().any(|p| p.eq_ignore_ascii_case(&d.printer)))
     }

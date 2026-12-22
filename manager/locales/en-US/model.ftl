@@ -81,3 +81,4 @@ model-priority-low = Low
 model-priority-normal = Normal
 model-priority-high = High
 model-priority-sa-high = SAHigh
+model-priority-system-higher = System Higher

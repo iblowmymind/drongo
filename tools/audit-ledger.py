@@ -242,6 +242,14 @@ def scan(ref):
             return ('todo', f'module {s}: {note}' if s else '')
         keep('gvds-' + name, [(n, ','.join(c)) for n, c in merge(units)], seed)
 
+    # GVX's own printing, which is not one of the Distributed Services: the print queue and job
+    # control (`pr14core`, objects cut from the Printing CD's core) and its three applications.
+    units, printing = {}, os.path.join(ref, 'gvds', 'pr14in')
+    for app in ['core'] + sorted(os.listdir(printing)):
+        d = os.path.join(ref, 'gvds', 'pr14core') if app == 'core' else os.path.join(printing, app)
+        units[app] = [(clean(n), p) for o in sorted(os.listdir(d)) if o.endswith('.o') for n, p in by_module(elf_functions(os.path.join(d, o)))]
+    keep('gvx-printing', [(n, ','.join(c)) for n, c in merge(units)], lambda fn: ('todo', ''))
+
     for area, programs in UNIX.items():
         units = {}
         for release, root, reader in (('', 'sds14/installdir.Solaris', elf_functions), ('sds12:', 'sds12/installdir', aout_functions)):

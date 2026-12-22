@@ -557,9 +557,13 @@ pub enum Priority {
     High,
     #[serde(rename = "SAHigh")]
     SaHigh,
+    /// Of a document put back in the queue while it was printed.
+    #[serde(rename = "System Higher")]
+    SystemHigher,
 }
 
 impl Priority {
+    /// Those a document may be given.
     pub const ALL: [Priority; 5] = [Priority::SaHigh, Priority::High, Priority::Normal, Priority::Low, Priority::SaLow];
 
     pub fn text(self) -> String {
@@ -569,6 +573,7 @@ impl Priority {
             Priority::Normal => t!("model-priority-normal"),
             Priority::High => t!("model-priority-high"),
             Priority::SaHigh => t!("model-priority-sa-high"),
+            Priority::SystemHigher => t!("model-priority-system-higher"),
         }
     }
 }

@@ -462,6 +462,32 @@ fn a_waiting_document_takes_another_priority_and_only_a_finished_one_is_deleted(
 }
 
 #[test]
+fn a_document_joins_its_priority_behind_the_others_and_an_interrupted_one_is_next() {
+    let s = set("place", |_| {});
+    let key = crate::xns::authentication::hash("sesame");
+    let held = queued(&s, "Held", &Options { release_key: Some(key), ..Options::default() });
+    let raised = queued(&s, "Raised", &Options { priority: Priority::Low, ..Options::default() });
+    let plain = queued(&s, "Plain", &Options::default());
+    let high = queued(&s, "High", &Options { priority: Priority::High, ..Options::default() });
+    let order = |s: &Spooler| s.documents(P, false).unwrap().iter().map(|d| d.id).collect::<Vec<_>>();
+    assert_eq!(order(&s), [high, plain, raised, held]);
+    s.set_priority(raised, Priority::Normal).unwrap();
+    assert_eq!(s.release(held, "sesame").unwrap(), Release::Released);
+    assert_eq!(order(&s), [high, plain, raised, held], "each behind those that had the priority before it");
+    // Printing stops with a normal document in hand.
+    s.set_status(plain, Status::InProgress, "", 0).unwrap();
+    s.stop_printing_now(P, Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
+    assert_eq!(order(&s), [plain, high, raised, held]);
+    assert_eq!(s.document(plain).unwrap().unwrap().options.priority.text(), "System Higher");
+    // The server stops with a released one in hand: it is held again.
+    s.set_status(held, Status::InProgress, "", 0).unwrap();
+    let root = s.root.clone();
+    drop(s);
+    let s = Spooler::open(&root, sealer()).unwrap();
+    assert_eq!(s.document(held).unwrap().unwrap().status, Status::Held);
+}
+
+#[test]
 fn pages_of_every_copy_are_counted_and_a_reset_leaves_the_total() {
     let s = set("pages", |_| {});
     assert_eq!(s.statistics_reset(P), None);
