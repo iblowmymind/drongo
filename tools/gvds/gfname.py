@@ -32,8 +32,10 @@ for i, r in enumerate(rel):
             sn = secname(ps)
             if sn == '.data' and p['r_addend'] in gfs and gf is None:
                 gf = gfs[p['r_addend']]
-            if sn == '.data1' and mod is None:
-                mod = cstr(f.get_section_by_name('.data1'), p['r_addend'])
+            # SDS 14 keeps the name in .data1, SDS 12 in .data among other strings
+            if sn in ('.data', '.data1') and mod is None and not (sn == '.data' and p['r_addend'] in gfs):
+                name = cstr(f.get_section_by_name(sn), p['r_addend'])
+                mod = name if name.isidentifier() and name.isascii() else None
         if gf is not None and mod:
             names[gf] = 'GF_' + ''.join(c if c.isalnum() else '_' for c in mod)
 

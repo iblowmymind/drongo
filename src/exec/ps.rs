@@ -5,8 +5,10 @@
 
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
+use crate::chs::{property::PRINT_SERVICE, Name};
 use crate::print::interpress::font::font_files;
 use crate::print::spooler::{Banner, Model, Power, Printer, Stat, Status, Switch};
+use crate::xns::service_description;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::Print), access, when: super::always, run }
@@ -486,8 +488,8 @@ fn choose_model(s: &mut Session, p: &Printer) -> Outcome {
     if let Err(e) = s.server.spool.set_model(&p.name, m) {
         return s.say(&format!("Problem: {e}")).map_err(Stop::from);
     }
-    let server = crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default());
-    let _ = crate::xns::set_print_color(&s.server.chs, &crate::chs::Name::parse(&p.name, &server), m.has_color());
+    let server = Name::parse(&s.server.name(), &Name::default());
+    let _ = crate::xns::set_print_color(&s.server.chs, &Name::parse(&p.name, &server), m.has_color());
     s.say(&format!("Printer: {}", m.text())).map_err(Stop::from)
 }
 
@@ -548,6 +550,11 @@ fn rename_print_service(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let new = s.server.qualify(&typed);
+    // SDS 14 `PSExecAImpl.RenameService` says so too, before anything is changed.
+    let (old, entry) = (Name::parse(&p.name, &Name::default()), Name::parse(&new, &Name::default()));
+    if old.same(&entry) {
+        return s.say("The new service name is the same as the current name.  Rename Print Service is aborted.").map_err(Stop::from);
+    }
     if !s.confirm(&format!("Rename {} to {new}?", p.name))? {
         return Ok(());
     }
@@ -556,11 +563,11 @@ fn rename_print_service(s: &mut Session) -> Outcome {
         Ok(false) => return s.say(&format!("{new} already exists.")).map_err(Stop::from),
         Err(e) => return s.say(&format!("Problem: {e}")).map_err(Stop::from),
     }
-    // The old name leaves the Clearinghouse; the new one is registered
-    // when the service starts.
-    let old = crate::chs::Name::parse(&p.name, &crate::chs::Name::default());
-    if s.server.chs.retrieve_item(&old, crate::chs::property::PRINT_SERVICE).is_ok() && !old.same(&crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default())) {
-        let _ = s.server.chs.delete_object(&old);
+    // The old name leaves the Clearinghouse and the new one takes its
+    // description; its address is entered when the service starts.
+    if let Some(description) = service_description(&s.server.chs, &old, PRINT_SERVICE) {
+        super::selfreg::delete(&s.server, &old, PRINT_SERVICE);
+        describe(s, &entry, &description)?;
     }
     s.say("Done.").map_err(Stop::from)
 }
@@ -580,8 +587,8 @@ fn set_target(s: &mut Session) -> Outcome {
         Some((net, host)) => (String::new(), net, host),
         None => {
             // A bare name is in the Print Service's domain and organization.
-            let n = crate::chs::Name::parse(typed.trim(), &crate::chs::Name::parse(&p.name, &crate::chs::Name::default()));
-            let who = s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: crate::chs::Name::parse(&u.name, &crate::chs::Name::default()), key }));
+            let n = Name::parse(typed.trim(), &Name::parse(&p.name, &Name::default()));
+            let who = s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: Name::parse(&u.name, &Name::default()), key }));
             match crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, who.as_ref()) {
                 Some((found, at)) => (format!("{}:{}:{}", found.object, found.domain, found.organization), u32::from_be_bytes(at.net), at.host),
                 None => return s.say(&format!("Cannot find \"{}:{}:{}\" in the Clearinghouse.", n.object, n.domain, n.organization)).map_err(Stop::from),
@@ -660,6 +667,14 @@ fn query_target(s: &mut Session) -> Outcome {
 #[cfg(test)]
 mod tests;
 
+/// Enter a print service's description in the Clearinghouse.
+fn describe(s: &mut Session, n: &Name, description: &str) -> Outcome {
+    match super::selfreg::enter(&s.server, n, description, PRINT_SERVICE, super::selfreg::InUse::Refuse) {
+        Ok(_) => Ok(()),
+        Err(why) => s.say(&why.to_string()).map_err(Stop::from),
+    }
+}
+
 /// The Print Service run or started on a server with no printer: it is
 /// named first, as a Services service with no name is ("Service name
 /// and description unknown."), and its printer is made under that name.
@@ -667,10 +682,13 @@ pub fn on_start(s: &mut Session) -> Outcome {
     if !s.server.spool.printers().unwrap_or_default().is_empty() {
         return Ok(());
     }
-    let (name, _description) = super::selfreg::ask_name(s)?;
+    let (name, description) = super::selfreg::ask_name(s)?;
     s.say(&format!("Validating Clearinghouse entry for: {name}"))?;
     match s.server.spool.add_printer(&name.to_string()) {
         Ok(_) => {
+            if !description.is_empty() {
+                describe(s, &name, &description)?;
+            }
             s.server.refresh_services();
             s.say("Done.").map_err(Stop::from)
         }

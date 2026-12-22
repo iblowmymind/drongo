@@ -163,14 +163,21 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
 
 /// Register a service of the server's under a name of its own (a volume
 /// as a file service, a printer as a print service): its object, address,
-/// authentication levels, the service's property and a strong key.
+/// authentication levels, the service's property and a strong key.  The
+/// description its entry has stays; a new one is described by its name.
 pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: u32) -> chs::Result<()> {
     db.create_organization(&volume.organization)?;
     db.create_domain(&volume.organization, &volume.domain)?;
     if db.distinguished(volume).is_none() {
         db.create_object(volume)?;
     }
-    enter_service(db, volume, address, prop, &volume.object)
+    let description = service_description(db, volume, prop).unwrap_or_else(|| volume.object.clone());
+    enter_service(db, volume, address, prop, &description)
+}
+
+/// The description in a service's entry, if it has one.
+pub fn service_description(db: &chs::Database, n: &Name, prop: u32) -> Option<String> {
+    chs::item_string(&db.retrieve_item(n, prop).ok()?.1).filter(|d| !d.is_empty())
 }
 
 /// Put a service's address, authentication levels, property and key in the

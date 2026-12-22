@@ -260,3 +260,27 @@ fn a_banner_page_is_dated_by_the_server_s_clock() {
     let host = crate::time::DateTime::from_unix(crate::store::now_unix());
     assert!((27..=29).contains(&(host.year - s.local_time().year)));
 }
+
+/// SDS 14 tells every Executive when a printer stops, starts or prints a
+/// test pattern (`StatusHandlerMsgUtilityImpl.GetSvcStatusMessage`).
+#[test]
+fn a_printer_that_stops_starts_or_prints_a_test_pattern_is_told_in_the_log() {
+    let s = spooler("told");
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let to = said.clone();
+    *s.log.lock().unwrap() = Some(Box::new(move |l: &str| to.lock().unwrap().push(l.to_string())));
+    s.add_printer("Dover:D:O").unwrap();
+    s.set_printing("Dover:D:O", &Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
+    s.set_printing("Dover:D:O", &Switch::Started).unwrap();
+    std::fs::create_dir_all(s.test_patterns_dir("Dover:D:O")).unwrap();
+    std::fs::write(s.test_patterns_dir("Dover:D:O").join("Square.ip"), square()).unwrap();
+    s.print_test_pattern("Dover:D:O", "Square", 1).unwrap();
+    let want = ["**Dover has stopped.", "**Dover has started processing jobs.", "**Dover has started printing a test pattern.", "**Dover has finished printing a test pattern."];
+    for _ in 0..500 {
+        if said.lock().unwrap().len() >= want.len() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert_eq!(*said.lock().unwrap(), want);
+}

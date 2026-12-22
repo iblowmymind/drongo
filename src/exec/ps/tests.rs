@@ -175,3 +175,33 @@ fn a_test_pattern_prints_up_to_a_hundred_copies() {
     let docs = srv.spool.documents(&srv.name(), true).unwrap();
     assert!(docs.iter().any(|d| d.sender == "Test Pattern" && d.copies == 100), "{docs:?}");
 }
+
+fn description(srv: &Server, name: &str) -> Option<String> {
+    crate::xns::service_description(&srv.chs, &crate::chs::Name::parse(name, &crate::chs::Name::default()), crate::chs::property::PRINT_SERVICE)
+}
+
+/// The description typed when a Print Service is first run was thrown
+/// away, and each start put the bare name in its place.
+#[test]
+fn a_print_service_keeps_its_description_when_restarted_and_renamed() {
+    let srv = server("described");
+    srv.spool.delete_printer(&srv.name()).unwrap();
+    let out = session(&srv, "print\rstop service\r3\ry\rstart service\r1\rLaser\rSecond floor\ry\r");
+    assert_eq!(description(&srv, "Laser:Drongo:Xerox").as_deref(), Some("Second floor"), "{out}");
+    srv.refresh_services();
+    assert_eq!(description(&srv, "Laser:Drongo:Xerox").as_deref(), Some("Second floor"), "after a restart");
+    let out = session(&srv, "print\rstop service\r3\ry\rrename print service\rDover\ry\r");
+    assert!(out.contains("Done."), "{out}");
+    assert_eq!(description(&srv, "Dover:Drongo:Xerox").as_deref(), Some("Second floor"), "{out}");
+    assert_eq!(description(&srv, "Laser:Drongo:Xerox"), None);
+}
+
+/// SDS 14 `PSExecAImpl.RenameService` refuses the name it has already;
+/// Drongo used to say another service had it.
+#[test]
+fn renaming_a_print_service_to_its_own_name_says_it_is_the_same() {
+    let srv = server("samename");
+    let out = session(&srv, "print\rstop service\r3\ry\rrename print service\rDRONGO\r");
+    assert!(out.contains("The new service name is the same as the current name."), "{out}");
+    assert!(!out.contains("already exists"), "{out}");
+}

@@ -353,7 +353,8 @@ pub struct Spooler {
     wake: (Mutex<bool>, Condvar),
     /// Where a Formatting Print Service's connections start.
     client: Mutex<Weak<Endpoint>>,
-    /// Forwarding problems, for the server log (Executives show it).
+    /// What becomes of printers and documents, for the server log
+    /// (Executives show it).
     log: Mutex<Option<Logger>>,
     /// How far the server's clock is from the host's, in seconds.
     clock_offset: AtomicI64,
@@ -578,11 +579,13 @@ impl Spooler {
         std::fs::create_dir_all(self.dir(printer).join("spool"))?;
         crate::fs::write_atomic(&self.spool_file(&d), &master)?;
         self.count(printer, Stat::TestPatterns);
+        self.say(printer, "has started printing a test pattern");
         let me = self.clone();
         std::thread::spawn(move || {
             if let Err(e) = me.print(&d) {
                 let _ = me.abort(&d, "was completed unsuccessfully", &e.to_string());
             }
+            me.say(&d.printer, "has finished printing a test pattern");
         });
         Ok(id)
     }
@@ -716,6 +719,10 @@ impl Spooler {
             Switch::Stopped { by, reason } => (Some(by.as_str()), Some(reason.as_str())),
         };
         self.db.lock().execute("UPDATE printers SET printing_by = ?2, printing_reason = ?3 WHERE name = ?1", params![name, by, why])?;
+        match to {
+            Switch::Started => self.say(name, "has started processing jobs"),
+            Switch::Stopped { .. } => self.say(name, "has stopped"),
+        }
         self.kick();
         Ok(())
     }
@@ -871,7 +878,7 @@ impl Spooler {
     }
 
     /// Where this server's connections to a Target Print Service start,
-    /// and where forwarding problems are reported.
+    /// and where what becomes of printers and documents is reported.
     pub fn set_client(&self, client: &Arc<Endpoint>, log: Logger) {
         *self.client.lock().unwrap_or_else(|p| p.into_inner()) = Arc::downgrade(client);
         *self.log.lock().unwrap_or_else(|p| p.into_inner()) = Some(log);
@@ -960,6 +967,13 @@ impl Spooler {
         self.set_status(d.id, Status::Aborted, why, 0)?;
         self.note(&format!("**\"{}\" {what}.", d.name));
         Ok(())
+    }
+
+    /// Say in the server log what a printer did, in the words SDS 14's
+    /// `StatusHandlerMsgUtilityImpl.GetSvcStatusMessage` tells every
+    /// Executive.
+    fn say(&self, printer: &str, did: &str) {
+        self.note(&format!("**{} {did}.", printer.split(':').next().unwrap_or(printer)));
     }
 
     /// Put a line in the server log, which the Executives show.
