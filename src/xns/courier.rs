@@ -63,6 +63,26 @@ pub enum Outcome {
     /// Return the results, and the connection carries the stream from
     /// then on (GAP: a terminal session after Create).
     Stream { results: Vec<u8>, stream: Box<dyn Stream> },
+    /// The answer takes a while: the connection waits for it, and other
+    /// connections go on.
+    Later(Later),
+}
+
+/// An answer being worked out elsewhere: asked for it again and again
+/// until it gives one.
+pub struct Later(pub Box<dyn FnMut() -> Option<Outcome> + Send>);
+
+impl std::fmt::Debug for Later {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Later")
+    }
+}
+
+/// Two answers not there yet are never the same.
+impl PartialEq for Later {
+    fn eq(&self, _: &Later) -> bool {
+        false
+    }
 }
 
 /// What a connection carries once a call has turned it over: data each
@@ -408,6 +428,8 @@ pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
         Outcome::Abort { error, args } => (None, w.word(ABORT).word(tid).word(error).bytes(&args).done()),
         // A call cannot wait for bulk data twice.
         Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_) => (None, w.word(REJECT).word(tid).word(3).done()),
+        // Only a session waits.
+        Outcome::Later(_) => (None, w.word(REJECT).word(tid).word(3).done()),
         Outcome::Stream { results, .. } => (None, w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::Reject(reason) => {
             w.word(REJECT).word(tid);
@@ -444,6 +466,8 @@ enum Phase {
     /// Sending a file as a call's bulk data, a piece each time the
     /// connection has room, then the call's results.
     Sending { tid: u16, source: Box<FileSource>, results: Vec<u8>, failed: (u16, Vec<u8>) },
+    /// Waiting for a call's answer to be worked out.
+    Waiting { tid: u16, later: Later },
     /// The connection is a stream now.
     Stream(Box<dyn Stream>),
     /// The client's versions did not take in ours: closing.
@@ -576,8 +600,24 @@ impl Session {
                         out.extend(stream.poll());
                         self.phase = Phase::Stream(stream);
                     }
+                    Outcome::Later(later) => {
+                        self.phase = Phase::Waiting { tid: call.tid, later };
+                        out.extend(self.answer_waiting());
+                    }
                     outcome => answer_out(call.tid, outcome, &mut out),
                 }
+            }
+        }
+        out
+    }
+
+    /// The answer the connection waits for, once it is there.
+    fn answer_waiting(&mut self) -> Vec<Out> {
+        let mut out = Vec::new();
+        if let Phase::Waiting { tid, later } = &mut self.phase {
+            if let Some(outcome) = (later.0)() {
+                answer_out(*tid, outcome, &mut out);
+                self.phase = Phase::Open;
             }
         }
         out
@@ -588,6 +628,7 @@ impl Session {
         match &mut self.phase {
             Phase::Stream(s) => s.poll(),
             Phase::Sending { .. } => self.send_piece(),
+            Phase::Waiting { .. } => self.answer_waiting(),
             _ => Vec::new(),
         }
     }
@@ -623,6 +664,11 @@ impl Session {
             Phase::Receiving { into, .. } => Some(into.len()),
             _ => None,
         }
+    }
+
+    /// A call's answer is still being worked out.
+    pub fn waiting(&self) -> bool {
+        matches!(self.phase, Phase::Waiting { .. })
     }
 
     pub fn streaming(&self) -> bool {

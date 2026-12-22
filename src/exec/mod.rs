@@ -38,6 +38,7 @@ pub mod irs;
 pub mod ms;
 pub mod ps;
 pub mod remote;
+pub mod salient;
 pub mod gws;
 pub mod its;
 pub mod librarian;
@@ -57,7 +58,7 @@ use crate::catalog::Service;
 use crate::server::{ExecInfo, Server};
 use std::io;
 use std::sync::Arc;
-use term::Term;
+use term::{Answer, Question, Term};
 
 /// Who is at the Executive.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -174,6 +175,11 @@ impl std::fmt::Display for MoreCancelled {
 
 impl std::error::Error for MoreCancelled {}
 
+/// The error with which a terminal cancels the command that uses it.
+pub(crate) fn cancelled() -> io::Error {
+    io::Error::other(MoreCancelled)
+}
+
 impl<'a> Pager<'a> {
     pub fn new(inner: &'a mut dyn Term) -> Pager<'a> {
         Pager { inner, lines: 0 }
@@ -214,7 +220,7 @@ impl<'a> Pager<'a> {
         self.inner.put("\n")?;
         self.lines = 0;
         if k == term::CTRL_C {
-            return Err(io::Error::other(MoreCancelled));
+            return Err(cancelled());
         }
         Ok(())
     }
@@ -223,6 +229,10 @@ impl<'a> Pager<'a> {
 impl Term for Pager<'_> {
     fn put(&mut self, s: &str) -> io::Result<()> {
         Pager::put(self, s)
+    }
+
+    fn ask(&mut self, question: Question) -> io::Result<Option<Answer>> {
+        self.inner.ask(question)
     }
 
     fn key(&mut self) -> io::Result<u8> {
@@ -312,9 +322,22 @@ impl<'a> Session<'a> {
         }
     }
 
+    /// Whether a command can be given now.
+    fn can(&self, c: &Command) -> bool {
+        self.allowed(c.access) && (c.when)(self)
+    }
+
     /// The commands available now, the context's first.
     fn available(&self) -> Vec<&'static Command> {
-        let mut v: Vec<&'static Command> = commands::ALL
+        let mut v = self.offered();
+        v.retain(|c| self.can(c));
+        v.sort_by_key(|c| c.context.is_none());
+        v
+    }
+
+    /// The commands of this context and the server's, available now or not.
+    fn offered(&self) -> Vec<&'static Command> {
+        commands::ALL
             .iter()
             .chain(bs::COMMANDS)
             .chain(chs::COMMANDS)
@@ -336,10 +359,8 @@ impl<'a> Session<'a> {
             .chain(ms::gateway::COMMANDS)
             .chain(remote::COMMANDS)
             .chain(test::COMMANDS)
-            .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))
-            .collect();
-        v.sort_by_key(|c| c.context.is_none());
-        v
+            .filter(|c| c.context.is_none() || c.context == self.context)
+            .collect()
     }
 
     /// The contexts that can be set: the services running, but not the

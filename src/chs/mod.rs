@@ -382,6 +382,7 @@ CREATE TABLE IF NOT EXISTS keys (
     grapevine BLOB
 );
 CREATE INDEX IF NOT EXISTS objects_by_alias ON objects (alias_of);
+CREATE INDEX IF NOT EXISTS properties_by_property ON properties (property);
 ";
 
 fn item_blob(words: &[u16]) -> Vec<u8> {

@@ -329,7 +329,7 @@ pub fn listed_property(version: u16, p: u32) -> u32 {
 }
 
 /// The procedures, by number; Err for a malformed argument.
-fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     // The agent comes last; read the arguments before it.
     let agent = |r: &mut Reader| -> Result<Result<Agent, Outcome>, Malformed> {
         let c = Credentials::read(r)?;
@@ -416,7 +416,14 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
             let prop = property::renumbered(prop).unwrap_or(prop);
             let sink = r.bulk()?;
             agent!(r);
-            match db.list_objects(&pattern, prop) {
+            let found = match prop {
+                property::SALIENT_SERVER if as_server == AsServer::Salient => db.list_objects(&pattern, property::SERVER).map(|mut v| {
+                    v.retain(|o| here(dir, &Name { object: o.clone(), ..pattern.clone() }));
+                    v
+                }),
+                _ => db.list_objects(&pattern, prop),
+            };
+            match found {
                 Ok(v) => stream(sink, v.iter().map(|o| string(o)).collect(), Vec::new()),
                 Err(e) => error(e),
             }
@@ -502,7 +509,10 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
                 Ok((n, props)) => {
                     let mut w = Writer::default();
                     n.write(&mut w);
-                    let shown: Vec<u32> = props.into_iter().filter(|p| *p != property::AUTH_KEYS).collect();
+                    let mut shown: Vec<u32> = props.into_iter().filter(|p| *p != property::AUTH_KEYS).collect();
+                    if as_server == AsServer::Salient && here(dir, &n) && !shown.contains(&property::SALIENT_SERVER) {
+                        shown.push(property::SALIENT_SERVER);
+                    }
                     w.word(shown.len() as u16);
                     for p in shown {
                         w.long(listed_property(version, p));
@@ -517,7 +527,11 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
             let pattern = Name::read(r)?;
             let prop = r.long()?;
             agent!(r);
-            match old_value(db, &pattern, prop).unwrap_or_else(|| db.retrieve_item(&pattern, prop)) {
+            let found = match prop {
+                property::SALIENT_SERVER if as_server == AsServer::Salient && here(dir, &pattern) => db.lookup(&pattern).map(|n| (n, chs::string_item(SALIENT))),
+                _ => old_value(db, &pattern, prop).unwrap_or_else(|| db.retrieve_item(&pattern, prop)),
+            };
+            match found {
                 Ok((n, item)) => {
                     let mut w = Writer::default();
                     n.write(&mut w);
@@ -589,12 +603,30 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
     })
 }
 
-pub fn call(dir: &Arc<Directory>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+/// What this server says it is to the machine that asks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AsServer {
+    /// A Services 11 server.
+    Services,
+    /// An SDS server: its objects have the property salientServer too
+    /// (`Workaround::AdvertiseAsSalient`).
+    Salient,
+}
+
+/// salientServer's item (SDS 14 SE Core `SelfRegImpl`, AddSalientServer).
+const SALIENT: &str = "SalientServer";
+
+/// Whether `name` is this server, or a service of its.
+fn here(dir: &Directory, name: &Name) -> bool {
+    dir.db.retrieve_item(name, property::ADDRESS_LIST).is_ok_and(|(_, a)| a.get(1..7).is_some_and(|a| crate::xns::address_item(dir.address)[1..6] == a[..5]))
+}
+
+pub fn call(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16, args: &[u8]) -> Outcome {
     if !(VERSIONS.0..=VERSIONS.1).contains(&version) {
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
     dir.counters.clearinghouse_calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    serve(dir, version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+    serve(dir, as_server, version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
 /// GetDomainSize: the bytes a domain's objects take, as an item of one

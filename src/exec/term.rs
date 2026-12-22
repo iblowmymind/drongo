@@ -13,9 +13,33 @@ pub const CTRL_X: u8 = 0x18;
 pub const ESCAPE: u8 = 0x1b;
 pub const RETURN: u8 = b'\r';
 
+/// What a command asks, for a terminal that has forms.
+#[derive(Clone, Copy, Debug)]
+pub enum Question<'q> {
+    Text { prompt: &'q str, hidden: bool, default: &'q str },
+    YesNo { question: &'q str, default: Option<bool> },
+    /// One of a list, or none of it when `none` is an answer.
+    One { title: &'q str, items: &'q [String], default: Option<usize>, none: bool },
+    Many { title: &'q str, items: &'q [String] },
+}
+
+/// The answer to a `Question`, of the same kind.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Answer {
+    Text(String),
+    YesNo(bool),
+    One(Option<usize>),
+    Many(Vec<usize>),
+}
+
 pub trait Term {
     /// Write text; `\n` becomes the terminal's line end.
     fn put(&mut self, s: &str) -> io::Result<()>;
+    /// Ask on a form of the terminal's own; None where questions are
+    /// typed out and answered in a line.
+    fn ask(&mut self, _question: Question) -> io::Result<Option<Answer>> {
+        Ok(None)
+    }
     /// The next key typed; an error when the user has gone.
     fn key(&mut self) -> io::Result<u8>;
     /// Whether the terminal shows what is typed itself (a line-mode

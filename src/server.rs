@@ -195,6 +195,8 @@ pub struct Server {
     /// The server log's watchers on other machines, and its logs'
     /// logging (LogWatch).
     pub logwatch: Arc<crate::xns::logwatch::Watchers>,
+    /// The Executives open on forms (`exec::salient`).
+    pub salient: crate::exec::salient::Table,
     /// The File Service's backups and restores under way.
     file_backups: file_backups::Backups,
     /// When the server started (Unix seconds).
@@ -298,6 +300,7 @@ impl Server {
             ethernet: Arc::default(),
             client: Arc::default(),
             logwatch: Arc::default(),
+            salient: Default::default(),
             file_backups: file_backups::Backups::default(),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
@@ -1078,6 +1081,7 @@ impl Server {
             boot_stats: self.boot.stats.clone(),
             started: self.started,
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
+            executives: Some(Arc::new(crate::exec::salient::Executives(self.me.clone()))),
             events: Some(Arc::new(Events(self.me.clone()))),
             esr: Some(self.esr.clone()),
             netmgt: Some(Arc::new(NetMgt(self.me.clone()))),

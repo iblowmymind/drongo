@@ -756,7 +756,7 @@ fn change_workstation(s: &mut Session) -> Outcome {
 }
 
 /// A network and processor number.
-type Address = (u32, [u8; 6]);
+pub(crate) type Address = (u32, [u8; 6]);
 
 /// Whether RETURN may leave an address out.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -766,7 +766,7 @@ enum Blank {
 }
 
 /// The first address an object has.
-fn address_of(s: &Session, n: &Name) -> Option<Address> {
+pub(crate) fn address_of(s: &Session, n: &Name) -> Option<Address> {
     let (_, item) = s.server.chs.retrieve_item(n, property::ADDRESS_LIST).ok()?;
     show::addresses(&item).first().copied()
 }

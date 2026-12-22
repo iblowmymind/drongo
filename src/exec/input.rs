@@ -5,7 +5,7 @@
 //! ("Parameter Required", "Number out of range", "Invalid Choices",
 //! "Invalid date", ...).
 
-use super::term::Term;
+use super::term::{Answer, Question, Term};
 use super::{edit, format, Session, Stop};
 use crate::chs::{Name, MAX_DOMAIN, MAX_OBJECT, MAX_ORGANIZATION};
 use std::io;
@@ -90,6 +90,9 @@ pub fn ask_helped(
     default: &str,
     help: &mut dyn FnMut(&mut dyn Term) -> io::Result<()>,
 ) -> Result<String, Stop> {
+    if let Some(Answer::Text(a)) = term.ask(Question::Text { prompt, hidden: echo == Echo::Hidden, default })? {
+        return Ok(a.trim().to_string());
+    }
     loop {
         match prompt_once(term, &format!("{prompt}:  "), echo, Keys::Any, default)? {
             Typed::Line(l) => return Ok(l.trim().to_string()),
@@ -154,7 +157,13 @@ impl Session<'_> {
 
     fn ask_keys<T>(&mut self, prompt: &str, keys: Keys, default: &str, mut read: impl FnMut(&str) -> Result<T, &'static str>) -> Result<T, Stop> {
         loop {
-            let Typed::Line(a) = prompt_once(&mut self.term, &format!("{prompt}:  "), Echo::Plain, keys, default)? else { continue };
+            let a = match self.term.ask(Question::Text { prompt, hidden: false, default })? {
+                Some(Answer::Text(a)) => a,
+                _ => match prompt_once(&mut self.term, &format!("{prompt}:  "), Echo::Plain, keys, default)? {
+                    Typed::Line(a) => a,
+                    Typed::Help => continue,
+                },
+            };
             match read(a.trim()) {
                 Ok(v) => return Ok(v),
                 Err(why) => self.say(why)?,
@@ -223,18 +232,26 @@ impl Session<'_> {
 
     /// A yes-or-no question: `Confirm (Y/N):  `.
     pub fn confirm(&mut self, question: &str) -> Result<bool, Stop> {
-        self.yes_or_no(question, "")
+        self.yes_or_no(question, None)
     }
 
     /// A yes-or-no question with an answer offered, typed in after the
     /// prompt.
     pub fn confirm_default(&mut self, question: &str, yes: bool) -> Result<bool, Stop> {
-        self.yes_or_no(question, if yes { "Y" } else { "N" })
+        self.yes_or_no(question, Some(yes))
     }
 
     /// Entry 21: the first letter answers, and one is needed.
-    fn yes_or_no(&mut self, question: &str, default: &str) -> Result<bool, Stop> {
-        self.ask_keys(&format!("{question} (Y/N)"), Keys::YesNo, default, |a| match a.bytes().next() {
+    fn yes_or_no(&mut self, question: &str, default: Option<bool>) -> Result<bool, Stop> {
+        if let Some(Answer::YesNo(a)) = self.term.ask(Question::YesNo { question, default })? {
+            return Ok(a);
+        }
+        let typed = match default {
+            Some(true) => "Y",
+            Some(false) => "N",
+            None => "",
+        };
+        self.ask_keys(&format!("{question} (Y/N)"), Keys::YesNo, typed, |a| match a.bytes().next() {
             Some(b'Y' | b'y') => Ok(true),
             Some(b'N' | b'n') => Ok(false),
             // A line-mode console sends what the question can't take.
@@ -261,6 +278,9 @@ impl Session<'_> {
     }
 
     fn choose_from(&mut self, title: &str, items: &[String], default: Option<usize>, none_ok: bool) -> Result<Option<usize>, Stop> {
+        if let Some(Answer::One(a)) = self.term.ask(Question::One { title, items, default, none: none_ok })? {
+            return Ok(a.filter(|i| *i < items.len()));
+        }
         let list = choice_list(title, items);
         let typed = default.filter(|d| *d < items.len()).map(|d| (d + 1).to_string()).unwrap_or_default();
         self.term.put(&list)?;
@@ -288,6 +308,10 @@ impl Session<'_> {
     /// Choose any of a numbered list under a title of its own
     /// ("Installation choices:").
     pub fn choose_many_as(&mut self, title: &str, items: &[String]) -> Result<Vec<usize>, Stop> {
+        if let Some(Answer::Many(mut v)) = self.term.ask(Question::Many { title, items })? {
+            v.retain(|i| *i < items.len());
+            return Ok(v);
+        }
         let list = choice_list(title, items);
         self.term.put(&list)?;
         loop {

@@ -118,6 +118,8 @@ Graphical manager console for Drongo.
 
 The executive management interface is preserved, simulated and extended for accuracy.
 
+GlobalView can also show it as forms, in a Service Executive window. Copy *Blank Service Executive* from Basic Icons to the desktop and enter the server's name in its properties. To have the server's own icon in the Directory open the forms instead of a terminal, turn on *Advertise as Salient* for that workstation, with Change Workstation or in Drongo Manager.
+
 ## Behavior
 
 Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the manuals and technical documentation. See `docs` for implementation details.

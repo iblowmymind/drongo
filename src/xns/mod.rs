@@ -28,6 +28,7 @@ pub mod mail;
 pub mod netmgt;
 pub mod wsinfo;
 pub mod xchar;
+pub mod salient;
 pub mod spp;
 pub mod spool;
 
@@ -136,9 +137,10 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
     }
     db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
     db.set_item(server, property::SERVER, &chs::string_item(if server_description.is_empty() { description } else { server_description }))?;
-    // Do not advertise SALIENT_SERVER (10066): GVX treats a Salient server as
-    // GVDS and calls Courier program 1420 (StartRemoteSE) instead of Services
-    // 11.2 GAP when opening service executive icons.
+    // SALIENT_SERVER is not registered: with it GVX opens every service of
+    // this server's as forms (`xns::salient`) and never as a terminal.  It is
+    // shown to the workstations that ask for that
+    // (`Workaround::AdvertiseAsSalient`).
     let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE), (offered.terminal, property::INTERACTIVE_TERMINAL_SERVICE)];
     for (on, p) in services {
         if on {
@@ -374,6 +376,7 @@ pub struct Programs {
     printing: Option<Arc<printing::Service>>,
     mail: Option<Arc<mail::Service>>,
     gateway: Option<Arc<dyn gap::Gateway>>,
+    executives: Option<Arc<dyn salient::Executives>>,
     librarian: Option<Arc<librarian::Service>>,
     adobe: Option<Arc<adobe::Service>>,
     /// When the server started (Unix seconds), for Network Management.
@@ -554,6 +557,7 @@ fn ended(o: &Outcome) -> String {
         Outcome::Reject(r) => format!("reject {r:?}"),
         Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_) => "bulk data to come".into(),
         Outcome::Stream { .. } => "return, stream follows".into(),
+        Outcome::Later(_) => "answer to come".into(),
     }
 }
 
@@ -580,6 +584,9 @@ impl Programs {
             v.push(e(mail::netmgt::PROGRAM, (mail::netmgt::VERSION, mail::netmgt::VERSION), "MSNetMgt"));
         }
         v.push(e(gap::PROGRAM, (2, 3), "GAP"));
+        if self.executives.is_some() {
+            v.push(e(salient::PROGRAM, (salient::VERSION, salient::VERSION), "NSDevice"));
+        }
         if self.librarian.is_some() {
             v.push(e(librarian::PROGRAM, (librarian::VERSIONS[0], librarian::VERSIONS[1]), "Librarian"));
         }
@@ -605,9 +612,18 @@ impl Programs {
         }
     }
 
+    /// What this server says it is to the machine at `from`
+    /// (`Workaround::AdvertiseAsSalient`).
+    fn as_server(&self, from: Option<Addr>) -> clearinghouse::AsServer {
+        match from.map(|a| self.dir.db.needs(a.host, Workaround::AdvertiseAsSalient)) {
+            Some(Ok(true)) => clearinghouse::AsServer::Salient,
+            _ => clearinghouse::AsServer::Services,
+        }
+    }
+
     fn answer(&self, call: &Call, from: Option<Addr>) -> Outcome {
         match (call.program, &self.filing) {
-            (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
+            (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, self.as_server(from), call.version, call.procedure, &call.args),
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
             (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
             (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
@@ -617,6 +633,10 @@ impl Programs {
             (mail::interserver::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_interserver(call.version, call.procedure, &call.args)),
             (mail::netmgt::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_netmgt(call.version, call.procedure, &call.args)),
             (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
+            (salient::PROGRAM, _) => match (&self.executives, from) {
+                (Some(x), Some(from)) => salient::call(x.as_ref(), from, call.version, call.procedure, &call.args),
+                _ => Outcome::Reject(Reject::NoSuchProgram),
+            },
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(self.canvas_from(from), call.version, call.procedure, &call.args)),
@@ -656,7 +676,7 @@ impl spp::Client for Courier {
     }
 
     fn idle_limit(&self) -> Duration {
-        if self.session.streaming() { Duration::from_secs(4 * 3600) } else { Duration::from_secs(300) }
+        if self.session.streaming() || self.session.waiting() { Duration::from_secs(4 * 3600) } else { Duration::from_secs(300) }
     }
 }
 
@@ -773,7 +793,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1), hidden: Mutex::default() })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1), hidden: Mutex::default() })
     }
 
     /// An XNS frame for these services: answer it and say so.

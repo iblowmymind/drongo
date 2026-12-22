@@ -21,16 +21,22 @@ pub enum Workaround {
     /// for Windows sends one with every two neighbouring pixels exchanged
     /// (`print::interpress::CanvasPixels`).
     FixColorCanvas,
+    /// It is told this is an SDS server (property salientServer), so
+    /// GlobalView opens Service Executives from its Network Directory as
+    /// forms (`xns::salient`) and not as a terminal; the icon can only
+    /// have one kind.
+    AdvertiseAsSalient,
 }
 
 impl Workaround {
-    pub const ALL: &'static [Workaround] = &[Workaround::HideClearinghouse, Workaround::FixColorCanvas];
+    pub const ALL: &'static [Workaround] = &[Workaround::HideClearinghouse, Workaround::FixColorCanvas, Workaround::AdvertiseAsSalient];
 
     /// Its name in the entry, the Executive and the API.
     pub fn name(self) -> &'static str {
         match self {
             Workaround::HideClearinghouse => "Hide Clearinghouse",
             Workaround::FixColorCanvas => "Fix Color Canvas",
+            Workaround::AdvertiseAsSalient => "Advertise as Salient",
         }
     }
 

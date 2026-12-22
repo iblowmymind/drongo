@@ -40,7 +40,7 @@ fn call_as(dir: &Arc<Directory>, procedure: u16, args: impl FnOnce(&mut Writer),
     let mut w = Writer::default();
     args(&mut w);
     agent(&mut w, user, password);
-    call(dir, 3, procedure, &w.done())
+    call(dir, AsServer::Services, 3, procedure, &w.done())
 }
 
 fn name(o: &str) -> Name {
@@ -175,7 +175,7 @@ fn arbitrary_arguments_never_panic_any_procedure() {
             })
             .collect();
         for p in 0..45 {
-            let _ = call(&dir, 3, p, &args);
+            let _ = call(&dir, AsServer::Services, 3, p, &args);
             let _ = call_acl(&dir, 1, p, &args);
             let _ = authentication::call(&dir, 2, p, &args);
         }
@@ -222,7 +222,7 @@ fn version_2_lists_property_numbers_low_word_first_and_version_3_high_word_first
     name("Tom Sawyer").write(&mut w);
     let args = w.word(0).word(0).word(0).done();
     let listed = |version| {
-        let Outcome::Return(r) = call(&dir, version, 15, &args) else { panic!("ListProperties returns") };
+        let Outcome::Return(r) = call(&dir, AsServer::Services, version, 15, &args) else { panic!("ListProperties returns") };
         let mut r = Reader::new(&r);
         Name::read(&mut r).unwrap();
         let n = usize::from(r.word().unwrap());
@@ -533,4 +533,39 @@ fn a_group_with_an_illegal_first_member_is_not_added() {
     let long = "x".repeat(41);
     assert!(matches!(dir.db.add_group(&name("Tom Sawyer"), 21000, &[name("John Smith"), name(&long)]), Err(Error::Other(_))));
     assert!(matches!(dir.db.retrieve_members(&name("Tom Sawyer"), 21000), Err(Error::Property(chs::PropertyProblem::Missing, _))));
+}
+
+/// Rule: a service's icon in GlobalView opens as forms when the server has
+/// salientServer (10066) and as a terminal otherwise, so the property is
+/// there only for the workstations that ask for it.
+#[test]
+fn the_salient_server_property_is_there_only_for_a_workstation_advertised_to_as_salient() {
+    let dir = directory();
+    let ask = |as_server, procedure, object: &str, prop: Option<u32>| {
+        let mut w = Writer::default();
+        name(object).write(&mut w);
+        if let Some(p) = prop {
+            w.long(p);
+        }
+        if procedure == 7 {
+            w.word(1);
+        }
+        agent(&mut w, "Tom Sawyer", "fence");
+        call(&dir, as_server, 3, procedure, &w.done())
+    };
+    const SALIENT: u32 = property::SALIENT_SERVER;
+    let Outcome::Return(b) = ask(AsServer::Salient, 16, "Dunnock", Some(SALIENT)) else { panic!("the server is a Salient one") };
+    let mut r = Reader::new(&b);
+    assert_eq!(Name::read(&mut r).unwrap(), name("Dunnock"));
+    assert_eq!(chs::item_string(&r.words().unwrap()).as_deref(), Some("SalientServer"));
+    for (as_server, object) in [(AsServer::Services, "Dunnock"), (AsServer::Salient, "Tom Sawyer")] {
+        assert!(matches!(ask(as_server, 16, object, Some(SALIENT)), Outcome::Abort { .. }), "{object}");
+    }
+    let Outcome::ReturnWithBulk { bulk, .. } = ask(AsServer::Salient, 7, "*", Some(SALIENT)) else { panic!("a list comes as bulk data") };
+    assert!(bulk.windows(7).any(|w| w == b"Dunnock"), "{bulk:?}");
+    let has = |as_server| {
+        let Outcome::Return(b) = ask(as_server, 15, "Dunnock", None) else { panic!("ListProperties returns") };
+        b.chunks(2).collect::<Vec<_>>().windows(2).any(|w| w == [&[0, 0][..], &SALIENT.to_be_bytes()[2..]])
+    };
+    assert!(has(AsServer::Salient) && !has(AsServer::Services));
 }

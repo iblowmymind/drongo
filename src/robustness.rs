@@ -229,6 +229,8 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     let mut adobe_target = Writer::default();
     adobe_target.string("Personnel Records").long(1);
     let adobe_target = adobe_target.done();
+    let forms = crate::xns::salient::tests::Scripted::default();
+    let at = crate::xns::idp::Addr { net: [0, 0, 0, 1], host: [2, 0, 0xaa, 0, 0, 1], socket: 3000 };
     for round in 0..4000 {
         let len = random.next() as usize % 160;
         let mut args = random.bytes(len);
@@ -240,10 +242,13 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         let procedure = (random.next() % 26) as u16;
         let version = (random.next() % 8) as u16;
         finish(fs.call(2 + version % 5, procedure, &args), &mut random);
-        let _ = crate::xns::clearinghouse::call(&ch, 2 + version % 2, procedure, &args);
+        let _ = crate::xns::clearinghouse::call(&ch, crate::xns::clearinghouse::AsServer::Salient, 2 + version % 2, procedure, &args);
         let _ = crate::xns::clearinghouse::call_acl(&ch, 1, 30 + procedure % 13, &args);
         let _ = crate::xns::authentication::call(&ch, 1 + version % 2, procedure, &args);
         let _ = crate::xns::gap::call(&ch, None, 2 + version % 2, procedure, &args);
+        // Half the form Executives' calls name the one that is open.
+        let form_args = if round % 2 == 0 { [&[0, 0, 0, 1], args.as_slice()].concat() } else { args.clone() };
+        let _ = crate::xns::salient::call(&forms, at, 2, procedure % 14, &form_args);
         finish(mail.call_transport(4 + version % 2, procedure, &args), &mut random);
         finish(mail.call_inbasket(1 + version % 2, procedure, &args), &mut random);
         // Half the network management calls come from the administrator.
