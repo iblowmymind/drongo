@@ -502,6 +502,9 @@ pub(crate) enum Relocation {
 /// "interpress/xerox" starting within the first 50 bytes (case ignored),
 /// a CALS file ("srcdocid: " then "rtype: 1" at 0x300), text if every
 /// byte is ASCII and not NUL, else unspecified (so is an empty file).
+/// Unlike there, a file with other control characters is not text, nor is
+/// a compiled TIP table: its counts can be line feeds, and Retrieve would
+/// change them.
 fn sniff_type(path: &Path) -> u32 {
     use std::io::Read;
     let Ok(mut f) = std::fs::File::open(path) else { return T_UNSPECIFIED };
@@ -535,7 +538,8 @@ fn sniff_type(path: &Path) -> u32 {
         let cals = f.seek(SeekFrom::Start(0x300)).is_ok() && f.read_exact(&mut rtype).is_ok() && &rtype == b"rtype: 1";
         return if cals { 6501 } else { T_UNSPECIFIED };
     }
-    if head.iter().all(|&b| b != 0 && b < 0x80) { T_TEXT } else { T_UNSPECIFIED }
+    let text = |b: &u8| matches!(b, b'\t' | b'\n' | b'\r' | 0x0c | b' '..=b'~');
+    if !head.starts_with(b"TIPTABLE") && head.iter().all(text) { T_TEXT } else { T_UNSPECIFIED }
 }
 
 /// A host file's change and access times as Xerox times, for the created

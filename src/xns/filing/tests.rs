@@ -774,6 +774,13 @@ fn a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_store
     assert_eq!(retrieve(&s, 5, &sess, t), b"one\rtwo\r");
     let b = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Binary"))]));
     assert_eq!(retrieve(&s, 5, &sess, b), b"x\n\x80");
+    // A compiled TIP table is all ASCII but for its counts, which can be
+    // 10: ViewPoint crashes at 7600 with them changed.
+    for (name, bytes) in [("KeyboardKey.TIPC", &b"TIPTABLE4FMFFTSU((1/U9(1\nKeyboardUp)))D((1/D9(1\x0cKeyboardDown)))"[..]), ("Counts", b"(1\x0eCopy)(1\nMode)")] {
+        std::fs::write(dir.join(name), bytes).unwrap();
+        let t = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(name.as_bytes()))]));
+        assert_eq!(retrieve(&s, 5, &sess, t), bytes, "{name}");
+    }
     let u = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored")), attr(TYPE, long_value(T_TEXT))], b"x\ny");
     assert_eq!(retrieve(&s, 5, &sess, u), b"x\ny", "a stored text file goes as it was stored");
 }
