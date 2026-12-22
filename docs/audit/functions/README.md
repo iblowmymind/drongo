@@ -48,7 +48,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**9801 of 22831 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 13014 are left; 7906 are glue and 529 out of scope.**
+**10124 of 22465 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 12325 are left; 8271 are glue and 530 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [gvds-common-software](gvds-common-software.tsv) | 2807 | 744 | 0 | 721 | 134 | 530 | 678 | 0 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [gvds-print-service](gvds-print-service.tsv) | 715 | 26 | 0 | 202 | 5 | 116 | 365 | 1 |
 | [gvds-se-core](gvds-se-core.tsv) | 789 | 766 | 0 | 13 | 1 | 3 | 6 | 0 |
 | [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [gvds-time-service](gvds-time-service.tsv) | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,4 +87,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31266 | 13014 | 16 | 5550 | 482 | 3785 | 7906 | 529 |
+| Total | 31266 | 12325 | 16 | 5752 | 487 | 3901 | 8271 | 530 |
