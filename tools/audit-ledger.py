@@ -80,7 +80,8 @@ def elf_functions(path):
 
 
 def aout_functions(path):
-    """The same of a SunOS a.out object or program; a stripped one is cut where procedures begin."""
+    """The same of a SunOS a.out object or program; a stripped one is cut where procedures begin,
+    and takes its names from <program>-sds12.names beside this tool."""
     b = open(path, 'rb').read()
     magic, text, data, _, syms, _, tr, dr = struct.unpack('>8I', b[:32])
     # A paged program's text starts with the header, at address 0x2000.
@@ -96,9 +97,15 @@ def aout_functions(path):
             if s.startswith('_'):
                 found.append((value, s[1:]))
     if not syms:
+        names = os.path.join(HERE, os.path.basename(path) + '-sds12.names')
+        if os.path.exists(names):
+            lines = (line.split() for line in open(names) if line[0] != '#')
+            found = [(int(a, 16), name) for a, name in lines]
+        named = {a for a, _ in found}
         for o in range(at, at + text, 4):
             if struct.unpack('>I', b[o:o + 4])[0] >> 13 == 0x9DE3A000 >> 13 or b[o:o + 3] == b'\x9d\xe3\xbf':
-                found.append((base + o - at, f'sub_{base + o - at:x}'))
+                if base + o - at not in named:
+                    found.append((base + o - at, f'sub_{base + o - at:x}'))
     yield from cut(found, b[at:at + text], base, relocated)
 
 
