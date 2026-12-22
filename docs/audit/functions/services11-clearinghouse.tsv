@@ -827,106 +827,106 @@ CHMailer.11	DistSvcConfig	differs	Checks one such update, throws a damaged one a
 CHMailer.10	DistSvcConfig	glue	Lets the mailer run
 CHMailer.4	DistSvcConfig	glue	Stops the mailer
 CHMailer.0	DistSvcConfig	glue	Module start: waits of 30 seconds and 5 minutes
-CHObjectHandler.18	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.21	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.26	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.14	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.4	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.5	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.2	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.8	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.3	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.16	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.20	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.28	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.23	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.1	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.40	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.25	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.15	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.10	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.6	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.39	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.7	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.38	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.9	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.22	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.11	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.13	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.29	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.17	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.45	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.31	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.41	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.49	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.24	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.43	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.44	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.42	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.19	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.51	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.27	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.37	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.50	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.32	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.34	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.36	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.12	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.33	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.46	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.47	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.48	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.35	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.0	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandler.30	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
-CHObjectHandlerGroups.11	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.5	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.9	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.3	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.30	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.2	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.6	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.32	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.15	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.10	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.4	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.8	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.17	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.39	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.31	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.29	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.1	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.18	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.28	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.16	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.23	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.22	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.13	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.25	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.24	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.12	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.40	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.41	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.42	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.21	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.44	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.45	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.46	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.47	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.20	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.27	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.26	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.37	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.7	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.14	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.19	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.33	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.34	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.35	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.36	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.43	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.38	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHObjectHandlerGroups.0	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
+CHObjectHandler.18	DistSvcConfig	glue	Frees a name
+CHObjectHandler.21	DistSvcConfig	glue	Layout of a stored name
+CHObjectHandler.26	DistSvcConfig	glue	Words between two places, refused past 65,535; an item of Drongo is held to Courier's sequence of 500 words (clearinghouse.rs)
+CHObjectHandler.14	DistSvcConfig	glue	Layout of a stored property's header with number and length
+CHObjectHandler.4	DistSvcConfig	glue	Reads the next header
+CHObjectHandler.5	DistSvcConfig	glue	Moves past one property
+CHObjectHandler.2	DistSvcConfig	glue	Reads the object's stamp
+CHObjectHandler.8	DistSvcConfig	glue	Orders two properties by number, then by kind
+CHObjectHandler.3	DistSvcConfig	glue	Finds a property by number and kind; SELECT ... WHERE property does it
+CHObjectHandler.16	DistSvcConfig	glue	Reads the words of an item; retrieve_item does it
+CHObjectHandler.20	DistSvcConfig	match	Reads name, stamp and whether the object is an alias: chs/mod.rs find gives the row, name_of the stored spelling
+CHObjectHandler.28	DistSvcConfig	glue	Layout of kind, state and stamp in front of a stored value; the properties and members tables of chs/mod.rs have columns
+CHObjectHandler.23	DistSvcConfig	glue	Writes the words of one item
+CHObjectHandler.1	DistSvcConfig	glue	Writes an item into the object, and into its update for the other servers
+CHObjectHandler.40	DistSvcConfig	glue	Writes header, words and length to one of the two
+CHObjectHandler.25	DistSvcConfig	match	Replaces a property of any kind, properties kept in order of their numbers: chs/mod.rs set_item, and properties lists ORDER BY property; the marks for deleted values have no use here
+CHObjectHandler.15	DistSvcConfig	differs	Takes a stamp newer than the object's, then copies up to the place of a property; one UPDATE in SQLite
+CHObjectHandler.10	DistSvcConfig	glue	Copies the properties after it
+CHObjectHandler.6	DistSvcConfig	glue	Writes the end mark of the properties
+CHObjectHandler.39	DistSvcConfig	glue	Writes it to one of the two streams
+CHObjectHandler.7	DistSvcConfig	glue	Writes the object's stamp first
+CHObjectHandler.38	DistSvcConfig	glue	Writes it to one of the two streams
+CHObjectHandler.9	DistSvcConfig	glue	Stores the object's name, or an alias's target, as its first property
+CHObjectHandler.22	DistSvcConfig	glue	Copies stored words between streams, 128 bytes at a time
+CHObjectHandler.11	DistSvcConfig	differs	Copies one property unless its deletion is over 30 days old; deletions leave nothing in Drongo
+CHObjectHandler.13	DistSvcConfig	glue	Copies the properties before a number, leaves out the one to be replaced
+CHObjectHandler.29	DistSvcConfig	differs	Leaves the property as deleted, with its time, for the other servers; chs/mod.rs delete_property deletes the row, and nobody else has a copy
+CHObjectHandler.17	DistSvcConfig	glue	Counts properties to see whether an object is empty
+CHObjectHandler.45	DistSvcConfig	glue	One property counted if it exists and is no name
+CHObjectHandler.31	DistSvcConfig	differs	Merges a stored object with one from another server; Drongo has one copy
+CHObjectHandler.41	DistSvcConfig	differs	The merge when the stored object is newer in everything
+CHObjectHandler.49	DistSvcConfig	differs	The merge when the received one is newer in everything
+CHObjectHandler.24	DistSvcConfig	differs	Merges two objects property by property
+CHObjectHandler.43	DistSvcConfig	glue	Waits until both readers have a property
+CHObjectHandler.44	DistSvcConfig	differs	Takes the property of the newer object, for names with the better casing
+CHObjectHandler.42	DistSvcConfig	differs	The merge itself: lower number first, for the same number the newer stamp, groups member by member
+CHObjectHandler.19	DistSvcConfig	glue	Reads properties in a process of its own for the merge
+CHObjectHandler.51	DistSvcConfig	glue	Hands one property to the merge and waits
+CHObjectHandler.27	DistSvcConfig	glue	Writes an item that exists, as INSERT INTO properties does
+CHObjectHandler.37	DistSvcConfig	match	Adds or replaces one item: chs/mod.rs add_item and change_item after their checks
+CHObjectHandler.50	DistSvcConfig	glue	Writes that one item
+CHObjectHandler.32	DistSvcConfig	match	A new object holds only its name: chs/mod.rs create_object inserts the row without properties
+CHObjectHandler.34	DistSvcConfig	match	An alias is an object whose first property is the other name: create_alias inserts a row with alias_of, and deleting the object deletes its aliases as CHADC does
+CHObjectHandler.36	DistSvcConfig	differs	Checksum of a stored object, to compare servers; Compare Databases of src/exec/chs.rs compares the entries themselves
+CHObjectHandler.12	DistSvcConfig	differs	Of two spellings of a name takes the one with a capital at the start of a word; Drongo keeps the spelling the object was made with (name_of)
+CHObjectHandler.33	DistSvcConfig	differs	Checks a whole object for order, names and lengths before it is used; the types and foreign keys of the tables do that in Drongo
+CHObjectHandler.46	DistSvcConfig	glue	Raises that the object is damaged
+CHObjectHandler.47	DistSvcConfig	glue	Checks that the members are in order
+CHObjectHandler.48	DistSvcConfig	glue	Checks one property
+CHObjectHandler.35	DistSvcConfig	differs	Sends a stored object as blocks of words, procedure 24 of program 16; not served
+CHObjectHandler.0	DistSvcConfig	glue	Module start: heap and copy buffer
+CHObjectHandler.30	DistSvcConfig	glue	Hands out that heap
+CHObjectHandlerGroups.11	DistSvcConfig	glue	Layout of an organization, domain or member within a stored group; Drongo has a members table
+CHObjectHandlerGroups.5	DistSvcConfig	glue	Frees the place kept for a level
+CHObjectHandlerGroups.9	DistSvcConfig	glue	Keeps the place where a level began
+CHObjectHandlerGroups.3	DistSvcConfig	glue	Writes a level's length once it is known
+CHObjectHandlerGroups.30	DistSvcConfig	glue	Writes that length to one of the two streams
+CHObjectHandlerGroups.2	DistSvcConfig	glue	Begins a new organization or domain in the stored group
+CHObjectHandlerGroups.6	DistSvcConfig	glue	Writes one member, exists or deleted
+CHObjectHandlerGroups.32	DistSvcConfig	glue	Writes it to one of the two streams
+CHObjectHandlerGroups.15	DistSvcConfig	match	Whether organization or domain changes from one member to the next, case ignored; the ORDER BY of chs/mod.rs retrieve_members has the same three parts, case ignored
+CHObjectHandlerGroups.10	DistSvcConfig	match	Members of one domain in order, without the deleted ones and if asked without patterns: retrieve_members and is_member of chs/mod.rs read them so
+CHObjectHandlerGroups.4	DistSvcConfig	glue	The organizations or domains of a stored group in order
+CHObjectHandlerGroups.8	DistSvcConfig	glue	Finds the group property and its length
+CHObjectHandlerGroups.17	DistSvcConfig	match	Gives all members, organizations, domains and names in order: retrieve_members
+CHObjectHandlerGroups.39	DistSvcConfig	glue	Hands one member on with its full name
+CHObjectHandlerGroups.31	DistSvcConfig	glue	Goes into one domain
+CHObjectHandlerGroups.29	DistSvcConfig	glue	Goes into one organization
+CHObjectHandlerGroups.1	DistSvcConfig	glue	Ends one level of the stored group
+CHObjectHandlerGroups.18	DistSvcConfig	match	Makes a group with all its members at once: chs/mod.rs add_group
+CHObjectHandlerGroups.28	DistSvcConfig	glue	Calls WriteAliveGroupProperty with the new stamp
+CHObjectHandlerGroups.16	DistSvcConfig	match	Stores the sorted members, an empty group too: add_group keeps the property row when there are no members
+CHObjectHandlerGroups.23	DistSvcConfig	glue	Goes through the sorted list of new members
+CHObjectHandlerGroups.22	DistSvcConfig	glue	Gives one member with its stamp
+CHObjectHandlerGroups.13	DistSvcConfig	glue	Writes a whole group from members in order
+CHObjectHandlerGroups.25	DistSvcConfig	glue	One member, beginning a new organization or domain when it changes
+CHObjectHandlerGroups.24	DistSvcConfig	glue	Writes header and length around the group
+CHObjectHandlerGroups.12	DistSvcConfig	glue	Reads members in a process of its own for a merge
+CHObjectHandlerGroups.40	DistSvcConfig	glue	Hands one member to the merge
+CHObjectHandlerGroups.41	DistSvcConfig	glue	Goes into a domain for the merge
+CHObjectHandlerGroups.42	DistSvcConfig	glue	Goes into an organization for the merge
+CHObjectHandlerGroups.21	DistSvcConfig	differs	Merges two copies of a group member by member, newer state wins; one copy in Drongo
+CHObjectHandlerGroups.44	DistSvcConfig	glue	Waits until both readers have a member
+CHObjectHandlerGroups.45	DistSvcConfig	differs	Which of two members comes first or is newer
+CHObjectHandlerGroups.46	DistSvcConfig	differs	Gives the merged members in order, with the better spelling of the parts
+CHObjectHandlerGroups.47	DistSvcConfig	glue	Lets both readers end
+CHObjectHandlerGroups.20	DistSvcConfig	match	Looks up one member with case ignored: members are compared COLLATE NOCASE by add_member and delete_member
+CHObjectHandlerGroups.27	DistSvcConfig	glue	Stops at the member, or when past its place in the order
+CHObjectHandlerGroups.26	DistSvcConfig	glue	Stops at the domain
+CHObjectHandlerGroups.37	DistSvcConfig	glue	Stops at the organization
+CHObjectHandlerGroups.7	DistSvcConfig	glue	Copies a name into a fixed string
+CHObjectHandlerGroups.14	DistSvcConfig	glue	Takes a new spelling of an equal name; nothing calls it
+CHObjectHandlerGroups.19	DistSvcConfig	match	Adds or deletes one member, a member added again takes the new spelling: chs/mod.rs add_member and delete_member, a deleted row comes back as typed
+CHObjectHandlerGroups.33	DistSvcConfig	glue	Rewrites the group around that member
+CHObjectHandlerGroups.34	DistSvcConfig	glue	The member is the first of its domain
+CHObjectHandlerGroups.35	DistSvcConfig	glue	The member is the first of its organization
+CHObjectHandlerGroups.36	DistSvcConfig	glue	Copies a member or puts the changed one in its place
+CHObjectHandlerGroups.43	DistSvcConfig	glue	Copies a domain or goes into it
+CHObjectHandlerGroups.38	DistSvcConfig	glue	Copies an organization or goes into it
+CHObjectHandlerGroups.0	DistSvcConfig	glue	Module start
 CHReader.6	DistSvcConfig	match	First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
 CHReader.27	DistSvcConfig	glue	Closes the keys reader of LookupDistinguishedName
 CHReader.15	DistSvcConfig	match	A group where an item was asked is wrongType (0x15): chs/mod.rs retrieve_item
