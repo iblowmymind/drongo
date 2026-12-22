@@ -199,7 +199,7 @@ impl Name {
 
     /// `object:domain:organization`, with missing parts from `default`.
     pub fn parse(s: &str, default: &Name) -> Name {
-        let mut p = s.split(':').map(str::trim);
+        let mut p = s.splitn(3, ':').map(str::trim);
         let object = p.next().unwrap_or("").to_string();
         let domain = p.next().filter(|d| !d.is_empty()).unwrap_or(&default.domain).to_string();
         let organization = p.next().filter(|o| !o.is_empty()).unwrap_or(&default.organization).to_string();

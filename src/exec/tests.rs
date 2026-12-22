@@ -260,7 +260,7 @@ fn an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again()
 fn a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters() {
     let srv = server("names");
     let long = "n".repeat(21);
-    let mut t = Script::typing(&format!("\rTom:{long}\rTom:a:{long}\r{long}{long}\r:Acme\rTom*\rTom,Dick\rTom:Acme\rTom*\r"));
+    let mut t = Script::typing(&format!("\rTom:{long}\rTom:a:{long}\r{long}{long}\r:Acme\rTom*\rTom,Dick\rTom:Acme:Xerox:Inc\rTom:Acme\rTom*\r"));
     {
         let mut s = Session::new(srv, &mut t, "test".into(), false);
         assert_eq!(s.ask_name("Name", Naming::New).ok(), Some(Name::new("Tom", "Acme", "Xerox")));
@@ -276,6 +276,7 @@ fn a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters() {
             "Organization part of fully-qualified name too long - 20 characters maximum",
             "Local part of fully-qualified name too long - 40 characters maximum",
             "Must specify name, domain and organization",
+            special,
             special,
             special,
         ]
