@@ -1317,8 +1317,9 @@ pub struct Monitored {
     /// Minutes between polls.
     pub rate: u32,
     pub health: Health,
-    /// Unix seconds.
-    pub session_start: i64,
+    /// Unix seconds; the session starts at the first poll.
+    #[serde(default)]
+    pub session_start: Option<i64>,
     #[serde(default)]
     pub last_checked: Option<i64>,
     #[serde(default)]

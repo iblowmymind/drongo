@@ -32,7 +32,6 @@ Rows that are not done or checked:
 | 50/51 Diagnostics | not served (decoded) |
 | 35 TomP | not served (decoded) |
 | 30 Network Management 10-17, 31, 32 | not served |
-| 34 Asynchronous Messages | received, never sent |
 | Courier programs found only in records | not read |
 | Executive help for each command (`MSHelpImpl` and the other services' help files) | not served |
 | Executive broadcasts ("MS: Backup started") | not served |
@@ -73,7 +72,7 @@ and the rest of the SDS programs (fsadm5's own functions, scsx-58adm, xnshelper,
 
 ## 3. Read but not built or tested
 
-Program 16 (CH replication), 142, 49, 50/51, 35, 30 procedures 10-17/31/32, sending program 34,
+Program 16 (CH replication), 142, 49, 50/51, 35, 30 procedures 10-17/31/32,
 IRS (140) reports, LogWatch as SDS serves it
 natively (p32.v1, in no archive here), ECS port types for the later host families, the Mail Service's
 message file words.

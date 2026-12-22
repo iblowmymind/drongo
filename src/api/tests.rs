@@ -764,6 +764,9 @@ fn a_printers_banner_page_is_read_and_set_through_the_api() {
 #[test]
 fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_executive() {
     let s = server("sms");
+    for object in ["Ann Admin", "John Smith"] {
+        s.chs.create_object(&crate::chs::Name::new(object, "Drongo", "Xerox")).unwrap();
+    }
     let admin = token(&s, "Admin", Scope::Admin);
     let read = token(&s, "Watcher", Scope::Read);
     let ok = |r: Value| {
@@ -773,10 +776,10 @@ fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_execu
     assert_eq!(ok(call(&s, &read, "sms.servers", Value::Null)), json!([]));
     let r = call(&s, &read, "sms.server.add", json!({"name": "Drongo"}));
     assert_eq!(r["error"]["code"], methods::FORBIDDEN, "{r}");
-    let r = call(&s, &admin, "sms.server.add", json!({"name": "Drongo", "rate": 0}));
+    let r = call(&s, &admin, "sms.server.add", json!({"name": "Drongo", "rate": 14}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
     // Monitoring itself, the server registers with its own ESR.
-    let added = ok(call(&s, &admin, "sms.server.add", json!({"name": "Drongo", "rate": 10})));
+    let added = ok(call(&s, &admin, "sms.server.add", json!({"name": "Drongo", "rate": 20})));
     assert_eq!(added, json!({"name": "Drongo:Drongo:Xerox", "warning": null}));
     let r = call(&s, &admin, "sms.server.add", json!({"name": "Drongo"}));
     assert_eq!(r["error"]["message"], "\"Drongo:Drongo:Xerox\" is already being monitored by this Server Monitor.", "{r}");
@@ -784,11 +787,15 @@ fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_execu
     assert_eq!(esr[0]["entity"], 2, "{esr}");
     assert_eq!(esr[0]["recipients"][0]["server"], "Drongo:Drongo:Xerox", "{esr}");
     ok(call(&s, &admin, "sms.server.rate", json!({"name": "Drongo", "rate": 30})));
-    ok(call(&s, &admin, "sms.notification.add", json!({"server": "Drongo", "user": "Ann Admin", "workstation": "Daybreak"})));
+    ok(call(&s, &admin, "sms.notification.add", json!({"server": "Drongo", "user": "Ann Admin", "workstation": "Drongo"})));
+    let r = call(&s, &admin, "sms.notification.add", json!({"server": "Drongo", "user": "Nobody"}));
+    assert_eq!(r["error"]["message"], "Cannot find \"Nobody\" in the Clearinghouse.", "{r}");
+    let r = call(&s, &admin, "sms.notification.add", json!({"server": "Drongo", "user": "John Smith", "workstation": "Daybreak"}));
+    assert_eq!(r["error"]["message"], "Cannot find \"Daybreak\" in the Clearinghouse.", "{r}");
     let list = ok(call(&s, &read, "sms.servers", Value::Null));
     let w = &list[0];
     assert_eq!((w["name"].as_str(), w["rate"].as_u64(), w["health"].as_str()), (Some("Drongo:Drongo:Xerox"), Some(30), Some("unknown")), "{list}");
-    assert_eq!(w["notifications"], json!([{"user": "Ann Admin:Drongo:Xerox", "workstation": "Daybreak"}]));
+    assert_eq!(w["notifications"], json!([{"user": "Ann Admin:Drongo:Xerox", "workstation": "Drongo:Drongo:Xerox"}]));
     let r = call(&s, &admin, "sms.notification.remove", json!({"server": "Drongo", "user": "Bob"}));
     assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
     ok(call(&s, &admin, "sms.notification.remove", json!({"server": "Drongo", "user": "Ann Admin"})));
@@ -798,7 +805,7 @@ fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_execu
     let r = call(&s, &admin, "sms.server.verify", json!({"name": "Drongo"}));
     assert_eq!(r["error"]["message"], "Server Monitor Service is not started.", "{r}");
     let r = call(&s, &admin, "sms.server.remove", json!({"name": "Lark"}));
-    assert_eq!(r["error"]["message"], "\"Lark:Drongo:Xerox\" is not being monitored by this Server Monitor.", "{r}");
+    assert_eq!(r["error"]["message"], "\"Lark\" is not being monitored by this Server Monitor.", "{r}");
     assert_eq!(ok(call(&s, &admin, "sms.server.remove", json!({"name": "Drongo"}))), json!({"warning": null}));
     assert!(s.sms.servers().unwrap().is_empty());
     assert!(s.esr.recipients(2).unwrap().is_empty(), "removing unregisters");

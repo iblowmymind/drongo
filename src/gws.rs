@@ -365,7 +365,7 @@ fn take(server: &Server, c: &Config, st: &mut Station<'_>, files: Vec<bsc::Recei
             server.gws.stats().invalid_polls += 1;
         }
         let from = server.gws.name().map_or_else(|| server.name(), |(n, _)| n);
-        if server.mail.post_text(&from, "850/860 Gateway Service document", &text, std::slice::from_ref(&c.clerk)).is_err() {
+        if !server.send_mail(&from, "850/860 Gateway Service document", &text, std::slice::from_ref(&c.clerk)).is_ok_and(|bad| bad.is_empty()) {
             server.gws.stats().deliver_failures += 1;
         }
     }

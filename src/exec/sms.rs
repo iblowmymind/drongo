@@ -1,38 +1,41 @@
-//! The Server Monitor Service context (SMS): its commands and texts are
-//! those of Services 11.2 (`SMS.messages`), its procedures those of the
-//! Server Monitor Service 10.0 booklet.
+//! The Server Monitor Service context (SMS): its commands, questions and
+//! texts are those of Services 11.2 (`SMOperatorImpl`,
+//! `SMOperatorSupport`, `SMS.messages`).
 
 use super::{format, Access, Command, Outcome, Session, Stop};
 use super::remote::Unreached;
+use super::test::Whereabouts;
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::{Run, Server};
 use crate::esr::Recipient;
+use crate::xns::client::clearinghouse::{ask_others, Answer};
 use crate::xns::client::Who;
-use crate::sms::{Notification, Watched, BACKUP_FILE, MAX_RATE};
+use crate::sms::notice::{place, statistics as statistics_lines};
+use crate::sms::{Notification, Watched, Workstation, BACKUP_FILE, RATES, USUAL_RATE};
 use crate::xns::esr::{self, Failure};
+use crate::xns::idp::Addr;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::ServerMonitor), access, when, run }
 }
 
-fn always(_: &Session) -> bool {
-    true
-}
-
+/// Every command but Start is there only while the service is started
+/// (`SMOperatorImpl` entries 4, 6, 31 and 53), and Start only while it is
+/// stopped.
 pub static COMMANDS: &[Command] = &[
-    cmd("Add Monitored Server", Access::Enabled, always, add_server),
-    cmd("Add User Notification", Access::Enabled, always, add_user),
-    cmd("Backup Server Monitor", Access::Enabled, always, backup),
-    cmd("Change Sampling Rate", Access::Enabled, always, change_rate),
-    cmd("Delete Remote Server's Event Recipient", Access::Enabled, always, delete_recipient),
-    cmd("List Monitored Servers", Access::Anyone, always, list_servers),
-    cmd("List Remote Server's Event Recipients", Access::Anyone, always, list_recipients),
-    cmd("List User Notifications", Access::Anyone, always, list_users),
-    cmd("Remove Monitored Server", Access::Enabled, always, remove_server),
-    cmd("Remove User Notification", Access::Enabled, always, remove_user),
-    cmd("Show Monitored Server Statistics", Access::Anyone, always, statistics),
-    cmd("Show Server Monitor Configuration", Access::Anyone, always, configuration),
+    cmd("Add Monitored Server", Access::Enabled, started, add_server),
+    cmd("Add User Notification", Access::Enabled, started, add_user),
+    cmd("Backup Server Monitor", Access::Enabled, started, backup),
+    cmd("Change Sampling Rate", Access::Enabled, started, change_rate),
+    cmd("Delete Remote Server's Event Recipient", Access::Enabled, started, delete_recipient),
+    cmd("List Monitored Servers", Access::Anyone, started, list_servers),
+    cmd("List Remote Server's Event Recipients", Access::Anyone, started, list_recipients),
+    cmd("List User Notifications", Access::Anyone, started, list_users),
+    cmd("Remove Monitored Server", Access::Enabled, started, remove_server),
+    cmd("Remove User Notification", Access::Enabled, started, remove_user),
+    cmd("Show Monitored Server Statistics", Access::Anyone, started, statistics),
+    cmd("Show Server Monitor Configuration", Access::Anyone, started, configuration),
     cmd("Start", Access::Enabled, stopped, start),
     cmd("Stop", Access::Enabled, started, stop),
     cmd("Verify Monitored Server", Access::Enabled, started, verify),
@@ -71,15 +74,10 @@ impl NameKind {
 }
 
 /// A name as typed, in this server's domain and organization unless it
-/// gives its own; Err is the message for a part that is too long.
-fn full_name(s: &Session, typed: &str, kind: NameKind) -> Result<Name, String> {
-    full_name_at(&s.server, typed, kind)
-}
-
-/// The same, for the server itself (the management API).  The local name
-/// is checked first, then the domain, then the organization
+/// gives its own; Err is the message for a part that is too long.  The
+/// local name is checked first, then the domain, then the organization
 /// (SMOperatorSupport entry 9).
-pub fn full_name_at(server: &Server, typed: &str, kind: NameKind) -> Result<Name, String> {
+fn full_name(server: &Server, typed: &str, kind: NameKind) -> Result<Name, String> {
     let (d, o) = server.domain();
     let n = Name::parse(typed.trim(), &Name::new("", &d, &o));
     let kind = kind.word();
@@ -95,85 +93,164 @@ pub fn full_name_at(server: &Server, typed: &str, kind: NameKind) -> Result<Name
     Ok(n)
 }
 
-pub fn text(n: &Name) -> String {
+fn text(n: &Name) -> String {
     format!("{}:{}:{}", n.object, n.domain, n.organization)
 }
 
-/// The monitored server a typed name names, or None (said why).
-fn monitored(s: &mut Session, prompt: &str) -> Result<Option<Watched>, Stop> {
-    if s.server.sms.servers().unwrap_or_default().is_empty() {
-        s.say("This Server Monitor does not have a configuration of servers to monitor.")?;
-        return Ok(None);
+/// Where a name or address typed for a server or workstation is
+/// (`SMOperatorSupport` entry 13): what it is called and its address, or
+/// the message for one that can't be found.
+pub fn locate(server: &Server, typed: &str, kind: NameKind, who: Option<&Who>) -> Result<Workstation, String> {
+    let typed = typed.trim();
+    let at = |name: String, a: Addr| Workstation { name, net: u32::from_be_bytes(a.net), host: a.host };
+    match super::test::whereabouts(server, typed).map_err(|_| format!("\"{typed}\" is in an bad format."))? {
+        Whereabouts::At(a) => Ok(at(typed.to_string(), a)),
+        Whereabouts::Named { net, .. } => {
+            let n = full_name(server, typed, kind)?;
+            let (found, a) = crate::xns::client::clearinghouse::locate(&server.client, &server.chs, &n, who).ok_or_else(|| {
+                if server.chs.lookup(&n).is_ok() {
+                    format!("Found \"{typed}\" but cannot get its address.")
+                } else {
+                    format!("Cannot find \"{typed}\" in the Clearinghouse.")
+                }
+            })?;
+            Ok(at(text(&found), Addr { net: net.unwrap_or(a.net), ..a }))
+        }
     }
-    let typed = s.ask(prompt)?;
-    if typed.trim().is_empty() {
-        return Ok(None);
+}
+
+/// A user to be told, by the name the Clearinghouse gives them
+/// (`SMOperatorSupport` entry 14), or the message for one it doesn't know.
+pub fn user(server: &Server, typed: &str, who: Option<&Who>) -> Result<String, String> {
+    let n = full_name(server, typed, NameKind::User)?;
+    if let Ok(found) = server.chs.lookup(&n) {
+        return Ok(text(&found));
     }
-    let name = match full_name(s, &typed, NameKind::Server) {
-        Ok(n) => text(&n),
+    let known = if server.chs.domain_exists(&n.organization, &n.domain) {
+        Some(false)
+    } else {
+        ask_others(&server.client, who, |c| match c.ok()?.known(&n).ok()? {
+            Answer::Known(_) => Some(true),
+            Answer::NoSuchName => Some(false),
+            Answer::Other => None,
+        })
+    };
+    match known {
+        Some(true) => Ok(text(&n)),
+        Some(false) => Err(format!("Cannot find \"{}\" in the Clearinghouse.", typed.trim())),
+        None => Err("The Clearinghouse Server is down.".into()),
+    }
+}
+
+/// The monitored server a typed name or address names, or None (said why).
+fn monitored(s: &mut Session, typed: &str) -> Result<Option<Watched>, Stop> {
+    match find_monitored(&s.server, typed) {
+        Ok(w) => Ok(Some(w)),
         Err(why) => {
             s.say(&why)?;
-            return Ok(None);
-        }
-    };
-    match s.server.sms.server(&name) {
-        Some(w) => Ok(Some(w)),
-        None => {
-            s.say(&format!("\"{name}\" is not being monitored by this Server Monitor."))?;
             Ok(None)
         }
     }
 }
 
-fn rate(s: &mut Session, prompt: &str, default: u32) -> Result<u32, Stop> {
-    loop {
-        let a = s.ask_default(prompt, &default.to_string())?;
-        match a.trim().parse::<u32>() {
-            Ok(n) if (1..=MAX_RATE).contains(&n) => return Ok(n),
-            _ => s.say(&format!("Type a number of minutes from 1 to {MAX_RATE}."))?,
-        }
+/// The same, for the server itself (the management API).
+pub fn find_monitored(server: &Server, typed: &str) -> Result<Watched, String> {
+    let typed = typed.trim();
+    let name = match format::place(typed) {
+        Ok(format::Place::Address { .. }) => typed.to_string(),
+        Ok(format::Place::Named { .. }) | Err(_) => text(&full_name(server, typed, NameKind::Server)?),
+    };
+    if let Some(w) = server.sms.server(&name) {
+        return Ok(w);
     }
+    if server.sms.servers().unwrap_or_default().is_empty() {
+        return Err(NO_SERVERS.into());
+    }
+    Err(format!("\"{typed}\" is not being monitored by this Server Monitor."))
 }
 
+const NO_SERVERS: &str = "This Server Monitor does not have a configuration of servers to monitor.";
+
+fn ask_server(s: &mut Session) -> Result<String, Stop> {
+    s.ask_needed("Server name", "")
+}
+
+/// A user as asked for: the name, and the workstation to tell at once
+/// (`SMOperatorSupport` entry 25).
+struct Asked {
+    user: String,
+    workstation: Option<String>,
+}
+
+fn ask_user(s: &mut Session) -> Result<Asked, Stop> {
+    let user = s.ask_needed("User's name", "")?;
+    let workstation = if s.confirm("Immediate Notification?")? { Some(s.ask_needed("Workstation name (or address)", "")?) } else { None };
+    Ok(Asked { user, workstation })
+}
+
+/// Put a user on a server's list, as they were asked for.
+pub fn notify(server: &Server, w: &Watched, who: Option<&Who>, name: &str, workstation: Option<&str>) -> Result<String, String> {
+    let user = user(server, name, who)?;
+    let workstation = workstation.map(|t| locate(server, t, NameKind::Workstation, who)).transpose()?;
+    server.sms.add_notification(&Notification { server: w.name.clone(), user: user.clone(), workstation }).map_err(|_| UNEXPECTED)?;
+    Ok(user)
+}
+
+const UNEXPECTED: &str = "Unexpected Server Monitor problem. Please try again.";
+
+/// Entry 46: everything is asked first, and the server is added with the
+/// first user that can be told, so one without any is not.
 fn add_server(s: &mut Session) -> Outcome {
     loop {
-        let typed = s.ask("Server name")?;
-        if typed.trim().is_empty() {
-            return Ok(());
+        let typed = ask_server(s)?;
+        let rate = s.ask_number("Sampling rate in minutes", RATES, Some(USUAL_RATE))?;
+        let mut users = vec![ask_user(s)?];
+        while s.confirm_default("Notify another user?", false)? {
+            users.push(ask_user(s)?);
         }
-        match full_name(s, &typed, NameKind::Server) {
+        let who = who(s);
+        match locate(&s.server, &typed, NameKind::Server, who.as_ref()) {
             Err(why) => s.say(&why)?,
-            Ok(n) => {
-                let name = text(&n);
-                if s.server.sms.server(&name).is_some() {
-                    s.say(&format!("\"{name}\" is already being monitored by this Server Monitor."))?;
-                } else {
-                    let who = who(s);
-                    match crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, who.as_ref()) {
-                        None => s.say(&format!("Cannot find \"{name}\" in the Clearinghouse."))?,
-                        Some((found, at)) => {
-                            let rate = rate(s, "Sampling rate in minutes", 5)?;
-                            let w = Watched { name: text(&found), net: u32::from_be_bytes(at.net), host: at.host, rate };
-                            match add_located(&s.server, &w, who.as_ref()) {
-                                Ok(None) => {}
-                                Ok(Some(warning)) | Err(warning) => s.say(&warning)?,
-                            }
-                        }
-                    }
-                }
-            }
+            Ok(at) => add_asked(s, &Watched { name: at.name, net: at.net, host: at.host, rate }, &users, who.as_ref())?,
         }
-        if !s.confirm("Add another monitored server?")? {
-            return say(s, "Done");
+        if !s.confirm_default("Add another monitored server?", false)? {
+            return Ok(());
         }
     }
 }
 
-fn remove_server(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
-    if !s.confirm("Are you sure?")? {
+fn add_asked(s: &mut Session, w: &Watched, users: &[Asked], who: Option<&Who>) -> Outcome {
+    if s.server.sms.server(&w.name).is_some() {
+        return say(s, &already(w));
+    }
+    let mut told = 0;
+    for u in users {
+        match notify(&s.server, w, who, &u.user, u.workstation.as_deref()) {
+            Ok(_) => told += 1,
+            Err(why) => s.say(&why)?,
+        }
+    }
+    if told == 0 {
         return Ok(());
     }
+    match add_located(&s.server, w, who) {
+        Ok(None) => {}
+        Ok(Some(warning)) | Err(warning) => s.say(&warning)?,
+    }
+    say(s, "Done")
+}
+
+fn already(w: &Watched) -> String {
+    format!("\"{}\" is already being monitored by this Server Monitor.", w.name)
+}
+
+/// Entry 47.
+fn remove_server(s: &mut Session) -> Outcome {
+    let typed = ask_server(s)?;
+    if !s.confirm("Confirm")? || !s.confirm("Are you sure?")? {
+        return Ok(());
+    }
+    let Some(w) = monitored(s, &typed)? else { return Ok(()) };
     let who = who(s);
     if let Some(warning) = remove_monitored(&s.server, &w, who.as_ref()) {
         s.say(&warning)?;
@@ -186,14 +263,14 @@ fn remove_server(s: &mut Session) -> Outcome {
 /// went through, Ok(Some) what the Executive says when the server was
 /// added but registering failed, Err why it was not added.
 pub fn add_located(server: &Server, w: &Watched, who: Option<&Who>) -> Result<Option<String>, String> {
-    match server.sms.add(w, crate::store::now_unix()) {
+    match server.sms.add(w) {
         Ok(true) => Ok(match register(server, w, who) {
             Ok(()) => None,
             Err(Failure::NoProgram) => Some("Added but register failed. Server does not have event reporting service, but SMS will monitor it.".into()),
             Err(f) => Some(format!("Added but register failed. {} Retry later with Verify Monitored Server commmand.", failure_text(&f))),
         }),
-        Ok(false) => Err(format!("\"{}\" is already being monitored by this Server Monitor.", w.name)),
-        Err(_) => Err("Unexpected Server Monitor problem. Please try again.".into()),
+        Ok(false) => Err(already(w)),
+        Err(_) => Err(UNEXPECTED.into()),
     }
 }
 
@@ -201,9 +278,10 @@ pub fn add_located(server: &Server, w: &Watched, who: Option<&Who>) -> Result<Op
 /// confirmed: unregister from it, then remove it and its notifications.
 /// Some when unregistering failed (the server is removed all the same).
 pub fn remove_monitored(server: &Server, w: &Watched, who: Option<&Who>) -> Option<String> {
-    let warning = match unregister(server, w, &me(server), who) {
-        Ok(()) | Err(Failure::NoProgram) => None,
-        Err(f) => Some(format!("Removing but unregister failed. {}", failure_text(&f))),
+    let warning = if server.sms.registered(&w.name) {
+        unregister(server, w, &me(server), who).err().map(|f| format!("Removing but unregister failed. {}", failure_text(&f)))
+    } else {
+        None
     };
     let _ = server.sms.remove(&w.name);
     warning
@@ -215,148 +293,165 @@ fn who(s: &Session) -> Option<Who> {
     s.user().and_then(|u| u.key.map(|key| Who { name: Name::parse(&u.name, &Name::default()), key }))
 }
 
+/// Entry 25.
 fn change_rate(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
-    let r = rate(s, "New sampling rate in minutes", w.rate)?;
-    let _ = s.server.sms.set_rate(&w.name, r);
+    let typed = ask_server(s)?;
+    let rate = s.ask_number("New sampling rate in minutes", RATES, None)?;
+    if !s.confirm("Confirm")? {
+        return Ok(());
+    }
+    let Some(w) = monitored(s, &typed)? else { return Ok(()) };
+    let _ = s.server.sms.set_rate(&w.name, rate);
     say(s, "Done")
 }
 
+/// Entry 23.
 fn add_user(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
+    let typed = ask_server(s)?;
     loop {
-        let typed = s.ask("User's name")?;
-        if typed.trim().is_empty() {
-            return Ok(());
-        }
-        match full_name(s, &typed, NameKind::User) {
-            Err(why) => s.say(&why)?,
-            Ok(n) => {
-                let workstation = if s.confirm("Immediate Notification?")? { s.ask("Workstation name (or address)")? } else { String::new() };
-                let _ = s.server.sms.add_notification(&Notification { server: w.name.clone(), user: text(&n), workstation: workstation.trim().to_string() });
+        let asked = ask_user(s)?;
+        if s.confirm("Confirm")? {
+            let Some(w) = monitored(s, &typed)? else { return Ok(()) };
+            let who = who(s);
+            match notify(&s.server, &w, who.as_ref(), &asked.user, asked.workstation.as_deref()) {
+                Ok(_) => s.say("Done")?,
+                Err(why) => s.say(&why)?,
             }
         }
-        if !s.confirm("Notify another user?")? {
-            return say(s, "Done");
+        if !s.confirm_default("Notify another user?", false)? {
+            return Ok(());
         }
     }
 }
 
+/// Entry 32.
 fn remove_user(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
+    let typed = ask_server(s)?;
+    let name = s.ask_needed("User's name", "")?;
+    if !s.confirm("Confirm")? || !s.confirm("Are you sure?")? {
+        return Ok(());
+    }
+    let Some(w) = monitored(s, &typed)? else { return Ok(()) };
+    match find_told(&s.server, &w, &name) {
+        Ok(n) => {
+            let _ = s.server.sms.remove_notification(&n);
+            say(s, "Done")
+        }
+        Err(why) => say(s, &why),
+    }
+}
+
+/// The user of a server's list a typed name names.
+pub fn find_told(server: &Server, w: &Watched, typed: &str) -> Result<Notification, String> {
+    let name = text(&full_name(server, typed, NameKind::User)?);
+    server.sms.notifications(&w.name).unwrap_or_default().into_iter().find(|n| n.user.eq_ignore_ascii_case(&name)).ok_or_else(|| "No user notification.".into())
+}
+
+/// A server with a star when this one is an event recipient of it
+/// (`SMOperatorSupport` entry 15).
+fn server_line(s: &Session, w: &Watched) -> String {
+    let star = if s.server.sms.registered(&w.name) { "*" } else { " " };
+    format!("{} {star}", place(&w.name, w.net, w.host))
+}
+
+/// The servers, or None (said there are none).
+fn servers(s: &mut Session) -> Result<Option<Vec<Watched>>, Stop> {
+    let all = s.server.sms.servers().unwrap_or_default();
+    if all.is_empty() {
+        s.say(NO_SERVERS)?;
+        return Ok(None);
+    }
+    Ok(Some(all))
+}
+
+/// Entry 24.
+fn list_servers(s: &mut Session) -> Outcome {
+    let Some(all) = servers(s)? else { return Ok(()) };
+    let out: String = all.iter().map(|w| server_line(s, w) + "\n").collect();
+    s.term.put(&out).map_err(Stop::from)
+}
+
+/// Entry 29: the users by name alone.
+fn list_users(s: &mut Session) -> Outcome {
+    let typed = ask_server(s)?;
+    let Some(w) = monitored(s, &typed)? else { return Ok(()) };
     let users = s.server.sms.notifications(&w.name).unwrap_or_default();
     if users.is_empty() {
         return say(s, "No user notification.");
     }
-    let labels: Vec<String> = users.iter().map(|n| n.user.clone()).collect();
-    let Some(i) = s.choose("User's name", &labels)? else { return Ok(()) };
-    let _ = s.server.sms.remove_notification(&users[i]);
-    say(s, "Done")
-}
-
-/// "<name> (Net <net>,  Processor <processor>) <state>", as SMS lists a
-/// server.
-fn server_line(s: &Session, w: &Watched) -> String {
-    let state = s.server.sms.record(&w.name).map(|r| r.health).unwrap_or_default();
-    format!("{} (Net {},  Processor {}) {}", w.name, format::number(u64::from(w.net)), format::processor(w.host), state.text())
-}
-
-fn list_servers(s: &mut Session) -> Outcome {
-    let all = s.server.sms.servers().unwrap_or_default();
-    if all.is_empty() {
-        return say(s, "This Server Monitor does not have a configuration of servers to monitor.");
-    }
-    let mut out = String::new();
-    for w in &all {
-        out.push_str(&server_line(s, w));
-        out.push('\n');
-    }
+    let out: String = users.iter().map(|n| format!("{}\n", n.user)).collect();
     s.term.put(&out).map_err(Stop::from)
 }
 
-fn users_text(s: &Session, w: &Watched) -> String {
-    let users = s.server.sms.notifications(&w.name).unwrap_or_default();
-    if users.is_empty() {
-        return "No user notification.\n".into();
+/// Put `lines` under a server's line, eight blanks in.
+fn put_under(out: &mut String, lines: impl IntoIterator<Item = String>) {
+    for l in lines {
+        out.push_str(&format!("        {l}\n"));
     }
+}
+
+/// Entry 33.
+fn configuration(s: &mut Session) -> Outcome {
+    let Some(all) = servers(s)? else { return Ok(()) };
     let mut out = String::new();
-    for n in users {
-        out.push_str(&format!("User's name: {}\n", n.user));
-        if !n.workstation.is_empty() {
-            out.push_str(&format!("Workstation address: {}\n", n.workstation));
+    for w in &all {
+        out.push_str(&bracketed(s, w));
+        put_under(&mut out, [format!("Sampling rate (in minutes): {}", w.rate)]);
+        for n in s.server.sms.notifications(&w.name).unwrap_or_default() {
+            put_under(&mut out, [format!("User's name: {}", n.user)]);
+            put_under(&mut out, n.workstation.map(|t| format!("Workstation address: {}", place(&t.name, t.net, t.host))));
         }
     }
-    out
-}
-
-fn list_users(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
-    let out = users_text(s, &w);
     s.term.put(&out).map_err(Stop::from)
 }
 
-fn configuration(s: &mut Session) -> Outcome {
-    let all = s.server.sms.servers().unwrap_or_default();
-    if all.is_empty() {
-        return say(s, "This Server Monitor does not have a configuration of servers to monitor.");
-    }
-    let mut out = String::new();
-    for w in &all {
-        out.push_str(&server_line(s, w));
-        out.push('\n');
-        out.push_str(&format!("Sampling rate (in minutes): {}\n", w.rate));
-        out.push_str(&users_text(s, w));
-    }
-    s.term.put(&out).map_err(Stop::from)
+/// "[<name> (Net <net>,  Processor <processor>)] *", over what is said of
+/// the server.
+fn bracketed(s: &Session, w: &Watched) -> String {
+    let star = if s.server.sms.registered(&w.name) { "*" } else { " " };
+    format!("[{}] {star}\n", place(&w.name, w.net, w.host))
 }
 
-fn when(t: Option<i64>) -> String {
-    t.map_or_else(|| "unknown".into(), format::local_date)
+/// The server chosen for a command, or every one (entries 34 and 41):
+/// None when there is none (said why).
+enum Chosen {
+    One(Watched),
+    All(Vec<Watched>),
+}
+
+fn choose_servers(s: &mut Session) -> Result<Option<Chosen>, Stop> {
+    match s.choose_default("Choose option", &["Specified monitored server", "All monitored servers"], Some(1))? {
+        0 => {
+            let typed = ask_server(s)?;
+            Ok(monitored(s, &typed)?.map(Chosen::One))
+        }
+        _ => Ok(servers(s)?.map(Chosen::All)),
+    }
 }
 
 fn statistics(s: &mut Session) -> Outcome {
-    let options = ["All monitored servers".to_string(), "Specified monitored server".to_string()];
-    let Some(i) = s.choose("Choose option", &options)? else { return Ok(()) };
-    let chosen = if i == 0 {
-        let all = s.server.sms.servers().unwrap_or_default();
-        if all.is_empty() {
-            return say(s, "This Server Monitor does not have a configuration of servers to monitor.");
-        }
-        all
-    } else {
-        match monitored(s, "Server name")? {
-            Some(w) => vec![w],
-            None => return Ok(()),
-        }
+    let chosen = match choose_servers(s)? {
+        None => return Ok(()),
+        Some(Chosen::One(w)) => vec![w],
+        Some(Chosen::All(all)) => all,
     };
-    let now = crate::store::now_unix();
     let mut out = String::new();
     for w in &chosen {
-        let r = s.server.sms.record(&w.name).unwrap_or_default();
-        let (up, down) = r.totals(now);
-        out.push_str(&server_line(s, w));
-        out.push('\n');
-        out.push_str(&format!("Monitoring session start time: {}\n", format::local_date(r.session_start)));
-        out.push_str(&format!("Sampling rate (in minutes): {}\n", w.rate));
-        out.push_str(&format!("Server state: {}\n", r.health.text()));
-        out.push_str(&format!("Up-down count: {}\n", r.up_down_count));
-        out.push_str(&format!("Total up time: {}\n", format::elapsed(up, format::Finest::Minutes)));
-        out.push_str(&format!("Total down time: {}\n", format::elapsed(down, format::Finest::Minutes)));
-        out.push_str(&format!("Last response: {}\n", when(r.last_response)));
-        out.push_str(&format!("Last checked: {}\n", when(r.last_checked)));
-        out.push_str(&format!("Last restart: {}\n", when(r.last_restart)));
+        out.push_str(&bracketed(s, w));
+        put_under(&mut out, statistics_lines(w, &s.server.sms.record(&w.name).unwrap_or_default()));
     }
     s.term.put(&out).map_err(Stop::from)
 }
 
-/// The backup location's directory, or None (said why).
-fn location(s: &mut Session) -> Result<Option<super::remote::Place>, Stop> {
-    let path = s.ask("Backup location")?;
-    if path.trim().is_empty() {
+/// Ask for the backup location, offering the last one, and find its
+/// directory; None when it isn't confirmed or can't be reached (said why).
+fn location(s: &mut Session) -> Result<Option<(String, super::remote::Place)>, Stop> {
+    let path = s.ask_needed("Backup location", &s.server.sms.backup_location())?;
+    if !s.confirm("Confirm")? {
         return Ok(None);
     }
     match super::remote::resolve(s, &path) {
-        Ok(p) => Ok(Some(p)),
+        Ok(p) => Ok(Some((path, p))),
         Err(why) => {
             let why = if matches!(why, Unreached::Malformed(_)) { "The pathname is incorrectly specified." } else { why.message() };
             s.say(why)?;
@@ -365,38 +460,55 @@ fn location(s: &mut Session) -> Result<Option<super::remote::Place>, Stop> {
     }
 }
 
+/// Entry 36.
 fn backup(s: &mut Session) -> Outcome {
+    let Some((path, mut place)) = location(s)? else { return Ok(()) };
     let data = match s.server.sms.backup() {
         Ok(d) => d,
         Err(_) => return say(s, "Backup failed. Unexpected error."),
     };
-    let Some(mut place) = location(s)? else { return Ok(()) };
     let who = super::remote::filing_user(s);
     let r = place.store_version(BACKUP_FILE, &data, s.server.file_time(), who, 1);
     place.finish();
     match r {
-        Ok(()) => say(s, "Done"),
+        Ok(()) => {
+            let _ = s.server.sms.set_backup_location(&path);
+            say(s, "Done")
+        }
         Err(why) => say(s, &format!("Backup failed. {why}")),
     }
 }
 
+/// Entry 12: a configuration that can't be restored leaves the service to
+/// start with its own.
 fn start(s: &mut Session) -> Outcome {
-    if s.confirm("Restore configuration from backup?")? {
-        let Some(mut place) = location(s)? else { return Ok(()) };
-        let r = match place.highest(BACKUP_FILE) {
-            None => Err("The file is not found.".to_string()),
-            Some(e) => place.read(&e),
-        };
-        place.finish();
-        match r.and_then(|data| s.server.sms.restore(&data, crate::store::now_unix())) {
-            Ok(()) => s.say("Starting Server Monitor with backup configuration.")?,
-            Err(why) => return say(s, &format!("Restore failed. {why}")),
-        }
-    } else {
-        s.say("Starting Server Monitor with local configuration.")?;
-    }
+    let restored = s.confirm_default("Restore configuration from backup?", false)? && restore(s)?;
     let _ = s.server.start_service(Service::ServerMonitor);
+    s.say(if restored { "Starting Server Monitor with backup configuration." } else { "Starting Server Monitor with local configuration." })?;
+    if s.server.sms.servers().unwrap_or_default().is_empty() {
+        s.say(NO_SERVERS)?;
+    }
     say(s, "This Server Monitor is now started.")
+}
+
+/// Whether the configuration was restored (said why not).
+fn restore(s: &mut Session) -> Result<bool, Stop> {
+    let Some((path, mut place)) = location(s)? else { return Ok(false) };
+    let r = match place.highest(BACKUP_FILE) {
+        None => Err("The file is not found.".to_string()),
+        Some(e) => place.read(&e),
+    };
+    place.finish();
+    match r.and_then(|data| s.server.sms.restore(&data)) {
+        Ok(()) => {
+            let _ = s.server.sms.set_backup_location(&path);
+            Ok(true)
+        }
+        Err(why) => {
+            s.say(&format!("Restore failed. {why}"))?;
+            Ok(false)
+        }
+    }
 }
 
 fn stop(s: &mut Session) -> Outcome {
@@ -404,50 +516,42 @@ fn stop(s: &mut Session) -> Outcome {
     say(s, "This Server Monitor is now stopped.")
 }
 
-/// Verify polls the server now and registers this server as its event
-/// recipient again (`SMOperatorImpl`, `ServerMonitorImpl` entry 32).
+/// Verify registers this server as an event recipient again (entry 41).
+/// Services verifies every server in the background, its lines going to
+/// whoever is at the console; Drongo says them where they were asked for.
 fn verify(s: &mut Session) -> Outcome {
-    let options = ["All monitored servers".to_string(), "Specified monitored server".to_string()];
-    let Some(i) = s.choose("Choose option", &options)? else { return Ok(()) };
-    let chosen = if i == 0 {
-        s.say("Verify all monitored servers - begin ... Command may take awhile.")?;
-        s.server.sms.servers().unwrap_or_default()
-    } else {
-        match monitored(s, "Server name")? {
-            Some(w) => vec![w],
-            None => return Ok(()),
-        }
-    };
     let who = who(s);
-    for w in &chosen {
-        let line = verify_one(&s.server, w, who.as_ref());
-        s.say(&line)?;
+    match choose_servers(s)? {
+        None => Ok(()),
+        Some(Chosen::One(w)) => {
+            let line = verify_one(&s.server, &w, who.as_ref());
+            say(s, &line)
+        }
+        Some(Chosen::All(all)) => {
+            s.say("Verify all monitored servers - begin ... Command may take awhile.")?;
+            for w in &all {
+                let line = verify_one(&s.server, w, who.as_ref());
+                s.say(&line)?;
+            }
+            say(s, "Verify all monitored servers - end.")
+        }
     }
-    if i == 0 {
-        s.say("Verify all monitored servers - end.")?;
-    }
-    Ok(())
 }
 
-/// Verify one server: poll it now and register again; what the Executive
-/// says of it.
+/// Verify one server: what the Executive says of it (entry 14).
 pub fn verify_one(server: &Server, w: &Watched, who: Option<&Who>) -> String {
-    let booted = server.poll(w);
-    if let Some(c) = server.sms.polled(&w.name, booted, crate::store::now_unix()) {
-        server.notify_monitor_change(&c);
-    }
     match register(server, w, who) {
         Ok(()) => format!("Verified {}.", w.name),
         Err(Failure::NoProgram) => format!("Verify {} failed. Server does not have event reporting service, but SMS monitors it.", w.name),
         // Registered already: the one answer Verify takes as no failure.
-        Err(Failure::Error { error: esr::ESR_ERROR, problem: 0 }) => "Server is already verified.".into(),
+        Err(ALREADY) => "Server is already verified.".into(),
         Err(f) => format!("Verify {} failed. {}", w.name, failure_text(&f)),
     }
 }
 
 /// A monitored server's Courier address.
-fn courier_at(w: &Watched) -> crate::xns::idp::Addr {
-    crate::xns::idp::Addr { net: w.net.to_be_bytes(), host: w.host, socket: crate::xns::COURIER_SOCKET }
+fn courier_at(w: &Watched) -> Addr {
+    Addr { net: w.net.to_be_bytes(), host: w.host, socket: crate::xns::COURIER_SOCKET }
 }
 
 /// This server as an event recipient (`ServerMonitorImpl` entry 32): its
@@ -492,14 +596,22 @@ fn local<T>(r: crate::esr::Result<T>) -> Result<T, Failure> {
 /// Register this server with a monitored server for the Server Monitor's
 /// events (entity 2).
 fn register(server: &Server, w: &Watched, who: Option<&Who>) -> Result<(), Failure> {
-    if is_me(server, w) {
+    let r = if is_me(server, w) {
         let mut r = me(server);
         let (d, o) = server.domain();
         r.privileged = u16::from(server.chs.administers(&r.name, &o, &d));
-        return local(server.esr.register(esr::SERVER_MONITOR_ENTITY, &r)).map(|_| ());
+        local(server.esr.register(esr::SERVER_MONITOR_ENTITY, &r)).map(|_| ())
+    } else {
+        esr::register(&server.client, courier_at(w), &credentials(server, w, who), esr::SERVER_MONITOR_ENTITY, &me(server))
+    };
+    if matches!(r, Ok(()) | Err(ALREADY)) {
+        let _ = server.sms.set_registered(&w.name, true);
     }
-    esr::register(&server.client, courier_at(w), &credentials(server, w, who), esr::SERVER_MONITOR_ENTITY, &me(server))
+    r
 }
+
+/// The answer of a server this one is an event recipient of already.
+const ALREADY: Failure = Failure::Error { error: esr::ESR_ERROR, problem: 0 };
 
 fn unregister(server: &Server, w: &Watched, r: &Recipient, who: Option<&Who>) -> Result<(), Failure> {
     if is_me(server, w) {
@@ -527,13 +639,22 @@ pub fn failure_text(f: &Failure) -> &'static str {
     .unwrap_or("Unknown error reason.")
 }
 
-/// A recipient as the Server Monitor lists it: "<server> (Net <net>,
-/// Processor <processor>)".
-fn recipient_line(r: &Recipient) -> String {
-    format!("{} (Net {},  Processor {})", r.server_name, format::number(u64::from(u32::from_be_bytes(r.address.net))), format::processor(r.address.host))
+/// Ask for a server, monitored or not, for the commands about its event
+/// recipients (`SMOperatorImpl` entry 11); None if it can't be found (said
+/// why).
+fn remote_server(s: &mut Session) -> Result<Option<Watched>, Stop> {
+    let typed = ask_server(s)?;
+    let who = who(s);
+    match locate(&s.server, &typed, NameKind::Server, who.as_ref()) {
+        Ok(at) => Ok(Some(Watched { name: at.name, net: at.net, host: at.host, rate: USUAL_RATE })),
+        Err(why) => {
+            s.say(&why)?;
+            Ok(None)
+        }
+    }
 }
 
-/// The Server Monitor's event recipients at a monitored server (entity 2,
+/// The Server Monitor's event recipients at a server (entity 2,
 /// procedure 4), or None (said why).
 fn remote_recipients(s: &mut Session, w: &Watched) -> Result<Option<Vec<Recipient>>, Stop> {
     let who = who(s);
@@ -549,32 +670,29 @@ fn remote_recipients(s: &mut Session, w: &Watched) -> Result<Option<Vec<Recipien
     }
 }
 
+/// Entry 26.
 fn list_recipients(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
+    let Some(w) = remote_server(s)? else { return Ok(()) };
     let Some(all) = remote_recipients(s, &w)? else { return Ok(()) };
-    if all.is_empty() {
-        return say(s, "There are no SMS Event Recipients.");
-    }
     let mut out = String::new();
     for r in &all {
-        out.push_str(&recipient_line(r));
+        out.push_str(&place(&r.server_name.to_string(), u32::from_be_bytes(r.address.net), r.address.host));
         out.push('\n');
     }
     out.push_str(&format!("Total SMS Event Recipients: {}\n", all.len()));
     s.term.put(&out).map_err(Stop::from)
 }
 
+/// Entry 19.
 fn delete_recipient(s: &mut Session) -> Outcome {
-    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
+    let Some(w) = remote_server(s)? else { return Ok(()) };
     let Some(all) = remote_recipients(s, &w)? else { return Ok(()) };
     if all.is_empty() {
         return say(s, "There are no SMS Event Recipients.");
     }
-    let labels: Vec<String> = all.iter().map(recipient_line).collect();
-    let Some(i) = s.choose("Choose option", &labels)? else { return Ok(()) };
-    if !s.confirm("Are you sure?")? {
-        return Ok(());
-    }
+    let names: Vec<String> = all.iter().map(|r| r.server_name.to_string()).collect();
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    let i = s.choose_default("Choose Server Monitor Service", &names, None)?;
     let who = who(s);
     match unregister(&s.server, &w, &all[i], who.as_ref()) {
         Ok(()) => say(s, "Done"),

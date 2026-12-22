@@ -9,6 +9,7 @@ use super::report::{self, Delivered, NonDelivered, Reason};
 use super::log::{self, Tally};
 use super::{write_rname, Invalid, Service};
 use crate::chs::{self, property, Database, Name};
+use crate::mail::format::{note, Heading};
 use crate::mail::gateway::registration;
 use crate::mail::registration::{read_servers, MAILBOX_UPDATE};
 use crate::mail::routing::{items, optional_item, Destination, Pending, Recipient, Report};
@@ -550,6 +551,22 @@ impl Service {
     pub(super) fn router(&self) -> Router<'_> {
         Router { store: &self.store, db: &self.dir.db, here: &self.dir.server, network: None }
     }
+}
+
+/// Send a MailFormat 3 note the server writes itself, as `h` heads it, its
+/// text of body part type `kind`, to whatever Mail Service or list each
+/// name of `to` is on.  The names it can't reach are returned, and
+/// `return_to` hears of them.
+pub fn send_note(server: &Server, h: &Heading, return_to: Option<&Name>, kind: u32, text: &str, to: &[String]) -> Result<Vec<NonDelivered>, Error> {
+    let name = |n: &str| Name::parse(n, &Name::default());
+    let here = name(&server.name());
+    let router = Router { store: &server.mail, db: &server.chs, here: &here, network: None };
+    let to: Vec<Recipient> = to.iter().map(|n| Recipient { name: name(n), id: 0, report: Report::NonDelivery }).collect();
+    let routes = router.routes(return_to, &to);
+    let originator = h.originator.as_deref().map(name);
+    let parts = [(heading::HEADING_PART, h.encode()), (kind, note(text))];
+    router.send_routed(Mail { originator: originator.as_ref(), return_to, contents_type: heading::STANDARD_MESSAGE, optional: &[0, 0], parts: &parts }, &routes)?;
+    Ok(routes.bad)
 }
 
 /// Try the pending recipients whose time has come, one run at a time.

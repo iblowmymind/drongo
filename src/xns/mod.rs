@@ -367,14 +367,13 @@ pub fn set_description(db: &chs::Database, n: &Name, description: &str) -> chs::
 
 /// What the server does with what other machines tell it unasked.
 pub trait Events: Send + Sync {
-    /// An Asynchronous Messages call (program 34): a line of text, who
-    /// sent it when the call says, and from where.
-    fn message(&self, from: Option<Addr>, text: &str, sender: Option<&Name>);
+    /// An Asynchronous Messages call (program 34): a line of text, the
+    /// user it is for when the call says, and from where.
+    fn message(&self, from: Option<Addr>, text: &str, user: Option<&Name>);
 
     /// An event report a Server Monitor takes (program 140): the notice
-    /// lines made from it, for the monitored server at `from` that
-    /// `source` names.  False when no Server Monitor here takes it.
-    fn event_notice(&self, _from: Option<Addr>, _source: &Name, _line: &str, _short: &str) -> bool {
+    /// lines made from it, for the monitored server at `from`.  False when no Server Monitor here takes it.
+    fn event_notice(&self, _from: Option<Addr>, _line: &str, _short: &str) -> bool {
         false
     }
 }

@@ -53,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**15319 of 18208 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 2889 are left; 12530 are glue and 537 out of scope.**
+**15445 of 18094 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 2649 are left; 12628 are glue and 553 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -62,7 +62,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 0 | 0 | 10 | 0 | 7 | 24 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 26 | 0 | 214 | 32 | 77 | 365 | 1 |
-| [gvds-se-core](gvds-se-core.tsv) | 789 | 8 | 0 | 293 | 4 | 178 | 306 | 0 |
+| [gvds-se-core](gvds-se-core.tsv) | 789 | 8 | 0 | 295 | 4 | 176 | 306 | 0 |
 | [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 0 | 0 | 2 | 0 | 5 | 16 | 0 |
 | [gvds-time-service](gvds-time-service.tsv) | 115 | 0 | 0 | 9 | 2 | 60 | 44 | 0 |
 | [services11-authentication](services11-authentication.tsv) | 83 | 0 | 0 | 47 | 0 | 21 | 15 | 0 |
@@ -73,13 +73,13 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-executive](services11-executive.tsv) | 831 | 831 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-external-communication](services11-external-communication.tsv) | 2192 | 0 | 0 | 437 | 54 | 238 | 1458 | 5 |
 | [services11-file-service](services11-file-service.tsv) | 414 | 0 | 0 | 162 | 1 | 174 | 77 | 0 |
-| [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 14 | 0 | 18 | 1 | 7 | 81 | 0 |
+| [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 0 | 0 | 25 | 1 | 7 | 88 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 400 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 0 | 0 | 76 | 21 | 461 | 559 | 0 |
 | [services11-mail](services11-mail.tsv) | 1454 | 0 | 0 | 642 | 95 | 241 | 476 | 0 |
 | [services11-pilot](services11-pilot.tsv) | 2443 | 623 | 0 | 11 | 0 | 19 | 1790 | 0 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 137 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [services11-server-monitor](services11-server-monitor.tsv) | 226 | 226 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services11-server-monitor](services11-server-monitor.tsv) | 226 | 0 | 0 | 74 | 36 | 9 | 91 | 16 |
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 440 | 49 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -92,4 +92,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 0 | 0 | 0 | 0 | 40 | 149 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
-| Total | 31275 | 2889 | 0 | 8923 | 676 | 5720 | 12530 | 537 |
+| Total | 31275 | 2649 | 0 | 9006 | 712 | 5727 | 12628 | 553 |

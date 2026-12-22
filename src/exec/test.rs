@@ -188,6 +188,27 @@ pub fn echo_data(pattern: usize, constant: u8, n: usize) -> Vec<u8> {
 /// What "?" at the echo destination prompt shows.
 const ECHO_HELP: &str = "examples of name: Ajax\n              or: Ajax:Acme South\n              or: Ajax:Acme South:Xerox\nexamples of address (in decimal): 0-065.2-852-457-127.\n               or     (in octal): 74B.25200004562B.\n               or       (in hex): 3CH.0AA000011H.\n               or (mixed format): 65D.2AA60B179H.";
 
+/// Where a typed name or address is, as far as this server knows by
+/// itself.
+pub(super) enum Whereabouts {
+    At(Addr),
+    /// To be looked up in the Clearinghouse, and on another network than it
+    /// says if one was typed.
+    Named { net: Option<[u8; 4]>, name: String },
+}
+
+/// Take a typed name or address apart; what is left out is this server's
+/// own, and so is "ME".
+pub(super) fn whereabouts(server: &crate::server::Server, typed: &str) -> Result<Whereabouts, Misplaced> {
+    let here = server.here();
+    let at = |net: Option<[u8; 4]>, host: Option<[u8; 6]>| Whereabouts::At(Addr { net: net.unwrap_or(here.net), host: host.unwrap_or(here.host), socket: 0 });
+    Ok(match format::place(typed)? {
+        Place::Address { net, host } => at(net.map(u32::to_be_bytes), host),
+        Place::Named { net, name } if name.eq_ignore_ascii_case("ME") => at(net.map(u32::to_be_bytes), None),
+        Place::Named { net, name } => Whereabouts::Named { net: net.map(u32::to_be_bytes), name },
+    })
+}
+
 /// Where an echo goes or comes from (`prompt`): a name looked up in the
 /// Clearinghouse, or a network address.
 fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<Addr>, Stop> {
@@ -196,10 +217,9 @@ fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<Addr>, Stop>
         if typed.is_empty() {
             return Ok(None);
         }
-        let here = s.server.here();
-        let (net, name) = match format::place(&typed) {
-            Ok(Place::Address { net, host }) => return Ok(Some(Addr { net: net.map_or(here.net, u32::to_be_bytes), host: host.unwrap_or(here.host), socket: 0 })),
-            Ok(Place::Named { net, name }) => (net.map(u32::to_be_bytes), name),
+        let (net, name) = match whereabouts(&s.server, &typed) {
+            Ok(Whereabouts::At(a)) => return Ok(Some(a)),
+            Ok(Whereabouts::Named { net, name }) => (net, name),
             Err(part) => {
                 again(s, match part {
                     Misplaced::Network => "! invalid net number format.",
@@ -209,9 +229,6 @@ fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<Addr>, Stop>
                 continue;
             }
         };
-        if name.eq_ignore_ascii_case("ME") {
-            return Ok(Some(Addr { net: net.unwrap_or(here.net), host: here.host, socket: 0 }));
-        }
         let (d, o) = s.server.domain();
         let n = Name::parse(&name, &Name::new("", &d, &o));
         let too_long = [

@@ -224,30 +224,30 @@ main@ShowTime	ShowTime	match	ShowTime: now as day, time and zone, which the Show
 ConvertTime	ShowTime	match	The same code as in fsadm5: A UNIX time as local fields; `from_unix` with `host_utc_offset`
 ComputeGMTOffset	ShowTime	differs	The same code as in fsadm5: Takes the hours and minutes of local time and GMT apart, which gives 23 hours for a zone one hour off just around midnight; `show_time` uses the real offset
 XNSFormatTime	ShowTime	match	The same code as in fsadm5: "05-Dec-84 13:23:11", with the zone's offset or the time alone when asked; `date` writes 11.2's day without the zero
-encrypt_passwd	setty	differs	setty's password for Create: a STRING filled to blocks, CBCC under the key GlobalView uses (its schedule recomputed and equal); `password` in salient.rs chains otherwise and so refuses more than 14 characters, passed to Network services, on claude/project-thread-rp95y2
+encrypt_passwd	setty	differs	setty's password for Create: a STRING filled to blocks, CBCC under the key GlobalView uses (its schedule recomputed and equal); `password` in salient.rs chains otherwise and so refuses more than 14 characters, passed to Network services
 lrot28	setty	glue	DES key schedule: a turn of 28 bits, for the message key of hashpass's neighbour; a library's arithmetic
 des_encrypt	setty	match	One DES block, under setty's own ready made key schedule; `ecb_encrypt` in chs/crypto.rs is the same cipher
 packbtol	setty	glue	Four bytes as a number, on a machine that holds them so already
 sprdltob	setty	glue	A number as four bytes, high first
-main@setty	setty	match	Connects, asks a nameless server its name, logs on, takes the only service or asks which, then takes commands until Quit; the calls come in the order GlobalView makes them, which `serve` in salient.rs answers, on claude/project-thread-rp95y2
+main@setty	setty	match	Connects, asks a nameless server its name, logs on, takes the only service or asks which, then takes commands until Quit; the calls come in the order GlobalView makes them, which `serve` in salient.rs answers
 setquit	setty	differs	The word for leaving, from a file or "Quit"; Drongo's Executive has 11.2's Quit Connection
 quithandler	setty	differs	CTRL-D cancels a command under way or asks "Quit?" for ten seconds; on Drongo's terminal closing the line does it
 intrhandler	setty	match	CTRL-C ends what is typed and not what already runs; `Stop::Cancel` ends a question the same way
-DoCommands	setty	match	One command: ExecuteCommand, a confirmation when asked, then the items or ReturnResults at once; `Ask::Execute` and `Ask::Results`, on claude/project-thread-rp95y2
-finicmd	setty	match	After a command GetVisibilities, and all commands again when the outcome is 3; Drongo's commands never change within a service, so it answers 0, on claude/project-thread-rp95y2
-GetNewCommands	setty	match	GetCommands again, the old lists dropped; `Ask::Commands` may be asked at any time, on claude/project-thread-rp95y2
-GetConfirm	setty	match	Outcome 25 asks the text given or "Confirm", 26 also "Are you sure?"; `Rc::Confirm` is 25 and 26 is never sent, on claude/project-thread-rp95y2
-SetConfirm	setty	match	Keeps the question an answer with outcome 0, 25 or 26 carries; `results` sends it as the confirm text, on claude/project-thread-rp95y2
-GetLogin	setty	match	Takes the name and password of the terminal, else asks "Enter user name" and "Enter password"; `Ask::Logon` takes a full name and its password, on claude/project-thread-rp95y2
-loadcmdtbl	setty	match	Puts service and server commands with their numbers and states in a list to search; `Offered` holds name and state in that order, on claude/project-thread-rp95y2
-GetEnabled	setty	match	Enabled when Disable can be given and Enable not, Enable being the server's command 0 and Disable 1; `commands` in exec/salient.rs puts them there, on claude/project-thread-rp95y2
+DoCommands	setty	match	One command: ExecuteCommand, a confirmation when asked, then the items or ReturnResults at once; `Ask::Execute` and `Ask::Results`
+finicmd	setty	match	After a command GetVisibilities, and all commands again when the outcome is 3; Drongo's commands never change within a service, so it answers 0
+GetNewCommands	setty	match	GetCommands again, the old lists dropped; `Ask::Commands` may be asked at any time
+GetConfirm	setty	match	Outcome 25 asks the text given or "Confirm", 26 also "Are you sure?"; `Rc::Confirm` is 25 and 26 is never sent
+SetConfirm	setty	match	Keeps the question an answer with outcome 0, 25 or 26 carries; `results` sends it as the confirm text
+GetLogin	setty	match	Takes the name and password of the terminal, else asks "Enter user name" and "Enter password"; `Ask::Logon` takes a full name and its password
+loadcmdtbl	setty	match	Puts service and server commands with their numbers and states in a list to search; `Offered` holds name and state in that order
+GetEnabled	setty	match	Enabled when Disable can be given and Enable not, Enable being the server's command 0 and Disable 1; `commands` in exec/salient.rs puts them there
 SetState	setty	glue	Remembers what setty is doing, for its signal handlers
 ResetState	setty	glue	Goes back to what setty was doing before, for its signal handlers
-LastSpecial	setty	match	Whether an item is the last special one, whose result goes by ReturnSpecialResult and any other by SpecialItemChanged; `Ask::Special` and `Ask::Changed`, on claude/project-thread-rp95y2
+LastSpecial	setty	match	Whether an item is the last special one, whose result goes by ReturnSpecialResult and any other by SpecialItemChanged; `Ask::Special` and `Ask::Changed`
 FreeTI	setty	glue	Frees what was typed for one item
-TrimPrompt	setty	match	Takes blanks and colons off the end of an item's label; `label` in exec/salient.rs does so before sending, on claude/project-thread-rp95y2
-CommandInput	setty	match	Asks each item by its kind, Verify after each and once for all, the special ones sent as they come, then ReturnResults; the kinds 0, 2 to 5, 10 to 12 and 14 `write_item` sends are among them, on claude/project-thread-rp95y2
-rchandler	setty	match	An outcome's meaning: 3, 15, 16, 23 are told, 5, 10, 12, 18, 20, 21, 24 let the item be asked again, others end setty; `Rc` has 0, 2, 4, 5, 6, 8, 9, 12 and 25, on claude/project-thread-rp95y2
+TrimPrompt	setty	match	Takes blanks and colons off the end of an item's label; `label` in exec/salient.rs does so before sending
+CommandInput	setty	match	Asks each item by its kind, Verify after each and once for all, the special ones sent as they come, then ReturnResults; the kinds 0, 2 to 5, 10 to 12 and 14 `write_item` sends are among them
+rchandler	setty	match	An outcome's meaning: 3, 15, 16, 23 are told, 5, 10, 12, 18, 20, 21, 24 let the item be asked again, others end setty; `Rc` has 0, 2, 4, 5, 6, 8, 9, 12 and 25
 RaiseSignal	setty	glue	Sends setty its own signal
 FreeResult	setty	glue	Frees one item's result
 FreeResultsBlock	setty	glue	Frees the memory of a list of results
@@ -255,10 +255,10 @@ FreeResults	setty	glue	Frees a list of results with what is in it
 FreeItem	setty	glue	Frees one item
 FreeItemsBlock	setty	glue	Frees the memory of a list of items
 FreeItems	setty	glue	Frees a list of items with what is in it
-AdjustItems	setty	match	The items that come back take the place of all after the one answered; so `Desk::question` sends only the next item, on claude/project-thread-rp95y2
-strrpl	setty	match	CR as LF in a server's message; `message` in salient.rs sends CR for each line end, on claude/project-thread-rp95y2
+AdjustItems	setty	match	The items that come back take the place of all after the one answered; so `Desk::question` sends only the next item
+strrpl	setty	match	CR as LF in a server's message; `message` in salient.rs sends CR for each line end
 alrmhandler	setty	glue	Leaves the wait for a message after 25 seconds
-msghandler	setty	match	Shows a message by its place: 3 and unknown ones at once, 5 a dot, 6 "Done.", 7 once the command ends; `Pane` sends 3 and 7, but to program 1421, while setty listens on 2552 (passed to Network services), on claude/project-thread-rp95y2
+msghandler	setty	match	Shows a message by its place: 3 and unknown ones at once, 5 a dot, 6 "Done.", 7 once the command ends; `Pane` sends 3 and 7, but to program 1421, while setty listens on 2552 (passed to Network services)
 outmsgbuf	setty	match	Tabs to blanks, "(more)" after 23 lines; the terminal's paging is `Pager::more`, forms have none
 TransXrxIso_String	setty	differs	A Xerox string as ISO for the terminal; Drongo's terminal shows UTF-8 (GAPS.md, accented letters)
 TransIsoXrx_C_String	setty	differs	A typed password as Xerox codes, the typed one wiped; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
@@ -275,42 +275,42 @@ TransXrxIso_Items	setty	differs	Labels, defaults, choices and names of items as 
 TransIsoXrx_Result	setty	differs	The text, name or path of a result as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
 TransIsoXrx_Results	setty	differs	Each of a list of results as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
 DisplayVersion	setty	differs	"SEtty Network Services Executive" with version and date, Xerox's copyright; Drongo shows its own banner
-NameLookup	setty	match	Checks the simple credentials, then takes the distinguished name for Create; `Server::logon` does both for any name given, on claude/project-thread-rp95y2
+NameLookup	setty	match	Checks the simple credentials, then takes the distinguished name for Create; `Server::logon` does both for any name given
 MakeSimpleCredsAndVerifier	setty	match	Simple credentials: type 0, the three-part name as words, the password hash as a verifier of one word; `check` in authentication.rs takes them
 hashpass	setty	match	Small letters, 16 bits more for each, modulo 65357; `hash` in authentication.rs gives the same
 AuthCredCheck	setty	match	CheckSimpleCredentials at one Authentication Service after another, a nameless user refused; Drongo's authentication.rs answers it
 GetDistinguishName	setty	match	LookupObject for the name, then RetrieveMembers for a group's; Drongo's clearinghouse.rs answers both
 CHGetMembers	setty	match	Reads a stream of names to its end, up to 250 segments; `stream` for ObjectNames
-NSDeviceConnect	setty	differs	Connect with 1 as the caller's kind and the machine's address, name or "ADDRESS:XNS:"; SE Core then sends messages to program 2552, Drongo to 1421 whatever the kind (passed to Network services), on claude/project-thread-rp95y2
-NSDeviceCreate	setty	match	Create with the user, the sealed password, the server's name and description, outcome and text back; procedure 1 in `serve`, on claude/project-thread-rp95y2
-NSDeviceRegisterService	setty	match	RegisterService with the service's number from 1, its name and description; procedure 2 in `serve`, on claude/project-thread-rp95y2
-NSDeviceGetCommands	setty	match	GetCommands, with Quit added to the server's; procedure 3 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDestroy	setty	match	Destroy and forget the handle; procedure 4 in `serve`, on claude/project-thread-rp95y2
-NSDeviceExecuteCommand	setty	match	ExecuteCommand with help, server's or not, and the number; nothing comes back as all items there; procedure 5 in `serve`, on claude/project-thread-rp95y2
-NSDeviceReturnSpecialResult	setty	match	ReturnSpecialResult with one result; more items, whether all, a question; procedure 6 in `serve`, on claude/project-thread-rp95y2
-NSDeviceSpecialItemChanged	setty	match	SpecialItemChanged with the results so far and the changed one; procedure 7 in `serve`, on claude/project-thread-rp95y2
-NSDeviceReturnResults	setty	match	ReturnResults with apply always false, and one outcome; procedure 8 in `serve` reads the results only, on claude/project-thread-rp95y2
-NSDeviceGetVisibilities	setty	match	GetVisibilities with the handle alone, taken at outcome 0 and 3; procedure 9 in `serve` needs no more, on claude/project-thread-rp95y2
-NSDeviceVerify	setty	match	Verify with the results, the wrong item, why and where back; procedure 10 in `serve`, on claude/project-thread-rp95y2
-NSDeviceCancelCommand	setty	match	CancelCommand with the handle, one outcome; procedure 12 in `serve`, on claude/project-thread-rp95y2
+NSDeviceConnect	setty	differs	Connect with 1 as the caller's kind and the machine's address, name or "ADDRESS:XNS:"; SE Core then sends messages to program 2552, Drongo to 1421 whatever the kind (passed to Network services)
+NSDeviceCreate	setty	match	Create with the user, the sealed password, the server's name and description, outcome and text back; procedure 1 in `serve`
+NSDeviceRegisterService	setty	match	RegisterService with the service's number from 1, its name and description; procedure 2 in `serve`
+NSDeviceGetCommands	setty	match	GetCommands, with Quit added to the server's; procedure 3 in `serve`
+NSDeviceDestroy	setty	match	Destroy and forget the handle; procedure 4 in `serve`
+NSDeviceExecuteCommand	setty	match	ExecuteCommand with help, server's or not, and the number; nothing comes back as all items there; procedure 5 in `serve`
+NSDeviceReturnSpecialResult	setty	match	ReturnSpecialResult with one result; more items, whether all, a question; procedure 6 in `serve`
+NSDeviceSpecialItemChanged	setty	match	SpecialItemChanged with the results so far and the changed one; procedure 7 in `serve`
+NSDeviceReturnResults	setty	match	ReturnResults with apply always false, and one outcome; procedure 8 in `serve` reads the results only
+NSDeviceGetVisibilities	setty	match	GetVisibilities with the handle alone, taken at outcome 0 and 3; procedure 9 in `serve` needs no more
+NSDeviceVerify	setty	match	Verify with the results, the wrong item, why and where back; procedure 10 in `serve`
+NSDeviceCancelCommand	setty	match	CancelCommand with the handle, one outcome; procedure 12 in `serve`
 SetRC	setty	match	Turns a Courier failure into setty's outcome 29 to 34, a rejection with its reason; Drongo rejects with the standard reasons
 getlocalxnsaddr	setty	glue	This machine's XNS address from the echo driver
 appendquitcmd	setty	glue	Adds Quit to the list of server commands
 appendquitvcmd	setty	glue	Adds a "can be given" for Quit
-NSDevice2_Connect	setty	match	Calls program 1420 version 2 procedure 0 with the caller's kind and address; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_Create	setty	match	Calls program 1420 version 2 procedure 1 with user, sealed password, server and description; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_RegisterService	setty	match	Calls program 1420 version 2 procedure 2 with the service's number, name and description; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_GetCommands	setty	match	Calls program 1420 version 2 procedure 3 with the handle; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_Destroy	setty	match	Calls program 1420 version 2 procedure 4 with the handle; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_ExecuteCommand	setty	match	Calls program 1420 version 2 procedure 5 with help, server's and the command's number; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_ReturnSpecialResult	setty	match	Calls program 1420 version 2 procedure 6 with one result; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_SpecialItemChanged	setty	match	Calls program 1420 version 2 procedure 7 with the results and the changed one; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_ReturnResults	setty	match	Calls program 1420 version 2 procedure 8 with the results and apply; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_GetVisibilities	setty	match	Calls program 1420 version 2 procedure 9 with the handle alone; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_Verify	setty	match	Calls program 1420 version 2 procedure 10 with the results; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_SendMessage	setty	match	The stub for procedure 11, a message to the server, which nothing calls; SE Core refuses the number and so does `serve`, on claude/project-thread-rp95y2
-NSDevice2_CancelCommand	setty	match	Calls program 1420 version 2 procedure 12 with the handle; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
-NSDevice2_SendTextMessage	setty	match	The stub for procedure 13, a text with a title, which nothing calls; SE Core refuses the number and so does `serve`, on claude/project-thread-rp95y2
+NSDevice2_Connect	setty	match	Calls program 1420 version 2 procedure 0 with the caller's kind and address; `serve` answers it by the same number and order
+NSDevice2_Create	setty	match	Calls program 1420 version 2 procedure 1 with user, sealed password, server and description; `serve` answers it by the same number and order
+NSDevice2_RegisterService	setty	match	Calls program 1420 version 2 procedure 2 with the service's number, name and description; `serve` answers it by the same number and order
+NSDevice2_GetCommands	setty	match	Calls program 1420 version 2 procedure 3 with the handle; `serve` answers it by the same number and order
+NSDevice2_Destroy	setty	match	Calls program 1420 version 2 procedure 4 with the handle; `serve` answers it by the same number and order
+NSDevice2_ExecuteCommand	setty	match	Calls program 1420 version 2 procedure 5 with help, server's and the command's number; `serve` answers it by the same number and order
+NSDevice2_ReturnSpecialResult	setty	match	Calls program 1420 version 2 procedure 6 with one result; `serve` answers it by the same number and order
+NSDevice2_SpecialItemChanged	setty	match	Calls program 1420 version 2 procedure 7 with the results and the changed one; `serve` answers it by the same number and order
+NSDevice2_ReturnResults	setty	match	Calls program 1420 version 2 procedure 8 with the results and apply; `serve` answers it by the same number and order
+NSDevice2_GetVisibilities	setty	match	Calls program 1420 version 2 procedure 9 with the handle alone; `serve` answers it by the same number and order
+NSDevice2_Verify	setty	match	Calls program 1420 version 2 procedure 10 with the results; `serve` answers it by the same number and order
+NSDevice2_SendMessage	setty	match	The stub for procedure 11, a message to the server, which nothing calls; SE Core refuses the number and so does `serve`
+NSDevice2_CancelCommand	setty	match	Calls program 1420 version 2 procedure 12 with the handle; `serve` answers it by the same number and order
+NSDevice2_SendTextMessage	setty	match	The stub for procedure 13, a text with a title, which nothing calls; SE Core refuses the number and so does `serve`
 clear_NSDevice2_Strings	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_XName	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_ConnectResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -335,88 +335,88 @@ clear_NSDevice2_VariantType	setty	glue	generated by the Courier compiler: frees 
 clear_NSDevice2_Item	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_Items	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_XNames	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_NSDevice2_Strings	setty	match	Writes Strings of program 1420 version 2: the counted strings `strings` writes, on claude/project-thread-rp95y2
-externalize_NSDevice2_XName	setty	match	Writes XName of program 1420 version 2: `Name::write` in chs, on claude/project-thread-rp95y2
-externalize_NSDevice2_ConnectResults	setty	match	Writes ConnectResults of program 1420 version 2: procedure 0 in `serve` writes handle, services, names, server, outcome in this order, on claude/project-thread-rp95y2
-externalize_NSDevice2_NetworkNumber	setty	match	Writes NetworkNumber of program 1420 version 2: two words, as `Kind::Network` is written, on claude/project-thread-rp95y2
-externalize_NSDevice2_HostNumber	setty	match	Writes HostNumber of program 1420 version 2: three words, as in an address, on claude/project-thread-rp95y2
-externalize_NSDevice2_NetworkAddress	setty	match	Writes NetworkAddress of program 1420 version 2: the address behind Connect's first number, which Drongo does not use: it answers the machine that calls, on claude/project-thread-rp95y2
-externalize_NSDevice2_CreateResults	setty	match	Writes CreateResults of program 1420 version 2: `results` for `For::Logon`: outcome, text, on claude/project-thread-rp95y2
-externalize_NSDevice2_RegisterServiceResults	setty	match	Writes RegisterServiceResults of program 1420 version 2: `results` for `For::Logon` too: outcome, text, on claude/project-thread-rp95y2
-externalize_NSDevice2_GetCommandsResults	setty	match	Writes GetCommandsResults of program 1420 version 2: `results` for `For::Commands`: names and states of the server, then the service, the outcome, on claude/project-thread-rp95y2
-externalize_NSDevice2_DestroyResults	setty	match	Writes DestroyResults of program 1420 version 2: one outcome, procedure 4, on claude/project-thread-rp95y2
-externalize_NSDevice2_ExecuteCommandResults	setty	match	Writes ExecuteCommandResults of program 1420 version 2: `results` for `For::Execute`: items, whether all, a question, how many, the outcome, on claude/project-thread-rp95y2
-externalize_NSDevice2_ReturnSpecialResultResults	setty	match	Writes ReturnSpecialResultResults of program 1420 version 2: `results` for `For::Special`: items, whether all, a question, the outcome, on claude/project-thread-rp95y2
-externalize_NSDevice2_HostNumberPlusPad	setty	match	Writes HostNumberPlusPad of program 1420 version 2: the three words and the empty one `Kind::Host` is written with, on claude/project-thread-rp95y2
-externalize_NSDevice2_IPNumber	setty	match	Writes IPNumber of program 1420 version 2: two words of an IP item, which Drongo never sends, on claude/project-thread-rp95y2
-externalize_NSDevice2_VariantResultIO	setty	match	Writes VariantResultIO of program 1420 version 2: the kinds `read_filled` reads: 0 to 12, and 13 for an IP number, which only an IP item gives, on claude/project-thread-rp95y2
-externalize_NSDevice2_Result	setty	match	Writes Result of program 1420 version 2: `read_filled`: the item's number, then its value, on claude/project-thread-rp95y2
-externalize_NSDevice2_SpecialItemChangedResults	setty	match	Writes SpecialItemChangedResults of program 1420 version 2: `results` for `For::Special`, the same as after a special result, on claude/project-thread-rp95y2
-externalize_NSDevice2_Results	setty	match	Writes Results of program 1420 version 2: the counted results `read_all` reads, on claude/project-thread-rp95y2
-externalize_NSDevice2_ReturnResultsResults	setty	match	Writes ReturnResultsResults of program 1420 version 2: one outcome, procedure 8, on claude/project-thread-rp95y2
-externalize_NSDevice2_GetVisibilitiesResults	setty	match	Writes GetVisibilitiesResults of program 1420 version 2: `results` for `For::Visibilities`: both lists of states, the outcome, on claude/project-thread-rp95y2
-externalize_NSDevice2_VerifyResults	setty	match	Writes VerifyResults of program 1420 version 2: `results` for `For::Verify`: item, why, a number, the outcome, on claude/project-thread-rp95y2
-externalize_NSDevice2_SendMessageResults	setty	match	Writes SendMessageResults of program 1420 version 2: one outcome of procedure 11, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
-externalize_NSDevice2_CancelCommandResults	setty	match	Writes CancelCommandResults of program 1420 version 2: one outcome, procedure 12, on claude/project-thread-rp95y2
-externalize_NSDevice2_SendTextMessageResults	setty	match	Writes SendTextMessageResults of program 1420 version 2: one outcome of procedure 13, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
-externalize_NSDevice2_IntData	setty	match	Writes IntData of program 1420 version 2: kind 0 in `write_item`: least, most, may be empty, default, on claude/project-thread-rp95y2
-externalize_NSDevice2_TextData	setty	match	Writes TextData of program 1420 version 2: kind 2 in `write_item`: least, most, hidden, default, hint, on claude/project-thread-rp95y2
-externalize_NSDevice2_ChoiceData	setty	match	Writes ChoiceData of program 1420 version 2: kind 3 in `write_item`: choices, how shown, may be empty, default, on claude/project-thread-rp95y2
-externalize_NSDevice2_ChoicesData	setty	match	Writes ChoicesData of program 1420 version 2: kind 4 in `write_item`: choices, how shown, may be empty, which are on, on claude/project-thread-rp95y2
-externalize_NSDevice2_YesNoData	setty	match	Writes YesNoData of program 1420 version 2: kind 5 in `write_item`: 0, 1 or 2 for none, on claude/project-thread-rp95y2
-externalize_NSDevice2_TimedYNData	setty	match	Writes TimedYNData of program 1420 version 2: kind 6, an answer within some seconds, which Drongo never sends, on claude/project-thread-rp95y2
-externalize_NSDevice2_TimeData	setty	match	Writes TimeData of program 1420 version 2: kinds 7 to 9, a date or time, which Drongo never sends, on claude/project-thread-rp95y2
-externalize_NSDevice2_XNameData	setty	match	Writes XNameData of program 1420 version 2: kind 10 in `write_item`: default, context, may be empty, on claude/project-thread-rp95y2
-externalize_NSDevice2_NetData	setty	match	Writes NetData of program 1420 version 2: kind 11 in `write_item`: the network number, on claude/project-thread-rp95y2
-externalize_NSDevice2_HostData	setty	match	Writes HostData of program 1420 version 2: kind 12 in `write_item`: the processor number and an empty word, on claude/project-thread-rp95y2
-externalize_NSDevice2_IPData	setty	match	Writes IPData of program 1420 version 2: kind 15, an IP number, which Drongo never sends, on claude/project-thread-rp95y2
-externalize_NSDevice2_PathData	setty	match	Writes PathData of program 1420 version 2: kind 13, a path with its server, which Drongo never sends, on claude/project-thread-rp95y2
-externalize_NSDevice2_RealData	setty	match	Writes RealData of program 1420 version 2: kind 1, a real number as text, which Drongo never sends, on claude/project-thread-rp95y2
-externalize_NSDevice2_VariantType	setty	match	Writes VariantType of program 1420 version 2: the kind and what belongs to it, as `write_item` writes them, on claude/project-thread-rp95y2
-externalize_NSDevice2_Item	setty	match	Writes Item of program 1420 version 2: `write_item`: label, two states, number, kind, on claude/project-thread-rp95y2
-externalize_NSDevice2_Items	setty	match	Writes Items of program 1420 version 2: the counted items `results` writes, on claude/project-thread-rp95y2
-externalize_NSDevice2_XNames	setty	match	Writes XNames of program 1420 version 2: the counted names procedure 0 in `serve` writes, on claude/project-thread-rp95y2
-internalize_NSDevice2_Strings	setty	match	Reads Strings of program 1420 version 2: the counted strings `strings` writes, on claude/project-thread-rp95y2
-internalize_NSDevice2_XName	setty	match	Reads XName of program 1420 version 2: `Name::write` in chs, on claude/project-thread-rp95y2
-internalize_NSDevice2_ConnectResults	setty	match	Reads ConnectResults of program 1420 version 2: procedure 0 in `serve` writes handle, services, names, server, outcome in this order, on claude/project-thread-rp95y2
-internalize_NSDevice2_NetworkNumber	setty	match	Reads NetworkNumber of program 1420 version 2: two words, as `Kind::Network` is written, on claude/project-thread-rp95y2
-internalize_NSDevice2_HostNumber	setty	match	Reads HostNumber of program 1420 version 2: three words, as in an address, on claude/project-thread-rp95y2
-internalize_NSDevice2_NetworkAddress	setty	match	Reads NetworkAddress of program 1420 version 2: the address behind Connect's first number, which Drongo does not use: it answers the machine that calls, on claude/project-thread-rp95y2
-internalize_NSDevice2_CreateResults	setty	match	Reads CreateResults of program 1420 version 2: `results` for `For::Logon`: outcome, text, on claude/project-thread-rp95y2
-internalize_NSDevice2_RegisterServiceResults	setty	match	Reads RegisterServiceResults of program 1420 version 2: `results` for `For::Logon` too: outcome, text, on claude/project-thread-rp95y2
-internalize_NSDevice2_GetCommandsResults	setty	match	Reads GetCommandsResults of program 1420 version 2: `results` for `For::Commands`: names and states of the server, then the service, the outcome, on claude/project-thread-rp95y2
-internalize_NSDevice2_DestroyResults	setty	match	Reads DestroyResults of program 1420 version 2: one outcome, procedure 4, on claude/project-thread-rp95y2
-internalize_NSDevice2_ExecuteCommandResults	setty	match	Reads ExecuteCommandResults of program 1420 version 2: `results` for `For::Execute`: items, whether all, a question, how many, the outcome, on claude/project-thread-rp95y2
-internalize_NSDevice2_ReturnSpecialResultResults	setty	match	Reads ReturnSpecialResultResults of program 1420 version 2: `results` for `For::Special`: items, whether all, a question, the outcome, on claude/project-thread-rp95y2
-internalize_NSDevice2_HostNumberPlusPad	setty	match	Reads HostNumberPlusPad of program 1420 version 2: the three words and the empty one `Kind::Host` is written with, on claude/project-thread-rp95y2
-internalize_NSDevice2_IPNumber	setty	match	Reads IPNumber of program 1420 version 2: two words of an IP item, which Drongo never sends, on claude/project-thread-rp95y2
-internalize_NSDevice2_VariantResultIO	setty	match	Reads VariantResultIO of program 1420 version 2: the kinds `read_filled` reads: 0 to 12, and 13 for an IP number, which only an IP item gives, on claude/project-thread-rp95y2
-internalize_NSDevice2_Result	setty	match	Reads Result of program 1420 version 2: `read_filled`: the item's number, then its value, on claude/project-thread-rp95y2
-internalize_NSDevice2_SpecialItemChangedResults	setty	match	Reads SpecialItemChangedResults of program 1420 version 2: `results` for `For::Special`, the same as after a special result, on claude/project-thread-rp95y2
-internalize_NSDevice2_Results	setty	match	Reads Results of program 1420 version 2: the counted results `read_all` reads, on claude/project-thread-rp95y2
-internalize_NSDevice2_ReturnResultsResults	setty	match	Reads ReturnResultsResults of program 1420 version 2: one outcome, procedure 8, on claude/project-thread-rp95y2
-internalize_NSDevice2_GetVisibilitiesResults	setty	match	Reads GetVisibilitiesResults of program 1420 version 2: `results` for `For::Visibilities`: both lists of states, the outcome, on claude/project-thread-rp95y2
-internalize_NSDevice2_VerifyResults	setty	match	Reads VerifyResults of program 1420 version 2: `results` for `For::Verify`: item, why, a number, the outcome, on claude/project-thread-rp95y2
-internalize_NSDevice2_SendMessageResults	setty	match	Reads SendMessageResults of program 1420 version 2: one outcome of procedure 11, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
-internalize_NSDevice2_CancelCommandResults	setty	match	Reads CancelCommandResults of program 1420 version 2: one outcome, procedure 12, on claude/project-thread-rp95y2
-internalize_NSDevice2_SendTextMessageResults	setty	match	Reads SendTextMessageResults of program 1420 version 2: one outcome of procedure 13, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
-internalize_NSDevice2_IntData	setty	match	Reads IntData of program 1420 version 2: kind 0 in `write_item`: least, most, may be empty, default, on claude/project-thread-rp95y2
-internalize_NSDevice2_TextData	setty	match	Reads TextData of program 1420 version 2: kind 2 in `write_item`: least, most, hidden, default, hint, on claude/project-thread-rp95y2
-internalize_NSDevice2_ChoiceData	setty	match	Reads ChoiceData of program 1420 version 2: kind 3 in `write_item`: choices, how shown, may be empty, default, on claude/project-thread-rp95y2
-internalize_NSDevice2_ChoicesData	setty	match	Reads ChoicesData of program 1420 version 2: kind 4 in `write_item`: choices, how shown, may be empty, which are on, on claude/project-thread-rp95y2
-internalize_NSDevice2_YesNoData	setty	match	Reads YesNoData of program 1420 version 2: kind 5 in `write_item`: 0, 1 or 2 for none, on claude/project-thread-rp95y2
-internalize_NSDevice2_TimedYNData	setty	match	Reads TimedYNData of program 1420 version 2: kind 6, an answer within some seconds, which Drongo never sends, on claude/project-thread-rp95y2
-internalize_NSDevice2_TimeData	setty	match	Reads TimeData of program 1420 version 2: kinds 7 to 9, a date or time, which Drongo never sends, on claude/project-thread-rp95y2
-internalize_NSDevice2_XNameData	setty	match	Reads XNameData of program 1420 version 2: kind 10 in `write_item`: default, context, may be empty, on claude/project-thread-rp95y2
-internalize_NSDevice2_NetData	setty	match	Reads NetData of program 1420 version 2: kind 11 in `write_item`: the network number, on claude/project-thread-rp95y2
-internalize_NSDevice2_HostData	setty	match	Reads HostData of program 1420 version 2: kind 12 in `write_item`: the processor number and an empty word, on claude/project-thread-rp95y2
-internalize_NSDevice2_IPData	setty	match	Reads IPData of program 1420 version 2: kind 15, an IP number, which Drongo never sends, on claude/project-thread-rp95y2
-internalize_NSDevice2_PathData	setty	match	Reads PathData of program 1420 version 2: kind 13, a path with its server, which Drongo never sends, on claude/project-thread-rp95y2
-internalize_NSDevice2_RealData	setty	match	Reads RealData of program 1420 version 2: kind 1, a real number as text, which Drongo never sends, on claude/project-thread-rp95y2
-internalize_NSDevice2_VariantType	setty	match	Reads VariantType of program 1420 version 2: the kind and what belongs to it, as `write_item` writes them, on claude/project-thread-rp95y2
-internalize_NSDevice2_Item	setty	match	Reads Item of program 1420 version 2: `write_item`: label, two states, number, kind, on claude/project-thread-rp95y2
-internalize_NSDevice2_Items	setty	match	Reads Items of program 1420 version 2: the counted items `results` writes, on claude/project-thread-rp95y2
-internalize_NSDevice2_XNames	setty	match	Reads XNames of program 1420 version 2: the counted names procedure 0 in `serve` writes, on claude/project-thread-rp95y2
+externalize_NSDevice2_Strings	setty	match	Writes Strings of program 1420 version 2: the counted strings `strings` writes
+externalize_NSDevice2_XName	setty	match	Writes XName of program 1420 version 2: `Name::write` in chs
+externalize_NSDevice2_ConnectResults	setty	match	Writes ConnectResults of program 1420 version 2: procedure 0 in `serve` writes handle, services, names, server, outcome in this order
+externalize_NSDevice2_NetworkNumber	setty	match	Writes NetworkNumber of program 1420 version 2: two words, as `Kind::Network` is written
+externalize_NSDevice2_HostNumber	setty	match	Writes HostNumber of program 1420 version 2: three words, as in an address
+externalize_NSDevice2_NetworkAddress	setty	match	Writes NetworkAddress of program 1420 version 2: the address behind Connect's first number, which Drongo does not use: it answers the machine that calls
+externalize_NSDevice2_CreateResults	setty	match	Writes CreateResults of program 1420 version 2: `results` for `For::Logon`: outcome, text
+externalize_NSDevice2_RegisterServiceResults	setty	match	Writes RegisterServiceResults of program 1420 version 2: `results` for `For::Logon` too: outcome, text
+externalize_NSDevice2_GetCommandsResults	setty	match	Writes GetCommandsResults of program 1420 version 2: `results` for `For::Commands`: names and states of the server, then the service, the outcome
+externalize_NSDevice2_DestroyResults	setty	match	Writes DestroyResults of program 1420 version 2: one outcome, procedure 4
+externalize_NSDevice2_ExecuteCommandResults	setty	match	Writes ExecuteCommandResults of program 1420 version 2: `results` for `For::Execute`: items, whether all, a question, how many, the outcome
+externalize_NSDevice2_ReturnSpecialResultResults	setty	match	Writes ReturnSpecialResultResults of program 1420 version 2: `results` for `For::Special`: items, whether all, a question, the outcome
+externalize_NSDevice2_HostNumberPlusPad	setty	match	Writes HostNumberPlusPad of program 1420 version 2: the three words and the empty one `Kind::Host` is written with
+externalize_NSDevice2_IPNumber	setty	match	Writes IPNumber of program 1420 version 2: two words of an IP item, which Drongo never sends
+externalize_NSDevice2_VariantResultIO	setty	match	Writes VariantResultIO of program 1420 version 2: the kinds `read_filled` reads: 0 to 12, and 13 for an IP number, which only an IP item gives
+externalize_NSDevice2_Result	setty	match	Writes Result of program 1420 version 2: `read_filled`: the item's number, then its value
+externalize_NSDevice2_SpecialItemChangedResults	setty	match	Writes SpecialItemChangedResults of program 1420 version 2: `results` for `For::Special`, the same as after a special result
+externalize_NSDevice2_Results	setty	match	Writes Results of program 1420 version 2: the counted results `read_all` reads
+externalize_NSDevice2_ReturnResultsResults	setty	match	Writes ReturnResultsResults of program 1420 version 2: one outcome, procedure 8
+externalize_NSDevice2_GetVisibilitiesResults	setty	match	Writes GetVisibilitiesResults of program 1420 version 2: `results` for `For::Visibilities`: both lists of states, the outcome
+externalize_NSDevice2_VerifyResults	setty	match	Writes VerifyResults of program 1420 version 2: `results` for `For::Verify`: item, why, a number, the outcome
+externalize_NSDevice2_SendMessageResults	setty	match	Writes SendMessageResults of program 1420 version 2: one outcome of procedure 11, which no caller uses and SE Core refuses, as `serve` does
+externalize_NSDevice2_CancelCommandResults	setty	match	Writes CancelCommandResults of program 1420 version 2: one outcome, procedure 12
+externalize_NSDevice2_SendTextMessageResults	setty	match	Writes SendTextMessageResults of program 1420 version 2: one outcome of procedure 13, which no caller uses and SE Core refuses, as `serve` does
+externalize_NSDevice2_IntData	setty	match	Writes IntData of program 1420 version 2: kind 0 in `write_item`: least, most, may be empty, default
+externalize_NSDevice2_TextData	setty	match	Writes TextData of program 1420 version 2: kind 2 in `write_item`: least, most, hidden, default, hint
+externalize_NSDevice2_ChoiceData	setty	match	Writes ChoiceData of program 1420 version 2: kind 3 in `write_item`: choices, how shown, may be empty, default
+externalize_NSDevice2_ChoicesData	setty	match	Writes ChoicesData of program 1420 version 2: kind 4 in `write_item`: choices, how shown, may be empty, which are on
+externalize_NSDevice2_YesNoData	setty	match	Writes YesNoData of program 1420 version 2: kind 5 in `write_item`: 0, 1 or 2 for none
+externalize_NSDevice2_TimedYNData	setty	match	Writes TimedYNData of program 1420 version 2: kind 6, an answer within some seconds, which Drongo never sends
+externalize_NSDevice2_TimeData	setty	match	Writes TimeData of program 1420 version 2: kinds 7 to 9, a date or time, which Drongo never sends
+externalize_NSDevice2_XNameData	setty	match	Writes XNameData of program 1420 version 2: kind 10 in `write_item`: default, context, may be empty
+externalize_NSDevice2_NetData	setty	match	Writes NetData of program 1420 version 2: kind 11 in `write_item`: the network number
+externalize_NSDevice2_HostData	setty	match	Writes HostData of program 1420 version 2: kind 12 in `write_item`: the processor number and an empty word
+externalize_NSDevice2_IPData	setty	match	Writes IPData of program 1420 version 2: kind 15, an IP number, which Drongo never sends
+externalize_NSDevice2_PathData	setty	match	Writes PathData of program 1420 version 2: kind 13, a path with its server, which Drongo never sends
+externalize_NSDevice2_RealData	setty	match	Writes RealData of program 1420 version 2: kind 1, a real number as text, which Drongo never sends
+externalize_NSDevice2_VariantType	setty	match	Writes VariantType of program 1420 version 2: the kind and what belongs to it, as `write_item` writes them
+externalize_NSDevice2_Item	setty	match	Writes Item of program 1420 version 2: `write_item`: label, two states, number, kind
+externalize_NSDevice2_Items	setty	match	Writes Items of program 1420 version 2: the counted items `results` writes
+externalize_NSDevice2_XNames	setty	match	Writes XNames of program 1420 version 2: the counted names procedure 0 in `serve` writes
+internalize_NSDevice2_Strings	setty	match	Reads Strings of program 1420 version 2: the counted strings `strings` writes
+internalize_NSDevice2_XName	setty	match	Reads XName of program 1420 version 2: `Name::write` in chs
+internalize_NSDevice2_ConnectResults	setty	match	Reads ConnectResults of program 1420 version 2: procedure 0 in `serve` writes handle, services, names, server, outcome in this order
+internalize_NSDevice2_NetworkNumber	setty	match	Reads NetworkNumber of program 1420 version 2: two words, as `Kind::Network` is written
+internalize_NSDevice2_HostNumber	setty	match	Reads HostNumber of program 1420 version 2: three words, as in an address
+internalize_NSDevice2_NetworkAddress	setty	match	Reads NetworkAddress of program 1420 version 2: the address behind Connect's first number, which Drongo does not use: it answers the machine that calls
+internalize_NSDevice2_CreateResults	setty	match	Reads CreateResults of program 1420 version 2: `results` for `For::Logon`: outcome, text
+internalize_NSDevice2_RegisterServiceResults	setty	match	Reads RegisterServiceResults of program 1420 version 2: `results` for `For::Logon` too: outcome, text
+internalize_NSDevice2_GetCommandsResults	setty	match	Reads GetCommandsResults of program 1420 version 2: `results` for `For::Commands`: names and states of the server, then the service, the outcome
+internalize_NSDevice2_DestroyResults	setty	match	Reads DestroyResults of program 1420 version 2: one outcome, procedure 4
+internalize_NSDevice2_ExecuteCommandResults	setty	match	Reads ExecuteCommandResults of program 1420 version 2: `results` for `For::Execute`: items, whether all, a question, how many, the outcome
+internalize_NSDevice2_ReturnSpecialResultResults	setty	match	Reads ReturnSpecialResultResults of program 1420 version 2: `results` for `For::Special`: items, whether all, a question, the outcome
+internalize_NSDevice2_HostNumberPlusPad	setty	match	Reads HostNumberPlusPad of program 1420 version 2: the three words and the empty one `Kind::Host` is written with
+internalize_NSDevice2_IPNumber	setty	match	Reads IPNumber of program 1420 version 2: two words of an IP item, which Drongo never sends
+internalize_NSDevice2_VariantResultIO	setty	match	Reads VariantResultIO of program 1420 version 2: the kinds `read_filled` reads: 0 to 12, and 13 for an IP number, which only an IP item gives
+internalize_NSDevice2_Result	setty	match	Reads Result of program 1420 version 2: `read_filled`: the item's number, then its value
+internalize_NSDevice2_SpecialItemChangedResults	setty	match	Reads SpecialItemChangedResults of program 1420 version 2: `results` for `For::Special`, the same as after a special result
+internalize_NSDevice2_Results	setty	match	Reads Results of program 1420 version 2: the counted results `read_all` reads
+internalize_NSDevice2_ReturnResultsResults	setty	match	Reads ReturnResultsResults of program 1420 version 2: one outcome, procedure 8
+internalize_NSDevice2_GetVisibilitiesResults	setty	match	Reads GetVisibilitiesResults of program 1420 version 2: `results` for `For::Visibilities`: both lists of states, the outcome
+internalize_NSDevice2_VerifyResults	setty	match	Reads VerifyResults of program 1420 version 2: `results` for `For::Verify`: item, why, a number, the outcome
+internalize_NSDevice2_SendMessageResults	setty	match	Reads SendMessageResults of program 1420 version 2: one outcome of procedure 11, which no caller uses and SE Core refuses, as `serve` does
+internalize_NSDevice2_CancelCommandResults	setty	match	Reads CancelCommandResults of program 1420 version 2: one outcome, procedure 12
+internalize_NSDevice2_SendTextMessageResults	setty	match	Reads SendTextMessageResults of program 1420 version 2: one outcome of procedure 13, which no caller uses and SE Core refuses, as `serve` does
+internalize_NSDevice2_IntData	setty	match	Reads IntData of program 1420 version 2: kind 0 in `write_item`: least, most, may be empty, default
+internalize_NSDevice2_TextData	setty	match	Reads TextData of program 1420 version 2: kind 2 in `write_item`: least, most, hidden, default, hint
+internalize_NSDevice2_ChoiceData	setty	match	Reads ChoiceData of program 1420 version 2: kind 3 in `write_item`: choices, how shown, may be empty, default
+internalize_NSDevice2_ChoicesData	setty	match	Reads ChoicesData of program 1420 version 2: kind 4 in `write_item`: choices, how shown, may be empty, which are on
+internalize_NSDevice2_YesNoData	setty	match	Reads YesNoData of program 1420 version 2: kind 5 in `write_item`: 0, 1 or 2 for none
+internalize_NSDevice2_TimedYNData	setty	match	Reads TimedYNData of program 1420 version 2: kind 6, an answer within some seconds, which Drongo never sends
+internalize_NSDevice2_TimeData	setty	match	Reads TimeData of program 1420 version 2: kinds 7 to 9, a date or time, which Drongo never sends
+internalize_NSDevice2_XNameData	setty	match	Reads XNameData of program 1420 version 2: kind 10 in `write_item`: default, context, may be empty
+internalize_NSDevice2_NetData	setty	match	Reads NetData of program 1420 version 2: kind 11 in `write_item`: the network number
+internalize_NSDevice2_HostData	setty	match	Reads HostData of program 1420 version 2: kind 12 in `write_item`: the processor number and an empty word
+internalize_NSDevice2_IPData	setty	match	Reads IPData of program 1420 version 2: kind 15, an IP number, which Drongo never sends
+internalize_NSDevice2_PathData	setty	match	Reads PathData of program 1420 version 2: kind 13, a path with its server, which Drongo never sends
+internalize_NSDevice2_RealData	setty	match	Reads RealData of program 1420 version 2: kind 1, a real number as text, which Drongo never sends
+internalize_NSDevice2_VariantType	setty	match	Reads VariantType of program 1420 version 2: the kind and what belongs to it, as `write_item` writes them
+internalize_NSDevice2_Item	setty	match	Reads Item of program 1420 version 2: `write_item`: label, two states, number, kind
+internalize_NSDevice2_Items	setty	match	Reads Items of program 1420 version 2: the counted items `results` writes
+internalize_NSDevice2_XNames	setty	match	Reads XNames of program 1420 version 2: the counted names procedure 0 in `serve` writes
 sizeof_NSDevice2_Strings	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_NSDevice2_XName	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_NSDevice2_ConnectResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -444,7 +444,7 @@ sizeof_NSDevice2_XNames	setty	glue	generated by the Courier compiler: frees or m
 SendMsgRegister	setty	differs	Files this setty with handle, server address and message queue for p2552.v1, sixteen at most; Drongo sends straight to the workstation
 createmsgq	setty	glue	A UNIX message queue under the first free key from 100
 deletemsgq	setty	glue	Removes a UNIX message queue
-xnsaddr	setty	match	An address as hexadecimal, by which a message's sender is known; `Executives::ask` knows a workstation by its processor number the same way, on claude/project-thread-rp95y2
+xnsaddr	setty	match	An address as hexadecimal, by which a message's sender is known; `Executives::ask` knows a workstation by its processor number the same way
 getsvraddr	setty	glue	The server's address out of "ADDRESS:XNS:" or a stored name
 GetAddr	setty	differs	A network or host number, in tens with a dash each three, C or H behind for octal and hexadecimal, "*" for all; `parse_number` and `parse_processor` read what 11.2's terminal takes
 DigitsToString	setty	match	Digits with a dash each three, zeros in front left out; `number` in exec/format.rs writes so
@@ -456,7 +456,7 @@ GetDecimal@setty	setty	match	A number between two, the range shown behind the pr
 Time_out	setty	glue	Closes the terminal when time for an answer is up
 GetTimedYN	setty	differs	Yes or No within some seconds; no question of Drongo's runs out
 make01YN@setty	setty	match	The letter shown for a default of 0, 1 or none; `confirm_default` types Y or N in
-isYNdefault@setty	setty	match	Takes 0, 1, 2 and -1 as a default, 2 and -1 for none; Drongo's `Kind::YesNo` sends 2 for none, on claude/project-thread-rp95y2
+isYNdefault@setty	setty	match	Takes 0, 1, 2 and -1 as a default, 2 and -1 for none; Drongo's `Kind::YesNo` sends 2 for none
 MesMore@setty	setty	differs	"(more)" by setty's own messages; Drongo's says "(More)" as 11.2
 MesParReq@setty	setty	differs	"Parameter required" when nothing is typed; Drongo's question flashes "?" as 11.2
 MesSiChar@setty	setty	differs	Asks for a single character when more are typed; Drongo's question takes one key
@@ -487,9 +487,9 @@ StringToXName	setty	match	A full name to its three parts, 40, 20 and 20 long; `N
 strcnt	setty	glue	How often a character is in a string
 isXNameDefault	setty	match	Whether a default has two colons and parts of 40, 20 and 20 at most; `Name` keeps the same limits
 FreeData	setty	glue	Frees memory and forgets it
-GetChoice@setty	setty	match	The list, then "Enter choice number" with the default typed in, 512 for none; `Kind::Choice` sends 512, on claude/project-thread-rp95y2
-GetNSName@setty	setty	match	A name completed from the context's parts, asked again when it is not whole; `Kind::Name` sends default and context, on claude/project-thread-rp95y2
-GetChoices	setty	match	The list, then "Enter one or more choices" with the defaults; `Kind::Choices` can be sent, `asked` asks one at a time, on claude/project-thread-rp95y2
+GetChoice@setty	setty	match	The list, then "Enter choice number" with the default typed in, 512 for none; `Kind::Choice` sends 512
+GetNSName@setty	setty	match	A name completed from the context's parts, asked again when it is not whole; `Kind::Name` sends default and context
+GetChoices	setty	match	The list, then "Enter one or more choices" with the defaults; `Kind::Choices` can be sent, `asked` asks one at a time
 GetPath	setty	differs	"(server)path" for a path item, the server completed; Drongo's forms send no path item
 MessageGet	setty	glue	Looks a text up in setty's message file by section and number
 addtotable	setty	glue	Remembers an opened message file

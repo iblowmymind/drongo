@@ -18,20 +18,20 @@ IRSUtilityImpl.16	CommSvcComSoft	glue	text: a message with a time, printed or lo
 IRSUtilityImpl.17	CommSvcComSoft	glue	text: a message with the time since something, printed or logged
 IRSUtilityImpl.8	CommSvcComSoft	glue	text: the time from one moment to another
 IRSUtilityImpl.5	CommSvcComSoft	glue	text: a time in the form asked for
-NetMgtMailImpl.0	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.9	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.4	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.13	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.12	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.8	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.10	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.1	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.2	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.7	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.5	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.3	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.11	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-NetMgtMailImpl.6	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
+NetMgtMailImpl.0	CommSvcComSoft	glue	module start: the zone to use
+NetMgtMailImpl.9	CommSvcComSoft	match	posts a note for one sender with subject and text to a list of names: `Server::send_mail`
+NetMgtMailImpl.4	CommSvcComSoft	match	makes a MailFormat heading and text and posts them to all recipients, giving back those that can't get it: `send_note`
+NetMgtMailImpl.13	CommSvcComSoft	glue	frees all that posting took
+NetMgtMailImpl.12	CommSvcComSoft	glue	hands the note's bytes to the mail call
+NetMgtMailImpl.8	CommSvcComSoft	match	adds a line to a note, making the note first: `Change::text` puts it together at once
+NetMgtMailImpl.10	CommSvcComSoft	glue	frees a note
+NetMgtMailImpl.1	CommSvcComSoft	match	the names as the heading wants them, each an XNS name: `Heading::encode`
+NetMgtMailImpl.2	CommSvcComSoft	glue	frees those names
+NetMgtMailImpl.7	CommSvcComSoft	match	the names, then the copies, as recipients numbered from 0: `send_note`, whose services send no copies
+NetMgtMailImpl.5	CommSvcComSoft	glue	frees the recipients
+NetMgtMailImpl.3	CommSvcComSoft	match	the refused recipients by their numbers, with why: the `bad` of `Routes`
+NetMgtMailImpl.11	CommSvcComSoft	glue	frees the list of refused recipients
+NetMgtMailImpl.6	CommSvcComSoft	match	every failure of mail, file, name or connection as one error; `prefix::Error`, for which `tell_monitor_users` logs that the mail could not be sent
 StableFileImpl.0	CommSvcComSoft	glue	gives the module its heap
 StableFileImpl.4	CommSvcComSoft	glue	writes a service's settings as a new version of its file; Drongo's services write theirs into config.db in one transaction
 StableFileImpl.12	CommSvcComSoft	glue	writes the settings into the file's stream

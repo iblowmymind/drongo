@@ -1,227 +1,227 @@
 # function	copies	status	note
-AsynMessagesImpl.10	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.8	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.9	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.15	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.1	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.5	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.2	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.3	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.7	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.0	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.11	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.12	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.13	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.4	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.14	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-AsynMessagesImpl.6	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
-SMFunXMessagesImpl.0	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
-SMFunXMessagesImpl.2	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
-SMFunXMessagesImpl.3	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
-SMFunXMessagesImpl.1	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
-ServerMonitorImpl.2	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.12	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.36	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.9	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.38	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.3	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.16	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.24	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.18	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.11	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.23	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.1	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.5	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.28	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.19	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.8	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.46	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.47	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.37	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.34	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.35	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.32	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.29	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.4	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.49	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.26	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.21	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.15	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.7	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.48	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.31	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.20	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.25	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.33	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.27	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.10	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.17	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.44	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.39	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.40	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.30	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.42	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.43	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.0	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.22	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.6	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.13	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.14	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.45	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorImpl.41	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
-ServerMonitorNotify.13	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.15	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.12	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.1	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.5	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.4	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.2	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.7	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.8	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.9	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.6	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.11	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.3	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.0	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.14	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorNotify.10	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
-ServerMonitorSupport.2	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.3	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.13	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.11	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.4	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.5	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.12	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.7	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.1	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.6	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.10	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.9	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.8	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-ServerMonitorSupport.0	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
-SMXMessagesImplA.0	SMServiceConfig	todo	module read: Server Monitor texts
-SMXMessagesImplA.2	SMServiceConfig	todo	module read: Server Monitor texts
-SMXMessagesImplA.3	SMServiceConfig	todo	module read: Server Monitor texts
-SMXMessagesImplA.1	SMServiceConfig	todo	module read: Server Monitor texts
-SMXMessagesImplB.0	SMServiceConfig	todo	module read: Server Monitor texts
-SMXMessagesImplB.1	SMServiceConfig	todo	module read: Server Monitor texts
-SMOperatorImpl.3	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.1	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.2	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.36	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.13	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.15	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.63	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.30	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.45	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.66	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.11	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.64	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.24	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.29	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.26	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.60	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.33	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.34	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.17	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.58	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.16	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.38	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.48	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.50	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.4	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.6	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.31	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.43	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.46	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.61	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.40	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.5	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.7	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.23	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.59	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.67	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.25	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.47	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.39	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.32	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.41	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.21	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.18	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.14	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.9	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.53	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.22	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.37	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.42	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.35	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.10	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.27	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.52	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.51	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.49	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.54	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.0	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.56	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.55	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.57	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.19	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.65	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.62	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.12	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.20	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.8	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.28	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorImpl.44	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
-SMOperatorSupport.13	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.2	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.3	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.14	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.1	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.26	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.15	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.17	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.4	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.11	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.7	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.10	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.21	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.25	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.20	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.8	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.5	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.19	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.24	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.6	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.18	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.12	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.9	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.27	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.16	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.22	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.30	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.29	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.23	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.0	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMOperatorSupport.28	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
-SMSPFImpl.0	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.2	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.4	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.12	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.13	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.3	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.11	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.10	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.9	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.6	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.14	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.7	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.5	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.1	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.8	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMSPFImpl.15	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
-SMEventsIRSImpl.0	SMServiceConfig	todo	module read: IRS event record (19 words); field meanings inferred
-SMEventsIRSImpl.2	SMServiceConfig	todo	module read: IRS event record (19 words); field meanings inferred
-SMEventsIRSImpl.1	SMServiceConfig	todo	module read: IRS event record (19 words); field meanings inferred
-ServerMonitorSDF.0	ServerMonitorSDF	todo	module n/a: service descriptor file
-ServerMonitorSDF.1	ServerMonitorSDF	todo	module n/a: service descriptor file
+AsynMessagesImpl.10	SMServiceConfig	glue	describes the version 0 argument's one text
+AsynMessagesImpl.8	SMServiceConfig	differs	takes a message: into the herald window, or to the program that asked for them, with the user it is for; Drongo has no herald and logs it, and took that name for the sender: `asyn::call` and `log_line`
+AsynMessagesImpl.9	SMServiceConfig	fixed	sends [text, TRUE, user] as version 1 of procedure 0; Drongo sent none: `asyn::send`; test `a_user_with_immediate_notification_is_told_on_the_workstation`
+AsynMessagesImpl.15	SMServiceConfig	glue	makes the call within the connection `.5` opened
+AsynMessagesImpl.1	SMServiceConfig	match	version 1's argument, the name only when the flag before it is TRUE: `asyn::read`
+AsynMessagesImpl.5	SMServiceConfig	match	one connection to the machine's Courier socket, the call, and closed again, no second try; an empty address is refused: `asyn::send`
+AsynMessagesImpl.2	SMServiceConfig	glue	the flag's word
+AsynMessagesImpl.3	SMServiceConfig	match	procedure 0 alone, any other is NoSuchProcedure: `asyn::call`
+AsynMessagesImpl.7	SMServiceConfig	differs	shows the text in the herald, on the screen of a server that has a window system; Drongo has none, the server log holds it
+AsynMessagesImpl.0	SMServiceConfig	glue	module start: program 34 is exported at once
+AsynMessagesImpl.11	SMServiceConfig	glue	sets a window to show messages in
+AsynMessagesImpl.12	SMServiceConfig	glue	sets a program to be given the messages
+AsynMessagesImpl.13	SMServiceConfig	glue	takes no more messages for that program
+AsynMessagesImpl.4	SMServiceConfig	match	exports program 34, versions 0 to 1: `VERSIONS` in src/xns/asyn.rs
+AsynMessagesImpl.14	SMServiceConfig	glue	takes the export back
+AsynMessagesImpl.6	SMServiceConfig	glue	raises that the herald is no window to write in
+SMFunXMessagesImpl.0	SMServiceConfig	glue	module start: the area ServerMonitorFunctionality
+SMFunXMessagesImpl.2	SMServiceConfig	glue	takes the notices' texts from the file or the module
+SMFunXMessagesImpl.3	SMServiceConfig	glue	hands out the notices' texts
+SMFunXMessagesImpl.1	SMServiceConfig	fixed	the 36 texts of the notices, in the module's own code; COVERAGE said they were nowhere: src/sms/notice.rs; test `the_mail_gives_the_servers_statistics_under_what_happened`
+ServerMonitorImpl.2	SMServiceConfig	glue	starts the poller with the first server; Drongo's runs always and `monitor_servers` does nothing without servers
+ServerMonitorImpl.12	SMServiceConfig	match	polls one server and takes the answer in: `monitor_servers` with `Monitor::polled`
+ServerMonitorImpl.36	SMServiceConfig	match	adds a server under the lock, refusing one that is there: `Monitor::add`
+ServerMonitorImpl.9	SMServiceConfig	glue	the poller: a round every 60 seconds; Drongo's loop comes round sooner and asks `due` each time
+ServerMonitorImpl.38	SMServiceConfig	match	stops the poller and forgets the records: `start_session` empties them for the next
+ServerMonitorImpl.3	SMServiceConfig	glue	ends the poller's process and its socket
+ServerMonitorImpl.16	SMServiceConfig	match	asks the server's boot time by Network Management procedure 1 and notes when: `Server::poll`
+ServerMonitorImpl.24	SMServiceConfig	match	goes through the servers and polls those that are due: `monitor_servers`
+ServerMonitorImpl.18	SMServiceConfig	fixed	due when its rate has passed since the last poll, when never polled, or after 300 seconds when not sure yet, where Drongo waited the whole rate; `Monitor::due`; test `a_server_is_due_when_its_sampling_period_has_passed_and_after_five_minutes_when_not_sure`
+ServerMonitorImpl.11	SMServiceConfig	glue	the next server of the round
+ServerMonitorImpl.23	SMServiceConfig	fixed	moves the state, the times and the counts on by an answer or a miss and says what to tell; Drongo counted coming back too, saw no restart between two answers and took up time from the first poll: `Record::polled`; test `a_server_is_not_sure_after_a_missed_poll_and_down_after_the_next`
+ServerMonitorImpl.1	SMServiceConfig	match	finds a server by its address, waiting while it is polled; Drongo's by name, which its address goes with: `Monitor::server`
+ServerMonitorImpl.5	SMServiceConfig	match	finds a user in a server's list by name: `find_told`
+ServerMonitorImpl.28	SMServiceConfig	match	the users of the server at an address: `notify_monitor_event`
+ServerMonitorImpl.19	SMServiceConfig	glue	the next user after one already given
+ServerMonitorImpl.8	SMServiceConfig	glue	the next server after one already given, waiting while it is polled
+ServerMonitorImpl.46	SMServiceConfig	glue	whether the poller is stopped, idle or at work
+ServerMonitorImpl.47	SMServiceConfig	match	a server's state and whether it is registered with: `Monitor::record` and `registered`
+ServerMonitorImpl.37	SMServiceConfig	match	a server's times and counts for the statistics: `Monitor::record`
+ServerMonitorImpl.34	SMServiceConfig	match	the users of a server one after another: `Monitor::notifications`
+ServerMonitorImpl.35	SMServiceConfig	match	the servers one after another: `Monitor::servers`
+ServerMonitorImpl.32	SMServiceConfig	match	registers this server as event recipient of entity 2 with its name and Courier address, and notes it: `register` in src/exec/sms.rs
+ServerMonitorImpl.29	SMServiceConfig	match	adds a server with its first user: `add_asked`
+ServerMonitorImpl.4	SMServiceConfig	match	makes a server's record from what was typed and polls it for the first time: `Monitor::add`, polled at the loop's next turn as `due`
+ServerMonitorImpl.49	SMServiceConfig	glue	makes room in the list of servers, two at a time
+ServerMonitorImpl.26	SMServiceConfig	glue	a new list of servers
+ServerMonitorImpl.21	SMServiceConfig	glue	a longer list of servers with the old ones in it
+ServerMonitorImpl.15	SMServiceConfig	glue	an empty record, its times all none; `Record::default`
+ServerMonitorImpl.7	SMServiceConfig	match	puts a user with the workstation on a server's list: `add_notification`
+ServerMonitorImpl.48	SMServiceConfig	glue	makes room in a server's list of users, two at a time
+ServerMonitorImpl.31	SMServiceConfig	match	adds a user, refusing one that is on the list: `add_notification` leaves that one as it is
+ServerMonitorImpl.20	SMServiceConfig	glue	a new list of users
+ServerMonitorImpl.25	SMServiceConfig	glue	a longer list of users with the old ones in it
+ServerMonitorImpl.33	SMServiceConfig	match	writes the configuration to a file, local or remote, when there is a server in it: `Monitor::backup`; the local one is the database itself
+ServerMonitorImpl.27	SMServiceConfig	match	deletes the configuration's file: `Monitor::erase` through `expunge_service`
+ServerMonitorImpl.10	SMServiceConfig	glue	frees a server's record
+ServerMonitorImpl.17	SMServiceConfig	glue	frees a list of users
+ServerMonitorImpl.44	SMServiceConfig	glue	which version of the file is being read
+ServerMonitorImpl.39	SMServiceConfig	match	takes this server off the other's event recipients and notes it: `unregister`
+ServerMonitorImpl.40	SMServiceConfig	match	removes a server, and the poller with the last: `Monitor::remove`
+ServerMonitorImpl.30	SMServiceConfig	match	removes a user from a server's list: `remove_notification`
+ServerMonitorImpl.42	SMServiceConfig	match	sets a server's rate: `set_rate`
+ServerMonitorImpl.43	SMServiceConfig	match	starts with a configuration read from a file, every record begun anew: `Monitor::restore` and `start_session`
+ServerMonitorImpl.0	SMServiceConfig	glue	module start: its Courier address noted
+ServerMonitorImpl.22	SMServiceConfig	glue	frees every record
+ServerMonitorImpl.6	SMServiceConfig	glue	makes the module's heap
+ServerMonitorImpl.13	SMServiceConfig	glue	deletes the module's heap
+ServerMonitorImpl.14	SMServiceConfig	match	empties the times and states of a configuration just read: `start_session`
+ServerMonitorImpl.45	SMServiceConfig	glue	gives back program 34 and the messages when the service is deleted
+ServerMonitorImpl.41	SMServiceConfig	glue	start by the operator module, empty
+ServerMonitorNotify.13	SMServiceConfig	glue	notes which server is being polled and wakes who waits on it
+ServerMonitorNotify.15	SMServiceConfig	glue	whether the server about to be changed is the one being polled; Drongo's records are under one mutex
+ServerMonitorNotify.12	SMServiceConfig	fixed	a change of state: the short and the long sentence by what was found, the log, then the mail and the immediate notice for every user; Drongo had words of its own and told no restart: `notify_monitor_change` with `Change::long`; test `a_restart_is_told_whether_or_not_the_server_was_seen_down`
+ServerMonitorNotify.1	SMServiceConfig	glue	one of the module's messages by number
+ServerMonitorNotify.5	SMServiceConfig	fixed	makes the mail's ten statistics of a server's record, up time from its restart and down time from its last answer: `notice::statistics`; test `the_mail_gives_the_servers_statistics_under_what_happened`
+ServerMonitorNotify.4	SMServiceConfig	fixed	mails one user the short sentence as subject and the text, and logs who can't get it; Drongo reached the mailboxes on this server alone: `send_mail`; test `a_change_of_state_is_mailed_to_the_members_of_a_group`
+ServerMonitorNotify.2	SMServiceConfig	fixed	tells the user's workstation at once when one is given; Drongo kept the wish and told nobody: `tell_monitor_users`; test `a_user_with_immediate_notification_is_told_on_the_workstation`
+ServerMonitorNotify.7	SMServiceConfig	match	an IRS circuit's change in two lines, up for state 0, down for 1, else undefined: `IrsChange::lines`
+ServerMonitorNotify.8	SMServiceConfig	match	a time as text, "XXX" for none: `moment` in `notice`
+ServerMonitorNotify.9	SMServiceConfig	fixed	puts the statistics under the server's line, each on a line of its own four blanks in: `Change::text`; test `the_mail_gives_the_servers_statistics_under_what_happened`
+ServerMonitorNotify.6	SMServiceConfig	fixed	each name the mail could not go to is logged as an invalid recipient; Drongo dropped it without a word: `tell_monitor_users`; test `a_change_of_state_is_mailed_to_the_users_with_a_mailbox`
+ServerMonitorNotify.11	SMServiceConfig	match	logs that mail to a user could not be sent: `tell_monitor_users`
+ServerMonitorNotify.3	SMServiceConfig	fixed	an event report from a monitored server's address goes to the log and to that server's users as a change of state does; Drongo's subject was its own and no workstation heard: `notify_monitor_event`; test `a_running_server_monitor_mails_an_irs_change_to_the_monitored_servers_users`
+ServerMonitorNotify.0	SMServiceConfig	glue	module start: no log yet, its messages taken
+ServerMonitorNotify.14	SMServiceConfig	glue	sets where the log lines go
+ServerMonitorNotify.10	SMServiceConfig	match	takes the reports of entity 2 code 101 with their description: `esr::notify` answers those alone
+ServerMonitorSupport.2	SMServiceConfig	match	a poll answer or notification record in the file, its fixed part only when it says so; `sms/config.db` holds what `backup` writes
+ServerMonitorSupport.3	SMServiceConfig	differs	the list of monitored servers in the file, with its own spare room; Drongo keeps rows
+ServerMonitorSupport.13	SMServiceConfig	differs	the servers of that list one by one, none for an empty place; Drongo keeps rows
+ServerMonitorSupport.11	SMServiceConfig	differs	the whole configuration as Services' file "ServerMonitor.database" has it; Drongo's backup is its own text, so the two can't read each other's (no monitor of Services would take over from Drongo's)
+ServerMonitorSupport.4	SMServiceConfig	glue	the ten words of a record's first times
+ServerMonitorSupport.5	SMServiceConfig	differs	the list of a server's users in the file; Drongo keeps rows of `notifications`
+ServerMonitorSupport.12	SMServiceConfig	differs	the users of that list one by one; Drongo keeps rows of `notifications`
+ServerMonitorSupport.7	SMServiceConfig	match	a notification: the workstation's name, its address and the user's name; `Notification` with `Workstation`
+ServerMonitorSupport.1	SMServiceConfig	match	a server's record: name, address, whether registered, rate, times and counts; `Watched` and `Record`, of which only the first is kept on disk in Drongo as the rest starts anew with each session
+ServerMonitorSupport.6	SMServiceConfig	glue	the name part of a server of the file's first version
+ServerMonitorSupport.10	SMServiceConfig	match	a server's name in the file, with whether it is registered with; the table `registered`
+ServerMonitorSupport.9	SMServiceConfig	glue	the four long counters of a record
+ServerMonitorSupport.8	SMServiceConfig	glue	one word with nothing to note
+ServerMonitorSupport.0	SMServiceConfig	glue	module start, empty
+SMXMessagesImplA.0	SMServiceConfig	glue	module start: the area's name and file
+SMXMessagesImplA.2	SMServiceConfig	glue	takes the operator's messages from the file
+SMXMessagesImplA.3	SMServiceConfig	glue	hands out the messages
+SMXMessagesImplA.1	SMServiceConfig	match	the operator's texts 0 to 73, held against `SMS.messages`: the commands, questions and statistics lines of src/exec/sms.rs and src/sms/notice.rs
+SMXMessagesImplB.0	SMServiceConfig	glue	module start of the second part of the texts
+SMXMessagesImplB.1	SMServiceConfig	match	the operator's texts from 74 on, the reports of the other services and the failures: `failure_text`, `NO_SERVERS` and the refusals of `locate` and `user`
+SMOperatorImpl.3	SMServiceConfig	glue	counts a command in, unless the service is stopping
+SMOperatorImpl.1	SMServiceConfig	glue	one of the operator's messages by number, for this module
+SMOperatorImpl.2	SMServiceConfig	glue	counts a command out and lets a stop go on
+SMOperatorImpl.36	SMServiceConfig	fixed	Backup: the location with the last one offered, "Confirm", the file, the location kept; Drongo neither confirmed nor kept it: `backup`; test `the_backup_location_is_offered_again_and_a_restore_that_fails_starts_with_the_local_configuration`
+SMOperatorImpl.13	SMServiceConfig	match	keeps a new backup location: `set_backup_location`
+SMOperatorImpl.15	SMServiceConfig	glue	takes the old location out of the server's profile
+SMOperatorImpl.63	SMServiceConfig	glue	says that profile entry is to go
+SMOperatorImpl.30	SMServiceConfig	glue	puts the new location in the server's profile
+SMOperatorImpl.45	SMServiceConfig	match	the kept backup location: `backup_location`
+SMOperatorImpl.66	SMServiceConfig	glue	reads it out of the profile entry
+SMOperatorImpl.11	SMServiceConfig	fixed	asks a server, monitored or not, and does something with its recipients; Drongo took only a monitored one: `remote_server`; test `a_servers_event_recipients_are_listed_without_monitoring_it`
+SMOperatorImpl.64	SMServiceConfig	glue	frees the server asked for
+SMOperatorImpl.24	SMServiceConfig	fixed	List Monitored Servers, a line each: `list_servers`; Drongo ended the line with the state; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorImpl.29	SMServiceConfig	fixed	List User Notifications: names alone; Drongo listed them as the configuration does: `list_users`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorImpl.26	SMServiceConfig	match	List Remote Server's Event Recipients: `list_recipients`
+SMOperatorImpl.60	SMServiceConfig	fixed	a line for each recipient and the total, nought too, for which Drongo said there are none: `list_recipients`; test `verify_registers_with_the_monitored_servers_event_site_registration_and_remove_unregisters`
+SMOperatorImpl.33	SMServiceConfig	fixed	Show Configuration: the line in brackets, the rate, each user and the workstation with its address: `configuration`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorImpl.34	SMServiceConfig	fixed	Show Statistics: the specified server or all, all offered, where Drongo had them the other way round with none offered: `choose_servers`; test `statistics_are_of_every_server_unless_another_choice_is_made`
+SMOperatorImpl.17	SMServiceConfig	match	one server's statistics: `statistics` with `Chosen::One`
+SMOperatorImpl.58	SMServiceConfig	glue	frees the server's name asked for the statistics
+SMOperatorImpl.16	SMServiceConfig	match	every server's statistics: `statistics` with `Chosen::All`
+SMOperatorImpl.38	SMServiceConfig	glue	counts a command in when the service is started
+SMOperatorImpl.48	SMServiceConfig	glue	counts a command out
+SMOperatorImpl.50	SMServiceConfig	match	Start is offered to an enabled user while the service is stopped: `stopped` in `COMMANDS`
+SMOperatorImpl.4	SMServiceConfig	fixed	the changing commands are for an enabled user while the service is started; Drongo offered them stopped too: `started` in `COMMANDS`; test `the_server_monitors_commands_are_there_only_while_it_is_started`
+SMOperatorImpl.6	SMServiceConfig	fixed	the lists are for anyone while the service is started, not stopped as in Drongo: `started` in `COMMANDS`; test `the_server_monitors_commands_are_there_only_while_it_is_started`
+SMOperatorImpl.31	SMServiceConfig	differs	the delete command is offered only once `.55` has been called, by a debugger; Drongo offers it to an enabled user
+SMOperatorImpl.43	SMServiceConfig	match	a line for the log: `tell_monitor_users`
+SMOperatorImpl.46	SMServiceConfig	fixed	Add Monitored Server asks server, rate (15 to 32767, 15 offered) and users, then looks them all up; Drongo looked up between the questions, took 1 to 1440 and asked no user: `add_server`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorImpl.61	SMServiceConfig	glue	frees what Add Monitored Server asked for
+SMOperatorImpl.40	SMServiceConfig	match	registers with the server just added and says what went wrong: `add_located`
+SMOperatorImpl.5	SMServiceConfig	glue	writes the configuration to the local file after a change; Drongo's database is written as it changes
+SMOperatorImpl.7	SMServiceConfig	match	says "Done": the commands' last line
+SMOperatorImpl.23	SMServiceConfig	fixed	Add User Notification: the server once, then users with "Confirm" each until no more; Drongo did not confirm: `add_user`; test `a_user_is_added_and_a_rate_changed_only_when_confirmed`
+SMOperatorImpl.59	SMServiceConfig	glue	frees what Add User Notification asked for
+SMOperatorImpl.67	SMServiceConfig	match	finds the server Add User Notification named, once: `monitored` in `add_user`
+SMOperatorImpl.25	SMServiceConfig	fixed	Change Sampling Rate: server, rate with none offered, "Confirm"; Drongo offered the old rate and did not confirm: `change_rate`; test `a_user_is_added_and_a_rate_changed_only_when_confirmed`
+SMOperatorImpl.47	SMServiceConfig	fixed	Remove Monitored Server: "Confirm" and "Are you sure?", then unregister and remove; Drongo asked the second alone: `remove_server`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorImpl.39	SMServiceConfig	fixed	unregisters only from a server registered with; Drongo always tried: `remove_monitored`; test `a_server_that_was_never_registered_with_is_removed_without_a_call`
+SMOperatorImpl.32	SMServiceConfig	fixed	Remove User Notification: server and user typed, both questions; Drongo listed the users to choose from: `remove_user`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorImpl.41	SMServiceConfig	match	Verify: the specified server, or all as offered: `verify`
+SMOperatorImpl.21	SMServiceConfig	match	verifies one server: `verify` with `Chosen::One`
+SMOperatorImpl.18	SMServiceConfig	differs	verifies every server in a process of its own, its first and last lines to everyone at the server; Drongo does it where it was asked for
+SMOperatorImpl.14	SMServiceConfig	fixed	verifying is registering again, and says so; Drongo polled the server as well, which could tell its users of a change out of turn: `verify_one`; test `verifying_a_server_does_not_poll_it`
+SMOperatorImpl.9	SMServiceConfig	match	puts the fifteen commands in the Executive with who may see each: `COMMANDS`; the product option before them is out of scope
+SMOperatorImpl.53	SMServiceConfig	match	Verify is not offered while every server is being verified; nothing else can be typed then in Drongo: `verify`
+SMOperatorImpl.22	SMServiceConfig	glue	a command table's end, empty
+SMOperatorImpl.37	SMServiceConfig	glue	the context's help, empty
+SMOperatorImpl.42	SMServiceConfig	fixed	deletes the service with its profile and configuration and says both; Drongo said neither: `expunge_service` in src/exec/commands.rs; test `expunging_the_server_monitor_says_what_is_deleted_and_deletes_it`
+SMOperatorImpl.35	SMServiceConfig	glue	the service is activated: its commands made
+SMOperatorImpl.10	SMServiceConfig	match	the service starts by itself with the server: `Server::start` with its services
+SMOperatorImpl.27	SMServiceConfig	glue	the server's Executive has started
+SMOperatorImpl.52	SMServiceConfig	glue	the server's Executive is ending
+SMOperatorImpl.51	SMServiceConfig	glue	gives the context's name
+SMOperatorImpl.49	SMServiceConfig	match	whether it is started or stopped, for the server's list of services: `Server::state`
+SMOperatorImpl.54	SMServiceConfig	glue	stops the service for the server and tells a call of it from others
+SMOperatorImpl.0	SMServiceConfig	glue	module start: the local file's name and the texts
+SMOperatorImpl.56	SMServiceConfig	glue	hides the delete command again
+SMOperatorImpl.55	SMServiceConfig	glue	shows the delete command; called by no program on the floppies
+SMOperatorImpl.57	SMServiceConfig	glue	deletes the local file for a debugger
+SMOperatorImpl.19	SMServiceConfig	match	Delete Remote Server's Event Recipient: `delete_recipient`
+SMOperatorImpl.65	SMServiceConfig	fixed	the recipients by name to choose from, one needed, and no more questions; Drongo asked "Are you sure?", which Services does not, and let none be chosen: `delete_recipient`; test `verify_registers_with_the_monitored_servers_event_site_registration_and_remove_unregisters`
+SMOperatorImpl.62	SMServiceConfig	glue	frees the names chosen from
+SMOperatorImpl.12	SMServiceConfig	fixed	Start: restoring asked with N offered, a restore that fails or isn't confirmed goes on with the local configuration, and an empty one is told; Drongo stayed stopped then: `start`; test `the_backup_location_is_offered_again_and_a_restore_that_fails_starts_with_the_local_configuration`
+SMOperatorImpl.20	SMServiceConfig	glue	makes the operator's heap
+SMOperatorImpl.8	SMServiceConfig	match	Stop: waits for the commands under way, stops polling and says so: `stop`
+SMOperatorImpl.28	SMServiceConfig	glue	frees the operator's heap
+SMOperatorImpl.44	SMServiceConfig	glue	makes the context SMS and gives the service to Network Management as kind 35
+SMOperatorSupport.13	SMServiceConfig	fixed	finds a server or workstation by name or address; Drongo took names alone and kept a workstation as typed without looking: `locate`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorSupport.2	SMServiceConfig	glue	frees a text
+SMOperatorSupport.3	SMServiceConfig	glue	frees a name
+SMOperatorSupport.14	SMServiceConfig	fixed	a user must be known to the Clearinghouse, and each failure is told; Drongo took any name: `user`; test `a_server_none_of_whose_users_are_known_is_not_added`
+SMOperatorSupport.1	SMServiceConfig	glue	one of the operator's messages by number
+SMOperatorSupport.26	SMServiceConfig	fixed	a server's statistics in ten lines eight blanks in, up or down time among them, which Drongo left out: `statistics_lines` and `put_under`; test `the_mail_gives_the_servers_statistics_under_what_happened`
+SMOperatorSupport.15	SMServiceConfig	fixed	a line of a name with its address and a star when registered with, where Drongo put the state: `server_line` and `bracketed`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorSupport.17	SMServiceConfig	match	the same line for a Clearinghouse name: `server_line`, as Drongo's servers are kept by their full name
+SMOperatorSupport.4	SMServiceConfig	match	a line with a time, "XXX" for none: `statistics` in `notice`
+SMOperatorSupport.11	SMServiceConfig	match	a line with a number: the rate, the up-down count and `list_recipients`' total
+SMOperatorSupport.7	SMServiceConfig	match	a line with the time from one moment to another: `span` in `notice`
+SMOperatorSupport.10	SMServiceConfig	match	a line with a length of time, to the minute: the two totals of `statistics` in `notice`
+SMOperatorSupport.21	SMServiceConfig	match	asks "Server name", something needed: `ask_server`
+SMOperatorSupport.25	SMServiceConfig	fixed	asks a user and, when told at once, the workstation, both needed; Drongo let either be empty: `ask_user`; test `a_server_is_added_with_the_users_told_of_it_listed_and_removed`
+SMOperatorSupport.20	SMServiceConfig	match	asks "User's name", something needed: `remove_user`
+SMOperatorSupport.8	SMServiceConfig	glue	a processor number as text
+SMOperatorSupport.5	SMServiceConfig	glue	a network number as text
+SMOperatorSupport.19	SMServiceConfig	match	a line "User's name: <1>": `configuration`
+SMOperatorSupport.24	SMServiceConfig	fixed	adds the server with the first user that can be found and then the others, so nothing without one; Drongo added servers nobody is told of: `add_asked`; test `a_server_none_of_whose_users_are_known_is_not_added`
+SMOperatorSupport.6	SMServiceConfig	match	the refusals of the monitor itself, monitored already or not and no configuration: `already`, `find_monitored` and `NO_SERVERS`
+SMOperatorSupport.18	SMServiceConfig	match	says a call to Event Site Registration failed, with the server and why: `add_located` and `verify_one`
+SMOperatorSupport.12	SMServiceConfig	match	why such a call failed, by kind and code: `failure_text`
+SMOperatorSupport.9	SMServiceConfig	match	a name's part that is too long, by the kind of name: `full_name`
+SMOperatorSupport.27	SMServiceConfig	match	says a Courier failure of such a call: `add_located` and `remove_monitored`
+SMOperatorSupport.16	SMServiceConfig	match	a Courier failure in words: `failure_text` for `Failure::Rejected`
+SMOperatorSupport.22	SMServiceConfig	match	a backup or restore that failed, with the File Service's reason: `backup` and `restore` in src/exec/sms.rs
+SMOperatorSupport.30	SMServiceConfig	match	the same for a failure of the Authentication Service or Clearinghouse while there; `Unreached::message`
+SMOperatorSupport.29	SMServiceConfig	glue	frees the users asked for
+SMOperatorSupport.23	SMServiceConfig	glue	a place for one more user asked for
+SMOperatorSupport.0	SMServiceConfig	glue	module start: its messages taken
+SMOperatorSupport.28	SMServiceConfig	glue	frees the places kept for users
+SMSPFImpl.0	SMServiceConfig	scope	the Internet service's product option: module start
+SMSPFImpl.2	SMServiceConfig	scope	whether the option lets the Server Monitor run
+SMSPFImpl.4	SMServiceConfig	scope	whether this is Xerox's own internet, by a property of the Clearinghouse
+SMSPFImpl.12	SMServiceConfig	scope	takes the property's value while that is looked up
+SMSPFImpl.13	SMServiceConfig	scope	frees the name looked up
+SMSPFImpl.3	SMServiceConfig	scope	compares the password in the profile with the one made of the processor number
+SMSPFImpl.11	SMServiceConfig	scope	takes the password from the profile
+SMSPFImpl.10	SMServiceConfig	scope	gathers the processor number's digits
+SMSPFImpl.9	SMServiceConfig	scope	gathers the number the password is made of
+SMSPFImpl.6	SMServiceConfig	scope	takes the profile entry's name from the messages
+SMSPFImpl.14	SMServiceConfig	scope	the one entry it looks for
+SMSPFImpl.7	SMServiceConfig	scope	pads the number and scrambles it
+SMSPFImpl.5	SMServiceConfig	scope	groups the password's letters by four
+SMSPFImpl.1	SMServiceConfig	scope	turns bits five at a time into letters
+SMSPFImpl.8	SMServiceConfig	scope	tells the operator about the password
+SMSPFImpl.15	SMServiceConfig	scope	says one line of that
+SMEventsIRSImpl.0	SMServiceConfig	glue	module start, empty
+SMEventsIRSImpl.2	SMServiceConfig	match	the 19 words of an IRS event: `IrsChange::read`
+SMEventsIRSImpl.1	SMServiceConfig	glue	describes the event's fixed part, nothing in it needing a note
+ServerMonitorSDF.0	ServerMonitorSDF	glue	the product description's start
+ServerMonitorSDF.1	ServerMonitorSDF	glue	hands out the product description

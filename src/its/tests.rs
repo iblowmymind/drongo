@@ -311,3 +311,16 @@ fn a_drawer_of_a_host_folder_keeps_the_folder_when_its_directory_is_deleted() {
     assert!(host.join("Kept").is_file());
     let _ = std::fs::remove_dir_all(&host);
 }
+
+#[test]
+fn an_answer_to_a_group_reaches_its_members() {
+    let srv = server("answer-group");
+    let crew = crate::chs::Name::new("Crew", "Drongo", "Xerox");
+    srv.chs.create_object(&crew).unwrap();
+    srv.chs.add_group(&crew, crate::chs::property::MEMBERS, &[crate::chs::Name::new("John Smith", "Drongo", "Xerox")]).unwrap();
+    let h = crate::mail::format::Heading { originator: Some(crew.to_string()), to: vec!["Ann Admin:Drongo:Xerox".into()], subject: "Budget".into(), ..Default::default() };
+    srv.mail.post_note(&crew.to_string(), &h, crate::mail::heading::MULTINATIONAL_NOTE, "Numbers?", &["Ann Admin:Drongo:Xerox".to_string()]).unwrap();
+    let out = run(&srv, "logon\rAnn Admin\rboss\ranswer\r1\r\x08\x08\x08\x08\x08\x08\x08\x08\x08\rAttached.\x1b\r\rquit\r");
+    assert!(out.contains("message sent."), "{out}");
+    assert_eq!(srv.mail.deliveries("John Smith:Drongo:Xerox").unwrap().len(), 1);
+}

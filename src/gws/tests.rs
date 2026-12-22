@@ -46,7 +46,7 @@ fn an_860_sends_documents_to_the_clerk_and_polls_for_its_users_mail() {
         srv.chs.set_password(&n, pw).unwrap();
         srv.mail.add_mailbox(&n.to_string()).unwrap();
     }
-    srv.mail.post_text("Ann:Drongo:Xerox", "Hi", "MEETING AT NOON", &["John Smith:Drongo:Xerox".into()]).unwrap();
+    srv.send_mail("Ann:Drongo:Xerox", "Hi", "MEETING AT NOON", &["John Smith:Drongo:Xerox".into()]).unwrap();
     let addr = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
     srv.gws.set_config(Some(&Config { clerk: "Mike Jones:Drongo:Xerox".into(), address: addr.clone(), ..Config::default() })).unwrap();
     srv.gws.start(&srv);

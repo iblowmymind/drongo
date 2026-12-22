@@ -561,9 +561,10 @@ fn the_server_monitor_terminal_and_librarian_pages_reads_parse_and_their_changes
     let (s, ep) = server("svc-a", Scope::Admin);
     let mut c = Client::new(ep);
     let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    call(&mut c, "chs.user.add", json!({"name": "Alice Ames", "password": "secret"}));
 
     // The Server Monitor, watching this server itself.
-    let added = model::parse::<model::Monitoring>("sms.server.add", call(&mut c, "sms.server.add", json!({"name": "Drongo", "rate": 10}))).unwrap();
+    let added = model::parse::<model::Monitoring>("sms.server.add", call(&mut c, "sms.server.add", json!({"name": "Drongo", "rate": 30}))).unwrap();
     assert_eq!(added.warning, None);
     call(&mut c, "sms.server.rate", json!({"name": "Drongo:Drongo:Xerox", "rate": 15}));
     call(&mut c, "sms.notification.add", json!({"server": "Drongo:Drongo:Xerox", "user": "Alice Ames", "workstation": ""}));

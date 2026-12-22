@@ -129,13 +129,13 @@ fn the_server_serves_program_139_with_the_connections_address() {
 
 /// Events that take every notice and keep it.
 #[derive(Default)]
-struct Notices(std::sync::Mutex<Vec<(Option<Addr>, Name, String, String)>>);
+struct Notices(std::sync::Mutex<Vec<(Option<Addr>, String, String)>>);
 
 impl crate::xns::Events for Notices {
     fn message(&self, _: Option<Addr>, _: &str, _: Option<&Name>) {}
 
-    fn event_notice(&self, from: Option<Addr>, source: &Name, line: &str, short: &str) -> bool {
-        self.0.lock().unwrap().push((from, source.clone(), line.to_string(), short.to_string()));
+    fn event_notice(&self, from: Option<Addr>, line: &str, short: &str) -> bool {
+        self.0.lock().unwrap().push((from, line.to_string(), short.to_string()));
         true
     }
 }
@@ -169,7 +169,7 @@ fn notify_hands_an_irs_change_on_and_refuses_other_events() {
     let n = Notices::default();
     assert_eq!(notify(Some(&n), Some(at(1)), VERSION, NOTIFY, &report(2, 101, irs(0).write())), Outcome::Return(Vec::new()), "no results");
     let got = n.0.lock().unwrap().clone();
-    assert_eq!(got, vec![(Some(at(1)), Name::new("Lark", "Dunnock", "Xerox"), irs(0).lines().0, irs(0).lines().1)]);
+    assert_eq!(got, vec![(Some(at(1)), irs(0).lines().0, irs(0).lines().1)]);
     assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 102, vec![])), abort(NOTIFY_ERROR, UNKNOWN_EVENT));
     assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(3, 101, irs(0).write())), abort(NOTIFY_ERROR, UNKNOWN_EVENT));
     assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 101, vec![1, 2])), abort(NOTIFY_ERROR, UNREADABLE_EVENT));
@@ -199,14 +199,15 @@ fn a_running_server_monitor_mails_an_irs_change_to_the_monitored_servers_users()
     let srv = crate::server::Server::start(p).unwrap();
     let events = srv.services_now().events.unwrap();
     let _ = srv.stop_service(crate::catalog::Service::ServerMonitor);
-    assert!(!events.event_notice(Some(at(1)), &Name::new("Lark", "Dunnock", "Xerox"), "line", "short"), "no Server Monitor running, nothing takes it");
+    assert!(!events.event_notice(Some(at(1)), "line", "short"), "no Server Monitor running, nothing takes it");
     srv.start_service(crate::catalog::Service::ServerMonitor).unwrap();
+    srv.chs.create_object(&Name::new("Ann Admin", "Drongo", "Xerox")).unwrap();
     srv.mail.add_mailbox("Ann Admin:Drongo:Xerox").unwrap();
-    let w = crate::sms::Watched { name: "Lark:Drongo:Xerox".into(), net: 1, host: at(1).host, rate: 1 };
-    srv.sms.add(&w, 0).unwrap();
-    srv.sms.add_notification(&crate::sms::Notification { server: w.name.clone(), user: "Ann Admin:Drongo:Xerox".into(), workstation: String::new() }).unwrap();
+    let w = crate::sms::Watched { name: "Lark:Drongo:Xerox".into(), net: 1, host: at(1).host, rate: 15 };
+    srv.sms.add(&w).unwrap();
+    srv.sms.add_notification(&crate::sms::Notification { server: w.name.clone(), user: "Ann Admin:Drongo:Xerox".into(), workstation: None }).unwrap();
     let (line, short) = irs(1).lines();
-    assert!(events.event_notice(Some(at(1)), &Name::new("Lark", "Drongo", "Xerox"), &line, &short));
+    assert!(events.event_notice(Some(at(1)), &line, &short));
     let got = srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap();
     assert_eq!(got.len(), 1);
     let body = srv.mail.content(&got[0].message, &[1]).unwrap();

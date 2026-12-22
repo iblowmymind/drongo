@@ -505,7 +505,8 @@ fn send(its: &mut Its, d: &Draft) -> Outcome {
     all.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
     let body_kind = if kind == "Mail Note" { MULTINATIONAL_NOTE } else { IA5_NOTE };
     let text = d.text.replace('\n', "\r");
-    match its.server.mail.post_note(&me, &h, body_kind, &text, &all) {
+    let sender = Name::parse(&me, &Name::default());
+    match crate::xns::mail::routing::send_note(&its.server, &h, Some(&sender), body_kind, &text, &all) {
         Ok(_) => its.say(" message sent."),
         Err(_) => its.say(" Failed: No room in Mail Service for your message."),
     }

@@ -639,6 +639,11 @@ fn expunge_service(s: &mut Session) -> Outcome {
             continue;
         }
         s.say(&format!("Expunging {}.", svc.name()))?;
+        if svc == Service::ServerMonitor {
+            // SMOperatorImpl entry 42.
+            s.say("Deleting the SMS Server Profile information...")?;
+            s.say("Deleting the SMS backup configuration...")?;
+        }
         let domains = svc == Service::Clearinghouse && {
             let me = crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default());
             s.say(&format!("Expunging database for Clearinghouse server {}.", me.object))?;

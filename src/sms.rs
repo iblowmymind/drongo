@@ -15,6 +15,8 @@
 //! reports then come back on program 140.  A server without it is only
 //! polled.
 
+pub mod notice;
+
 use crate::prefix::{Db, Error};
 use rusqlite::params;
 use std::collections::HashMap;
@@ -27,8 +29,14 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// database"), as Backup Server Monitor stores it.
 pub const BACKUP_FILE: &str = "Server Monitor database";
 
-/// The longest sampling rate taken, in minutes (a day).
-pub const MAX_RATE: u32 = 1440;
+/// The sampling rates taken, in minutes, and the one offered
+/// (`SMOperatorImpl` entries 46 and 25).
+pub const RATES: std::ops::RangeInclusive<u32> = 15..=32_767;
+pub const USUAL_RATE: u32 = 15;
+
+/// A server that missed one poll is polled again after this many seconds,
+/// whatever its sampling rate (`ServerMonitorImpl` entry 18).
+const NOT_SURE_AGAIN: i64 = 300;
 
 /// A monitored server.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -42,13 +50,22 @@ pub struct Watched {
     pub rate: u32,
 }
 
+/// A workstation as the Server Monitor keeps it: its name, or its address
+/// as typed, and where it was found.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Workstation {
+    pub name: String,
+    pub net: u32,
+    pub host: [u8; 6],
+}
+
 /// A user told when a server goes up or down.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notification {
     pub server: String,
     pub user: String,
-    /// The workstation told at once ("Immediate Notification"), as typed.
-    pub workstation: String,
+    /// The workstation told at once ("Immediate Notification").
+    pub workstation: Option<Workstation>,
 }
 
 /// What the last polls found (SMS.messages 57-60).
@@ -82,55 +99,117 @@ impl Health {
         }
     }
 
-    /// Up, down, or no different from before (unknown, not sure yet).
-    const fn up(self) -> Option<bool> {
+    /// Up or down as last known for sure; None before the first poll.
+    pub const fn up(self) -> Option<bool> {
         match self {
-            Health::Responding => Some(true),
+            Health::Responding | Health::NotSure => Some(true),
             Health::NotResponding => Some(false),
-            Health::Unknown | Health::NotSure => None,
+            Health::Unknown => None,
         }
     }
 }
 
-/// A monitored server's record since the monitoring session started.
+/// A monitored server's record since the monitoring session started, kept
+/// as `ServerMonitorImpl` entry 23 keeps it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Record {
     pub health: Health,
-    /// Up or down as last known for sure; None until a poll settles it.
-    pub up: Option<bool>,
-    /// When the session started, the health last changed between up and
-    /// down, and the server was last polled and last answered.
-    pub session_start: i64,
-    pub since: i64,
+    /// When the server was first polled this session, last polled and last
+    /// answered.
+    pub session_start: Option<i64>,
     pub last_checked: Option<i64>,
     pub last_response: Option<i64>,
+    /// How often the server went down, or restarted between two answers.
     pub up_down_count: u32,
     /// When the server last started, as it last answered ("Last
     /// restart").
     pub last_restart: Option<i64>,
-    /// Seconds up and down before `since`.
-    pub up_before: i64,
-    pub down_before: i64,
+    /// Seconds up and down, as of the last poll.
+    pub up_time: i64,
+    pub down_time: i64,
+}
+
+/// Seconds from `from`, if it is known, to `to`.
+fn since(from: Option<i64>, to: i64) -> i64 {
+    from.map_or(0, |t| (to - t).max(0))
 }
 
 impl Record {
-    /// Total seconds up and down as of `now`.
-    pub fn totals(&self, now: i64) -> (i64, i64) {
-        let span = (now - self.since).max(0);
-        match self.up {
-            Some(true) => (self.up_before + span, self.down_before),
-            Some(false) => (self.up_before, self.down_before + span),
-            None => (self.up_before, self.down_before),
+    /// Take a poll's result: the server's boot time when it answered.
+    fn polled(&mut self, booted: Option<i64>, now: i64) -> Option<News> {
+        let was = self.health;
+        self.health = was.next(booted.is_some());
+        if was == Health::Unknown {
+            self.session_start = Some(now);
         }
+        let news = match (was, booted) {
+            (Health::Unknown, Some(b)) => {
+                self.up_time = since(Some(b), now);
+                None
+            }
+            (Health::Unknown | Health::Responding, None) => None,
+            (Health::Responding | Health::NotSure, Some(b)) if self.last_restart == Some(b) => {
+                self.up_time += since(self.last_response, now);
+                None
+            }
+            (Health::Responding | Health::NotSure, Some(b)) => {
+                self.up_down_count += 1;
+                self.down_time += since(self.last_response, b);
+                self.up_time += since(Some(b), now);
+                Some(News::Restarted { answered: self.last_response, booted: b })
+            }
+            (Health::NotSure, None) => {
+                self.up_down_count += 1;
+                self.down_time += since(self.last_response, now);
+                Some(News::Down { answered: self.last_response, missed: now })
+            }
+            (Health::NotResponding, None) => {
+                self.down_time += since(self.last_checked, now);
+                None
+            }
+            (Health::NotResponding, Some(b)) if self.last_restart == Some(b) => {
+                self.down_time += since(self.last_checked, now);
+                Some(News::Back)
+            }
+            (Health::NotResponding, Some(b)) => {
+                if self.last_checked.is_some_and(|t| t > b) {
+                    self.down_time += since(self.last_checked, now);
+                } else {
+                    self.down_time += since(self.last_checked, b);
+                    self.up_time += since(Some(b), now);
+                }
+                Some(News::BackAt { booted: b })
+            }
+        };
+        self.last_checked = Some(now);
+        if booted.is_some() {
+            self.last_response = Some(now);
+            self.last_restart = booted;
+        }
+        news
     }
+}
+
+/// What a poll found that a server's users are told of
+/// (`ServerMonitorNotify` entry 12).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum News {
+    /// It stopped answering, some time after `answered`.
+    Down { answered: Option<i64>, missed: i64 },
+    /// It answers again and had not restarted.
+    Back,
+    /// It answers again after a restart.
+    BackAt { booted: i64 },
+    /// It restarted between two polls it answered.
+    Restarted { answered: Option<i64>, booted: i64 },
 }
 
 /// A change worth telling the server's users about.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Change {
-    pub server: String,
-    pub up: bool,
-    pub at: i64,
+    pub server: Watched,
+    pub news: News,
+    pub record: Record,
 }
 
 pub struct Monitor {
@@ -141,7 +220,19 @@ pub struct Monitor {
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS servers (
     name TEXT PRIMARY KEY COLLATE NOCASE, net INTEGER NOT NULL, host BLOB NOT NULL, rate INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS notifications (
-    server TEXT NOT NULL COLLATE NOCASE, user TEXT NOT NULL COLLATE NOCASE, workstation TEXT NOT NULL, PRIMARY KEY (server, user));";
+    server TEXT NOT NULL COLLATE NOCASE, user TEXT NOT NULL COLLATE NOCASE, workstation TEXT NOT NULL, PRIMARY KEY (server, user));
+CREATE TABLE IF NOT EXISTS workstations (
+    name TEXT PRIMARY KEY COLLATE NOCASE, net INTEGER NOT NULL, host BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS registered (server TEXT PRIMARY KEY COLLATE NOCASE);
+CREATE TABLE IF NOT EXISTS backup_location (only INTEGER PRIMARY KEY CHECK (only = 0), path TEXT NOT NULL);";
+
+fn host_text(host: [u8; 6]) -> String {
+    host.map(|b| format!("{b:02X}")).join("-")
+}
+
+fn read_host(s: &str) -> Option<[u8; 6]> {
+    s.split('-').map(|h| u8::from_str_radix(h, 16).ok()).collect::<Option<Vec<u8>>>()?.try_into().ok()
+}
 
 fn key(name: &str) -> String {
     name.to_ascii_lowercase()
@@ -174,10 +265,10 @@ impl Monitor {
     }
 
     /// Add a server; false if it is monitored already.
-    pub fn add(&self, w: &Watched, now: i64) -> Result<bool> {
-        let n = self.db.lock().execute("INSERT OR IGNORE INTO servers (name, net, host, rate) VALUES (?1, ?2, ?3, ?4)", params![w.name, w.net, w.host.to_vec(), w.rate.clamp(1, MAX_RATE)])?;
+    pub fn add(&self, w: &Watched) -> Result<bool> {
+        let n = self.db.lock().execute("INSERT OR IGNORE INTO servers (name, net, host, rate) VALUES (?1, ?2, ?3, ?4)", params![w.name, w.net, w.host.to_vec(), w.rate.clamp(*RATES.start(), *RATES.end())])?;
         if n == 1 {
-            self.records().insert(key(&w.name), Record { session_start: now, since: now, ..Record::default() });
+            self.records().insert(key(&w.name), Record::default());
         }
         Ok(n == 1)
     }
@@ -187,25 +278,61 @@ impl Monitor {
         let c = self.db.lock();
         let n = c.execute("DELETE FROM servers WHERE name = ?1", params![name])?;
         c.execute("DELETE FROM notifications WHERE server = ?1", params![name])?;
+        c.execute("DELETE FROM registered WHERE server = ?1", params![name])?;
         drop(c);
         self.records().remove(&key(name));
         Ok(n == 1)
     }
 
     pub fn set_rate(&self, name: &str, rate: u32) -> Result<bool> {
-        Ok(self.db.lock().execute("UPDATE servers SET rate = ?2 WHERE name = ?1", params![name, rate.clamp(1, MAX_RATE)])? == 1)
+        Ok(self.db.lock().execute("UPDATE servers SET rate = ?2 WHERE name = ?1", params![name, rate.clamp(*RATES.start(), *RATES.end())])? == 1)
+    }
+
+    /// Whether this server is an event recipient of the monitored one,
+    /// which the lists mark with a star.
+    pub fn registered(&self, server: &str) -> bool {
+        self.db.lock().query_row("SELECT 1 FROM registered WHERE server = ?1", params![server], |_| Ok(())).is_ok()
+    }
+
+    pub fn set_registered(&self, server: &str, on: bool) -> Result<()> {
+        let sql = if on { "INSERT OR IGNORE INTO registered (server) VALUES (?1)" } else { "DELETE FROM registered WHERE server = ?1" };
+        self.db.lock().execute(sql, params![server])?;
+        Ok(())
+    }
+
+    /// Where the configuration was last backed up to or restored from.
+    pub fn backup_location(&self) -> String {
+        self.db.lock().query_row("SELECT path FROM backup_location", [], |r| r.get(0)).unwrap_or_default()
+    }
+
+    pub fn set_backup_location(&self, path: &str) -> Result<()> {
+        self.db.lock().execute("INSERT OR REPLACE INTO backup_location (only, path) VALUES (0, ?1)", params![path])?;
+        Ok(())
     }
 
     pub fn notifications(&self, server: &str) -> Result<Vec<Notification>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT server, user, workstation FROM notifications WHERE server = ?1 ORDER BY user COLLATE NOCASE")?;
-        let v = q.query_map(params![server], |r| Ok(Notification { server: r.get(0)?, user: r.get(1)?, workstation: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
+        let mut q = c.prepare("SELECT n.server, n.user, w.name, w.net, w.host FROM notifications n LEFT JOIN workstations w ON w.name = n.workstation WHERE n.server = ?1 ORDER BY n.user COLLATE NOCASE")?;
+        let v = q
+            .query_map(params![server], |r| {
+                let workstation = match r.get::<_, Option<String>>(2)? {
+                    None => None,
+                    Some(name) => Some(Workstation { name, net: r.get(3)?, host: r.get::<_, Vec<u8>>(4)?.try_into().unwrap_or_default() }),
+                };
+                Ok(Notification { server: r.get(0)?, user: r.get(1)?, workstation })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
         Ok(v)
     }
 
     /// Add a user to a server's list; false if they are on it already.
     pub fn add_notification(&self, n: &Notification) -> Result<bool> {
-        Ok(self.db.lock().execute("INSERT OR IGNORE INTO notifications (server, user, workstation) VALUES (?1, ?2, ?3)", params![n.server, n.user, n.workstation])? == 1)
+        let c = self.db.lock();
+        if let Some(w) = &n.workstation {
+            c.execute("INSERT OR REPLACE INTO workstations (name, net, host) VALUES (?1, ?2, ?3)", params![w.name, w.net, w.host.to_vec()])?;
+        }
+        let workstation = n.workstation.as_ref().map_or("", |w| w.name.as_str());
+        Ok(c.execute("INSERT OR IGNORE INTO notifications (server, user, workstation) VALUES (?1, ?2, ?3)", params![n.server, n.user, workstation])? == 1)
     }
 
     pub fn remove_notification(&self, n: &Notification) -> Result<bool> {
@@ -213,11 +340,11 @@ impl Monitor {
     }
 
     /// A monitoring session starts: every server's record begins again.
-    pub fn start_session(&self, now: i64) {
+    pub fn start_session(&self) {
         let mut r = self.records();
         r.clear();
         for w in self.servers().unwrap_or_default() {
-            r.insert(key(&w.name), Record { session_start: now, since: now, ..Record::default() });
+            r.insert(key(&w.name), Record::default());
         }
     }
 
@@ -225,85 +352,89 @@ impl Monitor {
         self.records().get(&key(name)).cloned()
     }
 
-    /// The servers whose sampling period has passed since they were last
-    /// polled.
+    /// The servers to poll: those not polled yet, those whose sampling
+    /// period has passed, and those not sure yet after five minutes.
     pub fn due(&self, now: i64) -> Vec<Watched> {
         let r = self.records();
         self.servers()
             .unwrap_or_default()
             .into_iter()
-            .filter(|w| r.get(&key(&w.name)).and_then(|x| x.last_checked).is_none_or(|t| now - t >= i64::from(w.rate) * 60))
+            .filter(|w| {
+                r.get(&key(&w.name)).is_none_or(|x| {
+                    let period = if x.health == Health::NotSure { NOT_SURE_AGAIN } else { i64::from(w.rate) * 60 };
+                    x.last_checked.is_none_or(|t| now - t >= period)
+                })
+            })
             .collect()
     }
 
-    /// Take a poll's result: the server's boot time when it answered.  A
-    /// change between up and down is returned for the users to hear of
-    /// (the first answer of a session is not one).
-    pub fn polled(&self, name: &str, booted: Option<i64>, now: i64) -> Option<Change> {
+    /// Take a poll's result: the server's boot time when it answered.
+    /// What its users are to hear of, if anything, is returned.
+    pub fn polled(&self, w: &Watched, booted: Option<i64>, now: i64) -> Option<Change> {
         let mut all = self.records();
-        let r = all.entry(key(name)).or_insert_with(|| Record { session_start: now, since: now, ..Record::default() });
-        r.health = r.health.next(booted.is_some());
-        r.last_checked = Some(now);
-        if let Some(b) = booted {
-            r.last_response = Some(now);
-            r.last_restart = Some(b);
-        }
-        let up = r.health.up().filter(|&u| r.up != Some(u))?;
-        let (up_total, down_total) = r.totals(now);
-        r.up_before = up_total;
-        r.down_before = down_total;
-        r.since = now;
-        let was = r.up.replace(up);
-        was.map(|_| {
-            r.up_down_count += 1;
-            Change { server: name.to_string(), up, at: now }
-        })
+        let r = all.entry(key(&w.name)).or_default();
+        let news = r.polled(booted, now)?;
+        Some(Change { server: w.clone(), news, record: r.clone() })
+    }
+
+    fn clear(&self) -> Result<()> {
+        Ok(self.db.lock().execute_batch("DELETE FROM servers; DELETE FROM notifications; DELETE FROM workstations; DELETE FROM registered;")?)
+    }
+
+    /// Forget everything: the configuration and where it was backed up.
+    pub fn erase(&self) -> Result<()> {
+        self.clear()?;
+        self.db.lock().execute("DELETE FROM backup_location", [])?;
+        self.start_session();
+        Ok(())
     }
 
     /// The configuration as Backup Server Monitor stores it: one line a
     /// server ("server", name, net, host, rate) or notification ("user",
-    /// server, user), tab-separated.
+    /// server, user, and the workstation's name, net and host if one is
+    /// told at once), tab-separated.
     pub fn backup(&self) -> Result<Vec<u8>> {
         let mut out = String::new();
         for w in self.servers()? {
-            let host: Vec<String> = w.host.iter().map(|b| format!("{b:02X}")).collect();
-            out.push_str(&format!("server\t{}\t{}\t{}\t{}\n", w.name, w.net, host.join("-"), w.rate));
+            out.push_str(&format!("server\t{}\t{}\t{}\t{}\n", w.name, w.net, host_text(w.host), w.rate));
             for n in self.notifications(&w.name)? {
-                out.push_str(&format!("user\t{}\t{}\t{}\n", n.server, n.user, n.workstation));
+                let at = n.workstation.map(|t| format!("\t{}\t{}\t{}", t.name, t.net, host_text(t.host))).unwrap_or_default();
+                out.push_str(&format!("user\t{}\t{}{at}\n", n.server, n.user));
             }
         }
         Ok(out.into_bytes())
     }
 
     /// Replace the configuration with a backup; Err names what is wrong.
-    pub fn restore(&self, data: &[u8], now: i64) -> std::result::Result<(), String> {
+    pub fn restore(&self, data: &[u8]) -> std::result::Result<(), String> {
         let text = std::str::from_utf8(data).map_err(|_| "The file is not a Server Monitor backup.".to_string())?;
         let mut servers = Vec::new();
         let mut users = Vec::new();
         for line in text.lines().filter(|l| !l.is_empty()).take(10_000) {
             let f: Vec<&str> = line.split('\t').collect();
-            match f.as_slice() {
-                ["server", name, net, host, rate] => {
-                    let host: Vec<u8> = host.split('-').filter_map(|h| u8::from_str_radix(h, 16).ok()).collect();
-                    let (Ok(net), Ok(host), Ok(rate)) = (net.parse(), <[u8; 6]>::try_from(host), rate.parse()) else { return Err("The file is not a Server Monitor backup.".into()) };
+            let read = match f.as_slice() {
+                ["server", name, net, host, rate] => read_host(host).zip(net.parse().ok()).zip(rate.parse().ok()).map(|((host, net), rate)| {
                     servers.push(Watched { name: (*name).to_string(), net, host, rate });
+                }),
+                ["user", server, user] => {
+                    users.push(Notification { server: (*server).to_string(), user: (*user).to_string(), workstation: None });
+                    Some(())
                 }
-                ["user", server, user, workstation] => users.push(Notification { server: (*server).to_string(), user: (*user).to_string(), workstation: (*workstation).to_string() }),
-                _ => return Err("The file is not a Server Monitor backup.".into()),
-            }
+                ["user", server, user, name, net, host] => read_host(host).zip(net.parse().ok()).map(|(host, net)| {
+                    users.push(Notification { server: (*server).to_string(), user: (*user).to_string(), workstation: Some(Workstation { name: (*name).to_string(), net, host }) });
+                }),
+                _ => None,
+            };
+            read.ok_or("The file is not a Server Monitor backup.")?;
         }
-        {
-            let c = self.db.lock();
-            c.execute("DELETE FROM servers", []).map_err(|e| e.to_string())?;
-            c.execute("DELETE FROM notifications", []).map_err(|e| e.to_string())?;
-        }
+        self.clear().map_err(|e| e.to_string())?;
         for w in &servers {
-            self.add(w, now).map_err(|e| e.to_string())?;
+            self.add(w).map_err(|e| e.to_string())?;
         }
         for n in &users {
             self.add_notification(n).map_err(|e| e.to_string())?;
         }
-        self.start_session(now);
+        self.start_session();
         Ok(())
     }
 }

@@ -82,28 +82,28 @@ SCImpl.FreeChSets	sds14,sds12~	glue	frees the array of allowed sets
 SCImpl.CheckSpaceInName	sds14	differs	a blank or tab at either end of a name part is refused; Drongo takes them off when it parses the name (`Name::parse`)
 StartTimeoutCacheImpl.StartTimeoutCacheImpl	sds14,sds12~	glue	forks the processes that drop unused SendMsg connections
 TextIOImpl.TextIOImpl	sds14,sds12~	glue	module start: sets up the log window's names
-TextIOImpl.LengthHint	sds14,sds12~	match	says how many items will come; sent by `results` for `For::Execute`, on claude/project-thread-rp95y2
-TextIOImpl.ApplyStatus	sds14,sds12~	differs	whether Apply was chosen instead of Start; Drongo doesn't read it, no command of its own needs it, on claude/project-thread-rp95y2
-TextIOImpl.GetChoice	sds14,sds12~	match	one of a list; `Kind::Choice` and `Question::One`, on claude/project-thread-rp95y2
-TextIOImpl.GetChoices	sds14,sds12~	match	any of a list; `Kind::Choices` on a ready form, one at a time from `Question::Many`, on claude/project-thread-rp95y2
-TextIOImpl.GetDate	sds14,sds12~	differs	a date with its limits; no item for dates in Drongo, they are typed as text, on claude/project-thread-rp95y2
-TextIOImpl.GetDateAndTime	sds14,sds12~	differs	a date and a time together; typed as text in Drongo, on claude/project-thread-rp95y2
-TextIOImpl.GetHostNumber	sds14,sds12~	match	a processor number; `Kind::Host`, on claude/project-thread-rp95y2
-TextIOImpl.GetInteger	sds14,sds12~	match	a number with limits and default; `Kind::Integer`, on claude/project-thread-rp95y2
-TextIOImpl.GetNetworkNumber	sds14,sds12~	match	a network number; `Kind::Network`, though no form of Drongo's has one yet, on claude/project-thread-rp95y2
-TextIOImpl.GetPathName	sds14,sds12~	differs	a file with its service; two items in Drongo, File Service and File Drawer, on claude/project-thread-rp95y2
-TextIOImpl.GetReal	sds14,sds12~	differs	a number with decimals; no command of Drongo's asks for one, on claude/project-thread-rp95y2
-TextIOImpl.GetText	sds14	match	text with limits, hidden or not, default and hint; `Kind::Text`, on claude/project-thread-rp95y2
-TextIOImpl.GetTime	sds14,sds12~	differs	a time of day; typed as text or a number of the hour in Drongo, on claude/project-thread-rp95y2
-TextIOImpl.GetXName	sds14,sds12~	match	a name completed from a default; `Kind::Name`, on claude/project-thread-rp95y2
-TextIOImpl.GetYesNo	sds14	match	yes, no or neither set; `Kind::YesNo`, on claude/project-thread-rp95y2
-TextIOImpl.ReadOnly	sds14,sds12~	match	text on the form that can't be changed; `Kind::Label` and `Form::fixed`, on claude/project-thread-rp95y2
-TextIOImpl.PutMessage	sds14	match	a line to the window, or with pane 8 into the service's log after the user's name; `FormTerm`'s `put`, and commands write the log themselves, on claude/project-thread-rp95y2
-TextIOImpl.PutTextMessage	sds14	differs	a line with fonts and looks; plain in Drongo, on claude/project-thread-rp95y2
-TextIOImpl.PutLogMessage	sds14	match	a line for the workstation's log window, nothing for no Executive; the Show commands' text goes to `Pane::Text`, on claude/project-thread-rp95y2
+TextIOImpl.LengthHint	sds14,sds12~	match	says how many items will come; sent by `results` for `For::Execute`
+TextIOImpl.ApplyStatus	sds14,sds12~	differs	whether Apply was chosen instead of Start; Drongo doesn't read it, no command of its own needs it
+TextIOImpl.GetChoice	sds14,sds12~	match	one of a list; `Kind::Choice` and `Question::One`
+TextIOImpl.GetChoices	sds14,sds12~	match	any of a list; `Kind::Choices` on a ready form, one at a time from `Question::Many`
+TextIOImpl.GetDate	sds14,sds12~	differs	a date with its limits; no item for dates in Drongo, they are typed as text
+TextIOImpl.GetDateAndTime	sds14,sds12~	differs	a date and a time together; typed as text in Drongo
+TextIOImpl.GetHostNumber	sds14,sds12~	match	a processor number; `Kind::Host`
+TextIOImpl.GetInteger	sds14,sds12~	match	a number with limits and default; `Kind::Integer`
+TextIOImpl.GetNetworkNumber	sds14,sds12~	match	a network number; `Kind::Network`, as the Clearinghouse forms ask it (Add Workstation, Compare Databases)
+TextIOImpl.GetPathName	sds14,sds12~	differs	a file with its service; two items in Drongo, File Service and File Drawer
+TextIOImpl.GetReal	sds14,sds12~	differs	a number with decimals; no command of Drongo's asks for one
+TextIOImpl.GetText	sds14	match	text with limits, hidden or not, default and hint; `Kind::Text`
+TextIOImpl.GetTime	sds14,sds12~	differs	a time of day; typed as text or a number of the hour in Drongo
+TextIOImpl.GetXName	sds14,sds12~	match	a name completed from a default; `Kind::Name`
+TextIOImpl.GetYesNo	sds14	match	yes, no or neither set; `Kind::YesNo`
+TextIOImpl.ReadOnly	sds14,sds12~	match	text on the form that can't be changed; `Kind::Label` and `Form::fixed`
+TextIOImpl.PutMessage	sds14	match	a line to the window, or with pane 8 into the service's log after the user's name; `FormTerm`'s `put`, and commands write the log themselves
+TextIOImpl.PutTextMessage	sds14	differs	a line with fonts and looks; plain in Drongo
+TextIOImpl.PutLogMessage	sds14	match	a line for the workstation's log window, nothing for no Executive; the Show commands' text goes to `Pane::Text`
 TextIOImpl.BroadcastMessage	sds14,sds12~	differs	a line to every Executive and to the server's own window; Drongo tells the one that asked, and the server's log
-TextIOImpl.NoMoreInput	sds14,sds12~	match	the form is complete, with a text to confirm; `Form::whole` and `page`, on claude/project-thread-rp95y2
-TextIOImpl.AbortCommand	sds14,sds12~	match	the command ends itself as canceled; `Stop::Cancel`, on claude/project-thread-rp95y2
+TextIOImpl.NoMoreInput	sds14,sds12~	match	the form is complete, with a text to confirm; `Form::whole` and `page`
+TextIOImpl.AbortCommand	sds14,sds12~	match	the command ends itself as canceled; `Stop::Cancel`
 TextIOImpl.DisplayLogWindow	sds14,sds12~	glue	shows the server's own window on the GlobalView desktop
 TextIOImpl.MyDestroyProc	sds14,sds12	glue	forgets that window when it is closed
 TextIOImpl.MakeWindow	sds14,sds12~	glue	makes that window
@@ -139,104 +139,104 @@ SelfRegImpl.AddSalientServer	sds14,sds12~	differs	Marks the entry "SalientServer
 SelfRegImpl.UpdateKey	sds14,sds12~	differs	A new key at every registration, the old one deleted; Drongo keeps the key an entry has, so credentials issued for it stay good
 SelfRegImpl.ClearCH	sds14	match	Deletes key and object, a missing object being no fault; `selfreg::delete`, where the key goes with the object
 NSDeviceImpl.NSDeviceImpl	sds14,sds12	glue	module start: nothing done
-NSDeviceImpl.Connect	sds14,sds12~	match	handle, list of services and the server's name; `Executives::connect`, on claude/project-thread-rp95y2
-NSDeviceImpl.Create	sds14	match	asks the server's own logon proc about name and password: right 0, else a text; `Ask::Logon` with `server.logon` and `BadCredentials`, on claude/project-thread-rp95y2
-NSDeviceImpl.RegisterService	sds14	match	asks the service whether this user may have an Executive, then keeps it; `Ask::Service`: any user may, as at Drongo's Set Context, on claude/project-thread-rp95y2
-NSDeviceImpl.GetCommands	sds14,sds12~	match	names and which can be given, after any running command has ended; `Ask::Commands`, on claude/project-thread-rp95y2
-NSDeviceImpl.Destroy	sds14,sds12~	match	cancels, waits for the command's end, tells the service, frees the handle; `destroy`, which doesn't wait, on claude/project-thread-rp95y2
-NSDeviceImpl.ExecuteCommand	sds14,sds12~	match	outcome 24 for no such command, 12 for one that can't be given now unless help is asked; `Ask::Execute` says 12 for both, on claude/project-thread-rp95y2
-NSDeviceImpl.ReturnSpecialResult	sds14	match	by handle to the waiting command; `Ask::Special`, on claude/project-thread-rp95y2
-NSDeviceImpl.SpecialItemChanged	sds14	match	by handle with all answers; `Ask::Changed`, on claude/project-thread-rp95y2
-NSDeviceImpl.ReturnResults	sds14,sds12~	match	by handle, answered at once; `Ask::Results`, on claude/project-thread-rp95y2
-NSDeviceImpl.GetVisibilities	sds14,sds12~	match	waits for the command's end, then which can be given; `Ask::Visibilities` is taken after it, on claude/project-thread-rp95y2
-NSDeviceImpl.Verify	sds14,sds12~	match	by handle, 0 and a text if wrong; `Ask::Verify`, on claude/project-thread-rp95y2
-NSDeviceImpl.CancelCommand	sds14,sds12~	match	sets the cancel mark by handle; `Ask::Cancel`, on claude/project-thread-rp95y2
-NSDeviceImpl.GetServices	sds14,sds12~	match	types and names of what runs, at most 33; `offers`, the services running, on claude/project-thread-rp95y2
-NSDeviceImpl.GetClients	sds14	match	adds one service to that list; the map over `offers` in `connect`, on claude/project-thread-rp95y2
+NSDeviceImpl.Connect	sds14,sds12~	match	handle, list of services and the server's name; `Executives::connect`
+NSDeviceImpl.Create	sds14	match	asks the server's own logon proc about name and password: right 0, else a text; `Ask::Logon` with `server.logon` and `BadCredentials`
+NSDeviceImpl.RegisterService	sds14	match	asks the service whether this user may have an Executive, then keeps it; `Ask::Service`: any user may, as at Drongo's Set Context
+NSDeviceImpl.GetCommands	sds14,sds12~	match	names and which can be given, after any running command has ended; `Ask::Commands`
+NSDeviceImpl.Destroy	sds14,sds12~	match	cancels, waits for the command's end, tells the service, frees the handle; `destroy`, which doesn't wait
+NSDeviceImpl.ExecuteCommand	sds14,sds12~	match	outcome 24 for no such command, 12 for one that can't be given now unless help is asked; `Ask::Execute` says 12 for both
+NSDeviceImpl.ReturnSpecialResult	sds14	match	by handle to the waiting command; `Ask::Special`
+NSDeviceImpl.SpecialItemChanged	sds14	match	by handle with all answers; `Ask::Changed`
+NSDeviceImpl.ReturnResults	sds14,sds12~	match	by handle, answered at once; `Ask::Results`
+NSDeviceImpl.GetVisibilities	sds14,sds12~	match	waits for the command's end, then which can be given; `Ask::Visibilities` is taken after it
+NSDeviceImpl.Verify	sds14,sds12~	match	by handle, 0 and a text if wrong; `Ask::Verify`
+NSDeviceImpl.CancelCommand	sds14,sds12~	match	sets the cancel mark by handle; `Ask::Cancel`
+NSDeviceImpl.GetServices	sds14,sds12~	match	types and names of what runs, at most 33; `offers`, the services running
+NSDeviceImpl.GetClients	sds14	match	adds one service to that list; the map over `offers` in `connect`
 NSDeviceTableImpl.NSDeviceTableImpl	sds14,sds12~	glue	module start: nothing done
-NSDeviceTableImpl.Connect	sds14	match	a free handle for a workstation, outcome 6 when there is none; `Executives::connect` and `TooMany`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.Create	sds14,sds12~	match	keeps the user's name and identity with the handle; `Ask::Logon`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.RegisterService	sds14,sds12~	match	keeps the service and the time; `Ask::Service`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.DeviceCancel	sds14,sds12~	match	cancels by handle, 9 for one unknown; `Executives::ask` with `Ask::Cancel`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.FreeHandle	sds14,sds12~	match	gives the handle free; `Executives::destroy` removes it from `Table`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.CheckForAborts	sds14,sds12~	match	whether the command is canceled, asked by long commands; `FormTerm` stops them at their next line or question, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetClientID	sds14,sds12~	match	the service by handle, 9 for one unknown; `NoExecutive`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetNetworkAddress	sds14,sds12~	match	the workstation's address by handle, for List Executives; `place`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetStartTime	sds14,sds12~	match	the start by handle; the Executive's entry shown by List Executives, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetUserIdentity	sds14,sds12~	match	a copy of the user's identity by handle; `s.logon`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetUserName	sds14,sds12~	match	a copy of the user's name by handle; `s.user`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetVersionNumber	sds14	differs	the workstation's software version by handle; Drongo doesn't read it, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetEnabled	sds14,sds12~	match	whether enabled, by handle; `Logon::Enabled`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.Connect	sds14	match	a free handle for a workstation, outcome 6 when there is none; `Executives::connect` and `TooMany`
+NSDeviceTableImpl.Create	sds14,sds12~	match	keeps the user's name and identity with the handle; `Ask::Logon`
+NSDeviceTableImpl.RegisterService	sds14,sds12~	match	keeps the service and the time; `Ask::Service`
+NSDeviceTableImpl.DeviceCancel	sds14,sds12~	match	cancels by handle, 9 for one unknown; `Executives::ask` with `Ask::Cancel`
+NSDeviceTableImpl.FreeHandle	sds14,sds12~	match	gives the handle free; `Executives::destroy` removes it from `Table`
+NSDeviceTableImpl.CheckForAborts	sds14,sds12~	match	whether the command is canceled, asked by long commands; `FormTerm` stops them at their next line or question
+NSDeviceTableImpl.GetClientID	sds14,sds12~	match	the service by handle, 9 for one unknown; `NoExecutive`
+NSDeviceTableImpl.GetNetworkAddress	sds14,sds12~	match	the workstation's address by handle, for List Executives; `place`
+NSDeviceTableImpl.GetStartTime	sds14,sds12~	match	the start by handle; the Executive's entry shown by List Executives
+NSDeviceTableImpl.GetUserIdentity	sds14,sds12~	match	a copy of the user's identity by handle; `s.logon`
+NSDeviceTableImpl.GetUserName	sds14,sds12~	match	a copy of the user's name by handle; `s.user`
+NSDeviceTableImpl.GetVersionNumber	sds14	differs	the workstation's software version by handle; Drongo doesn't read it
+NSDeviceTableImpl.GetEnabled	sds14,sds12~	match	whether enabled, by handle; `Logon::Enabled`
 NSDeviceTableImpl.GetFileSession	sds14,sds12~	glue	GlobalView's file session by handle
-NSDeviceTableImpl.SetEnabledAndFS	sds14,sds12~	match	enabled or not, by handle; `Logon` of the session the command runs in, on claude/project-thread-rp95y2
+NSDeviceTableImpl.SetEnabledAndFS	sds14,sds12~	match	enabled or not, by handle; `Logon` of the session the command runs in
 NSDeviceTableImpl.GetContext	sds14,sds12~	glue	a service's own data by handle
 NSDeviceTableImpl.SetContextAndHandler	sds14,sds12~	glue	keeps that data and the proc that frees it
 NSDeviceTableImpl.GetTermHandler	sds14,sds12~	glue	the proc that frees it, by handle
 NSDeviceTableImpl.BroadcastAll	sds14	differs	a message to every Executive of one service or of all; Drongo's Executives get only what their own command says, and the server's log has the rest
-NSDeviceTableImpl.MarkCommandsChanged	sds14	differs	tells every Executive of a service that its list is old; `commands` is worked out at each call, on claude/project-thread-rp95y2
-NSDeviceTableImpl.UnmarkCommandsChanged	sds14,sds12~	differs	after GetCommands the list is new again; `Ask::Commands` keeps nothing, on claude/project-thread-rp95y2
-NSDeviceTableImpl.ListExecutives	sds14	match	goes through the open ones; List Executives of Drongo shows those on forms and at terminals together, on claude/project-thread-rp95y2
+NSDeviceTableImpl.MarkCommandsChanged	sds14	differs	tells every Executive of a service that its list is old; `commands` is worked out at each call
+NSDeviceTableImpl.UnmarkCommandsChanged	sds14,sds12~	differs	after GetCommands the list is new again; `Ask::Commands` keeps nothing
+NSDeviceTableImpl.ListExecutives	sds14	match	goes through the open ones; List Executives of Drongo shows those on forms and at terminals together
 NSDeviceTableImpl.GetStatusProc	sds14,sds12~	glue	a service's status proc through the client table
-NSDeviceTableImpl.GetDevice	sds14,sds12~	match	the Executive by handle, with the monitor; `Table`'s lock, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetDeviceInternal	sds14	match	9 for a handle beyond the table or not taken; `NoExecutive`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetHandle	sds14	match	none when as many are open as Set Executives allows, else the first free; `remote_room` (src/server.rs), then a number never used before on claude/project-thread-rp95y2
+NSDeviceTableImpl.GetDevice	sds14,sds12~	match	the Executive by handle, with the monitor; `Table`'s lock
+NSDeviceTableImpl.GetDeviceInternal	sds14	match	9 for a handle beyond the table or not taken; `NoExecutive`
+NSDeviceTableImpl.GetHandle	sds14	match	none when as many are open as Set Executives allows, else the first free; `remote_room` (src/server.rs), then a number never used before
 NSDeviceTableImpl.InitServerStructures	sds14	glue	makes the table of eight
 NSDeviceObjectImpl.NSDeviceObjectImpl	sds14,sds12~	glue	module start: makes its zone and an empty string
-NSDeviceObjectImpl.AddItemToForm	sds14	differs	a command adds an item with the proc that takes its answer, at most 256, and waits after a special one; Drongo's forms are made whole by `forms::of`, and other questions wait one by one in `Desk::question`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.NoMoreInput	sds14,sds12~	match	the command has asked all: the text to confirm goes out (outcome 25) and it waits for the answers; `page` and `Pending`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.Execute	sds14	match	starts the command, waits for its form and returns it, or outcome 11 if canceled and 3 if the commands changed; `Ask::Execute` in `serve`, which works the commands out afresh each time and so never says 3, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ManageCallback	sds14,sds12~	differs	runs the command again from its start when a special item was changed; `Form::more` makes the items after it again instead, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.StartUpSimulator	sds14,sds12~	differs	starts the replay of earlier answers before that second run; not needed with `Form::more`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.NotifyCommandDone	sds14,sds12~	match	wakes whoever waits for the command's end; `desk.tell` after `run`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.NotifyCommandDoneInternal	sds14,sds12~	match	the same with the monitor held; a job in the channel waits until `run` returns, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ReturnSpecialResult	sds14	match	gives a special item's answer to the waiting command and returns the items that follow; `Ask::Special`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SpecialChanged	sds14	match	takes all answers and the changed one and returns the items after it; `Ask::Changed`, for a command asked one by one an empty page, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.Simulator	sds14	differs	gives the earlier answers again, up to the changed item, while the command runs anew; `Form::more` is given all answers at once, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ProcessResults	sds14	match	hands every answer to its item and lets the command go on, returning at once; `Ask::Results` answers before `run`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.VerifyResults	sds14	match	the first item whose check fails with its reason, pane 3 and outcome 5, or -1 and 0; `Form::wrong` and `For::Verify`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.IsCommandDone	sds14,sds12~	match	waits until no command runs; Drongo's jobs are taken one after another by `serve`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.CancelCommandClient	sds14,sds12~	match	the command gives up by itself: its form ends as canceled; `Stop::Cancel` in `run`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.DeviceCancel	sds14,sds12~	match	the workstation cancels: marks it and wakes the command; `Ask::Cancel` sets the flag `FormTerm` looks at, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.AddItemToForm	sds14	differs	a command adds an item with the proc that takes its answer, at most 256, and waits after a special one; Drongo's forms are made whole by `forms::of`, and other questions wait one by one in `Desk::question`
+NSDeviceObjectImpl.NoMoreInput	sds14,sds12~	match	the command has asked all: the text to confirm goes out (outcome 25) and it waits for the answers; `page` and `Pending`
+NSDeviceObjectImpl.Execute	sds14	match	starts the command, waits for its form and returns it, or outcome 11 if canceled and 3 if the commands changed; `Ask::Execute` in `serve`, which works the commands out afresh each time and so never says 3
+NSDeviceObjectImpl.ManageCallback	sds14,sds12~	differs	runs the command again from its start when a special item was changed; `Form::more` makes the items after it again instead
+NSDeviceObjectImpl.StartUpSimulator	sds14,sds12~	differs	starts the replay of earlier answers before that second run; not needed with `Form::more`
+NSDeviceObjectImpl.NotifyCommandDone	sds14,sds12~	match	wakes whoever waits for the command's end; `desk.tell` after `run`
+NSDeviceObjectImpl.NotifyCommandDoneInternal	sds14,sds12~	match	the same with the monitor held; a job in the channel waits until `run` returns
+NSDeviceObjectImpl.ReturnSpecialResult	sds14	match	gives a special item's answer to the waiting command and returns the items that follow; `Ask::Special`
+NSDeviceObjectImpl.SpecialChanged	sds14	match	takes all answers and the changed one and returns the items after it; `Ask::Changed`, for a command asked one by one an empty page
+NSDeviceObjectImpl.Simulator	sds14	differs	gives the earlier answers again, up to the changed item, while the command runs anew; `Form::more` is given all answers at once
+NSDeviceObjectImpl.ProcessResults	sds14	match	hands every answer to its item and lets the command go on, returning at once; `Ask::Results` answers before `run`
+NSDeviceObjectImpl.VerifyResults	sds14	match	the first item whose check fails with its reason, pane 3 and outcome 5, or -1 and 0; `Form::wrong` and `For::Verify`
+NSDeviceObjectImpl.IsCommandDone	sds14,sds12~	match	waits until no command runs; Drongo's jobs are taken one after another by `serve`
+NSDeviceObjectImpl.CancelCommandClient	sds14,sds12~	match	the command gives up by itself: its form ends as canceled; `Stop::Cancel` in `run`
+NSDeviceObjectImpl.DeviceCancel	sds14,sds12~	match	the workstation cancels: marks it and wakes the command; `Ask::Cancel` sets the flag `FormTerm` looks at
 NSDeviceObjectImpl.Cleanup	sds14,sds12	glue	frees the answers kept for the replay
-NSDeviceObjectImpl.ResetVariables	sds14,sds12~	match	sets canceled, changed and waiting back before a command; `Ask::Cancel` and `Desk` do per command, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ResetVariablesInternal	sds14,sds12~	match	the same with the monitor held; the item number starts at 0 again by `desk.next`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ResetVariables	sds14,sds12~	match	sets canceled, changed and waiting back before a command; `Ask::Cancel` and `Desk` do per command
+NSDeviceObjectImpl.ResetVariablesInternal	sds14,sds12~	match	the same with the monitor held; the item number starts at 0 again by `desk.next`
 NSDeviceObjectImpl.ClearForm	sds14,sds12~	glue	frees the form's items, taking the monitor
 NSDeviceObjectImpl.ClearFormInternal	sds14,sds12~	glue	frees the items and the text to confirm
 NSDeviceObjectImpl.ClearData	sds14,sds12~	glue	frees the items and their procs, taking the monitor
 NSDeviceObjectImpl.ClearDataInternal	sds14	glue	frees each of the 256 places for items
-NSDeviceObjectImpl.GetInUse	sds14,sds12~	match	whether the handle is taken; `Table` holds only those open, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetInUse	sds14,sds12~	match	marks the handle taken or free; inserting in and removing from `Table`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetClientID	sds14,sds12~	match	which service the Executive is for; `Session::context`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetClientID	sds14,sds12~	match	set when it takes up a service; `Ask::Service` sets `context`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetDeviceType	sds14	differs	whether the workstation speaks version 1 or 2 of the messages; Drongo has only `CLIENT_VERSION`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetDeviceType	sds14	differs	kept at Connect, by the call's version; Drongo takes one version, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetVersion	sds14	differs	the workstation's software version, sent in Connect; Drongo doesn't read it, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetVersion	sds14	differs	keeps that version; nothing in SDS's own services asks for it but to pass it on, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetRemoteAddress	sds14,sds12~	match	where the workstation is; `Line`'s `to`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetRemoteAddress	sds14,sds12~	match	kept at Connect; `Open`'s `host` and `Line`'s `to`, and calls from elsewhere are refused, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetStartTime	sds14,sds12~	match	when it was opened, for List Executives; `s.info`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetStartTime	sds14,sds12~	match	kept when a service is taken up; Drongo keeps it from Connect on in `s.info`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetTimeout	sds14,sds12~	match	when it was last used; `s.info`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetTimeout	sds14,sds12~	match	every call is a use; `s.info.touch` at each job, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetUserIdentity	sds14,sds12~	match	a copy of who is logged on; `s.logon`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetUserIdentity	sds14,sds12~	match	kept at Create when the password is right; `Logon::On`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetCommandsChanged	sds14,sds12~	differs	the list the workstation has is old; Drongo's `commands` depend on the service alone and don't change under an Executive, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ResetCommandsChanged	sds14,sds12~	differs	the workstation fetched the list again; nothing to reset, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetUserName	sds14,sds12~	match	a copy of the user's name; `s.user`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetUserName	sds14,sds12~	match	kept at Create; `s.info.set_user`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetInUse	sds14,sds12~	match	whether the handle is taken; `Table` holds only those open
+NSDeviceObjectImpl.SetInUse	sds14,sds12~	match	marks the handle taken or free; inserting in and removing from `Table`
+NSDeviceObjectImpl.GetClientID	sds14,sds12~	match	which service the Executive is for; `Session::context`
+NSDeviceObjectImpl.SetClientID	sds14,sds12~	match	set when it takes up a service; `Ask::Service` sets `context`
+NSDeviceObjectImpl.GetDeviceType	sds14	differs	whether the workstation speaks version 1 or 2 of the messages; Drongo sends them all by `CLIENT_VERSION`, 1, which either takes
+NSDeviceObjectImpl.SetDeviceType	sds14	differs	kept at Connect, by the call's version; Drongo takes one version
+NSDeviceObjectImpl.GetVersion	sds14	differs	the workstation's software version, sent in Connect; Drongo doesn't read it
+NSDeviceObjectImpl.SetVersion	sds14	differs	keeps that version; nothing in SDS's own services asks for it but to pass it on
+NSDeviceObjectImpl.GetRemoteAddress	sds14,sds12~	match	where the workstation is; `Line`'s `to`
+NSDeviceObjectImpl.SetRemoteAddress	sds14,sds12~	match	kept at Connect; `Open`'s `host` and `Line`'s `to`, and calls from elsewhere are refused
+NSDeviceObjectImpl.GetStartTime	sds14,sds12~	match	when it was opened, for List Executives; `s.info`
+NSDeviceObjectImpl.SetStartTime	sds14,sds12~	match	kept when a service is taken up; Drongo keeps it from Connect on in `s.info`
+NSDeviceObjectImpl.GetTimeout	sds14,sds12~	match	when it was last used; `s.info`
+NSDeviceObjectImpl.SetTimeout	sds14,sds12~	match	every call is a use; `s.info.touch` at each job
+NSDeviceObjectImpl.GetUserIdentity	sds14,sds12~	match	a copy of who is logged on; `s.logon`
+NSDeviceObjectImpl.SetUserIdentity	sds14,sds12~	match	kept at Create when the password is right; `Logon::On`
+NSDeviceObjectImpl.SetCommandsChanged	sds14,sds12~	differs	the list the workstation has is old; Drongo's `commands` depend on the service alone and don't change under an Executive
+NSDeviceObjectImpl.ResetCommandsChanged	sds14,sds12~	differs	the workstation fetched the list again; nothing to reset
+NSDeviceObjectImpl.GetUserName	sds14,sds12~	match	a copy of the user's name; `s.user`
+NSDeviceObjectImpl.SetUserName	sds14,sds12~	match	kept at Create; `s.info.set_user`
 NSDeviceObjectImpl.GetTermHandler	sds14,sds12~	glue	the service's proc that frees its context
 NSDeviceObjectImpl.SetTermHandler	sds14,sds12~	glue	keeps that proc
 NSDeviceObjectImpl.GetContext	sds14,sds12~	glue	the service's pointer to its own data
 NSDeviceObjectImpl.SetContext	sds14,sds12~	glue	keeps that pointer
-NSDeviceObjectImpl.GetEnabled	sds14,sds12~	match	whether the user is enabled; `Logon::Enabled`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.GetEnabled	sds14,sds12~	match	whether the user is enabled; `Logon::Enabled`
 NSDeviceObjectImpl.GetFileSession	sds14,sds12~	glue	GlobalView's file session of an enabled user
-NSDeviceObjectImpl.SetEnabledAndFS	sds14,sds12~	match	set by Enable and Disable; `Logon` changes the same way, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetCancelled	sds14,sds12~	match	whether the command is canceled; `FormTerm` asks the flag before each text and question, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetCancelled	sds14,sds12~	match	sets or clears it; `Ask::Cancel` clears it once the command has ended, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetSpecialBeenChanged	sds14,sds12~	differs	tells the running command to stop and be run anew; Drongo's commands start only when the form is complete, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SetLengthHint	sds14,sds12~	match	how many items will come, -1 when unknown; `results` for `For::Execute` sends the number of items or -1, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.GetApplyStatus	sds14,sds12~	differs	whether Apply was chosen and the form stays open; no command of the services compared here asks, and Drongo doesn't read it, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ResetDevice	sds14	match	sets a freed handle back to its start, or 7 when it wasn't taken; removed from `Table`, `NoExecutive` for one not there, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.SetEnabledAndFS	sds14,sds12~	match	set by Enable and Disable; `Logon` changes the same way
+NSDeviceObjectImpl.GetCancelled	sds14,sds12~	match	whether the command is canceled; `FormTerm` asks the flag before each text and question
+NSDeviceObjectImpl.SetCancelled	sds14,sds12~	match	sets or clears it; `Ask::Cancel` clears it once the command has ended
+NSDeviceObjectImpl.GetSpecialBeenChanged	sds14,sds12~	differs	tells the running command to stop and be run anew; Drongo's commands start only when the form is complete
+NSDeviceObjectImpl.SetLengthHint	sds14,sds12~	match	how many items will come, -1 when unknown; `results` for `For::Execute` sends the number of items or -1
+NSDeviceObjectImpl.GetApplyStatus	sds14,sds12~	differs	whether Apply was chosen and the form stays open; no command of the services compared here asks, and Drongo doesn't read it
+NSDeviceObjectImpl.ResetDevice	sds14	match	sets a freed handle back to its start, or 7 when it wasn't taken; removed from `Table`, `NoExecutive` for one not there
 NSExecImpl.NSExecImpl	sds14,sds12	glue	module start: nothing done
 NSExecImpl.AssignClientID	sds14,sds12~	glue	calls the client table's AssignClientID
 NSExecImpl.CreateClient	sds14,sds12~	glue	calls the client table's CreateClient and turns its outcome into the services' numbers
@@ -273,11 +273,11 @@ NSClientTableImpl.NSClientTableImpl	sds14,sds12~	glue	module start: nothing done
 NSClientTableImpl.AddClientCommands	sds14	differs	a service adds its commands while it runs; Drongo's are fixed lists (`COMMANDS` in each service's src/exec file) offered in that service's context
 NSClientTableImpl.AddServerCommands	sds14	differs	the server's own commands, for client 0; `commands::ALL`, offered in every context
 NSClientTableImpl.AddCommandsInternal	sds14	differs	puts each command in its place, over one of the same name; Drongo's lists have each name once
-NSClientTableImpl.GetVerbKey	sds14,sds12~	match	the first word by which commands are grouped into buttons; `button` with its first word in `commands`, on claude/project-thread-rp95y2
-NSClientTableImpl.SetCommandOrder	sds14	differs	two orders of the groups, chosen in an option file; Drongo has `GROUPS`, with Begin, End and Reset after Show instead of among the others, on claude/project-thread-rp95y2
+NSClientTableImpl.GetVerbKey	sds14,sds12~	match	the first word by which commands are grouped into buttons; `button` with its first word in `commands`
+NSClientTableImpl.SetCommandOrder	sds14	differs	two orders of the groups, chosen in an option file; Drongo has `GROUPS`, with Begin, End and Reset after Show instead of among the others
 NSClientTableImpl.GetDelim	sds14,sds12~	glue	the blank that ends the first word, from a message file
-NSClientTableImpl.GetSortOrderIndex	sds14	match	a group's place by its first word, unknown ones last; the search in `GROUPS`, on claude/project-thread-rp95y2
-NSClientTableImpl.AddToSeq	sds14	match	appends a command, or before the first with a later word; `sort_by_cached_key` in `commands`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetSortOrderIndex	sds14	match	a group's place by its first word, unknown ones last; the search in `GROUPS`
+NSClientTableImpl.AddToSeq	sds14	match	appends a command, or before the first with a later word; `sort_by_cached_key` in `commands`
 NSClientTableImpl.OverwriteCommand	sds14,sds12~	glue	replaces a command's procs and frees the old name
 NSClientTableImpl.InsertCommand	sds14	glue	moves the rest of the array up by one
 NSClientTableImpl.AssignClientID	sds14	differs	gives a service one of 32 numbers; Drongo's services are the enum `Service`
@@ -295,15 +295,15 @@ NSClientTableImpl.GetLogHandle	sds14	match	the log a service writes to; the firs
 NSClientTableImpl.SetServerIdentity	sds14,sds12~	differs	keeps that identity once it is made; Drongo's server has none
 NSClientTableImpl.GetServerInitInfo	sds14	glue	the server's logon proc and its data
 NSClientTableImpl.SetServerInitInfo	sds14	glue	keeps that proc
-NSClientTableImpl.GetServiceCHSName	sds14	match	a service's name for the window's list; every service of Drongo has the server's, `offers`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetServiceCHSName	sds14	match	a service's name for the window's list; every service of Drongo has the server's, `offers`
 NSClientTableImpl.SetServiceCHSName	sds14	differs	a service named otherwise than its server; Drongo's go by the server's name
 NSClientTableImpl.GetServiceInitInfo	sds14	glue	a service's proc that lets a user in, and its data
 NSClientTableImpl.SetServiceInitInfo	sds14	glue	keeps that proc
-NSClientTableImpl.GetCallBack	sds14	match	a command by its number in the server's or the service's list, with its help proc instead when help is asked; `commands` and `help` in `serve`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetClientPrompts	sds14	match	names and BOOLEANs of both lists; `state`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetServerInternal	sds14	match	the server's list with a BOOLEAN each, 7 when there is none; the first of `commands`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetServiceInternal	sds14	match	the service's list with a BOOLEAN each; the second of `commands`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetVisibilities	sds14	match	asks each command's own proc whether it can be given now; `Session::can` in `state`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetCallBack	sds14	match	a command by its number in the server's or the service's list, with its help proc instead when help is asked; `commands` and `help` in `serve`
+NSClientTableImpl.GetClientPrompts	sds14	match	names and BOOLEANs of both lists; `state`
+NSClientTableImpl.GetServerInternal	sds14	match	the server's list with a BOOLEAN each, 7 when there is none; the first of `commands`
+NSClientTableImpl.GetServiceInternal	sds14	match	the service's list with a BOOLEAN each; the second of `commands`
+NSClientTableImpl.GetVisibilities	sds14	match	asks each command's own proc whether it can be given now; `Session::can` in `state`
 NSClientTableImpl.GetConnectProc	sds14	glue	a service's proc for a new Executive
 NSClientTableImpl.GetDisconnectProc	sds14	glue	its proc for one that closes
 NSClientTableImpl.GetStatusProc	sds14	glue	its proc for its state
@@ -471,69 +471,69 @@ XStringUtilityImpl.XStringUtilityImpl	sds14,sds12	glue	module start: empty
 XStringUtilityImpl.ScanChsets	sds14	differs	whether a string has a character of a set the profile's "Allowed ChSets" doesn't list; no text on a terminal or a form of Drongo's is limited to character sets
 XStringUtilityImpl.Compare	sds14,sds12~	glue	whether one character set is absent from the list
 NSDeviceDescription.NSDeviceDescription	sds14,sds12~	glue	module start: nothing done
-NSDeviceDescription.DescribePasswd	sds14,sds12~	match	a counted array of words, read as such by `password` in src/xns/salient.rs, on claude/project-thread-rp95y2
-NSDeviceDescription.PasswdArrayDataProc	sds14,sds12~	match	one CARDINAL of the sealed password; `Reader::words` for `password`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeStrings	sds14,sds12~	match	a counted array of strings; `strings` writes it, on claude/project-thread-rp95y2
-NSDeviceDescription.StringArrayDataProc	sds14,sds12~	match	one STRING in the array; the loop of `strings`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeNames	sds14,sds12~	match	a counted array of names; Connect's answer in `serve` writes the services' names so, on claude/project-thread-rp95y2
-NSDeviceDescription.NameArrayDataProc	sds14,sds12~	match	one name of three strings; `Name::write` in Connect's answer, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeBools	sds14,sds12~	match	a counted array of BOOLEANs; `bools` writes it and `read_filled` reads one for choices, on claude/project-thread-rp95y2
-NSDeviceDescription.BooleanArrayDataProc	sds14,sds12~	match	one BOOLEAN a word; the loop of `bools`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeIntData	sds14,sds12~	match	least, greatest, whether it may be empty, default; `write_item` for `Kind::Integer`, which says it may not be empty, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeTextData	sds14,sds12~	match	least and greatest length, hidden, default, hint; `write_item` for `Kind::Text`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeChoiceData	sds14,sds12~	match	the texts, how they are laid out, a BOOLEAN, the default number; `write_item` for `Kind::Choice`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeChoicesData	sds14,sds12~	match	the texts, layout, a BOOLEAN, one BOOLEAN for each; `write_item` for `Kind::Choices`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeYesNoData	sds14,sds12~	match	one long number, 2 for neither; `write_item` for `Kind::YesNo`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeTimedYNData	sds14,sds12~	differs	a yes or no that answers itself after a time; `Kind` has none, since no question of the Executive's runs out, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeTimeData	sds14,sds12~	differs	date, time or both with a BOOLEAN; `Kind` has none, and dates are asked as text, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeXNameData	sds14,sds12~	match	the default, the name others are completed with, whether it may be empty; `write_item` for `Kind::Name`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeNetData	sds14,sds12~	match	a network number as four bytes; `write_item` for `Kind::Network`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeHostData	sds14,sds12~	match	a processor number in eight bytes; `write_item` for `Kind::Host` fills the last word with 0, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribePathData	sds14,sds12~	differs	a file's name with its service; `Kind` has none, a service and a drawer are two items, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeRealData	sds14,sds12~	differs	a number with decimals; `Kind` has none, as no command asks for one, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeVariantData	sds14	match	the item's kind as a CARDINAL, 0 to 15, then its data; `write_item` writes the same numbers for its nine kinds (14 for a label), on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeChoicesResult	sds14,sds12~	match	which of several are chosen, a counted array; `read_filled` kind 4, on claude/project-thread-rp95y2
-NSDeviceDescription.ChosenArrayDataProc	sds14,sds12~	match	one BOOLEAN of the chosen; the loop in `read_filled` kind 4, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeVariantResult	sds14	match	the answer's kind and value, numbered from 9 for names as there is no kind for both date and time apart; `read_filled` takes all 13 kinds, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeItemObject	sds14,sds12~	match	label, two BOOLEANs of which the second says the item is special, number, data; `write_item`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeItems	sds14,sds12~	match	a counted array of items; `results` for `For::Execute`, on claude/project-thread-rp95y2
-NSDeviceDescription.ItemArrayDataProc	sds14,sds12~	match	one item of the array; the loop over `write_item` in `results`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeResult	sds14,sds12~	match	the item's number, then its answer; the head of `read_filled`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeResults	sds14,sds12~	match	a counted array of answers; `read_all`, which takes at most `MAX_RESULTS`, on claude/project-thread-rp95y2
-NSDeviceDescription.ResultArrayDataProc	sds14,sds12~	match	one answer of the array; the loop of `read_all`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeConnectArgs	sds14	match	version 2: the workstation's version, then its address; `serve` skips both as it answers whoever calls, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeConnectArgsV1	sds14	differs	version 1: the address alone; Drongo takes version 2 only, so a workstation with version 1 alone gets no forms, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeConnectRes	sds14,sds12~	match	handle, the services' types, their names, the server's name, outcome; procedure 0 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeCreateArgs	sds14,sds12~	match	handle, user, sealed password, then the server's name and type; `serve` reads as far as the password, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeCreateRes	sds14,sds12~	match	an outcome and a text; `results` for `For::Logon`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeRegisterServiceArgs	sds14,sds12~	match	handle, the service's place in the list from 1, its name and type; `serve` goes by the place, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeRegisterServiceRes	sds14,sds12~	match	the same outcome and text as Create's; `results` with `For::Logon` for `Ask::Service`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeGetCommandsArgs	sds14,sds12~	match	the handle alone; the first read of `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeGetCommandsRes	sds14,sds12~	match	names and BOOLEANs of the server's commands, then of the service's, outcome; `results` for `For::Commands`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeDestroyArgs	sds14,sds12~	match	the handle alone; procedure 4 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeDestroyRes	sds14,sds12~	match	an outcome alone; `results` for `For::Outcome` after `destroy`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeExecuteCommandArgs	sds14,sds12~	match	handle, help, whether it is the server's, the command's number; procedure 5 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeExecuteCommandRes	sds14,sds12~	match	items, whether these are all, the text to confirm, a number for the layout, outcome; `results` for `For::Execute`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeReturnSpecialResultArgs	sds14,sds12~	match	handle and one answer; procedure 6 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeReturnSpecialResultRes	sds14,sds12~	match	more items, whether these are all, the text to confirm, outcome, without the layout; `results` for `For::Special`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeSpecialItemChangedArgs	sds14,sds12~	match	handle, the answers so far, the one changed; procedure 7 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeSpecialItemChangedRes	sds14,sds12~	match	laid out as ReturnSpecialResult's; `results` with `For::Special` for `Ask::Changed`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeReturnResultsArgs	sds14,sds12~	match	handle, answers, whether Apply was chosen; procedure 8 in `serve`, which leaves the last unread, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeReturnResultsRes	sds14,sds12~	match	an outcome alone; `results` with `For::Outcome` for `Ask::Results`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeGetVisibilitiesArgs	sds14,sds12~	match	the handle, and in this description a second long number the server never uses; `serve` reads the handle, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeGetVisibilitiesRes	sds14,sds12~	match	BOOLEANs of the server's commands, of the service's, outcome; `results` for `For::Visibilities`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeVerifyArgs	sds14,sds12~	match	handle and all answers; procedure 10 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeVerifyRes	sds14,sds12~	match	the wrong item, why, where to show it (3), outcome; `results` for `For::Verify`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeSendMessageArgs	sds14,sds12~	match	handle, text, the pane's number; `message`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeSendMessageRes	sds14,sds12~	match	an outcome, read by `Messages::send`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeCancelCommandArgs	sds14,sds12~	match	the handle alone; procedure 12 in `serve`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeCancelCommandRes	sds14,sds12~	match	an outcome alone; `results` with `For::Outcome` for `Ask::Cancel`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeSendTextMessageArgs	sds14,sds12~	differs	a message whose text has fonts and looks; Drongo sends plain ones (`Messages::send`), on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeSendTextMessageRes	sds14,sds12~	differs	the answer to a message with looks, never sent; `Messages::send` reads SendMessage's, on claude/project-thread-rp95y2
-NSDeviceDescription.SetRC	sds14,sds12~	differs	the workstation's half: a failed call as an outcome from 29 to 34; when a message can't be sent Drongo writes `log_failure` and drops the rest, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribePasswd	sds14,sds12~	match	a counted array of words, read as such by `password` in src/xns/salient.rs
+NSDeviceDescription.PasswdArrayDataProc	sds14,sds12~	match	one CARDINAL of the sealed password; `Reader::words` for `password`
+NSDeviceDescription.DescribeStrings	sds14,sds12~	match	a counted array of strings; `strings` writes it
+NSDeviceDescription.StringArrayDataProc	sds14,sds12~	match	one STRING in the array; the loop of `strings`
+NSDeviceDescription.DescribeNames	sds14,sds12~	match	a counted array of names; Connect's answer in `serve` writes the services' names so
+NSDeviceDescription.NameArrayDataProc	sds14,sds12~	match	one name of three strings; `Name::write` in Connect's answer
+NSDeviceDescription.DescribeBools	sds14,sds12~	match	a counted array of BOOLEANs; `bools` writes it and `read_filled` reads one for choices
+NSDeviceDescription.BooleanArrayDataProc	sds14,sds12~	match	one BOOLEAN a word; the loop of `bools`
+NSDeviceDescription.DescribeIntData	sds14,sds12~	match	least, greatest, whether it may be empty, default; `write_item` for `Kind::Integer`, which says it may not be empty
+NSDeviceDescription.DescribeTextData	sds14,sds12~	match	least and greatest length, hidden, default, hint; `write_item` for `Kind::Text`
+NSDeviceDescription.DescribeChoiceData	sds14,sds12~	match	the texts, how they are laid out, a BOOLEAN, the default number; `write_item` for `Kind::Choice`
+NSDeviceDescription.DescribeChoicesData	sds14,sds12~	match	the texts, layout, a BOOLEAN, one BOOLEAN for each; `write_item` for `Kind::Choices`
+NSDeviceDescription.DescribeYesNoData	sds14,sds12~	match	one long number, 2 for neither; `write_item` for `Kind::YesNo`
+NSDeviceDescription.DescribeTimedYNData	sds14,sds12~	differs	a yes or no that answers itself after a time; `Kind` has none, since no question of the Executive's runs out
+NSDeviceDescription.DescribeTimeData	sds14,sds12~	differs	date, time or both with a BOOLEAN; `Kind` has none, and dates are asked as text
+NSDeviceDescription.DescribeXNameData	sds14,sds12~	match	the default, the name others are completed with, whether it may be empty; `write_item` for `Kind::Name`
+NSDeviceDescription.DescribeNetData	sds14,sds12~	match	a network number as four bytes; `write_item` for `Kind::Network`
+NSDeviceDescription.DescribeHostData	sds14,sds12~	match	a processor number in eight bytes; `write_item` for `Kind::Host` fills the last word with 0
+NSDeviceDescription.DescribePathData	sds14,sds12~	differs	a file's name with its service; `Kind` has none, a service and a drawer are two items
+NSDeviceDescription.DescribeRealData	sds14,sds12~	differs	a number with decimals; `Kind` has none, as no command asks for one
+NSDeviceDescription.DescribeVariantData	sds14	match	the item's kind as a CARDINAL, 0 to 15, then its data; `write_item` writes the same numbers for its nine kinds (14 for a label)
+NSDeviceDescription.DescribeChoicesResult	sds14,sds12~	match	which of several are chosen, a counted array; `read_filled` kind 4
+NSDeviceDescription.ChosenArrayDataProc	sds14,sds12~	match	one BOOLEAN of the chosen; the loop in `read_filled` kind 4
+NSDeviceDescription.DescribeVariantResult	sds14	match	the answer's kind and value, numbered from 9 for names as there is no kind for both date and time apart; `read_filled` takes all 13 kinds
+NSDeviceDescription.DescribeItemObject	sds14,sds12~	match	label, two BOOLEANs of which the second says the item is special, number, data; `write_item`
+NSDeviceDescription.DescribeItems	sds14,sds12~	match	a counted array of items; `results` for `For::Execute`
+NSDeviceDescription.ItemArrayDataProc	sds14,sds12~	match	one item of the array; the loop over `write_item` in `results`
+NSDeviceDescription.DescribeResult	sds14,sds12~	match	the item's number, then its answer; the head of `read_filled`
+NSDeviceDescription.DescribeResults	sds14,sds12~	match	a counted array of answers; `read_all`, which takes at most `MAX_RESULTS`
+NSDeviceDescription.ResultArrayDataProc	sds14,sds12~	match	one answer of the array; the loop of `read_all`
+NSDeviceDescription.DescribeConnectArgs	sds14	match	version 2: the workstation's version, then its address; `serve` skips both as it answers whoever calls
+NSDeviceDescription.DescribeConnectArgsV1	sds14	match	version 1: the address alone; `call` reads no version word before it then
+NSDeviceDescription.DescribeConnectRes	sds14,sds12~	match	handle, the services' types, their names, the server's name, outcome; procedure 0 in `serve`
+NSDeviceDescription.DescribeCreateArgs	sds14,sds12~	match	handle, user, sealed password, then the server's name and type; `serve` reads as far as the password
+NSDeviceDescription.DescribeCreateRes	sds14,sds12~	match	an outcome and a text; `results` for `For::Logon`
+NSDeviceDescription.DescribeRegisterServiceArgs	sds14,sds12~	match	handle, the service's place in the list from 1, its name and type; `serve` goes by the place
+NSDeviceDescription.DescribeRegisterServiceRes	sds14,sds12~	match	the same outcome and text as Create's; `results` with `For::Logon` for `Ask::Service`
+NSDeviceDescription.DescribeGetCommandsArgs	sds14,sds12~	match	the handle alone; the first read of `serve`
+NSDeviceDescription.DescribeGetCommandsRes	sds14,sds12~	match	names and BOOLEANs of the server's commands, then of the service's, outcome; `results` for `For::Commands`
+NSDeviceDescription.DescribeDestroyArgs	sds14,sds12~	match	the handle alone; procedure 4 in `serve`
+NSDeviceDescription.DescribeDestroyRes	sds14,sds12~	match	an outcome alone; `results` for `For::Outcome` after `destroy`
+NSDeviceDescription.DescribeExecuteCommandArgs	sds14,sds12~	match	handle, help, whether it is the server's, the command's number; procedure 5 in `serve`
+NSDeviceDescription.DescribeExecuteCommandRes	sds14,sds12~	match	items, whether these are all, the text to confirm, a number for the layout, outcome; `results` for `For::Execute`
+NSDeviceDescription.DescribeReturnSpecialResultArgs	sds14,sds12~	match	handle and one answer; procedure 6 in `serve`
+NSDeviceDescription.DescribeReturnSpecialResultRes	sds14,sds12~	match	more items, whether these are all, the text to confirm, outcome, without the layout; `results` for `For::Special`
+NSDeviceDescription.DescribeSpecialItemChangedArgs	sds14,sds12~	match	handle, the answers so far, the one changed; procedure 7 in `serve`
+NSDeviceDescription.DescribeSpecialItemChangedRes	sds14,sds12~	match	laid out as ReturnSpecialResult's; `results` with `For::Special` for `Ask::Changed`
+NSDeviceDescription.DescribeReturnResultsArgs	sds14,sds12~	match	handle, answers, whether Apply was chosen; procedure 8 in `serve`, which leaves the last unread
+NSDeviceDescription.DescribeReturnResultsRes	sds14,sds12~	match	an outcome alone; `results` with `For::Outcome` for `Ask::Results`
+NSDeviceDescription.DescribeGetVisibilitiesArgs	sds14,sds12~	match	the handle, and in this description a second long number the server never uses; `serve` reads the handle
+NSDeviceDescription.DescribeGetVisibilitiesRes	sds14,sds12~	match	BOOLEANs of the server's commands, of the service's, outcome; `results` for `For::Visibilities`
+NSDeviceDescription.DescribeVerifyArgs	sds14,sds12~	match	handle and all answers; procedure 10 in `serve`
+NSDeviceDescription.DescribeVerifyRes	sds14,sds12~	match	the wrong item, why, where to show it (3), outcome; `results` for `For::Verify`
+NSDeviceDescription.DescribeSendMessageArgs	sds14,sds12~	match	handle, text, the pane's number; `message`
+NSDeviceDescription.DescribeSendMessageRes	sds14,sds12~	match	an outcome, read by `Messages::send`
+NSDeviceDescription.DescribeCancelCommandArgs	sds14,sds12~	match	the handle alone; procedure 12 in `serve`
+NSDeviceDescription.DescribeCancelCommandRes	sds14,sds12~	match	an outcome alone; `results` with `For::Outcome` for `Ask::Cancel`
+NSDeviceDescription.DescribeSendTextMessageArgs	sds14,sds12~	differs	a message whose text has fonts and looks; Drongo sends plain ones (`Messages::send`)
+NSDeviceDescription.DescribeSendTextMessageRes	sds14,sds12~	differs	the answer to a message with looks, never sent; `Messages::send` reads SendMessage's
+NSDeviceDescription.SetRC	sds14,sds12~	differs	the workstation's half: a failed call as an outcome from 29 to 34; when a message can't be sent Drongo writes `log_failure` and drops the rest
 SESharedKeysImpl.SESharedKeysImpl	sds14,sds12	differs	holds the fixed DES key under which a form's password item travels; nothing sends Drongo's terminal Executive such an item
 SendMsgDescImpl.SendMsgDescImpl	sds14,sds12	glue	module start: the descriptions of program 1421
-SendMsgDescImpl.DescribeSendMessageArgs	sds14,sds12~	match	device handle, text, pane; `salient::message` on claude/project-thread-rp95y2 writes these
+SendMsgDescImpl.DescribeSendMessageArgs	sds14,sds12~	match	device handle, text, pane; `salient::message` writes these
 SendMsgDescImpl.DescribeSendMessageResults	sds14,sds12~	match	one LONG outcome; `Messages::send` on that branch reads it
 SendMsgDescImpl.DescribeSendTextMessageArgs	sds14,sds12~	differs	device handle, title, text, pane; Drongo sends its long texts as SendMessage to pane 7 and never calls procedure 2
 SendMsgDescImpl.DescribeSendTextMessageRes	sds14,sds12~	differs	one LONG outcome of procedure 2, which Drongo never calls
@@ -571,30 +571,30 @@ NSUtilityImpl.CopyXNames	sds14	glue	copies a list of names
 NSUtilityImpl.EmptyString	sds14,sds12~	glue	whether a string has no bytes
 NSUtilityImpl.EmptyXName	sds14,sds12	glue	whether all three parts of a name are empty
 NSUtilityImpl.XNameToXString	sds14,sds12~	match	a name as text, nothing for an empty one, as `Name`'s Display writes local:domain:organization
-NSUtilityImpl.ExecToDevice	sds14,sds12~	differs	numbers of the client table as numbers of program 1420: 0 to 0, 1 to 11, 6 to 9, 7 to 7, 8 to 8, others 35; Drongo has one kind of outcome, `salient::Rc`, on claude/project-thread-rp95y2
+NSUtilityImpl.ExecToDevice	sds14,sds12~	differs	numbers of the client table as numbers of program 1420: 0 to 0, 1 to 11, 6 to 9, 7 to 7, 8 to 8, others 35; Drongo has one kind of outcome, `salient::Rc`
 NSUtilityImpl.RegToDevice	sds14,sds12~	differs	a registration's outcomes as numbers 15 to 22 and 28; RegisterService of Drongo's (`Ask::Service` on that branch) answers only done or `ServiceDown`
 NSUtilityImpl.UnRegToDevice	sds14,sds12	differs	every outcome of a service's leaving is 0; Drongo's list of services follows what runs
 NSUtilityImpl.DeviceToExec	sds14,sds12~	differs	program 1420's numbers back to the client table's; not needed with one kind of outcome
 NSDeviceServerStubImpl.NSDeviceServerStubImpl	sds14,sds12~	glue	module start: nothing done but the names of its procedures
-NSDeviceServerStubImpl.Dispatcher	sds14,sds12~	match	procedures 0 to 10 and 12, others no such procedure; `serve`, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoConnect	sds14	match	reads version 1's or 2's arguments, answers, then opens the line for messages; `serve` procedure 0, the line is opened by the first message (`Desk::send`), on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoCreate	sds14,sds12~	match	opens the password and answers; `serve` procedure 1, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoRegisterService	sds14,sds12~	match	reads, asks, answers; `serve` procedure 2, a place of 0 is no service, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoGetCommands	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 3, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoDestroy	sds14	match	ends the Executive, then its line for messages; `serve` procedure 4, the line ends with the command (`Desk::close`), on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoExecuteCommand	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 5, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoReturnSpecialResult	sds14	match	reads, asks, answers, notes the use; `serve` procedure 6, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoSpecialItemChanged	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 7, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoReturnResults	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 8, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DescribeGetVisibilitiesArgsSETTY	sds14	match	one long number, for the program setty that sends no more; `serve` takes both lengths, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoGetVisibilities	sds14	match	takes either length of arguments; `serve` procedure 9, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoVerify	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 10, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoCancelCommand	sds14,sds12~	match	reads, cancels, answers; `serve` procedure 12, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DescryptPasswd	sds14	match	opens the password in blocks, each with the one before, by a fixed key; `password` with `PASSWORD_KEY`, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.StartRemoteSE	sds14,sds12~	differs	exports program 1420 in versions 1 and 2; Drongo answers version 2 alone (`PROGRAM`, `VERSION`), on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.StopRemoteSE	sds14	differs	takes the program back; Drongo serves it while the workstation's own setting allows it, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.Dispatcher	sds14,sds12~	match	procedures 0 to 10 and 12, others no such procedure; `serve`
+NSDeviceServerStubImpl.DoConnect	sds14	match	reads version 1's or 2's arguments, answers, then opens the line for messages; `serve` procedure 0, the line is opened by the first message (`Desk::send`)
+NSDeviceServerStubImpl.DoCreate	sds14,sds12~	match	opens the password and answers; `serve` procedure 1
+NSDeviceServerStubImpl.DoRegisterService	sds14,sds12~	match	reads, asks, answers; `serve` procedure 2, a place of 0 is no service
+NSDeviceServerStubImpl.DoGetCommands	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 3
+NSDeviceServerStubImpl.DoDestroy	sds14	match	ends the Executive, then its line for messages; `serve` procedure 4, the line ends with the command (`Desk::close`)
+NSDeviceServerStubImpl.DoExecuteCommand	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 5
+NSDeviceServerStubImpl.DoReturnSpecialResult	sds14	match	reads, asks, answers, notes the use; `serve` procedure 6
+NSDeviceServerStubImpl.DoSpecialItemChanged	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 7
+NSDeviceServerStubImpl.DoReturnResults	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 8
+NSDeviceServerStubImpl.DescribeGetVisibilitiesArgsSETTY	sds14	match	one long number, for the program setty that sends no more; `serve` takes both lengths
+NSDeviceServerStubImpl.DoGetVisibilities	sds14	match	takes either length of arguments; `serve` procedure 9
+NSDeviceServerStubImpl.DoVerify	sds14,sds12~	match	reads, asks, answers, notes the use; `serve` procedure 10
+NSDeviceServerStubImpl.DoCancelCommand	sds14,sds12~	match	reads, cancels, answers; `serve` procedure 12
+NSDeviceServerStubImpl.DescryptPasswd	sds14	match	opens the password in blocks, each with the one before, by a fixed key; `password` with `PASSWORD_KEY`
+NSDeviceServerStubImpl.StartRemoteSE	sds14,sds12~	differs	exports program 1420 in versions 1 and 2; Drongo answers version 2 alone (`PROGRAM`, `VERSION`)
+NSDeviceServerStubImpl.StopRemoteSE	sds14	differs	takes the program back; Drongo serves it while the workstation's own setting allows it
 SendMsgClientImpl.SendMsgClientImpl	sds14,sds12	glue	module start: no connections kept yet
-SendMsgClientImpl.CreateConnection	sds14	differs	one connection to a workstation is kept and shared by up to 8 Executives; Drongo opens one for each command that has something to say (`Messages::open` on claude/project-thread-rp95y2)
+SendMsgClientImpl.CreateConnection	sds14	differs	one connection to a workstation is kept and shared by up to 8 Executives; Drongo opens one for each command that has something to say (`Messages::open`)
 SendMsgClientImpl.FindExistingConnection	sds14	differs	finds the shared connection by network and host; Drongo shares none between Executives
 SendMsgClientImpl.ReleaseConnection	sds14	differs	the last Executive to go closes the shared connection; Drongo's closes when its command ends (`Messages::close`)
 SendMsgClientImpl.FindEntryFromHandle	sds14	glue	finds the connection a device handle uses
@@ -623,10 +623,10 @@ SendMsgClient2Impl.SendMessage	sds14	glue	a message to setty under the lock
 SendMsgClient2Impl.SendMessageInternal	sds14	differs	a line of text to setty's terminal; Drongo writes to the terminal itself (`Term::put`)
 SendMsgClient2Impl.SendTextMessage	sds14	glue	a titled text to setty under the lock
 SendMsgClient2Impl.SendTextMessageInternal	sds14	differs	a titled text to setty's terminal; Drongo writes it to the terminal itself
-TextIOImpl.GetText@sds12	sds12	match	the same limits, default and hint in the item; `Kind::Text`, on claude/project-thread-rp95y2
-TextIOImpl.GetYesNo@sds12	sds12	match	the same, 2 for neither; `Kind::YesNo`, on claude/project-thread-rp95y2
-TextIOImpl.PutMessage@sds12	sds12	match	the same, pane 8 being the log; `FormTerm`'s `put`, on claude/project-thread-rp95y2
-TextIOImpl.PutTextMessage@sds12	sds12	differs	the same looks in the text; plain in Drongo, on claude/project-thread-rp95y2
+TextIOImpl.GetText@sds12	sds12	match	the same limits, default and hint in the item; `Kind::Text`
+TextIOImpl.GetYesNo@sds12	sds12	match	the same, 2 for neither; `Kind::YesNo`
+TextIOImpl.PutMessage@sds12	sds12	match	the same, pane 8 being the log; `FormTerm`'s `put`
+TextIOImpl.PutTextMessage@sds12	sds12	differs	the same looks in the text; plain in Drongo
 TextIOImpl.PutLogMessage@sds12	sds12	differs	the line goes to pane 8, SDS 12's log window; Drongo writes logs with `Server::log`
 SelfRegImpl.AddCHEntry@sds12	sds12	match	results 1 entered, 2 changed, 0 down, 4 and 5 someone else's, as SDS 14; Drongo's `Entered` and `Refused`
 SelfRegImpl.FillInEntry@sds12	sds12	glue	collects name, type and properties for the procedures below
@@ -640,27 +640,27 @@ SelfRegImpl.LookupAddresses@sds12	sds12	match	the entry's address list compared 
 SelfRegImpl.FreeData#2@sds12	sds12	glue	frees the address buffer of LookupAddresses
 SelfRegImpl.AddMyAddressList@sds12	sds12	match	property 4 added, and changed when it was there already (result 30); `address_item` written whole
 SelfRegImpl.ClearCH@sds12	sds12	match	the strong key goes, then the object, a missing object being no error; `delete_object` takes the keys along
-NSDeviceImpl.Create@sds12	sds12	match	the same: the server's logon proc decides; `server.logon`, on claude/project-thread-rp95y2
-NSDeviceImpl.RegisterService@sds12	sds12	match	the same: the service's own proc may refuse; `Ask::Service`, on claude/project-thread-rp95y2
-NSDeviceImpl.ReturnSpecialResult@sds12	sds12	match	the same by handle; `Ask::Special` in `serve`, on claude/project-thread-rp95y2
-NSDeviceImpl.SpecialItemChanged@sds12	sds12	match	the same by handle; `Ask::Changed` in `serve`, on claude/project-thread-rp95y2
-NSDeviceImpl.GetClients@sds12	sds12	match	the same, one service a call; `offers`, on claude/project-thread-rp95y2
-NSDeviceTableImpl.Connect@sds12	sds12	match	as SDS 14's, keeping the address without a version; `Executives::connect`, on claude/project-thread-rp95y2
+NSDeviceImpl.Create@sds12	sds12	match	the same: the server's logon proc decides; `server.logon`
+NSDeviceImpl.RegisterService@sds12	sds12	match	the same: the service's own proc may refuse; `Ask::Service`
+NSDeviceImpl.ReturnSpecialResult@sds12	sds12	match	the same by handle; `Ask::Special` in `serve`
+NSDeviceImpl.SpecialItemChanged@sds12	sds12	match	the same by handle; `Ask::Changed` in `serve`
+NSDeviceImpl.GetClients@sds12	sds12	match	the same, one service a call; `offers`
+NSDeviceTableImpl.Connect@sds12	sds12	match	as SDS 14's, keeping the address without a version; `Executives::connect`
 NSDeviceTableImpl.BroadcastAll@sds12	sds12	differs	the same, without SDS 14's choice between two message programs; Drongo sends nothing to other Executives
-NSDeviceTableImpl.MarkCommandsChanged@sds12	sds12	differs	the same mark; `commands` is worked out at each call, on claude/project-thread-rp95y2
-NSDeviceTableImpl.ListExecutives@sds12	sds12	match	the same walk over those in use; List Executives of Drongo, on claude/project-thread-rp95y2
-NSDeviceTableImpl.GetDeviceInternal@sds12	sds12	match	the same outcome 9; `NoExecutive`, on claude/project-thread-rp95y2
+NSDeviceTableImpl.MarkCommandsChanged@sds12	sds12	differs	the same mark; `commands` is worked out at each call
+NSDeviceTableImpl.ListExecutives@sds12	sds12	match	the same walk over those in use; List Executives of Drongo
+NSDeviceTableImpl.GetDeviceInternal@sds12	sds12	match	the same outcome 9; `NoExecutive`
 NSDeviceTableImpl.GetHandle@sds12	sds12	match	the same count against the most allowed; `remote_room`
 NSDeviceTableImpl.InitServerStructures@sds12	sds12	glue	makes SDS 12's table
-NSDeviceObjectImpl.AddItemToForm@sds12	sds12	differs	as SDS 14's without the bounds checks: items one by one from the running command, where Drongo has `forms::of`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.Execute@sds12	sds12	match	the same outcomes 3, 11, 25 and 26; `Ask::Execute`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ReturnSpecialResult@sds12	sds12	match	the same wait for the items that follow; `Ask::Special`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.SpecialChanged@sds12	sds12	match	the same: the answers so far with the changed one; `Ask::Changed`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.Simulator@sds12	sds12	differs	the same replay of answers; `Form::more` instead, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.ProcessResults@sds12	sds12	match	the same: every answer to its item, then on; `Ask::Results`, on claude/project-thread-rp95y2
-NSDeviceObjectImpl.VerifyResults@sds12	sds12	match	the same first wrong item; `Form::wrong`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.AddItemToForm@sds12	sds12	differs	as SDS 14's without the bounds checks: items one by one from the running command, where Drongo has `forms::of`
+NSDeviceObjectImpl.Execute@sds12	sds12	match	the same outcomes 3, 11, 25 and 26; `Ask::Execute`
+NSDeviceObjectImpl.ReturnSpecialResult@sds12	sds12	match	the same wait for the items that follow; `Ask::Special`
+NSDeviceObjectImpl.SpecialChanged@sds12	sds12	match	the same: the answers so far with the changed one; `Ask::Changed`
+NSDeviceObjectImpl.Simulator@sds12	sds12	differs	the same replay of answers; `Form::more` instead
+NSDeviceObjectImpl.ProcessResults@sds12	sds12	match	the same: every answer to its item, then on; `Ask::Results`
+NSDeviceObjectImpl.VerifyResults@sds12	sds12	match	the same first wrong item; `Form::wrong`
 NSDeviceObjectImpl.ClearDataInternal@sds12	sds12	glue	frees the 256 places, as SDS 14
-NSDeviceObjectImpl.ResetDevice@sds12	sds12	match	the same starting values, without SDS 14's device type; removed from `Table`, on claude/project-thread-rp95y2
+NSDeviceObjectImpl.ResetDevice@sds12	sds12	match	the same starting values, without SDS 14's device type; removed from `Table`
 NSExecImpl.ServerName@sds12	sds12	match	the same copy of the server's full name; `server.name`
 NSExecImpl.ServerIdentity@sds12	sds12	differs	the same, made once and kept; Drongo's server has none
 NSExecImpl.GetServerKeyFromServerProfile@sds12	sds12	differs	the same two entries of the same file; a name and no key in Drongo
@@ -669,9 +669,9 @@ NSExecImpl.Set@sds12	sds12	glue	one boot switch, as SDS 14
 NSClientTableImpl.AddClientCommands@sds12	sds12	differs	as SDS 14's; `COMMANDS` lists in Drongo
 NSClientTableImpl.AddServerCommands@sds12	sds12	differs	as SDS 14's, client 0; `commands::ALL` in Drongo
 NSClientTableImpl.AddCommandsInternal@sds12	sds12	differs	the same placing by first word for services and by name for the server; fixed lists in Drongo
-NSClientTableImpl.SetCommandOrder@sds12	sds12	differs	the same two orders from the option file; `GROUPS`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetSortOrderIndex@sds12	sds12	match	the same search by first word, unknown ones after all; `GROUPS`, on claude/project-thread-rp95y2
-NSClientTableImpl.AddToSeq@sds12	sds12	match	the same place in the list; `sort_by_cached_key`, on claude/project-thread-rp95y2
+NSClientTableImpl.SetCommandOrder@sds12	sds12	differs	the same two orders from the option file; `GROUPS`
+NSClientTableImpl.GetSortOrderIndex@sds12	sds12	match	the same search by first word, unknown ones after all; `GROUPS`
+NSClientTableImpl.AddToSeq@sds12	sds12	match	the same place in the list; `sort_by_cached_key`
 NSClientTableImpl.InsertCommand@sds12	sds12	glue	moves the rest of the array up, as SDS 14
 NSClientTableImpl.AssignClientID@sds12	sds12	differs	the same numbers from a table of 33; enum `Service`
 NSClientTableImpl.CreateClient@sds12	sds12	differs	the same with its own log; `contexts` instead
@@ -685,15 +685,15 @@ NSClientTableImpl.SetServerCHSName@sds12	sds12	match	the same: the server's name
 NSClientTableImpl.GetLogHandle@sds12	sds12	match	the same: 0 or 7 when there is no such service; `Server::log` by name
 NSClientTableImpl.GetServerInitInfo@sds12	sds12	glue	the server's logon proc, SDS 12
 NSClientTableImpl.SetServerInitInfo@sds12	sds12	glue	keeps the server's logon proc, SDS 12
-NSClientTableImpl.GetServiceCHSName@sds12	sds12	match	the same copy of a service's name; `offers`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetServiceCHSName@sds12	sds12	match	the same copy of a service's name; `offers`
 NSClientTableImpl.SetServiceCHSName@sds12	sds12	differs	the same: a service's own name; the server's in Drongo
 NSClientTableImpl.GetServiceInitInfo@sds12	sds12	glue	a service's admission proc, SDS 12
 NSClientTableImpl.SetServiceInitInfo@sds12	sds12	glue	keeps the admission proc, SDS 12
-NSClientTableImpl.GetCallBack@sds12	sds12	match	the same choice by number, list and help; `Ask::Execute`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetClientPrompts@sds12	sds12	match	the same two lists with BOOLEANs; `state`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetServerInternal@sds12	sds12	match	the same: the server's list, copied when asked to; the first of `commands`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetServiceInternal@sds12	sds12	match	the same: the service's list; the second of `commands`, on claude/project-thread-rp95y2
-NSClientTableImpl.GetVisibilities@sds12	sds12	match	the same question to each command's proc; `Session::can`, on claude/project-thread-rp95y2
+NSClientTableImpl.GetCallBack@sds12	sds12	match	the same choice by number, list and help; `Ask::Execute`
+NSClientTableImpl.GetClientPrompts@sds12	sds12	match	the same two lists with BOOLEANs; `state`
+NSClientTableImpl.GetServerInternal@sds12	sds12	match	the same: the server's list, copied when asked to; the first of `commands`
+NSClientTableImpl.GetServiceInternal@sds12	sds12	match	the same: the service's list; the second of `commands`
+NSClientTableImpl.GetVisibilities@sds12	sds12	match	the same question to each command's proc; `Session::can`
 NSClientTableImpl.GetConnectProc@sds12	sds12	glue	a new Executive's proc, SDS 12
 NSClientTableImpl.GetDisconnectProc@sds12	sds12	glue	a closing Executive's proc, SDS 12
 NSClientTableImpl.GetStatusProc@sds12	sds12	glue	a service's state proc, SDS 12
@@ -733,9 +733,9 @@ ServerLogImpl.Init@sds12	sds12	glue	asks to be told when GlobalView ends
 LogWindowImpl.LogNotify@sds12	sds12	glue	SDS 12's keys, buttons and paging of the log window
 LogWindowImpl.CreateLogInternal@sds12	sds12	glue	SDS 12's document from the window's text
 XStringUtilityImpl.ScanChsets@sds12	sds12	differs	the same scan of the prefix byte, each FF escape and each 16-bit character as in SDS 14; Drongo has no allowed character sets
-NSDeviceDescription.DescribeVariantData@sds12	sds12	match	SDS 12's has no kind 14, a label to read; `write_item` writes one only for `Kind::Label`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeVariantResult@sds12	sds12	match	the same 13 kinds as SDS 14's; `read_filled`, on claude/project-thread-rp95y2
-NSDeviceDescription.DescribeConnectArgs@sds12	sds12	differs	SDS 12's only version, 1: twelve bytes of address; Drongo's `VERSION` is 2, on claude/project-thread-rp95y2
+NSDeviceDescription.DescribeVariantData@sds12	sds12	match	SDS 12's has no kind 14, a label to read; `write_item` writes one only for `Kind::Label`
+NSDeviceDescription.DescribeVariantResult@sds12	sds12	match	the same 13 kinds as SDS 14's; `read_filled`
+NSDeviceDescription.DescribeConnectArgs@sds12	sds12	match	SDS 12's only version, 1: twelve bytes of address; `VERSIONS` begins with it
 NSUtilityImpl.CreateItems@sds12	sds12	glue	SDS 12, without the bounds checks: a list of empty form items
 NSUtilityImpl.CreateItemsSeq@sds12	sds12	glue	SDS 12, without the bounds checks: a list with room for items
 NSUtilityImpl.CreateResults@sds12	sds12	glue	SDS 12, without the bounds checks: a list of results not filled in yet
@@ -750,12 +750,12 @@ NSUtilityImpl.CopyItems@sds12	sds12	glue	SDS 12, without the bounds checks: copi
 NSUtilityImpl.CopyResult@sds12	sds12	glue	SDS 12, without the bounds checks: copies an answer, by its kind
 NSUtilityImpl.CopyStrings@sds12	sds12	glue	SDS 12, without the bounds checks: copies a list of strings
 NSUtilityImpl.CopyXNames@sds12	sds12	glue	SDS 12, without the bounds checks: copies a list of names
-NSDeviceServerStubImpl.DoConnect@sds12	sds12	match	SDS 12 reads the address alone, which is version 1; the answer is the one of `serve` procedure 0, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoDestroy@sds12	sds12	match	the same, with one kind of line for messages; `serve` procedure 4, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoReturnSpecialResult@sds12	sds12	match	the same reading and answer; `serve` procedure 6, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DoGetVisibilities@sds12	sds12	match	only the one length of arguments; `serve` procedure 9, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.DescryptPasswd@sds12	sds12	match	the same blocks and key, copied word by word; `password`, on claude/project-thread-rp95y2
-NSDeviceServerStubImpl.StopRemoteSE@sds12	sds12	differs	the same: takes the program back, on claude/project-thread-rp95y2
+NSDeviceServerStubImpl.DoConnect@sds12	sds12	match	SDS 12 reads the address alone, which is version 1; the answer is the one of `serve` procedure 0
+NSDeviceServerStubImpl.DoDestroy@sds12	sds12	match	the same, with one kind of line for messages; `serve` procedure 4
+NSDeviceServerStubImpl.DoReturnSpecialResult@sds12	sds12	match	the same reading and answer; `serve` procedure 6
+NSDeviceServerStubImpl.DoGetVisibilities@sds12	sds12	match	only the one length of arguments; `serve` procedure 9
+NSDeviceServerStubImpl.DescryptPasswd@sds12	sds12	match	the same blocks and key, copied word by word; `password`
+NSDeviceServerStubImpl.StopRemoteSE@sds12	sds12	differs	the same: takes the program back
 SendMsgClientImpl.CreateConnection@sds12	sds12	differs	SDS 12 keeps and shares one connection in the same way, but doesn't check that only 8 share it; Drongo has nothing to share
 SendMsgClientImpl.FindExistingConnection@sds12	sds12	differs	the same comparison of network and host in SDS 12; nothing is kept in Drongo
 SendMsgClientImpl.ReleaseConnection@sds12	sds12	differs	SDS 12 closes the shared connection with its last Executive too; Drongo closes at each command's end

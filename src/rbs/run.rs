@@ -482,7 +482,7 @@ fn fail(server: &Server, p: &Partner, entry: &Entry, why: &str, user_error: bool
     }
     let from = server.rbs.name().map_or_else(|| server.name(), |(n, _)| n);
     let text = format!("Remote Batch Service task \"{}\" for communication partner {} was not sent.\r{why}\rThe task folder was copied to the folder \"{ERROR_FOLDER}\" in the file drawer {}.", entry.name, p.name, p.submission);
-    let _ = server.mail.post_text(&from, "Remote Batch Service task failed", &text, std::slice::from_ref(&entry.created_by));
+    let _ = server.send_mail(&from, "Remote Batch Service task failed", &text, std::slice::from_ref(&entry.created_by));
 }
 
 /// Store what the partner sent in the output drawer.

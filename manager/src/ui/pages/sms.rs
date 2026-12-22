@@ -14,8 +14,10 @@ use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
 
-/// The longest sampling rate the Server Monitor takes, in minutes.
-const MAX_RATE: u32 = 1440;
+/// The sampling rates the Server Monitor takes, in minutes, and the one it
+/// offers.
+const RATES: std::ops::RangeInclusive<u32> = 15..=32_767;
+const USUAL_RATE: u32 = 15;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Tab {
@@ -104,7 +106,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let servers = st.servers.ok().cloned().unwrap_or_default();
     super::services::title(ui, here, "SMS", &t!("sms-title"), |ui, here| {
         if here.button(ui, "sms.server.add", &t!("sms-add-server")) {
-            st.dialog = Some(Dialog::Add { name: String::new(), rate: String::new() });
+            st.dialog = Some(Dialog::Add { name: String::new(), rate: USUAL_RATE.to_string() });
         }
         let verify = here.button_when(ui, started && !working && !servers.is_empty(), "sms.server.verify", &t!("sms-verify-all"));
         if verify {
@@ -223,7 +225,12 @@ fn server_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, servers: &[Mo
             3 => drop(ui.label(t!("sms-minutes-short", minutes = w.rate))),
             4 => moment(ui, w.last_checked, false),
             5 => moment(ui, w.last_response, missed),
-            6 => drop(ui.label(kit::duration(w.up_time)).on_hover_text(t!("sms-since", time = kit::stamp(w.session_start)))),
+            6 => {
+                let up = ui.label(kit::duration(w.up_time));
+                if let Some(at) = w.session_start {
+                    up.on_hover_text(t!("sms-since", time = kit::stamp(at)));
+                }
+            }
             7 => drop(ui.label(kit::duration(w.down_time))),
             _ if w.up_down_count > 0 => drop(ui.label(widgets::strong(ui, w.up_down_count.to_string()))),
             _ => drop(ui.label("0")),
@@ -292,7 +299,7 @@ fn recipient_list(ui: &mut egui::Ui, rows: &[(u16, EsrRecipient)]) {
 
 /// A sampling rate as typed, in minutes.
 fn rate(text: &str) -> Option<u32> {
-    text.trim().parse().ok().filter(|n| (1..=MAX_RATE).contains(n))
+    text.trim().parse().ok().filter(|n| RATES.contains(n))
 }
 
 fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {

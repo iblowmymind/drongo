@@ -407,7 +407,7 @@ impl Server {
     /// its users hear by mail when it goes down or comes back.
     pub fn monitor_servers(&self, now: i64) {
         for w in self.sms.due(now) {
-            if let Some(c) = self.sms.polled(&w.name, self.poll(&w), now) {
+            if let Some(c) = self.sms.polled(&w, self.poll(&w), now) {
                 self.notify_monitor_change(&c);
             }
         }
@@ -420,34 +420,51 @@ impl Server {
         crate::xns::netmgt::times(&self.client, to).map(|(booted, _)| booted)
     }
 
+    /// Tell a monitored server's users what a poll found
+    /// (`ServerMonitorNotify` entry 12).
     pub fn notify_monitor_change(&self, c: &crate::sms::Change) {
-        let state = if c.up { crate::sms::Health::Responding } else { crate::sms::Health::NotResponding };
-        self.log("Server Monitor Service", &format!("{}: {}.", c.server, state.text()));
-        let users: Vec<String> = self.sms.notifications(&c.server).unwrap_or_default().into_iter().map(|n| n.user).collect();
-        if users.is_empty() {
-            return;
+        self.tell_monitor_users(&c.server, &c.short(), &c.long(), &c.text());
+    }
+
+    /// Say `line` in the log, and to the users of a monitored server: by
+    /// mail with the subject `short` and `text`, and at once on the
+    /// workstations of those who asked for that.
+    fn tell_monitor_users(&self, w: &crate::sms::Watched, short: &str, line: &str, text: &str) {
+        const SOURCE: &str = "Server Monitor Service";
+        self.log(SOURCE, line);
+        for n in self.sms.notifications(&w.name).unwrap_or_default() {
+            match self.send_mail(&self.name(), short, text, std::slice::from_ref(&n.user)) {
+                Ok(bad) => bad.iter().for_each(|b| self.log(SOURCE, &format!("Invalid mail recipient: \"{}\"", b.recipient.name))),
+                Err(_) => self.log_failure(SOURCE, &format!("Unable to send mail to \"{}\"", n.user)),
+            }
+            if let Some(at) = n.workstation {
+                let to = crate::xns::idp::Addr { net: at.net.to_be_bytes(), host: at.host, socket: crate::xns::COURIER_SOCKET };
+                if let Err(e) = crate::xns::asyn::send(&self.client, to, line, &Name::parse(&n.user, &Name::default())) {
+                    self.log_failure(SOURCE, &format!("{} could not be told at once: {e}.", at.name));
+                }
+            }
         }
-        let at = crate::exec::format::local_date(c.at);
-        let text = format!("Server: {}\rServer state: {}\rTime: {at}\r", c.server, state.text());
-        let subject = format!("Server Monitor Service: {} {}", c.server, state.text());
-        let _ = self.mail.post_text(&self.name(), &subject, &text, &users);
+    }
+
+    /// Mail a note from a service of this server; the names it can't
+    /// reach are returned.
+    pub fn send_mail(&self, from: &str, subject: &str, text: &str, to: &[String]) -> Result<Vec<crate::xns::mail::report::NonDelivered>, crate::prefix::Error> {
+        let h = crate::mail::format::Heading { originator: Some(from.to_string()), to: to.to_vec(), subject: subject.to_string(), ..Default::default() };
+        crate::xns::mail::routing::send_note(self, &h, None, crate::mail::heading::MULTINATIONAL_NOTE, text, to)
     }
 
     /// An event report's notice (`ServerMonitorNotify` entry 3), while the
-    /// Server Monitor runs: into the log, and to the users told of the
-    /// monitored server at the report's address (net and host), the
-    /// notice line as the message and the short line as its subject.
+    /// Server Monitor runs: to the users told of the monitored server at
+    /// the report's address (net and host), or else into the log alone.
     /// False when the Server Monitor is not started, so nothing takes it.
-    pub fn notify_monitor_event(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
+    pub fn notify_monitor_event(&self, from: Option<crate::xns::idp::Addr>, line: &str, short: &str) -> bool {
         if self.state(Service::ServerMonitor) != Some(Run::Started) {
             return false;
         }
-        self.log("Server Monitor Service", &format!("{source}: {line}"));
         let watched = from.and_then(|a| self.sms.servers().unwrap_or_default().into_iter().find(|w| w.net == u32::from_be_bytes(a.net) && w.host == a.host));
-        let Some(w) = watched else { return true };
-        let users: Vec<String> = self.sms.notifications(&w.name).unwrap_or_default().into_iter().map(|n| n.user).collect();
-        if !users.is_empty() {
-            let _ = self.mail.post_text(&self.name(), &format!("Server Monitor Service: {short}"), &format!("Server: {}\r{line}\r", w.name), &users);
+        match watched {
+            Some(w) => self.tell_monitor_users(&w, short, line, line),
+            None => self.log("Server Monitor Service", line),
         }
         true
     }
@@ -593,7 +610,8 @@ impl Server {
     /// Expunge a service that is not run: what it keeps is deleted (the
     /// Clearinghouse's domains when `domains`, the printers with their
     /// queues and fonts, the mailboxes, the RS-232-C ports with their
-    /// Clearinghouse entries, the circuits), its profile entries go, it
+    /// Clearinghouse entries, the circuits, the monitored servers with their
+    /// users), its profile entries go, it
     /// leaves the active list and is no longer installed.  The File
     /// Service, as on Services, keeps its volumes and drawers.
     pub fn expunge_service(&self, s: Service, domains: bool) -> Result<(), Refused> {
@@ -613,6 +631,7 @@ impl Server {
                     }
                 }
                 Service::Mail => self.mail.erase()?,
+                Service::ServerMonitor => self.sms.erase()?,
                 // Hosts, ports and Communication Interface Units, each with
                 // its Clearinghouse entry (ECSOperator entry 32).
                 Service::ExternalCommunication => {
@@ -756,7 +775,7 @@ impl Server {
                 self.irs.set_here(self.here(), &self.name());
                 self.irs.start_service();
             }
-            Service::ServerMonitor => self.sms.start_session(now_unix()),
+            Service::ServerMonitor => self.sms.start_session(),
             Service::Librarian => self.log("Librarian Service", "Starting Librarian Service"),
             Service::Adobe => self.log("Adobe Service", "Starting Adobe Service"),
             Service::InteractiveTerminal => {
@@ -1353,14 +1372,14 @@ struct Gateway(Weak<Server>);
 struct Events(Weak<Server>);
 
 impl crate::xns::Events for Events {
-    fn message(&self, from: Option<crate::xns::idp::Addr>, text: &str, sender: Option<&Name>) {
+    fn message(&self, from: Option<crate::xns::idp::Addr>, text: &str, user: Option<&Name>) {
         if let Some(s) = self.0.upgrade() {
-            s.log("Asynchronous Messages", &crate::xns::asyn::log_line(from, text, sender));
+            s.log("Asynchronous Messages", &crate::xns::asyn::log_line(from, text, user));
         }
     }
 
-    fn event_notice(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
-        self.0.upgrade().is_some_and(|s| s.notify_monitor_event(from, source, line, short))
+    fn event_notice(&self, from: Option<crate::xns::idp::Addr>, line: &str, short: &str) -> bool {
+        self.0.upgrade().is_some_and(|s| s.notify_monitor_event(from, line, short))
     }
 }
 

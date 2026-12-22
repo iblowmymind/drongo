@@ -302,7 +302,7 @@ pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, version: u
     let Ok(change) = IrsChange::read(&report.data) else { return error(NOTIFY_ERROR, UNREADABLE_EVENT) };
     let (long, short) = change.lines();
     match events {
-        Some(e) if e.event_notice(from, &report.source, &long, &short) => Outcome::Return(Vec::new()),
+        Some(e) if e.event_notice(from, &long, &short) => Outcome::Return(Vec::new()),
         _ => error(NOTIFY_ERROR, UNKNOWN_EVENT),
     }
 }

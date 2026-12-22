@@ -367,18 +367,10 @@ impl Store {
         self.stats.queues(0, self.forward_queue_length(), self.pending_queue_length());
     }
 
-    /// Post a note the server writes itself (a Server Monitor Service
-    /// notification): a MailFormat 3 standard message (contents type 4)
-    /// with a heading of originator, recipients and subject, and the text
-    /// as a multinational note.
-    pub fn post_text(&self, originator: &str, subject: &str, text: &str, to: &[String]) -> Result<i64> {
-        let h = format::Heading { originator: Some(originator.to_string()), to: to.to_vec(), subject: subject.to_string(), ..format::Heading::default() };
-        self.post_note(originator, &h, heading::MULTINATIONAL_NOTE, text, to)
-    }
-
     /// Post a MailFormat 3 note with heading `h`, its text a note of
     /// body part type `kind` (multinational or IA5), to the mailboxes
     /// `to`.
+    #[cfg(test)]
     pub fn post_note(&self, originator: &str, h: &format::Heading, kind: u32, text: &str, to: &[String]) -> Result<i64> {
         let parts = [(heading::HEADING_PART, h.encode()), (kind, format::note(text))];
         let to: Vec<Destination> = to.iter().map(|m| Destination::Mailbox(m.clone())).collect();
