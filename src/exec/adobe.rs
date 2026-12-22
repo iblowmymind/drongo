@@ -277,20 +277,10 @@ fn unregister_system(s: &mut Session) -> Outcome {
     say(s, if gone { "Done." } else { "Unsuccessful in unregistering database." })
 }
 
-/// A Clearinghouse name item (organization, domain, object strings).
-fn item_name(item: &[u16]) -> Option<Name> {
-    let bytes: Vec<u8> = item.iter().flat_map(|w| w.to_be_bytes()).collect();
-    let mut r = crate::xns::courier::Reader::new(&bytes);
-    let org = r.string().ok()?;
-    let domain = r.string().ok()?;
-    let object = r.string().ok()?;
-    Some(Name::new(&object, &domain, &org))
-}
-
 /// Find DataBase/Service: a system's service, or a service's systems.
 fn find(s: &mut Session) -> Outcome {
     let Some(n) = full_name(s, "Enter Fully-qualified DataBase or Service Name")? else { return Ok(()) };
-    if let Some(service) = s.server.chs.retrieve_item(&n, property::ADOBE_SERVICE).ok().and_then(|(_, item)| item_name(&item)) {
+    if let Some(service) = s.server.chs.retrieve_item(&n, property::ADOBE_SERVICE).ok().and_then(|(_, item)| crate::chs::item_name(&item)) {
         return say(s, &service.to_string());
     }
     match s.server.chs.retrieve_members(&n, property::ADOBE_SERVICE) {

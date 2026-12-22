@@ -24,7 +24,7 @@ fn a_message_crosses_the_line_whole_and_a_damaged_frame_is_refused() {
     }
 }
 
-fn store(tag: &str) -> Store {
+pub(super) fn store(tag: &str) -> Store {
     let d = std::env::temp_dir().join(format!("drongo-mgw-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     Store::open(&d).unwrap()

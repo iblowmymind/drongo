@@ -8,6 +8,7 @@
 //! 20007 the domain's own name, since two may be cut to the same entry.
 
 use crate::chs::{self, name_item, property, string_item, Database, Name};
+use crate::xns::xchar::equivalent;
 
 /// The domain and organization the entries are in, which SDS 14's
 /// Clearinghouse makes at its cold start (`CHServerColdStart`).
@@ -29,8 +30,7 @@ pub fn own_name(domain: &str, organization: &str) -> Vec<u16> {
 
 /// Whether an entry found is this domain's (`DoubleCheckXNSRoutingInfo`).
 pub fn is_of(item: &[u16], domain: &str, organization: &str) -> bool {
-    let bytes = |w: &[u16]| w.iter().flat_map(|x| x.to_be_bytes()).collect::<Vec<u8>>();
-    bytes(item).eq_ignore_ascii_case(&bytes(&own_name(domain, organization)))
+    chs::item_name(item).is_some_and(|n| equivalent(&n.domain, domain) && equivalent(&n.organization, organization))
 }
 
 fn already(r: chs::Result<Name>) -> chs::Result<()> {

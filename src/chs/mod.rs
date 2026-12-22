@@ -176,6 +176,12 @@ pub fn name_item(n: &Name) -> Vec<u16> {
     w
 }
 
+/// The name an item holds (`name_item`), if it is one.
+pub fn item_name(w: &[u16]) -> Option<Name> {
+    let bytes: Vec<u8> = w.iter().flat_map(|x| x.to_be_bytes()).collect();
+    Name::read(&mut crate::xns::courier::Reader::new(&bytes)).ok()
+}
+
 /// A three-part name.
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Name {

@@ -689,8 +689,7 @@ fn home_file_service(s: &Session, user: &Name) -> Option<Name> {
 
 /// The file service a UserDataValue names.
 pub(crate) fn home_of(w: &[u16]) -> Option<Name> {
-    let bytes: Vec<u8> = w.get(1..)?.iter().flat_map(|x| x.to_be_bytes()).collect();
-    Name::read(&mut xns::courier::Reader::new(&bytes)).ok()
+    crate::chs::item_name(w.get(1..)?)
 }
 
 /// Add Workstation: a workstation may be entered without its numbers,
