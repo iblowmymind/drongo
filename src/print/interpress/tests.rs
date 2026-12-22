@@ -1,6 +1,23 @@
 use super::*;
 
+use super::raster::{Colors, Raster};
 use super::writer::Master;
+
+/// What a master made: its pages and what the printer had to approximate.
+#[derive(Debug)]
+struct Rendered {
+    pages: Vec<Raster>,
+    warnings: Vec<String>,
+}
+
+fn render_in(colors: Colors, master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
+    let mut pages = Vec::new();
+    super::render(master, fonts, medium, colors, &mut |p| pages.push(p)).map(|warnings| Rendered { pages, warnings })
+}
+
+fn render(master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
+    render_in(Colors::Black, master, fonts, medium)
+}
 
 fn black(r: &raster::Raster, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
     (y0..y1).flat_map(|y| (x0..x1).map(move |x| (x, y))).filter(|&(x, y)| r.get(x, y)).count()
@@ -290,107 +307,152 @@ fn a_printer_font_prints_with_the_size_nearest_the_one_shown() {
     assert!((2 * 300..2 * 400).contains(&n), "{n}");
 }
 
-/// Dots of `d` in a region counted up from the bottom of a Letter page,
-/// as the master's coordinates count.
-fn dots(r: &raster::Raster, d: raster::Dot, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
-    (y0..y1).flat_map(|y| (x0..x1).map(move |x| (x, y))).filter(|&(x, y)| r.at(x, r.height - 1 - y) == d).count()
+/// The color of the dot (`x`, `y`) dots from the bottom left corner.
+fn color_at(r: &Raster, x: usize, y: usize) -> [u8; 3] {
+    r.rgb(x, r.height - 1 - y)
 }
 
-/// One page: a 240-dot square from (30, 30) dots, in the color `color`
-/// leaves on the stack.
-fn square_in(color: impl FnOnce(Master) -> Master) -> Vec<u8> {
+/// One page of `body`, its coordinates in dots from the bottom left.
+fn page(body: impl FnOnce(Master) -> Master) -> Vec<u8> {
     use op::*;
     let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
-    let m = color(m).n(13).op(ISET);
-    // 0.1 inch in, 0.8 inch a side.
-    let m = m.r(254, 100000).r(254, 100000).r(2032, 100000).r(2032, 100000).op(MASKRECTANGLE);
-    m.op(RBRACE).op(END).0
+    body(m.r(254, 3_000_000).op(SCALE).op(CONCATT)).op(RBRACE).op(END).0
 }
 
-/// `[Xerox, RGBLinear]` with sWhite 255, sBlack 0, no map and no hints,
-/// applied to `rgb`.
-fn rgb(m: Master, [r, g, b]: [i32; 3]) -> Master {
-    use op::*;
-    let m = m.n(r).n(g).n(b).n(3).op(MAKEVEC);
-    let m = m.n(255).n(0).n(0).n(0).n(4).op(MAKEVEC).id("Xerox").id("RGBLinear").n(2).op(MAKEVEC).op(FINDCOLORMODELOPERATOR).op(DO);
-    m.op(DO)
-}
-
-fn on(master: &[u8], c: Option<crate::print::highlight4850::HighlightColor>) -> raster::Raster {
-    let mut r = render_on(master, &FontLibrary::default(), Medium::LETTER, c.map(|c| c.ink())).unwrap();
+fn printed(colors: Colors, master: &[u8]) -> Raster {
+    let mut r = render_in(colors, master, &FontLibrary::default(), Medium::LETTER).unwrap();
     assert!(r.warnings.is_empty(), "{:?}", r.warnings);
     r.pages.remove(0)
 }
 
+fn name(m: Master, parts: [&str; 2]) -> Master {
+    m.id(parts[0]).id(parts[1]).n(2).op(op::MAKEVEC)
+}
+
+/// Leaves the `[Xerox, RGBLinear]` operator with sWhite 255, sBlack 0, no
+/// map and no hints.
+fn rgb_operator(m: Master) -> Master {
+    use op::*;
+    name(m.n(255).n(0).n(0).n(0).n(4).op(MAKEVEC), ["Xerox", "RGBLinear"]).op(FINDCOLORMODELOPERATOR).op(DO)
+}
+
+/// Sets the color to an RGB color, each 0 to 255.
+fn rgb(m: Master, [r, g, b]: [i32; 3]) -> Master {
+    use op::*;
+    rgb_operator(m.n(r).n(g).n(b).n(3).op(MAKEVEC)).op(DO).n(13).op(ISET)
+}
+
+fn rectangle(m: Master, x: i32, y: i32, w: i32, h: i32) -> Master {
+    m.n(x).n(y).n(w).n(h).op(op::MASKRECTANGLE)
+}
+
 #[test]
-fn a_red_square_prints_in_highlight_toner_on_a_red_4850_in_black_on_a_blue_one_and_gray_on_the_4045() {
-    use crate::print::highlight4850::HighlightColor;
-    use raster::Dot;
-    let m = square_in(|m| rgb(m, [255, 0, 0]));
-    let red = on(&m, Some(HighlightColor::Red));
-    assert!(dots(&red, Dot::Highlight, 40, 40, 260, 260) > 220 * 220 * 95 / 100);
-    assert_eq!(dots(&red, Dot::Highlight, 300, 300, 400, 400), 0);
-    // Red has no blue in it: on blue toner it is its darkness in black,
-    // as on a black-only printer.
-    let blue = on(&m, Some(HighlightColor::Blue));
-    assert_eq!(dots(&blue, Dot::Highlight, 40, 40, 260, 260), 0);
-    let mono = on(&m, None);
-    assert_eq!(dots(&blue, Dot::Black, 40, 40, 260, 260), dots(&mono, Dot::Black, 40, 40, 260, 260));
-    let k = dots(&mono, Dot::Black, 40, 40, 264, 264) as f64 / (224.0 * 224.0);
+fn a_color_prints_as_itself_in_full_color_and_as_its_darkness_in_black() {
+    let m = page(|m| rectangle(rgb(m, [255, 0, 0]), 30, 30, 240, 240));
+    let full = printed(Colors::Full, &m);
+    assert_eq!((color_at(&full, 40, 40), color_at(&full, 300, 300)), ([255, 0, 0], [255; 3]));
+    let mono = printed(Colors::Black, &m);
+    let k = black(&mono, 40, 3300 - 264, 264, 3300 - 40) as f64 / (224.0 * 224.0);
     assert!((k - 0.747).abs() < 0.02, "red as gray: {k}");
 }
 
 #[test]
-fn a_highlight_linear_color_prints_its_black_and_highlight_amounts_in_any_highlight_toner() {
-    use crate::print::highlight4850::HighlightColor;
-    use op::*;
-    use raster::Dot;
-    // [sWhite 100, sBlack 0, no map, base white, highlight red, no hints]
-    // at [base 25, highlight 50]: a quarter white, half highlight, a
-    // quarter black.
-    let m = square_in(|m| {
-        let m = m.n(25).n(50).n(2).op(MAKEVEC).n(100).n(0).n(0);
-        let m = m.id("Xerox").id("Solid").id("White").n(3).op(MAKEVEC).op(FINDCOLOR).id("Xerox").id("Solid").id("Red").n(3).op(MAKEVEC).op(FINDCOLOR);
-        m.n(0).n(6).op(MAKEVEC).id("Xerox").id("HighlightLinear").n(2).op(MAKEVEC).op(FINDCOLORMODELOPERATOR).op(DO).op(DO)
+fn what_is_printed_later_covers_what_is_under_it_whatever_the_colors() {
+    let m = page(|m| {
+        let m = rectangle(rgb(m, [0, 0, 255]), 0, 0, 100, 100);
+        let m = rectangle(rgb(m, [255, 255, 0]), 50, 0, 100, 100);
+        rectangle(m.n(0).op(op::SETGRAY), 70, 0, 10, 100)
     });
-    let p = on(&m, Some(HighlightColor::Green));
-    let n = 224.0 * 224.0;
-    let (k, h) = (dots(&p, Dot::Black, 40, 40, 264, 264) as f64 / n, dots(&p, Dot::Highlight, 40, 40, 264, 264) as f64 / n);
-    assert!((k - 0.25).abs() < 0.02 && (h - 0.5).abs() < 0.02, "{k} {h}");
+    let p = printed(Colors::Full, &m);
+    assert_eq!([20, 60, 75, 120].map(|x| color_at(&p, x, 50)), [[0, 0, 255], [255, 255, 0], [255; 3], [255, 255, 0]]);
 }
 
-#[test]
-fn the_named_highlight_color_is_all_highlight_toner() {
-    use crate::print::highlight4850::HighlightColor;
+/// A 2 by 2 pixel array of RGB pixels, each 10 dots a side: from the
+/// bottom, red and green, then blue and white.
+fn four_colors(m: Master) -> Master {
     use op::*;
-    use raster::Dot;
-    let m = square_in(|m| m.id("Xerox").id("Highlight").n(2).op(MAKEVEC).op(FINDCOLOR));
-    let p = on(&m, Some(HighlightColor::Blue));
-    assert_eq!(dots(&p, Dot::Highlight, 40, 40, 264, 264), 224 * 224);
+    let m = m.n(2).n(2).n(3).n(255).n(1).n(10).op(SCALE);
+    let samples = [255, 0, 0, 0, 0, 255, 0, 255, 0, 255, 255, 255];
+    let m = samples.iter().fold(m, |m, &s| m.n(s));
+    m.n(12).op(MAKEVEC).op(MAKEPIXELARRAY)
 }
 
 #[test]
-fn a_sampled_color_prints_each_pixel_through_its_color_operator_on_a_highlight_printer() {
-    use crate::print::highlight4850::HighlightColor;
+fn a_sampled_color_prints_each_pixel_and_repeats_over_the_page() {
     use op::*;
-    use raster::Dot;
-    // One red pixel an inch square, laid on the page from its corner.
-    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
-    let m = m.n(1).n(1).n(3).n(255).n(1).r(254, 10000).op(SCALE).n(255).n(0).n(0).n(3).op(MAKEVEC).op(MAKEPIXELARRAY);
-    let m = m.n(1).op(SCALE);
-    let m = m.n(255).n(0).n(0).n(0).n(4).op(MAKEVEC).id("Xerox").id("RGBLinear").n(2).op(MAKEVEC).op(FINDCOLORMODELOPERATOR).op(DO);
-    let m = m.op(SETSAMPLEDCOLOR);
-    let m = m.r(254, 100000).r(254, 100000).r(2032, 100000).r(2032, 100000).op(MASKRECTANGLE).op(RBRACE).op(END).0;
-    let p = on(&m, Some(HighlightColor::Red));
-    assert!(dots(&p, Dot::Highlight, 40, 40, 260, 260) > 220 * 220 * 95 / 100);
+    let m = page(|m| rectangle(rgb_operator(four_colors(m).n(1).op(SCALE)).op(SETSAMPLEDCOLOR), 0, 0, 100, 100));
+    let p = printed(Colors::Full, &m);
+    let at = |x, y| color_at(&p, x, y);
+    assert_eq!([at(5, 5), at(5, 15), at(15, 5), at(15, 15)], [[255, 0, 0], [0, 0, 255], [0, 255, 0], [255; 3]]);
+    assert_eq!([at(45, 65), at(85, 95), at(105, 5)], [[255, 0, 0], [0, 0, 255], [255; 3]]);
 }
 
 #[test]
-fn a_black_and_white_page_prints_the_same_on_the_4850_as_on_the_4045() {
-    use crate::print::highlight4850::HighlightColor;
-    let mono = render(&hello(), &FontLibrary::default(), Medium::LETTER).unwrap();
-    let hl = render_on(&hello(), &FontLibrary::default(), Medium::LETTER, Some(HighlightColor::Red.ink())).unwrap();
-    assert_eq!(mono.pages[0].bits, hl.pages[0].bits);
-    assert!(hl.pages[0].highlight.as_ref().unwrap().iter().all(|&b| b == 0));
+fn a_masters_own_color_operator_colors_a_sampled_color() {
+    use op::*;
+    // Blue and red changed over: [r, g, b] shown as [b, g, r].
+    let m = page(|m| {
+        let m = four_colors(m).n(1).op(SCALE).op(MAKESIMPLECO).op(LBRACE).n(5).op(FSET);
+        let m = [2, 1, 0].iter().fold(m, |m, &i| m.n(5).op(FGET).n(i).op(GET)).n(3).op(MAKEVEC);
+        rectangle(rgb_operator(m).op(DO).op(RBRACE).op(SETSAMPLEDCOLOR), 0, 0, 20, 20)
+    });
+    let p = printed(Colors::Full, &m);
+    assert_eq!((color_at(&p, 5, 5), color_at(&p, 5, 15)), ([0, 0, 255], [255, 0, 0]));
 }
 
+#[test]
+fn an_image_is_clipped_to_a_curved_outline() {
+    use op::*;
+    // A circle of radius 100 about (200, 200).
+    let m = page(|m| {
+        let m = m.n(300).n(200).op(MOVETO).n(100).n(200).n(300).n(200).op(ARCTO).n(1).op(MAKEOUTLINE).op(CLIPOUTLINE);
+        rectangle(rgb(m, [0, 255, 0]), 0, 0, 400, 400)
+    });
+    let p = printed(Colors::Full, &m);
+    let green = (0..400).flat_map(|y| (0..400).map(move |x| (x, y))).filter(|&(x, y)| color_at(&p, x, y) == [0, 255, 0]).count() as f64;
+    assert!((green / (std::f64::consts::PI * 10_000.0) - 1.0).abs() < 0.005, "{green}");
+    assert_eq!([(200, 200), (110, 110), (200, 299)].map(|(x, y)| color_at(&p, x, y)), [[0, 255, 0], [255; 3], [0, 255, 0]]);
+}
+
+#[test]
+fn a_rule_thinner_than_a_dot_prints_one_dot_thick() {
+    use op::*;
+    for tenths in 0..10 {
+        let m = page(|m| m.n(10).r(1000 + tenths, 10).n(80).r(3, 10).op(MASKRECTANGLE));
+        assert_eq!(black(&printed(Colors::Black, &m), 50, 0, 51, 3300), 1, "at 100.{tenths}");
+    }
+}
+
+/// CORRECT's body: two squares 10 dots wide with `gap` between them that
+/// the printer may adjust, then 10 more; the measure 100.
+fn corrected(gap: i32) -> Raster {
+    use op::*;
+    let square = |m: Master| m.op(MAKESIMPLECO).op(LBRACE).op(TRANS).n(0).n(0).n(10).n(10).op(MASKRECTANGLE).op(RBRACE).op(DOSAVEALL).n(10).op(SETXREL).op(CORRECTMASK);
+    let m = page(|m| {
+        let m = m.n(100).n(100).op(SETXY).op(CORRECT).op(LBRACE);
+        let m = square(square(m).n(gap).op(SPACE));
+        m.n(100).n(0).op(SETCORRECTMEASURE).op(RBRACE).op(TRANS).n(0).n(20).n(5).n(5).op(MASKRECTANGLE)
+    });
+    printed(Colors::Black, &m)
+}
+
+#[test]
+fn a_line_is_corrected_to_end_where_the_master_says() {
+    let row = |r: &Raster, y: usize| (0..400).filter(|&x| r.get(x, r.height - 1 - y)).collect::<Vec<_>>();
+    // Set as asked, 20 dots short, and too long (the space gives half,
+    // then the squares close up).
+    for gap in [80, 60, 100, 200] {
+        let r = corrected(gap);
+        assert_eq!(row(&r, 105), (100..110).chain(190..200).collect::<Vec<_>>(), "gap {gap}");
+        assert_eq!(row(&r, 122), (200..205).collect::<Vec<_>>(), "what follows starts at the measure");
+    }
+}
+
+#[test]
+fn a_black_and_white_page_prints_the_same_on_both_printers() {
+    let page = |colors| match render_in(colors, &hello(), &FontLibrary::default(), Medium::LETTER).unwrap().pages.remove(0).into_page(300.0) {
+        crate::print::Page::Raster { bits, .. } => bits,
+        p => panic!("{p:?}"),
+    };
+    assert!(page(Colors::Black) == page(Colors::Full));
+}

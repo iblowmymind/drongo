@@ -346,8 +346,7 @@ pub struct Printer {
     pub printing: Switch,
     pub paper: String,
     pub substitution: String,
-    /// The printer it prints on: "4045", or "4850-red", "-green" or
-    /// "-blue" for a highlight color printer; a server from before
+    /// The printer it prints on, "4045" or "color"; a server from before
     /// printers had a model sends none, and has only the 4045.
     #[serde(default = "laser_4045")]
     pub model: String,
@@ -368,7 +367,7 @@ fn laser_4045() -> String {
 
 /// The printers a Print Service can print on, by `model` code.
 /// Each printer model's code and its name's message id (`i18n::text`).
-pub const PRINTER_MODELS: [(&str, &str); 4] = [("4045", t_id!("model-printer-4045")), ("4850-red", t_id!("model-printer-4850-red")), ("4850-green", t_id!("model-printer-4850-green")), ("4850-blue", t_id!("model-printer-4850-blue"))];
+pub const PRINTER_MODELS: [(&str, &str); 2] = [("4045", t_id!("model-printer-4045")), ("color", t_id!("model-printer-color"))];
 
 /// Where a document is (the Print Service's status text).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]

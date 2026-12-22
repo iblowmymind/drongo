@@ -120,29 +120,32 @@ pub fn test_pattern(name: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::print::interpress::{font::FontLibrary, render, Medium};
+    use crate::print::interpress::{font::FontLibrary, raster::Colors, render, Medium};
+    use crate::print::Page;
+
+    /// How many pages a master makes, every one with ink on it.
+    fn pages_with_ink(master: &[u8]) -> usize {
+        let mut pages = Vec::new();
+        render(master, &FontLibrary::default(), Medium::LETTER, Colors::Black, &mut |r| pages.push(r.into_page(300.0))).unwrap();
+        assert!(pages.iter().all(|p| matches!(p, Page::Raster { bits, .. } if bits.iter().any(|b| *b != 0))));
+        pages.len()
+    }
 
     #[test]
     fn text_makes_a_page_per_page_of_lines_upright_or_turned() {
-        let fonts = FontLibrary::default();
         let lines: Vec<String> = (0..100).map(|i| format!("Line {i}")).collect();
         let font = TextFont { family: "Elite", points: 10 };
         for landscape in [false, true] {
-            let r = render(&text_pages(&lines, font, landscape), &fonts, Medium::LETTER).unwrap();
-            assert!(r.pages.len() >= 2, "{} pages", r.pages.len());
-            assert!(r.pages.iter().all(|p| p.bits.iter().any(|b| *b != 0)));
+            assert!(pages_with_ink(&text_pages(&lines, font, landscape)) >= 2);
         }
     }
 
     #[test]
     fn the_banner_and_every_test_pattern_image_as_one_page_with_ink_on_it() {
-        let fonts = FontLibrary::default();
         let mut masters: Vec<Vec<u8>> = TEST_PATTERNS.iter().map(|n| test_pattern(n).unwrap()).collect();
         masters.push(banner("Memo", "Smith:PARC:Xerox", "6-Apr-87 14:01:51", "Daisy"));
         for m in masters {
-            let r = render(&m, &fonts, Medium::LETTER).unwrap();
-            assert_eq!(r.pages.len(), 1);
-            assert!(r.pages[0].bits.iter().any(|b| *b != 0));
+            assert_eq!(pages_with_ink(&m), 1);
         }
     }
 }

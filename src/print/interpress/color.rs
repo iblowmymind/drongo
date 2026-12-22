@@ -1,6 +1,5 @@
 //! Interpress color beyond gray: the color model operators and named
-//! colors of the Xerox Color Encoding Standard, and how a highlight color
-//! printer turns a color into black and highlight toner.
+//! colors of the Xerox Color Encoding Standard, and how a page keeps them.
 //!
 //! The Interpress standard leaves colors to the printer's environment
 //! (XNSS 048601 §4.7.1); the names and the meaning of each model's
@@ -9,13 +8,6 @@
 //! `[CDMiwok_01]<bonsai2.0>cedar>release>imager>`, 1993).  GlobalView 2.1
 //! carries the same implementation under the same names (the GVX 2.1 CD's
 //! `CESPackage`: `ImagerColorESImpl`, `ImagerColorES2Impl`).
-//!
-//! The highlight mapping is Cedar's `ImagerHighlightContextImpl.mesa`
-//! (`<bonsai2.0>cedar>release>HighlightPrinting>`), written for the Xerox
-//! 4850 ("Siena") page buffers: a color whose operator gives highlight
-//! coordinates directly (`Xerox/HighlightLinear` on a white base) prints
-//! them as they are; any other color goes through Harrington's pictorial
-//! mapping on its YES coordinates; a gray is black toner alone.
 
 use super::{Color, Value};
 use std::rc::Rc;
@@ -25,10 +17,8 @@ use std::rc::Rc;
 pub enum Constant {
     /// MAKEGRAY's f: 0 white .. 1 black.
     Gray(f64),
-    /// Red, green and blue intensities, 0 .. 1; with, for a highlight
-    /// color that may pass straight through to a highlight printer, its
-    /// base (white) and highlight amounts.
-    Chromatic { rgb: [f64; 3], highlight: Option<[f64; 2]> },
+    /// Red, green and blue intensities, 0 .. 1.
+    Rgb([f64; 3]),
 }
 
 fn clip01(x: f64) -> f64 {
@@ -52,7 +42,7 @@ impl Constant {
                 let y = 1.0 - clip01(*f);
                 [y, y, y]
             }
-            Constant::Chromatic { rgb, .. } => *rgb,
+            Constant::Rgb(rgb) => *rgb,
         }
     }
 
@@ -60,54 +50,20 @@ impl Constant {
     pub fn gray(&self) -> f64 {
         match self {
             Constant::Gray(f) => *f,
-            Constant::Chromatic { rgb, .. } => 1.0 - intensity(*rgb),
+            Constant::Rgb(rgb) => 1.0 - intensity(*rgb),
         }
     }
 }
 
-/// Black and highlight toner for a constant color, each 0 .. 1, adding
-/// up to at most 1.
-pub fn toners(c: &Constant, ink: &Ink) -> (f64, f64) {
-    match c {
-        Constant::Gray(f) => (clip01(*f), 0.0),
-        // HighlightTransform: black is what neither base nor highlight
-        // covers.
-        Constant::Chromatic { highlight: Some([b, h]), .. } => {
-            let k = clip01(1.0 - (b + h));
-            (k, h.clamp(0.0, 1.0 - k))
-        }
-        // PictorialTransform.
-        Constant::Chromatic { rgb, highlight: None } => {
-            let (y, e, s) = yes(*rgb);
-            let denom = (e * e + s * s) * ink.e2s2_squared;
-            let h = if denom == 0.0 { 0.0 } else { (((ink.e * e) + (ink.s * s)).powi(3) / denom).max(0.0) };
-            let w = (1.0 - h).min(y - h * ink.y);
-            let k = clip01(1.0 - h - w);
-            (k, h.clamp(0.0, 1.0 - k))
-        }
-    }
-}
-
-/// YES from red, green and blue (Cedar's `matYESFromRGB`).
-fn yes([r, g, b]: [f64; 3]) -> (f64, f64, f64) {
-    (0.253 * r + 0.684 * g + 0.063 * b, (r - g) / 2.0, (r + g) / 4.0 - b / 2.0)
-}
-
-/// The highlight toner a highlight color printer has loaded.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Ink {
-    pub rgb: [f64; 3],
-    y: f64,
-    e: f64,
-    s: f64,
-    e2s2_squared: f64,
-}
-
-impl Ink {
-    pub fn new(rgb: [f64; 3]) -> Ink {
-        let (y, e, s) = yes(rgb);
-        Ink { rgb, y, e, s, e2s2_squared: (e * e + s * s).powi(2) }
-    }
+/// Intensities as a page keeps them: the standard's are linear in light
+/// (a workstation gamma-corrects them for its display the same way,
+/// GVX 2.1 `ColorCorrectionImpl.GammaCorrect`), a page's are sRGB.
+pub fn srgb(rgb: [f64; 3]) -> [u8; 3] {
+    rgb.map(|c| {
+        let c = clip01(c);
+        let v = if c <= 0.003_130_8 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
+        (v * 255.0).round() as u8
+    })
 }
 
 /// The color model operators the printer has
@@ -149,23 +105,18 @@ impl Model {
     }
 }
 
-/// The highlight color the standard names: all highlight, no base
-/// (`ColorFromHighlight[[0, 1]]`), red to a printer that shows it.
-fn highlight() -> Constant {
-    Constant::Chromatic { rgb: [1.0, 0.0, 0.0], highlight: Some([0.0, 1.0]) }
-}
-
 /// The constant colors FINDCOLOR finds by name: Cedar's solid colors
 /// (`Xerox/Solid/…`), the same under `Xerox/Simple/` (GlobalView's
-/// Remote Printing names its colorants so) and `Xerox/Highlight`.
+/// Remote Printing names its colorants so) and `Xerox/Highlight`, red on
+/// a printer that shows any color.
 pub fn named(name: &str) -> Option<Constant> {
     let solid = |rgb: [f64; 3]| match rgb {
         [0.0, 0.0, 0.0] => Constant::Gray(1.0),
         [1.0, 1.0, 1.0] => Constant::Gray(0.0),
-        rgb => Constant::Chromatic { rgb, highlight: None },
+        rgb => Constant::Rgb(rgb),
     };
     if name == "xerox/highlight" {
-        return Some(highlight());
+        return Some(solid([1.0, 0.0, 0.0]));
     }
     let leaf = name.strip_prefix("xerox/solid/").or_else(|| name.strip_prefix("xerox/simple/"))?;
     Some(solid(match leaf {
@@ -211,7 +162,7 @@ pub enum ColorOp {
     Rgb { white: f64, black: f64, map: Encoding },
     Yes { white: f64, black: f64, neutral: f64, range: f64, map: Encoding },
     Cielab { white: f64, black: f64, neutral: f64, range: f64, map: Encoding },
-    Highlight { white: f64, black: f64, map: Encoding, base: [f64; 3], highlight: [f64; 3], pass: bool },
+    Highlight { white: f64, black: f64, map: Encoding, base: [f64; 3], highlight: [f64; 3] },
     /// Inks laid down by reflectance (the only signal type Cedar prints).
     Process { su: f64, sz: f64, map: Encoding, inks: Vec<[f64; 3]> },
 }
@@ -246,7 +197,7 @@ fn constant(v: Option<&Value>) -> Result<Constant, String> {
     match v {
         Some(Value::Color(c)) => match &**c {
             Color::Constant(k) => Ok(k.clone()),
-            _ => Err("a color model parameter that should be a constant color is sampled".into()),
+            Color::Sampled { .. } => Err("a color model parameter that should be a constant color is sampled".into()),
         },
         _ => Err("a color model parameter that should be a color is not".into()),
     }
@@ -287,11 +238,7 @@ pub fn make(model: Model, p: &[Value]) -> Result<ColorOp, String> {
         Model::HighlightLinear => {
             let base = constant(p.get(3))?.rgb();
             let hl = constant(p.get(4))?.rgb();
-            // ExtraNewColorOperatorHighlight: highlight coordinates pass
-            // through only on a near-white base with a highlight that is
-            // neither near white nor near black.
-            let pass = base.iter().all(|&c| c >= 0.9) && (0.05..=0.95).contains(&intensity(hl));
-            ColorOp::Highlight { white: num(p.first())?, black: num(p.get(1))?, map: encoding(p.get(2), 2)?, base, highlight: hl, pass }
+            ColorOp::Highlight { white: num(p.first())?, black: num(p.get(1))?, map: encoding(p.get(2), 2)?, base, highlight: hl }
         }
         // [su, sz, map, signalType, signalNames, deviceProps].
         Model::Process => {
@@ -350,7 +297,7 @@ fn cie_g(ft: f64) -> f64 {
 }
 
 fn chromatic(rgb: [f64; 3]) -> Constant {
-    Constant::Chromatic { rgb: rgb.map(clip01), highlight: None }
+    Constant::Rgb(rgb.map(clip01))
 }
 
 impl ColorOp {
@@ -399,11 +346,10 @@ impl ColorOp {
                 let xyz = [cie_g(a / 500.0 + fy) * XN, cie_g(fy), cie_g(fy - b / 200.0) * ZN];
                 chromatic(mul3(&RGB_FROM_XYZ, xyz))
             }
-            ColorOp::Highlight { white, black, map, base, highlight, pass } => {
+            ColorOp::Highlight { white, black, map, base, highlight } => {
                 let b = ratio(map.apply(0, at(0)), *black, *white);
                 let h = ratio(map.apply(1, at(1)), *black, *white);
-                let rgb = [0, 1, 2].map(|i| clip01(b * base[i] + h * highlight[i]));
-                Constant::Chromatic { rgb, highlight: pass.then_some([b, h]) }
+                chromatic([0, 1, 2].map(|i| b * base[i] + h * highlight[i]))
             }
             ColorOp::Process { su, sz, map, inks } => {
                 let mut rgb = [1.0; 3];
@@ -423,29 +369,17 @@ impl ColorOp {
 mod tests {
     use super::*;
 
-    fn red() -> Ink {
-        Ink::new([1.0, 0.0, 0.0])
+    #[test]
+    fn a_highlight_color_is_its_base_and_highlight_in_their_amounts() {
+        let op = ColorOp::Highlight { white: 100.0, black: 0.0, map: Encoding::default(), base: [1.0; 3], highlight: [1.0, 0.0, 0.0] };
+        let [r, g, b] = op.apply(&[20.0, 30.0]).rgb();
+        assert!((r - 0.5).abs() < 1e-9 && (g - 0.2).abs() < 1e-9 && (b - 0.2).abs() < 1e-9, "{r} {g} {b}");
     }
 
     #[test]
-    fn a_gray_is_black_toner_alone() {
-        assert_eq!(toners(&Constant::Gray(0.4), &red()), (0.4, 0.0));
-    }
-
-    #[test]
-    fn a_color_of_the_highlight_hue_prints_in_highlight_toner_and_its_complement_in_black() {
-        let (k, h) = toners(&chromatic([1.0, 0.0, 0.0]), &red());
-        assert!(h > 0.95 && k < 0.05, "red on red toner: {k} {h}");
-        let (k, h) = toners(&chromatic([0.0, 1.0, 1.0]), &red());
-        assert!(h == 0.0 && k > 0.2, "cyan on red toner: {k} {h}");
-    }
-
-    #[test]
-    fn highlight_coordinates_on_a_white_base_pass_straight_through() {
-        let op = ColorOp::Highlight { white: 100.0, black: 0.0, map: Encoding::default(), base: [1.0; 3], highlight: [1.0, 0.0, 0.0], pass: true };
-        let c = op.apply(&[20.0, 30.0]);
-        let (k, h) = toners(&c, &Ink::new([0.0, 0.0, 1.0]));
-        assert!((k - 0.5).abs() < 1e-9 && (h - 0.3).abs() < 1e-9, "{k} {h}");
+    fn a_page_keeps_half_the_light_as_the_srgb_value_that_gives_half_the_light() {
+        assert_eq!(srgb([0.0, 0.5, 1.0]), [0, 188, 255]);
+        assert_eq!(srgb([-1.0, f64::NAN, 9.0]), [0, 0, 255]);
     }
 
     #[test]
@@ -468,7 +402,7 @@ mod tests {
     fn named_colors_are_found_and_black_and_white_stay_gray() {
         assert_eq!(named("xerox/solid/black"), Some(Constant::Gray(1.0)));
         assert_eq!(named("xerox/simple/red").map(|c| c.rgb()), Some([1.0, 0.0, 0.0]));
-        assert!(matches!(named("xerox/highlight"), Some(Constant::Chromatic { highlight: Some(_), .. })));
+        assert_eq!(named("xerox/highlight"), Some(Constant::Rgb([1.0, 0.0, 0.0])));
         assert_eq!(named("xerox/solid/mauve"), None);
     }
 }

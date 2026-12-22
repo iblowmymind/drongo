@@ -1,6 +1,5 @@
 //! A small PDF writer for print jobs: raster pages become 1-bit images,
-//! highlight color pages 2-bit images of white, black and the highlight
-//! toner's color, text pages use the standard Courier font (no embedding
+//! color pages 24-bit images, text pages use the standard Courier font (no embedding
 //! needed).
 
 use super::{Job, Page};
@@ -29,7 +28,7 @@ impl Writer {
     }
 }
 
-fn deflate(data: &[u8]) -> Vec<u8> {
+pub fn deflate(data: &[u8]) -> Vec<u8> {
     miniz_oxide::deflate::compress_to_vec_zlib(data, 6)
 }
 
@@ -51,6 +50,12 @@ fn pdf_string(s: &str) -> String {
     o
 }
 
+/// Draws a page's image at the top left of a sheet `sheet` points high.
+fn image(width: u32, height: u32, dpi: f32, sheet: f32) -> String {
+    let (w, h) = (width as f32 * 72.0 / dpi, height as f32 * 72.0 / dpi);
+    format!("q {w:.3} 0 0 {h:.3} 0 {:.3} cm /Im1 Do Q", sheet - h)
+}
+
 /// The PDF for `job`.
 pub fn write(job: &Job) -> Vec<u8> {
     let mut w = Writer { out: b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n".to_vec(), offsets: vec![0] };
@@ -70,46 +75,18 @@ pub fn write(job: &Job) -> Vec<u8> {
         let mut resources = format!("/Font << /F1 3 0 R /F2 {bold_id} 0 R >>");
         let content = match page {
             Page::Raster { width, height, dpi, bits } => {
-                let (sw, sh) = (*width as f32 * 72.0 / dpi, *height as f32 * 72.0 / dpi);
-                // Top-left aligned on the sheet.
-                let y = ph - sh;
                 w.stream(
                     iid,
                     &format!("/Type /XObject /Subtype /Image /Width {width} /Height {height} /BitsPerComponent 1 /ColorSpace /DeviceGray /Decode [1 0] /Filter /FlateDecode"),
                     &deflate(bits),
                 );
                 resources.push_str(&format!(" /XObject << /Im1 {iid} 0 R >>"));
-                format!("q {sw:.3} 0 0 {sh:.3} 0 {y:.3} cm /Im1 Do Q")
+                image(*width, *height, *dpi, ph)
             }
-            Page::Highlight { width, height, dpi, black, highlight, ink } => {
-                let (sw, sh) = (*width as f32 * 72.0 / dpi, *height as f32 * 72.0 / dpi);
-                let y = ph - sh;
-                // Two bits a dot, from the left: 0 white, 1 highlight,
-                // 2 black.
-                let row = (*width as usize).div_ceil(8);
-                let out_row = (*width as usize).div_ceil(4);
-                let mut px = vec![0u8; out_row * *height as usize];
-                for yy in 0..*height as usize {
-                    for x in 0..*width as usize {
-                        let (i, bit) = (yy * row + x / 8, 0x80 >> (x % 8));
-                        let v = if black.get(i).is_some_and(|b| b & bit != 0) {
-                            2
-                        } else if highlight.get(i).is_some_and(|h| h & bit != 0) {
-                            1
-                        } else {
-                            0
-                        };
-                        px[yy * out_row + x / 4] |= v << (6 - 2 * (x % 4));
-                    }
-                }
-                let [r, g, b] = ink;
-                w.stream(
-                    iid,
-                    &format!("/Type /XObject /Subtype /Image /Width {width} /Height {height} /BitsPerComponent 2 /ColorSpace [/Indexed /DeviceRGB 2 <FFFFFF{r:02X}{g:02X}{b:02X}000000>] /Filter /FlateDecode"),
-                    &deflate(&px),
-                );
+            Page::Color { width, height, dpi, rgb } => {
+                w.stream(iid, &format!("/Type /XObject /Subtype /Image /Width {width} /Height {height} /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /FlateDecode"), rgb);
                 resources.push_str(&format!(" /XObject << /Im1 {iid} 0 R >>"));
-                format!("q {sw:.3} 0 0 {sh:.3} 0 {y:.3} cm /Im1 Do Q")
+                image(*width, *height, *dpi, ph)
             }
             Page::Glyphs { glyphs } => {
                 let mut s = String::from("BT\n");
@@ -197,16 +174,11 @@ mod tests {
     }
 
     #[test]
-    fn a_highlight_page_is_an_image_of_white_black_and_the_highlight_color() {
-        // Dot 0 black, dot 1 highlight, the rest white.
-        let job = Job { title: "t".into(), paper: Paper::LETTER, pages: vec![Page::Highlight { width: 8, height: 1, dpi: 300.0, black: vec![0x80], highlight: vec![0x40], ink: [255, 0, 0] }] };
+    fn a_color_page_is_an_image_of_its_dots() {
+        let rgb = super::deflate(&[255, 0, 0, 0, 128, 0]);
+        let job = Job { title: "t".into(), paper: Paper::LETTER, pages: vec![Page::Color { width: 2, height: 1, dpi: 300.0, rgb: rgb.clone() }] };
         let pdf = job.to_pdf();
-        let s = String::from_utf8_lossy(&pdf);
-        assert!(s.contains("/BitsPerComponent 2 /ColorSpace [/Indexed /DeviceRGB 2 <FFFFFFFF0000000000>]"));
-        let find = |from: usize, what: &[u8]| from + pdf[from..].windows(what.len()).position(|w| w == what).unwrap();
-        let data_at = find(find(0, b"/Indexed"), b"stream\n") + "stream\n".len();
-        let end = find(data_at, b"\nendstream");
-        let px = miniz_oxide::inflate::decompress_to_vec_zlib(&pdf[data_at..end]).unwrap();
-        assert_eq!(px, [0b1001_0000, 0]);
+        assert!(String::from_utf8_lossy(&pdf).contains("/Width 2 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceRGB"));
+        assert!(pdf.windows(rgb.len()).any(|w| w == rgb));
     }
 }

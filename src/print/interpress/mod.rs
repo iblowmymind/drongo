@@ -1,6 +1,6 @@
 //! An Interpress printer: masters in the Xerox encoding (Interpress 2.1
-//! and 3.0, XSIS 048404 and XNSS 048601) imaged onto 1-bit pages at the
-//! printer's resolution.
+//! and 3.0, XSIS 048404 and XNSS 048601) imaged onto black or full color
+//! pages at the printer's resolution.
 //!
 //! The base language runs in full: literals, vectors and property
 //! vectors, frames, composed operators, the stack and control operators,
@@ -9,7 +9,8 @@
 //! imager has the current transformation and position, constant and
 //! sampled color, outlines and strokes (lines, cubic, conic and arc
 //! curves), rectangles, trapezoids, underlines, pixel arrays (packed),
-//! clipping to rectangles, and characters from three kinds of font:
+//! spacing correction,
+//! clipping to any outline, and characters from three kinds of font:
 //!
 //! * Interpress 3.0 FontDescriptions (characterMasks, characterMetrics,
 //!   transformation, substituteIndex), made by MAKEFONT or installed;
@@ -25,13 +26,16 @@
 
 pub mod color;
 pub mod font;
+pub mod path;
 pub mod printer_font;
 pub mod raster;
 pub mod writer;
 
 use font::{Face, FontLibrary};
-use color::{ColorOp, Constant, Ink};
-use raster::{Clip, Paint, Pixels, Raster, TonerPixels};
+use color::{ColorOp, Constant};
+use path::{End, Joint, Pen, Trajectory};
+use raster::{Clip, Colors, Paint, Pixel, Pixels, Raster};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 /// The printer's resolution, dots per inch.
@@ -44,8 +48,6 @@ const MAX_DEPTH: usize = 256;
 const MAX_VECTOR: usize = 16 << 20;
 const MAX_PAGES: usize = crate::print::MAX_JOB_PAGES;
 const TOP_FRAME: usize = 50;
-/// Segments a curve is drawn with.
-const CURVE_STEPS: usize = 16;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Error {
@@ -91,12 +93,6 @@ impl Medium {
     pub const LETTER: Medium = Medium { width: 0.2159, height: 0.2794 };
     pub const LEGAL: Medium = Medium { width: 0.2159, height: 0.3556 };
     pub const A4: Medium = Medium { width: 0.210, height: 0.297 };
-}
-
-/// What a master made: its pages and what the printer had to approximate.
-pub struct Rendered {
-    pub pages: Vec<Raster>,
-    pub warnings: Vec<String>,
 }
 
 /// A transformation: (x, y) goes to (a x + b y + c, d x + e y + f).
@@ -174,43 +170,37 @@ impl PixelArray {
         self.samples.get(j).copied().unwrap_or(0)
     }
 
-    /// Each pixel as black and highlight toner, through `op`.
-    fn toners(&self, op: &ColorOp, ink: &Ink) -> TonerPixels {
-        let n = op.samples();
-        let mut toners = Vec::with_capacity(self.x_pixels * self.y_pixels);
-        let mut s = vec![0.0; n];
+    /// Each pixel as the color `ink` makes of its samples, asked once for
+    /// each different pixel.
+    fn colors(&self, mut ink: impl FnMut(&[u16]) -> Result<Pixel>) -> Result<Pixels> {
+        let mut known: HashMap<Vec<u16>, Pixel> = HashMap::new();
+        let mut pixels = Vec::with_capacity(self.x_pixels * self.y_pixels);
+        let mut samples = vec![0; self.per_pixel];
         for x in 0..self.x_pixels {
             for y in 0..self.y_pixels {
-                for (i, v) in s.iter_mut().enumerate() {
-                    *v = f64::from(self.sample(x, y, i.min(self.per_pixel.saturating_sub(1))));
+                for (i, v) in samples.iter_mut().enumerate() {
+                    *v = self.sample(x, y, i);
                 }
-                let (k, h) = color::toners(&op.apply(&s), ink);
-                toners.push([(k * 255.0).round() as u8, (h * 255.0).round() as u8]);
+                pixels.push(match known.get(&samples) {
+                    Some(p) => *p,
+                    None => {
+                        let p = ink(&samples)?;
+                        known.insert(samples.clone(), p);
+                        p
+                    }
+                });
             }
         }
-        TonerPixels { x_pixels: self.x_pixels, y_pixels: self.y_pixels, toners }
-    }
-
-    /// Its first sample of each pixel, for a mask or a black.
-    fn plane(&self) -> Pixels {
-        let mut samples = Vec::with_capacity(self.x_pixels * self.y_pixels);
-        for x in 0..self.x_pixels {
-            for y in 0..self.y_pixels {
-                samples.push(self.sample(x, y, 0));
-            }
-        }
-        Pixels { x_pixels: self.x_pixels, y_pixels: self.y_pixels, max: self.max.first().copied().unwrap_or(1.0), samples }
+        Ok(Pixels { x_pixels: self.x_pixels, y_pixels: self.y_pixels, pixels })
     }
 }
 
 #[derive(Clone, Debug)]
 pub enum Color {
     Constant(Constant),
-    /// MAKESAMPLEDBLACK: `um` takes the pixel array to device coordinates.
-    SampledBlack { pa: Rc<PixelArray>, um: Tf, clear: bool },
-    /// MAKESAMPLEDCOLOR with a color operator the printer has: each pixel
-    /// is the color `op` makes of its samples.
-    Sampled { pa: Rc<PixelArray>, um: Tf, op: Rc<ColorOp> },
+    /// MAKESAMPLEDBLACK and MAKESAMPLEDCOLOR: the pixels, and what takes
+    /// the pixel array's coordinates to the device's.
+    Sampled { pixels: Rc<Pixels>, to_device: Tf },
 }
 
 impl Color {
@@ -243,12 +233,9 @@ pub struct Vector {
     pub items: Vec<Value>,
 }
 
-/// A trajectory, in the coordinates it was made in.
-pub type Traj = Vec<(f64, f64)>;
-
 #[derive(Debug)]
 pub struct Outline {
-    pub trajs: Vec<Traj>,
+    pub trajs: Vec<Trajectory>,
     pub even_odd: bool,
 }
 
@@ -263,7 +250,7 @@ pub enum Value {
     Font(Rc<Font>),
     Color(Rc<Color>),
     Pixels(Rc<PixelArray>),
-    Traj(Rc<Traj>),
+    Traj(Rc<Trajectory>),
     Outline(Rc<Outline>),
     Clipper(Clip),
 }
@@ -733,8 +720,8 @@ impl Imager {
             amplify_space: 1.0,
             correct_pass: 0.0,
             correct_shrink: 0.5,
-            correct_t: (0.0, 0.0),
-            clip: Clip { x0: f64::NEG_INFINITY, y0: f64::NEG_INFINITY, x1: f64::INFINITY, y1: f64::INFINITY },
+            correct_t: (0.5, 0.5),
+            clip: Clip::NONE,
         }
     }
 
@@ -758,6 +745,19 @@ enum Item {
     Mark,
 }
 
+/// What CORRECT, CORRECTMASK and CORRECTSPACE share (Table 4.2), in device
+/// coordinates.
+#[derive(Clone, Copy, Debug, Default)]
+struct Correct {
+    /// CORRECTMASK calls still to come (counted up in the first pass).
+    masks: f64,
+    /// Adjustable space still to come, the same way.
+    sum: (f64, f64),
+    /// What is still to be taken up between masks, and in spaces.
+    mask: (f64, f64),
+    space: (f64, f64),
+}
+
 struct Interp<'a> {
     stack: Vec<Item>,
     steps: u64,
@@ -767,17 +767,13 @@ struct Interp<'a> {
     fonts: &'a FontLibrary,
     faces: font::Cache,
     warnings: Vec<String>,
-    /// A highlight color printer's highlight toner; None on a black-only
-    /// printer.
-    ink: Option<Ink>,
-    /// The last sampled color made into toner, kept for the masks that
-    /// follow with it.
-    sampled: std::cell::RefCell<Option<(Rc<Color>, Rc<TonerPixels>)>>,
+    colors: Colors,
+    correct: Correct,
 }
 
 impl<'a> Interp<'a> {
     fn new(fonts: &'a FontLibrary) -> Interp<'a> {
-        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), ink: None, sampled: Default::default() }
+        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), colors: Colors::Black, correct: Correct::default() }
     }
 
     fn warn(&mut self, w: String) {
@@ -834,7 +830,7 @@ impl<'a> Interp<'a> {
         }
     }
 
-    fn traj(&mut self) -> Result<Rc<Traj>> {
+    fn traj(&mut self) -> Result<Rc<Trajectory>> {
         match self.pop()? {
             Value::Traj(t) => Ok(t),
             v => master(format!("expected a trajectory, found {}", kind(&v))),
@@ -909,7 +905,88 @@ impl<'a> Interp<'a> {
                 self.pop()?;
                 self.run(b, frame)
             }
-            _ => self.run(b, frame), // CORRECT: the body, without correction.
+            _ => self.correct(b, frame),
+        }
+    }
+
+    /// CORRECT: the body once without its image, to see where it ends, then
+    /// again with its spaces, and if they do not suffice the gaps between
+    /// its masks, adjusted to end at the measure (§4.10.1).
+    fn correct(&mut self, b: &Rc<Body>, frame: &mut Vec<Value>) -> Result<()> {
+        let length = |p: (f64, f64)| p.0.hypot(p.1);
+        let start = (self.st.cpx, self.st.cpy);
+        let no_image = self.st.no_image;
+        self.st.no_image = 1.0;
+        self.correct = Correct::default();
+        self.pass(1.0, b, frame)?;
+        self.st.no_image = no_image;
+        let measure = (self.st.correct_mx, self.st.correct_my);
+        let target = (start.0 + measure.0, start.1 + measure.1);
+        let end = (self.st.cpx, self.st.cpy);
+        let short = (target.0 - end.0, target.1 - end.1);
+        (self.st.cpx, self.st.cpy) = start;
+        if measure == (0.0, 0.0) || length(short) <= length(self.st.correct_t) {
+            return self.pass(0.0, b, frame);
+        }
+        let c = &mut self.correct;
+        c.masks -= 1.0;
+        c.space = short;
+        let shrink = self.st.correct_shrink;
+        if length(short) > shrink * length(c.sum) && length(measure) < length((end.0 - start.0, end.1 - start.1)) {
+            // The spaces give all they may; the gaps between masks the rest.
+            c.mask = (short.0 + shrink * c.sum.0, short.1 + shrink * c.sum.1);
+            c.space = (short.0 - c.mask.0, short.1 - c.mask.1);
+            if c.sum.0 == 0.0 && c.space.0 != 0.0 {
+                (c.mask.0, c.space.0) = (c.space.0, 0.0);
+            }
+            if c.sum.1 == 0.0 && c.space.1 != 0.0 {
+                (c.mask.1, c.space.1) = (c.space.1, 0.0);
+            }
+        }
+        self.pass(2.0, b, frame)?;
+        (self.st.cpx, self.st.cpy) = target;
+        Ok(())
+    }
+
+    /// One pass over CORRECT's body, the stack below it protected.
+    fn pass(&mut self, pass: f64, b: &Rc<Body>, frame: &mut Vec<Value>) -> Result<()> {
+        let before = std::mem::replace(&mut self.st.correct_pass, pass);
+        self.stack.push(Item::Mark);
+        let r = self.saved(Save::NonPersistent, |me| me.run(b, frame));
+        self.st.correct_pass = before;
+        r?;
+        match self.stack.pop() {
+            Some(Item::Mark) => Ok(()),
+            _ => master("CORRECT's body left values on the stack"),
+        }
+    }
+
+    fn correct_mask(&mut self) {
+        let c = &mut self.correct;
+        if self.st.correct_pass == 1.0 {
+            c.masks += 1.0;
+        } else if self.st.correct_pass == 2.0 && c.masks > 0.0 {
+            let by = (c.mask.0 / c.masks, c.mask.1 / c.masks);
+            c.mask = (c.mask.0 - by.0, c.mask.1 - by.1);
+            c.masks -= 1.0;
+            self.st.cpx += by.0;
+            self.st.cpy += by.1;
+        }
+    }
+
+    /// A space of (`x`, `y`) in the coordinates of `t` that may be adjusted.
+    fn correct_space(&mut self, x: f64, y: f64) {
+        let d = self.st.t.vector(x, y);
+        let c = &mut self.correct;
+        if self.st.correct_pass == 1.0 {
+            c.sum = (c.sum.0 + d.0, c.sum.1 + d.1);
+        } else if self.st.correct_pass == 2.0 {
+            let part = |d: f64, space: f64, sum: f64| if sum == 0.0 { 0.0 } else { d * space / sum };
+            let by = (part(d.0, c.space.0, c.sum.0), part(d.1, c.space.1, c.sum.1));
+            c.sum = (c.sum.0 - d.0, c.sum.1 - d.1);
+            c.space = (c.space.0 - by.0, c.space.1 - by.1);
+            self.st.cpx += by.0;
+            self.st.cpy += by.1;
         }
     }
 
@@ -1284,12 +1361,7 @@ impl<'a> Interp<'a> {
             // Color.
             MAKEGRAY | SETGRAY => {
                 let f = self.num()?.clamp(0.0, 1.0);
-                let c = Rc::new(Color::gray(f));
-                if o == MAKEGRAY {
-                    self.push(Value::Color(c))?;
-                } else {
-                    self.st.color = c;
-                }
+                self.color(o == SETGRAY, Color::gray(f))?;
             }
             FINDCOLOR => {
                 let v = self.vec()?;
@@ -1321,59 +1393,47 @@ impl<'a> Interp<'a> {
             }
             MAKESAMPLEDBLACK | SETSAMPLEDBLACK => {
                 let clear = self.num()? != 0.0;
-                let m = self.tf()?;
-                let pa = self.pixels()?;
-                let um = if o == SETSAMPLEDBLACK { m.then(&self.st.t) } else { m };
-                let c = Rc::new(Color::SampledBlack { pa, um, clear });
-                if o == MAKESAMPLEDBLACK {
-                    self.push(Value::Color(c))?;
-                } else {
-                    self.st.color = c;
-                }
+                let (pa, to_device) = self.placed(o == SETSAMPLEDBLACK)?;
+                let half = pa.max.first().map_or(1.0, |m| m / 2.0);
+                let white = if clear { Pixel::Clear } else { Pixel::of(&Constant::Gray(0.0)) };
+                let pixels = pa.colors(|s| Ok(if f64::from(s[0]) >= half && s[0] != 0 { Pixel::BLACK } else { white }))?;
+                self.color(o == SETSAMPLEDBLACK, Color::Sampled { pixels: Rc::new(pixels), to_device })?;
             }
             MAKESAMPLEDCOLOR | SETSAMPLEDCOLOR => {
-                let op = match self.pop()? {
-                    Value::Op(o) => match &*o {
-                        Operator::Color(c) => Some(c.clone()),
-                        _ => None,
-                    },
-                    _ => None,
-                };
-                let m = self.tf()?;
-                let pa = self.pixels()?;
-                let um = if o == SETSAMPLEDCOLOR { m.then(&self.st.t) } else { m };
-                let c = match op {
-                    Some(op) if self.ink.is_some() => Rc::new(Color::Sampled { pa, um, op }),
-                    _ => {
-                        self.warn("sampled color printed as black where the samples are dark".into());
-                        Rc::new(Color::SampledBlack { pa, um, clear: false })
+                let color = self.operator()?;
+                let (pa, to_device) = self.placed(o == SETSAMPLEDCOLOR)?;
+                let pixels = pa.colors(|s| {
+                    self.step()?;
+                    self.push(vector(s.iter().map(|&n| Value::Num(f64::from(n))).collect()))?;
+                    self.call(&color, Save::All)?;
+                    match self.pop()? {
+                        Value::Color(c) => match &*c {
+                            Color::Constant(c) => Ok(Pixel::of(c)),
+                            Color::Sampled { .. } => master("a color operator that makes a sampled color"),
+                        },
+                        v => master(format!("a color operator that makes {}", kind(&v))),
                     }
-                };
-                if o == MAKESAMPLEDCOLOR {
-                    self.push(Value::Color(c))?;
-                } else {
-                    self.st.color = c;
-                }
+                })?;
+                self.color(o == SETSAMPLEDCOLOR, Color::Sampled { pixels: Rc::new(pixels), to_device })?;
             }
             // Trajectories and outlines.
             MOVETO => {
                 let y = self.num()?;
                 let x = self.num()?;
-                self.push(Value::Traj(Rc::new(vec![(x, y)])))?;
+                self.push(Value::Traj(Rc::new(Trajectory::at((x, y)))))?;
             }
-            LINETO | LINETOX | LINETOY => {
-                let (x, y) = match o {
-                    LINETO => {
-                        let y = self.num()?;
-                        (self.num()?, y)
-                    }
-                    LINETOX => (self.num()?, f64::NAN),
-                    _ => (f64::NAN, self.num()?),
-                };
-                let t = self.traj()?;
-                let last = *t.last().unwrap_or(&(0.0, 0.0));
-                let p = (if x.is_nan() { last.0 } else { x }, if y.is_nan() { last.1 } else { y });
-                self.extend(&t, std::iter::once(p))?;
+            LINETO => {
+                let y = self.num()?;
+                let x = self.num()?;
+                self.extend(|t| t.line_to((x, y)))?;
+            }
+            LINETOX => {
+                let x = self.num()?;
+                self.extend(|t| t.line_to((x, t.last().1)))?;
+            }
+            LINETOY => {
+                let y = self.num()?;
+                self.extend(|t| t.line_to((t.last().0, y)))?;
             }
             CURVETO => {
                 let y3 = self.num()?;
@@ -1382,15 +1442,7 @@ impl<'a> Interp<'a> {
                 let x2 = self.num()?;
                 let y1 = self.num()?;
                 let x1 = self.num()?;
-                let t = self.traj()?;
-                let p0 = *t.last().unwrap_or(&(0.0, 0.0));
-                let pts = (1..=CURVE_STEPS).map(|i| {
-                    let s = i as f64 / CURVE_STEPS as f64;
-                    let u = 1.0 - s;
-                    let (a, b, c, d) = (u * u * u, 3.0 * u * u * s, 3.0 * u * s * s, s * s * s);
-                    (a * p0.0 + b * x1 + c * x2 + d * x3, a * p0.1 + b * y1 + c * y2 + d * y3)
-                });
-                self.extend(&t, pts)?;
+                self.extend(|t| t.curve_to((x1, y1), (x2, y2), (x3, y3)))?;
             }
             CONICTO => {
                 let s = self.num()?;
@@ -1398,28 +1450,14 @@ impl<'a> Interp<'a> {
                 let x2 = self.num()?;
                 let y1 = self.num()?;
                 let x1 = self.num()?;
-                let t = self.traj()?;
-                let p0 = *t.last().unwrap_or(&(0.0, 0.0));
-                // A rational quadratic whose middle weight w makes the
-                // curve pass s of the way from the chord's middle to p1.
-                let w = if s < 1.0 { s / (1.0 - s) } else { 1e6 };
-                let pts = (1..=CURVE_STEPS).map(|i| {
-                    let u = i as f64 / CURVE_STEPS as f64;
-                    let (a, b, c) = ((1.0 - u) * (1.0 - u), 2.0 * u * (1.0 - u) * w, u * u);
-                    let d = a + b + c;
-                    ((a * p0.0 + b * x1 + c * x2) / d, (a * p0.1 + b * y1 + c * y2) / d)
-                });
-                self.extend(&t, pts)?;
+                self.extend(|t| t.conic_to((x1, y1), (x2, y2), s))?;
             }
             ARCTO => {
                 let y2 = self.num()?;
                 let x2 = self.num()?;
                 let y1 = self.num()?;
                 let x1 = self.num()?;
-                let t = self.traj()?;
-                let p0 = *t.last().unwrap_or(&(0.0, 0.0));
-                let pts = arc(p0, (x1, y1), (x2, y2));
-                self.extend(&t, pts.into_iter())?;
+                self.extend(|t| t.arc_to((x1, y1), (x2, y2)))?;
             }
             MAKEOUTLINE | MAKEOUTLINEODD => {
                 let n = self.card()?;
@@ -1430,16 +1468,14 @@ impl<'a> Interp<'a> {
             // Masks.
             MASKFILL => {
                 let ol = self.outline()?;
-                let polys: Vec<Vec<(f64, f64)>> = ol.trajs.iter().map(|t| t.iter().map(|&(x, y)| self.st.t.point(x, y)).collect()).collect();
-                self.paint(&polys, ol.even_odd);
+                self.paint(&self.on_page(&ol), ol.even_odd);
             }
             MASKRECTANGLE => {
                 let h = self.num()?;
                 let w = self.num()?;
                 let y = self.num()?;
                 let x = self.num()?;
-                let p = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)];
-                self.paint_master(&p);
+                self.rectangle((x, y), w, h);
             }
             MASKTRAPEZOIDX => {
                 let x4 = self.num()?;
@@ -1468,12 +1504,17 @@ impl<'a> Interp<'a> {
                 let dy = self.num()?;
                 let (x, y) = self.cp()?;
                 let x0 = self.st.underline_start;
-                let p = [(x0, y - dy - h), (x, y - dy - h), (x, y - dy), (x0, y - dy)];
-                self.paint_master(&p);
+                // Its corner on a whole dot, as TRANS puts it.
+                let corner = self.st.t.point(x0, y - dy - h);
+                self.saved(Save::NonPersistent, |me| {
+                    (me.st.t.c, me.st.t.f) = (corner.0.round(), corner.1.round());
+                    me.rectangle((0.0, 0.0), x - x0, h);
+                    Ok(())
+                })?;
             }
             MASKSTROKE | MASKSTROKECLOSED => {
                 let t = self.traj()?;
-                self.stroke(&t, o == MASKSTROKECLOSED);
+                self.stroke(&t.flat(&self.st.t), o == MASKSTROKECLOSED);
             }
             MASKVECTOR => {
                 let y2 = self.num()?;
@@ -1488,7 +1529,7 @@ impl<'a> Interp<'a> {
                 let pattern = self.vec()?;
                 let t = self.traj()?;
                 let pat: Vec<f64> = pattern.items.iter().map(|v| if let Value::Num(n) = v { n.abs() } else { 0.0 }).collect();
-                for piece in dashes(&t, &pat, offset, length) {
+                for piece in path::dashes(&t.flat(&self.st.t), &pat, offset, length) {
                     self.stroke(&piece, false);
                 }
             }
@@ -1501,13 +1542,11 @@ impl<'a> Interp<'a> {
                 let w = self.num()?;
                 let y = self.num()?;
                 let x = self.num()?;
-                self.clip(&[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]);
+                self.clip(&Outline { trajs: vec![Trajectory::lines(&[(x, y), (x + w, y), (x + w, y + h), (x, y + h)])], even_odd: false });
             }
             CLIPOUTLINE => {
                 let ol = self.outline()?;
-                let pts: Vec<(f64, f64)> = ol.trajs.iter().flatten().copied().collect();
-                self.warn("clipping to an outline approximated by its bounds".into());
-                self.clip(&pts);
+                self.clip(&ol);
             }
             // Fonts and characters.
             FINDFONT => {
@@ -1576,15 +1615,26 @@ impl<'a> Interp<'a> {
                 }
                 self.push(Value::Vec(fd))?;
             }
-            // Spacing correction is not done: the master's positions stand.
-            CORRECTMASK => {}
-            CORRECTSPACE | SETCORRECTMEASURE | SETCORRECTTOLERANCE => {
-                self.num()?;
-                self.num()?;
+            CORRECTMASK => self.correct_mask(),
+            CORRECTSPACE => {
+                let y = self.num()?;
+                let x = self.num()?;
+                self.correct_space(x, y);
+            }
+            SETCORRECTMEASURE => {
+                let y = self.num()?;
+                let x = self.num()?;
+                (self.st.correct_mx, self.st.correct_my) = self.st.t.vector(x, y);
+            }
+            SETCORRECTTOLERANCE => {
+                let y = self.num()?;
+                let x = self.num()?;
+                self.st.correct_t = self.st.t.vector(x, y);
             }
             SPACE => {
                 let x = self.num()?;
                 self.rel(x, 0.0);
+                self.correct_space(x, 0.0);
             }
             _ => return master(format!("unknown operator {o}")),
         }
@@ -1604,13 +1654,33 @@ impl<'a> Interp<'a> {
         Ok(v)
     }
 
-    fn extend(&mut self, t: &Traj, pts: impl Iterator<Item = (f64, f64)>) -> Result<()> {
-        let mut t = t.clone();
-        t.extend(pts);
-        if t.len() > raster::MAX_EDGES {
+    /// Add to the trajectory on the stack.
+    fn extend(&mut self, add: impl FnOnce(&mut Trajectory)) -> Result<()> {
+        let mut t = Rc::unwrap_or_clone(self.traj()?);
+        add(&mut t);
+        if t.segment_count() > raster::MAX_EDGES {
             return Err(Error::Limit("trajectory"));
         }
         self.push(Value::Traj(Rc::new(t)))
+    }
+
+    /// A pixel array and where its color lies: the transformation on the
+    /// stack, followed by the current one for SETSAMPLED.
+    fn placed(&mut self, set: bool) -> Result<(Rc<PixelArray>, Tf)> {
+        let m = self.tf()?;
+        let pa = self.pixels()?;
+        let um = if set { m.then(&self.st.t) } else { m };
+        let to_device = pa.m.then(&um);
+        Ok((pa, to_device))
+    }
+
+    /// Make `c` the current color, or leave it on the stack.
+    fn color(&mut self, set: bool, c: Color) -> Result<()> {
+        if set {
+            self.st.color = Rc::new(c);
+            return Ok(());
+        }
+        self.push(Value::Color(Rc::new(c)))
     }
 
     fn rel(&mut self, x: f64, y: f64) {
@@ -1657,7 +1727,7 @@ impl<'a> Interp<'a> {
             21 => n(s.correct_t.0),
             22 => n(s.correct_t.1),
             23 => n(s.stroke_joint),
-            24 => Value::Clipper(s.clip),
+            24 => Value::Clipper(s.clip.clone()),
             _ => return master(format!("no imager variable {j}")),
         })
     }
@@ -1704,40 +1774,21 @@ impl<'a> Interp<'a> {
     }
 
     fn paint_now(&self) -> Option<Paint> {
-        let inverse = |pa: &PixelArray, um: &Tf| {
-            let t = pa.m.then(um).inverse().unwrap_or(Tf::IDENTITY);
-            [t.a, t.b, t.c, t.d, t.e, t.f]
-        };
-        (self.st.no_image == 0.0 && self.page.is_some()).then(|| match (&*self.st.color, &self.ink) {
-            (Color::Constant(Constant::Gray(g)), _) => Paint::Gray(*g),
-            (Color::Constant(c), None) => Paint::Gray(c.gray()),
-            (Color::Constant(c), Some(ink)) => {
-                let (black, highlight) = color::toners(c, ink);
-                Paint::Toners { black, highlight }
+        if self.st.no_image != 0.0 || self.page.is_none() {
+            return None;
+        }
+        match &*self.st.color {
+            Color::Constant(c) => Some(Paint::Constant(Pixel::of(c))),
+            Color::Sampled { pixels, to_device } => {
+                let t = to_device.inverse()?;
+                Some(Paint::Sampled { pixels: pixels.clone(), inverse: [t.a, t.b, t.c, t.d, t.e, t.f] })
             }
-            (Color::SampledBlack { pa, um, clear }, _) => Paint::Sampled { pixels: Rc::new(pa.plane()), inverse: inverse(pa, um), clear: *clear },
-            (Color::Sampled { pa, um, .. }, None) => Paint::Sampled { pixels: Rc::new(pa.plane()), inverse: inverse(pa, um), clear: false },
-            (Color::Sampled { pa, um, op }, Some(ink)) => {
-                let mut cache = self.sampled.borrow_mut();
-                let pixels = match &*cache {
-                    Some((c, p)) if Rc::ptr_eq(c, &self.st.color) => p.clone(),
-                    _ => {
-                        let p = Rc::new(pa.toners(op, ink));
-                        *cache = Some((self.st.color.clone(), p.clone()));
-                        p
-                    }
-                };
-                Paint::SampledToners { pixels, inverse: inverse(pa, um) }
-            }
-        })
+        }
     }
 
     fn paint(&mut self, polys: &[Vec<(f64, f64)>], even_odd: bool) {
-        if let Some(p) = self.paint_now() {
-            let clip = self.st.clip;
-            if let Some(page) = self.page.as_mut() {
-                page.fill(polys, even_odd, &p, clip);
-            }
+        if let (Some(paint), Some(page)) = (self.paint_now(), self.page.as_mut()) {
+            page.fill(polys, even_odd, &paint, &self.st.clip);
         }
     }
 
@@ -1746,98 +1797,52 @@ impl<'a> Interp<'a> {
         self.paint(&[poly], false);
     }
 
-    fn stroke(&mut self, t: &[(f64, f64)], closed: bool) {
-        let w = self.st.stroke_width.max(0.0);
-        let mut pts: Vec<(f64, f64)> = t.to_vec();
-        if closed && pts.len() > 2 {
-            pts.push(pts[0]);
+    /// An upright rectangle has at least a dot each way, wherever it falls:
+    /// a rule thinner than a dot must not vanish between two rows.
+    fn rectangle(&mut self, (x, y): (f64, f64), w: f64, h: f64) {
+        let mut p = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)].map(|(x, y)| self.st.t.point(x, y)).to_vec();
+        if w != 0.0 && h != 0.0 && raster::is_upright_rectangle(&p) {
+            let a_dot = |a: f64, b: f64| {
+                let (lo, hi) = (a.min(b), a.max(b));
+                if (lo - 0.5).ceil() + 0.5 < hi {
+                    return (lo, hi);
+                }
+                let at = f64::midpoint(lo, hi).floor();
+                (at, at + 1.0)
+            };
+            let ((x0, x1), (y0, y1)) = (a_dot(p[0].0, p[2].0), a_dot(p[0].1, p[2].1));
+            p = vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)];
         }
-        let mut polys = Vec::new();
-        let half = w / 2.0;
-        let n = pts.len();
-        for i in 0..n.saturating_sub(1) {
-            let (a, b) = (pts[i], pts[i + 1]);
-            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-            let len = (dx * dx + dy * dy).sqrt();
-            if len == 0.0 {
-                continue;
-            }
-            let (ux, uy) = (dx / len * half, dy / len * half);
-            // Square ends (0) reach half the width past each end point.
-            let ext = |first: bool| -> f64 { if (first && i == 0 || !first && i + 2 == n) && !closed && self.st.stroke_end == 0.0 { 1.0 } else { 0.0 } };
-            let (a, b) = ((a.0 - ux * ext(true), a.1 - uy * ext(true)), (b.0 + ux * ext(false), b.1 + uy * ext(false)));
-            let quad = [(a.0 - uy, a.1 + ux), (b.0 - uy, b.1 + ux), (b.0 + uy, b.1 - ux), (a.0 + uy, a.1 - ux)];
-            polys.push(quad.iter().map(|&(x, y)| self.st.t.point(x, y)).collect::<Vec<_>>());
-        }
-        // Joints and round ends: a disc at each point the stroke turns.
-        for (i, &(x, y)) in pts.iter().enumerate() {
-            let end = !closed && (i == 0 || i + 1 == n);
-            if (end && self.st.stroke_end == 2.0) || (!end && n > 2) {
-                let disc: Vec<(f64, f64)> = (0..12).map(|k| {
-                    let a = k as f64 * std::f64::consts::PI / 6.0;
-                    self.st.t.point(x + half * a.cos(), y + half * a.sin())
-                }).collect();
-                polys.push(disc);
-            }
-        }
-        // A hairline (width 0) is a line one dot wide.
-        if w == 0.0 {
-            for i in 0..n.saturating_sub(1) {
-                let (a, b) = (self.st.t.point(pts[i].0, pts[i].1), self.st.t.point(pts[i + 1].0, pts[i + 1].1));
-                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-                let len = (dx * dx + dy * dy).sqrt().max(1e-9);
-                let (ux, uy) = (dx / len * 0.5, dy / len * 0.5);
-                polys.push(vec![(a.0 - uy - ux, a.1 + ux - uy), (b.0 - uy + ux, b.1 + ux + uy), (b.0 + uy + ux, b.1 - ux + uy), (a.0 + uy - ux, a.1 - ux - uy)]);
-            }
-        }
-        for p in polys {
-            self.paint(&[p], false);
-        }
+        self.paint(&[p], false);
+    }
+
+    /// An outline's polygons in device coordinates.
+    fn on_page(&self, ol: &Outline) -> Vec<Vec<(f64, f64)>> {
+        let t = &self.st.t;
+        ol.trajs.iter().map(|j| j.flat(t).into_iter().map(|(x, y)| t.point(x, y)).collect()).collect()
+    }
+
+    fn stroke(&mut self, points: &[(f64, f64)], closed: bool) {
+        let pen = Pen { width: self.st.stroke_width, end: End::of(self.st.stroke_end), joint: Joint::of(self.st.stroke_joint) };
+        self.paint(&pen.stroke(points, closed, &self.st.t), false);
     }
 
     fn mask_pixel(&mut self, pa: &PixelArray) {
-        let Some(paint) = self.paint_now() else { return };
         let net = pa.m.then(&self.st.t);
-        let Some(inv) = net.inverse() else { return };
-        let corners = [(0.0, 0.0), (pa.x_pixels as f64, 0.0), (0.0, pa.y_pixels as f64), (pa.x_pixels as f64, pa.y_pixels as f64)].map(|(x, y)| net.point(x, y));
-        let clip = self.st.clip;
-        let Some(page) = self.page.as_mut() else { return };
-        let x0 = corners.iter().map(|p| p.0).fold(f64::INFINITY, f64::min).max(clip.x0).max(0.0).floor() as usize;
-        let x1 = corners.iter().map(|p| p.0).fold(f64::NEG_INFINITY, f64::max).min(clip.x1).min(page.width as f64).ceil().max(0.0) as usize;
-        let y0 = corners.iter().map(|p| p.1).fold(f64::INFINITY, f64::min).max(clip.y0).max(0.0).floor() as usize;
-        let y1 = corners.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max).min(clip.y1).min(page.height as f64).ceil().max(0.0) as usize;
-        let plane = pa.plane();
-        let mut polys = Vec::new();
-        for y in y0..y1 {
-            let mut run: Option<usize> = None;
-            for x in x0..=x1 {
-                let on = x < x1 && {
-                    let (px, py) = inv.point(x as f64 + 0.5, y as f64 + 0.5);
-                    plane.get(px, py).is_some_and(|s| s != 0)
-                };
-                match (on, run) {
-                    (true, None) => run = Some(x),
-                    (false, Some(s)) => {
-                        let (a, b, yy) = (s as f64, x as f64, y as f64);
-                        polys.push(vec![(a, yy), (b, yy), (b, yy + 1.0), (a, yy + 1.0)]);
-                        run = None;
-                    }
-                    _ => {}
-                }
-            }
-        }
-        for p in polys.chunks(256) {
-            page.fill(p, false, &paint, clip);
-        }
+        let (Some(paint), Some(inv), Some(page)) = (self.paint_now(), net.inverse(), self.page.as_mut()) else { return };
+        let (w, h) = (pa.x_pixels as f64, pa.y_pixels as f64);
+        let corners = [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)].map(|(x, y)| net.point(x, y));
+        page.stamp(&corners, &paint, &self.st.clip, |x, y| {
+            let (px, py) = inv.point(x, y);
+            px >= 0.0 && py >= 0.0 && px < w && py < h && pa.sample(px as usize, py as usize, 0) != 0
+        });
     }
 
-    fn clip(&mut self, pts: &[(f64, f64)]) {
-        let d: Vec<(f64, f64)> = pts.iter().map(|&(x, y)| self.st.t.point(x, y)).collect();
-        let c = &mut self.st.clip;
-        c.x0 = c.x0.max(d.iter().map(|p| p.0).fold(f64::INFINITY, f64::min));
-        c.x1 = c.x1.min(d.iter().map(|p| p.0).fold(f64::NEG_INFINITY, f64::max));
-        c.y0 = c.y0.max(d.iter().map(|p| p.1).fold(f64::INFINITY, f64::min));
-        c.y1 = c.y1.min(d.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max));
+    fn clip(&mut self, ol: &Outline) {
+        let polys = self.on_page(ol);
+        if let Some(page) = &self.page {
+            self.st.clip = self.st.clip.within(&polys, ol.even_odd, page.width, page.height);
+        }
     }
 
     /// One character of the current font at the current position.
@@ -1901,91 +1906,12 @@ fn unpack(v: &Vector) -> Result<Value> {
     Ok(vector(out))
 }
 
-/// A circular arc from p0 through p1 to p2, as points after p0.
-fn arc(p0: (f64, f64), p1: (f64, f64), p2: (f64, f64)) -> Vec<(f64, f64)> {
-    let d = 2.0 * (p0.0 * (p1.1 - p2.1) + p1.0 * (p2.1 - p0.1) + p2.0 * (p0.1 - p1.1));
-    if d.abs() < 1e-12 {
-        return vec![p1, p2];
-    }
-    let sq = |p: (f64, f64)| p.0 * p.0 + p.1 * p.1;
-    let cx = (sq(p0) * (p1.1 - p2.1) + sq(p1) * (p2.1 - p0.1) + sq(p2) * (p0.1 - p1.1)) / d;
-    let cy = (sq(p0) * (p2.0 - p1.0) + sq(p1) * (p0.0 - p2.0) + sq(p2) * (p1.0 - p0.0)) / d;
-    let r = ((p0.0 - cx).powi(2) + (p0.1 - cy).powi(2)).sqrt();
-    let ang = |p: (f64, f64)| (p.1 - cy).atan2(p.0 - cx);
-    let (a0, a1, a2) = (ang(p0), ang(p1), ang(p2));
-    let tau = std::f64::consts::TAU;
-    // Go the way round that passes through p1.
-    let ccw = |from: f64, to: f64| (to - from).rem_euclid(tau);
-    let sweep = if ccw(a0, a1) <= ccw(a0, a2) { ccw(a0, a2) } else { ccw(a0, a2) - tau };
-    (1..=CURVE_STEPS * 2).map(|i| {
-        let a = a0 + sweep * i as f64 / (CURVE_STEPS * 2) as f64;
-        (cx + r * a.cos(), cy + r * a.sin())
-    }).collect()
-}
-
-/// The dashes of a trajectory: `pattern` alternates on and off lengths,
-/// starting `offset` into it, the pattern stretched so that the whole
-/// trajectory is `length` long (0: not stretched).
-fn dashes(t: &[(f64, f64)], pattern: &[f64], offset: f64, length: f64) -> Vec<Vec<(f64, f64)>> {
-    let total: f64 = t.windows(2).map(|w| ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt()).sum();
-    let period: f64 = pattern.iter().sum();
-    if period <= 0.0 || total <= 0.0 || pattern.len() > 1000 {
-        return vec![t.to_vec()];
-    }
-    let stretch = if length > 0.0 { total / length } else { 1.0 };
-    let mut out = Vec::new();
-    let (mut k, mut left) = (0usize, 0.0);
-    // Find where in the pattern `offset` falls.
-    let mut o = offset.rem_euclid(period);
-    while o >= pattern[k] {
-        o -= pattern[k];
-        k = (k + 1) % pattern.len();
-    }
-    left += (pattern[k] - o) * stretch;
-    let mut cur: Vec<(f64, f64)> = if k % 2 == 0 { vec![t[0]] } else { Vec::new() };
-    for w in t.windows(2) {
-        let (a, b) = (w[0], w[1]);
-        let seg = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
-        let mut at = 0.0;
-        while seg - at > left && out.len() < 100_000 {
-            at += left;
-            let p = (a.0 + (b.0 - a.0) * at / seg, a.1 + (b.1 - a.1) * at / seg);
-            if k % 2 == 0 {
-                cur.push(p);
-                out.push(std::mem::take(&mut cur));
-            } else {
-                cur = vec![p];
-            }
-            k = (k + 1) % pattern.len();
-            left = pattern[k] * stretch;
-            if left <= 0.0 {
-                left = 1e-9;
-            }
-        }
-        left -= seg - at;
-        if k % 2 == 0 {
-            cur.push(b);
-        }
-    }
-    if cur.len() > 1 {
-        out.push(cur);
-    }
-    out
-}
-
-/// Image a master's pages on `medium`, black only.
-pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
-    render_on(master, fonts, medium, None)
-}
-
-/// Image a master's pages on `medium`, on a highlight color printer if
-/// `ink` names its highlight toner: each page then has highlight dots as
-/// well as black ones.
-pub fn render_on(master: &[u8], fonts: &FontLibrary, medium: Medium, ink: Option<Ink>) -> Result<Rendered> {
+/// Image a master's pages on `medium` in `colors`, giving each to `page` as
+/// it is done; what is returned is what the printer had to approximate.
+pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors, page: &mut dyn FnMut(Raster)) -> Result<Vec<String>> {
     let sk = parse(master)?;
     let mut ip = Interp::new(fonts);
-    ip.ink = ink;
-    let mut pages = Vec::new();
+    ip.colors = colors;
     if let Some(b) = &sk.instructions {
         // Printing instructions: run for their errors, the results unused.
         let mut frame = vec![Value::Num(0.0); TOP_FRAME];
@@ -1997,8 +1923,8 @@ pub fn render_on(master: &[u8], fonts: &FontLibrary, medium: Medium, ink: Option
             }
         }
     }
-    block(&mut ip, &sk.block, vec![Value::Num(0.0); TOP_FRAME], medium, &mut pages)?;
-    Ok(Rendered { pages, warnings: ip.warnings })
+    block(&mut ip, &sk.block, vec![Value::Num(0.0); TOP_FRAME], medium, &mut Pages { done: 0, page })?;
+    Ok(ip.warnings)
 }
 
 /// Execute a body on a clean stack with DOSAVEALL, a mark protecting the
@@ -2014,7 +1940,13 @@ fn protected(ip: &mut Interp, b: &Body, frame: &mut Vec<Value>) -> Result<()> {
     r
 }
 
-fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages: &mut Vec<Raster>) -> Result<()> {
+/// The pages made so far, and who takes them.
+struct Pages<'a> {
+    done: usize,
+    page: &'a mut dyn FnMut(Raster),
+}
+
+fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages: &mut Pages) -> Result<()> {
     let mut frame = initial;
     if let Err(e) = protected(ip, &b.preamble, &mut frame) {
         ip.warn(format!("preamble: {e}"));
@@ -2023,7 +1955,7 @@ fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages:
         }
     }
     for n in &b.nodes {
-        if pages.len() >= MAX_PAGES {
+        if pages.done >= MAX_PAGES {
             return Err(Error::Limit("pages"));
         }
         match n {
@@ -2031,22 +1963,23 @@ fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages:
             Node::Page(body) => {
                 let k = DPI / METERS_PER_INCH;
                 let (w, h) = ((medium.width * k).round() as usize, (medium.height * k).round() as usize);
-                ip.page = Some(if ip.ink.is_some() { Raster::with_highlight(w, h) } else { Raster::new(w, h) });
+                ip.page = Some(Raster::new(w, h, ip.colors));
                 let start = ip.st.clone();
                 ip.st.t = Tf { a: k, b: 0.0, c: 0.0, d: 0.0, e: -k, f: h as f64 };
                 ip.st.medium = (medium.width, medium.height);
                 ip.st.field = (0.0, 0.0, medium.width, medium.height);
-                ip.st.clip = Clip { x0: 0.0, y0: 0.0, x1: w as f64, y1: h as f64 };
+                ip.st.clip = Clip::page(w, h);
                 let mut f = frame.clone();
                 let r = protected(ip, body, &mut f);
                 ip.st = start;
                 if let Some(page) = ip.page.take() {
-                    pages.push(page);
+                    pages.done += 1;
+                    (pages.page)(page);
                 }
                 match r {
                     Ok(()) => {}
                     Err(e @ Error::Limit(_)) => return Err(e),
-                    Err(e) => ip.warn(format!("page {}: {e}", pages.len())),
+                    Err(e) => ip.warn(format!("page {}: {e}", pages.done)),
                 }
             }
         }

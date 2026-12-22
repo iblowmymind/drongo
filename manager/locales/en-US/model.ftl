@@ -20,9 +20,7 @@ model-rights-none = None
 model-list-separator = {", "}
 
 model-printer-4045 = 4045 Laser CP
-model-printer-4850-red = 4850 Highlight Color, red
-model-printer-4850-green = 4850 Highlight Color, green
-model-printer-4850-blue = 4850 Highlight Color, blue
+model-printer-color = True Color Laser Printer
 
 ## A printed document's status.
 model-job-queued = Queued

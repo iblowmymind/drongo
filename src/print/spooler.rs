@@ -3,12 +3,12 @@
 //! `spool/` and every document it printed as a PDF in `hist/`.  A master
 //! is imaged by the Interpress interpreter for the printer it has: sent
 //! to the 4045 Laser CP emulation in its bitmap mode, the 4045's job
-//! going in the history, or imaged in black and highlight for a 4850
-//! Highlight Color Laser Printing System, whose job goes there in color.
+//! going in the history, or imaged in every color it asks for on the true
+//! color printer.
 
-use super::interpress::{self, font::FontLibrary, Medium};
-use super::highlight4850::{self, HighlightColor};
+use super::interpress::{self, font::FontLibrary, raster::Colors, Medium};
 use super::laser4045::{self, Laser4045};
+use super::Page;
 use crate::prefix::{Db, Error};
 use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
@@ -109,39 +109,45 @@ pub enum Model {
     /// Black only, on the 4045's bitmap mode (as before printers had a
     /// model).
     Laser4045,
-    /// Black and this highlight color.
-    Highlight4850(HighlightColor),
+    /// Every color a master asks for.  The model is Drongo's own; full
+    /// color Interpress printers existed (Pro Illustrator's manual lists
+    /// the Versatec 2700 Color Printer).
+    TrueColor,
 }
 
 impl Model {
-    pub const ALL: [Model; 4] = [Model::Laser4045, Model::Highlight4850(HighlightColor::Red), Model::Highlight4850(HighlightColor::Green), Model::Highlight4850(HighlightColor::Blue)];
+    pub const ALL: [Model; 2] = [Model::Laser4045, Model::TrueColor];
 
     /// As Show Status names the printing option.
-    pub fn text(self) -> String {
+    pub fn text(self) -> &'static str {
         match self {
-            Model::Laser4045 => "4045 Laser CP".into(),
-            Model::Highlight4850(c) => format!("4850 Highlight Color Laser Printing System, {} highlight", c.text().to_lowercase()),
+            Model::Laser4045 => "4045 Laser CP",
+            Model::TrueColor => "True Color Laser Printer",
         }
     }
 
     /// Whether it prints in color (its Clearinghouse entry says so).
     pub fn has_color(self) -> bool {
-        matches!(self, Model::Highlight4850(_))
+        self.colors() == Colors::Full
+    }
+
+    pub fn colors(self) -> Colors {
+        match self {
+            Model::Laser4045 => Colors::Black,
+            Model::TrueColor => Colors::Full,
+        }
     }
 
     /// How config.db keeps it.
-    pub fn code(self) -> String {
+    pub fn code(self) -> &'static str {
         match self {
-            Model::Laser4045 => "4045".into(),
-            Model::Highlight4850(c) => format!("4850-{}", c.text().to_lowercase()),
+            Model::Laser4045 => "4045",
+            Model::TrueColor => "color",
         }
     }
 
     pub fn parse(s: &str) -> Option<Model> {
-        match s.trim().to_ascii_lowercase().as_str() {
-            "4045" => Some(Model::Laser4045),
-            x => x.strip_prefix("4850-").and_then(HighlightColor::parse).map(Model::Highlight4850),
-        }
+        Model::ALL.into_iter().find(|m| m.code().eq_ignore_ascii_case(s.trim()))
     }
 }
 
@@ -1007,14 +1013,13 @@ impl Spooler {
             _ => Medium::LETTER,
         };
         let fonts = FontLibrary::load_dir(&self.fonts_dir(&d.printer)).with_substitution(&p.substitution);
-        let highlight = match p.model {
-            Model::Laser4045 => None,
-            Model::Highlight4850(c) => Some(c),
+        let render = |m: &[u8]| {
+            let mut pages = Vec::new();
+            interpress::render(m, &fonts, medium, p.model.colors(), &mut |r| pages.push(r.into_page(interpress::DPI as f32))).map(|warnings| (pages, warnings))
         };
-        let render = |m: &[u8]| interpress::render_on(m, &fonts, medium, highlight.map(HighlightColor::ink));
         let outcome = match master {
             Err(e) => Err(e.to_string()),
-            Ok(m) => render(&m).map_err(|e| e.to_string()),
+            Ok(m) => render(&m).map_err(|e: interpress::Error| e.to_string()),
         };
         let _ = std::fs::remove_file(self.spool_file(d));
         if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
@@ -1022,8 +1027,8 @@ impl Spooler {
         }
         match outcome {
             Err(e) => self.set_status(d.id, Status::Rejected, &e, 0),
-            Ok(r) => {
-                let chosen = d.options.pages.map_or(0..r.pages.len(), |range| selected(range, r.pages.len()));
+            Ok((pages, warnings)) => {
+                let chosen = d.options.pages.map_or(0..pages.len(), |range| selected(range, pages.len()));
                 let when = self.local_time();
                 let banner = match p.banner {
                     _ if d.sender == "Test Pattern" => None,
@@ -1031,12 +1036,12 @@ impl Spooler {
                     b => {
                         let to = if d.options.recipient.is_empty() { &d.sender } else { &d.options.recipient };
                         let m = super::pages::banner(&d.name, to, &when.date_string(), p.name.split(':').next().unwrap_or(""));
-                        render(&m).ok().map(|r| (b, r))
+                        render(&m).ok().map(|(pages, _)| (b, pages))
                     }
                 };
                 // The page sets in the order they print.
-                let mut sets: Vec<&[interpress::raster::Raster]> = Vec::new();
-                let banner_set = banner.as_ref().map(|(_, r)| r.pages.as_slice());
+                let mut sets: Vec<&[Page]> = Vec::new();
+                let banner_set = banner.as_ref().map(|(_, pages)| pages.as_slice());
                 if let (Some((Banner::EverySet, _)), Some(b)) = (&banner, banner_set) {
                     sets.push(b);
                 }
@@ -1044,13 +1049,16 @@ impl Spooler {
                     if let (Some((Banner::EveryCopy, _)), Some(b)) = (&banner, banner_set) {
                         sets.push(b);
                     }
-                    sets.push(&r.pages[chosen.clone()]);
+                    sets.push(&pages[chosen.clone()]);
                 }
-                let pdf = match highlight {
-                    None => {
+                let pdf = match p.model {
+                    Model::Laser4045 => {
                         let mut engine = Laser4045::keeping(&d.name);
                         for set in &sets {
-                            let set: Vec<(usize, usize, &[u8])> = set.iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect();
+                            let set: Vec<(usize, usize, &[u8])> = set
+                                .iter()
+                                .filter_map(|p| if let Page::Raster { width, height, bits, .. } = p { Some((*width as usize, *height as usize, bits.as_slice())) } else { None })
+                                .collect();
                             engine.write(&laser4045::bitmap_stream(&set));
                         }
                         let jobs = engine.take_jobs();
@@ -1062,15 +1070,15 @@ impl Spooler {
                         }
                         pdf
                     }
-                    Some(c) => {
+                    Model::TrueColor => {
                         let paper = super::Paper::by_name(&p.paper).unwrap_or(super::Paper::LETTER);
-                        let pages: Vec<&interpress::raster::Raster> = sets.iter().flat_map(|s| s.iter()).collect();
-                        highlight4850::job(&d.name, paper, &pages, c).to_pdf()
+                        let pages = sets.concat().into_iter().take(super::MAX_JOB_PAGES).collect();
+                        super::Job { title: d.name.clone(), paper, pages }.to_pdf()
                     }
                 };
                 std::fs::create_dir_all(self.dir(&d.printer).join("hist"))?;
                 crate::fs::write_atomic(&self.history_file(d), &pdf)?;
-                let (s, m) = if r.warnings.is_empty() { (Status::Completed, String::new()) } else { (Status::CompletedWithWarning, r.warnings.join("; ")) };
+                let (s, m) = if warnings.is_empty() { (Status::Completed, String::new()) } else { (Status::CompletedWithWarning, warnings.join("; ")) };
                 self.set_status(d.id, s, &m, chosen.len() as u32)
             }
         }

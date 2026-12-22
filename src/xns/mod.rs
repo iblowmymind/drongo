@@ -185,7 +185,7 @@ pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: 
 /// gets it.
 pub fn set_print_color(db: &chs::Database, n: &Name, color: bool) -> chs::Result<()> {
     if color && db.retrieve_item(n, property::PRINT_SERVICE).is_ok() {
-        db.set_item(n, property::PRINT_SERVICE_EXTENDED_SUPPORT, &[crate::print::highlight4850::COLOR_CAPABILITIES])?;
+        db.set_item(n, property::PRINT_SERVICE_EXTENDED_SUPPORT, &[property::EXTENDED_SUPPORT_COLOR])?;
     } else if db.retrieve_item(n, property::PRINT_SERVICE_EXTENDED_SUPPORT).is_ok() {
         db.delete_property(n, property::PRINT_SERVICE_EXTENDED_SUPPORT)?;
     }

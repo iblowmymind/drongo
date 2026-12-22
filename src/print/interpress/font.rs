@@ -22,7 +22,7 @@ pub enum Face {
     Empty,
     /// Character operators and metrics from a font description, and how
     /// the codes a master shows become the font's codes.
-    Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, t: Tf, map: CodeMap },
+    Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, t: Tf, substitute: Option<i64>, map: CodeMap },
     /// A built-in stroke face.
     Stroke(Builtin),
     /// A printer font's bitmaps, the size nearest the one shown, and how
@@ -46,13 +46,18 @@ impl Face {
             Some(Value::T(t)) => t,
             _ => Tf::IDENTITY,
         };
-        Face::Masks { masks, metrics, t, map: CodeMap::Same }
+        // The character shown for one the font has not got.
+        let substitute = match get("substituteindex") {
+            Some(Value::Num(n)) => Some(n as i64),
+            _ => None,
+        };
+        Face::Masks { masks, metrics, t, substitute, map: CodeMap::Same }
     }
 
     /// The same characters, shown through `map`.
     fn mapped(&self, map: CodeMap) -> Face {
         match self {
-            Face::Masks { masks, metrics, t, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), t: *t, map },
+            Face::Masks { masks, metrics, t, substitute, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), t: *t, substitute: *substitute, map },
             Face::Empty => Face::Empty,
             Face::Stroke(b) => Face::Stroke(*b),
             Face::Printer { font, .. } => Face::Printer { font: font.clone(), map },
@@ -60,21 +65,24 @@ impl Face {
     }
 
     /// Show the character `code` with `f` at the current position, then
-    /// move the position by its escapement.
+    /// move the position by its escapement, amplified and corrected as its
+    /// metrics say (*DOCHAR, §4.9.3).
     pub(super) fn show(&self, me: &mut Interp, f: &super::Font, code: &Value) -> Result<()> {
         let Value::Num(c) = code else { return master("SHOW of a character code that is not a number") };
         let c = *c as i64;
         let at = Tf { c: me.st.cpx.round(), f: me.st.cpy.round(), ..me.st.t };
-        let (to_master, escapement) = match self {
+        let (to_master, metrics) = match self {
             Face::Empty => return Ok(()),
-            Face::Masks { masks, metrics, t, map } => {
+            Face::Masks { masks, metrics, t, substitute, map } => {
                 let c = map.code(c);
+                let missing = metrics.as_ref().is_some_and(|m| m.get(c).is_none());
+                let c = substitute.filter(|_| missing).unwrap_or(c);
                 let to_master = t.then(&f.m);
                 if let Some(Value::Op(op)) = masks.get(c).cloned() {
                     me.st.t = to_master.then(&at);
                     me.call(&op, Save::None)?;
                 }
-                (to_master, escapement_of(metrics.as_deref(), c))
+                (to_master, Metrics::of(metrics.as_deref(), c))
             }
             Face::Printer { font, map } => {
                 let to_device = f.m.then(&at);
@@ -85,7 +93,7 @@ impl Face {
                     me.st.t = to_device;
                     me.mask_pixel(&pa);
                 }
-                (f.m, (g.escapement.0 / font_em, -g.escapement.1 / font_em))
+                (f.m, Metrics::plain(c, (g.escapement.0 / font_em, -g.escapement.1 / font_em)))
             }
             Face::Stroke(b) => {
                 let Some(g) = u8::try_from(c).ok().and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) else {
@@ -97,13 +105,19 @@ impl Face {
                 for s in &g.strokes {
                     me.stroke(s, false);
                 }
-                (f.m, (g.advance, 0.0))
+                (f.m, Metrics::plain(c, (g.advance, 0.0)))
             }
         };
-        let (dx, dy) = to_master.then(&Tf { c: 0.0, f: 0.0, ..at }).vector(escapement.0, escapement.1);
+        me.st.t = to_master.then(&at);
+        let k = if metrics.amplified { me.st.amplify_space } else { 1.0 };
+        let (x, y) = (metrics.escapement.0 * k, metrics.escapement.1 * k);
         // Positions are persistent: they outlive the save around SHOW.
-        me.st.cpx += dx;
-        me.st.cpy += dy;
+        me.rel(x, y);
+        match metrics.correction {
+            Correction::Mask => me.correct_mask(),
+            Correction::Space => me.correct_space(x, y),
+            Correction::None => {}
+        }
         Ok(())
     }
 }
@@ -139,15 +153,52 @@ impl Codes {
     }
 }
 
-/// A character's escapement from its metrics (escapementX, escapementY).
-fn escapement_of(metrics: Option<&Codes>, c: i64) -> (f64, f64) {
-    let m = metrics.and_then(|m| m.get(c));
-    let Some(Value::Vec(m)) = m else { return (0.0, 0.0) };
-    let num = |n: &str| match prop(m, &Value::Id(n.into())) {
-        Some(Value::Num(x)) => x,
-        _ => 0.0,
-    };
-    (num("escapementx"), num("escapementy"))
+/// How CORRECT may adjust the position after a character.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Correction {
+    Mask,
+    Space,
+    None,
+}
+
+/// A character's metrics.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Metrics {
+    escapement: (f64, f64),
+    /// A space whose width amplifySpace multiplies.
+    amplified: bool,
+    correction: Correction,
+}
+
+impl Metrics {
+    /// From a font description's characterMetrics, each property by its
+    /// default if it is not there.
+    fn of(metrics: Option<&Codes>, c: i64) -> Metrics {
+        let m = metrics.and_then(|m| m.get(c));
+        let num = |n: &str| match m {
+            Some(Value::Vec(m)) => match prop(m, &Value::Id(n.into())) {
+                Some(Value::Num(x)) => x,
+                _ => 0.0,
+            },
+            _ => 0.0,
+        };
+        Metrics {
+            escapement: (num("escapementx"), num("escapementy")),
+            amplified: num("amplified") != 0.0,
+            correction: match num("correction") as i64 {
+                0 => Correction::Mask,
+                1 => Correction::Space,
+                _ => Correction::None,
+            },
+        }
+    }
+
+    /// For a face with widths alone: the space is its one amplifying
+    /// character.
+    fn plain(c: i64, escapement: (f64, f64)) -> Metrics {
+        let space = c == 0x20;
+        Metrics { escapement, amplified: space, correction: if space { Correction::Space } else { Correction::Mask } }
+    }
 }
 
 // --- Built-in faces ---

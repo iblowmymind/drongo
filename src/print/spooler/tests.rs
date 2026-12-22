@@ -184,32 +184,39 @@ fn a_high_priority_request_prints_before_older_normal_ones() {
     assert_eq!(order, [c, b, a]);
 }
 
+/// `square()` in blue.
+fn blue_square() -> Vec<u8> {
+    use crate::print::interpress::{op::*, writer::Master};
+    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
+    let m = m.id("Xerox").id("Solid").id("Blue").n(3).op(MAKEVEC).op(FINDCOLOR).n(13).op(ISET);
+    m.r(1, 20).r(1, 20).r(1, 20).r(1, 20).op(MASKRECTANGLE).op(RBRACE).op(END).0
+}
+
 #[test]
-fn a_4850_printer_keeps_its_model_and_prints_its_history_in_color() {
+fn a_true_color_printer_keeps_its_model_and_prints_its_history_in_color() {
     let s = spooler("color");
-    s.add_printer("Siena:Drongo:Xerox").unwrap();
-    // A printer is a 4045 until it is set otherwise, as every printer was.
-    assert_eq!(s.printer("Siena:Drongo:Xerox").unwrap().unwrap().model, Model::Laser4045);
-    let model = Model::Highlight4850(HighlightColor::Green);
-    s.set_model("Siena:Drongo:Xerox", model).unwrap();
-    assert_eq!(s.printer("Siena:Drongo:Xerox").unwrap().unwrap().model, model);
-    let id = s.submit("Siena:Drongo:Xerox", &square(), "Square", "Tom Sawyer:Drongo:Xerox", 1).unwrap();
+    s.add_printer("Iris:Drongo:Xerox").unwrap();
+    // A printer is a 4045 until it is set otherwise.
+    assert_eq!(s.printer("Iris:Drongo:Xerox").unwrap().unwrap().model, Model::Laser4045);
+    s.set_model("Iris:Drongo:Xerox", Model::TrueColor).unwrap();
+    assert_eq!(s.printer("Iris:Drongo:Xerox").unwrap().unwrap().model, Model::TrueColor);
+    let id = s.submit("Iris:Drongo:Xerox", &blue_square(), "Square", "Tom Sawyer:Drongo:Xerox", 1).unwrap();
     s.print(&s.document(id).unwrap().unwrap()).unwrap();
     let d = s.document(id).unwrap().unwrap();
     assert_eq!(d.status, Status::Completed, "{}", d.message);
     let pdf = std::fs::read(s.history_file(&d)).unwrap();
-    // The banner and the square, as images of white, black and green.
+    // The banner, which is black, and the square in color.
     assert!(pages_in(&pdf, 2));
-    let green = b"/Indexed /DeviceRGB 2 <FFFFFF00FF00000000>";
-    assert_eq!(pdf.windows(green.len()).filter(|w| w == green).count(), 2);
+    let images = |space: &[u8]| pdf.windows(space.len()).filter(|w| w == &space).count();
+    assert_eq!((images(b"/DeviceGray"), images(b"/DeviceRGB")), (1, 1));
 }
 
 #[test]
 fn every_model_reads_back_as_it_is_kept() {
     for m in Model::ALL {
-        assert_eq!(Model::parse(&m.code()), Some(m));
+        assert_eq!(Model::parse(m.code()), Some(m));
     }
-    assert_eq!(Model::parse("4850-mauve"), None);
+    assert_eq!(Model::parse("mauve"), None);
 }
 
 /// Printing 3's releaseKey is an Authentication HashedPassword; SDS 14

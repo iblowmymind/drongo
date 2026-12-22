@@ -483,10 +483,10 @@ fn set_parameters(s: &mut Session) -> Outcome {
 }
 
 /// The printer the Print Service prints on (Drongo's: Services chose
-/// it at installation).  A highlight color printer's Clearinghouse entry
-/// says it has color, so GlobalView offers color printing on it.
+/// it at installation).  A color printer's Clearinghouse entry says
+/// it has color, so GlobalView offers color printing on it.
 fn choose_model(s: &mut Session, p: &Printer) -> Outcome {
-    let items: Vec<String> = Model::ALL.iter().map(|m| m.text()).collect();
+    let items: Vec<String> = Model::ALL.iter().map(|m| m.text().to_string()).collect();
     let Some(i) = s.choose("Select printer", &items)? else { return Ok(()) };
     let m = Model::ALL[i];
     if let Err(e) = s.server.spool.set_model(&p.name, m) {

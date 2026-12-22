@@ -1,13 +1,12 @@
 //! What a printer produces, independent of where it goes: a [`Job`] of
 //! pages at a paper size, made into a PDF; and the printers whose output
-//! a print server renders (the 4045 Laser CP's bitmap mode, the 4850
-//! Highlight Color Laser Printing System's black and highlight pages).
+//! a print server renders (the 4045 Laser CP's bitmap mode, and a true
+//! color printer).
 //!
 //! A [`Sink`] takes each finished job: the emulator's print queue (the
 //! system print dialog, or the Desktop), or a standalone server's output
 //! folder.
 
-pub mod highlight4850;
 pub mod interpress;
 pub mod laser4045;
 pub mod pages;
@@ -69,10 +68,9 @@ pub enum Page {
     /// `dpi`, rows of `(width + 7) / 8` bytes, most significant bit first,
     /// 1 = black.
     Raster { width: u32, height: u32, dpi: f32, bits: Vec<u8> },
-    /// A highlight color page: two such rasters, the black dots and the
-    /// highlight dots (never both at one dot), and the highlight toner's
-    /// color as red, green and blue.
-    Highlight { width: u32, height: u32, dpi: f32, black: Vec<u8>, highlight: Vec<u8>, ink: [u8; 3] },
+    /// A color raster image, laid out as `Raster`: rows of red, green and
+    /// blue bytes (sRGB), deflated (a sheet at 300 dpi is 25 MB).
+    Color { width: u32, height: u32, dpi: f32, rgb: Vec<u8> },
     /// Lines of text in a fixed-pitch face at `cpi` characters per inch and
     /// `lpi` lines per inch, starting at the top-left margin.
     Text { lines: Vec<String>, cpi: f32, lpi: f32 },

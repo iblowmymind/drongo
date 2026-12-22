@@ -1,12 +1,15 @@
-//! The page a print server images on: a 1-bit raster at the printer's
-//! resolution, painted through polygons in device coordinates; a
-//! highlight color printer's page has a second plane, the dots of
-//! highlight toner, and each dot is white, black or highlight.
+//! The page a print server images on, at the printer's resolution: a dot
+//! black or white on a black printer, any color on a true color one.
 //!
 //! Device coordinates have their origin at the sheet's top-left corner,
 //! x to the right and y down, one unit per dot.  A mask paints its color
 //! wherever a polygon covers a dot's centre (non-zero or even-odd winding),
-//! inside the clip rectangle.
+//! inside the clipping region.  Paint is opaque: what is laid down last
+//! shows.
+
+use super::color::{srgb, Constant};
+use crate::print::Page;
+use std::rc::Rc;
 
 /// The most edges one polygon may have (a guest outline is bounded).
 pub const MAX_EDGES: usize = 200_000;
@@ -14,65 +17,48 @@ pub const MAX_EDGES: usize = 200_000;
 /// How a color comes out on a page.
 #[derive(Clone, Debug)]
 pub enum Paint {
-    /// 0 white .. 1 black, halftoned.
-    Gray(f64),
-    /// Black and highlight toner, each 0 .. 1 of the area, halftoned on
-    /// screens that put highlight dots where black ones are not, so up to
-    /// a full dot between them neither overlaps the other.
-    Toners { black: f64, highlight: f64 },
-    /// A sampled color on a highlight page: each pixel's black and
-    /// highlight toner (0 .. 255), looked up as for `Sampled`.
-    SampledToners { pixels: std::rc::Rc<TonerPixels>, inverse: [f64; 6] },
-    /// A sampled color: a dot's sample is looked up through `inverse`,
-    /// device to pixel-array coordinates; a sample at or above half the
-    /// maximum is black, the others white or, if `clear`, untouched.
-    Sampled { pixels: std::rc::Rc<Pixels>, inverse: [f64; 6], clear: bool },
+    Constant(Pixel),
+    /// A sampled color: the pixels tile the page (XNSS 048601 §4.7.2), and
+    /// a dot's is looked up through `inverse`, device to pixel-array
+    /// coordinates.
+    Sampled { pixels: Rc<Pixels>, inverse: [f64; 6] },
 }
 
-/// A pixel array's samples, one per pixel, `x * y_pixels + y` order.
+/// One pixel of a sampled color.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pixel {
+    /// No ink: what is under it shows (MAKESAMPLEDBLACK with `clear`).
+    Clear,
+    /// Its black on a black printer, 0 white .. 255 black, and its color as
+    /// a page keeps it.
+    Ink { black: u8, rgb: [u8; 3] },
+}
+
+impl Pixel {
+    pub const BLACK: Pixel = Pixel::Ink { black: 255, rgb: BLACK };
+
+    pub fn of(c: &Constant) -> Pixel {
+        Pixel::Ink { black: (c.gray().clamp(0.0, 1.0) * 255.0).round() as u8, rgb: srgb(c.rgb()) }
+    }
+}
+
+/// A pixel array's colors, `x * y_pixels + y` order.
 #[derive(Debug)]
 pub struct Pixels {
     pub x_pixels: usize,
     pub y_pixels: usize,
-    pub max: f64,
-    pub samples: Vec<u16>,
+    pub pixels: Vec<Pixel>,
 }
 
 impl Pixels {
-    pub fn get(&self, x: f64, y: f64) -> Option<u16> {
-        if x < 0.0 || y < 0.0 {
-            return None;
+    /// The pixel over (x, y), the array repeated in both directions.
+    fn tiled(&self, x: f64, y: f64) -> Pixel {
+        let wrap = |v: f64, n: usize| ((v.floor() as i64).rem_euclid(n as i64)) as usize;
+        if self.x_pixels == 0 || self.y_pixels == 0 {
+            return Pixel::Clear;
         }
-        let (x, y) = (x as usize, y as usize);
-        (x < self.x_pixels && y < self.y_pixels).then(|| self.samples.get(x * self.y_pixels + y).copied().unwrap_or(0))
+        self.pixels[wrap(x, self.x_pixels) * self.y_pixels + wrap(y, self.y_pixels)]
     }
-}
-
-/// A sampled color's pixels as toner amounts, `x * y_pixels + y` order.
-#[derive(Debug)]
-pub struct TonerPixels {
-    pub x_pixels: usize,
-    pub y_pixels: usize,
-    /// Black and highlight, each 0 .. 255.
-    pub toners: Vec<[u8; 2]>,
-}
-
-impl TonerPixels {
-    fn get(&self, x: f64, y: f64) -> Option<[u8; 2]> {
-        if x < 0.0 || y < 0.0 {
-            return None;
-        }
-        let (x, y) = (x as usize, y as usize);
-        (x < self.x_pixels && y < self.y_pixels).then(|| self.toners.get(x * self.y_pixels + y).copied().unwrap_or([0, 0]))
-    }
-}
-
-/// What one dot of a page holds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Dot {
-    White,
-    Black,
-    Highlight,
 }
 
 /// An 8x8 ordered-dither threshold, 0..64.
@@ -87,127 +73,187 @@ const BAYER: [[u8; 8]; 8] = [
     [63, 31, 55, 23, 61, 29, 53, 21],
 ];
 
-/// Whether `level` (0 .. 1) of toner covers the dot at (x, y): black
-/// on the threshold matrix, highlight on its complement, so that black
-/// and highlight levels adding up to at most 1 never share a dot.
-fn covered(level: f64, x: usize, y: usize, highlight: bool) -> bool {
-    let t = BAYER[y % 8][x % 8];
-    let t = if highlight { 63 - t } else { t };
-    level * 64.0 > f64::from(t) + 0.5
+/// Whether `black` (0 .. 255) halftoned covers the dot at (x, y).
+fn covered(black: u8, x: usize, y: usize) -> bool {
+    f64::from(black) / 255.0 * 64.0 > f64::from(BAYER[y % 8][x % 8]) + 0.5
 }
 
-fn toners(black: f64, highlight: f64, x: usize, y: usize) -> Dot {
-    if covered(black, x, y, false) {
-        Dot::Black
-    } else if covered(highlight, x, y, true) {
-        Dot::Highlight
-    } else {
-        Dot::White
-    }
-}
-
-/// What a dot of `paint` at (x, y) becomes, or None to leave it alone.
-pub fn dot(paint: &Paint, x: usize, y: usize) -> Option<Dot> {
-    let at = |m: &[f64; 6]| {
-        let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
-        (m[0] * cx + m[1] * cy + m[2], m[3] * cx + m[4] * cy + m[5])
-    };
-    match paint {
-        Paint::Gray(g) => Some(if covered(*g, x, y, false) { Dot::Black } else { Dot::White }),
-        Paint::Toners { black, highlight } => Some(toners(*black, *highlight, x, y)),
-        Paint::Sampled { pixels, inverse: m, clear } => {
-            let (px, py) = at(m);
-            match pixels.get(px, py) {
-                Some(s) if f64::from(s) * 2.0 >= pixels.max && pixels.max > 0.0 => Some(Dot::Black),
-                Some(_) if !clear => Some(Dot::White),
-                _ => None,
-            }
-        }
-        Paint::SampledToners { pixels, inverse: m } => {
-            let (px, py) = at(m);
-            pixels.get(px, py).map(|[k, h]| toners(f64::from(k) / 255.0, f64::from(h) / 255.0, x, y))
-        }
-    }
-}
-
-/// A clip rectangle in device dots, [x0, x1) x [y0, y1).
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// Where masks may alter the page, in device dots: [x0, x1) x [y0, y1),
+/// and the black dots of `shape` if it is not a rectangle.
+#[derive(Clone, Debug)]
 pub struct Clip {
     pub x0: f64,
     pub y0: f64,
     pub x1: f64,
     pub y1: f64,
+    pub shape: Option<Rc<Raster>>,
 }
 
+impl Clip {
+    pub const NONE: Clip = Clip { x0: f64::NEG_INFINITY, y0: f64::NEG_INFINITY, x1: f64::INFINITY, y1: f64::INFINITY, shape: None };
+
+    pub fn page(width: usize, height: usize) -> Clip {
+        Clip { x0: 0.0, y0: 0.0, x1: width as f64, y1: height as f64, shape: None }
+    }
+
+    pub fn allows(&self, x: usize, y: usize) -> bool {
+        self.shape.as_ref().is_none_or(|s| x < s.width && y < s.height && s.get(x, y))
+    }
+
+    /// The part of this region in the upright rectangle around `points`.
+    fn bounded(&self, points: &[(f64, f64)]) -> Clip {
+        Clip {
+            x0: points.iter().map(|p| p.0).fold(f64::INFINITY, f64::min).max(self.x0),
+            y0: points.iter().map(|p| p.1).fold(f64::INFINITY, f64::min).max(self.y0),
+            x1: points.iter().map(|p| p.0).fold(f64::NEG_INFINITY, f64::max).min(self.x1),
+            y1: points.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max).min(self.y1),
+            shape: self.shape.clone(),
+        }
+    }
+
+    /// The part of this region inside an outline, on a page of `width` x
+    /// `height` dots.
+    pub fn within(&self, polys: &[Vec<(f64, f64)>], even_odd: bool, width: usize, height: usize) -> Clip {
+        let mut c = self.bounded(polys.concat().as_slice());
+        if !matches!(polys, [p] if is_upright_rectangle(p)) {
+            let mut shape = Raster::new(width, height, Colors::Black);
+            shape.fill(polys, even_odd, &Paint::Constant(Pixel::BLACK), self);
+            c.shape = Some(Rc::new(shape));
+        }
+        c
+    }
+}
+
+/// Whether a closed polygon is a rectangle with its sides along the axes.
+pub fn is_upright_rectangle(p: &[(f64, f64)]) -> bool {
+    let p = if p.len() == 5 && p.first() == p.last() { &p[..4] } else { p };
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-6;
+    let [a, b, c, d] = p else { return false };
+    (near(a.0, b.0) && near(b.1, c.1) && near(c.0, d.0) && near(d.1, a.1)) || (near(a.1, b.1) && near(b.0, c.0) && near(c.1, d.1) && near(d.0, a.0))
+}
+
+/// What a printer's page can show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Colors {
+    /// Black dots; every other color is a halftone of its darkness.
+    Black,
+    /// Each dot any color.
+    Full,
+}
+
+#[derive(Clone, Debug)]
+enum Dots {
+    /// Rows of `(width + 7) / 8` bytes, most significant bit leftmost, 1
+    /// black.
+    Black(Vec<u8>),
+    /// Rows of red, green and blue bytes (sRGB).
+    Full(Vec<u8>),
+}
+
+#[derive(Clone, Debug)]
 pub struct Raster {
     pub width: usize,
     pub height: usize,
-    /// Rows of `(width + 7) / 8` bytes, most significant bit leftmost:
-    /// the black dots.
-    pub bits: Vec<u8>,
-    /// A highlight color page's highlight dots, laid out as `bits`; a dot
-    /// is never both.  None on a black-only page, where highlight toner
-    /// prints black.
-    pub highlight: Option<Vec<u8>>,
+    dots: Dots,
 }
 
+const WHITE: [u8; 3] = [255; 3];
+const BLACK: [u8; 3] = [0; 3];
+
 impl Raster {
-    pub fn new(width: usize, height: usize) -> Raster {
-        Raster { width, height, bits: vec![0; width.div_ceil(8) * height], highlight: None }
-    }
-
-    /// A page with a plane of highlight dots as well.
-    pub fn with_highlight(width: usize, height: usize) -> Raster {
-        Raster { highlight: Some(vec![0; width.div_ceil(8) * height]), ..Raster::new(width, height) }
-    }
-
-    pub fn row_bytes(&self) -> usize {
-        self.width.div_ceil(8)
-    }
-
-    fn set(&mut self, x: usize, y: usize, d: Dot) {
-        let i = y * self.row_bytes() + x / 8;
-        let bit = 0x80 >> (x % 8);
-        let (black, highlight) = match (d, &self.highlight) {
-            (Dot::White, _) => (false, false),
-            (Dot::Black, _) | (Dot::Highlight, None) => (true, false),
-            (Dot::Highlight, Some(_)) => (false, true),
+    /// A blank sheet.
+    pub fn new(width: usize, height: usize, colors: Colors) -> Raster {
+        let dots = match colors {
+            Colors::Black => Dots::Black(vec![0; width.div_ceil(8) * height]),
+            Colors::Full => Dots::Full(vec![255; width * height * 3]),
         };
-        if black {
-            self.bits[i] |= bit;
-        } else {
-            self.bits[i] &= !bit;
+        Raster { width, height, dots }
+    }
+
+    fn paint_dot(&mut self, x: usize, y: usize, paint: &Paint) {
+        let pixel = match paint {
+            Paint::Constant(p) => *p,
+            Paint::Sampled { pixels, inverse: m } => {
+                let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
+                pixels.tiled(m[0] * cx + m[1] * cy + m[2], m[3] * cx + m[4] * cy + m[5])
+            }
+        };
+        let Pixel::Ink { black, rgb } = pixel else { return };
+        match &mut self.dots {
+            Dots::Black(bits) => {
+                let (i, bit) = (y * self.width.div_ceil(8) + x / 8, 0x80 >> (x % 8));
+                if covered(black, x, y) {
+                    bits[i] |= bit;
+                } else {
+                    bits[i] &= !bit;
+                }
+            }
+            Dots::Full(dots) => {
+                let i = (y * self.width + x) * 3;
+                dots[i..i + 3].copy_from_slice(&rgb);
+            }
         }
-        if let Some(h) = self.highlight.as_mut() {
-            if highlight {
-                h[i] |= bit;
-            } else {
-                h[i] &= !bit;
+    }
+
+    /// The dot at (x, y) as red, green and blue.
+    pub fn rgb(&self, x: usize, y: usize) -> [u8; 3] {
+        match &self.dots {
+            Dots::Black(bits) => {
+                if bits[y * self.width.div_ceil(8) + x / 8] & (0x80 >> (x % 8)) != 0 {
+                    BLACK
+                } else {
+                    WHITE
+                }
+            }
+            Dots::Full(rgb) => {
+                let i = (y * self.width + x) * 3;
+                [rgb[i], rgb[i + 1], rgb[i + 2]]
             }
         }
     }
 
     /// Whether the dot at (x, y) is black.
     pub fn get(&self, x: usize, y: usize) -> bool {
-        self.bits[y * self.row_bytes() + x / 8] & (0x80 >> (x % 8)) != 0
+        self.rgb(x, y) == BLACK
     }
 
-    /// What the dot at (x, y) holds.
-    pub fn at(&self, x: usize, y: usize) -> Dot {
-        let i = y * self.row_bytes() + x / 8;
-        let bit = 0x80 >> (x % 8);
-        if self.bits[i] & bit != 0 {
-            Dot::Black
-        } else if self.highlight.as_ref().is_some_and(|h| h[i] & bit != 0) {
-            Dot::Highlight
-        } else {
-            Dot::White
+    /// The printed page.  A page with nothing but black on it is the black
+    /// printer's page, whichever printer imaged it.
+    pub fn into_page(self, dpi: f32) -> Page {
+        let (width, height) = (self.width as u32, self.height as u32);
+        match self.dots {
+            Dots::Black(bits) => Page::Raster { width, height, dpi, bits },
+            Dots::Full(rgb) => {
+                let mut bits = vec![0u8; self.width.div_ceil(8) * self.height];
+                for (i, c) in rgb.as_chunks::<3>().0.iter().enumerate() {
+                    match *c {
+                        WHITE => {}
+                        BLACK => bits[i / self.width * self.width.div_ceil(8) + i % self.width / 8] |= 0x80 >> (i % self.width % 8),
+                        _ => return Page::Color { width, height, dpi, rgb: crate::print::pdf::deflate(&rgb) },
+                    }
+                }
+                Page::Raster { width, height, dpi, bits }
+            }
+        }
+    }
+
+    /// Paint the dots whose centres `on` says are, among those `corners`
+    /// bound.
+    pub fn stamp(&mut self, corners: &[(f64, f64)], paint: &Paint, clip: &Clip, on: impl Fn(f64, f64) -> bool) {
+        let bounds = clip.bounded(corners);
+        let range = |a: f64, b: f64, n: usize| (a - 0.5).ceil().max(0.0) as usize..((b - 0.5).ceil().max(0.0) as usize).min(n);
+        for y in range(bounds.y0, bounds.y1, self.height) {
+            for x in range(bounds.x0, bounds.x1, self.width) {
+                if clip.allows(x, y) && on(x as f64 + 0.5, y as f64 + 0.5) {
+                    self.paint_dot(x, y, paint);
+                }
+            }
         }
     }
 
     /// Paint the dots inside `polys` (closed polygons in device
     /// coordinates) with `paint`.
-    pub fn fill(&mut self, polys: &[Vec<(f64, f64)>], even_odd: bool, paint: &Paint, clip: Clip) {
+    pub fn fill(&mut self, polys: &[Vec<(f64, f64)>], even_odd: bool, paint: &Paint, clip: &Clip) {
         let mut edges: Vec<(f64, f64, f64, f64, i32)> = Vec::new();
         for p in polys {
             for i in 0..p.len() {
@@ -225,55 +271,42 @@ impl Raster {
         if edges.is_empty() {
             return;
         }
-        let ymin = edges.iter().map(|e| e.1).fold(f64::INFINITY, f64::min).max(clip.y0).max(0.0);
+        edges.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let ymin = edges[0].1.max(clip.y0).max(0.0);
         let ymax = edges.iter().map(|e| e.3).fold(f64::NEG_INFINITY, f64::max).min(clip.y1).min(self.height as f64);
-        if ymin >= ymax {
-            return;
-        }
         let xlo = clip.x0.max(0.0);
         let xhi = clip.x1.min(self.width as f64);
+        let mut waiting = edges.iter().peekable();
+        let mut active: Vec<&(f64, f64, f64, f64, i32)> = Vec::new();
         let mut xs: Vec<(f64, i32)> = Vec::new();
         let mut y = (ymin - 0.5).ceil().max(0.0) as usize;
         while (y as f64) + 0.5 < ymax {
             let sy = y as f64 + 0.5;
-            xs.clear();
-            for &(x0, y0, x1, y1, dir) in &edges {
-                if sy >= y0 && sy < y1 {
-                    xs.push((x0 + (sy - y0) * (x1 - x0) / (y1 - y0), dir));
-                }
+            while let Some(e) = waiting.next_if(|e| e.1 <= sy) {
+                active.push(e);
             }
-            xs.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+            active.retain(|e| sy < e.3);
+            xs.clear();
+            xs.extend(active.iter().map(|&&(x0, y0, x1, y1, dir)| (x0 + (sy - y0) * (x1 - x0) / (y1 - y0), dir)));
+            xs.sort_by(|a, b| a.0.total_cmp(&b.0));
             let mut wind = 0;
-            for k in 0..xs.len() {
-                let before = wind;
-                wind = if even_odd { wind ^ 1 } else { wind + xs[k].1 };
-                if before == 0 && wind != 0 {
-                    // A span opens at xs[k]; it closes where the winding
-                    // returns to zero.
-                    let mut w = wind;
-                    let mut end = xs.len() - 1;
-                    for (j, x) in xs.iter().enumerate().skip(k + 1) {
-                        w = if even_odd { w ^ 1 } else { w + x.1 };
-                        if w == 0 {
-                            end = j;
-                            break;
-                        }
+            for k in 0..xs.len().saturating_sub(1) {
+                wind += xs[k].1;
+                let inside = if even_odd { k % 2 == 0 } else { wind != 0 };
+                if !inside {
+                    continue;
+                }
+                let from = (xs[k].0.max(xlo) - 0.5).ceil().max(0.0) as usize;
+                let to = xs[k + 1].0.min(xhi);
+                let mut x = from;
+                while (x as f64) + 0.5 < to {
+                    if clip.allows(x, y) {
+                        self.paint_dot(x, y, paint);
                     }
-                    let from = (xs[k].0.max(xlo) - 0.5).ceil().max(0.0);
-                    let to = xs[end].0.min(xhi);
-                    let mut x = from as usize;
-                    while (x as f64) + 0.5 < to && x < self.width {
-                        if let Some(d) = dot(paint, x, y) {
-                            self.set(x, y, d);
-                        }
-                        x += 1;
-                    }
+                    x += 1;
                 }
             }
             y += 1;
-            if y >= self.height {
-                break;
-            }
         }
     }
 }
@@ -282,51 +315,87 @@ impl Raster {
 mod tests {
     use super::*;
 
-    fn all() -> Clip {
-        Clip { x0: 0.0, y0: 0.0, x1: 1e9, y1: 1e9 }
+    const INK: Paint = Paint::Constant(Pixel::BLACK);
+
+    fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<(f64, f64)> {
+        vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    }
+
+    fn count(r: &Raster) -> usize {
+        (0..r.height).flat_map(|y| (0..r.width).map(move |x| (x, y))).filter(|&(x, y)| r.get(x, y)).count()
     }
 
     #[test]
     fn a_square_fills_the_dots_whose_centres_it_covers() {
-        let mut r = Raster::new(16, 16);
-        r.fill(&[vec![(2.0, 2.0), (6.0, 2.0), (6.0, 5.0), (2.0, 5.0)]], false, &Paint::Gray(1.0), all());
-        let n = (0..16).flat_map(|y| (0..16).map(move |x| (x, y))).filter(|&(x, y)| r.get(x, y)).count();
-        assert_eq!(n, 4 * 3);
+        let mut r = Raster::new(16, 16, Colors::Black);
+        r.fill(&[square(2.0, 2.0, 6.0, 5.0)], false, &INK, &Clip::NONE);
+        assert_eq!(count(&r), 4 * 3);
         assert!(r.get(2, 2) && r.get(5, 4) && !r.get(6, 2) && !r.get(2, 5));
     }
 
     #[test]
     fn white_paint_clears_and_even_odd_leaves_a_hole() {
-        let mut r = Raster::new(20, 20);
-        let outer = vec![(0.0, 0.0), (20.0, 0.0), (20.0, 20.0), (0.0, 20.0)];
-        let inner = vec![(5.0, 5.0), (15.0, 5.0), (15.0, 15.0), (5.0, 15.0)];
-        r.fill(&[outer.clone(), inner.clone()], true, &Paint::Gray(1.0), all());
+        let mut r = Raster::new(20, 20, Colors::Black);
+        r.fill(&[square(0.0, 0.0, 20.0, 20.0), square(5.0, 5.0, 15.0, 15.0)], true, &INK, &Clip::NONE);
         assert!(r.get(1, 1) && !r.get(10, 10));
-        r.fill(&[outer], false, &Paint::Gray(0.0), all());
+        r.fill(&[square(0.0, 0.0, 20.0, 20.0)], false, &Paint::Constant(Pixel::of(&Constant::Gray(0.0))), &Clip::NONE);
         assert!(!r.get(1, 1));
     }
 
     #[test]
-    fn the_clip_bounds_what_is_painted() {
-        let mut r = Raster::new(10, 10);
-        r.fill(&[vec![(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]], false, &Paint::Gray(1.0), Clip { x0: 2.0, y0: 3.0, x1: 4.0, y1: 5.0 });
-        let n = (0..10).flat_map(|y| (0..10).map(move |x| (x, y))).filter(|&(x, y)| r.get(x, y)).count();
-        assert_eq!(n, 4);
+    fn overlapping_polygons_of_one_outline_are_painted_whole() {
+        let mut r = Raster::new(20, 20, Colors::Black);
+        r.fill(&[square(0.0, 0.0, 12.0, 20.0), square(8.0, 0.0, 20.0, 20.0)], false, &INK, &Clip::NONE);
+        assert_eq!(count(&r), 400);
     }
 
     #[test]
-    fn black_and_highlight_toner_cover_their_shares_of_the_area_and_never_the_same_dot() {
-        let mut r = Raster::with_highlight(64, 64);
-        r.fill(&[vec![(0.0, 0.0), (64.0, 0.0), (64.0, 64.0), (0.0, 64.0)]], false, &Paint::Toners { black: 0.25, highlight: 0.5 }, all());
-        let count = |d| (0..64).flat_map(|y| (0..64).map(move |x| (x, y))).filter(|&(x, y)| r.at(x, y) == d).count();
-        assert_eq!((count(Dot::Black), count(Dot::Highlight), count(Dot::White)), (1024, 2048, 1024));
-        assert!(r.bits.iter().zip(r.highlight.as_ref().unwrap()).all(|(b, h)| b & h == 0));
+    fn a_rectangle_and_an_outline_each_bound_what_is_painted() {
+        let clip = Clip::NONE.within(&[square(2.0, 3.0, 4.0, 5.0)], false, 10, 10);
+        assert!(clip.shape.is_none());
+        let mut r = Raster::new(10, 10, Colors::Black);
+        r.fill(&[square(0.0, 0.0, 10.0, 10.0)], false, &INK, &clip);
+        assert_eq!(count(&r), 4);
+        // A triangle, then a rectangle over its left half.
+        let clip = Clip::page(20, 20).within(&[vec![(0.0, 0.0), (20.0, 0.0), (0.0, 20.0)]], false, 20, 20);
+        let clip = clip.within(&[square(0.0, 0.0, 10.0, 20.0)], false, 20, 20);
+        let mut r = Raster::new(20, 20, Colors::Black);
+        r.fill(&[square(0.0, 0.0, 20.0, 20.0)], false, &INK, &clip);
+        assert!(r.get(1, 1) && r.get(9, 9) && !r.get(9, 12) && !r.get(11, 1));
     }
 
     #[test]
-    fn on_a_black_only_page_highlight_toner_prints_black() {
-        let mut r = Raster::new(8, 8);
-        r.fill(&[vec![(0.0, 0.0), (8.0, 0.0), (8.0, 8.0), (0.0, 8.0)]], false, &Paint::Toners { black: 0.0, highlight: 1.0 }, all());
-        assert!(r.bits.iter().all(|&b| b == 0xff) && r.highlight.is_none());
+    fn a_full_color_page_keeps_every_color_and_a_black_one_halftones_it() {
+        let red = Paint::Constant(Pixel::of(&Constant::Rgb([1.0, 0.0, 0.0])));
+        let mut full = Raster::new(64, 64, Colors::Full);
+        full.fill(&[square(0.0, 0.0, 32.0, 64.0)], false, &red, &Clip::NONE);
+        assert_eq!((full.rgb(5, 5), full.rgb(40, 5)), ([255, 0, 0], [255; 3]));
+        let mut black = Raster::new(64, 64, Colors::Black);
+        black.fill(&[square(0.0, 0.0, 64.0, 64.0)], false, &red, &Clip::NONE);
+        let share = count(&black) as f64 / 4096.0;
+        assert!((share - 0.747).abs() < 0.02, "{share}");
+    }
+
+    #[test]
+    fn a_sampled_color_tiles_the_page_and_its_clear_pixels_leave_it_alone() {
+        let green = Pixel::of(&Constant::Rgb([0.0, 1.0, 0.0]));
+        let pixels = Rc::new(Pixels { x_pixels: 2, y_pixels: 1, pixels: vec![green, Pixel::Clear] });
+        let mut r = Raster::new(8, 2, Colors::Full);
+        r.fill(&[square(0.0, 0.0, 8.0, 2.0)], false, &Paint::Sampled { pixels, inverse: [1.0, 0.0, -20.0, 0.0, 1.0, 0.0] }, &Clip::NONE);
+        assert_eq!((0..8).map(|x| r.rgb(x, 1)).collect::<Vec<_>>(), [[0, 255, 0], [255; 3]].repeat(4));
+    }
+
+    #[test]
+    fn a_full_color_page_with_only_black_on_it_is_the_black_printers_page() {
+        let page = |colors, paint: &Paint| {
+            let mut r = Raster::new(20, 9, colors);
+            r.fill(&[square(3.0, 1.0, 13.0, 8.0)], false, paint, &Clip::NONE);
+            r.into_page(300.0)
+        };
+        match (page(Colors::Black, &INK), page(Colors::Full, &INK)) {
+            (Page::Raster { bits: a, .. }, Page::Raster { bits: b, .. }) => assert_eq!(a, b),
+            other => panic!("{other:?}"),
+        }
+        assert!(matches!(page(Colors::Full, &Paint::Constant(Pixel::of(&Constant::Rgb([0.0, 0.0, 1.0])))), Page::Color { .. }));
     }
 }
