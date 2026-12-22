@@ -1,7 +1,7 @@
 # function	copies	status	note
-_init	p32.v1,p2552.v1	todo	
-_fini	p32.v1,p2552.v1	todo	
-_start	p32.v1,p2552.v1	todo	
+_init	p32.v1,p2552.v1	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_fini	p32.v1,p2552.v1	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_start	p32.v1,p2552.v1	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 BDTread_LogWatch1_CharsCallBackResults	p32.v1	todo	
 __cg89_used	p32.v1	todo	
 BDTread_LogWatch1_CheckMyAddrResults	p32.v1	todo	
@@ -87,115 +87,115 @@ main	p32.v1	todo
 init_table	p32.v1	todo	
 my_malloc	p32.v1	todo	
 my_calloc	p32.v1	todo	
-alloc_bug	p32.v1	todo	
+alloc_bug	p32.v1	glue	allocation, UNIX error tests and debug text
 my_free	p32.v1	todo	
 my_realloc	p32.v1	todo	
 my_alloc_stats	p32.v1	todo	
 my_alloc_print	p32.v1	todo	
 debug_message	p32.v1	todo	
 console_message	p32.v1	todo	was n/a: debug and console printing
-bdt_error	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_init	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_end	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_abort	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_cour_bdt_read	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_fill_buffer	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-BDTread_Boolean	p32.v1	todo	
-BDTread_Cardinal	p32.v1	todo	
-BDTread_LongCardinal	p32.v1	todo	
-BDTread_Raw	p32.v1	todo	
-BDTread_LongRaw	p32.v1	todo	
-BDTread_Unspecified	p32.v1	todo	
-BDTread_LongUnspecified	p32.v1	todo	
-BDTread_Integer	p32.v1	todo	
-BDTread_LongInteger	p32.v1	todo	
-BDTread_enumeration	p32.v1	todo	
-BDTread_long_enumeration	p32.v1	todo	
-BDTread_char	p32.v1	todo	
-BDTread_String	p32.v1	todo	
-BDTread_SequenceOfUnspecified	p32.v1	todo	
-our_bdt_write_init	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_write_end	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_write_abort	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_cour_bdt_write	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_write_flush_buffer	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-BDTwrite_char	p32.v1	todo	
-BDTwrite_Boolean	p32.v1	todo	
-BDTwrite_Cardinal	p32.v1	todo	
-BDTwrite_LongCardinal	p32.v1	todo	
-BDTwrite_Raw	p32.v1	todo	
-BDTwrite_LongRaw	p32.v1	todo	
-BDTwrite_Unspecified	p32.v1	todo	
-BDTwrite_LongUnspecified	p32.v1	todo	
-BDTwrite_Integer	p32.v1	todo	
-BDTwrite_LongInteger	p32.v1	todo	
-BDTwrite_enumeration	p32.v1	todo	
-BDTwrite_long_enumeration	p32.v1	todo	
-BDTwrite_String	p32.v1	todo	
-BDTwrite_SequenceOfUnspecified	p32.v1	todo	
-cour_addr_req	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_finish	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru_when_idle	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_client_request	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_close_conn	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_del_value	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_end_passthru	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+bdt_error	p32.v1	glue	XNS Courier library over the SunOS SPP driver
+our_bdt_read_init	p32.v1	glue	buffers, printing and prompts in C
+our_bdt_read_end	p32.v1	glue	buffers, printing and prompts in C
+our_bdt_read_abort	p32.v1	glue	buffers, printing and prompts in C
+our_cour_bdt_read	p32.v1	glue	buffers, printing and prompts in C
+our_bdt_read_fill_buffer	p32.v1	glue	buffers, printing and prompts in C
+BDTread_Boolean	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_Cardinal	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_LongCardinal	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_Raw	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_LongRaw	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_Unspecified	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_LongUnspecified	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_Integer	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_LongInteger	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_enumeration	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_long_enumeration	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_char	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_String	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTread_SequenceOfUnspecified	p32.v1	glue	Courier run-time: one basic value, the standard representation
+our_bdt_write_init	p32.v1	glue	buffers, printing and prompts in C
+our_bdt_write_end	p32.v1	glue	buffers, printing and prompts in C
+our_bdt_write_abort	p32.v1	glue	buffers, printing and prompts in C
+our_cour_bdt_write	p32.v1	glue	buffers, printing and prompts in C
+our_bdt_write_flush_buffer	p32.v1	glue	buffers, printing and prompts in C
+BDTwrite_char	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_Boolean	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_Cardinal	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_LongCardinal	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_Raw	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_LongRaw	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_Unspecified	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_LongUnspecified	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_Integer	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_LongInteger	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_enumeration	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_long_enumeration	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_String	p32.v1	glue	Courier run-time: one basic value, the standard representation
+BDTwrite_SequenceOfUnspecified	p32.v1	glue	Courier run-time: one basic value, the standard representation
+cour_addr_req	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_bdt_finish	p32.v1,p2552.v1~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_bdt_fork	p32.v1,p2552.v1~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_begin_passthru	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_begin_passthru_when_idle	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_client_request	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_close_conn	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_del_value	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_end_passthru	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_sigchld_wait	p32.v1	todo	
 cour_enter_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_establish_conn	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_conn	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_establish_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_ret	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_value	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_ret	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_get_value	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_handoff_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_special_handoff_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_special_handoff_fork	p32.v1,p2552.v1~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_iestablish_service	p32.v1,p2552.v1	todo	
-cour_open_fd	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_poll_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_quit_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_raise_system_error	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_open_fd	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_poll_service	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_quit_service	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_raise_system_error	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_register_helper	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_rem_addr_req	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_reset_uid	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_retrieve_item	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_rem_addr_req	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_reset_uid	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_retrieve_item	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_send_call	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_send_call_get_ret	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_noproc_return	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_return	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_noproc_return	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_send_return	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_server_countdown	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_set_value	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_timer	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_unblock_stream	p32.v1,p2552.v1	todo	
-open_til_equal	p32.v1,p2552.v1	todo	
+cour_set_value	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_timer	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_unblock_stream	p32.v1,p2552.v1	glue	Clears an error on a UNIX stream
+open_til_equal	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver
 read_msg	p32.v1	todo	
-write_msg	p32.v1,p2552.v1	todo	
-RejectErrorToString	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_raise	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+write_msg	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver
+RejectErrorToString	p32.v1,p2552.v1	glue	buffers, printing and prompts in C
+cour_raise	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 Allocate	p32.v1,p2552.v1	todo	was n/a: memory allocator and garbage collector
 Deallocate	p32.v1,p2552.v1	todo	was n/a: memory allocator and garbage collector
 sizeof_String	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_String	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_String	p32.v1,p2552.v1	todo	
-internalize_String	p32.v1,p2552.v1	todo	
+externalize_String	p32.v1,p2552.v1	match	The same layout as in p3.v3: A length in bytes, the bytes, one more to a whole word: `Writer::string`
+internalize_String	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
 sizeof_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_long_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_long_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_enumeration	p32.v1,p2552.v1	todo	
+externalize_enumeration	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
 externalize_long_enumeration	p32.v1,p2552.v1	todo	
-internalize_enumeration	p32.v1,p2552.v1	todo	
+internalize_enumeration	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
 internalize_long_enumeration	p32.v1,p2552.v1	todo	
 clear_SequenceOfUnspecified	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_SequenceOfUnspecified	p32.v1,p2552.v1	todo	
-internalize_SequenceOfUnspecified	p32.v1,p2552.v1	todo	
+externalize_SequenceOfUnspecified	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
+internalize_SequenceOfUnspecified	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
 cour_set_disconnect_timeout	p32.v1	todo	
 find_address	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 find_dest_relative_netid	p32.v1	todo	
 find_my_hostid	p32.v1	todo	
 get_delay_to_net	p32.v1	todo	
 get_registered_services	p32.v1	todo	
-hex_digit	p32.v1	todo	
+hex_digit	p32.v1	glue	allocation, UNIX error tests and debug text
 hex_val	p32.v1	glue	C library and string helpers
 nd_get	p32.v1	todo	
 nd_set	p32.v1	todo	
@@ -203,57 +203,57 @@ set_sst	p32.v1	todo
 str_to_bin	p32.v1	glue	C library and string helpers
 wait_for_attention	p32.v1	todo	
 xr_nd_get	p32.v1	todo	
-display_nd_vars	p32.v1	todo	
+display_nd_vars	p32.v1	glue	buffers, printing and prompts in C
 cour_remote_address_req	p32.v1	todo	
 cour_local_address_req	p32.v1	todo	
 local_address_req	p32.v1	todo	
 print_hex	p32.v1	todo	
 buffered_hex_dump	p32.v1	todo	
 clear_Authentication1_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_Credentials	p32.v1	todo	
-externalize_Authentication1_CallErrorArgs	p32.v1	todo	
-externalize_Authentication1_AuthenticationErrorArgs	p32.v1	todo	
-internalize_Authentication1_Credentials	p32.v1	todo	
-internalize_Authentication1_CallErrorArgs	p32.v1	todo	
-internalize_Authentication1_AuthenticationErrorArgs	p32.v1	todo	
+externalize_Authentication1_Credentials	p32.v1	match	The same code as in p10.v5: Writes Credentials of Authentication 1: a word, a counted run of words. Drongo: `Credentials::read`.
+externalize_Authentication1_CallErrorArgs	p32.v1	match	The same code as in p10.v5: Writes CallErrorArgs of Authentication 1: a word, an enumeration. Drongo: the two words of `call_error`.
+externalize_Authentication1_AuthenticationErrorArgs	p32.v1	match	The same code as in p10.v5: Writes AuthenticationErrorArgs of Authentication 1: an enumeration. Drongo: the problem word of `auth_error`.
+internalize_Authentication1_Credentials	p32.v1	match	The same code as in p10.v5: Reads Credentials of Authentication 1: a word, a counted run of words. Drongo: `Credentials::read`.
+internalize_Authentication1_CallErrorArgs	p32.v1	match	The same code as in p10.v5: Reads CallErrorArgs of Authentication 1: a word, an enumeration. Drongo: the two words of `call_error`.
+internalize_Authentication1_AuthenticationErrorArgs	p32.v1	match	The same code as in p10.v5: Reads AuthenticationErrorArgs of Authentication 1: an enumeration. Drongo: the problem word of `auth_error`.
 sizeof_Authentication1_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_GetStrongCredentialsResults	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_CredentialsPackage	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_StrongCredentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication2_GetStrongCredentialsResults	p32.v1	todo	
-externalize_Authentication2_Credentials	p32.v1	todo	
-externalize_Authentication2_Key	p32.v1	todo	
-externalize_Authentication2_Block	p32.v1	todo	
-externalize_Authentication2_CheckSimpleCredentialsResults	p32.v1	todo	
-externalize_Authentication2_CredentialsPackage	p32.v1	todo	
-externalize_Authentication2_StrongCredentials	p32.v1	todo	
-externalize_Authentication2_StrongVerifier	p32.v1	todo	
-externalize_Authentication2_AuthenticationErrorArgs	p32.v1	todo	
-externalize_Authentication2_CallErrorArgs	p32.v1	todo	
-internalize_Authentication2_GetStrongCredentialsResults	p32.v1	todo	
-internalize_Authentication2_Credentials	p32.v1	todo	
-internalize_Authentication2_Key	p32.v1	todo	
-internalize_Authentication2_Block	p32.v1	todo	
-internalize_Authentication2_CheckSimpleCredentialsResults	p32.v1	todo	
-internalize_Authentication2_CredentialsPackage	p32.v1	todo	
-internalize_Authentication2_StrongCredentials	p32.v1	todo	
-internalize_Authentication2_StrongVerifier	p32.v1	todo	
-internalize_Authentication2_AuthenticationErrorArgs	p32.v1	todo	
-internalize_Authentication2_CallErrorArgs	p32.v1	todo	
+externalize_Authentication2_GetStrongCredentialsResults	p32.v1	match	The same code as in p10.v5: Writes GetStrongCredentialsResults of Authentication 2: a counted run of words. Drongo: the block words `strong_credentials` answers.
+externalize_Authentication2_Credentials	p32.v1	match	The same code as in p10.v5: Writes Credentials of Authentication 2: an enumeration, a counted run of words. Drongo: `Credentials::read`.
+externalize_Authentication2_Key	p32.v1	match	The same code as in p10.v5: Writes Key of Authentication 2: 1 stored word(s). Drongo: the four words of a `key`.
+externalize_Authentication2_Block	p32.v1	match	The same code as in p10.v5: Writes Block of Authentication 2: 1 stored word(s). Drongo: the four words of a `block`.
+externalize_Authentication2_CheckSimpleCredentialsResults	p32.v1	match	The same code as in p10.v5: Writes CheckSimpleCredentialsResults of Authentication 2: 1 stored word(s). Drongo: procedure 2 of `serve` in xns/authentication.rs.
+externalize_Authentication2_CredentialsPackage	p32.v1	match	The same code as in p10.v5: Writes CredentialsPackage of Authentication 2: Credentials, Name, Key. Drongo: the package `strong_credentials` encrypts.
+externalize_Authentication2_StrongCredentials	p32.v1	match	The same code as in p10.v5: Writes StrongCredentials of Authentication 2: Key, Name. Drongo: the record `strong_credentials` encrypts.
+externalize_Authentication2_StrongVerifier	p32.v1	match	The same code as in p10.v5: Writes StrongVerifier of Authentication 2: 4 stored word(s). Drongo: time and ticks of `verifier`.
+externalize_Authentication2_AuthenticationErrorArgs	p32.v1	match	The same code as in p10.v5: Writes AuthenticationErrorArgs of Authentication 2: an enumeration. Drongo: the problem word of `auth_error`.
+externalize_Authentication2_CallErrorArgs	p32.v1	match	The same code as in p10.v5: Writes CallErrorArgs of Authentication 2: an enumeration, an enumeration. Drongo: the two words of `call_error`.
+internalize_Authentication2_GetStrongCredentialsResults	p32.v1	match	The same code as in p10.v5: Reads GetStrongCredentialsResults of Authentication 2: a counted run of words. Drongo: the block words `strong_credentials` answers.
+internalize_Authentication2_Credentials	p32.v1	match	The same code as in p10.v5: Reads Credentials of Authentication 2: an enumeration, a counted run of words. Drongo: `Credentials::read`.
+internalize_Authentication2_Key	p32.v1	match	The same code as in p10.v5: Reads Key of Authentication 2: 1 stored word(s). Drongo: the four words of a `key`.
+internalize_Authentication2_Block	p32.v1	match	The same code as in p10.v5: Reads Block of Authentication 2: 1 stored word(s). Drongo: the four words of a `block`.
+internalize_Authentication2_CheckSimpleCredentialsResults	p32.v1	match	The same code as in p10.v5: Reads CheckSimpleCredentialsResults of Authentication 2: 1 stored word(s). Drongo: procedure 2 of `serve` in xns/authentication.rs.
+internalize_Authentication2_CredentialsPackage	p32.v1	match	The same code as in p10.v5: Reads CredentialsPackage of Authentication 2: Credentials, Name, Key. Drongo: the package `strong_credentials` encrypts.
+internalize_Authentication2_StrongCredentials	p32.v1	match	The same code as in p10.v5: Reads StrongCredentials of Authentication 2: Key, Name. Drongo: the record `strong_credentials` encrypts.
+internalize_Authentication2_StrongVerifier	p32.v1	match	The same code as in p10.v5: Reads StrongVerifier of Authentication 2: 4 stored word(s). Drongo: time and ticks of `verifier`.
+internalize_Authentication2_AuthenticationErrorArgs	p32.v1	match	The same code as in p10.v5: Reads AuthenticationErrorArgs of Authentication 2: an enumeration. Drongo: the problem word of `auth_error`.
+internalize_Authentication2_CallErrorArgs	p32.v1	match	The same code as in p10.v5: Reads CallErrorArgs of Authentication 2: an enumeration, an enumeration. Drongo: the two words of `call_error`.
 sizeof_Authentication2_GetStrongCredentialsResults	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_CredentialsPackage	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_StrongCredentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse0_Name	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse0_Name	p32.v1	todo	
-externalize_Clearinghouse0_T_r2_0_1	p32.v1	todo	
-externalize_Clearinghouse0_T_r2_0_2	p32.v1	todo	
-externalize_Clearinghouse0_NetworkAddress	p32.v1	todo	
-internalize_Clearinghouse0_Name	p32.v1	todo	
-internalize_Clearinghouse0_T_r2_0_1	p32.v1	todo	
-internalize_Clearinghouse0_T_r2_0_2	p32.v1	todo	
-internalize_Clearinghouse0_NetworkAddress	p32.v1	todo	
+externalize_Clearinghouse0_Name	p32.v1	match	The same code as in p10.v5: Writes Name of Clearinghouse 0: a string, a string, a string. Drongo: Name::read and Name::write in chs.
+externalize_Clearinghouse0_T_r2_0_1	p32.v1	match	The same code as in p10.v5: Writes T_r2_0_1 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+externalize_Clearinghouse0_T_r2_0_2	p32.v1	match	The same code as in p10.v5: Writes T_r2_0_2 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+externalize_Clearinghouse0_NetworkAddress	p32.v1	match	The same code as in p10.v5: Writes NetworkAddress of Clearinghouse 0: words, words, words. Drongo: `addresses` in xns/mod.rs.
+internalize_Clearinghouse0_Name	p32.v1	match	The same code as in p10.v5: Reads Name of Clearinghouse 0: a string, a string, a string. Drongo: Name::read and Name::write in chs.
+internalize_Clearinghouse0_T_r2_0_1	p32.v1	match	The same code as in p10.v5: Reads T_r2_0_1 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+internalize_Clearinghouse0_T_r2_0_2	p32.v1	match	The same code as in p10.v5: Reads T_r2_0_2 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+internalize_Clearinghouse0_NetworkAddress	p32.v1	match	The same code as in p10.v5: Reads NetworkAddress of Clearinghouse 0: words, words, words. Drongo: `addresses` in xns/mod.rs.
 sizeof_Clearinghouse0_Name	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 Send2Msg1_SendMessage_Stub	p2552.v1	todo	
 __cg89_used@p2552.v1	p2552.v1	todo	

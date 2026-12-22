@@ -19,13 +19,13 @@ SPACE_expand	58adm	match	(9ef9afe)
 split_up	58adm	todo	
 start_58adm	58adm,sds12:58adm~	todo	
 Cleanup_58adm	58adm	todo	
-CharTranslation_Iso_To_Xerox	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO	todo	
-CharTranslation_Xerox_To_Iso	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO	todo	
+CharTranslation_Iso_To_Xerox	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO	differs	The same code as in fsadm5: Typed ISO letters become Xerox codes by the table iso_xerox.tbl; Drongo does not turn them yet (GAPS.md, accented letters)
+CharTranslation_Xerox_To_Iso	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO	differs	The same code as in fsadm5: Xerox codes become ISO letters for the terminal by xerox_iso.tbl; Drongo does not turn them yet (GAPS.md, accented letters)
 XNSMatch	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO,setty~,sds12:58adm~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~	todo	
 fprofile	58adm,rprofile~	todo	
 edit_value	58adm,rprofile	todo	
 make_valid_w_APROG	58adm,rprofile,sds12:58adm~,sds12:rprofile~	todo	
-get_tty	58adm,58get,58set,58del,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,setty	todo	was n/a: debug and console printing
+get_tty	58adm,58get,58set,58del,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,setty	glue	buffers, printing and prompts in C
 termset	58adm,58get~,58set~,58del~,GetChoiceSH~,GetYesNoSH~,GetNSNameSH~,GetTextSH~,GetDecimalSH~,sread~,sds12:58adm~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 trace_open	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
 trace_close	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
@@ -47,14 +47,14 @@ get_entry	58adm,fixval	todo
 edit_value#2	58adm	todo	
 get_o_veri	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
 gethome	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-get_home_address	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
+get_home_address	58adm,rprofile,fixval,VCSU,VCSR,VCSV	match	The same code as in fsadm5: Asks the driver for one of its variables, the buffer grown to fit; `here`
 vcs	58adm	todo	
 vcsr	58adm	todo	
 vcsu	58adm	todo	
 vcsv	58adm	todo	
-openmsgfile	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,CatPrints,ShowTime	todo	
-_fini	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	todo	
-_init	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	todo	
+openmsgfile	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,CatPrints,ShowTime	glue	C, UNIX or error test helper with no behaviour of its own
+_fini	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_init	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 __cg89_used@58get	58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,Convert,XCToISO,CatPrints,ShowTime,setty	todo	
 ignore_case_strncmp	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	todo	
 password_filter	58get,58set,58del	todo	
@@ -65,61 +65,61 @@ bs5800_get	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	todo
 xns_del	58get,58set,58del	todo	
 bs5800_del	58get,58set,58del	todo	
 main@58get	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	todo	
-cour_addr_req	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_finish	58get,58set,58del,setty~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_addr_req	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_bdt_finish	58get,58set,58del,setty~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_bdt_fork	58get,58set,58del,setty~,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru_when_idle	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_client_request	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_close_conn	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_del_value	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_end_passthru	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_begin_passthru_when_idle	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_client_request	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_close_conn	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_del_value	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_end_passthru	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_enter_service	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_establish_conn	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_conn	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_establish_service	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_ret	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_value	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_ret	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_get_value	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_handoff_fork	58get,58set,58del,setty~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_special_handoff_fork	58get,58set,58del,setty~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_special_handoff_fork	58get,58set,58del,setty~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_iestablish_service	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
-cour_open_fd	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_poll_service	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_quit_service	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_raise_system_error	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_open_fd	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_poll_service	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_quit_service	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_raise_system_error	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_register_helper	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_rem_addr_req	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_reset_uid	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_retrieve_item	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_rem_addr_req	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_reset_uid	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_retrieve_item	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_send_call	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_send_call_get_ret	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_noproc_return	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_return	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_noproc_return	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_send_return	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_server_countdown	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_set_value	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_timer	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_unblock_stream	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
-open_til_equal	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
+cour_set_value	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_timer	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_unblock_stream	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	Clears an error on a UNIX stream
+open_til_equal	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver
 read_msg	58get,58set,58del	todo	
-write_msg	58get,58set,58del,setty	todo	
-RejectErrorToString	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_raise	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+write_msg	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver
+RejectErrorToString	58get,58set,58del,setty	glue	buffers, printing and prompts in C
+cour_raise	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 Allocate	58get,58set,58del,setty	todo	was n/a: memory allocator and garbage collector
 Deallocate	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: memory allocator and garbage collector
 sizeof_String	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_String	58get,58set,58del,setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_String	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
-internalize_String	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
+externalize_String	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	match	The same layout as in p3.v3: A length in bytes, the bytes, one more to a whole word: `Writer::string`
+internalize_String	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	Courier run-time: one basic value, the standard representation
 sizeof_enumeration	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_long_enumeration	58get,58set,58del,setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_enumeration	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_long_enumeration	58get,58set,58del,setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_enumeration	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
+externalize_enumeration	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	Courier run-time: one basic value, the standard representation
 externalize_long_enumeration	58get,58set,58del,setty	todo	
-internalize_enumeration	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
+internalize_enumeration	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	Courier run-time: one basic value, the standard representation
 internalize_long_enumeration	58get,58set,58del,setty	todo	
 clear_SequenceOfUnspecified	58get,58set,58del,setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_SequenceOfUnspecified	58get,58set,58del,setty	todo	
-internalize_SequenceOfUnspecified	58get,58set,58del,setty	todo	
+externalize_SequenceOfUnspecified	58get,58set,58del,setty	glue	Courier run-time: one basic value, the standard representation
+internalize_SequenceOfUnspecified	58get,58set,58del,setty	glue	Courier run-time: one basic value, the standard representation
 main@rprofile	rprofile,sds12:rprofile~	todo	
 main@fixval	fixval	todo	
 Clean	fixval,sds12:fixval~	todo	
@@ -169,14 +169,14 @@ Kill_Processes	vcs_cleanup	todo
 isNumber	GetChoiceSH,GetTextSH~	todo	
 set_TextInput_msg_path	GetChoiceSH,GetYesNoSH~,GetNSNameSH~,GetTextSH~,GetDecimalSH~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 main@GetChoiceSH	GetChoiceSH	todo	
-GetChoice	GetChoiceSH,sds12:GetChoiceSH~	todo	
-GetDecimal	GetChoiceSH,GetDecimalSH	todo	
-make01YN	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
+GetChoice	GetChoiceSH,sds12:GetChoiceSH~	match	The same code as in fsadm5: The list, then "Enter choice number:" with a default typed in, a number from 1 to the last; a list with nothing in it is an error, 2: `choose_default`
+GetDecimal	GetChoiceSH,GetDecimalSH	match	The same code as in fsadm5: Digits and, below zero, a minus; the first key replaces the default, out of range is told and asked again, nothing typed refused unless allowed: `ask_number` and `ask_optional_number`
+make01YN	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	match	The same code as in fsadm5: The letter offered for a default: none, N or Y; `confirm_default` types Y or N in
 makeYN01	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-isYNdefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
-isValidChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+isYNdefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	match	The same code as in fsadm5: A default is none, 0 or 1, else the question fails (1); Rust's `bool` has no other value
+isValidChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	The same code as in fsadm5: Whether a key may be typed: one of a given set, or any from blank to "~"; `Keys::takes` holds the sets
 DelChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesMore	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	todo	
+MesMore	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	differs	The same code as in fsadm5: Puts "(more)" from the message file; Drongo pages a listing as the 11.2 terminal does
 MesParReq	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 MesSiChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 MesMustSp	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
@@ -191,24 +191,24 @@ nop	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetCho
 ErrorInd	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~	todo	
 reverse	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 itoa	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-getLength	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	todo	
+getLength	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	glue	C, UNIX or error test helper with no behaviour of its own
 displayChoices	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MoreText	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	todo	
-TranslatePrompt	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	todo	
+MoreText	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	differs	The same code as in fsadm5: Waits for a key after "(more)", CTRL-C stopping the list; a list of choices in Drongo comes whole
+TranslatePrompt	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	differs	The same code as in fsadm5: Puts four prompts in the server's language from the message file; Drongo speaks English only
 examDefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-removeBlanks	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~	todo	
-isEmpty	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty	todo	
+removeBlanks	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~	match	The same code as in fsadm5: Takes the blanks out of a typed selection; `parse_choices` passes over them
+isEmpty	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty	match	The same code as in fsadm5: Whether a selection has only blanks and commas; `parse_choices` gives none for it
 isNSNdefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 is3PartName	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 isDefFields	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 mkStr	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-isFullQual	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+isFullQual	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	The same code as in fsadm5: Empty parts are taken from the defaults, and whether all three are there then: `parse` and the last check in `ask_name`
 TIisprint	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
 main@GetYesNoSH	GetYesNoSH	todo	
 GetYesNo	GetYesNoSH,sds12:GetYesNoSH~	todo	
 main@GetNSNameSH	GetNSNameSH	todo	
 GetNSName	GetNSNameSH,sds12:GetNSNameSH~	todo	
-GetText	GetNSNameSH,GetTextSH~	todo	
+GetText	GetNSNameSH,GetTextSH~	match	The same code as in fsadm5: A text of a least and most length, a password as stars, the first key replacing the default; `edit` does, with `ask_needed` for the least length
 main@GetTextSH	GetTextSH	todo	
 isNumber@GetDecimalSH	GetDecimalSH,sds12:GetDecimalSH~	todo	
 main@GetDecimalSH	GetDecimalSH	todo	
@@ -221,9 +221,9 @@ main@Convert	Convert	todo
 main@XCToISO	XCToISO,sds12:XCToISO~	todo	
 main@CatPrints	CatPrints	todo	
 main@ShowTime	ShowTime	todo	
-ConvertTime	ShowTime	todo	
-ComputeGMTOffset	ShowTime	todo	
-XNSFormatTime	ShowTime	todo	
+ConvertTime	ShowTime	match	The same code as in fsadm5: A UNIX time as local fields; `from_unix` with `host_utc_offset`
+ComputeGMTOffset	ShowTime	differs	The same code as in fsadm5: Takes the hours and minutes of local time and GMT apart, which gives 23 hours for a zone one hour off just around midnight; `show_time` uses the real offset
+XNSFormatTime	ShowTime	match	The same code as in fsadm5: "05-Dec-84 13:23:11", with the zone's offset or the time alone when asked; `date` writes 11.2's day without the zero
 encrypt_passwd	setty	todo	
 lrot28	setty	todo	
 des_encrypt	setty	todo	
@@ -513,48 +513,48 @@ CharTranslation_Iso_To_Xerox@setty	setty	todo
 CharTranslation_Xerox_To_Iso@setty	setty	todo	
 read_msg@setty	setty	todo	
 clear_Clearinghouse0_Name	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse0_Name	setty	todo	
-externalize_Clearinghouse0_T_r2_0_1	setty	todo	
-externalize_Clearinghouse0_T_r2_0_2	setty	todo	
-externalize_Clearinghouse0_NetworkAddress	setty	todo	
-internalize_Clearinghouse0_Name	setty	todo	
-internalize_Clearinghouse0_T_r2_0_1	setty	todo	
-internalize_Clearinghouse0_T_r2_0_2	setty	todo	
-internalize_Clearinghouse0_NetworkAddress	setty	todo	
+externalize_Clearinghouse0_Name	setty	match	The same code as in p10.v5: Writes Name of Clearinghouse 0: a string, a string, a string. Drongo: Name::read and Name::write in chs.
+externalize_Clearinghouse0_T_r2_0_1	setty	match	The same code as in p10.v5: Writes T_r2_0_1 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+externalize_Clearinghouse0_T_r2_0_2	setty	match	The same code as in p10.v5: Writes T_r2_0_2 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+externalize_Clearinghouse0_NetworkAddress	setty	match	The same code as in p10.v5: Writes NetworkAddress of Clearinghouse 0: words, words, words. Drongo: `addresses` in xns/mod.rs.
+internalize_Clearinghouse0_Name	setty	match	The same code as in p10.v5: Reads Name of Clearinghouse 0: a string, a string, a string. Drongo: Name::read and Name::write in chs.
+internalize_Clearinghouse0_T_r2_0_1	setty	match	The same code as in p10.v5: Reads T_r2_0_1 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+internalize_Clearinghouse0_T_r2_0_2	setty	match	The same code as in p10.v5: Reads T_r2_0_2 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+internalize_Clearinghouse0_NetworkAddress	setty	match	The same code as in p10.v5: Reads NetworkAddress of Clearinghouse 0: words, words, words. Drongo: `addresses` in xns/mod.rs.
 sizeof_Clearinghouse0_Name	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-Authentication2_GetStrongCredentials	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_CreateStrongKey	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_ChangeStrongKey	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_DeleteStrongKey	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_CheckSimpleCredentials	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_CreateSimpleKey	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_ChangeSimpleKey	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-Authentication2_DeleteSimpleKey	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
+Authentication2_GetStrongCredentials	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 1 with the initiator, the recipient and the nonce; credentials and starter sealed come back; Drongo's `authentication.rs` reads them in this order
+Authentication2_CreateStrongKey	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 3 with credentials, verifier, name, the new key under the conversation key; Drongo's `authentication.rs` reads them in this order
+Authentication2_ChangeStrongKey	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 4 with credentials, verifier and the new key block; Drongo's `authentication.rs` reads them in this order
+Authentication2_DeleteStrongKey	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 5 with credentials, verifier and name; Drongo's `authentication.rs` reads them in this order
+Authentication2_CheckSimpleCredentials	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 2 with credentials and verifier; one truth value comes back; Drongo's `authentication.rs` reads them in this order
+Authentication2_CreateSimpleKey	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 6 with credentials, verifier, name and the 16-bit key; Drongo's `authentication.rs` reads them in this order
+Authentication2_ChangeSimpleKey	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 7 with credentials, verifier and the 16-bit key; Drongo's `authentication.rs` reads them in this order
+Authentication2_DeleteSimpleKey	setty	match	The same code as in p10.v5: Program 14 version 2 procedure 8 with credentials, verifier and name; Drongo's `authentication.rs` reads them in this order
 clear_BulkData1_T_r0_1_10	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_BulkData1_T_c0_1_9	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_BulkData1_StreamOfUnspecified	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_BulkData1_SegmentOfUnspecified	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_BulkData1_T_r0_1_2	setty	todo	
-externalize_BulkData1_T_r0_1_3	setty	todo	
-externalize_BulkData1_T_r0_1_4	setty	todo	
-externalize_BulkData1_T_r0_1_5	setty	todo	
-externalize_BulkData1_Identifier	setty	todo	
-externalize_BulkData1_T_c0_1_1	setty	todo	
-externalize_BulkData1_Descriptor	setty	todo	
-externalize_BulkData1_T_c0_1_9	setty	todo	
-externalize_BulkData1_StreamOfUnspecified	setty	todo	
-externalize_BulkData1_SegmentOfUnspecified	setty	todo	
-internalize_BulkData1_T_r0_1_2	setty	todo	
-internalize_BulkData1_T_r0_1_3	setty	todo	
-internalize_BulkData1_T_r0_1_4	setty	todo	
-internalize_BulkData1_T_r0_1_5	setty	todo	
-internalize_BulkData1_Identifier	setty	todo	
-internalize_BulkData1_T_c0_1_1	setty	todo	
-internalize_BulkData1_Descriptor	setty	todo	
-internalize_BulkData1_T_r0_1_10	setty	todo	
-internalize_BulkData1_T_c0_1_9	setty	todo	
-internalize_BulkData1_StreamOfUnspecified	setty	todo	
-internalize_BulkData1_SegmentOfUnspecified	setty	todo	
+externalize_BulkData1_T_r0_1_2	setty	match	The same code as in p10.v5: Writes T_r0_1_2 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+externalize_BulkData1_T_r0_1_3	setty	match	The same code as in p10.v5: Writes T_r0_1_3 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+externalize_BulkData1_T_r0_1_4	setty	match	The same code as in p10.v5: Writes T_r0_1_4 of BulkData 1: words. Drongo: part of Identifier: the last five of the ten words `Reader::bulk` passes over.
+externalize_BulkData1_T_r0_1_5	setty	match	The same code as in p10.v5: Writes T_r0_1_5 of BulkData 1: words. Drongo: part of Identifier: the last five of the ten words `Reader::bulk` passes over.
+externalize_BulkData1_Identifier	setty	match	The same code as in p10.v5: Writes Identifier of BulkData 1: words, words. Drongo: the last five of the ten words `Reader::bulk` passes over.
+externalize_BulkData1_T_c0_1_1	setty	match	The same code as in p10.v5: Writes T_c0_1_1 of BulkData 1: words, words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+externalize_BulkData1_Descriptor	setty	match	The same code as in p10.v5: Writes Descriptor of BulkData 1: an enumeration choosing among 4 arms. Drongo: the four kinds of `Reader::bulk`.
+externalize_BulkData1_T_c0_1_9	setty	match	The same code as in p10.v5: Writes T_c0_1_9 of BulkData 1: a counted run of words, StreamOfUnspecified. Drongo: part of StreamOfUnspecified: segments with 0 for more and 1 for last in courier.rs.
+externalize_BulkData1_StreamOfUnspecified	setty	match	The same code as in p10.v5: Writes StreamOfUnspecified of BulkData 1: an enumeration, a counted run of words, StreamOfUnspecified, a counted run of words. Drongo: segments with 0 for more and 1 for last in courier.rs.
+externalize_BulkData1_SegmentOfUnspecified	setty	match	The same code as in p10.v5: Writes SegmentOfUnspecified of BulkData 1: an enumeration, a counted run of words. Drongo: one segment in courier.rs.
+internalize_BulkData1_T_r0_1_2	setty	match	The same code as in p10.v5: Reads T_r0_1_2 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_r0_1_3	setty	match	The same code as in p10.v5: Reads T_r0_1_3 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_r0_1_4	setty	match	The same code as in p10.v5: Reads T_r0_1_4 of BulkData 1: words. Drongo: part of Identifier: the last five of the ten words `Reader::bulk` passes over.
+internalize_BulkData1_T_r0_1_5	setty	match	The same code as in p10.v5: Reads T_r0_1_5 of BulkData 1: words. Drongo: part of Identifier: the last five of the ten words `Reader::bulk` passes over.
+internalize_BulkData1_Identifier	setty	match	The same code as in p10.v5: Reads Identifier of BulkData 1: words, words. Drongo: the last five of the ten words `Reader::bulk` passes over.
+internalize_BulkData1_T_c0_1_1	setty	match	The same code as in p10.v5: Reads T_c0_1_1 of BulkData 1: words, words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+internalize_BulkData1_Descriptor	setty	match	The same code as in p10.v5: Reads Descriptor of BulkData 1: an enumeration choosing among 4 arms. Drongo: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_r0_1_10	setty	match	The same code as in p10.v5: Reads T_r0_1_10 of BulkData 1: StreamOfUnspecified. Drongo: part of StreamOfUnspecified: segments with 0 for more and 1 for last in courier.rs.
+internalize_BulkData1_T_c0_1_9	setty	match	The same code as in p10.v5: Reads T_c0_1_9 of BulkData 1: a counted run of words, StreamOfUnspecified. Drongo: part of StreamOfUnspecified: segments with 0 for more and 1 for last in courier.rs.
+internalize_BulkData1_StreamOfUnspecified	setty	match	The same code as in p10.v5: Reads StreamOfUnspecified of BulkData 1: an enumeration, a counted run of words, StreamOfUnspecified, a counted run of words. Drongo: segments with 0 for more and 1 for last in courier.rs.
+internalize_BulkData1_SegmentOfUnspecified	setty	match	The same code as in p10.v5: Reads SegmentOfUnspecified of BulkData 1: an enumeration, a counted run of words. Drongo: one segment in courier.rs.
 sizeof_BulkData1_Descriptor	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_BulkData1_T_c0_1_9	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_BulkData1_StreamOfUnspecified	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -620,134 +620,134 @@ clear_Clearinghouse2_PropertyErrorArgs	setty	glue	generated by the Courier compi
 clear_Clearinghouse2_UpdateErrorArgs	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_WrongServerArgs	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_NetworkAddressList	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_ThreePartName	setty	todo	
-externalize_Clearinghouse2_Authenticator	setty	todo	
-externalize_Clearinghouse2_LookupObjectResults	setty	todo	
-externalize_Clearinghouse2_TwoPartName	setty	todo	
-externalize_Clearinghouse2_ListAliasesOfResults	setty	todo	
-externalize_Clearinghouse2_CreateAliasResults	setty	todo	
-externalize_Clearinghouse2_DeleteAliasResults	setty	todo	
-externalize_Clearinghouse2_DeletePropertyResults	setty	todo	
-externalize_Clearinghouse2_Properties	setty	todo	
-externalize_Clearinghouse2_ListPropertiesResults	setty	todo	
-externalize_Clearinghouse2_AddItemPropertyResults	setty	todo	
-externalize_Clearinghouse2_RetrieveItemResults	setty	todo	
-externalize_Clearinghouse2_ChangeItemResults	setty	todo	
-externalize_Clearinghouse2_AddGroupPropertyResults	setty	todo	
-externalize_Clearinghouse2_RetrieveMembersResults	setty	todo	
-externalize_Clearinghouse2_AddMemberResults	setty	todo	
-externalize_Clearinghouse2_AddSelfResults	setty	todo	
-externalize_Clearinghouse2_DeleteMemberResults	setty	todo	
-externalize_Clearinghouse2_DeleteSelfResults	setty	todo	
-externalize_Clearinghouse2_IsMemberResults	setty	todo	
-externalize_Clearinghouse2_RetrieveAddressesResults	setty	todo	
-externalize_Clearinghouse2_T_r2_2_35	setty	todo	
-externalize_Clearinghouse2_T_c2_2_34	setty	todo	
-externalize_Clearinghouse2_T_c2_2_37	setty	todo	
-externalize_Clearinghouse2_StreamOfDomain	setty	todo	
-externalize_Clearinghouse2_SegmentOfDomain	setty	todo	
-externalize_Clearinghouse2_T_r2_2_39	setty	todo	
-externalize_Clearinghouse2_T_c2_2_38	setty	todo	
-externalize_Clearinghouse2_T_c2_2_41	setty	todo	
-externalize_Clearinghouse2_StreamOfDomainName	setty	todo	
-externalize_Clearinghouse2_SegmentOfDomainName	setty	todo	
-externalize_Clearinghouse2_T_r2_2_43	setty	todo	
-externalize_Clearinghouse2_T_c2_2_42	setty	todo	
-externalize_Clearinghouse2_T_c2_2_45	setty	todo	
-externalize_Clearinghouse2_StreamOfObject	setty	todo	
-externalize_Clearinghouse2_SegmentOfObject	setty	todo	
-externalize_Clearinghouse2_T_r2_2_47	setty	todo	
-externalize_Clearinghouse2_T_c2_2_46	setty	todo	
-externalize_Clearinghouse2_T_c2_2_49	setty	todo	
-externalize_Clearinghouse2_StreamOfObjectName	setty	todo	
-externalize_Clearinghouse2_SegmentOfObjectName	setty	todo	
-externalize_Clearinghouse2_T_r2_2_51	setty	todo	
-externalize_Clearinghouse2_T_c2_2_50	setty	todo	
-externalize_Clearinghouse2_T_c2_2_53	setty	todo	
-externalize_Clearinghouse2_StreamOfOrganization	setty	todo	
-externalize_Clearinghouse2_SegmentOfOrganization	setty	todo	
-externalize_Clearinghouse2_T_r2_2_55	setty	todo	
-externalize_Clearinghouse2_T_c2_2_54	setty	todo	
-externalize_Clearinghouse2_T_c2_2_57	setty	todo	
-externalize_Clearinghouse2_StreamOfThreePartName	setty	todo	
-externalize_Clearinghouse2_SegmentOfThreePartName	setty	todo	
-externalize_Clearinghouse2_T_r2_2_58	setty	todo	
-externalize_Clearinghouse2_T_r2_2_59	setty	todo	
-externalize_Clearinghouse2_NetworkAddress	setty	todo	
-externalize_Clearinghouse2_ArgumentErrorArgs	setty	todo	
-externalize_Clearinghouse2_AuthenticationErrorArgs	setty	todo	
-externalize_Clearinghouse2_CallErrorArgs	setty	todo	
-externalize_Clearinghouse2_PropertyErrorArgs	setty	todo	
-externalize_Clearinghouse2_UpdateErrorArgs	setty	todo	
-externalize_Clearinghouse2_WrongServerArgs	setty	todo	
-externalize_Clearinghouse2_NetworkAddressList	setty	todo	
-internalize_Clearinghouse2_ThreePartName	setty	todo	
-internalize_Clearinghouse2_Authenticator	setty	todo	
-internalize_Clearinghouse2_LookupObjectResults	setty	todo	
-internalize_Clearinghouse2_TwoPartName	setty	todo	
-internalize_Clearinghouse2_ListAliasesOfResults	setty	todo	
-internalize_Clearinghouse2_CreateAliasResults	setty	todo	
-internalize_Clearinghouse2_DeleteAliasResults	setty	todo	
-internalize_Clearinghouse2_DeletePropertyResults	setty	todo	
-internalize_Clearinghouse2_Properties	setty	todo	
-internalize_Clearinghouse2_ListPropertiesResults	setty	todo	
-internalize_Clearinghouse2_AddItemPropertyResults	setty	todo	
-internalize_Clearinghouse2_RetrieveItemResults	setty	todo	
-internalize_Clearinghouse2_ChangeItemResults	setty	todo	
-internalize_Clearinghouse2_AddGroupPropertyResults	setty	todo	
-internalize_Clearinghouse2_RetrieveMembersResults	setty	todo	
-internalize_Clearinghouse2_AddMemberResults	setty	todo	
-internalize_Clearinghouse2_AddSelfResults	setty	todo	
-internalize_Clearinghouse2_DeleteMemberResults	setty	todo	
-internalize_Clearinghouse2_DeleteSelfResults	setty	todo	
-internalize_Clearinghouse2_IsMemberResults	setty	todo	
-internalize_Clearinghouse2_RetrieveAddressesResults	setty	todo	
-internalize_Clearinghouse2_T_r2_2_35	setty	todo	
-internalize_Clearinghouse2_T_r2_2_36	setty	todo	
-internalize_Clearinghouse2_T_c2_2_34	setty	todo	
-internalize_Clearinghouse2_T_c2_2_37	setty	todo	
-internalize_Clearinghouse2_StreamOfDomain	setty	todo	
-internalize_Clearinghouse2_SegmentOfDomain	setty	todo	
-internalize_Clearinghouse2_T_r2_2_39	setty	todo	
-internalize_Clearinghouse2_T_r2_2_40	setty	todo	
-internalize_Clearinghouse2_T_c2_2_38	setty	todo	
-internalize_Clearinghouse2_T_c2_2_41	setty	todo	
-internalize_Clearinghouse2_StreamOfDomainName	setty	todo	
-internalize_Clearinghouse2_SegmentOfDomainName	setty	todo	
-internalize_Clearinghouse2_T_r2_2_43	setty	todo	
-internalize_Clearinghouse2_T_r2_2_44	setty	todo	
-internalize_Clearinghouse2_T_c2_2_42	setty	todo	
-internalize_Clearinghouse2_T_c2_2_45	setty	todo	
-internalize_Clearinghouse2_StreamOfObject	setty	todo	
-internalize_Clearinghouse2_SegmentOfObject	setty	todo	
-internalize_Clearinghouse2_T_r2_2_47	setty	todo	
-internalize_Clearinghouse2_T_r2_2_48	setty	todo	
-internalize_Clearinghouse2_T_c2_2_46	setty	todo	
-internalize_Clearinghouse2_T_c2_2_49	setty	todo	
-internalize_Clearinghouse2_StreamOfObjectName	setty	todo	
-internalize_Clearinghouse2_SegmentOfObjectName	setty	todo	
-internalize_Clearinghouse2_T_r2_2_51	setty	todo	
-internalize_Clearinghouse2_T_r2_2_52	setty	todo	
-internalize_Clearinghouse2_T_c2_2_50	setty	todo	
-internalize_Clearinghouse2_T_c2_2_53	setty	todo	
-internalize_Clearinghouse2_StreamOfOrganization	setty	todo	
-internalize_Clearinghouse2_SegmentOfOrganization	setty	todo	
-internalize_Clearinghouse2_T_r2_2_55	setty	todo	
-internalize_Clearinghouse2_T_r2_2_56	setty	todo	
-internalize_Clearinghouse2_T_c2_2_54	setty	todo	
-internalize_Clearinghouse2_T_c2_2_57	setty	todo	
-internalize_Clearinghouse2_StreamOfThreePartName	setty	todo	
-internalize_Clearinghouse2_SegmentOfThreePartName	setty	todo	
-internalize_Clearinghouse2_T_r2_2_58	setty	todo	
-internalize_Clearinghouse2_T_r2_2_59	setty	todo	
-internalize_Clearinghouse2_NetworkAddress	setty	todo	
-internalize_Clearinghouse2_ArgumentErrorArgs	setty	todo	
-internalize_Clearinghouse2_AuthenticationErrorArgs	setty	todo	
-internalize_Clearinghouse2_CallErrorArgs	setty	todo	
-internalize_Clearinghouse2_PropertyErrorArgs	setty	todo	
-internalize_Clearinghouse2_UpdateErrorArgs	setty	todo	
-internalize_Clearinghouse2_WrongServerArgs	setty	todo	
-internalize_Clearinghouse2_NetworkAddressList	setty	todo	
+externalize_Clearinghouse2_ThreePartName	setty	match	The same code as in p10.v5: Writes ThreePartName of Clearinghouse 2: a string, a string, a string. Drongo: Name::read and Name::write in chs.
+externalize_Clearinghouse2_Authenticator	setty	match	The same code as in p10.v5: Writes Authenticator of Clearinghouse 2: Credentials, a counted run of words. Drongo: credentials and verifier in authentication.rs `check`.
+externalize_Clearinghouse2_LookupObjectResults	setty	match	The same code as in p10.v5: Writes LookupObjectResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name LookupObject answers.
+externalize_Clearinghouse2_TwoPartName	setty	match	The same code as in p10.v5: Writes TwoPartName of Clearinghouse 2: a string, a string. Drongo: stream items of `string` in clearinghouse.rs.
+externalize_Clearinghouse2_ListAliasesOfResults	setty	match	The same code as in p10.v5: Writes ListAliasesOfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ListAliasesOf answers.
+externalize_Clearinghouse2_CreateAliasResults	setty	match	The same code as in p10.v5: Writes CreateAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name CreateAlias answers.
+externalize_Clearinghouse2_DeleteAliasResults	setty	match	The same code as in p10.v5: Writes DeleteAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteAlias answers.
+externalize_Clearinghouse2_DeletePropertyResults	setty	match	The same code as in p10.v5: Writes DeletePropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteProperty answers.
+externalize_Clearinghouse2_Properties	setty	match	The same code as in p10.v5: Writes Properties of Clearinghouse 2: a word, two words. Drongo: the property list of ListProperties.
+externalize_Clearinghouse2_ListPropertiesResults	setty	match	The same code as in p10.v5: Writes ListPropertiesResults of Clearinghouse 2: ThreePartName, Properties. Drongo: the results of ListProperties.
+externalize_Clearinghouse2_AddItemPropertyResults	setty	match	The same code as in p10.v5: Writes AddItemPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddItemProperty answers.
+externalize_Clearinghouse2_RetrieveItemResults	setty	match	The same code as in p10.v5: Writes RetrieveItemResults of Clearinghouse 2: ThreePartName, a counted run of words. Drongo: the results of RetrieveItem.
+externalize_Clearinghouse2_ChangeItemResults	setty	match	The same code as in p10.v5: Writes ChangeItemResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ChangeItem answers.
+externalize_Clearinghouse2_AddGroupPropertyResults	setty	match	The same code as in p10.v5: Writes AddGroupPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddGroupProperty answers.
+externalize_Clearinghouse2_RetrieveMembersResults	setty	match	The same code as in p10.v5: Writes RetrieveMembersResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name RetrieveMembers answers.
+externalize_Clearinghouse2_AddMemberResults	setty	match	The same code as in p10.v5: Writes AddMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddMember answers.
+externalize_Clearinghouse2_AddSelfResults	setty	match	The same code as in p10.v5: Writes AddSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddSelf answers.
+externalize_Clearinghouse2_DeleteMemberResults	setty	match	The same code as in p10.v5: Writes DeleteMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteMember answers.
+externalize_Clearinghouse2_DeleteSelfResults	setty	match	The same code as in p10.v5: Writes DeleteSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteSelf answers.
+externalize_Clearinghouse2_IsMemberResults	setty	match	The same code as in p10.v5: Writes IsMemberResults of Clearinghouse 2: a truth word, ThreePartName. Drongo: the results of IsMember.
+externalize_Clearinghouse2_RetrieveAddressesResults	setty	match	The same code as in p10.v5: Writes RetrieveAddressesResults of Clearinghouse 2: NetworkAddressList. Drongo: the answer to RetrieveAddresses.
+externalize_Clearinghouse2_T_r2_2_35	setty	match	The same code as in p10.v5: Writes T_r2_2_35 of Clearinghouse 2: a word, a string. Drongo: part of StreamOfDomain: `stream` for Domains.
+externalize_Clearinghouse2_T_c2_2_34	setty	match	The same code as in p10.v5: Writes T_c2_2_34 of Clearinghouse 2: a word, a string, StreamOfDomain. Drongo: part of StreamOfDomain: `stream` for Domains.
+externalize_Clearinghouse2_T_c2_2_37	setty	match	The same code as in p10.v5: Writes T_c2_2_37 of Clearinghouse 2: a word, a string. Drongo: part of SegmentOfDomain: `stream` for Domains.
+externalize_Clearinghouse2_StreamOfDomain	setty	match	The same code as in p10.v5: Writes StreamOfDomain of Clearinghouse 2: an enumeration, a word, a string, StreamOfDomain, a word, a string. Drongo: `stream` for Domains.
+externalize_Clearinghouse2_SegmentOfDomain	setty	match	The same code as in p10.v5: Writes SegmentOfDomain of Clearinghouse 2: an enumeration, a word, a string. Drongo: `stream` for Domains.
+externalize_Clearinghouse2_T_r2_2_39	setty	match	The same code as in p10.v5: Writes T_r2_2_39 of Clearinghouse 2: a word, TwoPartName. Drongo: part of StreamOfDomainName: `stream` for DomainNames.
+externalize_Clearinghouse2_T_c2_2_38	setty	match	The same code as in p10.v5: Writes T_c2_2_38 of Clearinghouse 2: a word, TwoPartName, StreamOfDomainName. Drongo: part of StreamOfDomainName: `stream` for DomainNames.
+externalize_Clearinghouse2_T_c2_2_41	setty	match	The same code as in p10.v5: Writes T_c2_2_41 of Clearinghouse 2: a word, TwoPartName. Drongo: part of SegmentOfDomainName: `stream` for DomainNames.
+externalize_Clearinghouse2_StreamOfDomainName	setty	match	The same code as in p10.v5: Writes StreamOfDomainName of Clearinghouse 2: an enumeration, a word, TwoPartName, StreamOfDomainName, a word, TwoPartName. Drongo: `stream` for DomainNames.
+externalize_Clearinghouse2_SegmentOfDomainName	setty	match	The same code as in p10.v5: Writes SegmentOfDomainName of Clearinghouse 2: an enumeration, a word, TwoPartName. Drongo: `stream` for DomainNames.
+externalize_Clearinghouse2_T_r2_2_43	setty	match	The same code as in p10.v5: Writes T_r2_2_43 of Clearinghouse 2: a word, a string. Drongo: part of StreamOfObject: `stream` for Objects.
+externalize_Clearinghouse2_T_c2_2_42	setty	match	The same code as in p10.v5: Writes T_c2_2_42 of Clearinghouse 2: a word, a string, StreamOfObject. Drongo: part of StreamOfObject: `stream` for Objects.
+externalize_Clearinghouse2_T_c2_2_45	setty	match	The same code as in p10.v5: Writes T_c2_2_45 of Clearinghouse 2: a word, a string. Drongo: part of SegmentOfObject: `stream` for Objects.
+externalize_Clearinghouse2_StreamOfObject	setty	match	The same code as in p10.v5: Writes StreamOfObject of Clearinghouse 2: an enumeration, a word, a string, StreamOfObject, a word, a string. Drongo: `stream` for Objects.
+externalize_Clearinghouse2_SegmentOfObject	setty	match	The same code as in p10.v5: Writes SegmentOfObject of Clearinghouse 2: an enumeration, a word, a string. Drongo: `stream` for Objects.
+externalize_Clearinghouse2_T_r2_2_47	setty	match	The same code as in p10.v5: Writes T_r2_2_47 of Clearinghouse 2: a word, ThreePartName. Drongo: part of StreamOfObjectName: `stream` for ObjectNames.
+externalize_Clearinghouse2_T_c2_2_46	setty	match	The same code as in p10.v5: Writes T_c2_2_46 of Clearinghouse 2: a word, ThreePartName, StreamOfObjectName. Drongo: part of StreamOfObjectName: `stream` for ObjectNames.
+externalize_Clearinghouse2_T_c2_2_49	setty	match	The same code as in p10.v5: Writes T_c2_2_49 of Clearinghouse 2: a word, ThreePartName. Drongo: part of SegmentOfObjectName: `stream` for ObjectNames.
+externalize_Clearinghouse2_StreamOfObjectName	setty	match	The same code as in p10.v5: Writes StreamOfObjectName of Clearinghouse 2: an enumeration, a word, ThreePartName, StreamOfObjectName, a word, ThreePartName. Drongo: `stream` for ObjectNames.
+externalize_Clearinghouse2_SegmentOfObjectName	setty	match	The same code as in p10.v5: Writes SegmentOfObjectName of Clearinghouse 2: an enumeration, a word, ThreePartName. Drongo: `stream` for ObjectNames.
+externalize_Clearinghouse2_T_r2_2_51	setty	match	The same code as in p10.v5: Writes T_r2_2_51 of Clearinghouse 2: a word, a string. Drongo: part of StreamOfOrganization: `stream` for Organizations.
+externalize_Clearinghouse2_T_c2_2_50	setty	match	The same code as in p10.v5: Writes T_c2_2_50 of Clearinghouse 2: a word, a string, StreamOfOrganization. Drongo: part of StreamOfOrganization: `stream` for Organizations.
+externalize_Clearinghouse2_T_c2_2_53	setty	match	The same code as in p10.v5: Writes T_c2_2_53 of Clearinghouse 2: a word, a string. Drongo: part of SegmentOfOrganization: `stream` for Organizations.
+externalize_Clearinghouse2_StreamOfOrganization	setty	match	The same code as in p10.v5: Writes StreamOfOrganization of Clearinghouse 2: an enumeration, a word, a string, StreamOfOrganization, a word, a string. Drongo: `stream` for Organizations.
+externalize_Clearinghouse2_SegmentOfOrganization	setty	match	The same code as in p10.v5: Writes SegmentOfOrganization of Clearinghouse 2: an enumeration, a word, a string. Drongo: `stream` for Organizations.
+externalize_Clearinghouse2_T_r2_2_55	setty	match	The same code as in p10.v5: Writes T_r2_2_55 of Clearinghouse 2: a word, ThreePartName. Drongo: part of StreamOfThreePartName: `stream` for ThreePartNames.
+externalize_Clearinghouse2_T_c2_2_54	setty	match	The same code as in p10.v5: Writes T_c2_2_54 of Clearinghouse 2: a word, ThreePartName, StreamOfThreePartName. Drongo: part of StreamOfThreePartName: `stream` for ThreePartNames.
+externalize_Clearinghouse2_T_c2_2_57	setty	match	The same code as in p10.v5: Writes T_c2_2_57 of Clearinghouse 2: a word, ThreePartName. Drongo: part of SegmentOfThreePartName: `stream` for ThreePartNames.
+externalize_Clearinghouse2_StreamOfThreePartName	setty	match	The same code as in p10.v5: Writes StreamOfThreePartName of Clearinghouse 2: an enumeration, a word, ThreePartName, StreamOfThreePartName, a word, ThreePartName. Drongo: `stream` for ThreePartNames.
+externalize_Clearinghouse2_SegmentOfThreePartName	setty	match	The same code as in p10.v5: Writes SegmentOfThreePartName of Clearinghouse 2: an enumeration, a word, ThreePartName. Drongo: `stream` for ThreePartNames.
+externalize_Clearinghouse2_T_r2_2_58	setty	match	The same code as in p10.v5: Writes T_r2_2_58 of Clearinghouse 2: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+externalize_Clearinghouse2_T_r2_2_59	setty	match	The same code as in p10.v5: Writes T_r2_2_59 of Clearinghouse 2: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+externalize_Clearinghouse2_NetworkAddress	setty	match	The same code as in p10.v5: Writes NetworkAddress of Clearinghouse 2: words, words, words. Drongo: `addresses` in xns/mod.rs.
+externalize_Clearinghouse2_ArgumentErrorArgs	setty	match	The same code as in p10.v5: Writes ArgumentErrorArgs of Clearinghouse 2: an enumeration, an enumeration. Drongo: Error::Argument in `error`.
+externalize_Clearinghouse2_AuthenticationErrorArgs	setty	match	The same code as in p10.v5: Writes AuthenticationErrorArgs of Clearinghouse 2: an enumeration. Drongo: the problem word of `denied`.
+externalize_Clearinghouse2_CallErrorArgs	setty	match	The same code as in p10.v5: Writes CallErrorArgs of Clearinghouse 2: an enumeration. Drongo: the problem word of `error` and `denied`.
+externalize_Clearinghouse2_PropertyErrorArgs	setty	match	The same code as in p10.v5: Writes PropertyErrorArgs of Clearinghouse 2: an enumeration, ThreePartName. Drongo: Error::Property in `error`.
+externalize_Clearinghouse2_UpdateErrorArgs	setty	match	The same code as in p10.v5: Writes UpdateErrorArgs of Clearinghouse 2: an enumeration, a truth word, an enumeration, ThreePartName. Drongo: Error::Update in `error`.
+externalize_Clearinghouse2_WrongServerArgs	setty	match	The same code as in p10.v5: Writes WrongServerArgs of Clearinghouse 2: ThreePartName. Drongo: a hint only the client reads (`sent_elsewhere`).
+externalize_Clearinghouse2_NetworkAddressList	setty	match	The same code as in p10.v5: Writes NetworkAddressList of Clearinghouse 2: a word, NetworkAddress. Drongo: `addresses` in xns/mod.rs.
+internalize_Clearinghouse2_ThreePartName	setty	match	The same code as in p10.v5: Reads ThreePartName of Clearinghouse 2: a string, a string, a string. Drongo: Name::read and Name::write in chs.
+internalize_Clearinghouse2_Authenticator	setty	match	The same code as in p10.v5: Reads Authenticator of Clearinghouse 2: Credentials, a counted run of words. Drongo: credentials and verifier in authentication.rs `check`.
+internalize_Clearinghouse2_LookupObjectResults	setty	match	The same code as in p10.v5: Reads LookupObjectResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name LookupObject answers.
+internalize_Clearinghouse2_TwoPartName	setty	match	The same code as in p10.v5: Reads TwoPartName of Clearinghouse 2: a string, a string. Drongo: stream items of `string` in clearinghouse.rs.
+internalize_Clearinghouse2_ListAliasesOfResults	setty	match	The same code as in p10.v5: Reads ListAliasesOfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ListAliasesOf answers.
+internalize_Clearinghouse2_CreateAliasResults	setty	match	The same code as in p10.v5: Reads CreateAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name CreateAlias answers.
+internalize_Clearinghouse2_DeleteAliasResults	setty	match	The same code as in p10.v5: Reads DeleteAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteAlias answers.
+internalize_Clearinghouse2_DeletePropertyResults	setty	match	The same code as in p10.v5: Reads DeletePropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteProperty answers.
+internalize_Clearinghouse2_Properties	setty	match	The same code as in p10.v5: Reads Properties of Clearinghouse 2: a word, two words. Drongo: the property list of ListProperties.
+internalize_Clearinghouse2_ListPropertiesResults	setty	match	The same code as in p10.v5: Reads ListPropertiesResults of Clearinghouse 2: ThreePartName, Properties. Drongo: the results of ListProperties.
+internalize_Clearinghouse2_AddItemPropertyResults	setty	match	The same code as in p10.v5: Reads AddItemPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddItemProperty answers.
+internalize_Clearinghouse2_RetrieveItemResults	setty	match	The same code as in p10.v5: Reads RetrieveItemResults of Clearinghouse 2: ThreePartName, a counted run of words. Drongo: the results of RetrieveItem.
+internalize_Clearinghouse2_ChangeItemResults	setty	match	The same code as in p10.v5: Reads ChangeItemResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ChangeItem answers.
+internalize_Clearinghouse2_AddGroupPropertyResults	setty	match	The same code as in p10.v5: Reads AddGroupPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddGroupProperty answers.
+internalize_Clearinghouse2_RetrieveMembersResults	setty	match	The same code as in p10.v5: Reads RetrieveMembersResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name RetrieveMembers answers.
+internalize_Clearinghouse2_AddMemberResults	setty	match	The same code as in p10.v5: Reads AddMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddMember answers.
+internalize_Clearinghouse2_AddSelfResults	setty	match	The same code as in p10.v5: Reads AddSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddSelf answers.
+internalize_Clearinghouse2_DeleteMemberResults	setty	match	The same code as in p10.v5: Reads DeleteMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteMember answers.
+internalize_Clearinghouse2_DeleteSelfResults	setty	match	The same code as in p10.v5: Reads DeleteSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteSelf answers.
+internalize_Clearinghouse2_IsMemberResults	setty	match	The same code as in p10.v5: Reads IsMemberResults of Clearinghouse 2: a truth word, ThreePartName. Drongo: the results of IsMember.
+internalize_Clearinghouse2_RetrieveAddressesResults	setty	match	The same code as in p10.v5: Reads RetrieveAddressesResults of Clearinghouse 2: NetworkAddressList. Drongo: the answer to RetrieveAddresses.
+internalize_Clearinghouse2_T_r2_2_35	setty	match	The same code as in p10.v5: Reads T_r2_2_35 of Clearinghouse 2: a word, a string. Drongo: part of StreamOfDomain: `stream` for Domains.
+internalize_Clearinghouse2_T_r2_2_36	setty	match	The same code as in p10.v5: Reads T_r2_2_36 of Clearinghouse 2: StreamOfDomain. Drongo: part of StreamOfDomain: `stream` for Domains.
+internalize_Clearinghouse2_T_c2_2_34	setty	match	The same code as in p10.v5: Reads T_c2_2_34 of Clearinghouse 2: a word, a string, StreamOfDomain. Drongo: part of StreamOfDomain: `stream` for Domains.
+internalize_Clearinghouse2_T_c2_2_37	setty	match	The same code as in p10.v5: Reads T_c2_2_37 of Clearinghouse 2: a word, a string. Drongo: part of SegmentOfDomain: `stream` for Domains.
+internalize_Clearinghouse2_StreamOfDomain	setty	match	The same code as in p10.v5: Reads StreamOfDomain of Clearinghouse 2: an enumeration, a word, a string, StreamOfDomain, a word, a string. Drongo: `stream` for Domains.
+internalize_Clearinghouse2_SegmentOfDomain	setty	match	The same code as in p10.v5: Reads SegmentOfDomain of Clearinghouse 2: an enumeration, a word, a string. Drongo: `stream` for Domains.
+internalize_Clearinghouse2_T_r2_2_39	setty	match	The same code as in p10.v5: Reads T_r2_2_39 of Clearinghouse 2: a word, TwoPartName. Drongo: part of StreamOfDomainName: `stream` for DomainNames.
+internalize_Clearinghouse2_T_r2_2_40	setty	match	The same code as in p10.v5: Reads T_r2_2_40 of Clearinghouse 2: StreamOfDomainName. Drongo: part of StreamOfDomainName: `stream` for DomainNames.
+internalize_Clearinghouse2_T_c2_2_38	setty	match	The same code as in p10.v5: Reads T_c2_2_38 of Clearinghouse 2: a word, TwoPartName, StreamOfDomainName. Drongo: part of StreamOfDomainName: `stream` for DomainNames.
+internalize_Clearinghouse2_T_c2_2_41	setty	match	The same code as in p10.v5: Reads T_c2_2_41 of Clearinghouse 2: a word, TwoPartName. Drongo: part of SegmentOfDomainName: `stream` for DomainNames.
+internalize_Clearinghouse2_StreamOfDomainName	setty	match	The same code as in p10.v5: Reads StreamOfDomainName of Clearinghouse 2: an enumeration, a word, TwoPartName, StreamOfDomainName, a word, TwoPartName. Drongo: `stream` for DomainNames.
+internalize_Clearinghouse2_SegmentOfDomainName	setty	match	The same code as in p10.v5: Reads SegmentOfDomainName of Clearinghouse 2: an enumeration, a word, TwoPartName. Drongo: `stream` for DomainNames.
+internalize_Clearinghouse2_T_r2_2_43	setty	match	The same code as in p10.v5: Reads T_r2_2_43 of Clearinghouse 2: a word, a string. Drongo: part of StreamOfObject: `stream` for Objects.
+internalize_Clearinghouse2_T_r2_2_44	setty	match	The same code as in p10.v5: Reads T_r2_2_44 of Clearinghouse 2: StreamOfObject. Drongo: part of StreamOfObject: `stream` for Objects.
+internalize_Clearinghouse2_T_c2_2_42	setty	match	The same code as in p10.v5: Reads T_c2_2_42 of Clearinghouse 2: a word, a string, StreamOfObject. Drongo: part of StreamOfObject: `stream` for Objects.
+internalize_Clearinghouse2_T_c2_2_45	setty	match	The same code as in p10.v5: Reads T_c2_2_45 of Clearinghouse 2: a word, a string. Drongo: part of SegmentOfObject: `stream` for Objects.
+internalize_Clearinghouse2_StreamOfObject	setty	match	The same code as in p10.v5: Reads StreamOfObject of Clearinghouse 2: an enumeration, a word, a string, StreamOfObject, a word, a string. Drongo: `stream` for Objects.
+internalize_Clearinghouse2_SegmentOfObject	setty	match	The same code as in p10.v5: Reads SegmentOfObject of Clearinghouse 2: an enumeration, a word, a string. Drongo: `stream` for Objects.
+internalize_Clearinghouse2_T_r2_2_47	setty	match	The same code as in p10.v5: Reads T_r2_2_47 of Clearinghouse 2: a word, ThreePartName. Drongo: part of StreamOfObjectName: `stream` for ObjectNames.
+internalize_Clearinghouse2_T_r2_2_48	setty	match	The same code as in p10.v5: Reads T_r2_2_48 of Clearinghouse 2: StreamOfObjectName. Drongo: part of StreamOfObjectName: `stream` for ObjectNames.
+internalize_Clearinghouse2_T_c2_2_46	setty	match	The same code as in p10.v5: Reads T_c2_2_46 of Clearinghouse 2: a word, ThreePartName, StreamOfObjectName. Drongo: part of StreamOfObjectName: `stream` for ObjectNames.
+internalize_Clearinghouse2_T_c2_2_49	setty	match	The same code as in p10.v5: Reads T_c2_2_49 of Clearinghouse 2: a word, ThreePartName. Drongo: part of SegmentOfObjectName: `stream` for ObjectNames.
+internalize_Clearinghouse2_StreamOfObjectName	setty	match	The same code as in p10.v5: Reads StreamOfObjectName of Clearinghouse 2: an enumeration, a word, ThreePartName, StreamOfObjectName, a word, ThreePartName. Drongo: `stream` for ObjectNames.
+internalize_Clearinghouse2_SegmentOfObjectName	setty	match	The same code as in p10.v5: Reads SegmentOfObjectName of Clearinghouse 2: an enumeration, a word, ThreePartName. Drongo: `stream` for ObjectNames.
+internalize_Clearinghouse2_T_r2_2_51	setty	match	The same code as in p10.v5: Reads T_r2_2_51 of Clearinghouse 2: a word, a string. Drongo: part of StreamOfOrganization: `stream` for Organizations.
+internalize_Clearinghouse2_T_r2_2_52	setty	match	The same code as in p10.v5: Reads T_r2_2_52 of Clearinghouse 2: StreamOfOrganization. Drongo: part of StreamOfOrganization: `stream` for Organizations.
+internalize_Clearinghouse2_T_c2_2_50	setty	match	The same code as in p10.v5: Reads T_c2_2_50 of Clearinghouse 2: a word, a string, StreamOfOrganization. Drongo: part of StreamOfOrganization: `stream` for Organizations.
+internalize_Clearinghouse2_T_c2_2_53	setty	match	The same code as in p10.v5: Reads T_c2_2_53 of Clearinghouse 2: a word, a string. Drongo: part of SegmentOfOrganization: `stream` for Organizations.
+internalize_Clearinghouse2_StreamOfOrganization	setty	match	The same code as in p10.v5: Reads StreamOfOrganization of Clearinghouse 2: an enumeration, a word, a string, StreamOfOrganization, a word, a string. Drongo: `stream` for Organizations.
+internalize_Clearinghouse2_SegmentOfOrganization	setty	match	The same code as in p10.v5: Reads SegmentOfOrganization of Clearinghouse 2: an enumeration, a word, a string. Drongo: `stream` for Organizations.
+internalize_Clearinghouse2_T_r2_2_55	setty	match	The same code as in p10.v5: Reads T_r2_2_55 of Clearinghouse 2: a word, ThreePartName. Drongo: part of StreamOfThreePartName: `stream` for ThreePartNames.
+internalize_Clearinghouse2_T_r2_2_56	setty	match	The same code as in p10.v5: Reads T_r2_2_56 of Clearinghouse 2: StreamOfThreePartName. Drongo: part of StreamOfThreePartName: `stream` for ThreePartNames.
+internalize_Clearinghouse2_T_c2_2_54	setty	match	The same code as in p10.v5: Reads T_c2_2_54 of Clearinghouse 2: a word, ThreePartName, StreamOfThreePartName. Drongo: part of StreamOfThreePartName: `stream` for ThreePartNames.
+internalize_Clearinghouse2_T_c2_2_57	setty	match	The same code as in p10.v5: Reads T_c2_2_57 of Clearinghouse 2: a word, ThreePartName. Drongo: part of SegmentOfThreePartName: `stream` for ThreePartNames.
+internalize_Clearinghouse2_StreamOfThreePartName	setty	match	The same code as in p10.v5: Reads StreamOfThreePartName of Clearinghouse 2: an enumeration, a word, ThreePartName, StreamOfThreePartName, a word, ThreePartName. Drongo: `stream` for ThreePartNames.
+internalize_Clearinghouse2_SegmentOfThreePartName	setty	match	The same code as in p10.v5: Reads SegmentOfThreePartName of Clearinghouse 2: an enumeration, a word, ThreePartName. Drongo: `stream` for ThreePartNames.
+internalize_Clearinghouse2_T_r2_2_58	setty	match	The same code as in p10.v5: Reads T_r2_2_58 of Clearinghouse 2: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+internalize_Clearinghouse2_T_r2_2_59	setty	match	The same code as in p10.v5: Reads T_r2_2_59 of Clearinghouse 2: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
+internalize_Clearinghouse2_NetworkAddress	setty	match	The same code as in p10.v5: Reads NetworkAddress of Clearinghouse 2: words, words, words. Drongo: `addresses` in xns/mod.rs.
+internalize_Clearinghouse2_ArgumentErrorArgs	setty	match	The same code as in p10.v5: Reads ArgumentErrorArgs of Clearinghouse 2: an enumeration, an enumeration. Drongo: Error::Argument in `error`.
+internalize_Clearinghouse2_AuthenticationErrorArgs	setty	match	The same code as in p10.v5: Reads AuthenticationErrorArgs of Clearinghouse 2: an enumeration. Drongo: the problem word of `denied`.
+internalize_Clearinghouse2_CallErrorArgs	setty	match	The same code as in p10.v5: Reads CallErrorArgs of Clearinghouse 2: an enumeration. Drongo: the problem word of `error` and `denied`.
+internalize_Clearinghouse2_PropertyErrorArgs	setty	match	The same code as in p10.v5: Reads PropertyErrorArgs of Clearinghouse 2: an enumeration, ThreePartName. Drongo: Error::Property in `error`.
+internalize_Clearinghouse2_UpdateErrorArgs	setty	match	The same code as in p10.v5: Reads UpdateErrorArgs of Clearinghouse 2: an enumeration, a truth word, an enumeration, ThreePartName. Drongo: Error::Update in `error`.
+internalize_Clearinghouse2_WrongServerArgs	setty	match	The same code as in p10.v5: Reads WrongServerArgs of Clearinghouse 2: ThreePartName. Drongo: a hint only the client reads (`sent_elsewhere`).
+internalize_Clearinghouse2_NetworkAddressList	setty	match	The same code as in p10.v5: Reads NetworkAddressList of Clearinghouse 2: a word, NetworkAddress. Drongo: `addresses` in xns/mod.rs.
 sizeof_Clearinghouse2_ThreePartName	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Clearinghouse2_Authenticator	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Clearinghouse2_LookupObjectResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -826,37 +826,37 @@ Clearinghouse2_IsMember	setty	todo
 Clearinghouse2_RetrieveAddresses	setty	todo	
 Clearinghouse2_ListDomainsServed	setty	todo	
 clear_Authentication1_Credentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_Credentials	setty	todo	
-externalize_Authentication1_CallErrorArgs	setty	todo	
-externalize_Authentication1_AuthenticationErrorArgs	setty	todo	
-internalize_Authentication1_Credentials	setty	todo	
-internalize_Authentication1_CallErrorArgs	setty	todo	
-internalize_Authentication1_AuthenticationErrorArgs	setty	todo	
+externalize_Authentication1_Credentials	setty	match	The same code as in p10.v5: Writes Credentials of Authentication 1: a word, a counted run of words. Drongo: `Credentials::read`.
+externalize_Authentication1_CallErrorArgs	setty	match	The same code as in p10.v5: Writes CallErrorArgs of Authentication 1: a word, an enumeration. Drongo: the two words of `call_error`.
+externalize_Authentication1_AuthenticationErrorArgs	setty	match	The same code as in p10.v5: Writes AuthenticationErrorArgs of Authentication 1: an enumeration. Drongo: the problem word of `auth_error`.
+internalize_Authentication1_Credentials	setty	match	The same code as in p10.v5: Reads Credentials of Authentication 1: a word, a counted run of words. Drongo: `Credentials::read`.
+internalize_Authentication1_CallErrorArgs	setty	match	The same code as in p10.v5: Reads CallErrorArgs of Authentication 1: a word, an enumeration. Drongo: the two words of `call_error`.
+internalize_Authentication1_AuthenticationErrorArgs	setty	match	The same code as in p10.v5: Reads AuthenticationErrorArgs of Authentication 1: an enumeration. Drongo: the problem word of `auth_error`.
 sizeof_Authentication1_Credentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_GetStrongCredentialsResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_Credentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_CredentialsPackage	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_StrongCredentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication2_GetStrongCredentialsResults	setty	todo	
-externalize_Authentication2_Credentials	setty	todo	
-externalize_Authentication2_Key	setty	todo	
-externalize_Authentication2_Block	setty	todo	
-externalize_Authentication2_CheckSimpleCredentialsResults	setty	todo	
-externalize_Authentication2_CredentialsPackage	setty	todo	
-externalize_Authentication2_StrongCredentials	setty	todo	
-externalize_Authentication2_StrongVerifier	setty	todo	
-externalize_Authentication2_AuthenticationErrorArgs	setty	todo	
-externalize_Authentication2_CallErrorArgs	setty	todo	
-internalize_Authentication2_GetStrongCredentialsResults	setty	todo	
-internalize_Authentication2_Credentials	setty	todo	
-internalize_Authentication2_Key	setty	todo	
-internalize_Authentication2_Block	setty	todo	
-internalize_Authentication2_CheckSimpleCredentialsResults	setty	todo	
-internalize_Authentication2_CredentialsPackage	setty	todo	
-internalize_Authentication2_StrongCredentials	setty	todo	
-internalize_Authentication2_StrongVerifier	setty	todo	
-internalize_Authentication2_AuthenticationErrorArgs	setty	todo	
-internalize_Authentication2_CallErrorArgs	setty	todo	
+externalize_Authentication2_GetStrongCredentialsResults	setty	match	The same code as in p10.v5: Writes GetStrongCredentialsResults of Authentication 2: a counted run of words. Drongo: the block words `strong_credentials` answers.
+externalize_Authentication2_Credentials	setty	match	The same code as in p10.v5: Writes Credentials of Authentication 2: an enumeration, a counted run of words. Drongo: `Credentials::read`.
+externalize_Authentication2_Key	setty	match	The same code as in p10.v5: Writes Key of Authentication 2: 1 stored word(s). Drongo: the four words of a `key`.
+externalize_Authentication2_Block	setty	match	The same code as in p10.v5: Writes Block of Authentication 2: 1 stored word(s). Drongo: the four words of a `block`.
+externalize_Authentication2_CheckSimpleCredentialsResults	setty	match	The same code as in p10.v5: Writes CheckSimpleCredentialsResults of Authentication 2: 1 stored word(s). Drongo: procedure 2 of `serve` in xns/authentication.rs.
+externalize_Authentication2_CredentialsPackage	setty	match	The same code as in p10.v5: Writes CredentialsPackage of Authentication 2: Credentials, Name, Key. Drongo: the package `strong_credentials` encrypts.
+externalize_Authentication2_StrongCredentials	setty	match	The same code as in p10.v5: Writes StrongCredentials of Authentication 2: Key, Name. Drongo: the record `strong_credentials` encrypts.
+externalize_Authentication2_StrongVerifier	setty	match	The same code as in p10.v5: Writes StrongVerifier of Authentication 2: 4 stored word(s). Drongo: time and ticks of `verifier`.
+externalize_Authentication2_AuthenticationErrorArgs	setty	match	The same code as in p10.v5: Writes AuthenticationErrorArgs of Authentication 2: an enumeration. Drongo: the problem word of `auth_error`.
+externalize_Authentication2_CallErrorArgs	setty	match	The same code as in p10.v5: Writes CallErrorArgs of Authentication 2: an enumeration, an enumeration. Drongo: the two words of `call_error`.
+internalize_Authentication2_GetStrongCredentialsResults	setty	match	The same code as in p10.v5: Reads GetStrongCredentialsResults of Authentication 2: a counted run of words. Drongo: the block words `strong_credentials` answers.
+internalize_Authentication2_Credentials	setty	match	The same code as in p10.v5: Reads Credentials of Authentication 2: an enumeration, a counted run of words. Drongo: `Credentials::read`.
+internalize_Authentication2_Key	setty	match	The same code as in p10.v5: Reads Key of Authentication 2: 1 stored word(s). Drongo: the four words of a `key`.
+internalize_Authentication2_Block	setty	match	The same code as in p10.v5: Reads Block of Authentication 2: 1 stored word(s). Drongo: the four words of a `block`.
+internalize_Authentication2_CheckSimpleCredentialsResults	setty	match	The same code as in p10.v5: Reads CheckSimpleCredentialsResults of Authentication 2: 1 stored word(s). Drongo: procedure 2 of `serve` in xns/authentication.rs.
+internalize_Authentication2_CredentialsPackage	setty	match	The same code as in p10.v5: Reads CredentialsPackage of Authentication 2: Credentials, Name, Key. Drongo: the package `strong_credentials` encrypts.
+internalize_Authentication2_StrongCredentials	setty	match	The same code as in p10.v5: Reads StrongCredentials of Authentication 2: Key, Name. Drongo: the record `strong_credentials` encrypts.
+internalize_Authentication2_StrongVerifier	setty	match	The same code as in p10.v5: Reads StrongVerifier of Authentication 2: 4 stored word(s). Drongo: time and ticks of `verifier`.
+internalize_Authentication2_AuthenticationErrorArgs	setty	match	The same code as in p10.v5: Reads AuthenticationErrorArgs of Authentication 2: an enumeration. Drongo: the problem word of `auth_error`.
+internalize_Authentication2_CallErrorArgs	setty	match	The same code as in p10.v5: Reads CallErrorArgs of Authentication 2: an enumeration, an enumeration. Drongo: the two words of `call_error`.
 sizeof_Authentication2_GetStrongCredentialsResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_Credentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_CredentialsPackage	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -1248,7 +1248,7 @@ bindresvport	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SD
 small_power.o	sds12:58adm	todo	
 authnone_create	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 access	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-etext	sds12:58adm,sds12:58get~,sds12:58set~,sds12:58del~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:sread~,sds12:aread~,sds12:Convert~,sds12:XCToISO~,sds12:CatPrints~,sds12:ShowTime~	todo	was n/a: memory allocator and garbage collector
+etext	sds12:58adm,sds12:58get~,sds12:58set~,sds12:58del~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:sread~,sds12:aread~,sds12:Convert~,sds12:XCToISO~,sds12:CatPrints~,sds12:ShowTime~	glue	the garbage collector of the C run-time
 password_filter@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
 xns_set@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
 bs5800_set@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
@@ -1257,28 +1257,28 @@ xns_del@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo
 bs5800_del@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
 get_tty@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: debug and console printing
 termset@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_finish@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_client_request@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_del_value@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_enter_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_establish_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_ret@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_handoff_fork@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_special_handoff_fork@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_open_fd@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_poll_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_quit_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_finish@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Ends a bulk data transfer as SDS 14 does; GAP has none
+cour_client_request@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Asks the Courier driver for a stored value
+cour_del_value@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_enter_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	match	The same code as in SDS 12's p3.v3: Takes calls and rejects a procedure past the last, as SDS 14: `call`
+cour_establish_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Puts a program in the process's list of those it serves
+cour_get_ret@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_handoff_fork@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	A process for the connection, as SDS 14
+cour_special_handoff_fork@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	The same with the process's number; nothing calls it
+cour_open_fd@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_poll_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Puts another UNIX file in the list that is waited for
+cour_quit_service@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Takes the program back from the Courier driver
 cour_raise_system_error@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_retrieve_item@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_set_value@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-read_msg@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-write_msg@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-raise	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-Allocate@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: memory allocator and garbage collector
+cour_retrieve_item@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_set_value@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+read_msg@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Joins the parts of a message, as SDS 14
+write_msg@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Writes a message in parts of 512 bytes, as SDS 14
+raise	sds12:58get,sds12:58set,sds12:58del	glue	buffers, printing and prompts in C
+Allocate@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Memory, counted in words
 clear_String@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	todo	
-internalize_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	todo	
+externalize_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	match	The same code as in SDS 12's p3.v3: A count and the words: `Writer::words`
+internalize_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	match	The same code as in p3.v3: A count and the words: `Reader::words`
 toascii@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	C library and string helpers
 set_mtime@sds12:rprofile	sds12:rprofile	todo	
 main@sds12:fixval	sds12:fixval	todo	

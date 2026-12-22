@@ -1,13 +1,13 @@
 # function	copies	status	note
-_start	xnstime	todo	
+_start	xnstime	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 __cg89_used	xnstime	todo	
 main	xnstime	todo	
 BroadcastForTime	xnstime	todo	
 ReceiveTimeResponse	xnstime	todo	
-unix_to_xnstime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-xns_to_unixtime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+unix_to_xnstime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	match	The same code as in p10.v5: The host's seconds less 2,117,514,496, 0 for now: `XEROX_EPOCH`
+xns_to_unixtime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	match	The same code as in p10.v5: The same number added again: `XEROX_EPOCH`
 set_filedate_from_xns	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-xns_ctime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+xns_ctime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	match	The same code as in p10.v5: A date as text for logs, by the C library; Drongo's log lines take theirs from the server's `clock`
 t_bind	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_close	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_error	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -28,8 +28,8 @@ _t_setsize	xnstime	todo
 _null_tiptr	xnstime	todo	
 _t_restore_state	xnstime	todo	
 _t_blocksigpoll	xnstime	todo	
-_fini	xnstime	todo	
-_init	xnstime	todo	
+_fini	xnstime	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_init	xnstime	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 main@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
 BroadcastForTime@sds12:xnstime.svr	sds12:xnstime.svr	todo	
 ReceiveTimeResponse@sds12:xnstime.svr	sds12:xnstime.svr	todo	
@@ -50,6 +50,6 @@ _t_is_ok@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo
 _t_do_ioctl@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
 _t_alloc_bufs@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
 _t_setsize@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws~	todo	
-etext	sds12:xnstime.svr,sds12:xnstime.ws~	todo	was n/a: memory allocator and garbage collector
+etext	sds12:xnstime.svr,sds12:xnstime.ws~	glue	the garbage collector of the C run-time
 BroadcastForTime@sds12:xnstime.ws	sds12:xnstime.ws	todo	
 ReceiveTimeResponse@sds12:xnstime.ws	sds12:xnstime.ws	todo	

@@ -29,6 +29,11 @@ The functions the Courier compiler made to write and read a type (`externalize_*
 `BDTwrite_*` in unix-filing) were compared by the layout each one's own code gives, taken out of the decompile by a
 script and set against the other directions, the other release and Drongo's reader or writer; the note says the layout.
 
+The other UNIX programs link many of the same functions. A note that begins "The same code as in p10.v5" means that a
+script set this function's own decompile against the one compared there and found the same calls, tested numbers,
+constants and texts in the same order ("The same layout": the same fields, for the Courier compiler's functions).
+Only those with no difference at all are recorded so; the others are read one by one.
+
 SDS 12's administration program `fsadmin5` is stripped. `tools/fsadmin5-sds12.names` gives its procedures' names,
 found by order, instructions, calls and texts from SDS 12's p10.v5 and SDS 14's fsadm5; a few helpers without a
 counterpart have names of our own.
@@ -48,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**12849 of 19937 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 7072 are left; 10804 are glue and 534 out of scope.**
+**13944 of 19621 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 5661 are left; 11120 are glue and 534 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -78,13 +83,13 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 440 | 49 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 2 | 3 | 0 | 0 | 666 | 0 |
-| [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 14 | 0 | 0 | 455 | 0 |
+| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 615 | 2 | 689 | 4 | 41 | 789 | 0 |
+| [unix-executive](unix-executive.tsv) | 1353 | 616 | 14 | 221 | 0 | 6 | 510 | 0 |
 | [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
 | [unix-gap](unix-gap.tsv) | 219 | 0 | 0 | 110 | 0 | 8 | 101 | 0 |
-| [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 0 | 16 | 0 |
-| [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 0 | 21 | 0 |
-| [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 | 0 |
-| [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 | 0 |
-| [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 | 0 |
-| Total | 31275 | 7072 | 16 | 7053 | 666 | 5146 | 10804 | 534 |
+| [unix-genesis](unix-genesis.tsv) | 66 | 44 | 0 | 0 | 0 | 0 | 22 | 0 |
+| [unix-logwatch](unix-logwatch.tsv) | 283 | 148 | 0 | 35 | 0 | 0 | 100 | 0 |
+| [unix-mail](unix-mail.tsv) | 189 | 148 | 0 | 0 | 0 | 0 | 41 | 0 |
+| [unix-time](unix-time.tsv) | 54 | 31 | 0 | 3 | 0 | 0 | 20 | 0 |
+| [unix-transport](unix-transport.tsv) | 1577 | 1063 | 0 | 114 | 0 | 0 | 400 | 0 |
+| Total | 31275 | 5661 | 16 | 8097 | 670 | 5193 | 11120 | 534 |

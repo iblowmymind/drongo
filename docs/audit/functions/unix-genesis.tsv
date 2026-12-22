@@ -1,13 +1,13 @@
 # function	copies	status	note
-_init	init_genesis	todo	
-_fini	init_genesis	todo	
-_start	init_genesis	todo	
+_init	init_genesis	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_fini	init_genesis	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_start	init_genesis	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 __cg89_used	init_genesis	todo	
 getnetworkid	init_genesis	todo	
 setnetworkid	init_genesis	todo	
 activateinr	init_genesis	todo	
 str_to_bin	init_genesis	glue	C library and string helpers
-hex_digit	init_genesis,sds12:init_genesis~	todo	
+hex_digit	init_genesis,sds12:init_genesis~	glue	allocation, UNIX error tests and debug text
 hex_val	init_genesis,sds12:init_genesis~	glue	C library and string helpers
 a2i	init_genesis,sds12:init_genesis~	todo	
 fx_init_net	init_genesis	todo	
@@ -29,7 +29,7 @@ usage	init_genesis	todo
 verify_dir	init_genesis	todo	
 rm_file	init_genesis	todo	
 view_file	init_genesis	todo	
-hex_digit#2	init_genesis,sds12:init_genesis~	todo	
+hex_digit#2	init_genesis,sds12:init_genesis~	glue	allocation, UNIX error tests and debug text
 hex_val#2	init_genesis,sds12:init_genesis~	glue	C library and string helpers
 a2i#2	init_genesis,sds12:init_genesis~	todo	
 getnetworkid@sds12:init_genesis	sds12:init_genesis	todo	
@@ -64,4 +64,4 @@ isgraph	sds12:init_genesis	glue	C library and string helpers
 iscntrl	sds12:init_genesis	glue	C library and string helpers
 isascii	sds12:init_genesis	glue	C library and string helpers
 toascii	sds12:init_genesis	glue	C library and string helpers
-etext	sds12:init_genesis	todo	was n/a: memory allocator and garbage collector
+etext	sds12:init_genesis	glue	the garbage collector of the C run-time

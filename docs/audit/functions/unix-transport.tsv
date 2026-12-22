@@ -1,6 +1,6 @@
 # function	copies	status	note
-_init	xnsstart,tihelper	todo	
-_fini	xnsstart,tihelper	todo	
+_init	xnsstart,tihelper	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
+_fini	xnsstart,tihelper	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _start	xnsstart,tihelper	todo	
 __cg89_used	xnsstart,tihelper	todo	
 main	xnsstart	todo	
@@ -15,7 +15,7 @@ find_dest_relative_netid	xnsstart,tihelper,sds12:xnsstart~	todo
 find_my_hostid	xnsstart,tihelper,sds12:xnsstart~	todo	
 get_delay_to_net	xnsstart,tihelper,sds12:xnsstart~	todo	
 get_registered_services	xnsstart,tihelper,sds12:xnsstart~	todo	
-hex_digit	xnsstart,tihelper~,sds12:xnsstart~,sds12:xnshelper~	todo	
+hex_digit	xnsstart,tihelper~,sds12:xnsstart~,sds12:xnshelper~	glue	allocation, UNIX error tests and debug text
 hex_val	xnsstart,sds12:xnsstart~	glue	C library and string helpers
 nd_get	xnsstart,tihelper	todo	
 nd_set	xnsstart,tihelper,sds12:xnsstart~	todo	
@@ -26,57 +26,57 @@ xns_link	xnsstart	todo
 xns_unlink	xnsstart,sds12:xnsstart~	todo	
 xns_ether_tos	xnsstart,sds12:xnsstart~	todo	
 cour_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_bdt_finish	xnsstart,tihelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_finish	xnsstart,tihelper~	glue	Ends a bulk data transfer on the UNIX stream; GAP has none
 cour_bdt_fork	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_begin_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_begin_passthru_when_idle	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_client_request	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_close_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_del_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_close_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Closes the UNIX stream
+cour_del_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_end_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_enter_service	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_establish_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_enter_service	xnsstart,tihelper	match	The same code as in p3.v3: Takes calls in turn and answers a procedure past the last with a reject; `call` rejects any but 0, 2 and 3 the same way
+cour_establish_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Opens a UNIX stream to an address by name; p3.v3 calls no other server
 cour_establish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_get_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_handoff_fork	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_special_handoff_fork	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A client's reading of an answer: 1 reject with a reason, 2 the results, 3 an abort with its number, as `answer` writes them; p3.v3 never calls
+cour_get_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Reads a value the Courier driver stores
+cour_handoff_fork	xnsstart,tihelper	glue	A process for this connection; Drongo's sessions share one server
+cour_special_handoff_fork	xnsstart,tihelper	glue	The same, giving back the process's number; nothing calls it
 cour_iestablish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
-cour_open_fd	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_open_fd	xnsstart,tihelper	glue	Opens /dev/courmux
 cour_poll_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_quit_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_raise_system_error	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_raise_system_error	xnsstart,tihelper	glue	Raises a UNIX error as an exception with its text
 cour_register_helper	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_rem_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_reset_uid	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_retrieve_item	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_call	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_call_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_noproc_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_retrieve_item	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Reads a Clearinghouse item the Courier driver has in store
+cour_send_call	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A client's call: type 0, transaction 0, program as two words, version, procedure, arguments, the form the `courier.rs` session reads; p3.v3 never calls
+cour_send_call_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	The two above and a transfer between them
+cour_send_noproc_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A reject with reason 2: `Reject::NoSuchProcedure`
+cour_send_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: An answer's type, a transaction and the results; SDS always says transaction 0, `answer` the call's own
 cour_server_countdown	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_set_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_set_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_timer	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_unblock_stream	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
-open_til_equal	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
-read_msg	xnsstart,tihelper	todo	
-write_msg	xnsstart,tihelper	todo	
-cour_quiet	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
-cour_active	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+open_til_equal	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Gives a UNIX file a wanted number
+read_msg	xnsstart,tihelper	glue	Joins the parts of a message from the UNIX stream
+write_msg	xnsstart,tihelper	glue	Writes a message to the UNIX stream in parts of 512 bytes
+cour_quiet	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Stops waiting for one of the served files; nothing calls it
+cour_active	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Waits for it again; nothing calls it
 cour_raise	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 Allocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
-Deallocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
+Deallocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Frees memory
 sizeof_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_String	xnsstart,tihelper	todo	
-internalize_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+externalize_String	xnsstart,tihelper	match	The same code as in p3.v3: A length in bytes, the bytes, one more to a whole word: `Writer::string`
+internalize_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: The same read: `Reader::string`; SDS keeps a zero byte as 200B for C's sake, Drongo as it is
 sizeof_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
-internalize_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+externalize_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: One word: `Writer::word`
+internalize_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: One word: `Reader::word`
 clear_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
-internalize_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+externalize_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A count and the words: `Writer::words`
+internalize_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A count and the words: `Reader::words`
 add_remote_addr	tihelper	todo	
 del_remote_addr	tihelper,sds12:xnshelper~	todo	
 lookup_remote_addr	tihelper	todo	
@@ -152,7 +152,7 @@ ipconf	tihelper	todo
 localTIaddrsNETWARE	tihelper	todo	
 localTIaddrsXNS	tihelper	todo	
 localTIints	tihelper	todo	
-hex_digit#2	tihelper	todo	
+hex_digit#2	tihelper	glue	allocation, UNIX error tests and debug text
 hex_val#2	tihelper	glue	C library and string helpers
 str_to_bin#2	tihelper	glue	C library and string helpers
 ti_allocateTIA	tihelper	todo	
@@ -225,10 +225,10 @@ Clearinghouse2_RetrieveAddresses	tihelper,sds12:xnshelper~	todo
 Clearinghouse2_ListDomainServed	tihelper,sds12:xnshelper~	todo	
 sizeof_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes TwoPartName of Clearinghouse 2: a string, a string. Drongo: stream items of `string` in clearinghouse.rs.
 sizeof_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes ThreePartName of Clearinghouse 2: a string, a string, a string. Drongo: Name::read and Name::write in chs.
 sizeof_Clearinghouse2_T_r2_2_13	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_r2_2_13	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_r2_2_13	tihelper	todo	
@@ -240,7 +240,7 @@ clear_Clearinghouse2_T_c2_2_14	tihelper	glue	generated by the Courier compiler: 
 externalize_Clearinghouse2_T_c2_2_14	tihelper	todo	
 sizeof_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfDomain of Clearinghouse 2: an enumeration, a word, a string, StreamOfDomain, a word, a string. Drongo: `stream` for Domains.
 sizeof_Clearinghouse2_T_r2_2_16	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_r2_2_16	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_r2_2_16	tihelper	todo	
@@ -252,7 +252,7 @@ clear_Clearinghouse2_T_c2_2_17	tihelper	glue	generated by the Courier compiler: 
 externalize_Clearinghouse2_T_c2_2_17	tihelper	todo	
 sizeof_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfDomainName of Clearinghouse 2: an enumeration, a word, TwoPartName, StreamOfDomainName, a word, TwoPartName. Drongo: `stream` for DomainNames.
 sizeof_Clearinghouse2_T_r2_2_19	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_r2_2_19	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_r2_2_19	tihelper	todo	
@@ -264,7 +264,7 @@ clear_Clearinghouse2_T_c2_2_20	tihelper	glue	generated by the Courier compiler: 
 externalize_Clearinghouse2_T_c2_2_20	tihelper	todo	
 sizeof_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfObject of Clearinghouse 2: an enumeration, a word, a string, StreamOfObject, a word, a string. Drongo: `stream` for Objects.
 sizeof_Clearinghouse2_T_r2_2_22	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_r2_2_22	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_r2_2_22	tihelper	todo	
@@ -276,7 +276,7 @@ clear_Clearinghouse2_T_c2_2_23	tihelper	glue	generated by the Courier compiler: 
 externalize_Clearinghouse2_T_c2_2_23	tihelper	todo	
 sizeof_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfObjectName of Clearinghouse 2: an enumeration, a word, ThreePartName, StreamOfObjectName, a word, ThreePartName. Drongo: `stream` for ObjectNames.
 sizeof_Clearinghouse2_T_r2_2_25	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_r2_2_25	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_r2_2_25	tihelper	todo	
@@ -288,7 +288,7 @@ clear_Clearinghouse2_T_c2_2_26	tihelper	glue	generated by the Courier compiler: 
 externalize_Clearinghouse2_T_c2_2_26	tihelper	todo	
 sizeof_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfOrganization of Clearinghouse 2: an enumeration, a word, a string, StreamOfOrganization, a word, a string. Drongo: `stream` for Organizations.
 sizeof_Clearinghouse2_T_r2_2_28	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_r2_2_28	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_r2_2_28	tihelper	todo	
@@ -300,19 +300,19 @@ clear_Clearinghouse2_T_c2_2_29	tihelper	glue	generated by the Courier compiler: 
 externalize_Clearinghouse2_T_c2_2_29	tihelper	todo	
 sizeof_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfThreePartName of Clearinghouse 2: an enumeration, a word, ThreePartName, StreamOfThreePartName, a word, ThreePartName. Drongo: `stream` for ThreePartNames.
 clear_Clearinghouse2_Properties	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_Properties	tihelper	todo	
+externalize_Clearinghouse2_Properties	tihelper	match	The same layout as in fsadm5: Writes Properties of Clearinghouse 2: a word, two words. Drongo: the property list of ListProperties.
 clear_Clearinghouse2_Item	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_Item	tihelper	todo	
+externalize_Clearinghouse2_Item	tihelper	match	The same layout as in SDS 12's p10.v4: Writes Item of Clearinghouse 2: a word, words. Drongo: the item of RetrieveItem and ChangeItem. SDS 12 only.
 externalize_Clearinghouse2_T_r2_2_30	tihelper	todo	
 externalize_Clearinghouse2_T_r2_2_31	tihelper	todo	
-externalize_Clearinghouse2_NetworkAddress	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_NetworkAddress	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes NetworkAddress of Clearinghouse 2: words, words, words. Drongo: `addresses` in xns/mod.rs.
 clear_Clearinghouse2_NetworkAddressList	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_NetworkAddressList	tihelper	todo	
+externalize_Clearinghouse2_NetworkAddressList	tihelper	match	The same layout as in SDS 12's p10.v4: SDS 12 writes NetworkAddressList of Clearinghouse 2: a count and six-word addresses. Drongo: `addresses` in xns/mod.rs.
 sizeof_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Writes Authenticator of Clearinghouse 2: Credentials, a counted run of words. Drongo: credentials and verifier in authentication.rs `check`.
 externalize_T_cn2_2_32	tihelper,sds12:xnshelper~	todo	
 externalize_T_cn2_2_33	tihelper,sds12:xnshelper~	todo	
 externalize_T_cn2_2_34	tihelper,sds12:xnshelper~	todo	
@@ -327,57 +327,57 @@ clear_T_cn2_2_37	tihelper,sds12:xnshelper~	glue	generated by the Courier compile
 externalize_T_cn2_2_37	tihelper,sds12:xnshelper~	todo	
 sizeof_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes LookupObjectResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name LookupObject answers.
 sizeof_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes ListAliasesOfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ListAliasesOf answers.
 sizeof_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes CreateAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name CreateAlias answers.
 sizeof_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes DeleteAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteAlias answers.
 sizeof_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes DeletePropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteProperty answers.
 sizeof_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes ListPropertiesResults of Clearinghouse 2: ThreePartName, Properties. Drongo: the results of ListProperties.
 sizeof_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes AddItemPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddItemProperty answers.
 sizeof_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	match	The same code as in SDS 12's p10.v5: Writes RetrieveItemResults of Clearinghouse 2: ThreePartName, a counted run of words. Drongo: the results of RetrieveItem.
 sizeof_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes ChangeItemResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ChangeItem answers.
 sizeof_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes AddGroupPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddGroupProperty answers.
 sizeof_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes RetrieveMembersResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name RetrieveMembers answers.
 sizeof_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes AddMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddMember answers.
 sizeof_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes AddSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddSelf answers.
 sizeof_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes DeleteMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteMember answers.
 sizeof_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes DeleteSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteSelf answers.
 sizeof_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes IsMemberResults of Clearinghouse 2: a truth word, ThreePartName. Drongo: the results of IsMember.
 sizeof_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	todo	
+externalize_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes RetrieveAddressesResults of Clearinghouse 2: NetworkAddressList. Drongo: the answer to RetrieveAddresses.
+internalize_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads TwoPartName of Clearinghouse 2: a string, a string. Drongo: stream items of `string` in clearinghouse.rs.
+internalize_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads ThreePartName of Clearinghouse 2: a string, a string, a string. Drongo: Name::read and Name::write in chs.
 internalize_Clearinghouse2_T_r2_2_13	tihelper	todo	
 internalize_Clearinghouse2_T_c2_2_12	tihelper,sds12:xnshelper~	todo	
 internalize_Clearinghouse2_T_c2_2_14	tihelper	todo	
@@ -402,86 +402,86 @@ internalize_Clearinghouse2_T_r2_2_28	tihelper	todo
 internalize_Clearinghouse2_T_c2_2_27	tihelper,sds12:xnshelper~	todo	
 internalize_Clearinghouse2_T_c2_2_29	tihelper	todo	
 internalize_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_Properties	tihelper	todo	
-internalize_Clearinghouse2_Item	tihelper	todo	
+internalize_Clearinghouse2_Properties	tihelper	match	The same layout as in SDS 12's p10.v4: SDS 12 reads Properties of Clearinghouse 2: a count and two-word numbers. Drongo: the property list of ListProperties.
+internalize_Clearinghouse2_Item	tihelper	match	The same layout as in SDS 12's p10.v4: Reads Item of Clearinghouse 2: a word, words. Drongo: the item of RetrieveItem and ChangeItem. SDS 12 only.
 internalize_Clearinghouse2_T_r2_2_30	tihelper	todo	
 internalize_Clearinghouse2_T_r2_2_31	tihelper	todo	
-internalize_Clearinghouse2_NetworkAddress	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_NetworkAddressList	tihelper	todo	
-internalize_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_NetworkAddress	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Reads NetworkAddress of Clearinghouse 2: words, words, words. Drongo: `addresses` in xns/mod.rs.
+internalize_Clearinghouse2_NetworkAddressList	tihelper	match	The same layout as in fsadm5: Reads NetworkAddressList of Clearinghouse 2: a word, NetworkAddress. Drongo: `addresses` in xns/mod.rs.
+internalize_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Reads Authenticator of Clearinghouse 2: Credentials, a counted run of words. Drongo: credentials and verifier in authentication.rs `check`.
 internalize_T_cn2_2_32	tihelper,sds12:xnshelper~	todo	
 internalize_T_cn2_2_33	tihelper,sds12:xnshelper~	todo	
 internalize_T_cn2_2_34	tihelper,sds12:xnshelper~	todo	
 internalize_T_cn2_2_35	tihelper,sds12:xnshelper~	todo	
 internalize_T_cn2_2_36	tihelper,sds12:xnshelper~	todo	
 internalize_T_cn2_2_37	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	todo	
-internalize_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads LookupObjectResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name LookupObject answers.
+internalize_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads ListAliasesOfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ListAliasesOf answers.
+internalize_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads CreateAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name CreateAlias answers.
+internalize_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads DeleteAliasResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteAlias answers.
+internalize_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads DeletePropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteProperty answers.
+internalize_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads ListPropertiesResults of Clearinghouse 2: ThreePartName, Properties. Drongo: the results of ListProperties.
+internalize_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads AddItemPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddItemProperty answers.
+internalize_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	match	The same code as in SDS 12's p10.v5: Reads RetrieveItemResults of Clearinghouse 2: ThreePartName, a counted run of words. Drongo: the results of RetrieveItem.
+internalize_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads ChangeItemResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name ChangeItem answers.
+internalize_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads AddGroupPropertyResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddGroupProperty answers.
+internalize_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads RetrieveMembersResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name RetrieveMembers answers.
+internalize_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads AddMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddMember answers.
+internalize_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads AddSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name AddSelf answers.
+internalize_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads DeleteMemberResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteMember answers.
+internalize_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads DeleteSelfResults of Clearinghouse 2: ThreePartName. Drongo: the distinguished name DeleteSelf answers.
+internalize_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Reads IsMemberResults of Clearinghouse 2: a truth word, ThreePartName. Drongo: the results of IsMember.
+internalize_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads RetrieveAddressesResults of Clearinghouse 2: NetworkAddressList. Drongo: the answer to RetrieveAddresses.
 sizeof_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	todo	
+externalize_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: Organization, domain and object as three strings, the order `Name::read` takes
 clear_Authentication1_T_r14_1_1	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_T_r14_1_1	tihelper	todo	
+externalize_Authentication1_T_r14_1_1	tihelper	match	The same code as in p3.v3: The value of credentials, a count and words, the order `Credentials::read` takes
 sizeof_Authentication1_Credentials	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication1_Credentials	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_Credentials	tihelper,sds12:xnshelper~	todo	
+externalize_Authentication1_Credentials	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: The type's word and then the value, the order `Credentials::read` takes
 clear_Authentication1_Verifier	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication1_Verifier	tihelper	todo	
-externalize_T_cn14_1_2	tihelper,sds12:xnshelper~	todo	
-externalize_T_cn14_1_3	tihelper,sds12:xnshelper~	todo	
-internalize_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	todo	
-internalize_Authentication1_T_r14_1_1	tihelper	todo	
-internalize_Authentication1_Credentials	tihelper,sds12:xnshelper~	todo	
-internalize_Authentication1_Verifier	tihelper	todo	
-internalize_T_cn14_1_2	tihelper,sds12:xnshelper~	todo	
-internalize_T_cn14_1_3	tihelper,sds12:xnshelper~	todo	
+externalize_Authentication1_Verifier	tihelper	match	The same code as in p3.v3: A count and words after the credentials, the order `Credentials::read` takes
+externalize_T_cn14_1_2	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: AuthenticationError's argument, a word and a problem; GAP reports none of it, `Refusal::UserNotAuthenticated` has no arguments
+externalize_T_cn14_1_3	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: CallError's problem, one word; GAP never sends it
+internalize_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: Three strings read in turn: `Name::read`
+internalize_Authentication1_T_r14_1_1	tihelper	match	The same code as in p3.v3: The value of credentials read as a count and words: `Reader::words` in `Credentials::read`
+internalize_Authentication1_Credentials	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: The type, then the value: the first two lines of `Credentials::read`
+internalize_Authentication1_Verifier	tihelper	match	The same code as in p3.v3: The verifier as a count and words: the third line of `Credentials::read`
+internalize_T_cn14_1_2	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: A word and a problem, read by nothing in p3.v3 or `gap.rs`
+internalize_T_cn14_1_3	tihelper,sds12:xnshelper~	match	The same code as in p3.v3: One word, read by nothing in p3.v3 or `gap.rs`
 clear_BulkData1_T_r0_1_2	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_BulkData1_T_r0_1_2	tihelper	todo	
+externalize_BulkData1_T_r0_1_2	tihelper	match	The same layout as in fsadm5: Writes T_r0_1_2 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
 sizeof_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	todo	
+externalize_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Writes T_c0_1_1 of BulkData 1: words, words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
 clear_BulkData1_T_c0_1_3	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_BulkData1_T_c0_1_3	tihelper	todo	
+externalize_BulkData1_T_c0_1_3	tihelper	match	The same layout as in SDS 12's p10.v4: Writes T_c0_1_3 of BulkData 1: words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`. SDS 12 only.
 sizeof_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	todo	
-externalize_BulkData1_T_r0_1_4	tihelper	todo	
-externalize_BulkData1_T_r0_1_5	tihelper	todo	
-externalize_BulkData1_Identifier	tihelper,sds12:xnshelper~	todo	
+externalize_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Writes StreamOfUnspecified of BulkData 1: an enumeration, a counted run of words, StreamOfUnspecified, a counted run of words. Drongo: segments with 0 for more and 1 for last in courier.rs.
+externalize_BulkData1_T_r0_1_4	tihelper	match	The same layout as in SDS 12's p10.v4: SDS 12 writes T_r0_1_4 of BulkData 1: two words. Drongo: the last five of the ten words `Reader::bulk` passes over.
+externalize_BulkData1_T_r0_1_5	tihelper	match	The same layout as in SDS 12's p10.v4: SDS 12 writes T_r0_1_5 of BulkData 1: three words. Drongo: the last five of the ten words `Reader::bulk` passes over.
+externalize_BulkData1_Identifier	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Writes Identifier of BulkData 1: words, words. Drongo: the last five of the ten words `Reader::bulk` passes over.
 externalize_BulkData1_T_r0_1_9	tihelper	todo	
 externalize_BulkData1_T_r0_1_10	tihelper	todo	
 externalize_BulkData1_T_c0_1_8	tihelper,sds12:xnshelper~	todo	
 sizeof_BulkData1_Descriptor	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_BulkData1_Descriptor	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	todo	
-internalize_BulkData1_T_r0_1_2	tihelper	todo	
-internalize_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	todo	
-internalize_BulkData1_T_c0_1_3	tihelper	todo	
-internalize_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	todo	
-internalize_BulkData1_T_r0_1_4	tihelper	todo	
-internalize_BulkData1_T_r0_1_5	tihelper	todo	
-internalize_BulkData1_Identifier	tihelper,sds12:xnshelper~	todo	
+externalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Writes Descriptor of BulkData 1: an enumeration choosing among 4 arms. Drongo: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_r0_1_2	tihelper	match	The same layout as in fsadm5: Reads T_r0_1_2 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Reads T_c0_1_1 of BulkData 1: words, words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_c0_1_3	tihelper	match	The same layout as in SDS 12's p10.v4: Reads T_c0_1_3 of BulkData 1: words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`. SDS 12 only.
+internalize_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	match	The same layout as in SDS 12's p10.v4: Reads StreamOfUnspecified of BulkData 1: an enumeration, a counted run of words, StreamOfUnspecified, a counted run of words. Drongo: segments with 0 for more and 1 for last in courier.rs.
+internalize_BulkData1_T_r0_1_4	tihelper	match	The same layout as in fsadm5: Reads T_r0_1_4 of BulkData 1: words. Drongo: part of Identifier: the last five of the ten words `Reader::bulk` passes over.
+internalize_BulkData1_T_r0_1_5	tihelper	match	The same layout as in fsadm5: Reads T_r0_1_5 of BulkData 1: words. Drongo: part of Identifier: the last five of the ten words `Reader::bulk` passes over.
+internalize_BulkData1_Identifier	tihelper,sds12:xnshelper~	match	The same code as in p10.v5: Reads Identifier of BulkData 1: words, words. Drongo: the last five of the ten words `Reader::bulk` passes over.
 internalize_BulkData1_T_r0_1_9	tihelper	todo	
 internalize_BulkData1_T_r0_1_10	tihelper	todo	
 internalize_BulkData1_T_c0_1_8	tihelper,sds12:xnshelper~	todo	
-internalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	todo	
+internalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Reads Descriptor of BulkData 1: an enumeration choosing among 4 arms. Drongo: the four kinds of `Reader::bulk`.
 CH_NameToString	tihelper,sds12:xnshelper~	match	value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)
-CH_StringToName	tihelper	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+CH_StringToName	tihelper	match	The same code as in fsadm5: The same with the default domain and organization for what is missing: `Name::parse`
 copy	tihelper,sds12:xnshelper~	todo	
 _init@courmux	courmux	todo	
 _fini@courmux	courmux	todo	
@@ -911,7 +911,7 @@ cour_bdt_finish@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper~	todo	was n/a: Cou
 cour_enter_service@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_special_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_open_fd@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_open_fd@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_raise_system_error@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 read_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
 write_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
@@ -944,7 +944,7 @@ isgraph	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
 iscntrl	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
 isascii	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
 toascii	sds12:xnsstart	glue	C library and string helpers
-etext	sds12:xnsstart,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
+etext	sds12:xnsstart,sds12:xnshelper~	glue	the garbage collector of the C run-time
 add_remote_addr@sds12:xnshelper	sds12:xnshelper	todo	
 lookup_remote_addr@sds12:xnshelper	sds12:xnshelper	todo	
 main@sds12:xnshelper	sds12:xnshelper	todo	
@@ -988,7 +988,7 @@ xpe_open@sds12:xnshelper	sds12:xnshelper	todo
 xpe_recv_response	sds12:xnshelper	todo	
 xpe_send_call	sds12:xnshelper	todo	
 xpe_send_request	sds12:xnshelper	todo	
-CH_StringToName@sds12:xnshelper	sds12:xnshelper	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+CH_StringToName@sds12:xnshelper	sds12:xnshelper	match	The same code as in fsadm5, here under sds12:xnshelper: The same with the default domain and organization for what is missing: `Name::parse`
 Clearinghouse2_LookupObject@sds12:xnshelper	sds12:xnshelper	todo	
 Clearinghouse2_DeleteAlias@sds12:xnshelper	sds12:xnshelper	todo	
 Clearinghouse2_ListProperties@sds12:xnshelper	sds12:xnshelper	todo	
@@ -1028,11 +1028,11 @@ externalize_Clearinghouse2_T_r2_2_28@sds12:xnshelper	sds12:xnshelper	todo
 sizeof_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_Clearinghouse2_Properties@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_Clearinghouse2_Item@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_Properties@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p10.v5: SDS 12 writes Properties of Clearinghouse 2: a count and two-word numbers. Drongo: the property list of ListProperties.
+externalize_Clearinghouse2_Item@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p10.v5: Writes Item of Clearinghouse 2: a word, words. Drongo: the item of RetrieveItem and ChangeItem. SDS 12 only.
 externalize_Clearinghouse2_T_r2_2_30@sds12:xnshelper	sds12:xnshelper	todo	
 externalize_Clearinghouse2_T_r2_2_31@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_Clearinghouse2_NetworkAddressList@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_NetworkAddressList@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p10.v5: SDS 12 writes NetworkAddressList of Clearinghouse 2: a count and six-word addresses. Drongo: `addresses` in xns/mod.rs.
 sizeof_T_cn2_2_36@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
 internalize_Clearinghouse2_T_r2_2_13@sds12:xnshelper	sds12:xnshelper	todo	
 internalize_Clearinghouse2_T_c2_2_14@sds12:xnshelper	sds12:xnshelper	todo	
@@ -1046,25 +1046,25 @@ internalize_Clearinghouse2_T_r2_2_25@sds12:xnshelper	sds12:xnshelper	todo
 internalize_Clearinghouse2_T_c2_2_26@sds12:xnshelper	sds12:xnshelper	todo	
 internalize_Clearinghouse2_T_r2_2_28@sds12:xnshelper	sds12:xnshelper	todo	
 internalize_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_Clearinghouse2_Properties@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_Clearinghouse2_Item@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_Properties@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p10.v5: SDS 12 reads Properties of Clearinghouse 2: a count and two-word numbers. Drongo: the property list of ListProperties.
+internalize_Clearinghouse2_Item@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p10.v5: Reads Item of Clearinghouse 2: a word, words. Drongo: the item of RetrieveItem and ChangeItem. SDS 12 only.
 internalize_Clearinghouse2_T_r2_2_30@sds12:xnshelper	sds12:xnshelper	todo	
 internalize_Clearinghouse2_T_r2_2_31@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_Clearinghouse2_NetworkAddressList@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_Authentication1_T_r14_1_1@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_Authentication1_Verifier@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_Authentication1_T_r14_1_1@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_Authentication1_Verifier@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_BulkData1_T_r0_1_2@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_BulkData1_T_c0_1_3@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_BulkData1_T_r0_1_4@sds12:xnshelper	sds12:xnshelper	todo	
-externalize_BulkData1_T_r0_1_5@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_NetworkAddressList@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p10.v5: SDS 12 reads NetworkAddressList of Clearinghouse 2: a count and six-word addresses. Drongo: `addresses` in xns/mod.rs.
+externalize_Authentication1_T_r14_1_1@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p3.v3: The same count and words as SDS 14, the order `Credentials::read` takes
+externalize_Authentication1_Verifier@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p3.v3: The same count and words as SDS 14, after the credentials in `Credentials::read`
+internalize_Authentication1_T_r14_1_1@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p3.v3: The same count and words read as SDS 14: `Reader::words`, for the credentials
+internalize_Authentication1_Verifier@sds12:xnshelper	sds12:xnshelper	match	The same code as in SDS 12's p3.v3: The same count and words read as SDS 14: `Reader::words`, for the verifier
+externalize_BulkData1_T_r0_1_2@sds12:xnshelper	sds12:xnshelper	match	The same layout as in fsadm5, here under sds12:xnshelper: Writes T_r0_1_2 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+externalize_BulkData1_T_c0_1_3@sds12:xnshelper	sds12:xnshelper	match	The same layout as in SDS 12's p10.v4, here under sds12:xnshelper: Writes T_c0_1_3 of BulkData 1: words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`. SDS 12 only.
+externalize_BulkData1_T_r0_1_4@sds12:xnshelper	sds12:xnshelper	match	The same layout as in SDS 12's p10.v4, here under sds12:xnshelper: SDS 12 writes T_r0_1_4 of BulkData 1: two words. Drongo: the last five of the ten words `Reader::bulk` passes over.
+externalize_BulkData1_T_r0_1_5@sds12:xnshelper	sds12:xnshelper	match	The same layout as in SDS 12's p10.v4, here under sds12:xnshelper: SDS 12 writes T_r0_1_5 of BulkData 1: three words. Drongo: the last five of the ten words `Reader::bulk` passes over.
 externalize_BulkData1_T_r0_1_9@sds12:xnshelper	sds12:xnshelper	todo	
 externalize_BulkData1_T_r0_1_10@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_BulkData1_T_r0_1_2@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_BulkData1_T_c0_1_3@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_BulkData1_T_r0_1_4@sds12:xnshelper	sds12:xnshelper	todo	
-internalize_BulkData1_T_r0_1_5@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_r0_1_2@sds12:xnshelper	sds12:xnshelper	match	The same layout as in fsadm5, here under sds12:xnshelper: Reads T_r0_1_2 of BulkData 1: words. Drongo: part of Descriptor: the four kinds of `Reader::bulk`.
+internalize_BulkData1_T_c0_1_3@sds12:xnshelper	sds12:xnshelper	match	The same layout as in SDS 12's p10.v4, here under sds12:xnshelper: Reads T_c0_1_3 of BulkData 1: words, Identifier. Drongo: part of Descriptor: the four kinds of `Reader::bulk`. SDS 12 only.
+internalize_BulkData1_T_r0_1_4@sds12:xnshelper	sds12:xnshelper	match	The same layout as in SDS 12's p10.v4: SDS 12 reads T_r0_1_4 of BulkData 1: two words. Drongo: the last five of the ten words `Reader::bulk` passes over.
+internalize_BulkData1_T_r0_1_5@sds12:xnshelper	sds12:xnshelper	match	The same layout as in SDS 12's p10.v4: SDS 12 reads T_r0_1_5 of BulkData 1: three words. Drongo: the last five of the ten words `Reader::bulk` passes over.
 internalize_BulkData1_T_r0_1_9@sds12:xnshelper	sds12:xnshelper	todo	
 internalize_BulkData1_T_r0_1_10@sds12:xnshelper	sds12:xnshelper	todo	
 t_accept	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
