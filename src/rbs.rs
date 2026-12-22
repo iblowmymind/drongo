@@ -628,11 +628,9 @@ impl Store {
     }
 }
 
-/// `hh:mm` as minutes since midnight.
+/// A time of day as typed, in minutes since midnight.
 pub fn parse_time(s: &str) -> Option<u16> {
-    let (h, m) = s.trim().split_once(':')?;
-    let (h, m): (u16, u16) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
-    (h < 24 && m < 60).then_some(h * 60 + m)
+    crate::xtime::parse_clock(s).map(|t| (t / 60) as u16)
 }
 
 /// Minutes since midnight as `h:mm` (Show Partner's way: `7:15`).

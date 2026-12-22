@@ -71,9 +71,7 @@ impl Drop for Held {
 
 /// The minute of the day a time as typed (`hh:mm`) is.
 pub fn minute(t: &str) -> Option<i64> {
-    let (h, m) = t.trim().split_once(':')?;
-    let (h, m) = (h.trim().parse::<i64>().ok()?, m.trim().parse::<i64>().ok()?);
-    ((0..24).contains(&h) && (0..60).contains(&m)).then_some(h * 60 + m)
+    crate::xtime::parse_clock(t).map(|t| i64::from(t / 60))
 }
 
 /// Whether an automatic backup may run at `now`, a minute of the day.

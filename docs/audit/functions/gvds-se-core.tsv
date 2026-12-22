@@ -115,29 +115,29 @@ TextIOImpl.CheckExecOnLocal	sds14,sds12~	todo	module read: form-item prompts dra
 TextIOImpl.EnumProc	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
 TextIOImpl.GetKeep	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
 TextIOImpl.Init	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
-SelfRegImpl.SelfRegImpl	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.RegisterInitProc	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.GetRegisteredCHSName	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.SetRegisteredCHSName	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.AddCHEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.DeleteCHEntry	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FillInEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FreeEntry	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.UpdateCHEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.ClearCHEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.CHEntryStatus	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FreeData	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.ComparePL	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.InList	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.LookupAddresses	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.FreeData#2	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.UpdateCH	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.AddDescription	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.AddMyAddressList	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.AddMyAuthLevels	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.AddSalientServer	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.UpdateKey	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.ClearCH	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.SelfRegImpl	sds14,sds12~	glue	Module start: how many addresses a list may have, and the memory heap
+SelfRegImpl.RegisterInitProc	sds14,sds12~	differs	A service gives a call for when its name is wanted at start; Drongo's `Server::starting` knows each service
+SelfRegImpl.GetRegisteredCHSName	sds14,sds12~	match	Reads the kept name and description of the server or one service; the profile's Server Name, each service's `name`
+SelfRegImpl.SetRegisteredCHSName	sds14,sds12~	match	Keeps a name and description, for the server or one service; the profile and each service's `set_name`
+SelfRegImpl.AddCHEntry	sds14	match	Enters the server or a service, then keeps name, description and key when they changed; `xns::register` and `selfreg::register`
+SelfRegImpl.DeleteCHEntry	sds14,sds12~	match	Takes the entry away and clears the kept name; `selfreg::unregister`, and `sds::unregister_server`, which keeps the name on purpose
+SelfRegImpl.FillInEntry	sds14	glue	Makes the record of a registration from what the caller gives
+SelfRegImpl.FreeEntry	sds14,sds12~	glue	Gives that record back
+SelfRegImpl.UpdateCHEntry	sds14	match	Acts by the entry's state: missing or incomplete is written, right is left unless the caller changed something; `selfreg::enter`
+SelfRegImpl.ClearCHEntry	sds14	match	Deletes an entry that is there and the server's; `selfreg::delete`
+SelfRegImpl.CHEntryStatus	sds14	fixed	Alias refused, no address means incomplete, another address or a missing property means in use; Drongo did not look; test `a_server_and_its_volumes_do_not_register_over_an_alias_or_another_machines_service`
+SelfRegImpl.FreeData	sds14	glue	Gives back what entry CHEntryStatus read
+SelfRegImpl.ComparePL	sds14	match	Counts the object's properties against 4, 8, its own, those allowed and salientServer; SDS 14 no longer calls it, `xns::holder` asks as 11.2 does
+SelfRegImpl.InList	sds14	glue	Finds a number in a list of properties
+SelfRegImpl.LookupAddresses	sds14	match	Reads the entry's address list, none being no fault; `registered_host` in `xns::holder`
+SelfRegImpl.FreeData#2	sds14	glue	Gives back the address list's buffer
+SelfRegImpl.UpdateCH	sds14,sds12~	match	Makes the object if missing, then address, salientServer, levels and description; `xns::enter_service` and `xns::register`
+SelfRegImpl.AddDescription	sds14,sds12~	match	The property with the description, added or changed; `set_item` in `xns::enter_service`
+SelfRegImpl.AddMyAddressList	sds14	match	The server's address list, added or changed; `set_item` in `xns::enter_service`
+SelfRegImpl.AddMyAuthLevels	sds14,sds12~	match	Simple and strong, 1 and 1, added or changed; `set_item` in `xns::enter_service`
+SelfRegImpl.AddSalientServer	sds14,sds12~	differs	Marks the entry "SalientServer" (10066); left out, because GVX then calls program 1420 where Drongo answers over GAP, see `xns::register`
+SelfRegImpl.UpdateKey	sds14,sds12~	differs	A new key at every registration, the old one deleted; Drongo keeps the key an entry has, so credentials issued for it stay good
+SelfRegImpl.ClearCH	sds14	match	Deletes key and object, a missing object being no fault; `selfreg::delete`, where the key goes with the object
 NSDeviceImpl.NSDeviceImpl	sds14,sds12	todo	module read: form device interface behind program 1420
 NSDeviceImpl.Connect	sds14,sds12~	todo	module read: form device interface behind program 1420
 NSDeviceImpl.Create	sds14	todo	module read: form device interface behind program 1420

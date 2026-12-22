@@ -60,39 +60,15 @@ fn text(s: &mut Session, prompt: &str, cur: &str) -> Result<String, Stop> {
     Ok(s.ask_default(prompt, cur)?.trim().to_string())
 }
 
-/// A line that must not be empty.
-fn needed(s: &mut Session, prompt: &str, cur: &str) -> Result<String, Stop> {
-    loop {
-        let t = text(s, prompt, cur)?;
-        if !t.is_empty() {
-            return Ok(t);
-        }
-    }
-}
-
 fn number(s: &mut Session, prompt: &str, lo: u32, hi: u32, cur: Option<u32>) -> Result<u32, Stop> {
-    let d = cur.map(|n| n.to_string()).unwrap_or_default();
-    loop {
-        match text(s, prompt, &d)?.parse::<u32>() {
-            Ok(n) if (lo..=hi).contains(&n) => return Ok(n),
-            _ => s.say("Please try again.")?,
-        }
-    }
+    s.ask_number(prompt, lo..=hi, cur)
 }
 
 /// `question (Y/N):`, RETURN keeping `cur`.
 fn yes(s: &mut Session, question: &str, cur: Option<bool>) -> Result<bool, Stop> {
-    let d = match cur {
-        Some(true) => "Y",
-        Some(false) => "N",
-        None => "",
-    };
-    loop {
-        match text(s, &format!("{question} (Y/N)"), d)?.to_ascii_lowercase().as_str() {
-            "y" | "yes" => return Ok(true),
-            "n" | "no" => return Ok(false),
-            _ => {}
-        }
+    match cur {
+        Some(c) => s.confirm_default(question, c),
+        None => s.confirm(question),
     }
 }
 
@@ -103,12 +79,7 @@ fn menu(s: &mut Session, title: &str, labels: &[&str], cur: Option<usize>) -> Re
 
 fn time(s: &mut Session, prompt: &str, cur: Option<u16>) -> Result<u16, Stop> {
     let d = cur.map(|t| format!("{:02}:{:02}", t / 60, t % 60)).unwrap_or_default();
-    loop {
-        if let Some(t) = rbs::parse_time(&text(s, prompt, &d)?) {
-            return Ok(t);
-        }
-        s.say("Please try again.")?;
-    }
+    s.ask_until(prompt, &d, |a| rbs::parse_time(a).ok_or("Invalid time"))
 }
 
 fn interp(s: &mut Session, title: &str, cur: Option<Interp>) -> Result<Interp, Stop> {
@@ -157,7 +128,7 @@ fn ask_partner(s: &mut Session, base: &Partner, change: bool) -> Result<Partner,
     let k = |b: bool| change.then_some(b);
     let mut p = base.clone();
     loop {
-        let name = needed(s, "Enter name of communication partner", &base.name)?;
+        let name = s.ask_needed("Enter name of communication partner", &base.name)?;
         let taken = s.server.rbs.partner(&name).is_some_and(|o| !(change && o.name.eq_ignore_ascii_case(&base.name)));
         if taken {
             s.say("Failed: a communication partner by that name already exists.")?;
@@ -167,10 +138,10 @@ fn ask_partner(s: &mut Session, base: &Partner, change: bool) -> Result<Partner,
         break;
     }
     p.description = text(s, "Enter descriptive comment", &base.description)?;
-    p.file_service = needed(s, "Enter name of file service", &base.file_service)?;
-    p.submission = needed(s, "Enter name of file drawer for job submission", &base.submission)?;
+    p.file_service = s.ask_needed("Enter name of file service", &base.file_service)?;
+    p.submission = s.ask_needed("Enter name of file drawer for job submission", &base.submission)?;
     p.check = number(s, "Enter minutes between checks of job submission file drawer (1 .. 59)", 1, 59, change.then_some(u32::from(base.check)))? as u8;
-    p.output = needed(s, "Enter name of file drawer for output retrieval", &base.output)?;
+    p.output = s.ask_needed("Enter name of file drawer for output retrieval", &base.output)?;
     p.usage = LineUsage::at(menu(s, "Select line usage", LineUsage::LABELS, k(true).map(|_| base.usage.index()))?).unwrap_or_default();
     p.hours = if yes(s, "Restrict hours of operation?", k(base.hours.is_some()))? {
         let a = time(s, "Enter time of day when service begins operation (hh:mm)", base.hours.map(|h| h.0))?;
@@ -193,7 +164,7 @@ fn ask_partner(s: &mut Session, base: &Partner, change: bool) -> Result<Partner,
     };
     if p.usage == LineUsage::AutomaticDialing {
         loop {
-            let phone = needed(s, "Enter phone number to dial", &base.phone)?;
+            let phone = s.ask_needed("Enter phone number to dial", &base.phone)?;
             if crate::rbs::run::dial_address(&phone).is_some() {
                 p.phone = phone;
                 break;
@@ -292,14 +263,14 @@ fn ask_port(s: &mut Session, base: Option<&Port>) -> Result<Port, Stop> {
     let b = base.cloned().unwrap_or_default();
     let change = base.is_some();
     let k = |x: usize| change.then_some(x);
-    let name = needed(s, "Enter RS-232-C port name", &b.name)?;
+    let name = s.ask_needed("Enter RS-232-C port name", &b.name)?;
     let description = text(s, "Description", &b.description)?;
     let duplex = Duplex::at(menu(s, "The equipment connected to this port is", Duplex::LABELS, k(b.duplex.index()))?).unwrap_or_default();
     let autodialer = yes(s, "Does this equipment have autodialer hardware", change.then_some(b.autodialer))?;
     let speed = Speed::at(menu(s, "Select line speed", Speed::LABELS, k(b.speed.index()))?).unwrap_or_default();
     let autostart = yes(s, "Should this line be autostarted", change.then_some(b.autostart))?;
     let address = loop {
-        let a = needed(s, "Enter line address (host:port)", &b.address)?;
+        let a = s.ask_needed("Enter line address (host:port)", &b.address)?;
         if crate::rbs::run::dial_address(&a).is_some() {
             break a;
         }

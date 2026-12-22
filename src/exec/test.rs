@@ -139,9 +139,9 @@ mod tests;
 const ECHO_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 /// The echo packet sizes Services asks for, in bytes; a packet's first
 /// two are its sequence number (Services keeps the answer less 2).
-const ECHO_SIZES: std::ops::RangeInclusive<usize> = 2..=512;
+const ECHO_SIZES: std::ops::RangeInclusive<u32> = 2..=512;
 /// The longest delay between packets Services takes, in milliseconds.
-const MAX_DELAY: usize = 32767;
+const MAX_DELAY: u32 = 32767;
 /// Results are shown this often while the test runs.
 const INTERMEDIATE: std::time::Duration = std::time::Duration::from_secs(45);
 const PATTERNS: [&str; 4] = ["All 0's", "All 1's", "Constant", "Incrementing"];
@@ -180,17 +180,6 @@ pub fn echo_data(pattern: usize, constant: u8, n: usize) -> Vec<u8> {
             _ => i as u8,
         })
         .collect()
-}
-
-/// A number answered to an echo test question, within `range`.
-fn ask_number(s: &mut Session, prompt: &str, default: usize, range: std::ops::RangeInclusive<usize>) -> Result<usize, Stop> {
-    loop {
-        let a = s.ask_default(prompt, &default.to_string())?;
-        match format::parse_number(&a).and_then(|n| usize::try_from(n).ok()) {
-            Some(n) if range.contains(&n) => return Ok(n),
-            _ => s.say("Please try again.")?,
-        }
-    }
 }
 
 /// What "?" at the echo destination prompt shows.
@@ -257,11 +246,11 @@ fn echo(s: &mut Session) -> Outcome {
     let feedback = s.confirm("Display real-time feedback ?")?;
     let items: Vec<String> = PATTERNS.iter().map(|p| (*p).to_string()).collect();
     let pattern = s.choose("Data pattern:", &items)?.unwrap_or(0);
-    let constant = if pattern == 2 { ask_number(s, "Enter constant value", 170, 0..=255)? as u8 } else { 0 };
-    let min = ask_number(s, "Minimum packet size in bytes", *ECHO_SIZES.start(), ECHO_SIZES)?;
-    let max = ask_number(s, "Maximum packet size in bytes", *ECHO_SIZES.end(), min..=*ECHO_SIZES.end())?;
+    let constant = if pattern == 2 { s.ask_number("Enter constant value", 0..=255, Some(170))? as u8 } else { 0 };
+    let min = s.ask_number("Minimum packet size in bytes", ECHO_SIZES, Some(*ECHO_SIZES.start()))?;
+    let max = s.ask_number("Maximum packet size in bytes", min..=*ECHO_SIZES.end(), Some(*ECHO_SIZES.end()))?;
     let wait = s.confirm("Wait for response before sending next packet")?;
-    let delay = if wait { 0 } else { ask_number(s, "Enter delay between packets in milliseconds", 100, 0..=MAX_DELAY)? };
+    let delay = if wait { 0 } else { s.ask_number("Enter delay between packets in milliseconds", 0..=MAX_DELAY, Some(100))? };
     let addr = |a: crate::xns::idp::Addr| format::host_address(u32::from_be_bytes(a.net), a.host, 0);
     let mut text = format!("  Echo Test Parameters\nEcho source is local.\nLocal network Address: {}\nEcho destination: {}\n", addr(crate::xns::idp::Addr { net: here.net, host: here.host, socket: 0 }), addr(to));
     if to.net != here.net {
@@ -307,7 +296,7 @@ fn echo(s: &mut Session) -> Outcome {
             _ => {}
         }
         seq = seq.wrapping_add(1);
-        let data = echo_data(pattern, constant, size - 2);
+        let data = echo_data(pattern, constant, size as usize - 2);
         c.attempted += 1;
         if echoer.send(to, seq, &data).is_ok() {
             pending.insert(seq, (std::time::Instant::now(), data));

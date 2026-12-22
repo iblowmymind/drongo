@@ -38,15 +38,6 @@ fn say(s: &mut Session, text: &str) -> Outcome {
     s.say(text).map_err(Stop::from)
 }
 
-fn needed(s: &mut Session, prompt: &str, cur: &str) -> Result<String, Stop> {
-    loop {
-        let t = s.ask_default(prompt, cur)?.trim().to_string();
-        if !t.is_empty() {
-            return Ok(t);
-        }
-    }
-}
-
 fn menu(s: &mut Session, title: &str, labels: &[&str], cur: Option<usize>) -> Result<usize, Stop> {
     s.choose_default(title, labels, cur)
 }
@@ -56,13 +47,13 @@ fn ask(s: &mut Session, cur: Option<&Config>) -> Result<Config, Stop> {
     let (d, o) = s.server.domain();
     let gws = crate::chs::Name::parse(&gws_name(&s.server), &Name::new("", &d, &o));
     let clerk = cur.map(|c| Name::parse(&c.clerk, &Name::default()));
-    let object = needed(s, "Enter mail clerk name", clerk.as_ref().map_or("", |c| c.object.as_str()))?;
-    let domain = needed(s, "Enter mail clerk domain", clerk.as_ref().map_or(gws.domain.as_str(), |c| c.domain.as_str()))?;
-    let organization = needed(s, "Enter mail clerk organization", clerk.as_ref().map_or(gws.organization.as_str(), |c| c.organization.as_str()))?;
+    let object = s.ask_needed("Enter mail clerk name", clerk.as_ref().map_or("", |c| c.object.as_str()))?;
+    let domain = s.ask_needed("Enter mail clerk domain", clerk.as_ref().map_or(gws.domain.as_str(), |c| c.domain.as_str()))?;
+    let organization = s.ask_needed("Enter mail clerk organization", clerk.as_ref().map_or(gws.organization.as_str(), |c| c.organization.as_str()))?;
     let duplex = Duplex::at(menu(s, "The equipment connected to this port is", Duplex::LABELS, cur.map(|c| c.duplex.index()))?).unwrap_or_default();
     let speed = menu(s, "Select line speed", SPEEDS, cur.map(|c| c.speed))?;
     let address = loop {
-        let a = needed(s, "Enter line address (host:port)", cur.map_or("", |c| c.address.as_str()))?;
+        let a = s.ask_needed("Enter line address (host:port)", cur.map_or("", |c| c.address.as_str()))?;
         if crate::rbs::run::dial_address(&a).is_some() {
             break a;
         }

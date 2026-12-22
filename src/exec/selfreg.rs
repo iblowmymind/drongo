@@ -3,7 +3,7 @@
 //! table, `SelfRegMessagesImpl`), which the services that have a name of
 //! their own share.
 
-use super::{Outcome, Session, Stop};
+use super::{Naming, Outcome, Session, Stop};
 use crate::chs::{self, property, Name};
 use crate::server::Server;
 use crate::xns::Holder;
@@ -93,23 +93,11 @@ pub fn unregister(s: &mut Session, n: &Name, prop: u32) -> Outcome {
     s.say("Done").map_err(Stop::from)
 }
 
-/// Ask for a service's name in full, the server's domain and organization
-/// for what is left out.
-fn ask_service(s: &mut Session) -> Result<Name, Stop> {
-    let (d, o) = s.server.domain();
-    loop {
-        let n = Name::parse(s.ask("  Enter service name")?.trim(), &Name::new("", &d, &o));
-        if !n.object.is_empty() {
-            return Ok(n);
-        }
-    }
-}
-
 /// Ask for a service's name and description until they are confirmed.
 pub fn ask_name(s: &mut Session) -> Result<(Name, String), Stop> {
     s.say("Service name and description unknown.")?;
     loop {
-        let n = ask_service(s)?;
+        let n = s.ask_name("  Enter service name", Naming::New)?;
         let description: String = s.ask("  Enter service description")?.trim().chars().take(MAX_DESCRIPTION).collect();
         if s.confirm("Confirm?")? {
             return Ok((n, description));
@@ -155,7 +143,7 @@ pub fn register(s: &mut Session, has: Option<(String, String)>, prop: u32) -> Re
             }
         }
         n = loop {
-            let n = ask_service(s)?;
+            let n = s.ask_name("  Enter service name", Naming::New)?;
             if s.confirm("Confirm?")? {
                 break n;
             }

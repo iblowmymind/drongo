@@ -1,7 +1,7 @@
 //! The server commands, available in every context, and each service's
 //! context commands.
 
-use super::{always, format, Access, Command, Echo, Logon, Outcome, Session, Stop};
+use super::{always, format, Access, Command, Echo, Logon, Naming, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::prefix::profile::{self, Kind};
 use crate::server::{self, Refused, Registration, Run};
@@ -82,7 +82,7 @@ fn in_context(s: &Session) -> bool {
 // --- Logon status ---
 
 fn logon(s: &mut Session) -> Outcome {
-    let name = s.ask("User name")?;
+    let name = s.ask_name("User name", Naming::Known)?.to_string();
     let password = s.ask_with("Password", Echo::Hidden)?;
     match s.server.logon(&name, &password) {
         Ok(u) => {

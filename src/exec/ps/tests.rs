@@ -170,7 +170,7 @@ fn a_test_pattern_prints_up_to_a_hundred_copies() {
     let srv = server("tpcopies");
     session(&srv, "print\rstop printing\rTest\r");
     let out = session(&srv, "print\rprint test pattern\r1\r101\r100\r");
-    assert!(out.contains("Type a number from 1 to 100."), "{out}");
+    assert!(out.contains("Number out of range"), "{out}");
     assert!(out.contains("sent to the printer."), "{out}");
     let docs = srv.spool.documents(&srv.name(), true).unwrap();
     assert!(docs.iter().any(|d| d.sender == "Test Pattern" && d.copies == 100), "{docs:?}");

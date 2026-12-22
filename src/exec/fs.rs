@@ -9,7 +9,6 @@ use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::volumes::{rights, Added, Drawer, State, DESKTOPS};
-use super::format;
 
 mod backup;
 pub use backup::COMMANDS as BACKUP_COMMANDS;
@@ -42,7 +41,7 @@ pub static COMMANDS: &[Command] = &[
 ];
 
 /// The most a page limit may be.
-const MAX_PAGES: u64 = 2_147_483_647;
+const MAX_PAGES: u32 = 2_147_483_647;
 
 pub(super) fn problem(s: &mut Session, e: &impl std::fmt::Display) -> Outcome {
     s.say(&format!("Problem: {e}")).map_err(Stop::from)
@@ -208,17 +207,7 @@ fn list_volumes(s: &mut Session) -> Outcome {
 /// Ask for a page limit (`prompt (type 0 for no limit) (0 .. 2147483647)`),
 /// offering the one there is.
 fn ask_pages(s: &mut Session, prompt: &str, old: Option<u32>) -> Result<u32, Stop> {
-    let offered = old.map(|n| n.to_string()).unwrap_or_default();
-    loop {
-        let a = s.ask_default(&format!("{prompt} (type 0 for no limit) (0 .. {MAX_PAGES})"), &offered)?;
-        if a.is_empty() {
-            return Ok(old.unwrap_or(0));
-        }
-        match super::format::parse_number(&a).filter(|&n| n <= MAX_PAGES).and_then(|n| u32::try_from(n).ok()) {
-            Some(n) => return Ok(n),
-            None => s.say("Please try again.")?,
-        }
-    }
+    Ok(s.ask_optional_number(&format!("{prompt} (type 0 for no limit) (0 .. {MAX_PAGES})"), 0..=MAX_PAGES, old)?.or(old).unwrap_or(0))
 }
 
 /// Change a copy of a drawer's access list until no more is wanted (SDS
@@ -719,13 +708,7 @@ fn delete_old_versions(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let pattern = s.ask_default("File name", "*")?;
-    let keep = loop {
-        let a = s.ask("Number of versions to keep")?;
-        match format::parse_number(&a) {
-            Some(n) if (1..=u64::from(u16::MAX)).contains(&n) => break n as usize,
-            _ => s.say("Please try again.")?,
-        }
-    };
+    let keep = s.ask_number("Number of versions to keep", 1..=u32::from(u16::MAX), None)? as usize;
     let all = s.confirm("Consider All Levels")?;
     let each = s.confirm("Confirm each delete")?;
     let Some(old) = s.server.fs.old_versions(&v, &container, &pattern, keep, all) else {
@@ -759,13 +742,7 @@ fn delete_old_versions(s: &mut Session) -> Outcome {
 fn report_disk_usage(s: &mut Session) -> Outcome {
     let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
     let pattern = s.ask_default("File drawer name", "*")?;
-    let min = loop {
-        let a = s.ask(&format!("Minimum file drawer size (0 .. {MAX_PAGES})"))?;
-        match format::parse_number(if a.is_empty() { "0" } else { &a }) {
-            Some(n) if n <= MAX_PAGES => break n,
-            _ => s.say("Please try again.")?,
-        }
-    };
+    let min = u64::from(s.ask_optional_number(&format!("Minimum file drawer size (0 .. {MAX_PAGES})"), 0..=MAX_PAGES, None)?.unwrap_or(0));
     let location = s.ask("Report location")?;
     let Some((service, container)) = location.strip_prefix('(').and_then(|r| r.split_once(')')) else {
         return s.say("Type the location as (File Service)File Drawer/Folder.").map_err(Stop::from);

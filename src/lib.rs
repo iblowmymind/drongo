@@ -83,6 +83,7 @@ pub mod its;
 pub mod rbs;
 pub mod store;
 pub mod xns;
+pub mod xtime;
 
 use boot::Boot;
 pub use ether3::{decapsulate_ether3, encapsulate_ether3};

@@ -154,14 +154,9 @@ fn choose_port(s: &mut Session, f: Family, current: Option<&str>) -> Result<Opti
 }
 
 /// A number in a range, the current one kept on RETURN.
-fn number<T: std::str::FromStr + std::fmt::Display + PartialOrd + Copy>(s: &mut Session, prompt: &str, range: std::ops::RangeInclusive<T>, current: T) -> Result<T, Stop> {
-    loop {
-        let a = s.ask_default(prompt, &current.to_string())?;
-        match a.trim().parse::<T>() {
-            Ok(v) if range.contains(&v) => return Ok(v),
-            _ => s.say("Please try again.")?,
-        }
-    }
+fn number<T: TryFrom<u32> + Into<u32> + Copy>(s: &mut Session, prompt: &str, range: std::ops::RangeInclusive<T>, current: T) -> Result<T, Stop> {
+    let n = s.ask_number(prompt, (*range.start()).into()..=(*range.end()).into(), Some(current.into()))?;
+    Ok(T::try_from(n).unwrap_or(current))
 }
 
 /// One controller's information, as the booklet's screens ask it; None

@@ -33,6 +33,7 @@ pub mod cms;
 pub mod ecs;
 pub mod commands;
 pub mod fs;
+mod input;
 pub mod irs;
 pub mod ms;
 pub mod ps;
@@ -48,6 +49,9 @@ pub mod sms;
 pub mod format;
 pub mod term;
 pub mod test;
+
+pub use input::{ask_helped, ask_on, ask_plain, choice_list, parse_choices, Echo, Naming};
+use input::{Keys, Typed};
 
 use crate::catalog::Service;
 use crate::server::{ExecInfo, Server};
@@ -121,83 +125,6 @@ pub struct Command {
 
 pub fn always(_: &Session) -> bool {
     true
-}
-
-/// How text typed at a prompt is shown.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Echo {
-    Plain,
-    /// Passwords: a star for each character.
-    Hidden,
-}
-
-/// Ask for a line on a terminal with no session (`Network number:  `),
-/// with an answer already typed if `default` is given; Ctrl-C cancels.
-/// "?" asks again, as a TextInput prompt with no help of its own does.
-pub fn ask_on(term: &mut dyn Term, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
-    ask_helped(term, prompt, echo, default, &mut |_| Ok(()))
-}
-
-/// Ask for a line after `text` exactly as given, with no colon added: a
-/// prompt that is not TextInput's (the Greeter's "Please enter your
-/// choice: ").  A "?" is taken as a line of its own.
-pub fn ask_plain(term: &mut dyn Term, text: &str, echo: Echo) -> Result<String, Stop> {
-    match prompt_once(term, text, echo, "")? {
-        Typed::Line(l) => Ok(l.trim().to_string()),
-        Typed::Help => Ok("?".into()),
-    }
-}
-
-/// Ask for a line, calling `help` when "?" is typed and then asking
-/// again (Services 11.2 TextInputImpl: the "?" is echoed, the line ends,
-/// the caller's helpProc runs and the prompt is put again).  The prompt
-/// is followed by a colon and two spaces, TextInput's "<1>:  ".
-pub fn ask_helped(
-    term: &mut dyn Term,
-    prompt: &str,
-    echo: Echo,
-    default: &str,
-    help: &mut dyn FnMut(&mut dyn Term) -> io::Result<()>,
-) -> Result<String, Stop> {
-    loop {
-        match prompt_once(term, &format!("{prompt}:  "), echo, default)? {
-            Typed::Line(l) => return Ok(l.trim().to_string()),
-            Typed::Help => help(term)?,
-        }
-    }
-}
-
-/// Put `text` and edit one answer; a finished line ends with a newline.
-fn prompt_once(term: &mut dyn Term, text: &str, echo: Echo, default: &str) -> Result<Typed, Stop> {
-    term.put(text)?;
-    let t = edit(term, echo, None, default)?;
-    if matches!(t, Typed::Line(_)) {
-        term.put("\n")?;
-    }
-    Ok(t)
-}
-
-/// How a prompt's line editor ended.
-enum Typed {
-    Line(String),
-    /// "?" was typed at a question (not a password): show its help.
-    Help,
-}
-
-/// TextInput's indent for numbered choices and their prompt (8 blanks).
-const CHOICE_INDENT: &str = "        ";
-
-/// A numbered list as TextInput's GetChoice puts it: the title and each
-/// choice 8 blanks in, the choice number padded to five columns.
-pub fn choice_list(title: &str, items: &[String]) -> String {
-    let mut text = String::new();
-    if !title.is_empty() {
-        text.push_str(&format!("{CHOICE_INDENT}{title}\n"));
-    }
-    for (i, it) in items.iter().enumerate() {
-        text.push_str(&format!("{CHOICE_INDENT}{:<5}{it}\n", i + 1));
-    }
-    text
 }
 
 /// What SPACE or ESC asks to complete.
@@ -458,7 +385,7 @@ impl<'a> Session<'a> {
         let prompt = self.prompt();
         let line = CommandLine { prompt: &prompt, cmds: &cmds, contexts: &contexts };
         // Only a question's editor ends with help; the command line lists.
-        let typed_line = match edit(&mut self.term, Echo::Plain, Some(&line), "")? {
+        let typed_line = match edit(&mut self.term, Echo::Plain, Keys::Any, Some(&line), "")? {
             Typed::Line(l) => l,
             Typed::Help => String::new(),
         };
@@ -484,136 +411,6 @@ impl<'a> Session<'a> {
             None => self.term.put(" ?\n").map_err(Stop::from),
         }
     }
-
-    /// Ask for a line (`User name: `); Ctrl-C cancels.
-    pub fn ask(&mut self, prompt: &str) -> Result<String, Stop> {
-        self.ask_with(prompt, Echo::Plain)
-    }
-
-    /// Ask, putting `help` (lines) when "?" is typed and asking again:
-    /// a TextInput prompt with a helpProc of its own.
-    pub fn ask_help(&mut self, prompt: &str, help: &str) -> Result<String, Stop> {
-        ask_helped(&mut self.term, prompt, Echo::Plain, "", &mut |t| t.put(&format!("{help}\n")))
-    }
-
-    pub fn ask_with(&mut self, prompt: &str, echo: Echo) -> Result<String, Stop> {
-        self.ask_full(prompt, echo, "")
-    }
-
-    /// Ask with an answer already typed (`File List: *`): RETURN takes
-    /// it, and typing replaces it.
-    pub fn ask_default(&mut self, prompt: &str, default: &str) -> Result<String, Stop> {
-        self.ask_full(prompt, Echo::Plain, default)
-    }
-
-    fn ask_full(&mut self, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
-        ask_on(&mut self.term, prompt, echo, default)
-    }
-
-    /// A yes-or-no question: `Confirm? (Y/N): `.
-    pub fn confirm(&mut self, question: &str) -> Result<bool, Stop> {
-        loop {
-            let a = self.ask(&format!("{question} (Y/N)"))?;
-            match a.to_ascii_lowercase().as_str() {
-                "y" | "yes" => return Ok(true),
-                "n" | "no" => return Ok(false),
-                _ => {}
-            }
-        }
-    }
-
-    /// A yes-or-no question with an answer offered, typed in after the
-    /// prompt (TextInputImpl entry 21: "Y" or "N" when its default is
-    /// yes or no).
-    pub fn confirm_default(&mut self, question: &str, yes: bool) -> Result<bool, Stop> {
-        loop {
-            let a = self.ask_default(&format!("{question} (Y/N)"), if yes { "Y" } else { "N" })?;
-            match a.to_ascii_lowercase().as_str() {
-                "y" | "yes" => return Ok(true),
-                "n" | "no" => return Ok(false),
-                _ => {}
-            }
-        }
-    }
-
-    /// Choose one of a numbered list; an empty answer chooses none.  A
-    /// number out of range is answered " Enter a number between 1 and n"
-    /// and asked again; "?" puts the list again (TextInputImpl GetChoice).
-    pub fn choose(&mut self, title: &str, items: &[String]) -> Result<Option<usize>, Stop> {
-        self.choose_from(title, items, None, true)
-    }
-
-    /// Choose one of a numbered list that must be chosen from, offering
-    /// `default` (an index) typed in, as GetChoice's default does.
-    pub fn choose_default(&mut self, title: &str, items: &[&str], default: Option<usize>) -> Result<usize, Stop> {
-        let items: Vec<String> = items.iter().map(|i| (*i).to_string()).collect();
-        loop {
-            if let Some(i) = self.choose_from(title, &items, default, false)? {
-                return Ok(i);
-            }
-        }
-    }
-
-    fn choose_from(&mut self, title: &str, items: &[String], default: Option<usize>, none_ok: bool) -> Result<Option<usize>, Stop> {
-        let list = choice_list(title, items);
-        let typed = default.filter(|d| *d < items.len()).map(|d| (d + 1).to_string()).unwrap_or_default();
-        self.term.put(&list)?;
-        loop {
-            match prompt_once(&mut self.term, &format!("{CHOICE_INDENT}Enter choice number: "), Echo::Plain, &typed)? {
-                Typed::Help => self.term.put(&list)?,
-                Typed::Line(a) if a.trim().is_empty() && none_ok => return Ok(None),
-                Typed::Line(a) if a.trim().is_empty() => {}
-                Typed::Line(a) => match a.trim().parse::<usize>() {
-                    Ok(n) if (1..=items.len()).contains(&n) => return Ok(Some(n - 1)),
-                    _ => self.say(&format!(" Enter a number between 1 and {}", items.len()))?,
-                },
-            }
-        }
-    }
-
-    /// Choose any of a numbered list (`1 3`, `1,3`, `1-3`).
-    pub fn choose_many(&mut self, items: &[String]) -> Result<Vec<usize>, Stop> {
-        self.choose_many_as("Select choices:", items)
-    }
-
-    /// Choose any of a numbered list under a title of its own
-    /// ("Installation choices:"); a wrong answer is "Invalid Choices".
-    pub fn choose_many_as(&mut self, title: &str, items: &[String]) -> Result<Vec<usize>, Stop> {
-        let list = choice_list(title, items);
-        self.term.put(&list)?;
-        loop {
-            match prompt_once(&mut self.term, &format!("{CHOICE_INDENT}Enter one or more choices: "), Echo::Plain, "")? {
-                Typed::Help => self.term.put(&list)?,
-                Typed::Line(a) => match parse_choices(&a, items.len()) {
-                    Some(v) => return Ok(v),
-                    None => self.say("Invalid Choices")?,
-                },
-            }
-        }
-    }
-}
-
-/// Choice numbers as typed, each once, in order; None if any is wrong.
-pub fn parse_choices(s: &str, n: usize) -> Option<Vec<usize>> {
-    let mut v = Vec::new();
-    for part in s.split([' ', ',']).filter(|p| !p.is_empty()) {
-        let (a, b) = match part.split_once('-') {
-            Some((a, b)) => (a.parse::<usize>().ok()?, b.parse::<usize>().ok()?),
-            None => {
-                let a = part.parse::<usize>().ok()?;
-                (a, a)
-            }
-        };
-        if a == 0 || b > n || a > b {
-            return None;
-        }
-        for i in a..=b {
-            if !v.contains(&(i - 1)) {
-                v.push(i - 1);
-            }
-        }
-    }
-    Some(v)
 }
 
 /// Whether the words typed name `name`: each a prefix of its word (any
@@ -809,7 +606,8 @@ fn flash(term: &mut dyn Term) -> io::Result<Option<u8>> {
 /// prompt and the line back, and what can't be taken (RETURN on a line
 /// that names no command) flashes a `?` and stays to be put right.  A
 /// `default` is shown already typed; the first printable key replaces it.
-fn edit(term: &mut dyn Term, echo: Echo, line: Option<&CommandLine>, default: &str) -> Result<Typed, Stop> {
+/// A question's key that `keys` doesn't take flashes a `?` too.
+fn edit(term: &mut dyn Term, echo: Echo, keys: Keys, line: Option<&CommandLine>, default: &str) -> Result<Typed, Stop> {
     let mut buf = default.to_string();
     let mut fresh = !default.is_empty();
     let shows = !term.echoes();
@@ -922,6 +720,12 @@ fn edit(term: &mut dyn Term, echo: Echo, line: Option<&CommandLine>, default: &s
                         }
                     }
                 }
+            }
+            // (A line-mode console shows its line itself: the answer is
+            // judged whole.)
+            0x20..=0x7e if shows && !keys.takes(k) => {
+                fresh = first;
+                typed = flash(term)?;
             }
             0x20..=0x7e => {
                 if first {

@@ -231,48 +231,11 @@ impl Value {
     }
 }
 
-const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 /// A DateTime field's text, `dd-mmm-yy` and optionally `hh:mm:ss` (the
 /// guide, 2.3.1), in the server's local time, as Xerox time.
 pub fn parse_datetime(s: &str) -> Option<u32> {
-    let mut it = s.split_whitespace();
-    let mut p = it.next()?.split('-');
-    let d: u32 = p.next()?.parse().ok()?;
-    let mon = p.next()?;
-    let m = MONTHS.iter().position(|x| mon.get(..3).is_some_and(|mon| x.eq_ignore_ascii_case(mon)))? as u32 + 1;
-    let mut y: i64 = p.next()?.parse().ok()?;
-    if y < 100 {
-        y += 1900;
-    }
-    if !(1..=31).contains(&d) || !(1901..=2100).contains(&y) {
-        return None;
-    }
-    let (mut hh, mut mm, mut ss) = (0, 0, 0);
-    if let Some(hms) = it.next() {
-        let mut t = hms.split(':').map(str::parse::<i64>);
-        hh = t.next()?.ok()?;
-        mm = t.next().unwrap_or(Ok(0)).ok()?;
-        ss = t.next().unwrap_or(Ok(0)).ok()?;
-        if hh > 23 || mm > 59 || ss > 59 {
-            return None;
-        }
-    }
-    let unix = crate::store::days_from_civil(y, m, d) * 86_400 + hh * 3600 + mm * 60 + ss - crate::time::host_utc_offset();
+    let unix = crate::xtime::parse(s, crate::time::host_utc_offset())?;
     u32::try_from(unix + crate::xns::filing::tree::XEROX_EPOCH).ok()
-}
-
-/// `hh:mm` or `hh:mm:ss` on the 24-hour clock, as seconds since midnight
-/// (Set Start Time, Set Stop Time).
-pub fn parse_clock(s: &str) -> Option<u32> {
-    let mut t = s.trim().split(':').map(|p| p.trim().parse::<u32>());
-    let h = t.next()?.ok()?;
-    let m = t.next()?.ok()?;
-    let sec = t.next().unwrap_or(Ok(0)).ok()?;
-    if t.next().is_some() || h > 23 || m > 59 || sec > 59 {
-        return None;
-    }
-    Some(h * 3600 + m * 60 + sec)
 }
 
 /// Seconds since midnight as `hh:mm:ss`.

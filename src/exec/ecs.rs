@@ -53,13 +53,7 @@ fn yes(s: &mut Session, q: &str) -> Result<bool, Stop> {
 }
 
 fn octal(s: &mut Session, prompt: &str, current: u8) -> Result<u8, Stop> {
-    loop {
-        let a = s.ask_default(prompt, &format!("{current:o}"))?;
-        match u8::from_str_radix(a.trim(), 8) {
-            Ok(v) if v < 0o200 => return Ok(v),
-            _ => s.say("Please try again.")?,
-        }
-    }
+    s.ask_until(prompt, &format!("{current:o}"), |a| u8::from_str_radix(a, 8).ok().filter(|v| *v < 0o200).ok_or("Number out of range"))
 }
 
 /// The port's settings, asked in the Communication Services order; `was`
@@ -94,19 +88,12 @@ fn ask_port(s: &mut Session, was: Option<&Port>) -> Result<Option<Port>, Stop> {
         }
         n
     } else {
-        loop {
-        let a = s.ask_default("Enter local port number", &was.map_or(String::new(), |p| p.line.to_string()))?;
-        match a.trim().parse::<u16>() {
-            Ok(n) if n >= 1 => {
-                if s.server.ecs.line_taken(n, was.map(|p| p.name.as_str())).unwrap_or(false) {
-                    s.say("There is already an active entry assigned to this RS232C port.")?;
-                    return Ok(None);
-                }
-                break n;
-            }
-            _ => s.say("Please try again.")?,
+        let n = s.ask_number("Enter local port number", 1..=u32::from(u16::MAX), was.map(|p| u32::from(p.line)))? as u16;
+        if s.server.ecs.line_taken(n, was.map(|p| p.name.as_str())).unwrap_or(false) {
+            s.say("There is already an active entry assigned to this RS232C port.")?;
+            return Ok(None);
         }
-        }
+        n
     };
     let base = was.cloned().unwrap_or_default();
     let mut p = Port { name, description, line, usage, ..base };

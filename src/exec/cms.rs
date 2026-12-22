@@ -75,13 +75,7 @@ fn menu(s: &mut Session, title: &str, labels: &[&str], cur: usize) -> Result<usi
 
 /// A number in `lo..=hi`; RETURN keeps `cur`.
 fn number(s: &mut Session, prompt: &str, cur: u32, lo: u32, hi: u32) -> Result<u32, Stop> {
-    loop {
-        let t = s.ask_default(prompt, &cur.to_string())?;
-        match t.trim().parse::<u32>() {
-            Ok(n) if (lo..=hi).contains(&n) => return Ok(n),
-            _ => s.say("Please try again.")?,
-        }
-    }
+    s.ask_number(prompt, lo..=hi, Some(cur))
 }
 
 /// A port that can be monitored: the local port and the External

@@ -1,5 +1,6 @@
 use super::term::Script;
 use super::*;
+use crate::chs::Name;
 use crate::prefix::Prefix;
 
 fn server(tag: &str) -> Arc<Server> {
@@ -225,6 +226,74 @@ fn questions_and_choices_are_laid_out_as_textinput_puts_them_and_question_mark_a
     assert!(out.contains("User name:  To?\nUser name:  m\n"), "a question mark ends the line and asks again: {out:?}");
 }
 
+/// Services 11.2 TextInputImpl entries 13, 18, 21, 39 and 50.
+#[test]
+fn an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again() {
+    let srv = server("answers");
+    let mut t = Script::typing("\r200\r1-00\r7\r\rno\r\rTom\r31-Feb-85\r4/25/85 1:00 PM\r25:00\r2:30 pm\r3,9\r2-1\r2,\r");
+    {
+        let mut s = Session::new(srv, &mut t, "test".into(), false);
+        assert_eq!(s.ask_number("Copies", 1..=100, None).ok(), Some(7));
+        assert_eq!(s.confirm("Go on?").ok(), Some(false));
+        assert_eq!(s.ask_needed("Name", "").ok().as_deref(), Some("Tom"));
+        let noon = crate::xtime::parse("25-Apr-85 13:00", crate::time::host_utc_offset());
+        assert_eq!(s.ask_date("When", None).ok(), Some(noon));
+        assert_eq!(s.ask_clock("At", "").ok(), Some(Some(14 * 3600 + 30 * 60)));
+        assert_eq!(s.choose_many(&["A".into(), "B".into(), "C".into()]).ok(), Some(vec![1]));
+    }
+    let out = screen(&t.out);
+    for want in [
+        "Copies:  \nParameter Required\nCopies:  200\nNumber out of range\nCopies:  1-00\nNumber out of range\nCopies:  7\n",
+        "Go on? (Y/N):  \nParameter Required\nGo on? (Y/N):  n\n",
+        "Name:  \nMinimum number of characters is 1\nName:  Tom\n",
+        "When:  31-Feb-85\nInvalid date\nWhen:  4/25/85 1:00 PM\n",
+        "At:  25:00\nInvalid time\nAt:  2:30 pm\n",
+        "choices: 3,9\nNumber out of range\n",
+        "choices: 2-1\nInvalid Range\n",
+    ] {
+        assert!(out.contains(want), "{want:?} in {out}");
+    }
+}
+
+/// Services 11.2 TextInputImpl entries 33, 38 and 42.
+#[test]
+fn a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters() {
+    let srv = server("names");
+    let long = "n".repeat(21);
+    let mut t = Script::typing(&format!("\rTom:{long}\rTom:a:{long}\r{long}{long}\r:Acme\rTom*\rTom,Dick\rTom:Acme\rTom*\r"));
+    {
+        let mut s = Session::new(srv, &mut t, "test".into(), false);
+        assert_eq!(s.ask_name("Name", Naming::New).ok(), Some(Name::new("Tom", "Acme", "Xerox")));
+        assert_eq!(s.ask_name("Name", Naming::Known).ok(), Some(Name::new("Tom*", "Drongo", "Xerox")));
+    }
+    let special = "Special Characters  * [] <> # , ; : @  not allowed";
+    let told: Vec<&str> = t.out.lines().filter(|l| !l.starts_with("Name:")).collect();
+    assert_eq!(
+        told,
+        [
+            "Minimum number of characters is 1",
+            "Domain part of fully-qualified name too long - 20 characters maximum",
+            "Organization part of fully-qualified name too long - 20 characters maximum",
+            "Local part of fully-qualified name too long - 40 characters maximum",
+            "Must specify name, domain and organization",
+            special,
+            special,
+        ]
+    );
+}
+
+#[test]
+fn a_key_a_question_cannot_take_flashes_a_question_mark_and_is_left_out() {
+    let srv = server("keys");
+    let mut t = Script { ahead: true, ..Script::typing("xY\r1a2\r") };
+    {
+        let mut s = Session::new(srv, &mut t, "test".into(), false);
+        assert_eq!(s.confirm("Go on?").ok(), Some(true));
+        assert_eq!(s.ask_number("Copies", 1..=100, None).ok(), Some(12));
+    }
+    assert!(t.out.contains("Go on? (Y/N):  ?\x08 \x08Y\n") && t.out.contains("Copies:  1?\x08 \x082\n"), "{:?}", t.out);
+}
+
 #[test]
 fn a_password_is_shown_as_stars_and_a_wrong_one_is_refused() {
     let srv = server("logon");
@@ -302,10 +371,12 @@ fn tom_administers(srv: &Arc<Server>) {
 
 #[test]
 fn choices_are_read_as_lists_and_ranges() {
-    assert_eq!(parse_choices("1 3", 4), Some(vec![0, 2]));
-    assert_eq!(parse_choices("2-4,1", 4), Some(vec![1, 2, 3, 0]));
-    assert_eq!(parse_choices("5", 4), None);
-    assert_eq!(parse_choices("", 4), Some(vec![]));
+    assert_eq!(parse_choices("1,3", 4), Ok(vec![0, 2]));
+    assert_eq!(parse_choices("2-4,1", 4), Ok(vec![1, 2, 3, 0]));
+    assert_eq!(parse_choices("5", 4), Err("Number out of range"));
+    assert_eq!(parse_choices("", 4), Ok(vec![]));
+    assert_eq!(parse_choices("4-2", 4), Err("Invalid Range"));
+    assert_eq!(parse_choices("1-", 4), Err("Invalid Choices"));
 }
 
 #[test]

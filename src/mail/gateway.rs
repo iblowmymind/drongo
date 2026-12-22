@@ -71,9 +71,10 @@ pub fn time_text(minute: u32) -> String {
 /// A time typed as `h:mm` or `hh:mm` (24 hours; `24:00` is midnight at
 /// the end of the day).
 pub fn parse_time(t: &str) -> Option<u32> {
-    let (h, m) = t.trim().split_once(':')?;
-    let (h, m): (u32, u32) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
-    (m < 60 && (h < 24 || (h == 24 && m == 0))).then_some(h * 60 + m)
+    match t.trim() {
+        "24:00" => Some(MINUTES_A_DAY),
+        t => crate::xtime::parse_clock(t).map(|t| t / 60),
+    }
 }
 
 /// The intervals a typed start and stop make: one, or two when it runs

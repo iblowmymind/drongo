@@ -73,7 +73,8 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::adobe::parse_description(&format!("[SystemParams]\n{s}\n[F]\nType: Enumerated\nDependsOn: {s}\nEnumeratedItem: {s}\n"));
         let _ = crate::adobe::parse_ar(s.as_bytes());
         let _ = crate::adobe::parse_datetime(&s);
-        let _ = crate::adobe::parse_clock(&s);
+        let _ = crate::xtime::parse(&s, 0);
+        let _ = crate::xtime::parse_clock(&s);
         let _ = crate::time::Zone::parse(&s);
         let _ = crate::prefix::profile::parse_processor(&s);
         let _ = crate::boot_service::parse_profile(&s);

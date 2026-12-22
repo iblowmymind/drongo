@@ -369,13 +369,7 @@ fn print_test_pattern(s: &mut Session) -> Outcome {
     }
     let Some(i) = s.choose("Select test pattern", &names)? else { return Ok(()) };
     // From 1 to 100 copies (SDS 14 `PSExecTestPatternImpl.PrintTestPattern`).
-    let copies = loop {
-        let typed = s.ask_default("Number of copies", "1")?;
-        match typed.trim().parse::<u32>() {
-            Ok(n) if (1..=100).contains(&n) => break n,
-            _ => s.say("Type a number from 1 to 100.")?,
-        }
-    };
+    let copies = s.ask_number("Number of copies", 1..=100, Some(1))?;
     let spool = s.server.spool.clone();
     match spool.print_test_pattern(&p.name, &names[i], copies) {
         Ok(_) => s.say(&format!("{} sent to the printer.", names[i])).map_err(Stop::from),

@@ -144,28 +144,28 @@ CourierServerLogWatch.41	DistSvcConfig	differs	Client side: takes the watched se
 CourierServerLogWatch.31	DistSvcConfig	differs	Client side: starts watching log 0 to 3 of a server by characters; as entry 12
 CourierServerLogWatch.28	DistSvcConfig	differs	Client side: stops watching by characters; as entry 12
 CourierServerLogWatch.15	DistSvcConfig	differs	Layout with seven words and a BOOLEAN of the character callback, an earlier kind of callback; `logwatch::chars_args` is the one of entry 6
-DateImpl.0	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.1	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.3	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.5	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.4	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.10	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.6	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.7	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.8	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.9	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.21	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.11	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.12	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.13	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.14	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.15	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.16	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.17	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.18	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.19	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.20	ServicesBaseConfig	todo	module n/a: date parsing library
-DateImpl.2	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.0	ServicesBaseConfig	glue	Start of the older date reader
+DateImpl.1	ServicesBaseConfig	match	Reads date, time and zone from an 8-bit string; `xtime::parse`, which reads the same texts
+DateImpl.3	ServicesBaseConfig	glue	Raises "not a date" at a token
+DateImpl.5	ServicesBaseConfig	glue	Adds a token to its list
+DateImpl.4	ServicesBaseConfig	match	Parts the text as XTimeImplB entry 6 does, any other sign ending it; `xtime::tokens`
+DateImpl.10	ServicesBaseConfig	match	A number of digits within limits; `xtime::within`, which refuses one too large for its type
+DateImpl.6	ServicesBaseConfig	match	The date: a month's name first or second, or numbers; `Reader::date`
+DateImpl.7	ServicesBaseConfig	match	A month by the start of its name or a roman numeral; `xtime::month`
+DateImpl.8	ServicesBaseConfig	differs	A year of 68 to 99 only; `xtime::year` takes four digits and the years after 2000 too
+DateImpl.9	ServicesBaseConfig	glue	Hands entry 6 its next number
+DateImpl.21	ServicesBaseConfig	match	The time, together or parted, with seconds or not; `Reader::clock`
+DateImpl.11	ServicesBaseConfig	match	An hour of 0 to 23; the first `within` of `Reader::clock`
+DateImpl.12	ServicesBaseConfig	match	`AM` or `PM`, by both letters; `Reader::clock`
+DateImpl.13	ServicesBaseConfig	match	The zone after a blank, `+` or `-`; `Reader::zone`
+DateImpl.14	ServicesBaseConfig	match	A zone by one letter or three; `xtime::zone_named`
+DateImpl.15	ServicesBaseConfig	match	A zone's hours and minutes, one to four digits; the number arm of `Reader::zone`
+DateImpl.16	ServicesBaseConfig	match	Whether a year is a leap year, for 29 February; `DateTime::days_in_month`
+DateImpl.17	ServicesBaseConfig	match	Passes a blank or comma after the date; the `skip` in `xtime::parse`
+DateImpl.18	ServicesBaseConfig	match	Adds the seconds up in the zone given or the server's; the end of `xtime::parse`
+DateImpl.19	ServicesBaseConfig	differs	Works summer time out from the server's parameters; the host's offset of today is taken, as in XTimeImplB entry 23
+DateImpl.20	ServicesBaseConfig	differs	The Sunday before a day, for entry 19; not needed with the host's own zone
+DateImpl.2	ServicesBaseConfig	differs	Makes a string of a date for old clients in Pilot's format; Drongo's texts are all `format::date`
 BackstopNubImplNS.0	ServicesBaseConfig	todo	module n/a: backstop log writer
 BackstopNubImplNS.1	ServicesBaseConfig	todo	module n/a: backstop log writer
 BackstopNubImplNS.2	ServicesBaseConfig	todo	module n/a: backstop log writer
@@ -236,45 +236,45 @@ MemoryStreamImpl.8	ServicesBaseConfig	match	Gets up to a block of bytes, telling
 MemoryStreamImpl.2	ServicesBaseConfig	match	Puts a byte, end of stream when the memory is full. Writer grows, and Filing bounds what it writes.
 MemoryStreamImpl.9	ServicesBaseConfig	match	Puts a word, high byte first. Writer::word writes big-endian.
 MemoryStreamImpl.6	ServicesBaseConfig	match	Puts a block, an error when it does not all fit. Writer::bytes appends it whole.
-XTimeImpl.3	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.9	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.2	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.8	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.1	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.11	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.10	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.7	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.5	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.4	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.6	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImpl.0	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.18	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.6	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.20	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.8	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.21	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.12	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.13	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.25	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.7	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.22	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.10	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.23	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.24	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.2	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.1	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.5	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.14	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.11	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.15	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.3	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.4	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.17	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.16	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.9	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.19	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.26	ServicesBaseConfig	todo	module n/a: time format library
-XTimeImplB.0	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.3	ServicesBaseConfig	glue	Divides a long number by a word
+XTimeImpl.9	ServicesBaseConfig	glue	The time now
+XTimeImpl.2	ServicesBaseConfig	match	The server's offset and summer-time days from its time parameters; `time::host_utc_offset`, and `time::Zone` for the network
+XTimeImpl.8	ServicesBaseConfig	match	Seconds to year, month, day, hour, minute, second and weekday; `DateTime::from_unix`
+XTimeImpl.1	ServicesBaseConfig	match	Whether a date is past the Sunday summer time begins or ends; Drongo's host tells it, `time::host_utc_offset`
+XTimeImpl.11	ServicesBaseConfig	match	Year to second back to seconds, refusing a date that is none; `DateTime::unix_seconds` after `Reader::date` has checked it
+XTimeImpl.10	ServicesBaseConfig	match	Entry 7 for a string's end; `format::date`
+XTimeImpl.7	ServicesBaseConfig	match	Writes a date by a template of numbered fields; the ones Services shows are `format::date` and `format::long_date`
+XTimeImpl.5	ServicesBaseConfig	match	Writes a zone by its name or as `+h:mm`; only Show Time gives a zone, `format::show_time`
+XTimeImpl.4	ServicesBaseConfig	differs	"noon" and "midnight" for a template's field 13, which no Services text uses; `format::date` has no such field
+XTimeImpl.6	ServicesBaseConfig	glue	Reads AM, PM and the templates from the messages
+XTimeImpl.0	ServicesBaseConfig	glue	Module start: the three templates for date, time, and both
+XTimeImplB.18	ServicesBaseConfig	match	Reads a whole date and time and tells where it ended; `xtime::parse`, which refuses what is left over
+XTimeImplB.6	ServicesBaseConfig	match	Parts the text into words, numbers and separators, a blank beside another separator not counting; `xtime::tokens`
+XTimeImplB.20	ServicesBaseConfig	glue	Adds a token to entry 6's list, 31 at most
+XTimeImplB.8	ServicesBaseConfig	match	The date in any order, by month name or by numbers; `Reader::date`
+XTimeImplB.21	ServicesBaseConfig	glue	Hands entry 8 its next number
+XTimeImplB.12	ServicesBaseConfig	match	Passes one blank or comma between date and time; `Reader::skip` in `xtime::parse`
+XTimeImplB.13	ServicesBaseConfig	match	The time: 1 or 2 digits and a separator, or 4 or 6 run together; then `:` and seconds; `Reader::clock`
+XTimeImplB.25	ServicesBaseConfig	match	AM or PM makes an hour of 1 to 12 one of 24; `Reader::clock`
+XTimeImplB.7	ServicesBaseConfig	match	The zone: a blank, `+` or `-`, then hours or a name; `Reader::zone`
+XTimeImplB.22	ServicesBaseConfig	match	Tells a zone's name from its number; the match in `Reader::zone`
+XTimeImplB.10	ServicesBaseConfig	match	Adds date, time and zone up, with the zone's summer time; `xtime::parse`, with `host_utc_offset` for the server's own zone
+XTimeImplB.23	ServicesBaseConfig	differs	Whether summer time holds in the server's zone on that date; Drongo takes the host's offset of today, `host_utc_offset`
+XTimeImplB.24	ServicesBaseConfig	differs	The last Sunday of a month, for entry 23; the host's zone knows its own rule
+XTimeImplB.2	ServicesBaseConfig	glue	Raises "not a date" at a place in the text
+XTimeImplB.1	ServicesBaseConfig	match	A number of so many digits within limits, or no date; `xtime::within`
+XTimeImplB.5	ServicesBaseConfig	match	A month by as much of its name as is typed, the first that fits; `xtime::month`
+XTimeImplB.14	ServicesBaseConfig	match	The roman numerals I to XII; `ROMAN` in `xtime::month`
+XTimeImplB.11	ServicesBaseConfig	match	A word is a month, or a roman numeral if it begins with I, V or X; `xtime::month`
+XTimeImplB.15	ServicesBaseConfig	match	Whether a word is the name of a weekday, for templates alone; no Executive question gives a template
+XTimeImplB.3	ServicesBaseConfig	differs	Years: two digits 68 to 99, four 1968 to 2104; `xtime::year` also takes 00 to 67 as 2000 to 2067, which Services refuses
+XTimeImplB.4	ServicesBaseConfig	match	Whether a year is a leap year; `DateTime::days_in_month` in `Reader::date`
+XTimeImplB.17	ServicesBaseConfig	match	A zone of one letter, twelve hours either side of Z; `xtime::zone_named`
+XTimeImplB.16	ServicesBaseConfig	match	A zone of three letters, S, M or D in the middle, Newfoundland and Greenwich apart; `xtime::zone_named`
+XTimeImplB.9	ServicesBaseConfig	match	A zone's hours and minutes in one to four digits; the numbers in `Reader::zone`
+XTimeImplB.19	ServicesBaseConfig	differs	Reads a date by a template; nothing in Services 11.2 calls it but its own interface, and Drongo has none
+XTimeImplB.26	ServicesBaseConfig	match	AM or PM for entry 19's templates; see `Reader::clock` for the one that is used
+XTimeImplB.0	ServicesBaseConfig	glue	Module start, nothing in it
 XFormatImpl.17	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
 XFormatImpl.11	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
 XFormatImpl.22	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
@@ -1256,26 +1256,26 @@ NetMgtClientImpl.0	ServicesBaseConfig	glue	Module start of the client
 NetMgtClientImpl.2	ServicesBaseConfig	match	Asks a server's procedure 1 for its boot time and time; `netmgt::times` makes the same call
 NetMgtClientImpl.3	ServicesBaseConfig	match	Makes that call, version 0, no arguments, two LONG CARDINALs back; as entry 2
 NetMgtClientImpl.1	ServicesBaseConfig	match	Refuses an empty address, opens a connection to program 30 and closes it afterwards; `client::Courier`
-ServerInfoImpl.0	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.3	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.4	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.8	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.9	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.5	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.6	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.7	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.18	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.19	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.10	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.11	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.12	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.13	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.14	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.15	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.16	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.17	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.1	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
-ServerInfoImpl.2	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.0	ServicesBaseConfig	glue	Module start of the client of program 30
+ServerInfoImpl.3	ServicesBaseConfig	differs	Asks another server for its version record (4); nothing in Drongo or 11.2's Server Monitor shows it
+ServerInfoImpl.4	ServicesBaseConfig	differs	Asks another server which programs it exports (5); no command shows it
+ServerInfoImpl.8	ServicesBaseConfig	glue	Gives entry 4's list back
+ServerInfoImpl.9	ServicesBaseConfig	match	Asks another server for boot time and time (1); `netmgt::times`, for the Server Monitor
+ServerInfoImpl.5	ServicesBaseConfig	differs	Asks when another server's boot file was made (2); no command shows it
+ServerInfoImpl.6	ServicesBaseConfig	differs	Asks another server's memory (3); no command shows it
+ServerInfoImpl.7	ServicesBaseConfig	differs	Asks for another server's next drive (6); no command shows it
+ServerInfoImpl.18	ServicesBaseConfig	differs	Asks for another server's next volume (7); no command shows it
+ServerInfoImpl.19	ServicesBaseConfig	differs	Asks for a volume's four boot files (8), three words each; no command shows them, but it proves the layout `netmgt::call` 8 writes
+ServerInfoImpl.10	ServicesBaseConfig	glue	Gives entry 19's boot files back
+ServerInfoImpl.11	ServicesBaseConfig	differs	Asks who is logged on at another server's Executives (21), first word logged on, second enabled, third privileges; no command shows it, `netmgt::sessions` writes that
+ServerInfoImpl.12	ServicesBaseConfig	glue	Gives entry 11's list back
+ServerInfoImpl.13	ServicesBaseConfig	differs	Asks for another server's services (22); no command shows it, and it keeps the ten fields `netmgt::services` writes
+ServerInfoImpl.14	ServicesBaseConfig	glue	Gives entry 13's list back
+ServerInfoImpl.15	ServicesBaseConfig	differs	Asks whether another server runs a kind of service (23); no command asks it
+ServerInfoImpl.16	ServicesBaseConfig	differs	Asks who is logged on at another server's console (24); no command shows it
+ServerInfoImpl.17	ServicesBaseConfig	differs	Sends a text to another server's console (18); no command sends one
+ServerInfoImpl.1	ServicesBaseConfig	match	Opens a connection to program 30 version 0, makes one call, closes; `client::Courier` in `netmgt::times`
+ServerInfoImpl.2	ServicesBaseConfig	differs	Turns that call's errors 1 to 5 into this module's signals; `netmgt::times` takes any error as no answer, which the Server Monitor shows as not reached
 NSAddressTranslationImpl.0	ServicesBaseConfig	todo	module n/a: network address translation library
 NSAddressTranslationImpl.8	ServicesBaseConfig	todo	module n/a: network address translation library
 NSAddressTranslationImpl.3	ServicesBaseConfig	todo	module n/a: network address translation library
@@ -1447,52 +1447,52 @@ SCSMsgsImpl.4	ServicesBaseConfig	todo	module n/a: holds the message table handle
 SCSMsgsImpl.1	ServicesBaseConfig	todo	module n/a: holds the message table handles
 SCSMsgsImpl.3	ServicesBaseConfig	todo	module n/a: holds the message table handles
 SCSMsgsImpl.5	ServicesBaseConfig	todo	module n/a: holds the message table handles
-SelfRegImpl.31	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.12	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.10	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.8	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.40	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.1	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.11	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.2	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.17	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.28	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.38	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.21	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.20	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.4	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.33	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.14	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.23	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.41	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.27	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.32	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.13	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.34	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.25	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.39	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.29	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.5	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.36	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.19	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.15	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.7	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.35	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.9	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.6	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.24	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.3	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.16	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.37	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.18	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.42	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.26	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.30	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.22	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegImpl.0	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
-SelfRegMessagesImpl.0	ServicesBaseConfig	todo	module read: self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
-SelfRegMessagesImpl.1	ServicesBaseConfig	todo	module read: self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
-SelfRegMessagesImpl.2	ServicesBaseConfig	todo	module read: self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
+SelfRegImpl.31	ServicesBaseConfig	match	Registers a service: name from the profile or asked for, validated, entered, kept; `selfreg::register`
+SelfRegImpl.12	ServicesBaseConfig	differs	The session a caller's Executive or the console gives for asking; Drongo's callers always have the `Session` they ask in
+SelfRegImpl.10	ServicesBaseConfig	match	Makes the record of a registration and compares the caller's name with the one kept, or asks; the `has` argument of `selfreg::register`
+SelfRegImpl.8	ServicesBaseConfig	match	"Validating" or "Deleting Clearinghouse entry for: <1>"; `selfreg::register` and `selfreg::unregister`
+SelfRegImpl.40	ServicesBaseConfig	glue	Gives the two strings of entry 8 back
+SelfRegImpl.1	ServicesBaseConfig	glue	Fetches one of the texts of `SelfRegMessagesImpl`
+SelfRegImpl.11	ServicesBaseConfig	match	Looks at the entry, writes it when missing, incomplete or changed, sets the key, 1 when nothing was to do; `selfreg::enter`
+SelfRegImpl.2	ServicesBaseConfig	match	Says a text at the Executive, or on the display without one; `Session::say`
+SelfRegImpl.17	ServicesBaseConfig	fixed	"appears to be in use", "Should the current entry be overwritten?", "Are you sure?"; Drongo overwrote without a word; test `an_entry_in_use_is_overwritten_only_when_sure`
+SelfRegImpl.28	ServicesBaseConfig	fixed	Asks for another name alone and has it confirmed; Drongo never asked again; test `a_service_name_that_will_not_do_is_said_to_be_so_and_asked_for_again`
+SelfRegImpl.38	ServicesBaseConfig	glue	Gives entry 28's name back
+SelfRegImpl.21	ServicesBaseConfig	match	Keeps name, description and password in the server's profile; each service's `set_name`, the key lies with the entry
+SelfRegImpl.20	ServicesBaseConfig	match	Says what was done: created, updated, "Done"; `selfreg::Entered` in `selfreg::register`
+SelfRegImpl.4	ServicesBaseConfig	glue	Gives the record of a registration back
+SelfRegImpl.33	ServicesBaseConfig	match	Takes a service's entry away, for Rename; `selfreg::unregister`
+SelfRegImpl.14	ServicesBaseConfig	match	Deletes the entry that is found to be the service's; `selfreg::delete`, by the name kept
+SelfRegImpl.23	ServicesBaseConfig	differs	Clears name and password in the profile once the entry is gone; Drongo's rename puts the new name over the old, so a break between keeps the old name
+SelfRegImpl.41	ServicesBaseConfig	glue	Finds the profile's record for entry 23
+SelfRegImpl.27	ServicesBaseConfig	match	Says how the deletion ended, "Done"; `selfreg::unregister`
+SelfRegImpl.32	ServicesBaseConfig	fixed	Registers the server itself without asking; Drongo wrote over another's entry; test `a_server_and_its_volumes_do_not_register_over_an_alias_or_another_machines_service`
+SelfRegImpl.13	ServicesBaseConfig	glue	Makes the record for entry 32 from what the caller gives
+SelfRegImpl.34	ServicesBaseConfig	differs	Deletes the server's own entry without asking; no part of 11.2 calls it, and SDS's Unregister Server is `sds::unregister_server`
+SelfRegImpl.25	ServicesBaseConfig	match	Reads the kept name, description and password from the profile; each service's `name`
+SelfRegImpl.39	ServicesBaseConfig	glue	Unpacks the profile's record for entry 25
+SelfRegImpl.29	ServicesBaseConfig	match	Puts the caller's name and description over the kept ones and notes the change; `selfreg::enter` compares the description with the entry's
+SelfRegImpl.5	ServicesBaseConfig	match	Asks name and description (80 characters) until "Confirm?" is answered yes; `selfreg::ask_name`
+SelfRegImpl.36	ServicesBaseConfig	glue	Gives entry 5's name back
+SelfRegImpl.19	ServicesBaseConfig	match	"Service name and description unknown." and its two halves, then asks; `selfreg::ask_name`, which always lacks both or none
+SelfRegImpl.15	ServicesBaseConfig	match	Layout of the profile's record, password, name, description; Drongo keeps them in the service's database
+SelfRegImpl.7	ServicesBaseConfig	fixed	What the name is: nobody's, an alias, in use, its own; `xns::holder`; test `a_server_and_its_volumes_do_not_register_over_an_alias_or_another_machines_service`
+SelfRegImpl.35	ServicesBaseConfig	glue	Gives back what entry 7 read
+SelfRegImpl.9	ServicesBaseConfig	match	Makes the object and puts in what entries 26, 30 and 22 say; `xns::enter_service`
+SelfRegImpl.6	ServicesBaseConfig	differs	Sets a new key at every registration and deletes the old; Drongo keeps the key an entry has, so credentials issued for it stay good
+SelfRegImpl.24	ServicesBaseConfig	match	Deletes the object, a missing one being no fault; `selfreg::delete`
+SelfRegImpl.3	ServicesBaseConfig	match	Says a Clearinghouse's refusal in words; `exec::chs::problem` in `selfreg::Refused`
+SelfRegImpl.16	ServicesBaseConfig	match	Whether the object's properties are a service's: its own, 1 to 8, those that may stand beside; `xns::holder`, where MEMBERS counts as another's
+SelfRegImpl.37	ServicesBaseConfig	match	Whether a property is among the object's; `contains` in `xns::holder`
+SelfRegImpl.18	ServicesBaseConfig	match	Reads the address list of the entry; `registered_host` in `xns::holder`
+SelfRegImpl.42	ServicesBaseConfig	glue	Gives entry 18's list back
+SelfRegImpl.26	ServicesBaseConfig	match	Adds the address list (4) or changes it; `set_item` in `xns::enter_service`
+SelfRegImpl.30	ServicesBaseConfig	match	Adds the authentication levels (8), simple and strong, or changes them; `set_item` in `xns::enter_service`
+SelfRegImpl.22	ServicesBaseConfig	match	Adds the service's property with its description or changes it; `set_item` in `xns::enter_service`
+SelfRegImpl.0	ServicesBaseConfig	match	Start of the module; its catch phrases turn refusals into texts: "Invalid service name.", "in use as an alias"; `selfreg::Refused`
+SelfRegMessagesImpl.0	ServicesBaseConfig	glue	Start of the module of texts
+SelfRegMessagesImpl.1	ServicesBaseConfig	glue	Makes the texts known once
+SelfRegMessagesImpl.2	ServicesBaseConfig	match	The 33 texts themselves; those of `selfreg` are letter for letter these
 ServicesErrorImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
 ServicesErrorImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
 ServicesErrorImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
@@ -1624,67 +1624,67 @@ ServicesPFSupportMessagesImpl.1	ServicesBaseConfig	differs	software options are 
 ServicesPFSupportMessagesImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
 ServicesPFSupportMessagesImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
 ServicesPFSupportMessagesImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
-TextInputImpl.7	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.16	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.5	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.60	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.56	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.41	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.14	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.34	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.45	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.23	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.9	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.1	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.19	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.57	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.3	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.2	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.10	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.4	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.40	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.54	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.30	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.59	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.49	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.13	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.39	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.12	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.6	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.44	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.28	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.37	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.15	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.24	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.46	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.18	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.55	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.42	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.22	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.38	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.33	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.36	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.20	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.17	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.29	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.26	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.11	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.50	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.35	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.21	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.58	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.53	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.51	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.27	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.8	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.47	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.48	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.25	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.31	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.32	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.43	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.52	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
-TextInputImpl.0	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.7	ServicesBaseConfig	match	A number in decimal for a message or default; Rust's `to_string` in `ask_number`
+TextInputImpl.16	ServicesBaseConfig	match	A long number in decimal for a message or default; the same `ask_number`, which holds both
+TextInputImpl.5	ServicesBaseConfig	match	Reads one answer with the default typed in and stars or not; `prompt_once` and `edit`
+TextInputImpl.60	ServicesBaseConfig	match	The filter when a question has none: every key is taken; `Keys::Any`
+TextInputImpl.56	ServicesBaseConfig	match	Judges each key: RETURN ends, `?` asks for help, ESC is let by, one the filter refuses flashes; `edit` with `Keys::takes`
+TextInputImpl.41	ServicesBaseConfig	glue	Puts one character on the terminal
+TextInputImpl.14	ServicesBaseConfig	glue	Puts a string on the terminal
+TextInputImpl.34	ServicesBaseConfig	glue	Puts a number on the terminal
+TextInputImpl.45	ServicesBaseConfig	fixed	Choose one: none allowed or "Parameter Required", out of range told, `?` lists again; an empty answer listed everything again; `choose_from`; test `an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again`
+TextInputImpl.23	ServicesBaseConfig	match	The title, then each choice numbered from 1 and padded to five columns; `choice_list`
+TextInputImpl.9	ServicesBaseConfig	match	Eight blanks before each line of a list and its prompt; `CHOICE_INDENT`
+TextInputImpl.1	ServicesBaseConfig	match	One of TextInput's messages by number; Drongo's texts are in `exec::input`, checked against the boot file's by number
+TextInputImpl.19	ServicesBaseConfig	fixed	Reads a number with a default; empty raises Parameter Required unless none is allowed; `number_in`; test `an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again`
+TextInputImpl.57	ServicesBaseConfig	match	Whether digits stand for a number a word can hold; a number too large is out of range in `number_in`
+TextInputImpl.3	ServicesBaseConfig	match	Ctrl-C at a question: a new line, then the command is given up; `Stop::Cancel` from `edit`
+TextInputImpl.2	ServicesBaseConfig	match	Puts a message with its values filled in and a new line after it; `Session::say`
+TextInputImpl.10	ServicesBaseConfig	glue	Puts one character in the terminal's own order of arguments
+TextInputImpl.4	ServicesBaseConfig	match	`?` at a question: puts the `?`, a new line, then the caller's help; `ask_helped`
+TextInputImpl.40	ServicesBaseConfig	fixed	Choose several; an empty answer is none; Drongo said Invalid Choices for every fault; `choose_many_as`; test `choices_are_read_as_lists_and_ranges`
+TextInputImpl.54	ServicesBaseConfig	fixed	Keys for several choices: digits, hyphen, comma; blanks were taken; `Keys::Choices`; test `a_key_a_question_cannot_take_flashes_a_question_mark_and_is_left_out`
+TextInputImpl.30	ServicesBaseConfig	fixed	Reads `1,3-5`: a number out of range, a range backwards and no number each have their own message; `parse_choices`; test `choices_are_read_as_lists_and_ranges`
+TextInputImpl.59	ServicesBaseConfig	glue	Gives entry 30 the next character of the choices typed
+TextInputImpl.49	ServicesBaseConfig	fixed	A date with or without a time, "Invalid date"; Drongo read only `25-Apr-85`; `ask_date`; test `an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again`
+TextInputImpl.13	ServicesBaseConfig	fixed	Reads a date by XTime with month/day order unless the messages say European; `ask_date` and `xtime::parse`; test `a_date_is_read_in_every_order_and_spelling_services_takes`
+TextInputImpl.39	ServicesBaseConfig	fixed	A number in a range: "Number out of range" and asked again; Drongo's services each had words of their own; `ask_number`; test `an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again`
+TextInputImpl.12	ServicesBaseConfig	glue	Fills a message's `<1>` to `<4>` in
+TextInputImpl.6	ServicesBaseConfig	match	Puts the prompt, or prompt and range in parentheses, then a colon and two blanks; `ask_helped` (the range is written in the prompts, as the booklets print it)
+TextInputImpl.44	ServicesBaseConfig	fixed	The long number in a range, told and asked again like entry 39; `ask_number`; test `echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults`
+TextInputImpl.28	ServicesBaseConfig	match	The long form of entry 19, digits up to a long number; `number_in` reads 64 bits and then asks the range
+TextInputImpl.37	ServicesBaseConfig	fixed	A network number in digits and hyphens, "Invalid network number"; `chs::ask_address`, which takes the hexadecimal and octal the SDS does too; test `another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number`
+TextInputImpl.15	ServicesBaseConfig	differs	Keys for a network or processor number: digits and hyphen; Drongo lets letters by, for numbers in hexadecimal and octal
+TextInputImpl.24	ServicesBaseConfig	differs	Hyphens may only part groups of three; Drongo's `genesis::parse_network` drops them, as a real 11.2 server was seen to do at Genesis
+TextInputImpl.46	ServicesBaseConfig	fixed	A processor number, "Invalid host number" and asked again, Drongo having other words; `chs::ask_address`; test `another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number`
+TextInputImpl.18	ServicesBaseConfig	fixed	A text between a shortest and a longest length, each told; `ask_needed` says the shortest, which RBS and GWS asked again in silence; test `an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again`
+TextInputImpl.55	ServicesBaseConfig	match	Keys for a text: printing characters, and those of ISO 8859 above 160; `edit` takes ASCII, all a Telnet terminal sends it
+TextInputImpl.42	ServicesBaseConfig	fixed	The name of an object there is, entry 22 without the special characters; `ask_name` with `Naming::Known`; test `a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters`
+TextInputImpl.22	ServicesBaseConfig	fixed	A name with defaults, each part's length and presence checked; Drongo took any; `ask_name`; test `a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters`
+TextInputImpl.38	ServicesBaseConfig	fixed	The name of a new object, which may have no special characters; `ask_name` with `Naming::New`; test `a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters`
+TextInputImpl.33	ServicesBaseConfig	fixed	Looks for `* , ; < > @ [ ] #` in a new name; `SPECIAL` in `exec::input`; test `a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters`
+TextInputImpl.36	ServicesBaseConfig	differs	A pathname `(service)drawer/folder` with defaults for service and file; Drongo's Executive asks for it as a text and `remote::` reads it
+TextInputImpl.20	ServicesBaseConfig	differs	Parts such a pathname, each fault with its own message; Drongo's remote directories tell a wrong one in the Filing words they get back
+TextInputImpl.17	ServicesBaseConfig	glue	Fills a pathname's missing organization and domain from the default name
+TextInputImpl.29	ServicesBaseConfig	glue	Drops the parts of a name that are the default's, to show it short
+TextInputImpl.26	ServicesBaseConfig	glue	Writes a pathname back from its parts
+TextInputImpl.11	ServicesBaseConfig	glue	Makes a string larger and tries again
+TextInputImpl.50	ServicesBaseConfig	fixed	A time alone, read after today's date, "Invalid time"; `ask_clock` and `xtime::parse_clock`; test `a_time_of_day_is_read_alone`
+TextInputImpl.35	ServicesBaseConfig	match	A yes-or-no question answered by itself after a time: only registration at start asks so, and Drongo's services register without asking then
+TextInputImpl.21	ServicesBaseConfig	fixed	Y or N, the first letter answering; empty is "Parameter Required"; Drongo asked again in silence; `yes_or_no`; test `an_answer_a_question_cannot_use_is_told_in_textinputs_words_and_asked_again`
+TextInputImpl.58	ServicesBaseConfig	fixed	Keys for a yes-or-no question: Y, y, N, n; `Keys::YesNo`; test `a_key_a_question_cannot_take_flashes_a_question_mark_and_is_left_out`
+TextInputImpl.53	ServicesBaseConfig	match	A date alone, "Invalid date"; `ask_date`, which takes one with no time
+TextInputImpl.51	ServicesBaseConfig	match	A yes-or-no question that waits for ever; `confirm` and `confirm_default`
+TextInputImpl.27	ServicesBaseConfig	match	Shows and takes back a `?` four times, dropping what was typed ahead; `flash`, which takes a key typed meanwhile
+TextInputImpl.8	ServicesBaseConfig	glue	The first character of a message
+TextInputImpl.47	ServicesBaseConfig	glue	Takes the nth field of a string between separators
+TextInputImpl.48	ServicesBaseConfig	glue	Drops `<` and `>` from a string
+TextInputImpl.25	ServicesBaseConfig	fixed	Keys for a number: digits and the hyphen, any other flashes; `Keys::Number`; test `a_key_a_question_cannot_take_flashes_a_question_mark_and_is_left_out`
+TextInputImpl.31	ServicesBaseConfig	glue	Reads the hyphen and question mark from the messages
+TextInputImpl.32	ServicesBaseConfig	match	Waits so many seconds for a key, for entry 35 alone; Drongo has no question that answers itself
+TextInputImpl.43	ServicesBaseConfig	glue	Drops the hyphens of a number, for its callers in other modules
+TextInputImpl.52	ServicesBaseConfig	glue	Runs a procedure under the module's monitor
+TextInputImpl.0	ServicesBaseConfig	glue	Module start: message handle, the characters `-` and `?`, and the catch phrases read with the entries they belong to
 TextInputMessagesImpl.0	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
 TextInputMessagesImpl.1	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
 TextInputMessagesImpl.2	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo

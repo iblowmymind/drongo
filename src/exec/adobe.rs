@@ -6,7 +6,7 @@
 //! enabled.
 
 use super::{Access, Command, Outcome, Session, Stop};
-use crate::adobe::{ar_file, parse_ar, parse_clock, parse_description, render_description, show_clock, show_runs, write_ar, Field, Info, Item, Kind, Possibility, System, Tool, Value, MAX_LENGTH, MAX_SUBMIT};
+use crate::adobe::{ar_file, parse_ar, parse_description, render_description, show_clock, show_runs, write_ar, Field, Info, Item, Kind, Possibility, System, Tool, Value, MAX_LENGTH, MAX_SUBMIT};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::server::{Run, Server};
@@ -139,7 +139,7 @@ fn examine_updates(s: &mut Session) -> Outcome {
 fn set_time(s: &mut Session, start: bool) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
     let a = s.ask(if start { "Enter Start Time" } else { "Enter Stop Time" })?;
-    match parse_clock(&a) {
+    match crate::xtime::parse_clock(&a) {
         Some(t) => {
             let _ = s.server.adobe.set_time(&x.name, start, Some(t));
             Ok(())

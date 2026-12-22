@@ -4,7 +4,7 @@
 //! started, that one only while it is not.
 
 use super::{bad, refused, Call, Fault};
-use crate::adobe::{parse_clock, show_clock, show_runs, Kind, System, MAX_SUBMIT};
+use crate::adobe::{show_clock, show_runs, Kind, System, MAX_SUBMIT};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::server::Run;
@@ -85,7 +85,7 @@ pub fn adobe_system_set(c: &Call) -> Result<Value, Fault> {
     let clock = |k: &str| -> Result<Option<u32>, Fault> {
         match c.params.get(k) {
             None | Some(Value::Null) => Ok(None),
-            Some(v) => v.as_str().and_then(parse_clock).map(Some).ok_or_else(|| bad("Invalid Time Entered!")),
+            Some(v) => v.as_str().and_then(crate::xtime::parse_clock).map(Some).ok_or_else(|| bad("Invalid Time Entered!")),
         }
     };
     let (start, stop) = (clock("start")?, clock("stop")?);

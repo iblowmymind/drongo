@@ -785,23 +785,13 @@ fn set_address(db: &chs::Database, n: &Name, address: Option<Address>) -> chs::R
 /// Ask for a network and processor number, the ones it has offered.
 fn ask_address(s: &mut Session, was: Option<Address>, blank: Blank) -> Result<Option<Address>, Stop> {
     let (net, host) = was.map(|(n, h)| (super::format::number(u64::from(n)), super::format::processor(h))).unwrap_or_default();
-    let net = loop {
-        let t = s.ask_default("Network Number", &net)?;
-        if t.is_empty() && blank == Blank::Allowed {
-            return Ok(None);
-        }
-        match crate::genesis::parse_network(&t) {
-            Ok(v) => break v,
-            Err(why) => s.say(why)?,
-        }
-    };
-    loop {
-        let t = s.ask_default("Processor Number", &host)?;
-        match crate::prefix::profile::parse_processor(&t) {
-            Some(h) => return Ok(Some((net, h))),
-            None => s.say("Invalid processor number.")?,
-        }
-    }
+    let net = s.ask_until("Network Number", &net, |t| match t {
+        "" if blank == Blank::Allowed => Ok(None),
+        t => crate::genesis::parse_network(t).map(Some).map_err(|_| "Invalid network number"),
+    })?;
+    let Some(net) = net else { return Ok(None) };
+    let host = s.ask_until("Processor Number", &host, |t| crate::prefix::profile::parse_processor(t).ok_or("Invalid host number"))?;
+    Ok(Some((net, host)))
 }
 
 // --- Aliases and deletion ---

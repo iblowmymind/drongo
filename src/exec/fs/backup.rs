@@ -8,7 +8,7 @@
 
 use super::super::{format, Command, Outcome, Session, Stop};
 use super::select_volume;
-use crate::server::file_backups::{minute, Kind};
+use crate::server::file_backups::Kind;
 use crate::time::{host_utc_offset, DateTime};
 use crate::volumes::{backup_manifest, each_in_backup, BackupParams, Destination, Existing, Increment, Medium, Next, Place, Progress, Restore, State, Stopped, Target, Verdict, MAX_CYCLE};
 use std::path::PathBuf;
@@ -31,62 +31,13 @@ fn date(unix: i64) -> String {
     format::date(DateTime::from_unix(unix + host_utc_offset()))
 }
 
-/// A date as typed (`25-Apr-85`, `25-Apr-1985 14:00:30`), local time; a
-/// year of two digits is from 1970 to 2069.
-fn parse_date(s: &str) -> Option<i64> {
-    let mut it = s.split_whitespace();
-    let mut p = it.next()?.split('-');
-    let d: u32 = p.next()?.parse().ok().filter(|d| (1..=31).contains(d))?;
-    let mon = p.next().filter(|m| m.len() >= 3)?.to_ascii_lowercase();
-    let m = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].iter().position(|x| mon.starts_with(x))? as u32 + 1;
-    let y = match p.next()?.parse::<i64>().ok()? {
-        y @ 0..70 => 2000 + y,
-        y @ 70..100 => 1900 + y,
-        y => y,
-    };
-    let mut seconds = 0;
-    if let Some(t) = it.next() {
-        let (hm, s) = match t.match_indices(':').nth(1) {
-            Some((n, _)) => (&t[..n], t[n + 1..].parse::<i64>().ok().filter(|s| (0..60).contains(s))?),
-            None => (t, 0),
-        };
-        seconds = minute(hm)? * 60 + s;
-    }
-    Some(crate::store::days_from_civil(y, m, d) * 86_400 + seconds - host_utc_offset())
-}
-
-fn ask_date(s: &mut Session, prompt: &str, was: Option<i64>) -> Result<Option<i64>, Stop> {
-    loop {
-        let t = s.ask_default(prompt, &was.map(date).unwrap_or_default())?;
-        if t.trim().is_empty() {
-            return Ok(None);
-        }
-        match parse_date(&t) {
-            Some(d) => return Ok(Some(d)),
-            None => s.say("Type a date as 25-Apr-85 or 25-Apr-85 14:00.")?,
-        }
-    }
-}
-
 fn ask_time(s: &mut Session, prompt: &str, was: &str) -> Result<String, Stop> {
-    loop {
-        let t = s.ask_default(prompt, was)?;
-        if t.trim().is_empty() || minute(&t).is_some() {
-            return Ok(t.trim().to_string());
-        }
-        s.say("Type a time as hh:mm.")?;
-    }
+    Ok(s.ask_clock(prompt, was)?.map(|t| format!("{:02}:{:02}", t / 3600, t / 60 % 60)).unwrap_or_default())
 }
 
 fn ask_days(s: &mut Session, prompt: &str, range: std::ops::RangeInclusive<u32>, was: u32) -> Result<u32, Stop> {
     let shown = format!("{prompt} ({} .. {})", range.start(), range.end());
-    loop {
-        let t = s.ask_default(&shown, &was.to_string())?;
-        match t.trim().parse::<u32>() {
-            Ok(n) if range.contains(&n) => return Ok(n),
-            _ => s.say(&format!("Type a number from {} to {}.", range.start(), range.end()))?,
-        }
-    }
+    s.ask_number(&shown, range, Some(was))
 }
 
 /// Ask for an archive file to write, until it can be; none if nothing is
@@ -152,7 +103,7 @@ fn ask_params(s: &mut Session, was: Option<&BackupParams>, all: bool) -> Result<
             Medium::Rigid { group, drawer, user, password }
         }
     };
-    let epoch = ask_date(s, "Backup epoch", was.and_then(|w| w.epoch))?;
+    let epoch = s.ask_date("Backup epoch", was.and_then(|w| w.epoch))?;
     let cycle = ask_days(s, "Days in cycle", 0..=MAX_CYCLE, was.map_or(7, |w| w.cycle))?;
     let mut p = BackupParams { medium, epoch, cycle, automatic: false, start: String::new(), stop: String::new(), hours: 24, set_on: 0 };
     if let Some(w) = was {
@@ -408,7 +359,7 @@ fn restore(s: &mut Session, container: bool) -> Outcome {
     }
     let last = log.iter().map(|i| i.started).max().unwrap_or_else(crate::store::now_unix);
     // A date is shown without its fraction of a second, never earlier.
-    let through = ask_date(s, "Restore files through date", Some(last))?.unwrap_or(last);
+    let through = s.ask_date("Restore files through date", Some(last))?.unwrap_or(last);
     let each = s.confirm("Confirm each restore")?;
     let quiet = !each && s.confirm("Suppress feedback")?;
     let a = Asked { each, quiet };
@@ -504,18 +455,5 @@ fn copy_container(s: &mut Session) -> Outcome {
         }
         Ok(None) => s.say("Container was not found.").map_err(Stop::from),
         Err(e) => super::problem(s, &e),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_backup_date_is_read_back_as_it_is_shown() {
-        for t in [1_798_000_123, 552_000_000] {
-            assert_eq!(parse_date(&date(t)), Some(t), "{}", date(t));
-        }
-        assert!(parse_date("31-Foo-85").is_none() && parse_date("1-Jan-85 25:00").is_none());
     }
 }

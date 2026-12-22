@@ -42,13 +42,7 @@ const NO_X25: &str = "No X.25 network has been defined.";
 
 /// A number in a range; RETURN keeps `current`.
 fn bounded(s: &mut Session, prompt: &str, low: u16, high: u16, current: u16) -> Result<u16, Stop> {
-    loop {
-        let a = s.ask_default(prompt, &current.to_string())?;
-        match a.trim().parse::<u16>() {
-            Ok(n) if (low..=high).contains(&n) => return Ok(n),
-            _ => s.say("Please try again.")?,
-        }
-    }
+    Ok(s.ask_number(prompt, u32::from(low)..=u32::from(high), Some(u32::from(current)))? as u16)
 }
 
 /// The X.25 network's settings, as the booklet's Add X25 Network screen

@@ -507,8 +507,8 @@ fn services_without_a_chentries_name_are_found_by_the_numbers_a_services_clearin
 #[test]
 fn another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number() {
     let srv = server("compare");
-    let out = session(&srv, &format!("{GENESIS}{ENABLED}compare databases\r\r7\r0-000-000-009\r"));
-    let asked = "Remote CHS name:  \n        Enter Remote CHS address:\nNetwork Number:  7\nProcessor Number:  0-000-000-009\nComparing Databases.\nDatabase Compare Aborted.\n";
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}compare databases\r\rmine\r7\rnone\r0-000-000-009\r"));
+    let asked = "Remote CHS name:  \n        Enter Remote CHS address:\nNetwork Number:  mine\nInvalid network number\nNetwork Number:  7\nProcessor Number:  none\nInvalid host number\nProcessor Number:  0-000-000-009\nComparing Databases.\nDatabase Compare Aborted.\n";
     assert!(out.contains(asked), "{out}");
 }
 

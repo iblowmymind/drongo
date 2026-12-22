@@ -203,7 +203,7 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\rassign siemens 9750 default host\r1\r1\rdescribe rs232c port\r1\r";
     let out = run(&srv, typed);
     for want in [
-        "9\nPlease try again.\nEnter the Emulated 8171 Controller's address (0-7):",
+        "9\nNumber out of range\nEnter the Emulated 8171 Controller's address (0-7):",
         "        Size of buffers to Siemens 9750 Host\n        1    256\n        Enter choice number: 1\n",
         "Clearinghouse update complete\nDone.  Munich (Siemens 9750 Host) added.\n",
         "Munich   BS2000\n",

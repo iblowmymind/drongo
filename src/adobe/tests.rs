@@ -148,9 +148,6 @@ fn field_values_come_from_ar_text_by_the_fields_type() {
 
 #[test]
 fn update_times_and_lists_show_as_the_executive_writes_them() {
-    assert_eq!(parse_clock("23:00"), Some(23 * 3600));
-    assert_eq!(parse_clock("4:00:30"), Some(4 * 3600 + 30));
-    assert_eq!(parse_clock("24:00"), None);
     assert_eq!(show_clock(22 * 3600), "22:00:00");
     assert_eq!(show_runs(&[4, 5, 6, 7, 50]), "4-7,50");
     assert_eq!(expand(&runs(&[1, 2, 9]), 10), [1, 2, 9]);
