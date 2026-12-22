@@ -472,3 +472,23 @@ fn only_print_jobs_from_a_workstation_with_fix_color_canvas_are_printed_so() {
     assert_eq!(canvases, [CanvasPixels::Exchanged, CanvasPixels::AsSent]);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_connection_is_not_opened_with_a_group_of_machines() {
+    // Services 11.2 Pilot NetworkStreamMgr.12 throws such a packet away.
+    let (net, _wire) = network();
+    let group = [0xff; 6];
+    let (me, ws) = (net.here.host, [2, 0, 0xaa, 1, 2, 3]);
+    let server = echo::Server::default();
+    let opened = |to: [u8; 6], from: [u8; 6]| {
+        let end = |host, socket| idp::Addr { net: net.here.net, host, socket };
+        let mut f = [to, from].concat();
+        f.extend_from_slice(&crate::ET_XNS);
+        f.extend(idp::build(idp::SPP, end(to, crate::XNS_ECHO_SOCKET), end(from, 0x4001), &[0xc0, 0, 0x43, 0x21, 0, 0, 0, 0, 0, 0, 0, 3]));
+        server.receive(&net, &f);
+        server.open()
+    };
+    assert_eq!(opened(group, ws), 0);
+    assert_eq!(opened(me, group), 0);
+    assert_eq!(opened(me, ws), 1);
+}

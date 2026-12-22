@@ -139,12 +139,12 @@ ProcessorHeadDLion.13	BasicHeadsTriDLion	glue	device or processor head
 ProcessorHeadDLion.1	BasicHeadsTriDLion	glue	device or processor head
 ProcessorHeadDLion.12	BasicHeadsTriDLion	glue	device or processor head
 ProcessorHeadDLion.14	BasicHeadsTriDLion	glue	device or processor head
-SetGMTUsingEthernet.3	BasicHeadsTriDLion	todo	module n/a: sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
-SetGMTUsingEthernet.5	BasicHeadsTriDLion	todo	module n/a: sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
-SetGMTUsingEthernet.0	BasicHeadsTriDLion	todo	module n/a: sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
-SetGMTUsingEthernet.4	BasicHeadsTriDLion	todo	module n/a: sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
-SetGMTUsingEthernet.1	BasicHeadsTriDLion	todo	module n/a: sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
-SetGMTUsingEthernet.2	BasicHeadsTriDLion	todo	module n/a: sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
+SetGMTUsingEthernet.3	BasicHeadsTriDLion	glue	an empty procedure
+SetGMTUsingEthernet.5	BasicHeadsTriDLion	glue	returns the arguments it was given; nothing else
+SetGMTUsingEthernet.0	BasicHeadsTriDLion	glue	sets aside the Ethernet driver's control block for asking the time before Pilot runs
+SetGMTUsingEthernet.4	BasicHeadsTriDLion	match	shows 937 on the maintenance panel, asks until a server answers or the machine's own clock is plausible, and sets the clock: the workstation's side of the time answer; the server side is `xns_echo_or_time`
+SetGMTUsingEthernet.1	BasicHeadsTriDLion	match	a broadcast from the germ's own driver: IDP to socket 8, Packet Exchange, client type 1, version 2, request 1; it takes time, zone and daylight days from the answer, which `xns_echo_or_time` writes in that order (test xns_time_v1_v2_responses)
+SetGMTUsingEthernet.2	BasicHeadsTriDLion	glue	whether the machine has an Ethernet controller at all
 HeadStartChainPlug.0	BasicHeadsTriDLion	glue	device or processor head
 HeadStartChainPlug.1	BasicHeadsTriDLion	glue	device or processor head
 PilotControl.7	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
@@ -1400,17 +1400,17 @@ SpaceCheckPack.5	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files
 SpaceCheckPack.1	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 CommunicationControl.0	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 CommunicationControl.1	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
-PilotCommUtil.4	ServicesPilotConfig	todo	
-PilotCommUtil.9	ServicesPilotConfig	todo	
-PilotCommUtil.7	ServicesPilotConfig	todo	
-PilotCommUtil.10	ServicesPilotConfig	todo	
-PilotCommUtil.3	ServicesPilotConfig	todo	
-PilotCommUtil.5	ServicesPilotConfig	todo	
-PilotCommUtil.6	ServicesPilotConfig	todo	
-PilotCommUtil.0	ServicesPilotConfig	todo	
-PilotCommUtil.1	ServicesPilotConfig	todo	
-PilotCommUtil.2	ServicesPilotConfig	todo	
-PilotCommUtil.8	ServicesPilotConfig	todo	
+PilotCommUtil.4	ServicesPilotConfig	glue	maps pages of virtual memory for packet buffers and pins them
+PilotCommUtil.9	ServicesPilotConfig	glue	unpins and frees the pages PilotCommUtil.4 mapped
+PilotCommUtil.7	ServicesPilotConfig	glue	turns a wait in microseconds into process ticks, a little over
+PilotCommUtil.10	ServicesPilotConfig	glue	makes the zone the communication modules allocate from, or takes the system heap
+PilotCommUtil.3	ServicesPilotConfig	glue	takes a resident node from the heap, reporting a glitch when there is none
+PilotCommUtil.5	ServicesPilotConfig	glue	gives a resident node back
+PilotCommUtil.6	ServicesPilotConfig	glue	deletes the communication zone when it was made for this configuration
+PilotCommUtil.0	ServicesPilotConfig	glue	sets up the communication heap's lock, the longest wait and the default glitch handler
+PilotCommUtil.1	ServicesPilotConfig	glue	calls the installed handler for an internal inconsistency
+PilotCommUtil.2	ServicesPilotConfig	glue	the default handler: stops in the debugger with "Communication Glitch"
+PilotCommUtil.8	ServicesPilotConfig	glue	replaces the glitch handler
 Boss.10	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 Boss.6	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 Boss.7	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
@@ -1464,412 +1464,412 @@ BufferMgr.15	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, vo
 BufferMgr.14	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 BufferMgr.17	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 BufferMgr.5	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
-EthernetDriver.17	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.14	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.13	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.1	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.5	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.2	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.21	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.9	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.11	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.3	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.4	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.10	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.6	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.12	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.15	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.19	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.18	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.22	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.7	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.0	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.25	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.24	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.8	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.16	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.23	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-EthernetDriver.20	ServicesPilotConfig	todo	module n/a: Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
-DispatcherImpl.19	ServicesPilotConfig	todo	
-DispatcherImpl.5	ServicesPilotConfig	todo	
-DispatcherImpl.3	ServicesPilotConfig	todo	
-DispatcherImpl.12	ServicesPilotConfig	todo	
-DispatcherImpl.22	ServicesPilotConfig	todo	
-DispatcherImpl.21	ServicesPilotConfig	todo	
-DispatcherImpl.1	ServicesPilotConfig	todo	
-DispatcherImpl.4	ServicesPilotConfig	todo	
-DispatcherImpl.18	ServicesPilotConfig	todo	
-DispatcherImpl.9	ServicesPilotConfig	todo	
-DispatcherImpl.7	ServicesPilotConfig	todo	
-DispatcherImpl.20	ServicesPilotConfig	todo	
-DispatcherImpl.10	ServicesPilotConfig	todo	
-DispatcherImpl.16	ServicesPilotConfig	todo	
-DispatcherImpl.2	ServicesPilotConfig	todo	
-DispatcherImpl.15	ServicesPilotConfig	todo	
-DispatcherImpl.8	ServicesPilotConfig	todo	
-DispatcherImpl.6	ServicesPilotConfig	todo	
-DispatcherImpl.0	ServicesPilotConfig	todo	
-DispatcherImpl.17	ServicesPilotConfig	todo	
-DispatcherImpl.13	ServicesPilotConfig	todo	
-DispatcherImpl.11	ServicesPilotConfig	todo	
-DispatcherImpl.14	ServicesPilotConfig	todo	
-RouterImpl.15	ServicesPilotConfig	todo	
-RouterImpl.14	ServicesPilotConfig	todo	
-RouterImpl.13	ServicesPilotConfig	todo	
-RouterImpl.26	ServicesPilotConfig	todo	
-RouterImpl.18	ServicesPilotConfig	todo	
-RouterImpl.30	ServicesPilotConfig	todo	
-RouterImpl.17	ServicesPilotConfig	todo	
-RouterImpl.12	ServicesPilotConfig	todo	
-RouterImpl.1	ServicesPilotConfig	todo	
-RouterImpl.2	ServicesPilotConfig	todo	
-RouterImpl.9	ServicesPilotConfig	todo	
-RouterImpl.28	ServicesPilotConfig	todo	
-RouterImpl.3	ServicesPilotConfig	todo	
-RouterImpl.6	ServicesPilotConfig	todo	
-RouterImpl.27	ServicesPilotConfig	todo	
-RouterImpl.11	ServicesPilotConfig	todo	
-RouterImpl.5	ServicesPilotConfig	todo	
-RouterImpl.33	ServicesPilotConfig	todo	
-RouterImpl.21	ServicesPilotConfig	todo	
-RouterImpl.20	ServicesPilotConfig	todo	
-RouterImpl.22	ServicesPilotConfig	todo	
-RouterImpl.16	ServicesPilotConfig	todo	
-RouterImpl.19	ServicesPilotConfig	todo	
-RouterImpl.7	ServicesPilotConfig	todo	
-RouterImpl.36	ServicesPilotConfig	todo	
-RouterImpl.29	ServicesPilotConfig	todo	
-RouterImpl.23	ServicesPilotConfig	todo	
-RouterImpl.24	ServicesPilotConfig	todo	
-RouterImpl.25	ServicesPilotConfig	todo	
-RouterImpl.4	ServicesPilotConfig	todo	
-RouterImpl.31	ServicesPilotConfig	todo	
-RouterImpl.10	ServicesPilotConfig	todo	
-RouterImpl.32	ServicesPilotConfig	todo	
-RouterImpl.8	ServicesPilotConfig	todo	
-RouterImpl.35	ServicesPilotConfig	todo	
-RouterImpl.34	ServicesPilotConfig	todo	
-RouterImpl.0	ServicesPilotConfig	todo	
-RoutingTableImpl.24	ServicesPilotConfig	todo	
-RoutingTableImpl.33	ServicesPilotConfig	todo	
-RoutingTableImpl.14	ServicesPilotConfig	todo	
-RoutingTableImpl.32	ServicesPilotConfig	todo	
-RoutingTableImpl.17	ServicesPilotConfig	todo	
-RoutingTableImpl.16	ServicesPilotConfig	todo	
-RoutingTableImpl.12	ServicesPilotConfig	todo	
-RoutingTableImpl.8	ServicesPilotConfig	todo	
-RoutingTableImpl.18	ServicesPilotConfig	todo	
-RoutingTableImpl.19	ServicesPilotConfig	todo	
-RoutingTableImpl.3	ServicesPilotConfig	todo	
-RoutingTableImpl.10	ServicesPilotConfig	todo	
-RoutingTableImpl.6	ServicesPilotConfig	todo	
-RoutingTableImpl.35	ServicesPilotConfig	todo	
-RoutingTableImpl.1	ServicesPilotConfig	todo	
-RoutingTableImpl.22	ServicesPilotConfig	todo	
-RoutingTableImpl.4	ServicesPilotConfig	todo	
-RoutingTableImpl.5	ServicesPilotConfig	todo	
-RoutingTableImpl.9	ServicesPilotConfig	todo	
-RoutingTableImpl.2	ServicesPilotConfig	todo	
-RoutingTableImpl.34	ServicesPilotConfig	todo	
-RoutingTableImpl.30	ServicesPilotConfig	todo	
-RoutingTableImpl.20	ServicesPilotConfig	todo	
-RoutingTableImpl.31	ServicesPilotConfig	todo	
-RoutingTableImpl.26	ServicesPilotConfig	todo	
-RoutingTableImpl.23	ServicesPilotConfig	todo	
-RoutingTableImpl.11	ServicesPilotConfig	todo	
-RoutingTableImpl.25	ServicesPilotConfig	todo	
-RoutingTableImpl.21	ServicesPilotConfig	todo	
-RoutingTableImpl.27	ServicesPilotConfig	todo	
-RoutingTableImpl.15	ServicesPilotConfig	todo	
-RoutingTableImpl.7	ServicesPilotConfig	todo	
-RoutingTableImpl.13	ServicesPilotConfig	todo	
-RoutingTableImpl.29	ServicesPilotConfig	todo	
-RoutingTableImpl.28	ServicesPilotConfig	todo	
-RoutingTableImpl.0	ServicesPilotConfig	todo	
-ChecksumsImpl.1	ServicesPilotConfig	todo	
-ChecksumsImpl.2	ServicesPilotConfig	todo	
-ChecksumsImpl.4	ServicesPilotConfig	todo	
-ChecksumsImpl.3	ServicesPilotConfig	todo	
-ChecksumsImpl.0	ServicesPilotConfig	todo	
-SocketImpl.8	ServicesPilotConfig	todo	
-SocketImpl.15	ServicesPilotConfig	todo	
-SocketImpl.10	ServicesPilotConfig	todo	
-SocketImpl.4	ServicesPilotConfig	todo	
-SocketImpl.24	ServicesPilotConfig	todo	
-SocketImpl.16	ServicesPilotConfig	todo	
-SocketImpl.21	ServicesPilotConfig	todo	
-SocketImpl.12	ServicesPilotConfig	todo	
-SocketImpl.2	ServicesPilotConfig	todo	
-SocketImpl.6	ServicesPilotConfig	todo	
-SocketImpl.11	ServicesPilotConfig	todo	
-SocketImpl.3	ServicesPilotConfig	todo	
-SocketImpl.9	ServicesPilotConfig	todo	
-SocketImpl.1	ServicesPilotConfig	todo	
-SocketImpl.20	ServicesPilotConfig	todo	
-SocketImpl.25	ServicesPilotConfig	todo	
-SocketImpl.13	ServicesPilotConfig	todo	
-SocketImpl.17	ServicesPilotConfig	todo	
-SocketImpl.22	ServicesPilotConfig	todo	
-SocketImpl.5	ServicesPilotConfig	todo	
-SocketImpl.23	ServicesPilotConfig	todo	
-SocketImpl.7	ServicesPilotConfig	todo	
-SocketImpl.18	ServicesPilotConfig	todo	
-SocketImpl.19	ServicesPilotConfig	todo	
-SocketImpl.14	ServicesPilotConfig	todo	
-SocketImpl.0	ServicesPilotConfig	todo	
-EchoServerImpl.1	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-EchoServerImpl.4	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-EchoServerImpl.3	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-EchoServerImpl.6	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-EchoServerImpl.2	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-EchoServerImpl.5	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-EchoServerImpl.0	ServicesPilotConfig	todo	module read: echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
-NetworkStreamMgr.10	ServicesPilotConfig	todo	
-NetworkStreamMgr.13	ServicesPilotConfig	todo	
-NetworkStreamMgr.4	ServicesPilotConfig	todo	
-NetworkStreamMgr.2	ServicesPilotConfig	todo	
-NetworkStreamMgr.12	ServicesPilotConfig	todo	
-NetworkStreamMgr.14	ServicesPilotConfig	todo	
-NetworkStreamMgr.3	ServicesPilotConfig	todo	
-NetworkStreamMgr.8	ServicesPilotConfig	todo	
-NetworkStreamMgr.1	ServicesPilotConfig	todo	
-NetworkStreamMgr.6	ServicesPilotConfig	todo	
-NetworkStreamMgr.5	ServicesPilotConfig	todo	
-NetworkStreamMgr.11	ServicesPilotConfig	todo	
-NetworkStreamMgr.7	ServicesPilotConfig	todo	
-NetworkStreamMgr.9	ServicesPilotConfig	todo	
-NetworkStreamMgr.0	ServicesPilotConfig	todo	
-PacketStreamMgr.1	ServicesPilotConfig	todo	
-PacketStreamMgr.8	ServicesPilotConfig	todo	
-PacketStreamMgr.6	ServicesPilotConfig	todo	
-PacketStreamMgr.7	ServicesPilotConfig	todo	
-PacketStreamMgr.16	ServicesPilotConfig	todo	
-PacketStreamMgr.9	ServicesPilotConfig	todo	
-PacketStreamMgr.10	ServicesPilotConfig	todo	
-PacketStreamMgr.18	ServicesPilotConfig	todo	
-PacketStreamMgr.11	ServicesPilotConfig	todo	
-PacketStreamMgr.3	ServicesPilotConfig	todo	
-PacketStreamMgr.4	ServicesPilotConfig	todo	
-PacketStreamMgr.5	ServicesPilotConfig	todo	
-PacketStreamMgr.2	ServicesPilotConfig	todo	
-PacketStreamMgr.12	ServicesPilotConfig	todo	
-PacketStreamMgr.13	ServicesPilotConfig	todo	
-PacketStreamMgr.17	ServicesPilotConfig	todo	
-PacketStreamMgr.14	ServicesPilotConfig	todo	
-PacketStreamMgr.0	ServicesPilotConfig	todo	
-PacketStreamMgr.15	ServicesPilotConfig	todo	
-PacketStreamMgr.19	ServicesPilotConfig	todo	
-NetworkStreamImpl.51	ServicesPilotConfig	todo	
-NetworkStreamImpl.24	ServicesPilotConfig	todo	
-NetworkStreamImpl.17	ServicesPilotConfig	todo	
-NetworkStreamImpl.55	ServicesPilotConfig	todo	
-NetworkStreamImpl.21	ServicesPilotConfig	todo	
-NetworkStreamImpl.29	ServicesPilotConfig	todo	
-NetworkStreamImpl.19	ServicesPilotConfig	todo	
-NetworkStreamImpl.1	ServicesPilotConfig	todo	
-NetworkStreamImpl.8	ServicesPilotConfig	todo	
-NetworkStreamImpl.5	ServicesPilotConfig	todo	
-NetworkStreamImpl.28	ServicesPilotConfig	todo	
-NetworkStreamImpl.38	ServicesPilotConfig	todo	
-NetworkStreamImpl.4	ServicesPilotConfig	todo	
-NetworkStreamImpl.33	ServicesPilotConfig	todo	
-NetworkStreamImpl.14	ServicesPilotConfig	todo	
-NetworkStreamImpl.11	ServicesPilotConfig	todo	
-NetworkStreamImpl.26	ServicesPilotConfig	todo	
-NetworkStreamImpl.20	ServicesPilotConfig	todo	
-NetworkStreamImpl.2	ServicesPilotConfig	todo	
-NetworkStreamImpl.32	ServicesPilotConfig	todo	
-NetworkStreamImpl.30	ServicesPilotConfig	todo	
-NetworkStreamImpl.39	ServicesPilotConfig	todo	
-NetworkStreamImpl.6	ServicesPilotConfig	todo	
-NetworkStreamImpl.34	ServicesPilotConfig	todo	
-NetworkStreamImpl.43	ServicesPilotConfig	todo	
-NetworkStreamImpl.18	ServicesPilotConfig	todo	
-NetworkStreamImpl.54	ServicesPilotConfig	todo	
-NetworkStreamImpl.37	ServicesPilotConfig	todo	
-NetworkStreamImpl.15	ServicesPilotConfig	todo	
-NetworkStreamImpl.13	ServicesPilotConfig	todo	
-NetworkStreamImpl.12	ServicesPilotConfig	todo	
-NetworkStreamImpl.22	ServicesPilotConfig	todo	
-NetworkStreamImpl.42	ServicesPilotConfig	todo	
-NetworkStreamImpl.23	ServicesPilotConfig	todo	
-NetworkStreamImpl.9	ServicesPilotConfig	todo	
-NetworkStreamImpl.10	ServicesPilotConfig	todo	
-NetworkStreamImpl.45	ServicesPilotConfig	todo	
-NetworkStreamImpl.7	ServicesPilotConfig	todo	
-NetworkStreamImpl.47	ServicesPilotConfig	todo	
-NetworkStreamImpl.48	ServicesPilotConfig	todo	
-NetworkStreamImpl.46	ServicesPilotConfig	todo	
-NetworkStreamImpl.0	ServicesPilotConfig	todo	
-NetworkStreamImpl.3	ServicesPilotConfig	todo	
-NetworkStreamImpl.27	ServicesPilotConfig	todo	
-NetworkStreamImpl.36	ServicesPilotConfig	todo	
-NetworkStreamImpl.25	ServicesPilotConfig	todo	
-NetworkStreamImpl.44	ServicesPilotConfig	todo	
-NetworkStreamImpl.31	ServicesPilotConfig	todo	
-NetworkStreamImpl.41	ServicesPilotConfig	todo	
-NetworkStreamImpl.53	ServicesPilotConfig	todo	
-NetworkStreamImpl.52	ServicesPilotConfig	todo	
-NetworkStreamImpl.35	ServicesPilotConfig	todo	
-NetworkStreamImpl.16	ServicesPilotConfig	todo	
-NetworkStreamImpl.50	ServicesPilotConfig	todo	
-NetworkStreamImpl.49	ServicesPilotConfig	todo	
-NetworkStreamImpl.40	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.3	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.2	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.9	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.0	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.6	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.1	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.4	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.5	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.10	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.7	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.8	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.12	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.11	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.16	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.13	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.14	ServicesPilotConfig	todo	
-NewNetworkStreamImpl.15	ServicesPilotConfig	todo	
-PacketExchangeImpl.1	ServicesPilotConfig	todo	
-PacketExchangeImpl.2	ServicesPilotConfig	todo	
-PacketExchangeImpl.13	ServicesPilotConfig	todo	
-PacketExchangeImpl.15	ServicesPilotConfig	todo	
-PacketExchangeImpl.3	ServicesPilotConfig	todo	
-PacketExchangeImpl.10	ServicesPilotConfig	todo	
-PacketExchangeImpl.9	ServicesPilotConfig	todo	
-PacketExchangeImpl.4	ServicesPilotConfig	todo	
-PacketExchangeImpl.5	ServicesPilotConfig	todo	
-PacketExchangeImpl.11	ServicesPilotConfig	todo	
-PacketExchangeImpl.12	ServicesPilotConfig	todo	
-PacketExchangeImpl.6	ServicesPilotConfig	todo	
-PacketExchangeImpl.14	ServicesPilotConfig	todo	
-PacketExchangeImpl.8	ServicesPilotConfig	todo	
-PacketExchangeImpl.16	ServicesPilotConfig	todo	
-PacketExchangeImpl.7	ServicesPilotConfig	todo	
-PacketExchangeImpl.0	ServicesPilotConfig	todo	
-SubCourierImpl.0	ServicesPilotConfig	todo	
-CourierImplU.0	ServicesPilotConfig	todo	
-CourierImplU.4	ServicesPilotConfig	todo	
-CourierImplU.2	ServicesPilotConfig	todo	
-CourierImplU.1	ServicesPilotConfig	todo	
-CourierImplU.5	ServicesPilotConfig	todo	
-CourierImplU.3	ServicesPilotConfig	todo	
-CourierImplS.0	ServicesPilotConfig	todo	
-CourierImplS.3	ServicesPilotConfig	todo	
-CourierImplS.4	ServicesPilotConfig	todo	
-CourierImplS.6	ServicesPilotConfig	todo	
-CourierImplS.5	ServicesPilotConfig	todo	
-CourierImplS.1	ServicesPilotConfig	todo	
-CourierImplS.2	ServicesPilotConfig	todo	
-CourierImplC.13	ServicesPilotConfig	todo	
-CourierImplC.3	ServicesPilotConfig	todo	
-CourierImplC.8	ServicesPilotConfig	todo	
-CourierImplC.2	ServicesPilotConfig	todo	
-CourierImplC.11	ServicesPilotConfig	todo	
-CourierImplC.9	ServicesPilotConfig	todo	
-CourierImplC.21	ServicesPilotConfig	todo	
-CourierImplC.22	ServicesPilotConfig	todo	
-CourierImplC.23	ServicesPilotConfig	todo	
-CourierImplC.24	ServicesPilotConfig	todo	
-CourierImplC.51	ServicesPilotConfig	todo	
-CourierImplC.26	ServicesPilotConfig	todo	
-CourierImplC.27	ServicesPilotConfig	todo	
-CourierImplC.28	ServicesPilotConfig	todo	
-CourierImplC.29	ServicesPilotConfig	todo	
-CourierImplC.30	ServicesPilotConfig	todo	
-CourierImplC.31	ServicesPilotConfig	todo	
-CourierImplC.32	ServicesPilotConfig	todo	
-CourierImplC.33	ServicesPilotConfig	todo	
-CourierImplC.14	ServicesPilotConfig	todo	
-CourierImplC.16	ServicesPilotConfig	todo	
-CourierImplC.17	ServicesPilotConfig	todo	
-CourierImplC.18	ServicesPilotConfig	todo	
-CourierImplC.19	ServicesPilotConfig	todo	
-CourierImplC.20	ServicesPilotConfig	todo	
-CourierImplC.34	ServicesPilotConfig	todo	
-CourierImplC.35	ServicesPilotConfig	todo	
-CourierImplC.36	ServicesPilotConfig	todo	
-CourierImplC.37	ServicesPilotConfig	todo	
-CourierImplC.25	ServicesPilotConfig	todo	
-CourierImplC.15	ServicesPilotConfig	todo	
-CourierImplC.1	ServicesPilotConfig	todo	
-CourierImplC.6	ServicesPilotConfig	todo	
-CourierImplC.5	ServicesPilotConfig	todo	
-CourierImplC.7	ServicesPilotConfig	todo	
-CourierImplC.4	ServicesPilotConfig	todo	
-CourierImplC.12	ServicesPilotConfig	todo	
-CourierImplC.10	ServicesPilotConfig	todo	
-CourierImplC.38	ServicesPilotConfig	todo	
-CourierImplC.39	ServicesPilotConfig	todo	
-CourierImplC.40	ServicesPilotConfig	todo	
-CourierImplC.41	ServicesPilotConfig	todo	
-CourierImplC.42	ServicesPilotConfig	todo	
-CourierImplC.43	ServicesPilotConfig	todo	
-CourierImplC.44	ServicesPilotConfig	todo	
-CourierImplC.45	ServicesPilotConfig	todo	
-CourierImplC.46	ServicesPilotConfig	todo	
-CourierImplC.47	ServicesPilotConfig	todo	
-CourierImplC.48	ServicesPilotConfig	todo	
-CourierImplC.49	ServicesPilotConfig	todo	
-CourierImplC.50	ServicesPilotConfig	todo	
-CourierImplC.0	ServicesPilotConfig	todo	
-CourierImplM.2	ServicesPilotConfig	todo	
-CourierImplM.8	ServicesPilotConfig	todo	
-CourierImplM.28	ServicesPilotConfig	todo	
-CourierImplM.4	ServicesPilotConfig	todo	
-CourierImplM.27	ServicesPilotConfig	todo	
-CourierImplM.6	ServicesPilotConfig	todo	
-CourierImplM.20	ServicesPilotConfig	todo	
-CourierImplM.10	ServicesPilotConfig	todo	
-CourierImplM.21	ServicesPilotConfig	todo	
-CourierImplM.22	ServicesPilotConfig	todo	
-CourierImplM.11	ServicesPilotConfig	todo	
-CourierImplM.14	ServicesPilotConfig	todo	
-CourierImplM.24	ServicesPilotConfig	todo	
-CourierImplM.16	ServicesPilotConfig	todo	
-CourierImplM.5	ServicesPilotConfig	todo	
-CourierImplM.18	ServicesPilotConfig	todo	
-CourierImplM.23	ServicesPilotConfig	todo	
-CourierImplM.3	ServicesPilotConfig	todo	
-CourierImplM.19	ServicesPilotConfig	todo	
-CourierImplM.7	ServicesPilotConfig	todo	
-CourierImplM.15	ServicesPilotConfig	todo	
-CourierImplM.0	ServicesPilotConfig	todo	
-CourierImplM.9	ServicesPilotConfig	todo	
-CourierImplM.17	ServicesPilotConfig	todo	
-CourierImplM.12	ServicesPilotConfig	todo	
-CourierImplM.13	ServicesPilotConfig	todo	
-CourierImplM.25	ServicesPilotConfig	todo	
-CourierImplM.29	ServicesPilotConfig	todo	
-CourierImplM.1	ServicesPilotConfig	todo	
-CourierImplM.26	ServicesPilotConfig	todo	
-CourierImplF.12	ServicesPilotConfig	todo	
-CourierImplF.2	ServicesPilotConfig	todo	
-CourierImplF.10	ServicesPilotConfig	todo	
-CourierImplF.3	ServicesPilotConfig	todo	
-CourierImplF.4	ServicesPilotConfig	todo	
-CourierImplF.5	ServicesPilotConfig	todo	
-CourierImplF.6	ServicesPilotConfig	todo	
-CourierImplF.1	ServicesPilotConfig	todo	
-CourierImplF.8	ServicesPilotConfig	todo	
-CourierImplF.9	ServicesPilotConfig	todo	
-CourierImplF.11	ServicesPilotConfig	todo	
-CourierImplF.7	ServicesPilotConfig	todo	
-CourierImplF.0	ServicesPilotConfig	todo	
-CourierImplN.6	ServicesPilotConfig	todo	
-CourierImplN.2	ServicesPilotConfig	todo	
-CourierImplN.1	ServicesPilotConfig	todo	
-CourierImplN.9	ServicesPilotConfig	todo	
-CourierImplN.3	ServicesPilotConfig	todo	
-CourierImplN.8	ServicesPilotConfig	todo	
-CourierImplN.7	ServicesPilotConfig	todo	
-CourierImplN.10	ServicesPilotConfig	todo	
-CourierImplN.4	ServicesPilotConfig	todo	
-CourierImplN.5	ServicesPilotConfig	todo	
-CourierImplN.11	ServicesPilotConfig	todo	
-CourierImplN.0	ServicesPilotConfig	todo	
+EthernetDriver.17	ServicesPilotConfig	match	a frame for this machine or for all is also handed to its own receiver, since the controller does not hear itself: the services reach each other inside the process, and `Endpoint::receive` takes its own machine's packets from the shared network
+EthernetDriver.14	ServicesPilotConfig	glue	activates the driver: buffers and times
+EthernetDriver.13	ServicesPilotConfig	glue	more or fewer receive buffers
+EthernetDriver.1	ServicesPilotConfig	glue	an empty procedure
+EthernetDriver.5	ServicesPilotConfig	glue	takes a receive buffer and a controller block
+EthernetDriver.2	ServicesPilotConfig	glue	gives a buffer and its controller block back
+EthernetDriver.21	ServicesPilotConfig	match	the receiver: frames with a bad checksum or of a wrong length are counted and dropped, the rest go on by their type: the frame loop of `start_with_time_clock` with the checks of `xns_checksum_ok`
+EthernetDriver.9	ServicesPilotConfig	glue	the process that frees what was sent and counts collisions
+EthernetDriver.11	ServicesPilotConfig	glue	the watch over the controller, with its statistics
+EthernetDriver.3	ServicesPilotConfig	glue	restarts the controller with empty queues
+EthernetDriver.4	ServicesPilotConfig	glue	whether the controller is done with the first block of a queue
+EthernetDriver.10	ServicesPilotConfig	glue	restarts a controller that has stood still too long
+EthernetDriver.6	ServicesPilotConfig	glue	restarts the controller under the lock
+EthernetDriver.12	ServicesPilotConfig	match	sends a frame of at least 60 bytes: `PupNet::frame` fills a short one up to 60
+EthernetDriver.15	ServicesPilotConfig	glue	a driver for a second controller
+EthernetDriver.19	ServicesPilotConfig	glue	stops the driver
+EthernetDriver.18	ServicesPilotConfig	glue	takes the driver's module away
+EthernetDriver.22	ServicesPilotConfig	glue	makes a driver for each controller of the machine
+EthernetDriver.7	ServicesPilotConfig	glue	starts the driver on a controller, with code 989 when the machine has no usable number
+EthernetDriver.0	ServicesPilotConfig	glue	the Ethernet driver's main body with its procedures and the buffer size of 1500 bytes
+EthernetDriver.25	ServicesPilotConfig	glue	sets how many buffers wait
+EthernetDriver.24	ServicesPilotConfig	glue	changes the Nth Ethernet's host number
+EthernetDriver.8	ServicesPilotConfig	glue	the driver's Nth Ethernet
+EthernetDriver.16	ServicesPilotConfig	glue	sets the host number the controller listens for
+EthernetDriver.23	ServicesPilotConfig	glue	gives that procedure to the Nth Ethernet
+EthernetDriver.20	ServicesPilotConfig	glue	sets the procedure told of each frame, for a network monitor
+DispatcherImpl.19	ServicesPilotConfig	glue	gives a packet to the driver's procedure for its protocol
+DispatcherImpl.5	ServicesPilotConfig	glue	a buffer is finished: freed or queued for that process
+DispatcherImpl.3	ServicesPilotConfig	glue	the same for a buffer that failed
+DispatcherImpl.12	ServicesPilotConfig	glue	sets the largest packet of a protocol
+DispatcherImpl.22	ServicesPilotConfig	glue	applies that to one driver or to all
+DispatcherImpl.21	ServicesPilotConfig	glue	the largest packet any protocol of a driver wants
+DispatcherImpl.1	ServicesPilotConfig	glue	a sent buffer through the monitor's procedure to its owner
+DispatcherImpl.4	ServicesPilotConfig	glue	the process that gives finished buffers back, sending a broadcast on by the next driver first
+DispatcherImpl.18	ServicesPilotConfig	glue	queues a buffer for later
+DispatcherImpl.9	ServicesPilotConfig	glue	takes one of two numbers
+DispatcherImpl.7	ServicesPilotConfig	glue	puts a protocol on a driver
+DispatcherImpl.20	ServicesPilotConfig	glue	makes room for a protocol in a driver's list
+DispatcherImpl.10	ServicesPilotConfig	glue	finds a protocol by its number
+DispatcherImpl.16	ServicesPilotConfig	glue	takes a protocol out
+DispatcherImpl.2	ServicesPilotConfig	glue	takes a driver out of a protocol's list
+DispatcherImpl.15	ServicesPilotConfig	glue	enters a protocol
+DispatcherImpl.8	ServicesPilotConfig	glue	marks one of two numbers free
+DispatcherImpl.6	ServicesPilotConfig	glue	takes a protocol off a driver
+DispatcherImpl.0	ServicesPilotConfig	glue	the driver dispatcher's lock and empty lists
+DispatcherImpl.17	ServicesPilotConfig	glue	an empty procedure in place of a monitor's
+DispatcherImpl.13	ServicesPilotConfig	glue	puts a monitor's procedure in front of a protocol
+DispatcherImpl.11	ServicesPilotConfig	glue	starts the dispatcher's process
+DispatcherImpl.14	ServicesPilotConfig	glue	stops the dispatcher's process
+RouterImpl.15	ServicesPilotConfig	match	input: length under 30 or a wrong checksum dropped; for this host to its socket or answered with noSocket; broadcasts to their socket without an error; the rest to the router when this machine is one: the receive loop of `start_with_time_clock`, `no_socket`, `Router::forward` (tests an_xns_packet_with_a_bad_checksum_or_length_is_dropped and a_packet_to_this_host_on_a_socket_nobody_serves_gets_a_no_socket_error)
+RouterImpl.14	ServicesPilotConfig	match	an Ethernet frame is an IDP packet when its type is 600H and the length in the IDP header fits what came; `xns_checksum_ok` and `Packet::parse` refuse the others
+RouterImpl.13	ServicesPilotConfig	match	the Ethernet header in front of a packet: destination, own address, type 600H; `PupNet::frame` with `ET_XNS`
+RouterImpl.26	ServicesPilotConfig	match	the networks at a given distance, from the installed table: `Endpoint::networks`
+RouterImpl.18	ServicesPilotConfig	match	how many routers away a network is, from the installed table: `Endpoint::hops`
+RouterImpl.30	ServicesPilotConfig	match	the network number of a driver, or of the machine for network 0: `Here::net`
+RouterImpl.17	ServicesPilotConfig	glue	asks the installed routing module to look a network up afresh; what it does is RoutingTableImpl.18 and .19
+RouterImpl.12	ServicesPilotConfig	match	sends: hop count 0, checksum, then to the routing module; a packet to this host itself is delivered here instead of going out; `Endpoint::send` and `idp::build`
+RouterImpl.1	ServicesPilotConfig	match	gives a packet to every open socket of its number (a copy for all but the last), or says there is none: the receive loop of `start_with_time_clock` hands it to the one service of the socket, and `unclaimed_served` tells whether there is one
+RouterImpl.2	ServicesPilotConfig	match	builds an Error Protocol packet: none about a multicast or another error, at most 542 bytes of the culprit, errors 4 to 6 from the socket it went to and the rest from socket 3: `error::report` (tests in src/xns/error.rs)
+RouterImpl.9	ServicesPilotConfig	differs	copies a packet for a second socket of the same number, dropped when that socket's queue is full; no two services of Drongo share a socket
+RouterImpl.28	ServicesPilotConfig	match	sends one packet to every network of the machine: a broadcast on the first, the others by copies; Drongo's server has one Ethernet and circuits, and a broadcast stays on the Ethernet
+RouterImpl.3	ServicesPilotConfig	match	a broadcast to the local network: hop count 0, host all ones, own network and host as source, checksum; `idp::build` and `PupNet::frame` to ff.ff.ff.ff.ff.ff write the same packet
+RouterImpl.6	ServicesPilotConfig	glue	hands a finished buffer to the hook for its kind of completion
+RouterImpl.27	ServicesPilotConfig	glue	tells the routing module that a client wants a full table; what it does is RoutingTableImpl.14
+RouterImpl.11	ServicesPilotConfig	match	own network, host and a fresh socket as an address: `Endpoint::open_socket` with `Endpoint::here`
+RouterImpl.5	ServicesPilotConfig	differs	the next socket number not in use, counted up from 3001; Drongo's `Endpoint::open_socket` counts from 4000H, both above the well-known numbers and free to choose
+RouterImpl.33	ServicesPilotConfig	match	an address on the network a destination is reached through; Drongo has one Ethernet, so `Endpoint::here` gives it
+RouterImpl.21	ServicesPilotConfig	glue	puts a socket on the list, refusing a number twice for exclusive ones
+RouterImpl.20	ServicesPilotConfig	glue	takes a socket off the list
+RouterImpl.22	ServicesPilotConfig	glue	returns the processor ID as the host number
+RouterImpl.16	ServicesPilotConfig	glue	registers a network driver with the routing module
+RouterImpl.19	ServicesPilotConfig	glue	the context kept for a driver
+RouterImpl.7	ServicesPilotConfig	glue	puts another routing module's procedures in place, stopping the old one and starting the new
+RouterImpl.36	ServicesPilotConfig	glue	copies the new routing module's procedures under the lock, the simple table's where one is missing
+RouterImpl.29	ServicesPilotConfig	glue	returns the routing module's procedures
+RouterImpl.23	ServicesPilotConfig	glue	sets whether packets are looped back by the driver
+RouterImpl.24	ServicesPilotConfig	glue	sets whether packets to this host are sent on the wire
+RouterImpl.25	ServicesPilotConfig	differs	switches checksums off for all packets; Drongo always writes them, and always takes FFFFH for none
+RouterImpl.4	ServicesPilotConfig	glue	returns 0: no clients to count
+RouterImpl.31	ServicesPilotConfig	glue	counts the users of the network software and starts router, connections and echo for the first
+RouterImpl.10	ServicesPilotConfig	match	the processor ID becomes the host number and each Ethernet driver takes packet type 600H; `PupNet` answers for `here.host` and hands `ET_XNS` frames to the services
+RouterImpl.32	ServicesPilotConfig	glue	counts a user off and stops them after the last
+RouterImpl.8	ServicesPilotConfig	glue	stops routing and takes the IDP type off every network driver
+RouterImpl.35	ServicesPilotConfig	glue	turns Error Protocol packets on
+RouterImpl.34	ServicesPilotConfig	glue	turns Error Protocol packets off
+RouterImpl.0	ServicesPilotConfig	glue	sets the router's lock, its procedure variables (input, broadcast, error) and "checksums on"
+RoutingTableImpl.24	ServicesPilotConfig	match	the next network of a given distance after one, in rising order: `Endpoint::networks` lists them by distance and number
+RoutingTableImpl.33	ServicesPilotConfig	glue	the comparison of two network numbers as unsigned words
+RoutingTableImpl.14	ServicesPilotConfig	match	a client wants every network within so many routers: all networks are asked for and answers taken for 2 seconds; Drongo keeps the full table at all times, `Endpoint::networks`
+RoutingTableImpl.32	ServicesPilotConfig	match	the request itself: to the broadcast host, socket 1, operation 1, the network and distance 16: `rip::request`
+RoutingTableImpl.17	ServicesPilotConfig	match	how far a network is, asking for it when it is unknown; 0 for network 0: `Endpoint::hops`, which answers from the table only
+RoutingTableImpl.16	ServicesPilotConfig	match	sends: to the destination itself on the own network, else to the router of its route, else set aside while the network is asked for: `Endpoint::send`
+RoutingTableImpl.12	ServicesPilotConfig	match	the own network's number, from the first Ethernet driver that knows it; `Here::net`, which the profile's Network Number gives
+RoutingTableImpl.8	ServicesPilotConfig	match	a driver goes away and the routes through it with it: `Table::lose_via`, for a circuit of the routing service
+RoutingTableImpl.18	ServicesPilotConfig	match	forgets a network so that it is asked for afresh after a connection's packets were lost seven times over; Drongo's `Table::expire` drops a silent router's routes, and `Table::hear` takes a new router's after 90 seconds
+RoutingTableImpl.19	ServicesPilotConfig	glue	a driver changed: its old routes dropped, the new network entered
+RoutingTableImpl.3	ServicesPilotConfig	glue	makes an entry in the hashed table, growing it or dropping the longest unused
+RoutingTableImpl.10	ServicesPilotConfig	glue	makes the routing table larger by eight entries
+RoutingTableImpl.6	ServicesPilotConfig	fixed	at start all networks are asked for, up to three times until a router answers; Drongo waited for the next announcement, `Endpoint::attach` now asks once (test a_network_no_router_has_told_of_is_asked_for_and_reached_at_once)
+RoutingTableImpl.35	ServicesPilotConfig	glue	whether some Ethernet still has no network number
+RoutingTableImpl.1	ServicesPilotConfig	match	looks a network up in the hashed table: `Table::get`
+RoutingTableImpl.22	ServicesPilotConfig	match	ageing: an Ethernet route not repeated for six passes of 25 seconds is dropped, also a far one unused for 90 seconds; `Table::expire` drops a route not repeated for 180 seconds (test a_route_is_lost_when_its_router_says_so_or_has_been_silent_for_three_minutes)
+RoutingTableImpl.4	ServicesPilotConfig	match	a response's networks: a better or equal router's news replaces a route when it is strictly shorter, from the same router, or the old one has missed three passes; all-ones and zero skipped: `Table::hear` (test a_longer_route_replaces_one_only_when_its_router_has_fallen_silent). Services keeps only the networks asked for, Drongo all it hears
+RoutingTableImpl.5	ServicesPilotConfig	glue	counts the clients that want a full table
+RoutingTableImpl.9	ServicesPilotConfig	glue	takes an entry out of the hashed table
+RoutingTableImpl.2	ServicesPilotConfig	fixed	a network not in the table was given up; its routers are now asked with a request for it, twice at most in Services and once by `Endpoint::find`, and the answer waited for (test a_network_no_router_has_told_of_is_asked_for_and_reached_at_once)
+RoutingTableImpl.34	ServicesPilotConfig	match	the wait of up to 2.5 seconds for the answer to a request; `Endpoint::find` waits `ROUTE_WAIT`, a quarter of a second, since a router on the same Ethernet answers at once
+RoutingTableImpl.30	ServicesPilotConfig	match	one network's entry: distance, router, times; an error when there is none: `Table::get`
+RoutingTableImpl.20	ServicesPilotConfig	match	takes a response only from another host, with a known source, that crossed no router; requests are not answered here: `Endpoint::receive` refuses its own and those with hops, and `rip::answer` replies to requests as INRImpl does
+RoutingTableImpl.31	ServicesPilotConfig	match	an answer to an own request is handed to whoever asked, a broadcast is learned at once: `Endpoint::receive` learns both under one lock
+RoutingTableImpl.26	ServicesPilotConfig	glue	the routing socket's receive procedure, which calls RoutingTableImpl.20
+RoutingTableImpl.23	ServicesPilotConfig	glue	the loop that takes each waiting packet to RoutingTableImpl.25, and throws them away at the end
+RoutingTableImpl.11	ServicesPilotConfig	match	the routing process: packets that wait for a route, and every 25 seconds the ageing; `Router::tick` and the `expire` in `Endpoint::receive` do the ageing
+RoutingTableImpl.25	ServicesPilotConfig	fixed	a packet for an unknown network waits while the network is asked for twice, then goes to the router found or is dropped; `Endpoint::send` sent it to the destination host's address, which nobody took; it now asks first with `find` (test a_network_no_router_has_told_of_is_asked_for_and_reached_at_once)
+RoutingTableImpl.21	ServicesPilotConfig	glue	starts the routing module: empty table, sockets and processes
+RoutingTableImpl.27	ServicesPilotConfig	glue	stops the routing module and empties the table
+RoutingTableImpl.15	ServicesPilotConfig	match	a packet for another network at a machine that is no router goes back as destinationUnreachable (1002B) unless it is its own; `Router::forward` reports the same, and `Router::report` builds it
+RoutingTableImpl.7	ServicesPilotConfig	glue	a driver was added: its network is entered or asked for
+RoutingTableImpl.13	ServicesPilotConfig	glue	ties the own network's entry to its driver
+RoutingTableImpl.29	ServicesPilotConfig	glue	the distance within which all networks are kept
+RoutingTableImpl.28	ServicesPilotConfig	match	the whole table for Show Routing Table: network, distance, driver and router, the own network first; `Router::routes` and `Endpoint::networks` give it
+RoutingTableImpl.0	ServicesPilotConfig	glue	sets up the routing table's lock and its times: a pass every 25 seconds, 2.5 seconds for an answer
+ChecksumsImpl.1	ServicesPilotConfig	match	the checksum over the words after it, as many as the length says rounded up to a word, put in the packet: `idp::build` with `xns_checksum`
+ChecksumsImpl.2	ServicesPilotConfig	match	a packet is right when its checksum is FFFFH or the sum agrees: `xns_checksum_ok` (test an_xns_packet_with_a_bad_checksum_or_length_is_dropped)
+ChecksumsImpl.4	ServicesPilotConfig	match	adds one hop and corrects the checksum in place by the rotated difference, unless it is FFFFH; `one_hop_on` in src/irs.rs sums the packet again, which gives the same word
+ChecksumsImpl.3	ServicesPilotConfig	match	the sum written out for machines without the instruction: add with end-around carry, rotate left one, and FFFFH becomes 0, as `xns_checksum` does
+ChecksumsImpl.0	ServicesPilotConfig	glue	the checksum module's empty main body
+SocketImpl.8	ServicesPilotConfig	match	sends from a socket: own address as source, and an unknown source network filled in; a packet to host 0 or socket 0 is not sent: `idp::reply` and `idp::build` with `Endpoint::send`
+SocketImpl.15	ServicesPilotConfig	match	sends to all machines: the local network's broadcast; `Endpoint::exchange` and `ask_routers` send to host ff.ff.ff.ff.ff.ff
+SocketImpl.10	ServicesPilotConfig	glue	waits for a socket's next packet, raising a time-out
+SocketImpl.4	ServicesPilotConfig	glue	the process that hands packets to the sockets that gave a procedure
+SocketImpl.24	ServicesPilotConfig	glue	the wait of the receiving process
+SocketImpl.16	ServicesPilotConfig	glue	takes a buffer for a packet of up to 576 bytes
+SocketImpl.21	ServicesPilotConfig	match	a packet's data is its length less 30: `Packet::parse`
+SocketImpl.12	ServicesPilotConfig	glue	a socket's buffer pool
+SocketImpl.2	ServicesPilotConfig	match	the address of a new socket: a fresh number for 0, else the well-known one: `Endpoint::open_socket`, and `Here` with a service's own socket number
+SocketImpl.6	ServicesPilotConfig	glue	a null socket's address
+SocketImpl.11	ServicesPilotConfig	glue	makes a socket that is read by its owner
+SocketImpl.3	ServicesPilotConfig	glue	sets how long a receive waits
+SocketImpl.9	ServicesPilotConfig	glue	makes a socket whose packets go to a procedure
+SocketImpl.1	ServicesPilotConfig	glue	counts sockets served by the shared receiving process
+SocketImpl.20	ServicesPilotConfig	glue	deletes a socket and wakes who waits on it
+SocketImpl.25	ServicesPilotConfig	glue	waits until a socket's last buffer has come back
+SocketImpl.13	ServicesPilotConfig	glue	a socket's address and how many packets wait
+SocketImpl.17	ServicesPilotConfig	match	turns a packet around: source becomes destination, and where the packet had been sent to all, this host becomes the source: `idp::reply`, which always writes `here.host`
+SocketImpl.22	ServicesPilotConfig	glue	sets the length in words
+SocketImpl.5	ServicesPilotConfig	match	the length field is the data's length and 30: `idp::build`
+SocketImpl.23	ServicesPilotConfig	glue	a socket's own address
+SocketImpl.7	ServicesPilotConfig	glue	sets the number of buffers a socket may hold
+SocketImpl.18	ServicesPilotConfig	glue	reads a packet's source address
+SocketImpl.19	ServicesPilotConfig	glue	reads a packet's destination address
+SocketImpl.14	ServicesPilotConfig	glue	writes a destination address into a packet
+SocketImpl.0	ServicesPilotConfig	glue	sets up the list of receiving sockets and their condition variables
+EchoServerImpl.1	ServicesPilotConfig	match	an Echo packet (type 2) with operation 1 goes back as operation 2 with source and destination exchanged; another type or operation is answered with Error Protocol 6: `xns_echo_or_time` (test an_xns_echo_request_comes_back_as_a_reply_with_its_data)
+EchoServerImpl.4	ServicesPilotConfig	match	opens the echo socket when the network starts, and the debugger's socket 27 where one is configured; Drongo answers on `XNS_ECHO_SOCKET` from `start_with_time_clock` on
+EchoServerImpl.3	ServicesPilotConfig	differs	the Mesa debugger's call-in, one word 17 to socket 27 ("SwatRequest"), stops the machine in its debugger; Drongo has no debugger to enter
+EchoServerImpl.6	ServicesPilotConfig	glue	closes the echo socket and the debugger's when the network stops
+EchoServerImpl.2	ServicesPilotConfig	fixed	a Sequenced Packet connection to the echo socket was not taken; `echo::Server` now sends each of its packets back, operation 1 turned into 2, subsequence type 0 (test a_connection_to_the_echo_socket_gets_each_of_its_packets_back)
+EchoServerImpl.5	ServicesPilotConfig	match	the packets and bytes echoed since start, kept as `EtherStats::echo` counts them and shown by Show Ethernet Statistics
+EchoServerImpl.0	ServicesPilotConfig	glue	clears the two echo counters and sets the debugger's socket number 27
+NetworkStreamMgr.10	ServicesPilotConfig	glue	a stream's two addresses
+NetworkStreamMgr.13	ServicesPilotConfig	glue	sets a stream's wait
+NetworkStreamMgr.4	ServicesPilotConfig	glue	the listening socket's procedure, queueing what comes
+NetworkStreamMgr.2	ServicesPilotConfig	glue	finds a connection's module from its stream
+NetworkStreamMgr.12	ServicesPilotConfig	fixed	which packets open a connection: neither end multicast, destination ID 0, source ID not 0, sequence 0, the system bit set, anything else answered with Error Protocol 6 or 5, one already known dropped: `Listener::receive` took one from or to a group address and now drops it, `spp::opens` has the rest (test a_connection_is_not_opened_with_a_group_of_machines)
+NetworkStreamMgr.14	ServicesPilotConfig	glue	the listener's wait for an opening packet
+NetworkStreamMgr.3	ServicesPilotConfig	glue	deletes a stream and its connection
+NetworkStreamMgr.8	ServicesPilotConfig	differs	takes the connection: the stream gets a fresh socket of its own and answers from there; `Connection::open` answers from the listening socket and tells connections apart by their ID, which both kinds of client take
+NetworkStreamMgr.1	ServicesPilotConfig	glue	makes the stream of a new connection, refusing a multicast address
+NetworkStreamMgr.6	ServicesPilotConfig	match	the closing: 254 sent, 255 awaited and answered with 255, a 254 that crosses it answered likewise: `Spp::close` queues `SST_END` and waits for either
+NetworkStreamMgr.5	ServicesPilotConfig	match	the answer to an end: 255 is sent and the other end's 255 waited for: `State::Closing` until `SST_END_REPLY` comes (test the_allocation_holds_back_data_and_a_close_is_answered)
+NetworkStreamMgr.11	ServicesPilotConfig	glue	makes a connection between given addresses and IDs
+NetworkStreamMgr.7	ServicesPilotConfig	glue	makes a listener on a socket
+NetworkStreamMgr.9	ServicesPilotConfig	match	a listener that goes away refuses the opening it had not taken with listenerReject (4); Drongo's listeners live as long as the server, and `Listener::receive` takes or refuses an opening at once
+NetworkStreamMgr.0	ServicesPilotConfig	glue	sets up the listeners' lock and the null address
+PacketStreamMgr.1	ServicesPilotConfig	glue	finds a connection's module
+PacketStreamMgr.8	ServicesPilotConfig	differs	switches checksums off for one connection, which no program of Services 11.2 needs and Drongo does not offer in `idp::build`
+PacketStreamMgr.6	ServicesPilotConfig	differs	switches checksums on for one connection; `idp::build` writes them always
+PacketStreamMgr.7	ServicesPilotConfig	differs	switches probes off for one connection; `Connection::tick` always probes
+PacketStreamMgr.16	ServicesPilotConfig	differs	switches probes on again for one connection, where `Connection::tick` never stops them
+PacketStreamMgr.9	ServicesPilotConfig	glue	a connection's packet stream record
+PacketStreamMgr.10	ServicesPilotConfig	glue	a connection's byte stream record
+PacketStreamMgr.18	ServicesPilotConfig	glue	installs a procedure told of each connection made or ended
+PacketStreamMgr.11	ServicesPilotConfig	match	whether a connection with this host, socket and source ID is there already, so a repeated opening makes no second one: `Listener::receive` looks for the same remote address and ID
+PacketStreamMgr.3	ServicesPilotConfig	glue	deletes a connection and its module
+PacketStreamMgr.4	ServicesPilotConfig	glue	takes a connection off the table
+PacketStreamMgr.5	ServicesPilotConfig	match	a connection ID never 0, one after the other: the listener's next ID in `Listener::receive`
+PacketStreamMgr.2	ServicesPilotConfig	match	enters a connection unless the most are open: `Listener::receive` with `MAX_CONNECTIONS`, 1024 where Services has 40
+PacketStreamMgr.12	ServicesPilotConfig	glue	enters a connection or raises "too many connections"
+PacketStreamMgr.13	ServicesPilotConfig	glue	makes a connection's module, the first kept for reuse
+PacketStreamMgr.17	ServicesPilotConfig	glue	takes back an entry that came to nothing
+PacketStreamMgr.14	ServicesPilotConfig	glue	the same for one with options, choosing a local address
+PacketStreamMgr.0	ServicesPilotConfig	glue	the table of connections, 40 at most
+PacketStreamMgr.15	ServicesPilotConfig	glue	a first connection ID from the clock
+PacketStreamMgr.19	ServicesPilotConfig	glue	sets the window a new connection asks for
+NetworkStreamImpl.51	ServicesPilotConfig	glue	sets a wait of the byte stream
+NetworkStreamImpl.24	ServicesPilotConfig	match	the driver is done with a packet: a refusal by it ends the connection, a system packet is freed, a data packet kept for its acknowledgement; `Connection` keeps `Pending` entries itself, and `PupNet::frame` reports nothing back
+NetworkStreamImpl.17	ServicesPilotConfig	differs	keeps packets that came ahead of a lost one, sixteen at most, and hands them on when the gap is filled; `Connection::receive` drops them and says what it has, and the other end sends them again: the same data in the same order
+NetworkStreamImpl.55	ServicesPilotConfig	match	puts a packet in its place in the window and moves on over those now in order; with the window empty this is the `seq == next_in` branch of `Connection::receive`
+NetworkStreamImpl.21	ServicesPilotConfig	match	a packet seen before is thrown away and acknowledged again: the duplicates branch of `Connection::receive`
+NetworkStreamImpl.29	ServicesPilotConfig	glue	takes the oldest unacknowledged packet off its queue
+NetworkStreamImpl.19	ServicesPilotConfig	match	the next packet in order, moving the allocation on, and an acknowledgement when half the window is used or it was asked for: `Connection::receive` acknowledges every packet with a window of 7 behind it
+NetworkStreamImpl.1	ServicesPilotConfig	match	a system packet: acknowledgement and allocation, asking for one back when it probes; `Connection::packet` with `SYSTEM` and `SEND_ACK`
+NetworkStreamImpl.8	ServicesPilotConfig	glue	sets how long a read waits
+NetworkStreamImpl.5	ServicesPilotConfig	match	a packet sent is kept until it is acknowledged, and the time that took is counted: the `queue` of `Connection`, whose head `receive` drops up to the acknowledged number; Drongo keeps no times
+NetworkStreamImpl.28	ServicesPilotConfig	match	an acknowledgement frees what comes before it and only a later allocation counts, limited to the packets this end keeps: `Connection::receive` with `before`; Drongo's queue is long enough for any allocation
+NetworkStreamImpl.38	ServicesPilotConfig	match	an Error Protocol packet: while opening, noSocket, no resources, a listener's refusal and 10001 end it; once open only noSocket does: `end_by` (test a_connection_opening_to_a_network_out_of_reach_ends_when_a_router_says_so)
+NetworkStreamImpl.4	ServicesPilotConfig	match	a connection that has failed keeps the first reason and wakes everyone: `State::Closed` and `silent` in src/xns/spp.rs, `Error::Lost` or `Error::NoAnswer` in the client's `refused` and `pump`
+NetworkStreamImpl.33	ServicesPilotConfig	differs	a packet on an open connection: other end's socket and both IDs must agree, its number within the window; one with just one ID right gets an acknowledgement; `Connection::receive` ignores a wrong ID instead, since two ends of this kind would answer each other without end
+NetworkStreamImpl.14	ServicesPilotConfig	match	the receiving process: from the other end's host only, type 5 and at least 42 bytes, an error to NetworkStreamImpl.38, any other type answered with Error Protocol 5; the client's `take` and the listener's `receive`
+NetworkStreamImpl.11	ServicesPilotConfig	fixed	the resending process: what is not acknowledged goes again after the estimated time, 30 times at most; a quiet connection is probed after 5 seconds (2 more for each router) and fails after 8 probes without a word; Drongo ended a quiet connection by a fixed limit however alive its other end was, `Connection::tick` now probes (test a_quiet_workstation_is_probed_and_given_up_when_it_answers_none)
+NetworkStreamImpl.26	ServicesPilotConfig	match	the last fields before sending: the next number expected and the allocation, afresh in every packet, resent ones too: `Connection::packet`
+NetworkStreamImpl.20	ServicesPilotConfig	glue	the quick way to the driver when the other end is on the same Ethernet
+NetworkStreamImpl.2	ServicesPilotConfig	glue	gives a buffer back
+NetworkStreamImpl.32	ServicesPilotConfig	match	an attention packet's byte is handed over at once and once only, and the packet also stays in the sequence: `Connection::receive` gives it to `Client::attention` as its turn comes, which in Drongo is at once since nothing waits in between
+NetworkStreamImpl.30	ServicesPilotConfig	glue	waits for an attention byte
+NetworkStreamImpl.39	ServicesPilotConfig	glue	both ends' addresses
+NetworkStreamImpl.6	ServicesPilotConfig	glue	an empty output buffer, or the failure when the connection has ended
+NetworkStreamImpl.34	ServicesPilotConfig	glue	the most bytes a packet of this connection takes
+NetworkStreamImpl.43	ServicesPilotConfig	glue	the present wait of a read
+NetworkStreamImpl.18	ServicesPilotConfig	match	sends a data packet once the allocation has room, taking the next sequence number: `Connection::transmit` up to `alloc` (test the_allocation_holds_back_data_and_a_close_is_answered)
+NetworkStreamImpl.54	ServicesPilotConfig	differs	the wait for room in the allocation; an attention may go two packets beyond it; `Connection::transmit` holds an attention to the allocation too, which every receiver takes
+NetworkStreamImpl.37	ServicesPilotConfig	glue	sets the most bytes in a packet
+NetworkStreamImpl.15	ServicesPilotConfig	differs	a congestion notice doubles the pause between packets and quiet time shortens it again; no such notice is sent on an Ethernet or by Drongo's router, and `transmit` has no pause
+NetworkStreamImpl.13	ServicesPilotConfig	match	fills a packet in: type 5, the other end's address and both connection IDs: `Connection::packet`
+NetworkStreamImpl.12	ServicesPilotConfig	glue	takes one byte from the input
+NetworkStreamImpl.22	ServicesPilotConfig	glue	the byte stream's read: takes bytes until the block is full or the message, subsequence or attention changes
+NetworkStreamImpl.42	ServicesPilotConfig	glue	reads one word as two bytes
+NetworkStreamImpl.23	ServicesPilotConfig	glue	the byte stream's write, cut into packets
+NetworkStreamImpl.9	ServicesPilotConfig	match	ends a message, an empty packet when no bytes are left: `queue` makes one empty piece of empty data
+NetworkStreamImpl.10	ServicesPilotConfig	glue	puts one byte into the output buffer
+NetworkStreamImpl.45	ServicesPilotConfig	glue	writes one word as two bytes
+NetworkStreamImpl.7	ServicesPilotConfig	match	sends the bytes gathered so far with subsequence type and end-of-message bit: `Connection::queue`, the last piece carrying `EOM`
+NetworkStreamImpl.47	ServicesPilotConfig	match	a new subsequence type sends what is gathered under the old one, and announces itself with an empty packet when none followed: each `Out` of `Connection::queue` carries its own type
+NetworkStreamImpl.48	ServicesPilotConfig	match	an attention goes as a packet of one byte with the attention bit, after what was gathered: `Out::attention` turned into `ATTENTION` by `queue`
+NetworkStreamImpl.46	ServicesPilotConfig	glue	the byte stream's wait for attention
+NetworkStreamImpl.0	ServicesPilotConfig	glue	the connection module's main body: locks, conditions and empty queues
+NetworkStreamImpl.3	ServicesPilotConfig	glue	a pass through the lock, so that whoever holds it is done
+NetworkStreamImpl.27	ServicesPilotConfig	glue	frees a queue of buffers
+NetworkStreamImpl.36	ServicesPilotConfig	match	the packet that completes the opening gives the other end's ID, and its socket when it answers from another: the client's `take` sets `theirs` and `remote.socket` from it (test data_is_answered_acknowledged_and_resent_until_acknowledged for the listener's side)
+NetworkStreamImpl.25	ServicesPilotConfig	glue	fills in the record of the packet stream's procedures
+NetworkStreamImpl.44	ServicesPilotConfig	glue	makes a connection to a given address and waits for it to open
+NetworkStreamImpl.31	ServicesPilotConfig	match	opening: the first packet is a system packet that asks for an acknowledgement, repeated until the other end answers or the time is over (at least 4 seconds): `Spp::connect` for a caller, `Connection::open` for a listener
+NetworkStreamImpl.41	ServicesPilotConfig	glue	stops the connection's processes and frees its socket
+NetworkStreamImpl.53	ServicesPilotConfig	glue	takes the byte stream down and frees its two buffers
+NetworkStreamImpl.52	ServicesPilotConfig	glue	fills in the byte stream's procedures
+NetworkStreamImpl.35	ServicesPilotConfig	glue	makes a connection from an opening packet with options
+NetworkStreamImpl.16	ServicesPilotConfig	glue	whether the connection is open, a glitch when it never was
+NetworkStreamImpl.50	ServicesPilotConfig	glue	marks the connection suspended or open
+NetworkStreamImpl.49	ServicesPilotConfig	glue	a wait of the byte stream read back
+NetworkStreamImpl.40	ServicesPilotConfig	glue	the present output subsequence type
+NewNetworkStreamImpl.3	ServicesPilotConfig	glue	deletes such a stream
+NewNetworkStreamImpl.2	ServicesPilotConfig	match	a connection's times by distance: first resend after 500 ms on the same network and 6 seconds beyond, between 200 ms and 24 seconds later, 30 tries, a probe after 5 seconds and 2 for each router; Drongo resends after `RESEND`, one second, and probes after `PROBE`, 5 seconds, which lie within
+NewNetworkStreamImpl.9	ServicesPilotConfig	glue	fills in a connection's state for one without
+NewNetworkStreamImpl.0	ServicesPilotConfig	glue	the size of a connection's data from the largest buffer
+NewNetworkStreamImpl.6	ServicesPilotConfig	differs	an opening with class bit 8 in its connection control starts the exchange of options, one without it opens as before; `Connection::open` passes the bit over and answers without it, on which the caller goes on without options
+NewNetworkStreamImpl.1	ServicesPilotConfig	glue	makes the stream of a connection with options
+NewNetworkStreamImpl.4	ServicesPilotConfig	glue	makes a connection with options to an address
+NewNetworkStreamImpl.5	ServicesPilotConfig	match	the listener for connections with options takes the same openings as NetworkStreamMgr.12: `Listener::receive` with `spp::opens`
+NewNetworkStreamImpl.10	ServicesPilotConfig	glue	the wait for an opening packet
+NewNetworkStreamImpl.7	ServicesPilotConfig	glue	gives up an opening that was waiting
+NewNetworkStreamImpl.8	ServicesPilotConfig	glue	fills in a connection's state for the exchange of options
+NewNetworkStreamImpl.12	ServicesPilotConfig	differs	the eight options offered or answered, each number and value; `Connection::packet` offers none
+NewNetworkStreamImpl.11	ServicesPilotConfig	differs	puts the options agreed on into effect: packet size, window, times; with none agreed Drongo's `MAX_DATA` of 534 bytes and `WINDOW` of 7 hold
+NewNetworkStreamImpl.16	ServicesPilotConfig	differs	the opening packet with the class bits and, for 4, the options behind the header; the packet `Spp::connect` sends has neither
+NewNetworkStreamImpl.13	ServicesPilotConfig	glue	the options in an opening packet as an array
+NewNetworkStreamImpl.14	ServicesPilotConfig	differs	packets larger than 576 bytes when both ends agree; Drongo sends 576 at most, `idp::MAX_PACKET`
+NewNetworkStreamImpl.15	ServicesPilotConfig	differs	the opening's exchange: with bit 4 an answer carries options, and an answer without bit 4 or 8 ends the exchange and the connection is open; an answer of `Connection::open` is of that kind
+PacketExchangeImpl.1	ServicesPilotConfig	glue	takes a buffer for a request
+PacketExchangeImpl.2	ServicesPilotConfig	glue	makes an exchange handle with its socket and first ID
+PacketExchangeImpl.13	ServicesPilotConfig	glue	deletes an exchange handle
+PacketExchangeImpl.15	ServicesPilotConfig	glue	makes a replier's handle on a well-known socket
+PacketExchangeImpl.3	ServicesPilotConfig	differs	how often a request is repeated: the whole wait divided by one try's; `Endpoint::exchange` sends a request twice, 250 ms apart, within the caller's wait
+PacketExchangeImpl.10	ServicesPilotConfig	glue	a requester's handle with a fresh address
+PacketExchangeImpl.9	ServicesPilotConfig	glue	a request buffer of the largest size
+PacketExchangeImpl.4	ServicesPilotConfig	glue	a glitch: a completion nobody waits for
+PacketExchangeImpl.5	ServicesPilotConfig	glue	wakes the sender when the driver is done with its buffer
+PacketExchangeImpl.11	ServicesPilotConfig	glue	frees a received request's handle
+PacketExchangeImpl.12	ServicesPilotConfig	match	writes an answer: type 4, the request's ID, the client type, the data, at most 540 bytes: `idp::build` with `idp::PEX`; what Drongo answers this way is far shorter
+PacketExchangeImpl.6	ServicesPilotConfig	match	an answer goes back from the socket the request came to: `idp::reply`
+PacketExchangeImpl.14	ServicesPilotConfig	match	a request: ID one more than the last, client type, data up to the limit, then PacketExchangeImpl.8, and an answer too long for the caller's block an error; `Endpoint::exchange` takes an answer of any length
+PacketExchangeImpl.8	ServicesPilotConfig	match	the requester: an answer counts when source host, exchange ID and client type agree (any source after a broadcast), an error ends it (noSocket, listener, unreachable), after the last try it gives up: `Endpoint::exchange` (test a_no_socket_error_ends_a_connection_and_an_exchange_at_once)
+PacketExchangeImpl.16	ServicesPilotConfig	match	takes a request apart: data, ID, client type and who sent it, an error when it is longer than the block: `Packet::parse` and `Reader` in `Xns::receive`
+PacketExchangeImpl.7	ServicesPilotConfig	match	the replier's receive: another packet type is answered with Error Protocol 5 (invalidPacketType), another client type is passed over: the Packet Exchange sockets in `Xns::receive` with `error::INVALID_PACKET_TYPE`
+PacketExchangeImpl.0	ServicesPilotConfig	glue	sets the data limit of 540 bytes for a while and the 2 seconds of a wait
+SubCourierImpl.0	ServicesPilotConfig	glue	loads the rest of Courier (CourierImplM's code) when a system switch asks for it
+CourierImplU.0	ServicesPilotConfig	glue	the client module's empty main body
+CourierImplU.4	ServicesPilotConfig	match	a call: version pair on a new connection, message type 0, transaction, program, version, procedure, arguments, end of message, then the caller's bulk transfer and the answer: `Courier::open` and `Courier::call`
+CourierImplU.2	ServicesPilotConfig	match	the other end's version pair must have 3 in it: `Courier::call` with `Versions::Awaited`
+CourierImplU.1	ServicesPilotConfig	match	an abort raises the remote error with its number and arguments: `Reply::Abort`
+CourierImplU.5	ServicesPilotConfig	glue	reads the abort's arguments through the caller's description
+CourierImplU.3	ServicesPilotConfig	match	a rejection's reason, with the lowest and highest version for reason 1: `Reply::Reject` with `args`
+CourierImplS.0	ServicesPilotConfig	glue	the server module's empty main body
+CourierImplS.3	ServicesPilotConfig	match	an attention while Courier waits for a call has no meaning and is taken off: `Session::attention` outside a stream
+CourierImplS.4	ServicesPilotConfig	match	a session's life: versions both ways and an end when 3 is not among the client's, then call after call without a time limit; a message that is no call is passed over: `Session::data` (test versions_without_ours_get_our_pair_and_the_connection_ends)
+CourierImplS.6	ServicesPilotConfig	match	a program takes its arguments, invalidArguments when they end too soon or break a bound, and may use the stream afterwards, 60 seconds a wait: `Reader` errors become `Reject::InvalidArguments`, and bulk data follows in `Phase::Receiving`
+CourierImplS.5	ServicesPilotConfig	match	a program's results: message type 2, transaction, results, end of message; an attention left over by the bulk data is taken off first, and an end meanwhile ends the session: `answer` with `Outcome::Return`
+CourierImplS.1	ServicesPilotConfig	match	a rejection: message type 1, transaction, then 0 no such program, 1 no such version with the lowest and highest, 2 no such procedure, 3 invalid arguments: `answer` with `Reject`
+CourierImplS.2	ServicesPilotConfig	match	an abort: message type 3, transaction, error number, arguments, end of message: `answer` with `Outcome::Abort`
+CourierImplC.13	ServicesPilotConfig	differs	skips to the end of a message and tells whether there was more in it than the program took, which Services counts as an error in the arguments or results; `Session::data` takes a message whole and `Reader` leaves what is over, so a later client that adds a word is still served
+CourierImplC.3	ServicesPilotConfig	match	bytes from the stream, an error when the message ends too soon: `Reader::take` with `Malformed`
+CourierImplC.8	ServicesPilotConfig	match	the own address with Courier's socket 5: `crate::xns::courier_at` for others and `Endpoint::here` for this one
+CourierImplC.2	ServicesPilotConfig	match	bytes to the stream, without an end of message: `Writer::bytes`, and `Out::eom` only at a message's end
+CourierImplC.11	ServicesPilotConfig	glue	reads through a description from any stream
+CourierImplC.9	ServicesPilotConfig	match	reads arguments or results in the order their description names them: each program reads with `Reader`
+CourierImplC.21	ServicesPilotConfig	glue	reading: the record's place in memory
+CourierImplC.22	ServicesPilotConfig	match	reading a LONG: the high word first, as `Reader::long` does
+CourierImplC.23	ServicesPilotConfig	match	reading an array of words, as they are: `Reader::take`
+CourierImplC.24	ServicesPilotConfig	glue	reading: words skipped because another note reads them
+CourierImplC.51	ServicesPilotConfig	match	reading a STRING: length, bytes and the pad byte of an odd one: `Reader::string`
+CourierImplC.26	ServicesPilotConfig	match	reading a SEQUENCE: its count first, an invalid argument when over the bound: `Reader::count` with the most allowed
+CourierImplC.27	ServicesPilotConfig	match	reading a CHOICE: its number first, an invalid argument when over the last: every program matches the word and answers `Reject::InvalidArguments` for the rest
+CourierImplC.28	ServicesPilotConfig	glue	reading: a part with a description of its own
+CourierImplC.29	ServicesPilotConfig	glue	reading: checks that such a part lies in its record
+CourierImplC.30	ServicesPilotConfig	glue	reading: a part reached by a pointer
+CourierImplC.31	ServicesPilotConfig	glue	reading: takes a node for it
+CourierImplC.32	ServicesPilotConfig	match	reading single words: `Reader::word`
+CourierImplC.33	ServicesPilotConfig	glue	reading: words between the notes of a description
+CourierImplC.14	ServicesPilotConfig	glue	frees what a description points to
+CourierImplC.16	ServicesPilotConfig	glue	freeing: the record itself
+CourierImplC.17	ServicesPilotConfig	glue	freeing: nothing for a long number
+CourierImplC.18	ServicesPilotConfig	glue	freeing: nothing for words
+CourierImplC.19	ServicesPilotConfig	glue	freeing: a string
+CourierImplC.20	ServicesPilotConfig	glue	freeing: an array, put on the list
+CourierImplC.34	ServicesPilotConfig	glue	freeing: nothing for a choice
+CourierImplC.35	ServicesPilotConfig	glue	freeing: a part with a description of its own
+CourierImplC.36	ServicesPilotConfig	glue	freeing: that part's place
+CourierImplC.37	ServicesPilotConfig	glue	freeing: what a pointer leads to
+CourierImplC.25	ServicesPilotConfig	glue	freeing: a pointer's node
+CourierImplC.15	ServicesPilotConfig	glue	freeing: nothing for an unnoted part
+CourierImplC.1	ServicesPilotConfig	glue	the next free slot in a list of disjoint pieces still to read
+CourierImplC.6	ServicesPilotConfig	glue	empties the list
+CourierImplC.5	ServicesPilotConfig	glue	takes the last slot off that list
+CourierImplC.7	ServicesPilotConfig	glue	deletes a session from its own process
+CourierImplC.4	ServicesPilotConfig	glue	whether an address lies within a piece
+CourierImplC.12	ServicesPilotConfig	glue	writes through a description to any stream
+CourierImplC.10	ServicesPilotConfig	match	writes them in the same order: each program writes with `Writer`
+CourierImplC.38	ServicesPilotConfig	glue	writing: the record's place in memory
+CourierImplC.39	ServicesPilotConfig	match	writing a LONG, high word first: `Writer::long`
+CourierImplC.40	ServicesPilotConfig	match	writing words as they are: `Writer::plain`
+CourierImplC.41	ServicesPilotConfig	glue	writing: words skipped because another note writes them
+CourierImplC.42	ServicesPilotConfig	match	writing a STRING: length in bytes, the bytes, and a zero byte when they are odd: `Writer::string`
+CourierImplC.43	ServicesPilotConfig	match	writing a SEQUENCE: count and elements, refusing one over its bound: `Writer::words`, whose callers keep the bounds
+CourierImplC.44	ServicesPilotConfig	match	writing a CHOICE: its number, then the arm: `Writer::word` followed by the arm in each program
+CourierImplC.45	ServicesPilotConfig	glue	writing: a part with a description of its own
+CourierImplC.46	ServicesPilotConfig	glue	writing: checks that such a part lies in its record
+CourierImplC.47	ServicesPilotConfig	glue	writing: a part reached by a pointer
+CourierImplC.48	ServicesPilotConfig	glue	writing: that part's place
+CourierImplC.49	ServicesPilotConfig	match	writing single words: `Writer::word`
+CourierImplC.50	ServicesPilotConfig	glue	writing: words between the notes of a description
+CourierImplC.0	ServicesPilotConfig	glue	clears Courier's counters
+CourierImplM.2	ServicesPilotConfig	glue	takes a session off the list
+CourierImplM.8	ServicesPilotConfig	match	closes a session's connection: `Courier::close` and `Phase::Ended`
+CourierImplM.28	ServicesPilotConfig	glue	marks a session closed under the lock
+CourierImplM.4	ServicesPilotConfig	glue	the process that closes idle connections
+CourierImplM.27	ServicesPilotConfig	glue	finds an idle connection whose time is over or that the other end closed
+CourierImplM.6	ServicesPilotConfig	glue	a session's record, an idle one to the same host taken again
+CourierImplM.20	ServicesPilotConfig	differs	counts a connection on, refused over 25; `Listener::receive` takes 1024
+CourierImplM.10	ServicesPilotConfig	glue	frees a session
+CourierImplM.21	ServicesPilotConfig	glue	a page for reading ahead, five kept
+CourierImplM.22	ServicesPilotConfig	glue	gives such a page back
+CourierImplM.11	ServicesPilotConfig	glue	the client's handle for a remote machine
+CourierImplM.14	ServicesPilotConfig	glue	deletes a client's handle, an error while a call is under way
+CourierImplM.24	ServicesPilotConfig	glue	the next transaction number from the clock, never 0
+CourierImplM.16	ServicesPilotConfig	glue	frees a handle for the next call
+CourierImplM.5	ServicesPilotConfig	differs	a finished call's connection is kept 15 seconds for the next call to the same machine; `Courier::close` ends it when its user is done, and a run of calls uses one session
+CourierImplM.18	ServicesPilotConfig	glue	hands the connection of a finished call to its caller
+CourierImplM.23	ServicesPilotConfig	glue	sets how a handle's connections are made
+CourierImplM.3	ServicesPilotConfig	glue	starts Courier's listener process
+CourierImplM.19	ServicesPilotConfig	match	looks a call's program and version up: found, no such program, or another version with the lowest and highest there is over all exports: `Programs::answer` with `Reject::NoSuchProgram` and `Reject::NoSuchVersion`
+CourierImplM.7	ServicesPilotConfig	glue	makes Courier's zone and starts its process
+CourierImplM.15	ServicesPilotConfig	glue	takes Courier down after the last export
+CourierImplM.0	ServicesPilotConfig	glue	Courier's settings: 25 connections, an idle one kept 15 seconds, 90 seconds to open
+CourierImplM.9	ServicesPilotConfig	glue	the addresses of a session's two ends
+CourierImplM.17	ServicesPilotConfig	glue	finds a session by its two addresses
+CourierImplM.12	ServicesPilotConfig	match	the list of exported programs, number, lowest and highest version and name, which Network Management's procedure 5 gives out: `Xns::exported`
+CourierImplM.13	ServicesPilotConfig	glue	exports a program, an error for one exported already
+CourierImplM.25	ServicesPilotConfig	glue	frees the list CourierImplM.12 made
+CourierImplM.29	ServicesPilotConfig	glue	describes that list for freeing
+CourierImplM.1	ServicesPilotConfig	glue	counts a connection off
+CourierImplM.26	ServicesPilotConfig	glue	takes an exported program back
+CourierImplF.12	ServicesPilotConfig	glue	fills in the filter's procedures
+CourierImplF.2	ServicesPilotConfig	match	the stream a program reads its bulk data from ends with the end of message, and a changed subsequence type ends it too: `Session::data`, where `finish_bulk` tells the program which of the two it was
+CourierImplF.10	ServicesPilotConfig	glue	keeps bytes read too far for the next reader
+CourierImplF.3	ServicesPilotConfig	glue	passes a single byte's read on
+CourierImplF.4	ServicesPilotConfig	glue	passes a single byte's write on
+CourierImplF.5	ServicesPilotConfig	glue	passes a block's write on
+CourierImplF.6	ServicesPilotConfig	glue	passes an attention on
+CourierImplF.1	ServicesPilotConfig	glue	passes "send now" on to the connection
+CourierImplF.8	ServicesPilotConfig	match	a program may not set subsequence type 0, Courier's own, on its bulk stream: every `Out` with bulk data has `SST_BULK`
+CourierImplF.9	ServicesPilotConfig	glue	passes a wait on
+CourierImplF.11	ServicesPilotConfig	glue	gives those bytes out first
+CourierImplF.7	ServicesPilotConfig	glue	passes the wait for an attention on
+CourierImplF.0	ServicesPilotConfig	glue	the filter module's empty main body
+CourierImplN.6	ServicesPilotConfig	match	the end of a session: the closing of NetworkStreamMgr.6, or its answer when the other end closed first, for up to 10 seconds: `Spp::close` and the `SST_END` branch of `Connection::receive`
+CourierImplN.2	ServicesPilotConfig	match	the longer wait for a distant machine, so much for each router; Drongo's `CONNECT` is 10 seconds for all, longer than Services gives two routers
+CourierImplN.1	ServicesPilotConfig	glue	wraps a connection so that Courier can count and watch it
+CourierImplN.9	ServicesPilotConfig	glue	the wrapper's read
+CourierImplN.3	ServicesPilotConfig	glue	the wrapper's write
+CourierImplN.8	ServicesPilotConfig	glue	the wrapper's subsequence type
+CourierImplN.7	ServicesPilotConfig	glue	the wrapper's "send now"
+CourierImplN.10	ServicesPilotConfig	match	opens a connection to socket 5 of the machine, within the time for its distance, "too many connections" when there are 25: `Courier::open` with `Spp::connect`
+CourierImplN.4	ServicesPilotConfig	glue	the wrapper's wait for an attention
+CourierImplN.5	ServicesPilotConfig	glue	the wrapper's attention
+CourierImplN.11	ServicesPilotConfig	match	the listener on socket 5, a new session for each opening: `Listener::receive` in `Xns::spp`; with 25 connections Services refuses the opening with listenerReject, Drongo at 1024 with `RESOURCE_LIMITS`
+CourierImplN.0	ServicesPilotConfig	glue	chooses between connections with and without options by a system switch
 XStreamImpl.4	ServicesPilotConfig	glue	puts a pending transfer at the head of the list
 XStreamImpl.6	ServicesPilotConfig	match	runs an immediate transfer with the caller's procedure and closes it afterwards: `Outcome::ReceiveBulk` and `ReturnWithBulk`
 XStreamImpl.2	ServicesPilotConfig	differs	a call to another network waits 20 seconds and two for each hop; Drongo's client has fixed limits instead
@@ -1906,163 +1906,163 @@ XStreamImpl.26	ServicesPilotConfig	differs	exports BulkDataTransfer, program 0 v
 XStreamImpl.25	ServicesPilotConfig	differs	withdraws program 0 at shutdown, which Drongo never exported
 XStreamImpl.0	ServicesPilotConfig	glue	main body: an empty list with its monitor, a machine-wide counter for identifiers and the time it started
 XStreamImpl.15	ServicesPilotConfig	match	a stream's end-of-block mark goes on to the connection: the sending `Phase` marks the last packet
-ExpeditedCourierImpl.1	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.6	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.18	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.2	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.13	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.21	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.3	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.24	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.20	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.15	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.22	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.26	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.23	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.19	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.7	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.5	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.30	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.9	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.17	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.4	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.27	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.28	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.29	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.14	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.0	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.11	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.16	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.8	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.12	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.25	ServicesPilotConfig	todo	
-ExpeditedCourierImpl.10	ServicesPilotConfig	todo	
-PacketTimerImpl.0	ServicesPilotConfig	todo	
-PacketTimerImpl.2	ServicesPilotConfig	todo	
-PacketTimerImpl.6	ServicesPilotConfig	todo	
-PacketTimerImpl.10	ServicesPilotConfig	todo	
-PacketTimerImpl.9	ServicesPilotConfig	todo	
-PacketTimerImpl.4	ServicesPilotConfig	todo	
-PacketTimerImpl.5	ServicesPilotConfig	todo	
-PacketTimerImpl.8	ServicesPilotConfig	todo	
-PacketTimerImpl.3	ServicesPilotConfig	todo	
-PacketTimerImpl.1	ServicesPilotConfig	todo	
-PacketTimerImpl.7	ServicesPilotConfig	todo	
-NSDataStreamImpl.37	ServicesPilotConfig	todo	
-NSDataStreamImpl.33	ServicesPilotConfig	todo	
-NSDataStreamImpl.34	ServicesPilotConfig	todo	
-NSDataStreamImpl.29	ServicesPilotConfig	todo	
-NSDataStreamImpl.36	ServicesPilotConfig	todo	
-NSDataStreamImpl.41	ServicesPilotConfig	todo	
-NSDataStreamImpl.26	ServicesPilotConfig	todo	
-NSDataStreamImpl.13	ServicesPilotConfig	todo	
-NSDataStreamImpl.23	ServicesPilotConfig	todo	
-NSDataStreamImpl.9	ServicesPilotConfig	todo	
-NSDataStreamImpl.45	ServicesPilotConfig	todo	
-NSDataStreamImpl.50	ServicesPilotConfig	todo	
-NSDataStreamImpl.43	ServicesPilotConfig	todo	
-NSDataStreamImpl.1	ServicesPilotConfig	todo	
-NSDataStreamImpl.3	ServicesPilotConfig	todo	
-NSDataStreamImpl.15	ServicesPilotConfig	todo	
-NSDataStreamImpl.17	ServicesPilotConfig	todo	
-NSDataStreamImpl.46	ServicesPilotConfig	todo	
-NSDataStreamImpl.7	ServicesPilotConfig	todo	
-NSDataStreamImpl.10	ServicesPilotConfig	todo	
-NSDataStreamImpl.38	ServicesPilotConfig	todo	
-NSDataStreamImpl.11	ServicesPilotConfig	todo	
-NSDataStreamImpl.35	ServicesPilotConfig	todo	
-NSDataStreamImpl.27	ServicesPilotConfig	todo	
-NSDataStreamImpl.21	ServicesPilotConfig	todo	
-NSDataStreamImpl.8	ServicesPilotConfig	todo	
-NSDataStreamImpl.20	ServicesPilotConfig	todo	
-NSDataStreamImpl.40	ServicesPilotConfig	todo	
-NSDataStreamImpl.5	ServicesPilotConfig	todo	
-NSDataStreamImpl.31	ServicesPilotConfig	todo	
-NSDataStreamImpl.39	ServicesPilotConfig	todo	
-NSDataStreamImpl.22	ServicesPilotConfig	todo	
-NSDataStreamImpl.24	ServicesPilotConfig	todo	
-NSDataStreamImpl.14	ServicesPilotConfig	todo	
-NSDataStreamImpl.0	ServicesPilotConfig	todo	
-NSDataStreamImpl.19	ServicesPilotConfig	todo	
-NSDataStreamImpl.25	ServicesPilotConfig	todo	
-NSDataStreamImpl.48	ServicesPilotConfig	todo	
-NSDataStreamImpl.44	ServicesPilotConfig	todo	
-NSDataStreamImpl.30	ServicesPilotConfig	todo	
-NSDataStreamImpl.51	ServicesPilotConfig	todo	
-NSDataStreamImpl.49	ServicesPilotConfig	todo	
-NSDataStreamImpl.16	ServicesPilotConfig	todo	
-NSDataStreamImpl.47	ServicesPilotConfig	todo	
-NSDataStreamImpl.42	ServicesPilotConfig	todo	
-NSDataStreamImpl.2	ServicesPilotConfig	todo	
-NSDataStreamImpl.18	ServicesPilotConfig	todo	
-NSDataStreamImpl.6	ServicesPilotConfig	todo	
-NSDataStreamImpl.12	ServicesPilotConfig	todo	
-NSDataStreamImpl.4	ServicesPilotConfig	todo	
-NSDataStreamImpl.28	ServicesPilotConfig	todo	
-NSDataStreamImpl.32	ServicesPilotConfig	todo	
-StreamCoupleImpl.0	ServicesPilotConfig	todo	
-StreamCoupleImpl.10	ServicesPilotConfig	todo	
-StreamCoupleImpl.6	ServicesPilotConfig	todo	
-StreamCoupleImpl.9	ServicesPilotConfig	todo	
-StreamCoupleImpl.4	ServicesPilotConfig	todo	
-StreamCoupleImpl.8	ServicesPilotConfig	todo	
-StreamCoupleImpl.7	ServicesPilotConfig	todo	
-StreamCoupleImpl.5	ServicesPilotConfig	todo	
-StreamCoupleImpl.1	ServicesPilotConfig	todo	
-StreamCoupleImpl.3	ServicesPilotConfig	todo	
-StreamCoupleImpl.2	ServicesPilotConfig	todo	
-NetworkBindingServer.6	ServicesPilotConfig	todo	
-NetworkBindingServer.13	ServicesPilotConfig	todo	
-NetworkBindingServer.5	ServicesPilotConfig	todo	
-NetworkBindingServer.14	ServicesPilotConfig	todo	
-NetworkBindingServer.3	ServicesPilotConfig	todo	
-NetworkBindingServer.1	ServicesPilotConfig	todo	
-NetworkBindingServer.7	ServicesPilotConfig	todo	
-NetworkBindingServer.4	ServicesPilotConfig	todo	
-NetworkBindingServer.9	ServicesPilotConfig	todo	
-NetworkBindingServer.2	ServicesPilotConfig	todo	
-NetworkBindingServer.8	ServicesPilotConfig	todo	
-NetworkBindingServer.0	ServicesPilotConfig	todo	
-NetworkBindingServer.10	ServicesPilotConfig	todo	
-NetworkBindingServer.11	ServicesPilotConfig	todo	
-NetworkBindingServer.12	ServicesPilotConfig	todo	
-NetworkBindingClient.8	ServicesPilotConfig	todo	
-NetworkBindingClient.20	ServicesPilotConfig	todo	
-NetworkBindingClient.9	ServicesPilotConfig	todo	
-NetworkBindingClient.3	ServicesPilotConfig	todo	
-NetworkBindingClient.35	ServicesPilotConfig	todo	
-NetworkBindingClient.16	ServicesPilotConfig	todo	
-NetworkBindingClient.32	ServicesPilotConfig	todo	
-NetworkBindingClient.6	ServicesPilotConfig	todo	
-NetworkBindingClient.24	ServicesPilotConfig	todo	
-NetworkBindingClient.17	ServicesPilotConfig	todo	
-NetworkBindingClient.25	ServicesPilotConfig	todo	
-NetworkBindingClient.26	ServicesPilotConfig	todo	
-NetworkBindingClient.27	ServicesPilotConfig	todo	
-NetworkBindingClient.1	ServicesPilotConfig	todo	
-NetworkBindingClient.2	ServicesPilotConfig	todo	
-NetworkBindingClient.22	ServicesPilotConfig	todo	
-NetworkBindingClient.5	ServicesPilotConfig	todo	
-NetworkBindingClient.14	ServicesPilotConfig	todo	
-NetworkBindingClient.29	ServicesPilotConfig	todo	
-NetworkBindingClient.21	ServicesPilotConfig	todo	
-NetworkBindingClient.19	ServicesPilotConfig	todo	
-NetworkBindingClient.7	ServicesPilotConfig	todo	
-NetworkBindingClient.4	ServicesPilotConfig	todo	
-NetworkBindingClient.36	ServicesPilotConfig	todo	
-NetworkBindingClient.28	ServicesPilotConfig	todo	
-NetworkBindingClient.10	ServicesPilotConfig	todo	
-NetworkBindingClient.18	ServicesPilotConfig	todo	
-NetworkBindingClient.23	ServicesPilotConfig	todo	
-NetworkBindingClient.15	ServicesPilotConfig	todo	
-NetworkBindingClient.13	ServicesPilotConfig	todo	
-NetworkBindingClient.11	ServicesPilotConfig	todo	
-NetworkBindingClient.30	ServicesPilotConfig	todo	
-NetworkBindingClient.31	ServicesPilotConfig	todo	
-NetworkBindingClient.12	ServicesPilotConfig	todo	
-NetworkBindingClient.33	ServicesPilotConfig	todo	
-NetworkBindingClient.34	ServicesPilotConfig	todo	
-NetworkBindingClient.0	ServicesPilotConfig	todo	
+ExpeditedCourierImpl.1	ServicesPilotConfig	match	the head of an expedited message: version pair, message type 0 with transaction, program, version and procedure, or another type with its transaction: `courier::expedited` reads and writes these words in this order
+ExpeditedCourierImpl.6	ServicesPilotConfig	glue	writes a message head through Courier's description of it
+ExpeditedCourierImpl.18	ServicesPilotConfig	glue	reads arguments or results through the caller's description
+ExpeditedCourierImpl.2	ServicesPilotConfig	match	writes a whole request behind the Packet Exchange header, version pair [3, 3] and transaction 0: the search in src/xns/client/clearinghouse.rs writes the same and sends it with `Endpoint::exchange`
+ExpeditedCourierImpl.13	ServicesPilotConfig	match	a call to one machine, repeated by the estimate of its distance: `Endpoint::exchange` to one address
+ExpeditedCourierImpl.21	ServicesPilotConfig	match	an answer's head read: returns give results, a rejection or abort its own kind: `answer` writes them so, and the search in src/xns/client/clearinghouse.rs reads a return and passes over the rest
+ExpeditedCourierImpl.3	ServicesPilotConfig	match	sends a request to the broadcast host of each network in a list, one after the other: `Endpoint::exchange` with one `Addr` for each network
+ExpeditedCourierImpl.24	ServicesPilotConfig	glue	notes that the ring's buffer was sent
+ExpeditedCourierImpl.20	ServicesPilotConfig	glue	the same wait in the ring
+ExpeditedCourierImpl.15	ServicesPilotConfig	match	a call to a list of addresses, each asked in turn and all answers taken: `Endpoint::exchange` takes a list of `Addr`
+ExpeditedCourierImpl.22	ServicesPilotConfig	glue	cleans up a call to a list
+ExpeditedCourierImpl.26	ServicesPilotConfig	glue	the sending process of a list call
+ExpeditedCourierImpl.23	ServicesPilotConfig	glue	notes that the list call's buffer was sent
+ExpeditedCourierImpl.19	ServicesPilotConfig	glue	waits until the driver has sent the buffer
+ExpeditedCourierImpl.7	ServicesPilotConfig	match	the server: client type 2, a version range with 3 in it and a call, else dropped without an answer; the answer carries [3, 3] and the request's exchange ID: `courier::expedited`
+ExpeditedCourierImpl.5	ServicesPilotConfig	match	finds the exported program and version for a request, the listener's own first; without one a broadcast stays unanswered: `courier::expedited`, where `leaves_to_others` says so and `Dispatch::call` finds the program
+ExpeditedCourierImpl.30	ServicesPilotConfig	match	a program number and version range against one export: `versions` in the programs' own `call` and `Exported::low` and `high`
+ExpeditedCourierImpl.9	ServicesPilotConfig	match	the expanding ring: the own network, then those one router away, and so on up to the distance asked for: `Endpoint::networks` lists them nearest first for the search in src/xns/client/clearinghouse.rs
+ExpeditedCourierImpl.17	ServicesPilotConfig	match	a broadcast on the own network alone: `Endpoint::exchange` to the broadcast host of `Endpoint::here`
+ExpeditedCourierImpl.4	ServicesPilotConfig	match	a call to many: answers collected until the time is over or the caller has enough, each with its sender: `Endpoint::exchange` keeps every station's first answer
+ExpeditedCourierImpl.27	ServicesPilotConfig	glue	the sending process of a ring call, one priority lower
+ExpeditedCourierImpl.28	ServicesPilotConfig	glue	cleans up a ring call
+ExpeditedCourierImpl.29	ServicesPilotConfig	differs	widens the ring by two routers when nothing has come; `Endpoint::exchange` is given all networks within the distance at once
+ExpeditedCourierImpl.14	ServicesPilotConfig	match	a broadcast call on the networks within a distance, by way of ExpeditedCourierImpl.4: `Endpoint::exchange` over `Endpoint::networks`
+ExpeditedCourierImpl.0	ServicesPilotConfig	glue	sets the module's lock, a wait unit of 250 ms and the version pairs [2, 3] and [3, 3]
+ExpeditedCourierImpl.11	ServicesPilotConfig	glue	the words a message head takes, 20
+ExpeditedCourierImpl.16	ServicesPilotConfig	glue	exports programs for expedited calls on a socket, served by two processes
+ExpeditedCourierImpl.8	ServicesPilotConfig	glue	makes a replier for a socket, with the module's own zone
+ExpeditedCourierImpl.12	ServicesPilotConfig	glue	takes back an exported program and stops its two processes
+ExpeditedCourierImpl.25	ServicesPilotConfig	glue	takes a socket's exports off the list and frees them
+ExpeditedCourierImpl.10	ServicesPilotConfig	glue	deletes a replier, and the zone with the last
+PacketTimerImpl.0	ServicesPilotConfig	glue	sets up the table of round-trip times with 10 seconds before a kept requester is given back
+PacketTimerImpl.2	ServicesPilotConfig	differs	first estimates of an answer's time by distance, 512 ms and 2048 more for each router; `Endpoint::exchange` waits the time its caller sets, whatever the distance
+PacketTimerImpl.6	ServicesPilotConfig	match	a request sent up to a given number of times, with a new ID each time, taking an answer to any of them: `Endpoint::exchange` sends the same ID twice, which the other end answers alike
+PacketTimerImpl.10	ServicesPilotConfig	glue	frees the buffers of a call when it is broken off
+PacketTimerImpl.9	ServicesPilotConfig	glue	a new exchange ID from the clock, always eight further
+PacketTimerImpl.4	ServicesPilotConfig	glue	puts the requester back for the next call
+PacketTimerImpl.5	ServicesPilotConfig	differs	the running estimate, seven parts old and one part three times the new, between 200 ms and 30 s; Drongo keeps none, its `ASK_AGAIN` is 250 ms
+PacketTimerImpl.8	ServicesPilotConfig	glue	a requester with the estimate as its wait
+PacketTimerImpl.3	ServicesPilotConfig	glue	takes the kept requester and the estimate for a distance
+PacketTimerImpl.1	ServicesPilotConfig	glue	the process that gives the kept requester back after 10 idle seconds
+PacketTimerImpl.7	ServicesPilotConfig	glue	the present estimate for a distance
+NSDataStreamImpl.37	ServicesPilotConfig	glue	a program's read on a data stream
+NSDataStreamImpl.33	ServicesPilotConfig	glue	a program's write on a data stream
+NSDataStreamImpl.34	ServicesPilotConfig	glue	finds a wrapper by its stream
+NSDataStreamImpl.29	ServicesPilotConfig	glue	deletes the wrapper of a stream
+NSDataStreamImpl.36	ServicesPilotConfig	glue	makes a wrapper
+NSDataStreamImpl.41	ServicesPilotConfig	match	between a call's arguments and its results the data must have gone: a transfer that never began is given up first: `Session` answers a call only when `Phase::Receiving` or `Phase::Sending` has ended
+NSDataStreamImpl.26	ServicesPilotConfig	glue	finds the partner of a call's connection after the call
+NSDataStreamImpl.13	ServicesPilotConfig	glue	waits until a stream's transfer is over
+NSDataStreamImpl.23	ServicesPilotConfig	glue	the next number for a pair of streams
+NSDataStreamImpl.9	ServicesPilotConfig	glue	makes a stream record
+NSDataStreamImpl.45	ServicesPilotConfig	match	the descriptor in a call: a CHOICE null 0, immediate 1, passive 2 and active 3, the last two with network, host and identifier: `Reader::bulk`
+NSDataStreamImpl.50	ServicesPilotConfig	match	runs a source with a program that takes data: null gives none, immediate reads the connection: `Phase::Receiving` or an empty transfer at once
+NSDataStreamImpl.43	ServicesPilotConfig	match	runs a sink with a program that gives data: null leaves nothing sent, immediate uses the connection: `Bulk` with its kinds, and `give_bulk`
+NSDataStreamImpl.1	ServicesPilotConfig	glue	joins a stream to its transport when it is first used
+NSDataStreamImpl.3	ServicesPilotConfig	match	gives a transfer up: `Session::attention` and the abort branch of `send_piece` do what the other end sees
+NSDataStreamImpl.15	ServicesPilotConfig	match	the sender gives up by an attention with byte 1 and subsequence type 0's next message, the receiver by the attention alone: `Session::data` ends a transfer when Courier's subsequence type comes before the end of message (test a_source_that_goes_back_to_courier_before_the_end_aborts_its_transfer_and_the_call_is_heard)
+NSDataStreamImpl.17	ServicesPilotConfig	glue	two streams joined in one machine
+NSDataStreamImpl.46	ServicesPilotConfig	glue	gives an own stream a descriptor for a call
+NSDataStreamImpl.7	ServicesPilotConfig	glue	frees an entry of the list
+NSDataStreamImpl.10	ServicesPilotConfig	glue	makes an entry of the list
+NSDataStreamImpl.38	ServicesPilotConfig	glue	finds the transport for a stream: joined in this machine, or the call's connection
+NSDataStreamImpl.11	ServicesPilotConfig	match	the partner of a data stream gives up: an attention with byte 1 to the sender, a change of subsequence type to the receiver; `Session::attention` and `Session::data` take both as `Aborted`
+NSDataStreamImpl.35	ServicesPilotConfig	glue	waits for a byte stream's attention
+NSDataStreamImpl.27	ServicesPilotConfig	glue	waits for an attention of the transport
+NSDataStreamImpl.21	ServicesPilotConfig	glue	chooses the read or the write procedure for a stream's direction
+NSDataStreamImpl.8	ServicesPilotConfig	glue	takes an entry off the list with its partner's link to it
+NSDataStreamImpl.20	ServicesPilotConfig	glue	takes the attention that waits before a transfer
+NSDataStreamImpl.40	ServicesPilotConfig	glue	starts the wait for an attention when none runs
+NSDataStreamImpl.5	ServicesPilotConfig	glue	a wait that ran out: tried again, or the stream given up when the other end gave it up
+NSDataStreamImpl.31	ServicesPilotConfig	glue	notes that the attention process is no longer waited for
+NSDataStreamImpl.39	ServicesPilotConfig	match	the last word of a sender: the end of message, or after an attention nothing more: `send_piece` and `Session::attention`
+NSDataStreamImpl.22	ServicesPilotConfig	glue	waits until the attention process has ended
+NSDataStreamImpl.24	ServicesPilotConfig	match	the end of a stream by its owner: a sender that wrote all sends the end of message, one that did not gives up: `send_piece` sets `eom` with the last piece
+NSDataStreamImpl.14	ServicesPilotConfig	match	the end of a stream read only in part: the rest is read and thrown away up to the end of message, or it is given up with an attention: `Session::finish_bulk` for the server, and a program of Drongo always takes a transfer whole
+NSDataStreamImpl.0	ServicesPilotConfig	glue	sets up the list of data streams and the version pairs of their Courier description
+NSDataStreamImpl.19	ServicesPilotConfig	glue	gives a stream up and deletes it
+NSDataStreamImpl.25	ServicesPilotConfig	match	copies one stream to another, 512 bytes at a time, up to the end: `FileSource::read_piece` and `Spool` move the data in pieces
+NSDataStreamImpl.48	ServicesPilotConfig	glue	joins a stream before its first use
+NSDataStreamImpl.44	ServicesPilotConfig	match	cancels a descriptor that came in a call without using it: a call refused before its data is taken leaves `Phase::Open`, and `Session::data` passes the data over
+NSDataStreamImpl.30	ServicesPilotConfig	glue	registers a descriptor that came in a call, or finds its partner in this machine
+NSDataStreamImpl.51	ServicesPilotConfig	glue	frees a list entry whose partner never came
+NSDataStreamImpl.49	ServicesPilotConfig	match	a call's source, taken in the same way: `Reader::bulk`, then `Finish::outcome` or `SpoolFinish::outcome`
+NSDataStreamImpl.16	ServicesPilotConfig	match	the immediate sink or source of a call uses the call's own connection, with subsequence type 1 for the data: `SST_BULK` in `Session`
+NSDataStreamImpl.47	ServicesPilotConfig	match	a call's sink: null gives none, immediate the stream, and passive or active raise an error: `Reader::bulk` with `Bulk`, whose third-party kinds the programs refuse
+NSDataStreamImpl.42	ServicesPilotConfig	glue	sets a stream's wait
+NSDataStreamImpl.2	ServicesPilotConfig	glue	raises "aborted" for the program that reads or writes
+NSDataStreamImpl.18	ServicesPilotConfig	glue	notes that an attention came and wakes the process that waits
+NSDataStreamImpl.6	ServicesPilotConfig	glue	marks a stream aborted and raises it
+NSDataStreamImpl.12	ServicesPilotConfig	glue	the process that waits for the other end's attention
+NSDataStreamImpl.4	ServicesPilotConfig	glue	ends a stream after an attention or an end that came early
+NSDataStreamImpl.28	ServicesPilotConfig	glue	sets a stream's direction
+NSDataStreamImpl.32	ServicesPilotConfig	glue	makes the two joined streams by way of StreamCoupleImpl
+StreamCoupleImpl.0	ServicesPilotConfig	glue	sets the lock of the coupled streams
+StreamCoupleImpl.10	ServicesPilotConfig	glue	makes the two halves
+StreamCoupleImpl.6	ServicesPilotConfig	glue	the reading half's read
+StreamCoupleImpl.9	ServicesPilotConfig	glue	the writing half's write
+StreamCoupleImpl.4	ServicesPilotConfig	glue	a new subsequence type for the other half
+StreamCoupleImpl.8	ServicesPilotConfig	glue	leaves an attention for the other half
+StreamCoupleImpl.7	ServicesPilotConfig	glue	takes an attention once
+StreamCoupleImpl.5	ServicesPilotConfig	glue	deletes one half, and both with the second
+StreamCoupleImpl.1	ServicesPilotConfig	glue	finds a stream's other half, a glitch without one
+StreamCoupleImpl.3	ServicesPilotConfig	glue	the wait for the other half's attention
+StreamCoupleImpl.2	ServicesPilotConfig	glue	hands a block to the reading half and waits until it is taken
+NetworkBindingServer.6	ServicesPilotConfig	glue	the process that runs an exporter's test and then answers
+NetworkBindingServer.13	ServicesPilotConfig	glue	writes what an exporter's test returns behind the host
+NetworkBindingServer.5	ServicesPilotConfig	glue	gives an exporter's test the words after the request's fixed part
+NetworkBindingServer.14	ServicesPilotConfig	glue	describes the test's words to Courier's reader
+NetworkBindingServer.3	ServicesPilotConfig	fixed	the answer: [3, 3, return, 0], this host and, in version 2, the exporter's words with their count; nothing answered before `binding::answer` (test a_machine_answers_a_search_for_any_machine_or_a_program_it_exports)
+NetworkBindingServer.1	ServicesPilotConfig	fixed	a request sent to this machine alone that does not fit is answered [3, 3, abort, 0, 1], one sent to all is not: `binding::answer` (test a_machine_answers_a_search_for_any_machine_or_a_program_it_exports)
+NetworkBindingServer.7	ServicesPilotConfig	fixed	whether this host lies within the first and the last of the hosts named, compared word by word from the first: `fits` compares the same six bytes in order (test a_machine_answers_a_search_for_any_machine_or_a_program_it_exports)
+NetworkBindingServer.4	ServicesPilotConfig	differs	drops a repeat of a request still being worked on, since an exporter's test runs in a process of its own; `binding::answer` is done before the next packet is read
+NetworkBindingServer.9	ServicesPilotConfig	fixed	which requests count: client type 3, protocol 3, call, transaction 0, program 1503, version 1 or 2, procedure 1, this host not among those named, the program exported or 0: `fits` (test a_machine_answers_a_search_for_any_machine_or_a_program_it_exports)
+NetworkBindingServer.2	ServicesPilotConfig	glue	takes a finished request off the list of those being worked on
+NetworkBindingServer.8	ServicesPilotConfig	differs	registers a test under a number for a program; Drongo's programs register none, so `fits` answers only requests with test 0
+NetworkBindingServer.0	ServicesPilotConfig	glue	sets up the binding server's lock, own host and empty list
+NetworkBindingServer.10	ServicesPilotConfig	glue	takes a registered test back
+NetworkBindingServer.11	ServicesPilotConfig	glue	the first registration, that of the plain test 0
+NetworkBindingServer.12	ServicesPilotConfig	glue	the last one taken back
+NetworkBindingClient.8	ServicesPilotConfig	glue	hands the hosts found to the caller's procedure
+NetworkBindingClient.20	ServicesPilotConfig	glue	counts the words the caller's procedure took
+NetworkBindingClient.9	ServicesPilotConfig	glue	adds an answer to the list, making it longer by thirty
+NetworkBindingClient.3	ServicesPilotConfig	match	reads an answer: the host, and in version 2 the exporter's words after their count, as `binding::answer` writes them
+NetworkBindingClient.35	ServicesPilotConfig	glue	describes the words of an answer
+NetworkBindingClient.16	ServicesPilotConfig	glue	asks ring after ring until a machine is found
+NetworkBindingClient.32	ServicesPilotConfig	glue	keeps the better of two machines found
+NetworkBindingClient.6	ServicesPilotConfig	glue	finds all machines of a network, sorted
+NetworkBindingClient.24	ServicesPilotConfig	glue	cleans up the search of a network
+NetworkBindingClient.17	ServicesPilotConfig	glue	finds the nearest machine and stops at the first answer
+NetworkBindingClient.25	ServicesPilotConfig	glue	the request for the nearest machine was sent
+NetworkBindingClient.26	ServicesPilotConfig	glue	waits for that
+NetworkBindingClient.27	ServicesPilotConfig	glue	waits for an answer to that request
+NetworkBindingClient.1	ServicesPilotConfig	glue	the wait for answers: 1 second and 2 for each router
+NetworkBindingClient.2	ServicesPilotConfig	match	a request to one machine or to all of a network: Packet Exchange client type 3, program 1503 and the hosts, program, version and test in the order `binding::answer` reads them; Drongo asks nobody this way, since its programs find each other by the Clearinghouse
+NetworkBindingClient.22	ServicesPilotConfig	glue	describes the test's words for the request
+NetworkBindingClient.5	ServicesPilotConfig	match	which answers count: the request's exchange ID, [3, 3], type 2 and transaction 0, all of which `binding::answer` sends
+NetworkBindingClient.14	ServicesPilotConfig	glue	finds the first machine that answers on the networks around
+NetworkBindingClient.29	ServicesPilotConfig	glue	the request of the search by rings was sent
+NetworkBindingClient.21	ServicesPilotConfig	glue	waits until the driver has sent the request, in the search by rings
+NetworkBindingClient.19	ServicesPilotConfig	glue	a wait of a quarter second between requests
+NetworkBindingClient.7	ServicesPilotConfig	glue	how many hosts fit into one request, 80 at least
+NetworkBindingClient.4	ServicesPilotConfig	differs	halves the range of hosts when too many answers would come at once, and asks each half; an asker's work, and `binding::answer` answers for the half this server is in
+NetworkBindingClient.36	ServicesPilotConfig	glue	a request for half a range was sent
+NetworkBindingClient.28	ServicesPilotConfig	glue	asks one half three times at most
+NetworkBindingClient.10	ServicesPilotConfig	glue	merges the hosts just found into the list of those to leave out
+NetworkBindingClient.18	ServicesPilotConfig	match	asks one machine whether it exports a program, and takes the abort for no: the unicast case of `binding::answer`
+NetworkBindingClient.23	ServicesPilotConfig	glue	the request to one machine was sent
+NetworkBindingClient.15	ServicesPilotConfig	glue	chooses request version 1 or 2, both of which are answered
+NetworkBindingClient.13	ServicesPilotConfig	match	puts the hosts into the request in front of what follows them: the SEQUENCE OF host that `fits` reads as a range with exclusions
+NetworkBindingClient.11	ServicesPilotConfig	glue	sorts that list, as its reader expects
+NetworkBindingClient.30	ServicesPilotConfig	glue	compares two hosts of the list as unsigned words
+NetworkBindingClient.31	ServicesPilotConfig	glue	exchanges two hosts of the list
+NetworkBindingClient.12	ServicesPilotConfig	glue	sorts the answers
+NetworkBindingClient.33	ServicesPilotConfig	glue	compares two answers by host
+NetworkBindingClient.34	ServicesPilotConfig	glue	exchanges two answers
+NetworkBindingClient.0	ServicesPilotConfig	glue	sets up the binding client: its zone, own host and lock
 QuickSortImpl.1	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 QuickSortImpl.2	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 QuickSortImpl.0	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
@@ -2207,18 +2207,18 @@ SupervisorImpl.4	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files
 SupervisorImpl.1	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 SupervisorImpl.8	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 SupervisorImpl.2	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
-TimeImpl.0	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.3	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.9	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.2	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.5	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.4	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.8	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.6	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.11	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.10	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.7	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
-TimeImpl.1	ServicesPilotConfig	todo	module n/a: Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+TimeImpl.0	ServicesPilotConfig	glue	the time module's empty main body
+TimeImpl.3	ServicesPilotConfig	glue	a long division with its remainder
+TimeImpl.9	ServicesPilotConfig	glue	the present time from the machine's clock
+TimeImpl.2	ServicesPilotConfig	glue	takes the packed zone and daylight days apart
+TimeImpl.5	ServicesPilotConfig	match	a time into year, month, day, weekday, hour, minute and second, an hour further in daylight time: `DateTime::from_unix` of `Zone::local`
+TimeImpl.4	ServicesPilotConfig	match	daylight time lies between two such Sundays, or outside them south of the equator: `Zone::local` (test a_zones_local_time_counts_daylight_time_from_sunday_to_sunday)
+TimeImpl.8	ServicesPilotConfig	match	a date back into a time, an error for a day the month has not or a year before 1968: `xtime::parse`
+TimeImpl.6	ServicesPilotConfig	differs	Pilot's own text of a date, " 1-Jan-88  0:00:00" with blanks for leading zeroes; no Services program calls it, their texts come from XTimeImpl, which `date` in src/exec/format.rs follows
+TimeImpl.11	ServicesPilotConfig	glue	puts two digits into the text
+TimeImpl.10	ServicesPilotConfig	differs	the present time in Pilot's text; the present time shown by Services is XTimeImpl's, `local_date` in src/exec/format.rs
+TimeImpl.7	ServicesPilotConfig	differs	a zone's name behind that text, EST, NST, GMT or a sign and hours; Show Time gives the offset in words instead, as `show_time` does
+TimeImpl.1	ServicesPilotConfig	match	whether a moment lies before or after 2 o'clock on the Sunday on or before a day of the year: `sunday_by` with the two hours in `Zone::local`
 TTYPortChannel.0	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 TTYPortChannel.6	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 TTYPortChannel.5	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
@@ -2411,34 +2411,34 @@ RuntimeLoaderImpl.8	ServicesPilotConfig	glue	Pilot kernel: processes, memory, fi
 RuntimeLoaderImpl.6	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 RuntimeLoaderImpl.2	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
 RuntimeLoaderImpl.7	ServicesPilotConfig	glue	Pilot kernel: processes, memory, files, volumes, streams, loader
-Unformatter.0	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.4	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.6	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.7	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.3	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.5	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.1	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-Unformatter.2	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.0	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.4	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.5	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.6	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.10	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.11	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.7	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.8	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.9	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.20	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.21	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.22	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.12	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.13	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.14	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.15	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.16	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.17	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.18	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.19	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.1	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.3	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
-OthelloOpsImpl.2	ServicesPilotConfig	todo	module n/a: Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+Unformatter.0	ServicesPilotConfig	glue	the number reader's main body
+Unformatter.4	ServicesPilotConfig	match	a host number of three words, `*` for all machines: `Part::All` and `Part::value` of 48 bits
+Unformatter.6	ServicesPilotConfig	match	network, host and socket parted by "#" or ".": `place` (test a_place_is_typed_as_an_address_in_any_base_or_as_a_name)
+Unformatter.7	ServicesPilotConfig	glue	puts one character behind a part
+Unformatter.3	ServicesPilotConfig	match	a network number of two words: `Part::value` of 32 bits in `place`
+Unformatter.5	ServicesPilotConfig	match	a socket number of one word: `Part::value` of 16 bits
+Unformatter.1	ServicesPilotConfig	match	a number's base: a hyphen makes it decimal, a letter A to F or an H hexadecimal, both together an error, else what the caller says: `Part::of`, which also takes B and D as the last letter for octal and decimal as the Executive's reader does
+Unformatter.2	ServicesPilotConfig	match	the digits into one to three words, an error when a digit is left over: `Part::value` with its number of bits
+OthelloOpsImpl.0	ServicesPilotConfig	glue	the volume utilities' empty main body
+OthelloOpsImpl.4	ServicesPilotConfig	glue	turns boot switches as typed into their bits
+OthelloOpsImpl.5	ServicesPilotConfig	glue	erases a logical volume of the workstation's disk
+OthelloOpsImpl.6	ServicesPilotConfig	glue	the size of a disk
+OthelloOpsImpl.10	ServicesPilotConfig	glue	boots from a file of a volume, with switches
+OthelloOpsImpl.11	ServicesPilotConfig	match	takes the time from the network by OthelloOpsImpl.3 or by the driver alone, and gives zone and daylight days back with it, west or east as the answer says; `xns_echo_or_time` writes them from `Zone::parts`
+OthelloOpsImpl.7	ServicesPilotConfig	glue	whether the machine's clock has been set
+OthelloOpsImpl.8	ServicesPilotConfig	glue	makes a file bootable on its own
+OthelloOpsImpl.9	ServicesPilotConfig	glue	undoes that
+OthelloOpsImpl.20	ServicesPilotConfig	glue	sets the machine's clock
+OthelloOpsImpl.21	ServicesPilotConfig	glue	makes a file the logical volume's boot file
+OthelloOpsImpl.22	ServicesPilotConfig	glue	makes a file the physical volume's boot file
+OthelloOpsImpl.12	ServicesPilotConfig	glue	reads which file a logical volume boots from
+OthelloOpsImpl.13	ServicesPilotConfig	glue	reads which file a physical volume boots from
+OthelloOpsImpl.14	ServicesPilotConfig	glue	clears a logical volume's boot file
+OthelloOpsImpl.15	ServicesPilotConfig	glue	clears a physical volume's boot file
+OthelloOpsImpl.16	ServicesPilotConfig	glue	boots a volume with a boot file found by its kind
+OthelloOpsImpl.17	ServicesPilotConfig	glue	writes the end of a boot file's link into its first page
+OthelloOpsImpl.18	ServicesPilotConfig	glue	writes the default switches into a boot file
+OthelloOpsImpl.19	ServicesPilotConfig	glue	reads the default switches from it
+OthelloOpsImpl.1	ServicesPilotConfig	glue	the index of a boot file's kind, microcode, germ or program
+OthelloOpsImpl.3	ServicesPilotConfig	match	asks for the time: Packet Exchange to socket 8 of every machine, client type 1, version 2 and request 1, three times; the answer must be version 2 and response 2 and at least the words up to the daylight days, which `xns_echo_or_time` sends (test xns_time_v1_v2_responses)
+OthelloOpsImpl.2	ServicesPilotConfig	glue	maps the first page of a boot file to change it

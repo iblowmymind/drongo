@@ -71,4 +71,9 @@ impl Server {
     pub fn tick(&self, net: &PupNet) {
         self.0.tick(net);
     }
+
+    #[cfg(test)]
+    pub fn open(&self) -> usize {
+        self.0.open()
+    }
 }
