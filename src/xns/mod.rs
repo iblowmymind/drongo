@@ -585,7 +585,7 @@ impl Programs {
         }
         v.push(e(gap::PROGRAM, (2, 3), "GAP"));
         if self.executives.is_some() {
-            v.push(e(salient::PROGRAM, (salient::VERSION, salient::VERSION), "NSDevice"));
+            v.push(e(salient::PROGRAM, salient::VERSIONS, "NSDevice"));
         }
         if self.librarian.is_some() {
             v.push(e(librarian::PROGRAM, (librarian::VERSIONS[0], librarian::VERSIONS[1]), "Librarian"));

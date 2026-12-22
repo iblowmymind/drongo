@@ -1,4 +1,4 @@
-//! Services Environment Executives (Courier program 1420, version 2): the
+//! Services Environment Executives (Courier program 1420, versions 1 and 2): the
 //! Executive GlobalView's SE Executive shows as forms, with a button for
 //! each command and a window for its messages.  SDS 14's SE Core serves
 //! it for Clearinghouse, Mail and Print Services ("Salient" servers);
@@ -6,7 +6,8 @@
 //! the order of calls were watched between the two on a network
 //! (docs/COVERAGE.md, "Services Environment Executives").
 //!
-//! - 0 Connect [LONG (always 0), workstation: address] → [handle: LONG,
+//! - 0 Connect [caller: LONG (`Caller`; not in version 1), workstation:
+//!   address] → [handle: LONG,
 //!   service types: SEQUENCE OF STRING, their names: SEQUENCE OF Name,
 //!   server: Name, outcome]
 //! - 1 Create [handle, user: Name, password: SEQUENCE OF UNSPECIFIED,
@@ -30,25 +31,25 @@
 //! - 10 Verify [handle, results] → [item: LONG, STRING, LONG, outcome]
 //! - 12 CancelCommand [handle] → [outcome]
 //!
-//! What a command says goes the other way, as calls to program 1421 at
-//! the workstation: 1 SendMessage [handle, text: STRING, where: LONG] →
+//! What a command says goes the other way, as calls to the workstation's
+//! program for it (`Caller::program`): 1 SendMessage [handle, text: STRING, where: LONG] →
 //! [outcome].  The workstation finds the window by the handle Connect
 //! gave it and the address the call comes from.
 
 use super::client;
 use super::courier::{Later, Malformed, Outcome, Reader, Reject, Writer};
 use super::idp::Addr;
-use crate::chs::crypto::{ecb_decrypt, Block};
+use crate::chs::crypto::{cbcc_decrypt, Block};
 use crate::chs::Name;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::Arc;
 use std::time::Duration;
 
 pub const PROGRAM: u32 = 1420;
-pub const VERSION: u16 = 2;
-/// The workstation's side, which takes messages.
-pub const CLIENT_PROGRAM: u32 = 1421;
-pub const CLIENT_VERSION: u16 = 1;
+/// SDS 12 has the first only; SDS 14 both.
+pub const VERSIONS: (u16, u16) = (1, 2);
+/// The version of the program that takes messages, either one.
+const CLIENT_VERSION: u16 = 1;
 const SEND_MESSAGE: u16 = 1;
 /// SendMessage's outcome when the window has no room for a message, and
 /// how often and how soon it is tried again.
@@ -81,6 +82,36 @@ pub enum Rc {
 pub struct Offer {
     pub kind: String,
     pub name: Name,
+}
+
+/// Who shows an Executive, which says where its messages go.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Caller {
+    /// GlobalView's SE Executive.
+    GlobalView,
+    /// `setty`, SDS's own at a UNIX terminal, with `p2552.v1`.
+    Setty,
+    /// Someone who gets no messages.
+    Other,
+}
+
+impl Caller {
+    fn from_long(n: u32) -> Caller {
+        match n {
+            0 => Caller::GlobalView,
+            1 => Caller::Setty,
+            _ => Caller::Other,
+        }
+    }
+
+    /// The Courier program that takes messages.
+    fn program(self) -> Option<u32> {
+        match self {
+            Caller::GlobalView => Some(1421),
+            Caller::Setty => Some(2552),
+            Caller::Other => None,
+        }
+    }
 }
 
 /// A new Executive.
@@ -188,7 +219,7 @@ pub enum Pane {
 /// The server's Executives, as this protocol reaches them.
 pub trait Executives: Send + Sync {
     /// Open one for the workstation at `from`.
-    fn connect(&self, from: Addr) -> Result<Connected, Rc>;
+    fn connect(&self, from: Addr, caller: Caller) -> Result<Connected, Rc>;
     /// Ask Executive `handle` something; the answer comes when it is ready.
     fn ask(&self, from: Addr, handle: u32, ask: Ask) -> Result<Receiver<Told>, Rc>;
     fn destroy(&self, from: Addr, handle: u32) -> Rc;
@@ -197,20 +228,10 @@ pub trait Executives: Send + Sync {
 /// The key SE Core and the SE Executive both have for passwords.
 const PASSWORD_KEY: Block = [0x2f, 0xb0, 0x4c, 0x79, 0x1c, 0x20, 0x83, 0x80];
 
-/// The password in Create's words: a STRING encrypted in blocks, each
-/// combined with the block before it, clear and encrypted.
+/// The password in Create's words: a STRING encrypted as credentials are.
 pub fn password(words: &[u16]) -> Result<String, Malformed> {
     let sealed: Vec<u8> = words.iter().flat_map(|w| w.to_be_bytes()).collect();
-    let mut clear = Vec::with_capacity(sealed.len());
-    let mut chain: Block = [0; 8];
-    for block in sealed.chunks_exact(8) {
-        let c: Block = block.try_into().map_err(|_| Malformed)?;
-        let d = ecb_decrypt(&PASSWORD_KEY, c);
-        let p: Block = std::array::from_fn(|i| d[i] ^ chain[i]);
-        chain = std::array::from_fn(|i| p[i] ^ c[i]);
-        clear.extend_from_slice(&p);
-    }
-    Reader::new(&clear).string()
+    Reader::new(&cbcc_decrypt(&PASSWORD_KEY, &sealed).ok_or(Malformed)?).string()
 }
 
 fn read_filled(r: &mut Reader) -> Result<Filled, Malformed> {
@@ -395,39 +416,47 @@ fn when_told(call: For, asked: Result<Receiver<Told>, Rc>) -> Outcome {
 
 /// Answer a call from `from`.
 pub fn call(execs: &dyn Executives, from: Addr, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-    if version != VERSION {
-        return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
+    let (low, high) = VERSIONS;
+    if !(low..=high).contains(&version) {
+        return Outcome::Reject(Reject::NoSuchVersion { low, high });
     }
-    serve(execs, from, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+    let mut r = Reader::new(args);
+    if procedure == 0 {
+        // The address in the arguments is not used: messages go to the
+        // machine that calls, and to no other.
+        let caller = if version == 1 { Ok(0) } else { r.long() };
+        return caller.map_or(Outcome::Reject(Reject::InvalidArguments), |n| Outcome::Return(connected(execs.connect(from, Caller::from_long(n)))));
+    }
+    serve(execs, from, procedure, &mut r).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+}
+
+/// Connect's results.
+fn connected(c: Result<Connected, Rc>) -> Vec<u8> {
+    let mut w = Writer::default();
+    match c {
+        Ok(c) => {
+            w.long(c.handle);
+            strings(&mut w, c.services.iter().map(|s| s.kind.as_str()));
+            w.word(c.services.len() as u16);
+            for s in &c.services {
+                s.name.write(&mut w);
+            }
+            c.server.write(&mut w);
+            w.long(Rc::Normal as u32);
+        }
+        Err(rc) => {
+            w.long(0).word(0).word(0);
+            Name::default().write(&mut w);
+            w.long(rc as u32);
+        }
+    }
+    w.done()
 }
 
 fn serve(execs: &dyn Executives, from: Addr, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     let handle = r.long()?;
     let ask = |a: Ask| execs.ask(from, handle, a);
     Ok(match procedure {
-        // The address in the arguments is not used: messages go to the
-        // machine that calls, and to no other.
-        0 => {
-            let mut w = Writer::default();
-            match execs.connect(from) {
-                Ok(c) => {
-                    w.long(c.handle);
-                    strings(&mut w, c.services.iter().map(|s| s.kind.as_str()));
-                    w.word(c.services.len() as u16);
-                    for s in &c.services {
-                        s.name.write(&mut w);
-                    }
-                    c.server.write(&mut w);
-                    w.long(Rc::Normal as u32);
-                }
-                Err(rc) => {
-                    w.long(0).word(0).word(0);
-                    Name::default().write(&mut w);
-                    w.long(rc as u32);
-                }
-            }
-            Outcome::Return(w.done())
-        }
         1 => {
             let user = Name::read(r)?;
             // A password that can't be read is a wrong one.
@@ -451,23 +480,26 @@ fn serve(execs: &dyn Executives, from: Addr, procedure: u16, r: &mut Reader) -> 
     })
 }
 
-/// A line to the workstation's SE Executive, for one command's messages.
+/// A line to the workstation, for one command's messages.
 pub struct Messages {
     line: client::Courier,
+    program: u32,
     handle: u32,
 }
 
 impl Messages {
-    /// Call the SE Executive at `to` with the messages of `handle`.
-    pub fn open(ep: &Arc<client::Endpoint>, to: Addr, handle: u32) -> client::Result<Messages> {
+    /// Call `caller` at `to` with the messages of `handle`; None if it
+    /// takes none.
+    pub fn open(ep: &Arc<client::Endpoint>, to: Addr, caller: Caller, handle: u32) -> client::Result<Option<Messages>> {
+        let Some(program) = caller.program() else { return Ok(None) };
         let line = client::Courier::open(ep, Addr { socket: super::COURIER_SOCKET, ..to })?;
-        Ok(Messages { line, handle })
+        Ok(Some(Messages { line, program, handle }))
     }
 
     pub fn send(&mut self, text: &str, pane: Pane) -> client::Result<()> {
         let args = message(self.handle, text, pane);
         for _ in 0..FULL_TRIES {
-            match self.line.call(CLIENT_PROGRAM, CLIENT_VERSION, SEND_MESSAGE, &args, None)? {
+            match self.line.call(self.program, CLIENT_VERSION, SEND_MESSAGE, &args, None)? {
                 client::Reply::Return { results, .. } => match Reader::new(&results).long() {
                     Ok(0) => return Ok(()),
                     Ok(FULL) => std::thread::sleep(FULL_WAIT),

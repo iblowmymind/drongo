@@ -10,13 +10,44 @@ fn the_password_globalview_sends_is_read() {
     assert_eq!(password(&SEALED[..3]), Err(Malformed));
 }
 
+/// Rule: only the last block is also combined with the clear ones before
+/// it, which tells from the third block on (SDS 14's `DescryptPasswd` and
+/// `setty`'s `encrypt_passwd`).
+#[test]
+fn a_password_of_more_than_two_blocks_is_read() {
+    let long = "a password of thirty-one letters";
+    let sealed = crate::chs::crypto::cbcc_encrypt(&PASSWORD_KEY, &Writer::default().string(long).done());
+    let words: Vec<u16> = sealed.chunks(2).map(|w| u16::from_be_bytes([w[0], w[1]])).collect();
+    assert_eq!(password(&words).as_deref(), Ok(long));
+}
+
+/// Rule: Connect says who calls, and so where messages go; version 1,
+/// SDS 12's only one, does not say it.
+#[test]
+fn messages_go_to_the_program_of_whoever_connects() {
+    let from = Addr { net: [0, 0, 0, 1], host: [2, 0, 0xaa, 0, 0, 1], socket: 3000 };
+    let address = "0000 0001 0200 aa00 0001 0bb8";
+    let program = |version, args: &str| {
+        let s = Scripted::default();
+        assert!(matches!(call(&s, from, version, 0, &hex(args)), Outcome::Return(_)));
+        let caller = s.1.lock().unwrap().take();
+        caller.unwrap().program()
+    };
+    assert_eq!(program(1, address), Some(1421));
+    assert_eq!(program(2, &format!("0000 0000 {address}")), Some(1421));
+    assert_eq!(program(2, &format!("0000 0001 {address}")), Some(2552));
+    assert_eq!(program(2, &format!("0000 0002 {address}")), None);
+    assert_eq!(call(&Scripted::default(), from, 3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }));
+}
+
 /// Answers from a script; what is asked is kept.
 #[derive(Default)]
-pub(crate) struct Scripted(std::sync::Mutex<(Vec<Ask>, Vec<Told>)>);
+pub(crate) struct Scripted(std::sync::Mutex<(Vec<Ask>, Vec<Told>)>, std::sync::Mutex<Option<Caller>>);
 
 impl Executives for Scripted {
-    fn connect(&self, _: Addr) -> Result<Connected, Rc> {
+    fn connect(&self, _: Addr, caller: Caller) -> Result<Connected, Rc> {
         let server = Name::new("Drongo", "Drongo", "Xerox");
+        *self.1.lock().unwrap() = Some(caller);
         Ok(Connected { handle: 1, services: vec![Offer { kind: "Clearinghouse Service".into(), name: server.clone() }], server })
     }
 
@@ -36,9 +67,9 @@ impl Executives for Scripted {
 }
 
 fn answered(told: Told, procedure: u16, args: &[u8]) -> (Vec<Ask>, Vec<u8>) {
-    let s = Scripted(std::sync::Mutex::new((Vec::new(), vec![told])));
+    let s = Scripted(std::sync::Mutex::new((Vec::new(), vec![told])), Default::default());
     let from = Addr { net: [0, 0, 0, 1], host: [2, 0, 0xaa, 0, 0, 1], socket: 3000 };
-    let mut o = call(&s, from, VERSION, procedure, args);
+    let mut o = call(&s, from, 2, procedure, args);
     if let Outcome::Later(Later(poll)) = &mut o {
         o = poll().expect("the answer is there");
     }
@@ -81,7 +112,7 @@ fn a_page_of_a_form_is_laid_out_as_sds_lays_it_out() {
 fn an_executive_that_has_gone_is_said_to_have_timed_out() {
     let s = Scripted::default();
     let from = Addr { net: [0, 0, 0, 1], host: [2, 0, 0xaa, 0, 0, 1], socket: 3000 };
-    let Outcome::Later(Later(mut poll)) = call(&s, from, VERSION, 12, &[0; 4]) else { panic!("it waits") };
+    let Outcome::Later(Later(mut poll)) = call(&s, from, 2, 12, &[0; 4]) else { panic!("it waits") };
     assert_eq!(poll(), Some(Outcome::Return(vec![0, 0, 0, 4])));
 }
 

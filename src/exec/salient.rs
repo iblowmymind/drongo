@@ -23,7 +23,7 @@ use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::Server;
 use crate::xns::idp::Addr;
-use crate::xns::salient::{Ask, Connected, Filled, Item, Kind, Messages, Offer, Offered, Pane, Rc as Code, Told, Value};
+use crate::xns::salient::{Ask, Caller, Connected, Filled, Item, Kind, Messages, Offer, Offered, Pane, Rc as Code, Told, Value};
 use forms::Form;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -68,7 +68,7 @@ fn offers(server: &Server) -> Vec<Service> {
 }
 
 impl crate::xns::salient::Executives for Executives {
-    fn connect(&self, from: Addr) -> Result<Connected, Code> {
+    fn connect(&self, from: Addr, caller: Caller) -> Result<Connected, Code> {
         let server = self.0.upgrade().ok_or(Code::ServiceDown)?;
         server.remote_room().map_err(|_| Code::TooMany)?;
         let name = Name::parse(&server.name(), &Name::default());
@@ -81,7 +81,7 @@ impl crate::xns::salient::Executives for Executives {
         let (jobs, rx) = channel();
         let cancel = Arc::new(AtomicBool::new(false));
         server.salient.open.lock().unwrap_or_else(|p| p.into_inner()).insert(handle, Open { host: from.host, jobs, cancel: cancel.clone() });
-        let line = Line { server: Arc::downgrade(&server), to: from, handle };
+        let line = Line { server: Arc::downgrade(&server), to: from, caller, handle };
         let list = services.clone();
         std::thread::Builder::new()
             .name("form executive".into())
@@ -127,6 +127,7 @@ impl crate::xns::salient::Executives for Executives {
 struct Line {
     server: Weak<Server>,
     to: Addr,
+    caller: Caller,
     handle: u32,
 }
 
@@ -137,8 +138,8 @@ impl Line {
             return None;
         }
         let server = self.server.upgrade()?;
-        match Messages::open(&server.client, self.to, self.handle) {
-            Ok(m) => Some(m),
+        match Messages::open(&server.client, self.to, self.caller, self.handle) {
+            Ok(m) => m,
             Err(why) => {
                 server.log_failure("Executive", &format!("Messages can't be shown at {}: {why}.", place(self.to)));
                 None
@@ -373,7 +374,7 @@ fn typed_only(words: &str) -> bool {
 
 /// The first words of a service's buttons, in the order Xerox's servers
 /// have them; other words come after these.
-const GROUPS: [&str; 6] = ["Service", "Add", "Change", "Delete", "List", "Show"];
+const GROUPS: [&str; 9] = ["Service", "Add", "Begin", "Change", "Delete", "End", "List", "Reset", "Show"];
 
 /// The most commands the SE Executive's menus have room for under one
 /// first word: it stops, and GlobalView with it, at more

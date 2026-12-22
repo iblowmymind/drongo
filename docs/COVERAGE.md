@@ -996,7 +996,7 @@ Every Services 11.2 server runs `NetMgtServiceConfig` (ServicesBaseConfig, insid
 
 ### Services Environment Executives
 
-GlobalView's Service Executive window (`SE_Executive` in GVX 2.3.3) shows an Executive as forms: a button for each group of commands, a sheet for each command, a message pane and a Text window for what is listed. SDS 14 serves it over Courier program 1420 version 2 for Clearinghouse, Mail and Print Services; Services 11.2 does not have it. Layouts and values were read from `NSDeviceCourier` and `SE_Executive`, and watched between GVX and an SDS 14 server (`src/xns/salient.rs`).
+GlobalView's Service Executive window (`SE_Executive` in GVX 2.3.3) shows an Executive as forms: a button for each group of commands, a sheet for each command, a message pane and a Text window for what is listed. SDS serves it over Courier program 1420 for Clearinghouse, Mail and Print Services, SDS 14 in versions 1 and 2, SDS 12 in version 1; Services 11.2 does not have it. Layouts and values were read from `NSDeviceCourier` and `SE_Executive`, and watched between GVX and an SDS 14 server (`src/xns/salient.rs`).
 
 - Both Executives are served to everyone at once. One icon in GVX's Directory opens only one kind, and GVX picks it by the server's salientServer property (10066). The workaround "Advertise as Salient" on a workstation's Clearinghouse entry adds the property for that workstation alone. A *Blank Service Executive* icon from Basic Icons, with the server's name in its properties, opens the forms without it.
 - An SE Executive icon in the Directory cannot be opened there; GVX asks for it to be copied to the desktop.
@@ -1005,6 +1005,8 @@ GlobalView's Service Executive window (`SE_Executive` in GVX 2.3.3) shows an Exe
 - Enable and Disable are the server's first two commands: GVX has a button for them by number.
 - SendMessage (program 1421) carries the handle Connect returned; GVX finds the window by it and by the address the call comes from, and answers 9 when there is none and 27 when its queue is full. GVX takes messages while a call of its own is under way.
 - A processor number is eight bytes on the wire, the last two of them unused.
+- Version 2's Connect begins with who calls: 0 GlobalView, whose messages go to program 1421; 1 `setty`, SDS 14's own client at a UNIX terminal, whose messages go to program 2552 (`p2552.v1`); anyone else gets none. Version 1 does not say it and counts as 0. Read from `setty` and SE Core; GVX uses version 2 with 0, and nothing else has been seen calling.
+- The password is encrypted as credentials are (CBCC), with a key of SE Core's own (test `a_password_of_more_than_two_blocks_is_read`).
 - GVX's and SDS 14's Courier send their version pair with the first answer, not when the connection opens; Drongo's Courier client reads it then.
 - The [?] texts are Drongo's own, shorter than SDS 14's.
 - Not done: Print's forms as SDS 14 has them (the reference server stopped answering when asked for them outside GlobalView on Solaris); its commands ask their questions one at a time.

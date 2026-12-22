@@ -31,7 +31,7 @@ impl Desktop {
         let scope = crate::chs::Scope::Domain(user.organization.clone(), user.domain.clone());
         server.chs.set_acl(&scope, crate::chs::AccessList::Administrators, &user, true).unwrap();
         let x = Executives(Arc::downgrade(&server));
-        let c = x.connect(from()).unwrap();
+        let c = x.connect(from(), crate::xns::salient::Caller::GlobalView).unwrap();
         let me = Desktop { server, x, handle: c.handle };
         assert_eq!(me.ask(Ask::Commands), Told::Done(Code::BadCredentials), "nothing before Logon");
         assert_eq!(me.ask(Ask::Logon { user: user.clone(), password: "wrong".into() }), Told::Done(Code::BadCredentials));
@@ -235,7 +235,7 @@ fn add_mailboxes_takes_both_mail_services_from_the_form() {
     let far = d.name("Far");
     d.server.chs.create_object(&far).unwrap();
     d.server.chs.set_item(&far, MAIL_SERVICE, &crate::chs::string_item("Far mail")).unwrap();
-    let c = d.x.connect(from()).unwrap();
+    let c = d.x.connect(from(), crate::xns::salient::Caller::GlobalView).unwrap();
     let d = Desktop { handle: c.handle, ..d };
     d.ask(Ask::Logon { user: d.name(ADMIN), password: "fence".into() });
     d.ask(Ask::Service(c.services.iter().position(|s| s.kind == "Mail Service").unwrap()));
