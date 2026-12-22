@@ -12,7 +12,7 @@
 
 use super::super::Drawer;
 use super::Stopped;
-use crate::xns::filing::tree::{host_name, is_clutter, parse_sidecar, unescape, Meta, Sidecar, DIR_CONTENT, SIDECAR};
+use crate::xns::filing::tree::{host_name, is_clutter, name_of_host, parse_sidecar, Meta, Sidecar, DIR_CONTENT, SIDECAR};
 use flate2::{read::MultiGzDecoder, write::GzEncoder, Compression};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -295,7 +295,7 @@ impl Entry<'_> {
         let mut out = String::new();
         for (n, host) in self.path.iter().enumerate() {
             let meta = (n > 0).then(|| self.attributes.get(&self.path[..n].join("/")).and_then(|s| s.get(host))).flatten();
-            let name = meta.and_then(|m| m.name.clone()).or_else(|| unescape(host)).unwrap_or_else(|| host.as_bytes().to_vec());
+            let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| name_of_host(host));
             if n > 0 {
                 out.push('/');
             }

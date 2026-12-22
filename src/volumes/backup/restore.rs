@@ -5,7 +5,7 @@ use super::super::Volumes;
 use super::store::{self, each, Entry, Manifest, Next, Place};
 use super::{Progress, Stopped};
 use crate::store::Share;
-use crate::xns::filing::tree::{format_sidecar, host_name, parse_sidecar, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
+use crate::xns::filing::tree::{format_sidecar, host_name, name_of_host, parse_sidecar, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -161,7 +161,7 @@ impl<'a> Restore<'a> {
             meta.id = meta.id.filter(|id| self.ids.insert(*id));
         } else if self.existing == Existing::NewVersion {
             self.write_attributes()?;
-            let name = meta.name.clone().unwrap_or_else(|| host.as_bytes().to_vec());
+            let name = meta.name.clone().unwrap_or_else(|| name_of_host(&host));
             let (tree, node) = self.tree(dir, &parent);
             let version = tree.children(&node).iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(crate::xns::filing::tree::Child::version).max().unwrap_or(0).saturating_add(1);
             host = tree.new_host_name(&node, &name, version).ok_or_else(|| Stopped::Failed(format!("{key}: there are too many versions of it")))?;

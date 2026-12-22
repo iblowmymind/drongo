@@ -218,6 +218,13 @@ pub fn is_clutter(host: &str) -> bool {
     host.starts_with('.') || NAMES.iter().any(|n| n.eq_ignore_ascii_case(host))
 }
 
+/// The Xerox name of a host file that has none in its folder's sidecar,
+/// such as one copied in on the host: what `host_name` escaped is read
+/// back.  A name `host_name` would not have written is taken as it is.
+pub fn name_of_host(host: &str) -> Vec<u8> {
+    unescape(host).filter(|name| host_name(name) == host).unwrap_or_else(|| host.as_bytes().to_vec())
+}
+
 /// A host name for a Xerox name: characters a host file system may not
 /// take, and `%` itself, as `%XX`.
 pub fn host_name(name: &[u8]) -> String {
@@ -255,7 +262,7 @@ pub struct Child {
 
 impl Child {
     pub fn name(&self) -> Vec<u8> {
-        self.meta.name.clone().unwrap_or_else(|| self.host.as_bytes().to_vec())
+        self.meta.name.clone().unwrap_or_else(|| name_of_host(&self.host))
     }
     pub fn version(&self) -> u16 {
         self.meta.version.unwrap_or(1)
@@ -555,6 +562,15 @@ mod tests {
         assert_eq!(host_name(b"Thumbs.db"), "%54humbs.db", "a Xerox file named like host clutter is still listed");
         assert_eq!(host_name(b"desktop.ini"), "%64esktop.ini");
         assert!(!is_clutter(&host_name(b"Thumbs.db")));
+    }
+
+    #[test]
+    fn a_file_copied_in_on_the_host_is_listed_by_its_xerox_name() {
+        assert_eq!(name_of_host("ViewPoint%3A 6085.Dovescript"), b"ViewPoint: 6085.Dovescript");
+        assert_eq!(name_of_host("%E9t%E9"), [0xe9, b't', 0xe9]);
+        for own in ["Memo", "ViewPoint: 6085", "100% done", "50%41", "%+1", "caf\u{e9}"] {
+            assert_eq!(name_of_host(own), own.as_bytes());
+        }
     }
 
     /// Rule: what macOS, Windows and Linux leave in a folder is never a
