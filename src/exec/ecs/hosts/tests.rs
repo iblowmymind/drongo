@@ -5,7 +5,7 @@ use crate::chs::{property, Name};
 use crate::ecs::hosts::Family;
 use crate::prefix::Prefix;
 use crate::server::Server;
-use crate::xns::gap::{Gate, Keys, Refusal};
+use crate::xns::gap::{Gate, Keys, Link, Refusal};
 use std::io::{Read, Write};
 use std::sync::Arc;
 use std::time::Duration;
@@ -113,13 +113,13 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     assert_eq!(srv.ecs.default_host("Sna:Drongo:Xerox", Family::Ibm3270).unwrap().as_deref(), Some("Development:Drongo:Xerox"));
 
     let gw = srv.services_now().gateway.unwrap();
-    let dev = |a| Gate::Device { controller: "Development".into(), address: a };
+    let dev = |a| Gate::Device { controller: "Development".into(), address: a, link: Link::Bsc };
     srv.start_service(Service::ExternalCommunication).unwrap();
     assert!(matches!(gw.open(dev(0), "WS"), Err(Refusal::TransmissionMediumUnavailable)), "emulation not started");
     let out = run(&srv, "external communication service\rstart ibm 3270 emulation\radd ibm 3270 host\r");
     assert!(out.contains("IBM 3270 Emulation is started."), "{out}");
     assert!(!out.contains("Name:"), "hosts are not changed while emulation runs: {out}");
-    assert!(matches!(gw.open(Gate::Device { controller: "Nowhere".into(), address: 0 }, "WS"), Err(Refusal::ControllerDoesNotExist)));
+    assert!(matches!(gw.open(Gate::Device { controller: "Nowhere".into(), address: 0, link: Link::Bsc }, "WS"), Err(Refusal::ControllerDoesNotExist)));
     assert!(matches!(gw.open(dev(2), "WS"), Err(Refusal::TerminalAddressInvalid)));
 
     let t = gw.open(dev(1), "WS").unwrap();
@@ -133,7 +133,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     assert!(!out.contains("Total characters sent"), "{out}");
     c.write_all(&[0xF5, 0xC3, 0xFF, 0xEF]).unwrap();
     assert_eq!(t.output.recv_timeout(Duration::from_secs(3)).unwrap(), [0x27, 0xF5, 0xC3]);
-    let Keys::Records(keys) = &t.keys else { panic!("a 3270 device takes records") };
+    let Keys::Records { host: keys, bind: None } = &t.keys else { panic!("a 3270 device takes records") };
     keys.send(vec![0x7D, 0x40, 0x40]).unwrap();
     let mut b = [0u8; 5];
     c.read_exact(&mut b).unwrap();
@@ -141,10 +141,10 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 
     // As a real workstation names it: controller 193, any terminal (Star
     // writes 65535, XWS 255 below its screen's number).
-    let named = |c: &str, a| gw.open(Gate::Device { controller: c.into(), address: a }, "WS").map(|_| ());
+    let named = |c: &str, a| gw.open(Gate::Device { controller: c.into(), address: a, link: Link::Bsc }, "WS").map(|_| ());
     assert_eq!(named("Development#302B", 0xFFFF).unwrap_err(), Refusal::ControllerDoesNotExist);
     assert_eq!(named("Development#301B", 2).unwrap_err(), Refusal::TerminalAddressInvalid);
-    let any = Gate::Device { controller: "Development#301B".into(), address: 0xFFFF };
+    let any = Gate::Device { controller: "Development#301B".into(), address: 0xFFFF, link: Link::Bsc };
     let _first = gw.open(any.clone(), "WS").unwrap();
     let _line = l.accept().unwrap();
     assert!(matches!(gw.open(any, "WS3"), Err(Refusal::TerminalAddressInUse)), "no terminal is free");

@@ -465,6 +465,17 @@ impl Screen {
             _ => Screen::Model2,
         }
     }
+
+    /// Its default screen's lines and columns, then its alternate one's.
+    pub fn sizes(self) -> [u16; 4] {
+        match self {
+            Screen::Model1 => [12, 40, 12, 40],
+            Screen::Model2 => [24, 80, 24, 80],
+            Screen::Model3 => [24, 80, 32, 80],
+            Screen::Model4 => [24, 80, 43, 80],
+            Screen::Model5 => [24, 80, 27, 132],
+        }
+    }
 }
 
 /// A virtual controller as a session names it (Services 8.0 Programmer's

@@ -35,6 +35,11 @@ pub mod control {
     /// data follows.
     pub const UNCHAINED_3270: u8 = 0o335;
     pub const READ_MODIFIED_3270: u8 = 0o336;
+    /// An SNA session's: the host has bound it, and its BIND parameters
+    /// follow (Services 11.2 SNALUSessionImpl2; the guide lacks it).
+    pub const BIND_3270: u8 = 0o343;
+    /// The host's side of the terminal is active (SNALUSessionImpl1).
+    pub const LU_ACTIVE: u8 = 0o370;
 }
 
 /// Service numbers a service transport names.
@@ -49,6 +54,18 @@ pub const SERVICE_ITS: u32 = 3;
 /// for line 32001 (RSAImpl CreateFile).
 pub const LINE_SERVICES: u16 = 32000;
 
+/// The line a 3270 workstation believes its controller is on, which its
+/// Create's transport names (Services 8.0 Programmer's Guide B.2.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Link {
+    /// polledBSCTerminal: each command begins with ESC.
+    Bsc,
+    /// sdlcTerminal: an SNA session, which shows nothing before the host
+    /// has bound it, and whose commands have no ESC (the XWS 3.2 emulator,
+    /// Em3270ComImpl and Em3270CmdProcessImpl).
+    Sdlc,
+}
+
 /// What a Create asks to reach.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Gate {
@@ -62,7 +79,7 @@ pub enum Gate {
     /// printer): the host controller's name, as the workstation gives
     /// it (`ecs::hosts::controller_name`), and the device's address
     /// (`ecs::hosts::terminal_number`, `ecs::hosts::Screen`).
-    Device { controller: String, address: u16 },
+    Device { controller: String, address: u16, link: Link },
 }
 
 /// Why a session can't be had.
@@ -125,7 +142,9 @@ pub enum Keys {
     Bytes(Sender<u8>),
     /// A block-mode device's (a 3270): whole messages, each ended by
     /// end of message.
-    Records(Sender<Vec<u8>>),
+    /// On an SNA session `bind` is the host's screens: the default one's
+    /// lines and columns, then the alternate one's.
+    Records { host: Sender<Vec<u8>>, bind: Option<[u16; 4]> },
 }
 
 impl Keys {
@@ -134,7 +153,7 @@ impl Keys {
     pub fn send(&self, key: u8) -> Result<(), std::sync::mpsc::SendError<u8>> {
         match self {
             Keys::Bytes(k) => k.send(key),
-            Keys::Records(_) => Err(std::sync::mpsc::SendError(key)),
+            Keys::Records { .. } => Err(std::sync::mpsc::SendError(key)),
         }
     }
 }
@@ -201,7 +220,7 @@ fn describe(args: &[u8], version: u16) -> String {
             Transport::Teletype => "teletype".into(),
             Transport::Service(id) => format!("service {id}"),
             Transport::Controller => "a controller".into(),
-            Transport::Device { controller, address } => format!("device {address} of {controller}"),
+            Transport::Device { controller, address, .. } => format!("device {address} of {controller}"),
             Transport::Other => {
                 parts.push("another transport".into());
                 break;
@@ -240,7 +259,7 @@ enum Transport {
     Controller,
     /// A controller's terminal or printer (polledBSCTerminal,
     /// sdlcTerminal, and the printers).
-    Device { controller: String, address: u16 },
+    Device { controller: String, address: u16, link: Link },
     Other,
 }
 
@@ -281,8 +300,10 @@ fn read_transport(r: &mut Reader, version: u16) -> Result<Transport, Malformed> 
             r.word()?;
             Transport::Controller
         }
-        4 | 6 => Transport::Device { controller: r.string()?, address: r.word()? },
-        9 | 10 if version >= 3 => Transport::Device { controller: r.string()?, address: r.word()? },
+        4 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Bsc },
+        6 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Sdlc },
+        9 if version >= 3 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Bsc },
+        10 if version >= 3 => Transport::Device { controller: r.string()?, address: r.word()?, link: Link::Sdlc },
         7 if version >= 3 => Transport::Service(r.long()?),
         _ => Transport::Other,
     })
@@ -324,7 +345,7 @@ fn create_request(args: &[u8], version: u16, dir: &Directory) -> Result<(Gate, O
         [Transport::Service(_), Transport::Teletype] => Err(Refusal::ServiceNotFound),
         [Transport::Line(n), Transport::Teletype] => Ok(Gate::Line(*n)),
         [Transport::Reserved, Transport::Teletype] => Err(Refusal::TransmissionMediumUnavailable),
-        [Transport::Device { controller, address }, ..] => Ok(Gate::Device { controller: controller.clone(), address: *address }),
+        [Transport::Device { controller, address, link }, ..] => Ok(Gate::Device { controller: controller.clone(), address: *address, link: *link }),
         _ => Err(Refusal::IllegalTransport),
     }?;
     Ok((gate, user))
@@ -368,6 +389,22 @@ fn attention(byte: u8) -> Out {
     Out { sst: control::NONE, data: vec![byte], eom: false, attention: true }
 }
 
+/// A 3270 message after its in-band mark.
+fn marked(mark: u8, data: Vec<u8>) -> [Out; 2] {
+    [Out { sst: mark, data: Vec::new(), eom: false, attention: false }, Out { sst: control::NONE, data, eom: true, attention: false }]
+}
+
+/// The BIND parameters (Services 11.2 GateStreamParametersImpl): a
+/// sequence of one choice, 0, the four screen sizes.
+fn bind(screens: [u16; 4]) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.word(1).word(0);
+    for size in screens {
+        w.word(size);
+    }
+    w.done()
+}
+
 impl Stream for Session {
     fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out> {
         match sst {
@@ -387,7 +424,7 @@ impl Stream for Session {
                             let _ = keys.send(b);
                         }
                     }
-                    Keys::Records(records) => {
+                    Keys::Records { host, .. } => {
                         // Data under no mark, or another one (a status),
                         // is not for the host.
                         if let Some(record) = &mut self.record {
@@ -397,7 +434,7 @@ impl Stream for Session {
                         }
                         if eom {
                             if let Some(record) = self.record.take() {
-                                let _ = records.send(record);
+                                let _ = host.send(record);
                             }
                         }
                     }
@@ -444,6 +481,10 @@ impl Stream for Session {
         if !self.started {
             self.started = true;
             out.push(attention(control::MEDIUM_UP));
+            if let Keys::Records { bind: Some(screens), .. } = self.term.keys {
+                out.push(attention(control::LU_ACTIVE));
+                out.extend(marked(control::BIND_3270, bind(screens)));
+            }
         }
         if self.ended {
             return out;
@@ -451,11 +492,11 @@ impl Stream for Session {
         loop {
             match self.term.output.try_recv() {
                 Ok(bytes) => {
-                    // A 3270 command goes after its mark.
-                    if let Keys::Records(_) = self.term.keys {
-                        out.push(Out { sst: control::UNCHAINED_3270, data: Vec::new(), eom: false, attention: false });
+                    if let Keys::Records { .. } = self.term.keys {
+                        out.extend(marked(control::UNCHAINED_3270, bytes));
+                    } else {
+                        out.push(Out { sst: control::NONE, data: bytes, eom: true, attention: false });
                     }
-                    out.push(Out { sst: control::NONE, data: bytes, eom: true, attention: false });
                 }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {

@@ -193,10 +193,10 @@ fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
     // version 2's polledBSCTerminal (4) the same.
     let sdlc: &[u16] = &[6, 3, 0x4465, 0x7600, 3];
     assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[sdlc])), Outcome::Stream { .. }));
-    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 3 }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 3, link: Link::Sdlc }));
     let bsc: &[u16] = &[4, 3, 0x4465, 0x7600, 0];
     assert!(matches!(call(dir, Some(gw.as_ref()), 2, 2, &create(2, &[bsc])), Outcome::Stream { .. }));
-    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 0 }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 0, link: Link::Bsc }));
     // A controller is what the workstation would be, not what a server
     // gives: illegal transport.
     match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[5, 3, 0x4465, 0x7600, 1, 8]])) {
@@ -209,7 +209,7 @@ fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
 fn a_3270_session_marks_the_hosts_commands_and_takes_only_marked_read_modified_data() {
     let (keys, records) = std::sync::mpsc::channel();
     let (host, output) = std::sync::mpsc::channel();
-    let mut s = Session { term: Terminal { keys: Keys::Records(keys), output }, record: None, started: true, ended: false };
+    let mut s = Session { term: Terminal { keys: Keys::Records { host: keys, bind: None }, output }, record: None, started: true, ended: false };
     host.send(vec![0x27, 0xF5, 0xC3]).unwrap();
     let sent: Vec<_> = s.poll().into_iter().map(|o| (o.sst, o.data, o.eom)).collect();
     assert_eq!(sent, [(control::UNCHAINED_3270, vec![], false), (control::NONE, vec![0x27, 0xF5, 0xC3], true)]);
@@ -221,6 +221,27 @@ fn a_3270_session_marks_the_hosts_commands_and_takes_only_marked_read_modified_d
     s.data(control::NONE, &[0x01], true);
     s.data(control::READ_MODIFIED_3270, &[0x6D], true);
     assert_eq!(records.try_iter().collect::<Vec<_>>(), [vec![0x7D, 0x40, 0x40], vec![0x6D]]);
+}
+
+/// The XWS 3.2 emulator, which asks for an sdlcTerminal, dropped every
+/// command until it was given the host's BIND.
+#[test]
+fn an_sna_3270_session_is_active_and_bound_before_its_first_command() {
+    let (keys, _records) = std::sync::mpsc::channel();
+    let (host, output) = std::sync::mpsc::channel();
+    let mut s = Session { term: Terminal { keys: Keys::Records { host: keys, bind: Some([24, 80, 32, 80]) }, output }, record: None, started: false, ended: false };
+    host.send(vec![0xF5, 0xC3]).unwrap();
+    let sent: Vec<_> = s.poll().into_iter().map(|o| (o.attention, o.sst, o.data, o.eom)).collect();
+    let none = control::NONE;
+    let want = [
+        (true, none, vec![control::MEDIUM_UP], false),
+        (true, none, vec![control::LU_ACTIVE], false),
+        (false, control::BIND_3270, vec![], false),
+        (false, none, vec![0, 1, 0, 0, 0, 24, 0, 80, 0, 32, 0, 80], true),
+        (false, control::UNCHAINED_3270, vec![], false),
+        (false, none, vec![0xF5, 0xC3], true),
+    ];
+    assert_eq!(sent, want);
 }
 
 /// A gateway that has no lines and remembers what it refused.

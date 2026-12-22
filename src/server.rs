@@ -1384,7 +1384,7 @@ impl crate::xns::gap::Gateway for Gateway {
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal::bytes(keys, output))
             }
-            Gate::Device { controller, address } => server.open_device(&controller, address, from),
+            Gate::Device { controller, address, link } => server.open_device(&controller, address, link, from),
         }
     }
 }
@@ -1392,8 +1392,9 @@ impl crate::xns::gap::Gateway for Gateway {
 impl Server {
     /// A session with a device of an emulated controller: an IBM 3270
     /// host's terminal or printer, through its TN3270 server.
-    fn open_device(self: &Arc<Server>, controller: &str, address: u16, from: &str) -> Result<Terminal, Refusal> {
+    fn open_device(self: &Arc<Server>, controller: &str, address: u16, link: crate::xns::gap::Link, from: &str) -> Result<Terminal, Refusal> {
         use crate::ecs::hosts::{controller_name, terminal_number, Family, Screen};
+        use crate::xns::gap::Link;
         if self.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
             return Err(Refusal::TransmissionMediumUnavailable);
         }
@@ -1432,11 +1433,15 @@ impl Server {
             .name("3270 device".into())
             .spawn(move || {
                 let stats = server.ecs.statistics(line);
-                crate::ecs::tn3270::bridge(&host.address, screen, records, out_tx, stop, stats, crate::cms::Tap::new(server.cms.clone(), line));
+                crate::ecs::tn3270::bridge(&host.address, screen, link, records, out_tx, stop, stats, crate::cms::Tap::new(server.cms.clone(), line));
                 server.ecs.sessions(host.family).give_back(&host.name, address, crate::time::DateTime::now().unix_seconds());
             })
             .map_err(|_| Refusal::ServiceTooBusy)?;
-        Ok(Terminal { keys: crate::xns::gap::Keys::Records(keys), output })
+        let bind = match link {
+            Link::Bsc => None,
+            Link::Sdlc => Some(screen.sizes()),
+        };
+        Ok(Terminal { keys: crate::xns::gap::Keys::Records { host: keys, bind }, output })
     }
 }
 
