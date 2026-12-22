@@ -445,6 +445,12 @@ impl Dispatch for MailPolls<'_> {
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
+
+    /// ServerPoll while nobody may post (`ExpeditedDispatcher`,
+    /// `HandleBroadcast`): the client is to take another Mail Service.
+    fn leaves_to_others(&self, call: &Call) -> bool {
+        (call.program, call.procedure) == (mail::TRANSPORT, 0) && self.0.mail.as_ref().is_some_and(|m| !m.takes_posts())
+    }
 }
 
 impl Dispatch for Programs {

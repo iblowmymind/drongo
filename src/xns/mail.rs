@@ -370,14 +370,19 @@ impl Service {
         .unwrap_or(Outcome::Reject(Reject::InvalidArguments))
     }
 
+    /// Whether a post could begin now; nothing is counted.
+    pub(super) fn takes_posts(&self) -> bool {
+        self.store.policy.would_allow(Op::ClientInput).is_ok()
+    }
+
     fn transport(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         use transport::*;
         Ok(match procedure {
-            // ServerPoll -> [willingness, address, serverName]; ServiceError
-            // when no one may post now (SDS checks without counting).
+            // ServerPoll -> [willingness, address, serverName]; serviceFull
+            // when no one may post now, whatever keeps them from it.
             0 => {
-                if let Err(why) = self.store.policy.would_allow(Op::ClientInput) {
-                    return Ok(refused(SERVICE, why));
+                if !self.takes_posts() {
+                    return Ok(refused(SERVICE, Refusal::Busy));
                 }
                 let mut w = Writer::default();
                 w.word(12);
@@ -516,20 +521,21 @@ impl Service {
                 let abort_post = r.bool()?;
                 let ended = self.store.sessions.end(t, |s| matches!(s, Session::Post(_)));
                 let Some(Ended { session: Session::Post(p), user, .. }) = &ended else { return Ok(abort(SESSION, &[0])) };
+                // An aborted post has the null message ID.
                 let id = if abort_post {
-                    0
+                    [0; 5]
                 } else {
                     let sent: usize = p.parts.iter().map(|(_, b)| b.len()).sum();
                     if p.size.is_some_and(|n| !(n as usize..=n as usize + SIZE_ERROR).contains(&sent)) {
                         return Ok(abort(OTHER, &[INCORRECT_SIZE]));
                     }
                     match self.router().post(Mail { originator: Some(user), return_to: Some(user), contents_type: p.contents_type, optional: &p.optional, parts: &p.parts }, &p.to) {
-                        Ok(id) => id,
+                        Ok(id) => message_id(&self.dir.server, id),
                         Err(_) => return Ok(abort(SERVICE, &[MEDIUM_FULL])),
                     }
                 };
                 let mut w = Writer::default();
-                for x in message_id(&self.dir.server, id) {
+                for x in id {
                     w.word(x);
                 }
                 Outcome::Return(w.done())
@@ -542,12 +548,9 @@ impl Service {
                     Err(why) => return Ok(refused(SERVICE, why)),
                 };
                 let slot = Name::read(r)?;
-                let who = match self.credentials(r)? {
-                    Ok(n) => n,
-                    Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
-                };
-                // MailPoll asks only whether the slot is here, not whether
-                // the caller may open it (`MailTransportServerImpl`).
+                let who = self.credentials(r)?;
+                // MailPoll asks only whether the slot is here, not who the
+                // caller is (`MailTransportServerImpl`).
                 if procedure == 7 {
                     let mailbox = match self.slot(&slot) {
                         Ok((_, m)) => m,
@@ -555,6 +558,10 @@ impl Service {
                     };
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
                 }
+                let who = match who {
+                    Ok(n) => n,
+                    Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
+                };
                 self.begin_retrieval(&slot, who, running)
             }
             // RetrieveEnvelope [session] -> [empty, envelope].

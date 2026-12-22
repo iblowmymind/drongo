@@ -420,6 +420,12 @@ pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
 /// The remote programs a session serves.
 pub trait Dispatch {
     fn call(&self, call: &Call) -> Outcome;
+
+    /// Whether an expedited call gets no answer at all, as from a server
+    /// that leaves a poll to the others.
+    fn leaves_to_others(&self, _: &Call) -> bool {
+        false
+    }
 }
 
 /// Where a session has got to.
@@ -657,6 +663,9 @@ pub fn expedited(pex: &[u8], programs: &dyn Dispatch) -> Option<Vec<u8>> {
         return None;
     }
     let call = Call::parse(r.rest())?;
+    if programs.leaves_to_others(&call) {
+        return None;
+    }
     let (None, reply) = answer(call.tid, programs.call(&call)) else { return None };
     Some(Writer::default().long(id).word(PEX_EXPEDITED_COURIER).word(VERSION).word(VERSION).bytes(&reply).done())
 }

@@ -783,43 +783,43 @@ MailServerDispatcherImpl.2	DistSvcConfig	todo	module read: exports MailTransport
 MailServerDispatcherImpl.3	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
 MailServerDispatcherImpl.4	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
 MailServerDispatcherImpl.5	DistSvcConfig	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailTransportServerImpl.0	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.5	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.29	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.30	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.14	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.15	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.33	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.34	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.9	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.36	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.28	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.1	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.13	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.6	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.2	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.4	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.17	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.18	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.10	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.20	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.12	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.7	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.23	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.31	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.16	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.8	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.35	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.3	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.11	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.21	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.22	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.24	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.32	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.25	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.26	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.27	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
-MailTransportServerImpl.19	DistSvcConfig	todo	module checked: procedures, ServerPoll, MailPoll asks only for the slot
+MailTransportServerImpl.0	DistSvcConfig	glue	Module start: copies the two session lifetimes and the heaps, then registers its exporter
+MailTransportServerImpl.5	DistSvcConfig	match	Version 4 goes through the old protocol's conversion, 5 straight to Dispatch, any other is refused; `call_transport`, noSuchVersion 4 to 5
+MailTransportServerImpl.29	DistSvcConfig	glue	Frees version 4's arguments and results
+MailTransportServerImpl.30	DistSvcConfig	glue	Frees version 5's arguments and results
+MailTransportServerImpl.14	DistSvcConfig	fixed	Only ServerPoll and MailPoll go in a packet, any other is OtherError cantExpedite; `transport_needs_courier`, test `a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there`. While an expedited call runs a second one gets the same error in the real one; Drongo answers both
+MailTransportServerImpl.15	DistSvcConfig	fixed	As SDS 14, which leaves a refused poll unanswered also when it was sent here alone (11.2 answers serviceFull then); `leaves_to_others`, test `a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there`. A Mail Service being restarted answers no broadcast; Drongo's is away then
+MailTransportServerImpl.33	DistSvcConfig	glue	Reads an expedited call's arguments out of the packet
+MailTransportServerImpl.34	DistSvcConfig	glue	Writes an expedited call's results into the packet
+MailTransportServerImpl.9	DistSvcConfig	match	Only ServerPoll answers a broadcast, in either version, and only when it has something to say; `MailPolls`. Its counts of broadcasts are the statistics 200 and 211 to 213, which StartTrap registers
+MailTransportServerImpl.36	DistSvcConfig	glue	Frees what a version 4 broadcast took
+MailTransportServerImpl.28	DistSvcConfig	glue	Frees what a version 5 broadcast took
+MailTransportServerImpl.1	DistSvcConfig	match	MailTransport's errors by number: access 0, authentication 1, invalid recipients 3, service 4, transfer 5, other 6, session 7; the constants of `mod transport`. An open bulk stream is cancelled first; `Finish::outcome`
+MailTransportServerImpl.13	DistSvcConfig	match	Procedures 0 to 9: ServerPoll, BeginPost, BeginRetrieval, AbortRetrieval, RetrieveContent, RetrieveEnvelope, EndRetrieval, MailPoll, PostOneBodyPart, EndPost; `Service::transport` has the same ten
+MailTransportServerImpl.6	DistSvcConfig	glue	The caller's credentials out of a posting session's record
+MailTransportServerImpl.2	DistSvcConfig	glue	The caller's credentials out of a retrieval session's record
+MailTransportServerImpl.4	DistSvcConfig	fixed	serviceFull whatever keeps posts out, else the willingness, the addresses and the name; `takes_posts`, test `a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there`. Drongo said serviceUnavailable when posting was closed
+MailTransportServerImpl.17	DistSvcConfig	fixed	A slot poll counts as one, asks only whether the slot is here, and does not look at the credentials; `transport` and `transport4`, test `mail_poll_says_whether_a_slot_has_mail_without_asking_who_asks`. Drongo refused a wrong password. A name whose Clearinghouse can't be reached is deliverySlotIndeterminate there; Drongo's Clearinghouse is in the program
+MailTransportServerImpl.18	DistSvcConfig	differs	BeginRetrieval of 11.2 lets anyone with good credentials open a slot (its rights test is a constant TRUE); Drongo asks the mailbox's access list, as SDS 14
+MailTransportServerImpl.10	DistSvcConfig	fixed	The message held before leaves the mailbox, then the first one's envelope, or empty; `next_to_retrieve`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.20	DistSvcConfig	fixed	Without an envelope taken first it is SessionError wrongState; `being_retrieved`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.12	DistSvcConfig	fixed	Lets the message go and leaves it in the mailbox; `abort_retrieval`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.7	DistSvcConfig	fixed	EndRetrieval: the message held leaves the mailbox and the session ends; `end_retrieval`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.23	DistSvcConfig	fixed	Nobody named is malformed, then the operation, credentials, size, recipients, nobody left, optional items; `transport` procedure 1, test `a_post_to_nobody_is_malformed_and_one_too_large_finds_the_medium_full`
+MailTransportServerImpl.31	DistSvcConfig	glue	Frees the list of names found bad
+MailTransportServerImpl.16	DistSvcConfig	fixed	Each part must be the next type declared and not be empty, else malformed; `transport` procedure 8, test `a_post_must_bring_the_body_parts_and_the_size_it_declared`
+MailTransportServerImpl.8	DistSvcConfig	fixed	The size must be from the declared to 5,000 more unless undeclared; an aborted post answers the null message ID, where Drongo made one up; test `a_post_must_bring_the_body_parts_and_the_size_it_declared`
+MailTransportServerImpl.35	DistSvcConfig	match	Hands each recipient with its ID and report wish to the message being written; `Router::post` takes them as a slice
+MailTransportServerImpl.3	DistSvcConfig	match	Full (1) and out of space (2) are serviceFull, closed (3) is serviceUnavailable; `refused`
+MailTransportServerImpl.11	DistSvcConfig	match	A retrieval session that ends checks the mailbox in, closes the message and ends its operation; dropping `Session::Retrieve` with its `Running`
+MailTransportServerImpl.21	DistSvcConfig	match	A posting session that ends frees its recipients, items and contents and ends its operation; dropping `Session::Post` with its `Running`
+MailTransportServerImpl.22	DistSvcConfig	match	"Received  <id> sender: ..., n recipients, n bytes, priority: ..."; `log::posted`, test `the_log_says_what_became_of_each_message`
+MailTransportServerImpl.24	DistSvcConfig	fixed	Patterns, unknown names, no mailbox, lists not allowed and a full report of a list, in the order given; `Router::refusal`, test `a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list`
+MailTransportServerImpl.32	DistSvcConfig	match	Notes a bad recipient by its ID and reason; the `invalid` list of BeginPost
+MailTransportServerImpl.25	DistSvcConfig	fixed	None of the Mail Service's own items, none of type 13, no report of a report; `options_allowed`, test `a_post_may_not_give_the_mail_services_own_envelope_items`
+MailTransportServerImpl.26	DistSvcConfig	match	Only an XNS name is looked at, all three parts; `Router::refusal` after `Database::complete`. 11.2 looks in the function itself, SDS 14 through HasWildcard
+MailTransportServerImpl.27	DistSvcConfig	match	Program 17, versions 4 to 5, on Courier and on the mail socket; `Programs::exported` and `MailPolls`
+MailTransportServerImpl.19	DistSvcConfig	glue	Registers the exporter with the service's start
 MailTransportServerInternalImpl.0	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
 MailTransportServerInternalImpl.10	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
 MailTransportServerInternalImpl.16	DistSvcConfig	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)

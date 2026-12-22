@@ -209,6 +209,9 @@ impl Service {
             // (`ConvertToOldRes`).
             0 => {
                 let _ = self.credentials(r)?;
+                if !self.takes_posts() {
+                    return Ok(refused(SERVICE, Refusal::Busy));
+                }
                 let willingness = 11 - WILLINGNESS.min(10);
                 let mut w = Writer::default();
                 w.word(willingness).word(1).bytes(&self.dir.address.bytes()).word(0);
@@ -303,10 +306,6 @@ impl Service {
                 };
                 let who = self.credentials(r)?;
                 let slot = Name::read(r)?;
-                let who = match who {
-                    Ok(n) => n,
-                    Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
-                };
                 if procedure == 7 {
                     // [mailPresent, TRUE] (`ConvertToOldRes`); as version
                     // 5, only whether the slot is here.
@@ -316,6 +315,10 @@ impl Service {
                     };
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).bool(true).done()));
                 }
+                let who = match who {
+                    Ok(n) => n,
+                    Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
+                };
                 self.begin_retrieval(&slot, who, running)
             }
             // RetrieveEnvelope [session] -> [empty, old envelope].

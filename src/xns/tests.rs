@@ -116,6 +116,14 @@ fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there(
     let reply = x.expedited(MAIL_SOCKET, ws(), &inbasket).expect("an error");
     assert_eq!(reply[10..], [0, 3, 0, 0, 0, 8, 0, 0], "and so does Inbasket's Logon");
     assert!(without.expedited(MAIL_SOCKET, ws(), &poll(0)).is_none(), "no Mail Service, no answer");
+
+    // Nobody may post: a poll in a packet is left to other Mail Services,
+    // and one over a connection hears serviceFull.
+    let store = s.mail.as_ref().unwrap();
+    store.policy.set(crate::mail::policy::Op::ClientInput, false, 4);
+    assert!(x.expedited(MAIL_SOCKET, ws(), &poll(0)).is_none());
+    let over_courier = x.programs.mail.as_ref().unwrap().call_transport(5, 0, &[]);
+    assert!(matches!(&over_courier, Outcome::Abort { error: 4, args } if args[..] == [0, 1]), "{over_courier:?}");
 }
 
 /// Online Volume refuses such a name; a volume that was online when the

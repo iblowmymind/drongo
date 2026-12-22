@@ -364,7 +364,7 @@ fn members_of_a_group_may_open_its_mailbox_and_others_may_not() {
 }
 
 #[test]
-fn mail_poll_says_whether_a_slot_has_mail_without_asking_who_owns_it() {
+fn mail_poll_says_whether_a_slot_has_mail_without_asking_who_asks() {
     let s = service("poll");
     returned(begin_post(&s, &["John Smith"], false));
     let ask = |procedure: u16| {
@@ -375,6 +375,18 @@ fn mail_poll_says_whether_a_slot_has_mail_without_asking_who_owns_it() {
     };
     assert_eq!(returned(ask(7)), [0, 0], "nothing posted yet: BeginPost alone delivers nothing");
     assert!(matches!(ask(2), Outcome::Abort { error: 0, .. }), "BeginRetrieval still needs the owner");
+    let wrong = |version: u16, procedure: u16| {
+        let slot = { let mut w = Writer::default(); Name::new("John Smith", "Dunnock", "Xerox").write(&mut w); w.done() };
+        let mut who = Writer::default();
+        agent(&mut who, "Tom Sawyer", "not it");
+        let who = who.done();
+        s.call_transport(version, procedure, &if version == 4 { [who, slot] } else { [slot, who] }.concat())
+    };
+    assert_eq!(returned(wrong(5, 7)), [0, 0], "a wrong password is not looked at");
+    assert_eq!(returned(wrong(4, 7)), [0, 0, 0, 1], "nor in version 4");
+    for version in [4, 5] {
+        aborts(wrong(version, 2), transport::AUTHENTICATION, 1);
+    }
 }
 
 fn interserver_name(w: &mut Writer, n: &Name) {
@@ -838,7 +850,7 @@ fn a_post_must_bring_the_body_parts_and_the_size_it_declared() {
             aborts(o, transport::OTHER, INCORRECT_SIZE);
         }
     }
-    returned(end_post(&s, &begin(), true));
+    assert_eq!(returned(end_post(&s, &begin(), true)), [0; 10], "an aborted post has no message ID");
     assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 3);
 }
 

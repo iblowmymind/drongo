@@ -1141,46 +1141,46 @@ MailServerDispatcherImpl.RegisterProtocolExporter	sds14,sds12~	glue	Courier expo
 MailServerDispatcherImpl.NewSession	sds14,sds12~	match	credentials checked, session table full is ServiceError
 MailServerDispatcherImpl.Enter	sds14,sds12~	differs	a session is known by its token; SDS checks a strong verifier again on each call
 MailServerDispatcherImpl.ExportProgram	sds14	glue	Courier export and start-up order
-MailTransportServerImpl.MailTransportServerImpl	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.Dispatcher	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.cleanup	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.cleanup#2	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.ExpeditedCheck	sds14,sds12~	fixed	procedures 0 and 7 pass, others raise OtherError 0: mail::transport_needs_courier; was noSuchProcedure. The same error while expedited calls are switched off has no counterpart
-MailTransportServerImpl.ExpeditedDispatcher	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.Arguments	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.Results	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.HandleBroadcast	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.cleanup#3	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.cleanup#4	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.Error	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.Dispatch	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.GetPostCreds	sds14,sds12	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.GetDeliveryCreds	sds14,sds12	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.ServerPoll	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.MailPoll	sds14	differs	a group's member may poll the group's mailbox; SDS answers noSuchDeliverySlot although it lets them log on to it
-MailTransportServerImpl.Logon	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.CheckAccessToMailbox	sds14	differs	a group's member may poll the group's mailbox; SDS answers noSuchDeliverySlot although it lets them log on to it
-MailTransportServerImpl.RetrieveEnvelope	sds14,sds12~	fixed	test a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort
-MailTransportServerImpl.RetrieveContent	sds14,sds12~	fixed	test a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort
-MailTransportServerImpl.AbortRetrieval	sds14	fixed	test a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort
-MailTransportServerImpl.Logoff	sds14,sds12~	fixed	test a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort
-MailTransportServerImpl.BeginPost	sds14	fixed	tests a_post_to_nobody_is_malformed_and_one_too_large_finds_the_medium_full, a_post_must_bring_the_body_parts_and_the_size_it_declared
-MailTransportServerImpl.Cleanup	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.PostOneBodyPart	sds14	fixed	tests a_post_to_nobody_is_malformed_and_one_too_large_finds_the_medium_full, a_post_must_bring_the_body_parts_and_the_size_it_declared
-MailTransportServerImpl.EndPost	sds14	fixed	tests a_post_to_nobody_is_malformed_and_one_too_large_finds_the_medium_full, a_post_must_bring_the_body_parts_and_the_size_it_declared
-MailTransportServerImpl.NoteRecps	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.BeginOperation	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.EndSession	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.EndPostSession	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.LogCommit	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.ValidateRecipients	sds14	fixed	tests a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list, a_post_may_not_give_the_mail_services_own_envelope_items
-MailTransportServerImpl.SetBad	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.ValidateOptions	sds14	fixed	tests a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list, a_post_may_not_give_the_mail_services_own_envelope_items
-MailTransportServerImpl.IllegalWildcards	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.HasWildcard	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.ExportMailTransport	sds14,sds12~	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.IncStats	sds14	match	src/xns/mail.rs transport and its tests
-MailTransportServerImpl.StartTrap	sds14	match	src/xns/mail.rs transport and its tests
+MailTransportServerImpl.MailTransportServerImpl	sds14,sds12~	glue	Module start: copies the two session lifetimes and the heaps, then registers its exporter
+MailTransportServerImpl.Dispatcher	sds14,sds12~	match	Version 4 goes through the old protocol's conversion, 5 straight to Dispatch, any other is refused; `call_transport`, noSuchVersion 4 to 5
+MailTransportServerImpl.cleanup	sds14,sds12~	glue	Frees version 4's arguments and results
+MailTransportServerImpl.cleanup#2	sds14,sds12~	glue	Frees version 5's arguments and results
+MailTransportServerImpl.ExpeditedCheck	sds14,sds12~	fixed	Only ServerPoll and MailPoll go in a packet, any other is OtherError cantExpedite; `transport_needs_courier`, test `a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there`. While an expedited call runs a second one gets the same error in the real one; Drongo answers both
+MailTransportServerImpl.ExpeditedDispatcher	sds14	fixed	A ServerPoll in a packet while nobody may post gets no answer, sent here or broadcast; `leaves_to_others`, test `a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there`. Drongo used to answer ServiceError
+MailTransportServerImpl.Arguments	sds14,sds12~	glue	Reads an expedited call's arguments out of the packet
+MailTransportServerImpl.Results	sds14,sds12~	glue	Writes an expedited call's results into the packet
+MailTransportServerImpl.HandleBroadcast	sds14	match	Only ServerPoll answers a broadcast, in either version, and only when it has something to say; `MailPolls`. Its counts of broadcasts are the statistics 200 and 211 to 213, which StartTrap registers
+MailTransportServerImpl.cleanup#3	sds14,sds12~	glue	Frees what a version 4 broadcast took
+MailTransportServerImpl.cleanup#4	sds14,sds12~	glue	Frees what a version 5 broadcast took
+MailTransportServerImpl.Error	sds14	match	MailTransport's errors by number: access 0, authentication 1, invalid recipients 3, service 4, transfer 5, other 6, session 7; the constants of `mod transport`. An open bulk stream is cancelled first; `Finish::outcome`
+MailTransportServerImpl.Dispatch	sds14,sds12~	match	Procedures 0 to 9: ServerPoll, BeginPost, BeginRetrieval, AbortRetrieval, RetrieveContent, RetrieveEnvelope, EndRetrieval, MailPoll, PostOneBodyPart, EndPost; `Service::transport` has the same ten
+MailTransportServerImpl.GetPostCreds	sds14,sds12	glue	The caller's credentials out of a posting session's record
+MailTransportServerImpl.GetDeliveryCreds	sds14,sds12	glue	The caller's credentials out of a retrieval session's record
+MailTransportServerImpl.ServerPoll	sds14	fixed	serviceFull whatever keeps posts out, else the willingness, the addresses and the name; `takes_posts`, test `a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there`. Drongo said serviceUnavailable when posting was closed
+MailTransportServerImpl.MailPoll	sds14	fixed	A slot poll counts as one, asks only whether the slot is here, and does not look at the credentials; `transport` and `transport4`, test `mail_poll_says_whether_a_slot_has_mail_without_asking_who_asks`. Drongo refused a wrong password. A name whose Clearinghouse can't be reached is deliverySlotIndeterminate there; Drongo's Clearinghouse is in the program
+MailTransportServerImpl.Logon	sds14	match	BeginRetrieval: the operation, credentials, slot, rights (0), then in use (2); `begin_retrieval`, test `members_of_a_group_may_open_its_mailbox_and_others_may_not`
+MailTransportServerImpl.CheckAccessToMailbox	sds14	match	The read right on the mailbox's access list decides; `Service::mailbox`: the owner, an alias, or a member of the group the mailbox is named after
+MailTransportServerImpl.RetrieveEnvelope	sds14,sds12~	fixed	The message held before leaves the mailbox, then the first one's envelope, or empty; `next_to_retrieve`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.RetrieveContent	sds14,sds12~	fixed	Without an envelope taken first it is SessionError wrongState; `being_retrieved`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.AbortRetrieval	sds14	fixed	Lets the message go and leaves it in the mailbox; `abort_retrieval`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.Logoff	sds14,sds12~	fixed	EndRetrieval: the message held leaves the mailbox and the session ends; `end_retrieval`, test `a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort`
+MailTransportServerImpl.BeginPost	sds14	fixed	Nobody named is malformed, then the operation, credentials, size, recipients, nobody left, optional items; `transport` procedure 1, test `a_post_to_nobody_is_malformed_and_one_too_large_finds_the_medium_full`
+MailTransportServerImpl.Cleanup	sds14,sds12~	glue	Frees the list of names found bad
+MailTransportServerImpl.PostOneBodyPart	sds14	fixed	Each part must be the next type declared and not be empty, else malformed; `transport` procedure 8, test `a_post_must_bring_the_body_parts_and_the_size_it_declared`
+MailTransportServerImpl.EndPost	sds14	fixed	The size must be from the declared to 5,000 more unless undeclared; an aborted post answers the null message ID, where Drongo made one up; test `a_post_must_bring_the_body_parts_and_the_size_it_declared`
+MailTransportServerImpl.NoteRecps	sds14	match	Hands each recipient with its ID and report wish to the message being written; `Router::post` takes them as a slice
+MailTransportServerImpl.BeginOperation	sds14	match	Full (1) and out of space (2) are serviceFull, closed (3) is serviceUnavailable; `refused`
+MailTransportServerImpl.EndSession	sds14,sds12~	match	A retrieval session that ends checks the mailbox in, closes the message and ends its operation; dropping `Session::Retrieve` with its `Running`
+MailTransportServerImpl.EndPostSession	sds14,sds12~	match	A posting session that ends frees its recipients, items and contents and ends its operation; dropping `Session::Post` with its `Running`
+MailTransportServerImpl.LogCommit	sds14	match	"Received  <id> sender: ..., n recipients, n bytes, priority: ..."; `log::posted`, test `the_log_says_what_became_of_each_message`
+MailTransportServerImpl.ValidateRecipients	sds14	fixed	Patterns, unknown names, no mailbox, lists not allowed and a full report of a list, in the order given; `Router::refusal`, test `a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list`
+MailTransportServerImpl.SetBad	sds14	match	Notes a bad recipient by its ID and reason; the `invalid` list of BeginPost
+MailTransportServerImpl.ValidateOptions	sds14	fixed	None of the Mail Service's own items, none of type 13, no report of a report; `options_allowed`, test `a_post_may_not_give_the_mail_services_own_envelope_items`
+MailTransportServerImpl.IllegalWildcards	sds14,sds12~	match	Only an XNS name is looked at, all three parts; `Router::refusal` after `Database::complete`. 11.2 looks in the function itself, SDS 14 through HasWildcard
+MailTransportServerImpl.HasWildcard	sds14	match	The character 052 (an asterisk) anywhere in a part; `wild`
+MailTransportServerImpl.ExportMailTransport	sds14,sds12~	match	Program 17, versions 4 to 5, on Courier and on the mail socket; `Programs::exported` and `MailPolls`
+MailTransportServerImpl.IncStats	sds14	differs	Counts broadcasts by version and messages posted, for the statistics 200 and 211 to 213; Drongo's mail/stats.rs counts messages, not broadcasts
+MailTransportServerImpl.StartTrap	sds14	differs	Registers the exporter and four statistics: messages 200, broadcasts of version 4, version 5 and both 211 to 213; Drongo does not count broadcasts
 MSInterserverImpl.MSInterserverImpl	sds14	glue	module start, statistics registration and clean-up
 MSInterserverImpl.ForwardMsg	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
 MSInterserverImpl.SendData	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
