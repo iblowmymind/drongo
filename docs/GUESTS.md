@@ -53,13 +53,15 @@ Dolphin's microcode: turn on "Hide Clearinghouse" for that workstation.
   Drongo's are more than 10 minutes apart. ViewPoint then says "Credentials are
   invalid". A headless Dunnock runs fast: give it `--realtime`.
 - **Clock Offset** (profile section Time Service) puts the network in the
-  years the software knows. Used here: Star OS 5.2 and XWS 3.2 -28y, ViewPoint
-  2.0 -29y, XDE 5.0 and Harmony -40y, GVWin and GVX none. Start Dunnock with
-  the same `--tod`.
+  years the software knows. Used here: Star OS 5.2 -28y, ViewPoint
+  2.0 and XWS 3.2 -29y, XDE 5.0 and Harmony -40y, GVWin and GVX none. Start
+  Dunnock with the same `--tod`.
 - **Software options.** ViewPoint and XWS take their option passwords only
   while the clock is in December 1997. Type the password in Set Software
   Options, choose Set Options, turn on the options of each Product Group and
-  choose Store Options for each. Star OS 5.2 takes them from the Customer
+  choose Store Options for each; the SSN changes when they are stored. In
+  XWS leave XWS Standalone and XWS RemoteCom off, and turn on XWS NetCom: the
+  Directory has no Network without it. Star OS 5.2 takes them from the Customer
   Configuration Utility and stops at MP 7505 without them.
 - **Never set the clock back after that.** Star and XWS delete their options
   when the clock is earlier than the day they were stored.
