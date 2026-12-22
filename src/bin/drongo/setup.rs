@@ -1,7 +1,6 @@
-//! Genesis of a new prefix: at the terminal if there is one, or through
-//! the management API with the setup token, whichever is done first.
-//! With neither a terminal nor anyone at hand (a service) the server
-//! waits, and its log says for what.
+//! Genesis of a new prefix, through the management API with the setup
+//! token; with `--executive`, at the terminal too, whichever is done
+//! first.  The server waits for it, and its log says for what.
 
 use drongo::api::setup::{self, Setup, TOKEN_FILE};
 use drongo::exec::term::Tty;
@@ -23,7 +22,7 @@ pub fn run(prefix: &Prefix, tty: Option<&Tty>, stop: &AtomicBool) -> Result<End,
     let setup = setup::serve(&prefix.root);
     prefix.log("Genesis", &waiting(prefix, tty.is_some(), &setup));
     if let (Err(e), None) = (&setup, tty) {
-        return Err(format!("not set up, with no terminal and no management address to set it up from ({e})"));
+        return Err(format!("not set up, and the management address is not listening ({e})"));
     }
     let end = std::thread::scope(|scope| {
         let dialog = tty.map(|t| {
@@ -68,10 +67,11 @@ pub fn run(prefix: &Prefix, tty: Option<&Tty>, stop: &AtomicBool) -> Result<End,
 fn waiting(prefix: &Prefix, terminal: bool, setup: &std::io::Result<Setup>) -> String {
     let token = prefix.root.join(TOKEN_FILE);
     let token = std::path::absolute(&token).unwrap_or(token);
-    let here = if terminal { "answer the questions here" } else { "run drongo on this prefix at a terminal" };
-    match setup {
-        Ok(s) => format!("This prefix is not set up. Connect the Drongo Manager to {} with the setup token in {}, or {here}.", s.addr, token.display()),
-        Err(e) => format!("This prefix is not set up, and the management address is not listening ({e}): {here}."),
+    match (setup, terminal) {
+        (Ok(s), false) => format!("This prefix is not set up. Connect the Drongo Manager to {} with the setup token in {} (or use Drongo with the --executive switch)", s.addr, token.display()),
+        (Ok(s), true) => format!("This prefix is not set up. Connect the Drongo Manager to {} with the setup token in {}, or answer the questions here.", s.addr, token.display()),
+        (Err(e), false) => format!("This prefix is not set up, and the management address is not listening ({e}): use Drongo with the --executive switch."),
+        (Err(e), true) => format!("This prefix is not set up, and the management address is not listening ({e}): answer the questions here."),
     }
 }
 
@@ -105,7 +105,7 @@ mod tests {
             token
         });
         let said = lines.lock().unwrap().join("\n");
-        assert!(said.contains(TOKEN_FILE), "{said}");
+        assert!(said.ends_with("setup-token (or use Drongo with the --executive switch)"), "{said}");
         assert!(!said.contains(token.trim()), "{said}");
     }
 

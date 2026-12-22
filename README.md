@@ -43,7 +43,7 @@ drongo <prefix>
 
 `<prefix>` is the primary data folder, it will hold all the data for this instance of Drongo.
 
-On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects. It runs on the terminal, or from the Drongo Manager with the setup token in `<prefix>/setup-token`.
+On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects. Drongo waits for it: connect the Drongo Manager to `localhost:3335` with the setup token in `<prefix>/setup-token`, or start Drongo with `--executive` to answer the questions on the terminal.
 Every service is disabled by default.
 Remember to create the File Service (Volume!) you named in the Administrator user!
 

@@ -39,7 +39,7 @@ jobs:
       - name: Linux build dependencies (Drongo Manager)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config
       - name: Drongo tests
-        run: cargo test --locked --lib --bins
+        run: cargo test --locked --lib --bins --tests
       - name: Drongo Manager tests
         run: cargo test --locked --all-targets
         working-directory: manager

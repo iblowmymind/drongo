@@ -5,10 +5,11 @@
 //! Executives at the profile's Executive Address and management API calls
 //! at its Management Address.
 //!
-//! What it prints is its server log, as Show Server Log gives it ([`events`]), so it
-//! runs as a service as it is; `--executive` runs the server's own
-//! Executive on the terminal instead.  SIGTERM, SIGINT and Stop Server
-//! shut it down in order.
+//! What it prints is its server log, as Show Server Log gives it
+//! ([`events`]), and it never reads the terminal, so it runs as a service
+//! as it is.  `--executive` gives the terminal to the server instead:
+//! genesis asks on it, then its own Executive runs there.  SIGTERM, SIGINT
+//! and Stop Server shut it down in order.
 //!
 //! `drongo <prefix> --interrupt` starts it at the interrupt before
 //! running services, as a Services server answered "Normal startup?"
@@ -46,16 +47,16 @@ usage: drongo <prefix> [--executive] [--interrupt]
        drongo --help | --version
 
 Runs the Xerox network services kept in the prefix folder and prints the
-server log as it is written. A new prefix is set up first by genesis: at
-this terminal (network number, server name, first administrator), or from
-the Drongo Manager with the setup token kept in <prefix>/setup-token. The
-prefix's profile says where the server attaches (by default it hosts a
-NetHub at localhost:3333), where remote Executives connect
-(drongo-executive <host:port>, or Telnet) and where the management API
-listens. Ctrl-C or SIGTERM stops the server.
+server log as it is written. A new prefix waits to be set up (genesis:
+network number, server name, first administrator) from the Drongo Manager,
+with the setup token kept in <prefix>/setup-token. The prefix's profile
+says where the server attaches (by default it hosts a NetHub at
+localhost:3333), where remote Executives connect (drongo-executive
+<host:port>, or Telnet) and where the management API listens. Ctrl-C or
+SIGTERM stops the server.
 
 --executive runs the server's own Executive on this terminal in place of
-the log; Ctrl-\\ stops the server.
+the log, and genesis asks here if the prefix is new; Ctrl-\\ stops the server.
 --interrupt starts with no service run (Interrupt before running services):
 Expunge Service is available, and Proceed runs the active services.
 --add-token makes a management API token and prints its secret.
@@ -172,10 +173,11 @@ fn run(root: &Path, startup: Startup, shows: Shows) -> Result<(), String> {
     let events = Arc::new(Events::to_stdout());
     let shown = events.clone();
     prefix.watch_log(move |time, source, message| shown.show(time, source, message));
-    let set_up = drongo::genesis::done(&prefix);
-    // The terminal is taken for the Executive, or while genesis asks.
-    let tty = if set_up && shows == Shows::Events { None } else { Tty::open() };
-    if !set_up {
+    let tty = match shows {
+        Shows::Events => None,
+        Shows::Executive => Tty::open(),
+    };
+    if !drongo::genesis::done(&prefix) {
         match setup::run(&prefix, tty.as_ref(), &stop)? {
             setup::End::Done => {}
             setup::End::Stopped => return Ok(()),
@@ -186,10 +188,7 @@ fn run(root: &Path, startup: Startup, shows: Shows) -> Result<(), String> {
     server.allow_stop();
     announce(&server);
     let local = match shows {
-        Shows::Events => {
-            drop(tty);
-            None
-        }
+        Shows::Events => None,
         Shows::Executive => Some(LocalExecutive::start(&server, tty, &events).map_err(|e| e.to_string())?),
     };
     while !stop.load(Ordering::SeqCst) && !server.stop_requested() && !local.as_ref().is_some_and(LocalExecutive::quit) {
