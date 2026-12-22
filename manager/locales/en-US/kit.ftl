@@ -42,7 +42,6 @@ kit-unavailable-scope = { $subject ->
     [executive] Your token can't see the Executive. It needs { $scope } access.
     [executives] Your token can't see Executives. It needs { $scope } access.
     [files] Your token can't see files. It needs { $scope } access.
-    [fonts] Your token can't see fonts. It needs { $scope } access.
     [mailboxes] Your token can't see mailboxes. It needs { $scope } access.
     [messages] Your token can't see messages. It needs { $scope } access.
     [ports] Your token can't see ports. It needs { $scope } access.
@@ -66,7 +65,6 @@ kit-unavailable-old = { $subject ->
     [executive] This server's Drongo is too old to show the Executive.
     [executives] This server's Drongo is too old to show Executives.
     [files] This server's Drongo is too old to show files.
-    [fonts] This server's Drongo is too old to show fonts.
     [mailboxes] This server's Drongo is too old to show mailboxes.
     [messages] This server's Drongo is too old to show messages.
     [ports] This server's Drongo is too old to show ports.
@@ -90,7 +88,6 @@ kit-unavailable-none = { $subject ->
     [executive] No Executive reported yet.
     [executives] No Executives reported yet.
     [files] No files reported yet.
-    [fonts] No fonts reported yet.
     [mailboxes] No mailboxes reported yet.
     [messages] No messages reported yet.
     [ports] No ports reported yet.

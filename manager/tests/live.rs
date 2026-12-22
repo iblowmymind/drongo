@@ -34,7 +34,7 @@ fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
     let volumes = drongo::volumes::Volumes::open(&p.path("fs")).unwrap();
     volumes.create("Drongo:Drongo:Xerox").unwrap();
     volumes.set_state("Drongo:Drongo:Xerox", drongo::volumes::State::Online).unwrap();
-    drongo::print::spooler::Spooler::open(&p.path("print")).unwrap().add_printer("Drongo:Drongo:Xerox").unwrap();
+    drongo::print::spooler::Spooler::open(&p.path("print"), p.sealer.clone()).unwrap().add_printer("Drongo:Drongo:Xerox").unwrap();
     for svc in drongo::catalog::Service::ALL {
         p.set_active(svc, true).unwrap();
     }
@@ -198,6 +198,54 @@ fn a_wrong_token_and_a_dead_server_are_told_apart() {
 }
 
 #[test]
+fn a_printer_s_settings_files_and_documents_are_read_and_changed_as_its_page_does() {
+    let (_s, ep) = server("printer", Scope::Admin);
+    let c = &mut Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    let dover = |c: &mut Client| {
+        let all = model::parse::<Vec<model::Printer>>("print.printers", c.call("print.printers", json!({})).unwrap()).unwrap();
+        all.into_iter().find(|p| p.name.starts_with("Dover")).unwrap()
+    };
+    call(c, "print.printer.add", json!({"name": "Dover"}));
+    let was = dover(c);
+    assert!(was.sizes.contains(&"A4".to_string()) && was.families.contains(&"Classic".to_string()), "{was:?}");
+    let now = model::PrinterSettings {
+        paper: "A4".into(),
+        papers: vec!["Legal".into(), "100x215.9".into()],
+        plex: model::Plex::Tumble,
+        substitution: "Classic".into(),
+        banner: model::Banner::Copy,
+        banner_detail: model::Detail::Terse,
+        banner_paper: "Letter".into(),
+        error_page: model::ErrorPage::Terse,
+        error_paper: "Legal".into(),
+        on_run: model::OnRun::Wait,
+        ..was.settings.clone()
+    };
+    let mut params = now.changes(&was.settings);
+    params.insert("name".into(), "Dover".into());
+    call(c, "print.printer.set", params.into());
+    assert_eq!(dover(c).settings, now);
+    call(c, "print.printer.set", json!({"name": "Dover", "power": "low", "printing": "stopNow", "reason": ""}));
+    assert_eq!(dover(c).power, model::Power::Low);
+    call(c, "print.printer.diagnostic", json!({"name": "Dover"}));
+    call(c, "print.printer.directory", json!({"name": "Dover", "path": "", "user": "", "password": ""}));
+    let r = call(c, "print.printer.target", json!({"name": "Dover", "target": ""}));
+    assert!(model::parse::<model::TargetAnswer>("print.printer.target", r).unwrap().reached);
+    let data = drongo_manager::base64::encode(b"Interpress/Xerox/3.0 ");
+    call(c, "print.file.add", json!({"printer": "Dover", "folder": "TP", "name": "Lines.ip", "data": data}));
+    call(c, "print.testPattern", json!({"printer": "Dover", "name": "Lines", "copies": 1}));
+    call(c, "print.file.delete", json!({"printer": "Dover", "folder": "TP", "name": "Lines"}));
+    model::parse::<model::PrintStatistics>("print.statistics", call(c, "print.statistics", json!({"printer": "Dover"}))).unwrap();
+    call(c, "print.statistics.reset", json!({"printer": "Dover"}));
+    call(c, "print.cancel", json!({"printer": "Dover"}));
+    call(c, "print.job.delete", json!({"printer": "Dover"}));
+    for (m, p) in [("print.job.priority", json!({"id": 9999, "priority": model::Priority::SaHigh})), ("print.job.release", json!({"id": 9999, "password": "x"}))] {
+        assert!(matches!(c.call(m, p), Err(Error::Fault(f)) if f.message == "No document 9999."), "{m}");
+    }
+}
+
+#[test]
 fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     let (_s, ep) = server("api2", Scope::Admin);
     let mut c = Client::new(ep);
@@ -239,9 +287,9 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     // Printers and fonts.
     call(&mut c, "print.printer.add", json!({"name": "Dover"}));
     let font = drongo_manager::base64::encode(b"not a font");
-    let refused = c.call("print.font.install", json!({"printer": "Dover", "name": "Test.ipfont", "data": font}));
+    let refused = c.call("print.file.add", json!({"printer": "Dover", "folder": "FNT", "name": "Test.ipfont", "data": font}));
     assert!(matches!(&refused, Err(Error::Fault(f)) if f.message == "Please check if the file is a font file."), "the file reached the server and was read: {refused:?}");
-    model::parse::<Vec<model::Font>>("print.fonts", call(&mut c, "print.fonts", json!({"printer": "Dover"}))).unwrap();
+    model::parse::<Vec<model::PrintFile>>("print.files", call(&mut c, "print.files", json!({"printer": "Dover", "folder": "FNT"}))).unwrap();
     call(&mut c, "print.printer.delete", json!({"name": "Dover"}));
 
     // Boot files are files of the File Service, mapped to numbers.
@@ -452,7 +500,7 @@ fn an_executive_question_is_answered_in_the_executive_the_manager_keeps_open() {
     assert!(!text.contains(" ?"), "the answer was not taken as a command: {text}");
 }
 
-/// Fonts sent as Install Font Folder sends them: every file of a folder,
+/// Fonts sent as Add Folder sends them: every file of a folder,
 /// one call each.  With DRONGO_GVX_FONTS naming GlobalView's
 /// InterpressPrinterFonts folder (the GVX CD's), all of them install.
 #[test]
@@ -484,7 +532,7 @@ fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
         }
     }
     let wrong = files.iter().filter(|p| p.ends_with("Notes.txt")).count();
-    let jobs = files.iter().map(|f| Job { label: drongo_manager::ui::kit::file_name(f), method: "print.font.install", params: json!({"printer": "Drongo:Drongo:Xerox", "name": drongo_manager::ui::kit::file_name(f)}), file: Some(f.clone()) }).collect();
+    let jobs = files.iter().map(|f| Job { label: drongo_manager::ui::kit::file_name(f), method: "print.file.add", params: json!({"printer": "Drongo:Drongo:Xerox", "folder": "FNT", "name": drongo_manager::ui::kit::file_name(f)}), file: Some(f.clone()) }).collect();
     let mut b = Batch::new("Installing fonts", jobs);
     let t = Instant::now();
     while !b.pump(&mut c) {
@@ -492,8 +540,8 @@ fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert_eq!(b.succeeded(), files.len() - wrong);
-    let q = c.ask("print.fonts", json!({"printer": "Drongo:Drongo:Xerox"}));
-    let fonts = model::parse::<Vec<model::Font>>("print.fonts", answer(&c, q).unwrap()).unwrap();
+    let q = c.ask("print.files", json!({"printer": "Drongo:Drongo:Xerox", "folder": "FNT"}));
+    let fonts = model::parse::<Vec<model::PrintFile>>("print.files", answer(&c, q).unwrap()).unwrap();
     assert_eq!(fonts.len(), files.len() - wrong);
 }
 

@@ -2,7 +2,7 @@
 //! method's JSON (see `drongo::api::methods`); states are enums, so a
 //! page matches every case.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// `server.info`.
@@ -338,31 +338,157 @@ impl Switch {
     }
 }
 
+/// A printer's settings, as `print.printers` gives them and
+/// `print.printer.set` takes them.  A paper is a name ("A4") or a width
+/// and length in millimeters ("100x215.9"); one of a page's own is empty
+/// when the page prints on the document's.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PrinterSettings {
+    /// The printer it prints on, "4045" or "color".
+    pub model: String,
+    /// The paper it prints on unless a document asks for another.
+    pub paper: String,
+    /// The others it holds.
+    pub papers: Vec<String>,
+    pub plex: Plex,
+    pub substitution: String,
+    pub banner: Banner,
+    pub banner_detail: Detail,
+    /// A file of the printer's break page folder; empty for Drongo's own.
+    pub banner_master: String,
+    pub banner_paper: String,
+    pub error_page: ErrorPage,
+    pub error_paper: String,
+    pub on_run: OnRun,
+}
+
+impl PrinterSettings {
+    /// What `print.printer.set` is sent to make these of `from`.
+    pub fn changes(&self, from: &PrinterSettings) -> serde_json::Map<String, Value> {
+        let map = |s: &PrinterSettings| match serde_json::to_value(s) {
+            Ok(Value::Object(m)) => m,
+            _ => serde_json::Map::new(),
+        };
+        let was = map(from);
+        map(self).into_iter().filter(|(k, v)| was.get(k) != Some(v)).collect()
+    }
+}
+
+/// Which side of a sheet a printer prints on.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Plex {
+    #[default]
+    Simplex,
+    Duplex,
+    /// Turned at the short edge.
+    Tumble,
+}
+
+/// When a banner page goes before a document.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Banner {
+    /// Before every copy.
+    Copy,
+    /// Before every set of copies.
+    #[default]
+    Set,
+    None,
+}
+
+/// How much a banner or an error page says.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Detail {
+    Terse,
+    #[default]
+    Verbose,
+}
+
+/// Whether a document with errors has a page listing them.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum ErrorPage {
+    #[default]
+    None,
+    Terse,
+    Verbose,
+}
+
+/// Whether a printer starts when the Print Service runs.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum OnRun {
+    #[default]
+    Start,
+    Wait,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Power {
+    #[default]
+    Full,
+    Low,
+}
+
 /// `print.printers`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Printer {
     pub name: String,
     pub queuing: Switch,
     pub printing: Switch,
-    pub paper: String,
-    pub substitution: String,
-    /// The printer it prints on, "4045" or "color"; a server from before
-    /// printers had a model sends none, and has only the 4045.
-    #[serde(default = "laser_4045")]
-    pub model: String,
-    /// When a banner page goes before a document: "copy" (before every
-    /// copy), "set" (before every set of copies) or "none"; None from a
-    /// server too old to say.
-    #[serde(default)]
-    pub banner: Option<String>,
+    pub power: Power,
+    #[serde(flatten)]
+    pub settings: PrinterSettings,
+    /// Where on a File Service it looks for files it lacks.
+    pub directory: Option<PrinterDirectory>,
+    /// The Print Service it sends its documents on to.
+    pub target: Option<PrinterTarget>,
+    /// The papers its model takes.
+    pub sizes: Vec<String>,
+    /// The fonts it can print in place of one it lacks.
+    pub families: Vec<String>,
     pub pending: u64,
     /// When the first of those waiting was submitted.
-    #[serde(default)]
     pub oldest: Option<i64>,
 }
 
-fn laser_4045() -> String {
-    "4045".into()
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct PrinterDirectory {
+    pub path: String,
+    pub user: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct PrinterTarget {
+    pub name: String,
+    pub address: String,
+}
+
+/// What `print.printer.target` answers: whether the target did.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+pub struct TargetAnswer {
+    pub reached: bool,
+}
+
+/// `print.statistics`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct PrintStatistics {
+    /// When they were last reset.
+    pub reset: Option<i64>,
+    pub counts: Vec<PrintCount>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintCount {
+    pub name: String,
+    pub since_reset: u64,
+    pub since_start: u64,
+    pub total: u64,
 }
 
 /// The printers a Print Service can print on, by `model` code.
@@ -418,6 +544,33 @@ pub struct Job {
     pub message: String,
     pub pages: u32,
     pub copies: u32,
+    pub priority: Priority,
+}
+
+/// Where a document goes in the queue: the highest first.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Priority {
+    #[serde(rename = "SALow")]
+    SaLow,
+    Low,
+    Normal,
+    High,
+    #[serde(rename = "SAHigh")]
+    SaHigh,
+}
+
+impl Priority {
+    pub const ALL: [Priority; 5] = [Priority::SaHigh, Priority::High, Priority::Normal, Priority::Low, Priority::SaLow];
+
+    pub fn text(self) -> String {
+        match self {
+            Priority::SaLow => t!("model-priority-sa-low"),
+            Priority::Low => t!("model-priority-low"),
+            Priority::Normal => t!("model-priority-normal"),
+            Priority::High => t!("model-priority-high"),
+            Priority::SaHigh => t!("model-priority-sa-high"),
+        }
+    }
 }
 
 /// `mail.mailboxes`.
@@ -1059,11 +1212,12 @@ impl FileData {
     }
 }
 
-/// An Interpress font installed on a printer (`print.fonts`).
+/// A file in one of a printer's folders (`print.files`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-pub struct Font {
+pub struct PrintFile {
     pub name: String,
     pub bytes: u64,
+    pub created: i64,
 }
 
 /// A printed document as PDF (`print.document.pdf`); `pdf` is base64.

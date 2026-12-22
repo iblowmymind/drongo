@@ -2,7 +2,7 @@
 
 use super::more::{base64, payload, MAX_PAYLOAD};
 use super::{bad, refused, Call, Fault};
-use crate::print::spooler::{Banner, Detail, Document, ErrorPage, Folder, Model, OnRun, Plex, Power, Printer, Priority, Release, RemoteDirectory, Settings, Stat, Switch, MAX_PAPERS};
+use crate::print::spooler::{Banner, Detail, Document, ErrorPage, Folder, Model, OnRun, Plex, Power, Printer, Priority, Release, RemoteDirectory, Settings, Stat, Status, Switch, MAX_PAPERS};
 use crate::print::Paper;
 use serde_json::{json, Value};
 
@@ -85,7 +85,22 @@ pub fn jobs(c: &Call) -> Answer {
         .collect())
 }
 
+/// The documents a call names by their printer: all it has that `pick` takes.
+fn every(c: &Call, pick: impl Fn(&Document) -> bool) -> Result<Option<Vec<Document>>, Fault> {
+    if c.params.get("printer").is_none() {
+        return Ok(None);
+    }
+    let docs = c.server.spool.documents(&printer(c, "printer")?.name, true).map_err(fail)?;
+    Ok(Some(docs.into_iter().filter(pick).collect()))
+}
+
 pub fn cancel(c: &Call) -> Answer {
+    if let Some(docs) = every(c, |d| !d.status.is_final())? {
+        for d in docs {
+            c.server.spool.cancel(d.id).map_err(fail)?;
+        }
+        return Ok(Value::Null);
+    }
     let d = document(c)?;
     if !c.server.spool.cancel(d.id).map_err(fail)? {
         return Err(refused(format!("Document {} cannot be canceled.", d.id)));
@@ -94,6 +109,12 @@ pub fn cancel(c: &Call) -> Answer {
 }
 
 pub fn job_delete(c: &Call) -> Answer {
+    if let Some(docs) = every(c, |d| d.status.is_final())? {
+        for d in docs {
+            c.server.spool.delete(d.id).map_err(fail)?;
+        }
+        return Ok(Value::Null);
+    }
     let d = document(c)?;
     if !c.server.spool.delete(d.id).map_err(fail)? {
         return Err(refused(format!("{} is still in the queue.", d.name)));
@@ -210,6 +231,9 @@ pub fn printer_set(c: &Call) -> Answer {
         "low" => Some(Power::Low),
         _ => None,
     })?;
+    if power == Some(Power::Low) && p.power != Power::Low && sp.documents(&p.name, false).map_err(fail)?.iter().any(|d| d.status == Status::InProgress) {
+        return Err(refused("A document is being printed; try again when it is done."));
+    }
     let mut x = p.settings.clone();
     settings(c, &p, model.unwrap_or(p.model), &mut x)?;
     if let Some(m) = model {
@@ -285,7 +309,10 @@ pub fn printer_target(c: &Call) -> Answer {
 
 pub fn printer_diagnostic(c: &Call) -> Answer {
     printer(c, "name")?;
-    Ok(json!({"passed": crate::print::laser4045::interface_test()}))
+    if !crate::print::laser4045::interface_test() {
+        return Err(refused("Interface test failed."));
+    }
+    Ok(Value::Null)
 }
 
 pub fn printer_add(c: &Call) -> Answer {

@@ -74,3 +74,10 @@ model-boot-failed = Not finished
 model-boot-unnamed = Unregistered machine
 # A station that has sent nothing yet.
 model-station-silent = Unknown
+
+## A printed document's priority, as the PS Executive names them; SA is the system administrator's.
+model-priority-sa-low = SALow
+model-priority-low = Low
+model-priority-normal = Normal
+model-priority-high = High
+model-priority-sa-high = SAHigh

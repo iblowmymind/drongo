@@ -107,7 +107,7 @@ mod tests {
     use super::*;
 
     fn job(id: i64, status: JobStatus) -> Job {
-        Job { id, name: format!("Doc {id}"), sender: "Alice Ames:PARC:Xerox".into(), submitted: 0, status, message: String::new(), pages: 1, copies: 1 }
+        Job { id, name: format!("Doc {id}"), sender: "Alice Ames:PARC:Xerox".into(), submitted: 0, status, message: String::new(), pages: 1, copies: 1, priority: crate::model::Priority::Normal }
     }
 
     #[test]

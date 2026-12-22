@@ -1242,4 +1242,9 @@ fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
     assert_eq!(call(&s, &admin, "print.job.priority", json!({"id": id, "priority": "SAHigh"}))["result"], Value::Null);
     assert_eq!(ask("print.jobs", json!({}), "printer")["result"][0]["priority"], "SAHigh");
     assert!(call(&s, &admin, "print.job.delete", json!({"id": id}))["error"].is_object(), "still in the queue");
+    s.spool.submit("Laser:Drongo:Xerox", b"Interpress/Xerox/3.0 ", "Letter", "Tom", 1).unwrap();
+    let listed = |done: bool| ask("print.jobs", json!({"done": done}), "printer")["result"].as_array().unwrap().iter().filter(|d| d["status"] == "Canceled").count();
+    assert_eq!((ask("print.cancel", json!({}), "printer")["result"].clone(), listed(true)), (Value::Null, 2));
+    assert_eq!((ask("print.job.delete", json!({}), "printer")["result"].clone(), listed(true)), (Value::Null, 0));
+    assert_eq!(ask("print.printer.diagnostic", json!({}), "name")["result"], Value::Null);
 }

@@ -2,7 +2,7 @@ use super::*;
 use crate::model::*;
 
 fn printer(printing: Switch, pending: u64) -> Printer {
-    Printer { name: "Raven".into(), queuing: Switch::Started, printing, paper: "Letter".into(), substitution: "Modern".into(), model: "4045".into(), banner: Some("set".into()), pending, oldest: None }
+    Printer { name: "Raven".into(), queuing: Switch::Started, printing, power: Power::Full, settings: PrinterSettings::default(), directory: None, target: None, sizes: Vec::new(), families: Vec::new(), pending, oldest: None }
 }
 
 #[test]
