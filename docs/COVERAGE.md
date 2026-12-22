@@ -771,7 +771,18 @@ Color, read from the Interpress 3.0 standard (XNSS 048601), the Cedar 10 Imager 
 | XEROX Workstation Software 3.2 (6085) | the same | a frame with a colored border and background | both colors as asked (YESLinear), the rest as on the screen |
 | Star OS 5.2 (8010) | none | the Basic Graphics page | dot for dot the same on the true color printer and on a 4045 |
 
-- A color canvas from GlobalView for Windows (run under gvwin-port) reaches the printer with every two neighbouring pixels exchanged: the master itself holds them so, and the same kind of canvas from GlobalView for UNIX does not. GlobalView for Windows keeps color pictures in Windows' byte order; whether Xerox's program or gvwin-port leaves them so in the master was not settled. Nothing in the master tells the two apart, so Drongo prints it as sent.
+- A color canvas printed by GlobalView for Windows 2.2 (run under gvwin-port) has ragged edges: the master holds the picture with every two neighbouring pixels exchanged, and Drongo prints it as sent, since nothing in the master tells such a picture from one in order. Where that comes from, checked 2026-12-22 by comparing the stored canvases and the masters pixel by pixel:
+
+| Canvas | Printed from | On the screen | Pixels in the master |
+| --- | --- | --- | --- |
+| color, painted in GlobalView for Windows | GlobalView for Windows | round | every pair exchanged, all 242,352 |
+| the same file, carried over Drongo's File Service | GlobalView for UNIX 2.3.3 | round | all in order |
+| color, painted in GlobalView for UNIX | GlobalView for UNIX | round | all in order |
+| the same file, carried over Drongo's File Service | GlobalView for Windows | round | every pair exchanged |
+| black and white, painted in GlobalView for Windows | GlobalView for Windows | as painted | all in order |
+| black and white, painted in XEROX Workstation Software 3.2 with VP Freehand 3.1, which has no color canvas | the same | as painted | all in order |
+
+  The stored canvas is in order in both programs. GlobalView for Windows keeps color pictures in Windows' byte order in memory (Xerox's GVWMAIN.EXE writes them so, and gvwin-port as it does), so its Mesa code exchanges the pairs when it reads a canvas and again when it saves one. Followed instruction by instruction: when it prints, it exchanges them on reading and then copies them to the master as they are. That is Xerox's code, not gvwin-port's or Drongo's. Not settled: whether a real PC did the same, since no print from one was found to compare with, and other versions of GlobalView for Windows and color pictures inside documents were not tried.
 - What a body operator's body stores in its frame is its own (2.4.5): GlobalView for UNIX's palette page lost its last line of text until Drongo kept to that (test).
 - Not checked: ViewPoint 1 and 2 (no color, so the master is of Star's kind: reasoned), XWS 3.0 and 3.1.
 - Not done: Remote Printing's printing instructions (primarySets) are taken as part of the master and not read; checked 2026-12-20 that SDS 14's Print Service reads none either; Process models with signal types other than reflectance.
