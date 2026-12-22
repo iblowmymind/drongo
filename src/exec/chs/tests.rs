@@ -76,8 +76,8 @@ fn groups_take_members_and_a_user_may_change_only_their_own_password() {
          change password\r\rnewpw\ry\r"
     );
     let out = session(&srv, &keys);
-    assert!(out.contains("Done. SysAdmin:Drongo:Xerox (Group) added."), "{out}");
-    assert!(out.contains("Done. John Smith:Drongo:Xerox added to SysAdmin:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Done.  SysAdmin:Drongo:Xerox (Group) added."), "{out}");
+    assert!(out.contains("Done.  John Smith:Drongo:Xerox added to SysAdmin:Drongo:Xerox."), "{out}");
     assert!(out.contains("Group:  SysAdmin\nJohn Smith:Drongo:Xerox\n"), "{out}");
     assert!(out.contains("Problem: You must be a Domain Administrator to change passwords other than your own."), "{out}");
     assert!(out.contains("Changing User: John Smith:Drongo:Xerox.\nPassword:  *****\nConfirm new password? (Y/N):  y\nDone. Password changed."), "{out}");
@@ -95,9 +95,9 @@ fn an_alias_stands_for_its_user_until_deleted() {
          show user\rTS\r"
     );
     let out = session(&srv, &keys);
-    assert!(out.contains("Adding alias for Tom Sawyer\nNew alias to be added:  TS\nDone. TS:Drongo:Xerox now stands for Tom Sawyer:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Adding Alias for Tom Sawyer\nNew alias to be added:  TS\nDone.  TS:Drongo:Xerox now stands for Tom Sawyer:Drongo:Xerox."), "{out}");
     assert!(out.contains("Alias: TS:Drongo:Xerox"), "{out}");
-    assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N):  y\nDone."), "{out}");
+    assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N):  y\nDone.\n"), "{out}");
     assert!(out.contains("Warning:  No User named TS:Drongo:Xerox is registered."), "{out}");
 }
 
@@ -106,17 +106,18 @@ fn a_printer_that_cannot_register_itself_is_added_after_enable_manual_registrati
     let srv = server("manual");
     let out = session(
         &srv,
-        &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\renable manual registration\radd print service\rBig 9700\rThe 9700 in Building 1\r1-034\r2-852-126-854\ry\rshow print service\rBig 9700\r"),
+        &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\renable manual registration\radd print service\rBig 9700\r1-034\r2-852-126-854\rThe 9700 in Building 1\ry\rn\rshow print service\rBig 9700\r"),
     );
     assert!(out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) added."), "{out}");
     assert!(out.contains("Full Name: Big 9700:Drongo:Xerox\nDescription: The 9700 in Building 1\nNetwork Number: 1-034\nProcessor Number: 2-852-126-854\n"), "{out}");
     // Each manual registration needs its own Enable Manual Registration.
+    assert!(out.contains("CHS!Enable Manual registration\nWarning:  Use only according to instructions.\n"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rchange print service\r");
     assert!(out.ends_with("printservice") && !out.contains("Name:"), "{out}");
-    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\rchange print service\rBig 9700\r\r\r2-852-126-855\ry\r");
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\rchange print service\rBig 9700\r\r2-852-126-855\r\ry\r");
     assert!(out.contains("Description:  The 9700 in Building 1") && out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) changed."), "{out}");
     // Any other kind of service is registered the same way.
-    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\radd gateway service\rX25\rTo the world\r1\r5\ry\rlist gateway services\r\r");
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\radd gateway service\rX25\r1\r5\rTo the world\ry\rn\rlist gateway services\r\r");
     assert!(out.contains("Done.  X25:Drongo:Xerox (Gateway Service) added.") && out.contains("X25:Drongo:Xerox, To the world\n"), "{out}");
 }
 
@@ -125,12 +126,12 @@ fn backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_b
     let srv = server("backup");
     let vol = srv.fs.volumes().unwrap()[0].name.clone();
     let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\rbackup\r\r"));
-    assert!(out.contains("Opening connection to File Service ... Failed!  No \"Clearinghouse\" file drawer.\nCould not complete backup."), "{out}");
+    assert!(out.contains("Opening connection to File Service ... Failed!  No \"Clearinghouse\" file drawer.\nCHS!"), "{out}");
     srv.fs.add_drawer(&vol, "Clearinghouse", "", 0).unwrap();
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rbackup\r\rbackup\r\rbackup\r\r");
     assert_eq!(out.matches("Storing this database on the File Service ... Done\nDatabase backed up.").count(), 3, "{out}");
     let kept = std::fs::read_dir(srv.fs.drawer_dir(&vol, "Clearinghouse")).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).count();
-    assert_eq!(kept, 2, "two versions are kept");
+    assert_eq!(kept, 1, "only the last one is kept");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\radd group\rCrew\rThe crew\rdisable\rrestore\r\r\r");
     assert!(out.contains("Retrieving database from the File Service ... Done\nRestarting the Clearinghouse Service with the new database.\nDatabase restored."), "{out}");
     let crew = crate::chs::Name::new("Crew", "Drongo", "Xerox");
@@ -216,7 +217,7 @@ fn change_workstation_keeps_its_processor_number_and_workarounds() {
     session(&srv, GENESIS);
     crate::xns::add_workstation(&srv.chs, &crate::chs::Name::parse("Dolphin", &srv.chs.default), "Lab 1100").unwrap();
     let on = "logon\rTom Sawyer\rfence\renable\rclearinghouse\r";
-    let out = session(&srv, &format!("{on}change workstation\rDolphin\r\r1-034\r20605\ry\rn\ry\rshow workstation\rDolphin\r"));
+    let out = session(&srv, &format!("{on}change workstation\rDolphin\r1-034\r20605\r\ry\rn\ry\rshow workstation\rDolphin\r"));
     assert!(out.contains("Done.  Dolphin:Drongo:Xerox (Workstation) changed."), "{out}");
     let shown = out.rsplit("Full Name: ").next().unwrap();
     assert!(shown.contains("Lab 1100") && shown.contains(&format!("Processor Number: {}", crate::exec::format::processor([0, 0, 0, 0, 0x50, 0x7d]))) && shown.contains("Workaround: Hide Clearinghouse") && !shown.contains("Fix Color Canvas"), "{out}");
@@ -272,7 +273,7 @@ fn a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias() {
              list members\rCrew\r"
         ),
     );
-    assert_eq!(out.matches("Done. TS:Drongo:Xerox added to Crew:Drongo:Xerox.").count(), 2, "adding twice is done both times: {out}");
+    assert_eq!(out.matches("Done.  TS:Drongo:Xerox added to Crew:Drongo:Xerox.").count(), 2, "adding twice is done both times: {out}");
     assert!(out.contains("Deleting TS:Drongo:Xerox from Crew:Drongo:Xerox."), "{out}");
     assert!(out.contains("Crew:Drongo:Xerox has no members."), "{out}");
 }
@@ -289,7 +290,7 @@ fn group_access_is_shown_by_name_with_the_access_each_has() {
              change group access\rCrew\r*\rn\ry\rn\r"
         ),
     );
-    assert!(out.contains("Access List:\n    Tom Sawyer:Drongo:Xerox\n        Admin access, Self access\n    *:Drongo:Xerox\n        Self access\n"), "{out}");
+    assert!(out.contains("Access List:\n        Tom Sawyer:Drongo:Xerox\n                Admin access, Self access\n        *:Drongo:Xerox\n                Self access\n"), "{out}");
     assert!(out.contains("Warning: Access list was not changed."), "{out}");
 }
 
@@ -321,14 +322,14 @@ fn change_user_offers_what_the_user_has_and_waits_for_the_confirmation() {
     let out = session(
         &srv,
         &format!(
-            "{GENESIS}{ENABLED}add group\rCrew\r\rchange user\rCrew\r\
+            "{GENESIS}{ENABLED}add group\rCrew\r\rchange user\rCrew\r\r\
              change user\rTom Sawyer\rBoss\r\rn\r\
              change user\rTom Sawyer\r\rNowhere\ry\r\
              show user\rTom Sawyer\r"
         ),
     );
     assert!(out.contains("Warning:  No User named Crew:Drongo:Xerox is registered."), "{out}");
-    assert!(out.contains("Database unchanged"), "{out}");
+    assert_eq!(out.matches("(User) changed.").count(), 1, "one that is not confirmed is not: {out}");
     assert!(out.contains("Warning:  No File Service named Nowhere:Drongo:Xerox is registered."), "{out}");
     assert!(out.contains("Full Name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator\nHome File Service: Nowhere:Drongo:Xerox\n"), "{out}");
 }
@@ -340,15 +341,15 @@ fn a_new_name_that_is_an_alias_or_an_object_already_is_refused() {
         &srv,
         &format!(
             "{GENESIS}{ENABLED}add group\rCrew\r\r\
-             add alias\rTom Sawyer\rCrew\ry\rTS\rn\r\
-             add workstation\rTS\radd group\rTom Sawyer\r\
-             delete alias\rTom Sawyer\r"
+             add alias\rTom Sawyer\rCrew\rTS\rn\r\
+             add workstation\rTS\r\radd group\rTom Sawyer\r\r\
+             delete alias\rTom Sawyer\r\r"
         ),
     );
     assert!(out.contains("Crew:Drongo:Xerox is already a registered Group."), "{out}");
     assert!(out.contains("TS:Drongo:Xerox is already an alias for Tom Sawyer:Drongo:Xerox."), "{out}");
     assert!(out.contains("Tom Sawyer:Drongo:Xerox is already a registered User."), "{out}");
-    assert!(out.contains("Warning:  Tom Sawyer:Drongo:Xerox is not registered."), "{out}");
+    assert!(out.contains("Warning:  No Alias named Tom Sawyer:Drongo:Xerox is registered."), "{out}");
 }
 
 #[test]
@@ -357,9 +358,9 @@ fn a_workstation_may_have_an_address_and_its_information_is_changed_and_shown() 
     let out = session(
         &srv,
         &format!(
-            "{GENESIS}{ENABLED}add workstation\rPlain\r\r\r\
-             add workstation\rDaisy\rBy the door\r1-034\r2-852-126-854\r\
-             change workstation\rDaisy\r\r\r2-852-126-855\r\ry\r\
+            "{GENESIS}{ENABLED}add workstation\rPlain\r\r\ry\ry\r\
+             Daisy\r1-034\r2-852-126-854\rBy the door\ry\rn\r\
+             change workstation\rDaisy\r\r2-852-126-855\r\r\ry\r\
              show workstation\rDaisy\rlist workstations\r\r"
         ),
     );
@@ -399,4 +400,78 @@ fn a_port_and_a_host_are_shown_from_what_the_communication_service_registers() {
     srv.chs.set_item(&port, property::RS232C_DATA, &[0, 6, 0]).unwrap();
     let out = session(&srv, &format!("clearinghouse\r{ENABLED}show rs232c port\rLine 1\r"));
     assert!(out.contains("Code = [property 20001 is malformed]"), "{out}");
+}
+
+#[test]
+fn an_organization_is_not_left_behind_when_its_first_domain_is_refused_or_cannot_be_made() {
+    let srv = server("noorg");
+    // Yes to the organization, No to the domain.
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}add domain\rSales:Acme\ry\rn\r"));
+    assert!(out.contains("Creating new Domain Sales:Acme on this CHS. Confirm? (Y/N):  n\nCHS!"), "{out}");
+    assert!(!srv.chs.organization_exists("Acme"), "{out}");
+    // A domain name too long to be made.
+    let long = "D".repeat(30);
+    let out = session(&srv, &format!("clearinghouse\r{ENABLED}add domain\r{long}:Acme\ry\ry\r"));
+    assert!(out.contains("Problem: Malformed Domain name"), "{out}");
+    assert!(!srv.chs.organization_exists("Acme"), "{out}");
+}
+
+#[test]
+fn a_user_who_is_not_confirmed_is_asked_for_again_with_the_home_file_service_kept() {
+    let srv = server("notconfirmed");
+    let out = session(
+        &srv,
+        "clearinghouse\radd user\rTom\rSawyer\rfence\rBoss\rFiles\r\rn\r\
+         Huck\rFinn\rfence\r\r\r\ry\rn\r",
+    );
+    let users = srv.chs.list_objects(&crate::chs::Name::new("*", "Drongo", "Xerox"), crate::chs::property::USER).unwrap();
+    assert_eq!(users, ["Huck Finn"], "{out}");
+    assert_eq!(out.matches("\"Home\" File Service:  Files").count(), 2, "{out}");
+}
+
+#[test]
+fn a_new_name_or_password_takes_only_ascii_and_latin_letters() {
+    use super::{refusal, Typed, NOT_ASCII, REFUSED};
+    assert_eq!(refusal("Ren\u{e9}e", Typed::New), None);
+    assert_eq!(refusal("\u{6771}\u{4eac}", Typed::New), Some(NOT_ASCII));
+    assert_eq!(refusal("\u{6771}\u{4eac}", Typed::Name), None, "one that is there already may be named");
+    assert!(refusal(" Crew", Typed::New).is_some() && refusal("Crew :Drongo", Typed::New).is_some());
+    assert_eq!(refusal("Cr*w", Typed::New), Some(REFUSED));
+}
+
+#[test]
+fn a_member_may_be_everyone_in_a_domain_of_any_name() {
+    let srv = server("everyone");
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}add group\rAll\r\radd member\rAll\r*:*\rn\rlist members\rAll\r"));
+    assert!(out.contains("Group:  All\n*:*:Xerox\n"), "{out}");
+}
+
+#[test]
+fn a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them() {
+    let srv = server("showdomain");
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}show domain\r\rshow domain\rNone\rshow organization\rNobody\r"));
+    let served = format!("Served by CHSs:\n        {} (UP)\n", crate::chs::Name::parse(&srv.name(), &crate::chs::Name::default()).object);
+    assert!(out.contains(&format!(" pages.\nAdministered by:\n        Tom Sawyer:Drongo:Xerox\n{served}")), "{out}");
+    assert!(out.contains("Warning:  No Domain named None:Xerox is registered."), "{out}");
+    assert!(out.contains("Warning:  No Organization named Nobody is registered."), "{out}");
+}
+
+#[test]
+fn restore_says_why_it_failed_and_that_the_old_database_still_runs() {
+    let srv = server("norestore");
+    let vol = srv.fs.volumes().unwrap()[0].name.clone();
+    srv.fs.add_drawer(&vol, "Clearinghouse", "", 0).unwrap();
+    // A File Service nobody knows is asked for again.
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\rrestore\rNowhere\r\rOther CHS\r"));
+    assert!(out.contains("File Service:  Nowhere\nName not found.\nFile Service:  "), "{out}");
+    let end = "Service name:  Other CHS\nOpening connection to File Service ... Done\nRetrieving database from the File Service ... \
+               Failed!  No backed up database for this domain on given File Service.\nClearinghouse Service still running with old database.\n";
+    assert!(out.contains(end), "{out}");
+}
+
+#[test]
+fn a_problem_without_words_for_users_is_told_by_its_code() {
+    use crate::chs::{ArgumentProblem, Error, Which};
+    let e = Error::Argument(ArgumentProblem::IllegalProperty, Which::Second);
+    assert_eq!(super::problem(&e), "Clearinghouse problem.  Code = [illegalPropertyID, second]");
 }

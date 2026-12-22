@@ -33,7 +33,7 @@ impl List {
     /// What is said once `who` is on the list of `group`.
     fn added(self, who: &Name, group: &Name) -> String {
         match self {
-            List::Members => format!("Done. {who} added to {group}."),
+            List::Members => format!("Done.  {who} added to {group}."),
             List::Moderators => format!("Done.  {who} added to {group} moderators list."),
         }
     }
@@ -61,17 +61,13 @@ impl List {
 }
 
 pub(super) fn add_group(s: &mut Session) -> Outcome {
-    let typed = ask_name(s, "Name", Typed::Name)?;
-    let n = parse(s, &typed);
+    let Some(n) = ask_new(s, "Name")? else { return Ok(()) };
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
-    if taken(s, &n)? {
-        return Ok(());
-    }
     let description = s.ask("Description")?;
     match xns::add_group(&s.server.chs, &n, &description) {
-        Ok(n) => s.say(&format!("Done. {n} (Group) added.")).map_err(Stop::from),
+        Ok(n) => s.say(&format!("Done.  {n} (Group) added.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
@@ -108,7 +104,7 @@ fn is_me(s: &Session, who: &Name) -> bool {
 /// A name for a list: a pattern, or a name nothing has, is kept as typed;
 /// an alias becomes the object it names.
 pub(super) fn resolve(s: &Session, typed: Name) -> Name {
-    if typed.object.contains('*') {
+    if [&typed.object, &typed.domain, &typed.organization].iter().any(|p| p.contains('*')) {
         return typed;
     }
     s.server.chs.lookup(&typed).unwrap_or(typed)
@@ -117,19 +113,18 @@ pub(super) fn resolve(s: &Session, typed: Name) -> Name {
 fn add_to(s: &mut Session, list: List) -> Outcome {
     let Some(group) = ask_listed(s, list)? else { return Ok(()) };
     loop {
-        let typed = ask_name(s, list.one(), Typed::Pattern)?;
+        let typed = ask_name(s, list.one(), Typed::Member)?;
         if typed.is_empty() {
             return Ok(());
         }
         let who = resolve(s, parse(s, &typed));
         if !may_change(s, &group, list, is_me(s, &who)) {
-            s.say(&format!("Problem:  Incorrect access rights to add {who} to {group} group."))?;
-        } else {
-            match s.server.chs.add_member(&group, list.property(), &who) {
-                // One who is there already is added as far as Services says.
-                Ok(_) | Err(Error::Update { problem: UpdateProblem::NoChange, .. }) => s.say(&list.added(&who, &group))?,
-                Err(e) => say_problem(s, &e)?,
-            }
+            return s.say(&format!("Problem:  Incorrect access rights to add {who} to {group} group.")).map_err(Stop::from);
+        }
+        match s.server.chs.add_member(&group, list.property(), &who) {
+            // One who is there already is added as far as Services says.
+            Ok(_) | Err(Error::Update { problem: UpdateProblem::NoChange, .. }) => s.say(&list.added(&who, &group))?,
+            Err(e) => return say_problem(s, &e),
         }
         if !s.confirm(&format!("Add another {}?", list.one()))? {
             return Ok(());
@@ -137,25 +132,29 @@ fn add_to(s: &mut Session, list: List) -> Outcome {
     }
 }
 
+/// Take a name off a list: a No to the confirmation asks for another
+/// name, and RETURN alone leaves.
 fn delete_from(s: &mut Session, list: List) -> Outcome {
     let Some(group) = ask_listed(s, list)? else { return Ok(()) };
-    let typed = ask_name(s, list.one(), Typed::Pattern)?;
-    if typed.is_empty() {
-        return Ok(());
-    }
-    let typed = parse(s, &typed);
-    // The name may be on the list as typed though it is an alias now.
-    let (_, names) = match s.server.chs.retrieve_members(&group, list.property()) {
-        Ok(v) => v,
-        Err(e) => return say_problem(s, &e),
+    let who = loop {
+        let typed = ask_name(s, list.one(), Typed::Member)?;
+        if typed.is_empty() {
+            return Ok(());
+        }
+        let typed = parse(s, &typed);
+        // The name may be on the list as typed though it is an alias now.
+        let (_, names) = match s.server.chs.retrieve_members(&group, list.property()) {
+            Ok(v) => v,
+            Err(e) => return say_problem(s, &e),
+        };
+        let who = if names.iter().any(|n| n.same(&typed)) { typed } else { resolve(s, typed) };
+        s.say(&list.deleting(&who, &group))?;
+        if s.confirm("Confirm?")? {
+            break who;
+        }
     };
-    let who = if names.iter().any(|n| n.same(&typed)) { typed } else { resolve(s, typed) };
     if !may_change(s, &group, list, is_me(s, &who)) {
         return s.say(&format!("Problem:  Incorrect access rights to delete {who} from {group} group.")).map_err(Stop::from);
-    }
-    s.say(&list.deleting(&who, &group))?;
-    if !s.confirm("Confirm?")? {
-        return Ok(());
     }
     match s.server.chs.delete_member(&group, list.property(), &who) {
         Ok(_) => s.say("Done.").map_err(Stop::from),
@@ -235,7 +234,7 @@ pub(super) fn change_group_access(s: &mut Session) -> Outcome {
     let scope = Scope::Property(group.clone(), list.property());
     let mut changed = false;
     loop {
-        let typed = ask_name(s, "Access by", Typed::Pattern)?;
+        let typed = ask_name(s, "Access by", Typed::Member)?;
         if typed.is_empty() {
             break;
         }
@@ -270,10 +269,10 @@ fn access_lines(s: &Session, group: &Name, list: List) -> String {
     let mut out = String::new();
     for n in &admins {
         let both = own.iter().any(|o| o.same(n));
-        out.push_str(&format!("    {n}\n        Admin access{}\n", if both { ", Self access" } else { "" }));
+        out.push_str(&format!("        {n}\n                Admin access{}\n", if both { ", Self access" } else { "" }));
     }
     for n in own.iter().filter(|o| !admins.iter().any(|a| a.same(o))) {
-        out.push_str(&format!("    {n}\n        Self access\n"));
+        out.push_str(&format!("        {n}\n                Self access\n"));
     }
     out
 }

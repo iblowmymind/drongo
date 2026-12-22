@@ -532,6 +532,16 @@ impl Database {
         Ok(self.db.lock().execute("INSERT OR IGNORE INTO organizations (name) VALUES (?1)", params![org])? > 0)
     }
 
+    /// Take away an organization that has no domain; one that has any stays.
+    pub fn delete_empty_organization(&self, org: &str) -> Result<()> {
+        let c = self.db.lock();
+        let gone = c.execute("DELETE FROM organizations WHERE name = ?1 AND NOT EXISTS (SELECT 1 FROM domains WHERE organization = ?1)", params![org])?;
+        if gone > 0 {
+            c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Organization(org.into()).key()])?;
+        }
+        Ok(())
+    }
+
     pub fn create_domain(&self, org: &str, domain: &str) -> Result<bool> {
         check_part(domain, MAX_DOMAIN, ArgumentProblem::IllegalDomainName, Which::First)?;
         if !self.organization_exists(org) {
@@ -553,12 +563,8 @@ impl Database {
         // The access lists of its objects' properties go too, or a group
         // made later under the same name would have the old administrators.
         c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:", org.to_lowercase(), domain.to_lowercase())])?;
-        let left: i64 = c.query_row("SELECT COUNT(*) FROM domains WHERE organization = ?1", params![org], |r| r.get(0))?;
-        if left == 0 {
-            c.execute("DELETE FROM organizations WHERE name = ?1", params![org])?;
-            c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Organization(org.into()).key()])?;
-        }
-        Ok(())
+        drop(c);
+        self.delete_empty_organization(org)
     }
 
     pub fn organization_exists(&self, org: &str) -> bool {

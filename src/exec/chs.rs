@@ -3,7 +3,7 @@
 
 use super::{Access, Command, Echo, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem};
+use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem, Which};
 use crate::chs::workstation::{Workaround, Workstation};
 use crate::xns;
 use groups::*;
@@ -20,14 +20,15 @@ fn any(_: &Session) -> bool {
     true
 }
 
-/// After Enable Manual Registration, for one manual registration command.
+/// After Enable Manual Registration, for one command that registers
+/// something with an address (Services 11.2 `ChSvcAddOrChangeMisc` entry 1).
 fn manual(s: &Session) -> bool {
     s.manual_registration
 }
 
 pub static COMMANDS: &[Command] = &[
     cmd("Backup", Access::Enabled, any, backup),
-    cmd("Enable Manual Registration", Access::Enabled, any, enable_manual_registration),
+    cmd("Enable Manual Registration", Access::Enabled, |s| !s.manual_registration, enable_manual_registration),
     cmd("Restore", Access::LoggedOn, any, restore),
     cmd("Add Alias", Access::Enabled, any, add_alias),
     cmd("Add Domain", Access::Enabled, any, add_domain),
@@ -151,11 +152,21 @@ fn may(s: &Session, org: &str, domain: &str) -> bool {
     s.genesis() || me(s).is_some_and(|m| s.server.chs.administers(&m, org, domain))
 }
 
-/// The Services 11 text for a Clearinghouse problem.
+/// A problem users have no words for, by the name programs know it by.
+fn code(name: &str, which: Which) -> String {
+    let which = match which {
+        Which::First => "first",
+        Which::Second => "second",
+    };
+    format!("Clearinghouse problem.  Code = [{name}, {which}]")
+}
+
+/// The Services 11 text for a Clearinghouse problem (`ChSvcUtilities`
+/// entries 23 and 50).
 pub fn problem(e: &Error) -> String {
     match e {
-        Error::Argument(p, _) => match p {
-            ArgumentProblem::IllegalProperty => "illegalPropertyID".into(),
+        Error::Argument(p, which) => match p {
+            ArgumentProblem::IllegalProperty => code("illegalPropertyID", *which),
             ArgumentProblem::IllegalOrganizationName => "Problem: Malformed Organization name".into(),
             ArgumentProblem::IllegalDomainName => "Problem: Malformed Domain name".into(),
             ArgumentProblem::IllegalObjectName => "Problem: Malformed name".into(),
@@ -163,11 +174,11 @@ pub fn problem(e: &Error) -> String {
             ArgumentProblem::NoSuchDomain => "Problem: No such Domain".into(),
             ArgumentProblem::NoSuchObject => "Problem: No such registered object".into(),
         },
-        Error::Property(chs::PropertyProblem::Missing, _) => "propertyIDNotFound".into(),
-        Error::Property(chs::PropertyProblem::WrongType, _) => "wrongPropertyType".into(),
+        Error::Property(chs::PropertyProblem::Missing, _) => code("propertyIDNotFound", Which::First),
+        Error::Property(chs::PropertyProblem::WrongType, _) => code("wrongPropertyType", Which::First),
         Error::Update { problem: UpdateProblem::DatabaseOverflow, .. } => "Problem: The database is full".into(),
-        Error::Update { problem: UpdateProblem::OutOfDate, .. } => "outOfDate".into(),
-        Error::Update { problem: UpdateProblem::ObjectOverflow, .. } => "overflowOfName".into(),
+        Error::Update { problem: UpdateProblem::OutOfDate, which, .. } => code("outOfDate", *which),
+        Error::Update { problem: UpdateProblem::ObjectOverflow, which, .. } => code("overflowOfName", *which),
         Error::Update { problem: UpdateProblem::NoChange, .. } => "Database unchanged".into(),
         Error::Access => "Problem: Insufficient access privileges".into(),
         Error::Other(why) => format!("Clearinghouse problem.  Code = [{why}]"),
@@ -188,22 +199,62 @@ enum Typed {
     Pattern,
     /// One part on its own (a user's first or last name): no `:` either.
     Part,
+    /// A name for a member or access list, any part of which may be or start
+    /// with `*` (Services 11.2 `ChSvcGroups` entry 2).
+    Member,
+    /// The name of something new.  SDS 14 (`VerifyNameForAdd`) refuses
+    /// more in its first part than in a name that is there already.
+    New,
 }
 
-/// Whether a typed name has none of the characters the Executive refuses:
-/// controls, `[ ] < > # , ;`, `*` unless a pattern is asked for (and then
-/// only before the first `:`), and `:` in a part on its own.
-fn legal_name(typed: &str, how: Typed) -> bool {
-    let mut first_part = true;
-    typed.chars().all(|c| match c {
-        c if (c as u32) < 32 => false,
-        '[' | ']' | '<' | '>' | '#' | ',' | ';' => false,
-        '*' => how == Typed::Pattern && first_part,
-        ':' => {
-            first_part = false;
-            how != Typed::Part
+/// Whether a character may stand in a new name or a password (SDS 14
+/// `ContainNonAscii`, which lets ISO 6937's Latin letters through too).
+fn plain(c: char) -> bool {
+    c.is_ascii() || (c.is_alphabetic() && c < '\u{250}')
+}
+
+/// Why a typed name is refused, if it is.
+fn refusal(typed: &str, how: Typed) -> Option<&'static str> {
+    if how == Typed::New {
+        let object = typed.split(':').next().unwrap_or_default();
+        if object.starts_with(' ') || object.ends_with(' ') {
+            return Some("Leading or trailing blanks are not allowed for the name.");
         }
-        _ => true,
+        if !object.chars().all(plain) {
+            return Some(NOT_ASCII);
+        }
+    }
+    (!legal_name(typed, how)).then_some(REFUSED)
+}
+
+const NOT_ASCII: &str = "Non-ASCII characters cannot be used.";
+
+/// Whether a typed name has none of the characters the Executive refuses:
+/// controls, `[ ] < > # , ;`, `*` but where a pattern or a member may have
+/// it, `:` in a part on its own, and a member's third `:`.
+fn legal_name(typed: &str, how: Typed) -> bool {
+    let mut parts = 1;
+    let mut starts = true;
+    typed.chars().all(|c| {
+        let first = std::mem::replace(&mut starts, c == ':');
+        match c {
+            c if (c as u32) < 32 => false,
+            '[' | ']' | '<' | '>' | '#' | ',' | ';' => false,
+            '*' => match how {
+                Typed::Pattern => parts == 1,
+                Typed::Member => first,
+                Typed::Name | Typed::Part | Typed::New => false,
+            },
+            ':' => {
+                parts += 1;
+                match how {
+                    Typed::Part => false,
+                    Typed::Member => parts <= 3,
+                    Typed::Name | Typed::Pattern | Typed::New => true,
+                }
+            }
+            _ => true,
+        }
     })
 }
 
@@ -211,43 +262,77 @@ const REFUSED: &str = "Name may not contain any of these characters:  * [ ] < > 
 
 /// Ask for a name until one without refused characters is typed.
 fn ask_name(s: &mut Session, prompt: &str, how: Typed) -> Result<String, Stop> {
+    ask_name_default(s, prompt, how, "")
+}
+
+/// The same with an answer already typed.
+fn ask_name_default(s: &mut Session, prompt: &str, how: Typed, default: &str) -> Result<String, Stop> {
     loop {
-        let typed = s.ask(prompt)?;
-        if legal_name(&typed, how) {
+        let typed = s.ask_default(prompt, default)?;
+        match refusal(&typed, how) {
+            None => return Ok(typed),
+            Some(why) => s.say(why)?,
+        }
+    }
+}
+
+/// Ask for a new password, of characters every keyboard has (SDS 14
+/// `GetPassword`).
+fn ask_password(s: &mut Session) -> Result<String, Stop> {
+    loop {
+        let typed = s.ask_with("Password", Echo::Hidden)?;
+        if typed.chars().all(|c| plain(c) && !c.is_control()) {
             return Ok(typed);
         }
-        s.say(REFUSED)?;
+        s.say(NOT_ASCII)?;
     }
 }
 
-/// Ask for a name and find the object it names (an alias is followed).
+/// Ask for a name until it names an object (an alias is followed); RETURN
+/// alone leaves.
 fn ask_object(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
-    let typed = ask_name(s, prompt, Typed::Name)?;
-    if typed.is_empty() {
-        return Ok(None);
-    }
-    let n = parse(s, &typed);
-    match s.server.chs.lookup(&n) {
-        Ok(found) => Ok(Some(found)),
-        Err(Error::Argument(ArgumentProblem::NoSuchObject, _)) => {
-            s.say(&format!("{n} is not registered."))?;
-            Ok(None)
+    loop {
+        let typed = ask_name(s, prompt, Typed::Name)?;
+        if typed.is_empty() {
+            return Ok(None);
         }
-        Err(e) => {
-            say_problem(s, &e)?;
-            Ok(None)
+        let n = parse(s, &typed);
+        match s.server.chs.lookup(&n) {
+            Ok(found) => return Ok(Some(found)),
+            Err(Error::Argument(ArgumentProblem::NoSuchObject, _)) => s.say(&format!("{n} is not registered."))?,
+            Err(e) => say_problem(s, &e)?,
         }
     }
 }
 
-/// Ask for an object of the kind `property` makes one; anything else, and
-/// a name nothing has, is no such object registered.
+/// Ask for a name until it is an object of the kind `property` makes one
+/// (Services 11.2 `ChSvcQueries` entry 3); anything else, and a name
+/// nothing has, is no such object registered.  RETURN alone leaves.
 fn ask_kind(s: &mut Session, prompt: &str, property: u32) -> Result<Option<Name>, Stop> {
-    let typed = ask_name(s, prompt, Typed::Name)?;
-    if typed.is_empty() {
-        return Ok(None);
+    loop {
+        let typed = ask_name(s, prompt, Typed::Name)?;
+        if typed.is_empty() {
+            return Ok(None);
+        }
+        if let Some(found) = find_kind(s, &parse(s, &typed), property)? {
+            return Ok(Some(found));
+        }
     }
-    find_kind(s, &parse(s, &typed), property)
+}
+
+/// Ask for the name of something new until nothing has it; RETURN alone
+/// leaves.
+fn ask_new(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
+    loop {
+        let typed = ask_name(s, prompt, Typed::New)?;
+        if typed.is_empty() {
+            return Ok(None);
+        }
+        let n = parse(s, &typed);
+        if !taken(s, &n)? {
+            return Ok(Some(n));
+        }
+    }
 }
 
 /// The object of a kind a name stands for, or the warning that there is none.
@@ -289,25 +374,16 @@ fn denied(s: &mut Session) -> Outcome {
 // --- Domains and organizations ---
 
 fn add_domain(s: &mut Session) -> Outcome {
-    let typed = ask_name(s, "Domain Name", Typed::Name)?;
+    let typed = ask_name(s, "Domain Name", Typed::New)?;
     let n = parse(s, &format!("x:{typed}"));
     let db = s.server.chs.clone();
-    if !db.organization_exists(&n.organization) {
+    let new_organization = !db.organization_exists(&n.organization);
+    if new_organization {
         s.say(&format!("Organization {} does not exist.", n.organization))?;
-        if !s.confirm(&format!("Creating new Organization {} on this CHS. Confirm?", n.organization))? {
-            return Ok(());
-        }
         // SDS asks here for a password derived from the organization's
         // name. Drongo deliberately asks for none (owner's instruction).
-        if let Err(e) = db.create_organization(&n.organization) {
-            return say_problem(s, &e);
-        }
-        // The user who adds an organization administers it
-        // (SDS 14 `ChSvcDatabase.AddOrgAndDomainToDatabase`).
-        if let Some(m) = me(s) {
-            if let Err(e) = db.set_acl(&Scope::Organization(n.organization.clone()), AccessList::Administrators, &m, true) {
-                return say_problem(s, &e);
-            }
+        if !s.confirm(&format!("Creating new Organization {} on this CHS. Confirm?", n.organization))? {
+            return Ok(());
         }
     } else if !s.genesis() && !me(s).is_some_and(|m| db.administers_organization(&m, &n.organization)) {
         return denied(s);
@@ -319,16 +395,30 @@ fn add_domain(s: &mut Session) -> Outcome {
     if !s.confirm(&format!("Creating new Domain {}:{} on this CHS. Confirm?", n.domain, n.organization))? {
         return Ok(());
     }
-    match db.create_domain(&n.organization, &n.domain) {
-        Ok(_) => {
-            // And the domain it adds.
-            if let Some(m) = me(s) {
-                if let Err(e) = db.set_acl(&Scope::Domain(n.organization.clone(), n.domain.clone()), AccessList::Administrators, &m, true) {
-                    return say_problem(s, &e);
-                }
-            }
-            s.say("Done").map_err(Stop::from)
+    // Nothing is made until both are confirmed, and an organization whose
+    // first domain cannot be made goes again (SDS 14 `FlushOrg`).
+    let made = || -> chs::Result<()> {
+        if new_organization {
+            db.create_organization(&n.organization)?;
         }
+        if let Err(e) = db.create_domain(&n.organization, &n.domain) {
+            if new_organization {
+                db.delete_empty_organization(&n.organization)?;
+            }
+            return Err(e);
+        }
+        // The user who adds them administers them (SDS 14
+        // `ChSvcDatabase.AddOrgAndDomainToDatabase`).
+        if let Some(m) = me(s) {
+            if new_organization {
+                db.set_acl(&Scope::Organization(n.organization.clone()), AccessList::Administrators, &m, true)?;
+            }
+            db.set_acl(&Scope::Domain(n.organization.clone(), n.domain.clone()), AccessList::Administrators, &m, true)?;
+        }
+        Ok(())
+    };
+    match made() {
+        Ok(()) => s.say("Done.").map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
@@ -351,7 +441,7 @@ fn delete_domain(s: &mut Session) -> Outcome {
         return Ok(());
     }
     match db.delete_domain(&n.organization, &n.domain) {
-        Ok(()) => s.say("Done").map_err(Stop::from),
+        Ok(()) => s.say("Done.").map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
@@ -366,16 +456,20 @@ fn change_default(s: &mut Session) -> Outcome {
         s.say(&format!("Warning:  The remote domain {}:{} is unknown to this Clearinghouse.", n.domain, n.organization))?;
     }
     s.chs_default = Some(Name::new("", &n.domain, &n.organization));
-    Ok(())
+    s.say("Done.").map_err(Stop::from)
 }
 
 fn show_default(s: &mut Session) -> Outcome {
     let d = default(s);
-    s.say(&format!("Default Domain: {}:{}", d.domain, d.organization)).map_err(Stop::from)
+    s.say(&format!("{}:{}", d.domain, d.organization)).map_err(Stop::from)
 }
 
-fn names_list(v: &[Name]) -> String {
-    v.iter().map(|n| format!("    {n}\n")).collect()
+/// Who administers what is at `scope`, and the only Clearinghouse Service
+/// that serves it, this one.
+fn administration(s: &Session, scope: &Scope) -> String {
+    let admins = s.server.chs.acl(scope, AccessList::Administrators).unwrap_or_default();
+    let names: String = admins.iter().map(|n| format!("        {n}\n")).collect();
+    format!("Administered by:\n{names}Served by CHSs:\n        {} (UP)", service_name(s))
 }
 
 fn show_domain(s: &mut Session) -> Outcome {
@@ -383,29 +477,21 @@ fn show_domain(s: &mut Session) -> Outcome {
     let n = parse(s, &format!("x:{typed}"));
     let db = s.server.chs.clone();
     if !db.domain_exists(&n.organization, &n.domain) {
-        return s.say(&format!("Domain {}:{} does not exist.", n.domain, n.organization)).map_err(Stop::from);
+        return s.say(&format!("Warning:  No Domain named {}:{} is registered.", n.domain, n.organization)).map_err(Stop::from);
     }
     // Services counts the domain's own files (5000 bytes) with its objects.
     let pages = db.domain_size(&n.organization, &n.domain).unwrap_or(0).saturating_add(5000).div_ceil(512);
-    let admins = db.acl(&Scope::Domain(n.organization.clone(), n.domain.clone()), AccessList::Administrators).unwrap_or_default();
-    let text = format!(
-        "Size = {} pages.\nAdministered by:\n{}Served by CHSs:\n    {} (UP)",
-        pages,
-        names_list(&admins),
-        s.server.name().split(':').next().unwrap_or("")
-    );
-    s.say(&text).map_err(Stop::from)
+    let text = administration(s, &Scope::Domain(n.organization, n.domain));
+    s.say(&format!("Size = {pages} pages.\n{text}")).map_err(Stop::from)
 }
 
 fn show_organization(s: &mut Session) -> Outcome {
-    let typed = ask_name(s, "Organization Name", Typed::Name)?;
+    let typed = ask_name(s, "Name", Typed::Name)?;
     let org = if typed.is_empty() { default(s).organization } else { typed };
-    let db = s.server.chs.clone();
-    if !db.organization_exists(&org) {
-        return s.say(&format!("Organization {org} does not exist.")).map_err(Stop::from);
+    if !s.server.chs.organization_exists(&org) {
+        return s.say(&format!("Warning:  No Organization named {org} is registered.")).map_err(Stop::from);
     }
-    let admins = db.acl(&Scope::Organization(org.clone()), AccessList::Administrators).unwrap_or_default();
-    let text = format!("Administered by:\n{}Served by CHSs:\n    {} (UP)", names_list(&admins), s.server.name().split(':').next().unwrap_or(""));
+    let text = administration(s, &Scope::Organization(org));
     s.say(&text).map_err(Stop::from)
 }
 
@@ -413,7 +499,7 @@ fn show_organization(s: &mut Session) -> Outcome {
 /// `what`.  The name may be a pattern or one not registered (SDS 14
 /// `ChangeAccessInternal`), so a deleted user can be taken off.
 fn change_access(s: &mut Session, scope: Scope, what: &str) -> Outcome {
-    let typed = ask_name(s, "Name", Typed::Pattern)?;
+    let typed = ask_name(s, "Name", Typed::Member)?;
     if typed.is_empty() {
         return Ok(());
     }
@@ -469,51 +555,68 @@ fn change_organization_access(s: &mut Session) -> Outcome {
 
 // --- Users ---
 
-fn add_user(s: &mut Session) -> Outcome {
+/// The names a user goes by, asked until nobody has them: a new user, or
+/// none when both are left empty.
+fn ask_new_user(s: &mut Session) -> Result<Option<Name>, Stop> {
     loop {
         let first = ask_name(s, "First Name (and Middle Name, if desired)", Typed::Part)?;
         let last = ask_name(s, "Last Name", Typed::Part)?;
-        let full = [first.trim(), last.trim()].iter().filter(|p| !p.is_empty()).copied().collect::<Vec<_>>().join(" ");
+        let full = [first.as_str(), last.as_str()].iter().filter(|p| !p.is_empty()).copied().collect::<Vec<_>>().join(" ");
+        if full.is_empty() {
+            return Ok(None);
+        }
         if full.len() > chs::MAX_OBJECT {
             s.say("First, Middle, and Last names together (including blanks) must total 40 characters or less.")?;
             continue;
         }
+        if !full.chars().all(plain) {
+            s.say(NOT_ASCII)?;
+            continue;
+        }
         let user = parse(s, &full);
+        if !taken(s, &user)? {
+            return Ok(Some(user));
+        }
+    }
+}
+
+/// Add User (Services 11.2 `ChSvcAddOrChangeUser`): a No to the
+/// information asks for it all again, and the "Home" File Service of the
+/// user before is offered to the next.
+fn add_user(s: &mut Session) -> Outcome {
+    let mut last_home = String::new();
+    loop {
+        let Some(user) = ask_new_user(s)? else { return Ok(()) };
         if !may(s, &user.organization, &user.domain) {
             return denied(s);
         }
-        if taken(s, &user)? {
-            return Ok(());
-        }
-        let password = s.ask_with("Password", Echo::Hidden)?;
+        let password = ask_password(s)?;
         let description = s.ask("Description")?;
-        let home = ask_name(s, "\"Home\" File Service", Typed::Name)?;
-        let mut aliases = Vec::new();
-        loop {
-            let a = ask_name(s, "Alias", Typed::Name)?;
-            if a.is_empty() {
-                break;
-            }
-            aliases.push(parse(s, &a));
+        let home = ask_name_default(s, "\"Home\" File Service", Typed::Name, &last_home)?;
+        let mut aliases: Vec<Name> = Vec::new();
+        while let Some(a) = ask_new(s, "Alias")? {
+            aliases.push(a);
         }
+        last_home.clone_from(&home);
         let home = (!home.is_empty()).then(|| parse(s, &home));
         if let Some(h) = &home {
             find_kind(s, h, property::FILE_SERVICE)?;
         }
-        if s.confirm("Confirm this User information?")? {
-            let db = s.server.chs.clone();
-            match xns::add_user(&db, &user, &password, home.as_ref(), &description) {
-                Ok(()) => {
-                    for a in &aliases {
-                        if let Err(e) = db.create_alias(a, &user) {
-                            say_problem(s, &e)?;
-                        }
-                    }
-                    s.say(&format!("Done.  {user} (User) added."))?;
-                }
+        if !s.confirm("Confirm this User information?")? {
+            continue;
+        }
+        let db = s.server.chs.clone();
+        if let Err(e) = xns::add_user(&db, &user, &password, home.as_ref(), &description) {
+            return say_problem(s, &e);
+        }
+        for a in &aliases {
+            match db.create_alias(a, &user) {
+                // The same alias typed twice is there already.
+                Ok(_) | Err(Error::Update { problem: UpdateProblem::NoChange, .. }) => {}
                 Err(e) => say_problem(s, &e)?,
             }
         }
+        s.say(&format!("Done.  {user} (User) added."))?;
         if !s.confirm("Add another User?")? {
             return Ok(());
         }
@@ -532,19 +635,13 @@ fn change_user(s: &mut Session) -> Outcome {
     let was = description(s, &user, property::USER);
     let new = s.ask_default("Description", &was)?;
     let home = home_file_service(s, &user).map(|h| h.to_string()).unwrap_or_default();
-    let typed = loop {
-        let typed = s.ask_default("\"Home\" File Service", &home)?;
-        if legal_name(&typed, Typed::Name) {
-            break typed;
-        }
-        s.say(REFUSED)?;
-    };
+    let typed = ask_name_default(s, "\"Home\" File Service", Typed::Name, &home)?;
     let home = (!typed.is_empty()).then(|| parse(s, &typed));
     if let Some(h) = &home {
         find_kind(s, h, property::FILE_SERVICE)?;
     }
     if !s.confirm("Confirm this User information?")? {
-        return s.say("Database unchanged").map_err(Stop::from);
+        return Ok(());
     }
     match db.set_item(&user, property::USER, &chs::string_item(&new)).and_then(|_| xns::set_home(&db, &user, home.as_ref())) {
         Ok(_) => s.say(&format!("Done.  {user} (User) changed.")).map_err(Stop::from),
@@ -552,18 +649,26 @@ fn change_user(s: &mut Session) -> Outcome {
     }
 }
 
+/// Change Password: the user logged on's own when no name is typed.
 fn change_password(s: &mut Session) -> Outcome {
     let mine = me(s);
-    let typed = ask_name(s, "Name", Typed::Name)?;
-    let named = if typed.is_empty() { mine.clone() } else { Some(parse(s, &typed)) };
-    let Some(named) = named else { return Ok(()) };
-    let Some(user) = find_kind(s, &named, property::USER)? else { return Ok(()) };
+    let user = loop {
+        let typed = ask_name(s, "Name", Typed::Name)?;
+        let named = if typed.is_empty() { mine.clone() } else { Some(parse(s, &typed)) };
+        let Some(named) = named else { return Ok(()) };
+        if let Some(user) = find_kind(s, &named, property::USER)? {
+            break user;
+        }
+        if typed.is_empty() {
+            return Ok(());
+        }
+    };
     let own = mine.as_ref().is_some_and(|m| m.same(&user));
     if !own && !may(s, &user.organization, &user.domain) {
         return s.say("Problem: You must be a Domain Administrator to change passwords other than your own.").map_err(Stop::from);
     }
     s.say(&format!("Changing User: {user}."))?;
-    let password = s.ask_with("Password", Echo::Hidden)?;
+    let password = ask_password(s)?;
     if !s.confirm("Confirm new password?")? {
         return Ok(());
     }
@@ -577,9 +682,8 @@ fn show_user(s: &mut Session) -> Outcome {
     let Some(user) = ask_kind(s, "Name", property::USER)? else { return Ok(()) };
     let db = s.server.chs.clone();
     let mut out = format!("Full Name: {user}\nDescription: {}\n", description(s, &user, property::USER));
-    if let Some(h) = home_file_service(s, &user) {
-        out.push_str(&format!("Home File Service: {h}\n"));
-    }
+    let home = home_file_service(s, &user).map(|h| h.to_string()).unwrap_or_default();
+    out.push_str(&format!("Home File Service: {home}\n"));
     for m in crate::mail::registration::servers_of(&db, &user) {
         out.push_str(&format!("Mail Service: {m}\n"));
     }
@@ -601,38 +705,41 @@ pub(crate) fn home_of(w: &[u16]) -> Option<Name> {
     Name::read(&mut xns::courier::Reader::new(&bytes)).ok()
 }
 
-/// Add Workstation.  The numbers are what SDS 14's `AddWorkstation` asks
-/// for besides; a workstation may be entered without them.
+/// Add Workstation: a workstation may be entered without its numbers,
+/// which Services 11.2 and SDS 14 insist on.
 fn add_workstation(s: &mut Session) -> Outcome {
-    let typed = ask_name(s, "Name", Typed::Name)?;
-    if typed.is_empty() {
-        return Ok(());
-    }
-    let n = parse(s, &typed);
-    if !may(s, &n.organization, &n.domain) {
-        return denied(s);
-    }
-    if taken(s, &n)? {
-        return Ok(());
-    }
-    let description = s.ask("Description")?;
-    let address = ask_address(s, None, Blank::Allowed)?;
-    let db = s.server.chs.clone();
-    match xns::add_workstation(&db, &n, &description).and_then(|n| set_address(&db, &n, address)) {
-        Ok(()) => s.say(&format!("Done.  {n} (Workstation) added.")).map_err(Stop::from),
-        Err(e) => say_problem(s, &e),
+    s.manual_registration = false;
+    loop {
+        let Some(n) = ask_new(s, "Name")? else { return Ok(()) };
+        if !may(s, &n.organization, &n.domain) {
+            return denied(s);
+        }
+        let address = ask_address(s, None, Blank::Allowed)?;
+        let description = s.ask("Description")?;
+        if !s.confirm("Confirm this Workstation information?")? {
+            continue;
+        }
+        let db = s.server.chs.clone();
+        match xns::add_workstation(&db, &n, &description).and_then(|n| set_address(&db, &n, address)) {
+            Ok(()) => s.say(&format!("Done.  {n} (Workstation) added."))?,
+            Err(e) => return say_problem(s, &e),
+        }
+        if !s.confirm("Add another Workstation?")? {
+            return Ok(());
+        }
     }
 }
 
 fn change_workstation(s: &mut Session) -> Outcome {
+    s.manual_registration = false;
     let Some(n) = ask_kind(s, "Name", property::WORKSTATION)? else { return Ok(()) };
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
     s.say(&format!("Changing Workstation: {n}."))?;
+    let address = ask_address(s, address_of(s, &n), Blank::Allowed)?;
     let was = description(s, &n, property::WORKSTATION);
     let new = s.ask_default("Description", &was)?;
-    let address = ask_address(s, address_of(s, &n), Blank::Allowed)?;
     let db = s.server.chs.clone();
     // Drongo's own: what its services do differently for the machine, known
     // to them by its processor number.
@@ -646,7 +753,7 @@ fn change_workstation(s: &mut Session) -> Outcome {
         }
     }
     if !s.confirm("Confirm this Workstation information?")? {
-        return s.say("Database unchanged").map_err(Stop::from);
+        return Ok(());
     }
     let changed = || {
         let n = db.set_item(&n, property::WORKSTATION, &chs::string_item(&new))?;
@@ -717,35 +824,38 @@ fn add_alias(s: &mut Session) -> Outcome {
     if !may(s, &target.organization, &target.domain) {
         return denied(s);
     }
-    s.say(&format!("Adding alias for {}", target.object))?;
+    s.say(&format!("Adding Alias for {}", target.object))?;
     let db = s.server.chs.clone();
     let existing = db.aliases_of(&target).map(|(_, v)| v).unwrap_or_default();
     if !existing.is_empty() {
         s.say(&format!("Existing aliases are: {}", existing.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")))?;
     }
-    loop {
-        let typed = ask_name(s, "New alias to be added", Typed::Name)?;
+    while let Some(a) = ask_new(s, "New alias to be added")? {
+        match db.create_alias(&a, &target) {
+            Ok(_) => s.say(&format!("Done.  {a} now stands for {target}."))?,
+            Err(e) => return say_problem(s, &e),
+        }
+        if !s.confirm("Add another Alias?")? {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// Delete Alias: the name is asked until it is an alias.
+fn delete_alias(s: &mut Session) -> Outcome {
+    let db = s.server.chs.clone();
+    let (a, target) = loop {
+        let typed = ask_name(s, "Alias", Typed::Name)?;
         if typed.is_empty() {
             return Ok(());
         }
         let a = parse(s, &typed);
-        if !taken(s, &a)? {
-            match db.create_alias(&a, &target) {
-                Ok(_) => s.say(&format!("Done. {a} now stands for {target}."))?,
-                Err(e) => say_problem(s, &e)?,
-            }
+        match db.alias_target(&a) {
+            Ok(target) => break (a, target),
+            Err(_) => s.say(&format!("Warning:  No Alias named {a} is registered."))?,
         }
-        if !s.confirm("Add another Alias?")? {
-            return Ok(());
-        }
-    }
-}
-
-fn delete_alias(s: &mut Session) -> Outcome {
-    let typed = ask_name(s, "Alias", Typed::Name)?;
-    let a = parse(s, &typed);
-    let db = s.server.chs.clone();
-    let Ok(target) = db.alias_target(&a) else { return s.say(&format!("Warning:  {a} is not registered.")).map_err(Stop::from) };
+    };
     if !may(s, &a.organization, &a.domain) {
         return denied(s);
     }
@@ -759,8 +869,20 @@ fn delete_alias(s: &mut Session) -> Outcome {
     }
 }
 
+/// Delete: the name is asked until an object has it.
 fn delete(s: &mut Session) -> Outcome {
-    let Some(n) = ask_object(s, "Name")? else { return Ok(()) };
+    let n = loop {
+        let typed = ask_name(s, "Name", Typed::Name)?;
+        if typed.is_empty() {
+            return Ok(());
+        }
+        let n = parse(s, &typed);
+        match s.server.chs.lookup(&n) {
+            Ok(found) => break found,
+            Err(Error::Argument(ArgumentProblem::NoSuchObject, _)) => s.say(&format!("Warning:  {n} is not registered."))?,
+            Err(e) => say_problem(s, &e)?,
+        }
+    };
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
@@ -825,28 +947,40 @@ fn show_status(s: &mut Session) -> Outcome {
 
 fn enable_manual_registration(s: &mut Session) -> Outcome {
     s.manual_registration = true;
-    s.say("Done.").map_err(Stop::from)
+    s.say("Warning:  Use only according to instructions.").map_err(Stop::from)
 }
 
-/// Ask for a service's description, network and processor numbers (the
-/// current ones offered), confirm and register them.
-fn register_service(s: &mut Session, n: &Name, property: u32, verb: &str) -> Outcome {
+/// What was done to a service registered by hand.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Registered {
+    Yes,
+    /// The information was not confirmed, or could not be stored.
+    No,
+}
+
+/// Ask for a service's network and processor numbers and its description
+/// (the current ones offered), confirm and register them.
+fn register_service(s: &mut Session, n: &Name, property: u32, verb: &str) -> Result<Registered, Stop> {
     let what = name_of_kind(property);
     let db = s.server.chs.clone();
+    let address = ask_address(s, address_of(s, n), Blank::Refused)?;
     let was = description(s, n, property);
     let description = s.ask_default("Description", &was)?;
-    let address = ask_address(s, address_of(s, n), Blank::Refused)?;
     if !s.confirm(&format!("Confirm this {what} information?"))? {
-        return s.say("Database unchanged").map_err(Stop::from);
+        return Ok(Registered::No);
     }
     let made = match db.distinguished(n) {
         Some(n) => Ok(n),
         None => db.create_object(n),
     };
     match made.and_then(|n| db.set_item(&n, property, &chs::string_item(&description))).and_then(|n| set_address(&db, &n, address)) {
-        Ok(()) => s.say(&format!("Done.  {n} ({what}) {verb}.")).map_err(Stop::from),
-        Err(e) => say_problem(s, &e),
+        Ok(()) => s.say(&format!("Done.  {n} ({what}) {verb}."))?,
+        Err(e) => {
+            say_problem(s, &e)?;
+            return Ok(Registered::No);
+        }
     }
+    Ok(Registered::Yes)
 }
 
 /// Add Print Service and its kin: register a service that cannot
@@ -854,18 +988,16 @@ fn register_service(s: &mut Session, n: &Name, property: u32, verb: &str) -> Out
 /// Manual Registration.
 fn add_service<const PROPERTY: u32>(s: &mut Session) -> Outcome {
     s.manual_registration = false;
-    let typed = ask_name(s, "Name", Typed::Name)?;
-    if typed.is_empty() {
-        return Ok(());
+    while let Some(n) = ask_new(s, "Name")? {
+        if !may(s, &n.organization, &n.domain) {
+            return denied(s);
+        }
+        // Not confirmed, it is asked for again.
+        if register_service(s, &n, PROPERTY, "added")? == Registered::Yes && !s.confirm(&format!("Add another {}?", name_of_kind(PROPERTY)))? {
+            break;
+        }
     }
-    let n = parse(s, &typed);
-    if !may(s, &n.organization, &n.domain) {
-        return denied(s);
-    }
-    if taken(s, &n)? {
-        return Ok(());
-    }
-    register_service(s, &n, PROPERTY, "added")
+    Ok(())
 }
 
 fn change_service<const PROPERTY: u32>(s: &mut Session) -> Outcome {
@@ -874,7 +1006,8 @@ fn change_service<const PROPERTY: u32>(s: &mut Session) -> Outcome {
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
-    register_service(s, &n, PROPERTY, "changed")
+    s.say(&format!("Changing {}: {n}.", name_of_kind(PROPERTY)))?;
+    register_service(s, &n, PROPERTY, "changed").map(|_| ())
 }
 
 // --- Backup and Restore (a single Clearinghouse's database, kept in the
@@ -883,27 +1016,35 @@ fn change_service<const PROPERTY: u32>(s: &mut Session) -> Outcome {
 /// The drawer backups go in.
 const BACKUP_DRAWER: &str = "Clearinghouse";
 
-/// The "Clearinghouse" drawer of the File Service the user names, or the
-/// reason it cannot be had.
-fn backup_drawer(s: &mut Session) -> Result<Option<super::remote::Place>, Stop> {
-    let (d, o) = s.server.domain();
+/// The File Service the user names, asked for until it is one that is known
+/// (Services 11.2 `ChSvcBackup` entry 4); None for RETURN alone.
+fn ask_file_service(s: &mut Session) -> Result<Option<Name>, Stop> {
     let default = s.server.fs.volumes().unwrap_or_default().first().map(|v| v.name.clone()).unwrap_or_default();
-    let typed = s.ask_default("File Service", &default)?;
-    if typed.is_empty() {
-        return Ok(None);
+    loop {
+        let typed = s.ask_default("File Service", &default)?;
+        if typed.is_empty() {
+            return Ok(None);
+        }
+        let n = parse(s, &typed);
+        let me = who(s);
+        if crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, me.as_ref()).is_some() {
+            return Ok(Some(n));
+        }
+        s.say("Name not found.")?;
     }
-    let n = Name::parse(&typed, &Name::new("", &d, &o));
+}
+
+/// The "Clearinghouse" drawer of a File Service, reached; or None, the
+/// reason said.
+fn backup_drawer(s: &mut Session, service: &Name) -> Result<Option<super::remote::Place>, Stop> {
     s.term.put("Opening connection to File Service ... ")?;
-    match super::remote::resolve(s, &format!("({n}){BACKUP_DRAWER}")) {
+    match super::remote::resolve(s, &format!("({service}){BACKUP_DRAWER}")) {
         Ok(f) => {
             s.say("Done")?;
             Ok(Some(f))
         }
-        Err("File not found.") => {
-            s.say("Failed!  No \"Clearinghouse\" file drawer.")?;
-            Ok(None)
-        }
         Err(why) => {
+            let why = if why == "File not found." { "No \"Clearinghouse\" file drawer." } else { why };
             s.say(&format!("Failed!  {why}"))?;
             Ok(None)
         }
@@ -962,17 +1103,20 @@ fn who(s: &Session) -> Option<crate::xns::client::Who> {
 }
 
 fn backup(s: &mut Session) -> Outcome {
-    let Some(mut f) = backup_drawer(s)? else { return s.say("Could not complete backup.").map_err(Stop::from) };
+    let Some(service) = ask_file_service(s)? else { return Ok(()) };
+    let Some(mut f) = backup_drawer(s, &service)? else { return Ok(()) };
     s.term.put("Storing this database on the File Service ... ")?;
     let tmp = s.server.prefix.path("chs/backup.tmp");
     let who = super::remote::filing_user(s);
+    // Only the copy just stored is kept (Services 11.2 `ChSvcBackup` entry
+    // 22, SDS 14 `DeleteOlderCopies`).
     let r = s
         .server
         .chs
         .backup_to(&tmp)
         .map_err(|e| e.to_string())
         .and_then(|()| std::fs::read(&tmp).map_err(|e| e.to_string()))
-        .and_then(|data| f.store_version(&service_name(s), &data, s.server.file_time(), who, 2));
+        .and_then(|data| f.store_version(&service_name(s), &data, crate::xns::filing::tree::now(), who, 1));
     let _ = std::fs::remove_file(&tmp);
     f.finish();
     match r {
@@ -981,29 +1125,31 @@ fn backup(s: &mut Session) -> Outcome {
             s.server.log("Clearinghouse Service", "Database backed up.");
             s.say("Database backed up.").map_err(Stop::from)
         }
-        Err(why) => {
-            s.say(&format!("Failed!  {why}"))?;
-            s.say("Could not complete backup.").map_err(Stop::from)
-        }
+        Err(why) => s.say(&format!("Failed!  {why}")).map_err(Stop::from),
     }
 }
 
+/// A restore that got no database: why, and that nothing changed.
+fn not_restored(s: &mut Session, why: &str) -> Outcome {
+    s.say(&format!("Failed!  {why}"))?;
+    s.say("Clearinghouse Service still running with old database.").map_err(Stop::from)
+}
+
 fn restore(s: &mut Session) -> Outcome {
-    let Some(mut f) = backup_drawer(s)? else { return s.say("Database not restored.").map_err(Stop::from) };
+    let Some(service) = ask_file_service(s)? else { return Ok(()) };
     s.say("Enter the name of the service to be restored.")?;
     let name = s.ask_default("Service name", &service_name(s))?;
+    let Some(mut f) = backup_drawer(s, &service)? else { return Ok(()) };
+    s.term.put("Retrieving database from the File Service ... ")?;
     let Some(file) = f.highest(&name) else {
         f.finish();
-        s.say("No backed up database for this domain on given File Service.")?;
-        return s.say("Database not restored.").map_err(Stop::from);
+        return not_restored(s, "No backed up database for this domain on given File Service.");
     };
-    s.term.put("Retrieving database from the File Service ... ")?;
     let tmp = s.server.prefix.path("chs/restore.tmp");
     let got = f.read(&file).and_then(|data| crate::fs::write_atomic(&tmp, &data).map_err(|e| e.to_string()));
     f.finish();
     if let Err(e) = got {
-        s.say(&format!("Failed!  {e}"))?;
-        return s.say("Could not complete restore.").map_err(Stop::from);
+        return not_restored(s, &e);
     }
     s.say("Done")?;
     s.say("Restarting the Clearinghouse Service with the new database.")?;
