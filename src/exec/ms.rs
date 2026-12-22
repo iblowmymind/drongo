@@ -311,7 +311,8 @@ fn show_status(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
-/// `MSBackup.PutStatus`: how the last backup went, and when one last did.
+/// `MSBackup.PutStatus`: since when one is being made, how the last backup
+/// went, and when one last did.
 fn backup_status(m: &crate::mail::Store) -> String {
     let b = m.backup_status();
     let attempt = match (b.last_attempt, b.failure) {
@@ -320,7 +321,8 @@ fn backup_status(m: &crate::mail::Store) -> String {
         (Some(_), Some(why)) => format!("Failed\n    Failure Reason: {why}"),
     };
     let success = b.last_success.map_or_else(|| "None".to_string(), super::commands::local_date);
-    format!("    Last Attempted Backup: {attempt}\n    Last Successful Backup: {success}\n")
+    let running = b.started.map_or_else(String::new, |at| format!("    Backup in progress\n    Start Time: {}\n", super::commands::local_date(at)));
+    format!("{running}    Last Attempted Backup: {attempt}\n    Last Successful Backup: {success}\n")
 }
 
 /// The operations Show Usage lists, in SDS 14's order, as it names them.
@@ -426,28 +428,33 @@ fn show_backup_parameters(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
+/// `MSBackup.SetParameters`.  A "no" to Confirm asks everything again, with
+/// the answers just given offered (11.2 entry 16).
 fn set_backup_parameters(s: &mut Session) -> Outcome {
-    let was = s.server.mail.backup_parameters().unwrap_or_default();
-    let file_service = s.ask_default("File Service", &was.file_service)?;
-    if file_service.is_empty() {
-        return Ok(());
-    }
-    let drawer = s.ask_default("File Drawer", &was.drawer)?;
-    if drawer.is_empty() {
-        return Ok(());
-    }
-    let automatic = if s.confirm("Automatic backups")? {
-        let hour = number(s, "Hour of the Day", was.automatic.map_or(2, |a| a.hour), 0..=23)?;
-        let days = number(s, "Frequency (in days) of backup", was.automatic.map_or(1, |a| a.days), 1..=30)?;
-        Some(Automatic { days, hour })
-    } else {
-        None
-    };
-    if !s.confirm("Confirm")? {
-        return s.say("Command Cancelled").map_err(Stop::from);
+    let mut p = s.server.mail.backup_parameters().unwrap_or_default();
+    let mut times = p.automatic.unwrap_or(Automatic { days: 1, hour: 0 });
+    loop {
+        let file_service = s.ask_default("File Service", &p.file_service)?;
+        if file_service.is_empty() {
+            return Ok(());
+        }
+        p.file_service = s.server.qualify(&file_service);
+        p.drawer = s.ask_default("File Drawer", &p.drawer)?;
+        if p.drawer.is_empty() {
+            return Ok(());
+        }
+        p.automatic = if s.confirm_default("Automatic backups", p.automatic.is_some())? {
+            times.hour = small(s.ask_number("Hour of the Day", 0..=23, Some(times.hour.into()))?);
+            times.days = small(s.ask_number("Frequency (in days) of backup", 1..=30, Some(times.days.into()))?);
+            Some(times)
+        } else {
+            None
+        };
+        if s.confirm("Confirm")? {
+            break;
+        }
     }
     s.say("Changing Backup Parameters...")?;
-    let p = crate::mail::backup::Parameters { file_service: s.server.qualify(&file_service), drawer, automatic };
     if let Err(why) = backup::admit(&s.server, s.user(), &p) {
         return s.say(why.text()).map_err(Stop::from);
     }
@@ -457,14 +464,9 @@ fn set_backup_parameters(s: &mut Session) -> Outcome {
     }
 }
 
-fn number(s: &mut Session, prompt: &str, default: u8, range: std::ops::RangeInclusive<u8>) -> Result<u8, Stop> {
-    loop {
-        let typed = s.ask_default(prompt, &default.to_string())?;
-        match typed.trim().parse::<u8>() {
-            Ok(n) if range.contains(&n) => return Ok(n),
-            _ => s.say(&format!("Type a number from {} to {}.", range.start(), range.end()))?,
-        }
-    }
+/// An hour or a number of days, which `ask_number` kept in range.
+fn small(n: u32) -> u8 {
+    u8::try_from(n).unwrap_or(u8::MAX)
 }
 
 fn force_backup(s: &mut Session) -> Outcome {

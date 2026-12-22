@@ -23,6 +23,8 @@ pub enum Problem {
     NotADrawer,
     /// The restored file is not a backup.
     Damaged,
+    /// This server's own disk is too full for it.
+    NoRoomHere,
     RightsUnknown,
     NoRights,
     Authentication,
@@ -47,6 +49,7 @@ impl Problem {
         match self {
             Problem::NotADrawer => "Not a File Drawer",
             Problem::Damaged => "Backup database is damaged or in wrong format.",
+            Problem::NoRoomHere => "Not enough disk space to restore backup database.",
             Problem::RightsUnknown => "Cannot determine access rights for backup database.",
             Problem::NoRights => "Insufficient access rights for backup database.",
             Problem::Authentication => "Authentication problem.",
@@ -179,7 +182,9 @@ pub fn back_up(server: &Server, why: Why) -> Option<Result<(), Problem>> {
     let p = server.mail.backup_parameters()?;
     let _turn = server.mail.backup.begin()?;
     server.log("Mail Service", "Backup started");
+    server.mail.backup.set_started(Some(now_unix()));
     let r = store(server, &p);
+    server.mail.backup.set_started(None);
     let failure = r.err().map(|e| (e.text(), e.passes()));
     let _ = server.mail.backed_up(why, failure, now_unix(), crate::time::host_utc_offset());
     match r {
@@ -247,9 +252,16 @@ pub fn restore(server: &Server, user: Option<&User>, service: &Name, p: &Paramet
     let tmp = server.prefix.path("mail/restore.tmp");
     let r = (|| {
         let file = place.highest(&file_name(service)).ok_or(Problem::NoBackup)?;
+        server.mail.log.write(|| {
+            let made = crate::exec::format::local_date(i64::from(file.created) - tree::XEROX_EPOCH);
+            format!("Restoring database of {made} obtained from {} {} {}", p.file_service, p.drawer, file.name)
+        });
         let data = place.read(&file).map_err(|_| Problem::Transfer)?;
-        crate::fs::write_atomic(&tmp, &data).map_err(|e| from_host(&e))?;
-        server.mail.restore_from(&tmp).map_err(|_| Problem::Damaged)
+        crate::fs::write_atomic(&tmp, &data).map_err(|e| match from_host(&e) {
+            Problem::NoRoom => Problem::NoRoomHere,
+            other => other,
+        })?;
+        server.mail.restore_from(&tmp).map_err(|e| if e.is_full() { Problem::NoRoomHere } else { Problem::Damaged })
     })();
     let _ = std::fs::remove_file(&tmp);
     place.finish();

@@ -76,6 +76,8 @@ pub struct Runtime {
     next: Mutex<Next>,
     /// Held while a backup or a restore runs: one at a time.
     running: Mutex<()>,
+    /// When the backup now under way was started.
+    started: Mutex<Option<i64>>,
 }
 
 impl Runtime {
@@ -86,6 +88,11 @@ impl Runtime {
     /// Work out the next automatic backup afresh.
     pub fn reset(&self) {
         *self.next() = Next::Unset;
+    }
+
+    /// Note when a backup starts, or that it has ended.
+    pub fn set_started(&self, at: Option<i64>) {
+        *self.started.lock().unwrap_or_else(PoisonError::into_inner) = at;
     }
 
     /// Take the turn to back up or restore; None while another does.
@@ -104,6 +111,8 @@ pub struct Status {
     pub last_success: Option<i64>,
     pub last_attempt: Option<i64>,
     pub failure: Option<String>,
+    /// When the one under way was started.
+    pub started: Option<i64>,
 }
 
 impl Store {
@@ -140,7 +149,7 @@ impl Store {
 
     pub fn backup_status(&self) -> Status {
         let t = |k| self.get(k).and_then(|v| v.parse().ok());
-        Status { last_success: t("last_success"), last_attempt: t("last_attempt"), failure: self.get("failure") }
+        Status { last_success: t("last_success"), last_attempt: t("last_attempt"), failure: self.get("failure"), started: *self.backup.started.lock().unwrap_or_else(PoisonError::into_inner) }
     }
 
     /// Whether a backup is to be made at `now`, `offset` seconds behind
@@ -208,7 +217,10 @@ impl Store {
     /// the queues and the gateway, and where backups go if that is not set
     /// here.  How the last ones went stays as it is.
     pub fn restore_from(&self, from: &Path) -> Result<()> {
-        let damaged = |_| Error::Io(std::io::Error::other("Backup database is damaged or in wrong format."));
+        let damaged = |e: rusqlite::Error| match Error::from(e) {
+            e if e.is_full() => e,
+            _ => Error::Io(std::io::Error::other("Backup database is damaged or in wrong format.")),
+        };
         let b = Connection::open_with_flags(from, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(damaged)?;
         b.query_row("SELECT COUNT(*) FROM content", [], |r| r.get::<_, i64>(0)).map_err(damaged)?;
         {

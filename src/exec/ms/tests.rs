@@ -76,6 +76,27 @@ fn a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held() {
 }
 
 #[test]
+fn set_backup_parameters_asks_again_with_the_answers_given_until_they_are_confirmed() {
+    let srv = server("backup-ask");
+    let volume = srv.fs.volumes().unwrap()[0].name.clone();
+    srv.fs.add_drawer(&volume, "Mail Backup", "", 0).unwrap();
+    // The answers offered are hour 0 and each day; then those just given.
+    let out = run(&srv, "mail\rset backup parameters\rDrongo\rMail Backup\ry\r\r40\r3\rn\r\r\r\r\r\ry\r");
+    assert!(out.contains("Number out of range"), "{out}");
+    let p = srv.mail.backup_parameters().unwrap_or_else(|| panic!("{out}"));
+    assert_eq!((p.drawer.as_str(), p.automatic), ("Mail Backup", Some(crate::mail::backup::Automatic { days: 3, hour: 0 })), "{out}");
+}
+
+#[test]
+fn show_status_says_since_when_a_backup_is_being_made() {
+    let srv = server("backup-now");
+    srv.mail.backup.set_started(Some(srv.started));
+    let out = run(&srv, "mail\rshow status\r");
+    let since = crate::exec::commands::local_date(srv.started);
+    assert!(out.contains(&format!("Backup Status:\n    Backup in progress\n    Start Time: {since}\n    Last Attempted Backup: ")), "{out}");
+}
+
+#[test]
 fn the_statistics_count_what_was_posted_and_how_long_it_was() {
     let srv = server("stats");
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
