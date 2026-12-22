@@ -336,110 +336,110 @@ MSBackupImpl.DoActualWork	sds14	match	opens the drawer as the service or the use
 MSBackupImpl.BackUpCallBack	sds14,sds12~	match	writes the database as the file's content: `write_backup` handed to the store in `store`
 MSBackupImpl.RestoreCallBack	sds14	match	takes the file's content as the new database, and refuses what is none: `restore_from` (test a_restore_brings_back_deleted_body_parts_and_refuses_what_is_no_backup)
 MSBackupImpl.DeleteOlderCopies	sds14,sds12~	match	every version but the newest goes, once the new one is stored: `keep_newest` with 1
-MSExtInterfaceImpl.MSExtInterfaceImpl	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.ClientName	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.IsServerInited	sds14,sds12	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.NoteSpecialCommands	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.PutMessage	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.MsgToString	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.TextBeginEndMessage	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.PutCR	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.StartMS	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.StartServer	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.SetServerStates	sds14,sds12	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.Status	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.StopServer	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.Confirm	sds14,sds12	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.GetMode	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.CloseDownMS	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.Included	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.CheckSessions	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.ExtractTerminated	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.FreeSessionInfo	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.TerminateSessions	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.terminate	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.Shutdown	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.EachMailbox	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.GetMode#2	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.processor	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.verify	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.Confirm#2	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.Cleanup	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
-MSExtInterfaceImpl.MakeName	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.FreeName	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.AddCommands	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.AddMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#2	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.Create	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.MailboxMoved	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.PutMessageMoving	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.IsAdmin	sds14,sds12~	differs	Drongo does not ask whether the caller administers the other server's domain
-MSExtInterfaceImpl.VerifyPrimary	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.VerifySecondary	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.processor#2	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.verify#2	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.GetDefaultMailboxes	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.DeleteMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.ConfirmProc	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#3	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.CheckDeletable	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.DeletePri	sds14,sds12	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.DeleteSec	sds14,sds12	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.processor#3	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.verify#3	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.DeleteMailboxesInternal	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#4	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.ListMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#5	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.EachMbox	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.processor#4	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.verify#4	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.Cleanup#6	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.confirm	sds14,sds12	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.ShowDelays	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.WriteDelays	sds14	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.ShowMessageLengths	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.WriteMessageLengths	sds14	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.ShowOtherServers	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.ServerStatus	sds14	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.ShowProtocolUsage	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.WritePolicyControl	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.ShowHistory	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.ShowStorageProc	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.WriteStatistic	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.ShowSessionActivity	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.CallBack	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.ShowStatus	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Write	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.WriteCurrent	sds14	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.WriteMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.EachMailbox#2	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.WhereToSendMessages	sds14	fixed	Delete Mailboxes: src/exec/ms.rs
-MSExtInterfaceImpl.ExpandMsg	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.GetDistinguishedName	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.GetPattern	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.LookupCHProp	sds14	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.IsAUserMailbox	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.IsAFileService	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.IsADLMailbox	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.IsAMailService	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.HasWildcard	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.IsPattern	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.InSAMode	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.IsStartedAndUserLoggedOn	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.InSAModeAndStarted	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.InSAModeAndStopped	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.InSAModeStoppedAndNonNormal	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.InSAModeAndNotShutdown	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.IsUserLoggedOn	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.LongPercent	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.ProtocolOpToString	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.PutExpanded	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.PutExpandedInCmd	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
-MSExtInterfaceImpl.PutStorageStatus	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.PutUptime	sds14	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.ReadPolicyControl	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.ResolveAlias	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.MSExtInterfaceImpl	sds14	glue	the module's start: no commands noted yet, state stopped, and the four queues' keys in the order Show Status lists them
+MSExtInterfaceImpl.ClientName	sds14	match	the name a service shows itself under, "Name unknown" before it is up: the Mail Service is the server's own name, `here`
+MSExtInterfaceImpl.IsServerInited	sds14,sds12	match	whether the database is open; Drongo opens it with the prefix, so `Store` exists whenever the service is run
+MSExtInterfaceImpl.NoteSpecialCommands	sds14,sds12~	glue	a hook for a second module's commands, used by the Mail Gateway; Drongo's gateway commands are in the static table of `gateway`
+MSExtInterfaceImpl.PutMessage	sds14,sds12~	fixed	"Warning: " for a thing to know and "Problem: " for what stops a command, the latter missing before: `warning` and `problem` (test a_mailbox_is_added_for_a_user_group_but_not_for_a_printer)
+MSExtInterfaceImpl.MsgToString	sds14,sds12~	glue	looks a text up by its key; Drongo has the texts in place
+MSExtInterfaceImpl.TextBeginEndMessage	sds14	differs	the window's "Listing...", "Showing..." and "Done." around a list; the 11.2 terminal prints the list alone, and so does Drongo
+MSExtInterfaceImpl.PutCR	sds14,sds12~	glue	writes a carriage return
+MSExtInterfaceImpl.StartMS	sds14,sds12~	match	a service not yet run is run first: `start_service` answers `Refused::NotRun`
+MSExtInterfaceImpl.StartServer	sds14,sds12~	fixed	"Mail Service started.", which Start Service and Run Service left out: `begin` (test starting_the_mail_service_says_so)
+MSExtInterfaceImpl.SetServerStates	sds14,sds12	glue	sets the module's state word
+MSExtInterfaceImpl.Status	sds14	match	starting, started, stopping, stopped: `Run`; the words of a shutdown under way are shown by the command itself
+MSExtInterfaceImpl.StopServer	sds14	match	stops at once or when the sessions have ended, and says "Mail Service has stopped." or "Command Cancelled": `stop_service` through `close_down`
+MSExtInterfaceImpl.Confirm	sds14,sds12	glue	takes the answer out of the window's Yes/No item
+MSExtInterfaceImpl.GetMode	sds14	glue	takes the way to stop out of the window's choice
+MSExtInterfaceImpl.CloseDownMS	sds14	fixed	the warning about the Clearinghouse carries its caption now; closes logon, delivery and forwarding, lists the sessions, looks every 3 seconds, opens again on BREAK, then stops: `close_down` (test a_service_stopped_in_its_own_time_waits_for_its_sessions)
+MSExtInterfaceImpl.Included	sds14	match	whether a session is in the list of the last look: `still.contains` in `wait_for_sessions`
+MSExtInterfaceImpl.CheckSessions	sds14	match	writes each session's user the first time it is seen: the first loop of `wait_for_sessions`; Drongo lists more than 15
+MSExtInterfaceImpl.ExtractTerminated	sds14	match	writes the users whose sessions ended since the last look: the second loop of `wait_for_sessions`
+MSExtInterfaceImpl.FreeSessionInfo	sds14	glue	frees the lists of names
+MSExtInterfaceImpl.TerminateSessions	sds14	match	ends every session of the three kinds: `sessions.clear` when the service stops
+MSExtInterfaceImpl.terminate	sds14,sds12~	match	deletes one session, whatever it is doing: `sessions.clear`, whose sessions give their operation back when dropped
+MSExtInterfaceImpl.Shutdown	sds14	match	asks at once or not, confirms, counts mailboxes, stops, and moves the queued mail to another Mail Service, asking again until it is gone: `shutdown` (test shutdown_sends_the_queued_mail_to_the_mail_service_named)
+MSExtInterfaceImpl.EachMailbox	sds14,sds12~	differs	counts all but the server's own mailbox and the Clearinghouses'; Drongo leaves the postmaster's out as well, which goes with the service: `left` in `shutdown`
+MSExtInterfaceImpl.GetMode#2	sds14	glue	takes the way to stop out of the Shutdown window
+MSExtInterfaceImpl.processor	sds14,sds12~	glue	an empty window call-back
+MSExtInterfaceImpl.verify	sds14	match	the Mail Service that takes the mail must be registered and another one: `registered` with `same_server` in `shutdown`
+MSExtInterfaceImpl.Confirm#2	sds14,sds12~	glue	takes the Yes/No answer of the Shutdown window
+MSExtInterfaceImpl.Cleanup	sds14,sds12~	glue	frees the strings and names of Shutdown
+MSExtInterfaceImpl.MakeName	sds14	glue	puts a command's verb and object together
+MSExtInterfaceImpl.FreeName	sds14,sds12~	glue	frees a command's name
+MSExtInterfaceImpl.AddCommands	sds14	match	the fourteen commands with who may use them and when: `COMMANDS`; 11.2 has no Restore Mail Service there, which SDS adds
+MSExtInterfaceImpl.AddMailboxes	sds14	fixed	Yes is offered for moving and No for a secondary mailbox, a user or group is needed, and refusals say "Problem: ": `add_mailboxes` (test a_mailbox_is_added_for_a_user_group_but_not_for_a_printer)
+MSExtInterfaceImpl.Cleanup#2	sds14,sds12~	glue	frees the names of Add Mailboxes
+MSExtInterfaceImpl.Create	sds14,sds12~	fixed	makes one mailbox here or on the other server, with its two warnings; the administrator of the other domain is asked for first, as SDS does: `moving::create_elsewhere` after `may_change_on` (test a_mailbox_on_a_mail_service_of_another_domain_takes_its_administrator)
+MSExtInterfaceImpl.MailboxMoved	sds14,sds12~	differs	the window's "Mailbox moved."; the 11.2 terminal says "Mailbox created." and Drongo with it
+MSExtInterfaceImpl.PutMessageMoving	sds14	differs	the window's "Moving <1> from <2> to <3>..."; the 11.2 terminal says "Creating primary mailbox... " and Drongo with it
+MSExtInterfaceImpl.IsAdmin	sds14,sds12~	fixed	whether the user administers the Mail Service's domain, which was not asked: `may_change_on` (test a_mailbox_on_a_mail_service_of_another_domain_takes_its_administrator)
+MSExtInterfaceImpl.VerifyPrimary	sds14,sds12~	fixed	a pattern, a name that is no Mail Service, and one of a domain the user does not administer are refused, the last not before: `mail_service` (test a_mailbox_on_a_mail_service_of_another_domain_takes_its_administrator)
+MSExtInterfaceImpl.VerifySecondary	sds14,sds12~	match	the same checks as the primary one, and not the same server twice: the second `mail_service` and `same_server` in `add_mailboxes`
+MSExtInterfaceImpl.processor#2	sds14,sds12~	glue	an empty call-back of the Add Mailbox window
+MSExtInterfaceImpl.verify#2	sds14	fixed	the name must be a user's or a user group's; any object was taken: `user` (test a_mailbox_is_added_for_a_user_group_but_not_for_a_printer)
+MSExtInterfaceImpl.GetDefaultMailboxes	sds14,sds12~	match	the present servers are offered as the answers: `servers_of` in `add_mailboxes`
+MSExtInterfaceImpl.DeleteMailboxes	sds14	match	name, confirm, look the mailboxes up, or take one left here without an entry: `delete_mailboxes` (test deleting_the_only_mailbox_with_mail_in_it_is_confirmed_again)
+MSExtInterfaceImpl.ConfirmProc	sds14,sds12~	match	"mail will be lost", and are you sure: the question before `registration::keep` in `delete_mailboxes`
+MSExtInterfaceImpl.Cleanup#3	sds14,sds12~	glue	closes the mailbox and frees the names of Delete Mailboxes
+MSExtInterfaceImpl.CheckDeletable	sds14	fixed	each Mail Service that loses its mailbox must be one whose domain the user administers: the loop over `gone` in `delete_mailboxes` (test a_mailbox_on_a_mail_service_of_another_domain_is_deleted_by_its_administrator)
+MSExtInterfaceImpl.DeletePri	sds14,sds12	glue	takes the Yes/No answer for the primary mailbox
+MSExtInterfaceImpl.DeleteSec	sds14,sds12	glue	takes the Yes/No answer for the secondary mailbox
+MSExtInterfaceImpl.processor#3	sds14,sds12~	glue	an empty call-back of the Delete Mailbox window
+MSExtInterfaceImpl.verify#3	sds14	match	a name with no mailbox anywhere is refused with "No such mailboxes exist.": `was.is_empty` in `delete_mailboxes`
+MSExtInterfaceImpl.DeleteMailboxesInternal	sds14	fixed	Yes is offered for each; both, the secondary alone, or the primary with the secondary taking its place: `delete_mailboxes` and `keep` (test deleting_the_mailbox_here_makes_the_secondary_one_primary_and_sends_the_mail_there); with both gone Drongo says so, where Services says only Done
+MSExtInterfaceImpl.Cleanup#4	sds14,sds12~	glue	frees the two server names
+MSExtInterfaceImpl.ListMailboxes	sds14	fixed	No is offered for the sizes; a name that finds none is looked up as an alias: `list_mailboxes` (test add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse)
+MSExtInterfaceImpl.Cleanup#5	sds14,sds12~	glue	frees the names of List Mailboxes
+MSExtInterfaceImpl.EachMbox	sds14	match	name, messages, pages of 512 bytes, or "Cannot access the mailbox."; the server's own and the Clearinghouses' are passed over by organization: `list_mailboxes` with `users_mailboxes`
+MSExtInterfaceImpl.processor#4	sds14,sds12~	glue	an empty call-back of the List Mailboxes window
+MSExtInterfaceImpl.verify#4	sds14,sds12~	match	any pattern is taken, and a plain name through its alias: `lookup` in `list_mailboxes`
+MSExtInterfaceImpl.Cleanup#6	sds14,sds12~	glue	frees the strings of the pattern check
+MSExtInterfaceImpl.confirm	sds14,sds12	glue	takes the Yes/No answer about sizes
+MSExtInterfaceImpl.ShowDelays	sds14,sds12~	fixed	the heads stand at columns 25, 40 and 55, over what they head: `show_delays` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.WriteDelays	sds14	fixed	nine spans of time, each with three percentages at the heads' columns: `row` in `show_delays` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.ShowMessageLengths	sds14,sds12~	match	no head, then a line per span of lengths: `show_message_lengths`
+MSExtInterfaceImpl.WriteMessageLengths	sds14	fixed	the percentage stands at column 20: `row` in `show_message_lengths` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.ShowOtherServers	sds14,sds12~	match	"None found." or a line for each: `show_other_servers`
+MSExtInterfaceImpl.ServerStatus	sds14	differs	Up or Down; "Invalid" is not given, as Drongo keeps only servers it has called: `contacted`
+MSExtInterfaceImpl.ShowProtocolUsage	sds14,sds12~	fixed	the heads stand at columns 30 to 60: `show_usage` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.WritePolicyControl	sds14	fixed	now, highest, refused and total in that order under the heads: `row` in `show_usage` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.ShowHistory	sds14	fixed	heads at columns 30, 40 and 50, and the queues at column 8: `show_history` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.ShowStorageProc	sds14,sds12~	differs	11.2 counts the pages in use from the free ones; Drongo keeps the pages themselves: `Stats::database`
+MSExtInterfaceImpl.WriteStatistic	sds14	match	now, smallest, largest, with a percent sign where it is one: the closure `at` in `show_history`
+MSExtInterfaceImpl.ShowSessionActivity	sds14,sds12~	fixed	"None found." without sessions, as SDS; the heads at columns 44 and 64, where 11.2 shows times without the date and needs less: `show_activity` (test show_activity_puts_the_times_under_their_heads)
+MSExtInterfaceImpl.CallBack	sds14	match	user, start and last action: the loop in `show_activity`
+MSExtInterfaceImpl.ShowStatus	sds14	fixed	the queues stand at column 8 with their numbers at 25, and the backup lines at 8: `show_status` (test the_statistics_count_what_was_posted_and_how_long_it_was)
+MSExtInterfaceImpl.Write	sds14,sds12~	glue	writes the line collected and empties it
+MSExtInterfaceImpl.WriteCurrent	sds14	match	only the present value of a statistic: `current` of each queue in `show_status`
+MSExtInterfaceImpl.WriteMailboxes	sds14	differs	11.2 counts all and takes off the server's and the Clearinghouse's own; Drongo has none of those: `users_mailboxes`
+MSExtInterfaceImpl.EachMailbox#2	sds14,sds12~	match	counts what is no Clearinghouse's mailbox: the filter in `users_mailboxes`
+MSExtInterfaceImpl.WhereToSendMessages	sds14	match	asks for a Mail Service until it is a registered one, "Not a valid MS name." otherwise: the loop in `shutdown`
+MSExtInterfaceImpl.ExpandMsg	sds14,sds12~	glue	puts up to four strings into a text
+MSExtInterfaceImpl.GetDistinguishedName	sds14,sds12~	match	a name with no pattern in it, its alias resolved: `name` with `lookup` in `user` and `registered`
+MSExtInterfaceImpl.GetPattern	sds14,sds12~	match	a pattern as it is, a name through its alias: `list_mailboxes`
+MSExtInterfaceImpl.LookupCHProp	sds14	match	whether an object has a property: `properties` in `user` and `retrieve_item` in `registered`
+MSExtInterfaceImpl.IsAUserMailbox	sds14,sds12~	fixed	property 10003, which was not looked at: `property::USER` in `user` (test a_mailbox_is_added_for_a_user_group_but_not_for_a_printer)
+MSExtInterfaceImpl.IsAFileService	sds14,sds12~	match	property 10000, for the backup's File Service: `Problem::NoSuchService`
+MSExtInterfaceImpl.IsADLMailbox	sds14	fixed	property 10022, a user group with a mailbox of its own: `property::USER_GROUP` in `user` (test a_mailbox_is_added_for_a_user_group_but_not_for_a_printer)
+MSExtInterfaceImpl.IsAMailService	sds14,sds12~	match	property 10004: `property::MAIL_SERVICE` in `registered`
+MSExtInterfaceImpl.HasWildcard	sds14	match	an asterisk anywhere in the name: `contains` in `name`
+MSExtInterfaceImpl.IsPattern	sds14,sds12~	match	an asterisk in any of the three parts, which are looked at together as typed: `name`
+MSExtInterfaceImpl.InSAMode	sds14,sds12~	match	enabled as an administrator: `Access::Enabled`
+MSExtInterfaceImpl.IsStartedAndUserLoggedOn	sds14,sds12~	differs	SDS shows its lists only while the service runs; 11.2 and Drongo to anyone logged on
+MSExtInterfaceImpl.InSAModeAndStarted	sds14,sds12~	fixed	Add and Delete Mailboxes and Shutdown are there only while the service runs: `while_started` (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines)
+MSExtInterfaceImpl.InSAModeAndStopped	sds14,sds12~	match	started or not is the Executive's Start Service question: `Run::Stopped` in `start_service`
+MSExtInterfaceImpl.InSAModeStoppedAndNonNormal	sds14,sds12~	fixed	Restore is offered only while the service is stopped, not refused afterwards: `stopped` (test a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held)
+MSExtInterfaceImpl.InSAModeAndNotShutdown	sds14,sds12~	match	the backup commands while started or stopped, which is always in Drongo: `Access::Enabled` in `COMMANDS`
+MSExtInterfaceImpl.IsUserLoggedOn	sds14,sds12~	match	anyone logged on may see the lists: `Access::LoggedOn`
+MSExtInterfaceImpl.LongPercent	sds14,sds12~	match	rounded to the nearest, 0 of nothing: `percent`
+MSExtInterfaceImpl.ProtocolOpToString	sds14,sds12~	match	the eight operations' names, as the 11.2 terminal has them: `USAGE`
+MSExtInterfaceImpl.PutExpanded	sds14,sds12~	glue	writes a text with strings put in
+MSExtInterfaceImpl.PutExpandedInCmd	sds14,sds12~	glue	the same into the command's window
+MSExtInterfaceImpl.PutStorageStatus	sds14	match	pages used, all pages, percent full: the first line of `show_status`; the commas are the Maintenance Guide's
+MSExtInterfaceImpl.PutUptime	sds14	match	hours, minutes and seconds since the start: `format::uptime`
+MSExtInterfaceImpl.ReadPolicyControl	sds14,sds12~	match	one operation's numbers: `policy.read`
+MSExtInterfaceImpl.ResolveAlias	sds14	match	the object's own name; not found and failed are told apart: `lookup` in `user`
 MSHeapScavenger.MSHeapScavenger	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
 MSHeapScavenger.OpenAndCheckLocalFiles	sds14,sds12~	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
 MSHeapScavenger.CreateDataStructure1	sds14	differs	rebuilds a damaged heap file object by object, with texts 25-49 on the console and in the log; SQLite rolls back an unfinished write itself, and a mail/config.db it cannot read stops the service with an error (Restore brings the backup back)
