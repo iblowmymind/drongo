@@ -122,24 +122,24 @@ HandleManagerImpl.3	ServicesBaseConfig	match	NextStamp, never 0: State::fresh sk
 HandleManagerImpl.7	ServicesBaseConfig	differs	debug data (program and key) put on a handle; Drongo has none
 HandleManagerImpl.8	ServicesBaseConfig	differs	debug data read back from a handle; Drongo has none
 HandleManagerImpl.0	ServicesBaseConfig	match	the stamp starts from the time of day so old handles are not good after a restart: State::default starts next from the clock
-MacroOpsImpl.10	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.2	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.3	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.4	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.5	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.6	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.7	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.8	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.9	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.1	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.11	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.12	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.13	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.14	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.15	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.16	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.17	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
-MacroOpsImpl.0	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
+MacroOpsImpl.10	ServicesBaseConfig	differs	The Open entry 1 builds on, with the service among the attributes. No references in Drongo.
+MacroOpsImpl.2	ServicesBaseConfig	match	Opens "(service)pathname", refusing a handle given with a service. resolve_as, then Place's open_in for the file; the file is closed after an error as well.
+MacroOpsImpl.3	ServicesBaseConfig	differs	Copies a file named by path and gives the copy's reference. Drongo's Copy Directory reads and stores file by file (its/files.rs copy_tree), so it works between servers too.
+MacroOpsImpl.4	ServicesBaseConfig	differs	Moves a file named by path. Drongo's Move Directory is a copy, then a delete.
+MacroOpsImpl.5	ServicesBaseConfig	match	Deletes the file or directory a path names: Open, then Delete. Place::delete and delete_dir.
+MacroOpsImpl.6	ServicesBaseConfig	match	GetAttributes of the file a path names: Open, ask, Close. Drongo asks for all it shows with List on the directory.
+MacroOpsImpl.7	ServicesBaseConfig	differs	ChangeAttributes of the file a path names. Only mail/backup.rs changes any, on a directory it has open.
+MacroOpsImpl.8	ServicesBaseConfig	match	Replace of the file a path names: Open, Replace, Close, also after an error. Place::replace.
+MacroOpsImpl.9	ServicesBaseConfig	match	Retrieve of the file a path names: Open, Retrieve, Close, also after an error. Place::read.
+MacroOpsImpl.1	ServicesBaseConfig	differs	Opens a file by its reference (ID and service). Drongo's programs name files by path.
+MacroOpsImpl.11	ServicesBaseConfig	differs	Copy by reference. As entry 3 without a path.
+MacroOpsImpl.12	ServicesBaseConfig	differs	Move by reference. As entry 4 without a path.
+MacroOpsImpl.13	ServicesBaseConfig	differs	Delete by reference. Drongo's Delete Directory and Delete File go by path.
+MacroOpsImpl.14	ServicesBaseConfig	differs	GetAttributes by reference. Nobody holds a reference.
+MacroOpsImpl.15	ServicesBaseConfig	differs	ChangeAttributes by reference. Nobody holds one, as at entry 14.
+MacroOpsImpl.16	ServicesBaseConfig	differs	Replace by reference. Place::replace goes by name and version.
+MacroOpsImpl.17	ServicesBaseConfig	differs	Retrieve by reference. Place::read goes by name and version.
+MacroOpsImpl.0	ServicesBaseConfig	glue	Keeps the heap.
 NSFileNameImpl.3	ServicesBaseConfig	match	Splits "(service)pathname": without a left parenthesis no service, without the right one invalidSyntax, a service name filled up from the defaults. resolve_as does it, but every remote directory must name its service, as ServerCmdsImpl asks ("Illegal pathname specified.").
 NSFileNameImpl.1	ServicesBaseConfig	differs	Makes a string bigger when an append does not fit. Rust's String grows by itself.
 NSFileNameImpl.8	ServicesBaseConfig	match	Parses into a new record, freed again when the syntax is wrong. resolve_as gives a Place or Unreached::Malformed.
@@ -227,41 +227,41 @@ NSFileDistImpl.71	ServicesBaseConfig	differs	What entry 32 runs. No such command
 NSFileDistImpl.2	ServicesBaseConfig	differs	Ends a content stream nobody used after an error. Client calls hold their bytes in memory.
 NSFileDistImpl.28	ServicesBaseConfig	differs	Frees what a reference points to. Rust drops values.
 NSFileDistImpl.0	ServicesBaseConfig	glue	Empty module start.
-NSSegmentDistImpl.14	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.23	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.6	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.19	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.12	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.21	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.4	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.31	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.18	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.26	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.15	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.32	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.2	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.1	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.9	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.22	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.8	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.25	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.10	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.27	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.7	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.24	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.11	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.28	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.5	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.20	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.3	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.29	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.16	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.33	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.17	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.34	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.13	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.30	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
-NSSegmentDistImpl.0	ServicesBaseConfig	todo	module read: client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
+NSSegmentDistImpl.14	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.23	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.6	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.19	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.12	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.21	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.4	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.31	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.18	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.26	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.15	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.32	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.2	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.1	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.9	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.22	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.8	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.25	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.10	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.27	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.7	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.24	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.11	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.28	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.5	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.20	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.3	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.29	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.16	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.33	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.17	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.34	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.13	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.30	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
+NSSegmentDistImpl.0	ServicesBaseConfig	glue	a file's segments mapped to memory for a program on the server, as SegmentOpsImpl; Drongo's use host files
 DistributedSessionImpl.17	ServicesBaseConfig	differs	Makes a session for no service yet, with tables of five services and ten handles that grow. No session without a service in Drongo.
 DistributedSessionImpl.25	ServicesBaseConfig	match	Logs off everywhere and forgets the session; refused while a call uses it. Place::finish and Local's Drop, which own the session, so no call can be using it.
 DistributedSessionImpl.37	ServicesBaseConfig	match	Body of entry 25: logs off one part, here or by Courier. Same two cases as Place's.
@@ -306,19 +306,19 @@ DistributedSessionImpl.28	ServicesBaseConfig	differs	What one service's part is,
 DistributedSessionImpl.21	ServicesBaseConfig	differs	Swaps what two handles stand for. Nothing in Drongo keeps a handle that long.
 DistributedSessionImpl.0	ServicesBaseConfig	differs	Module start: one lock for all sessions, none waiting. Activity has a lock of its own.
 DistributedSessionImpl.14	ServicesBaseConfig	differs	Makes the table of sessions. Activity's map starts empty.
-RemoteRandomAccessDistImpl.4	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.9	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.2	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.1	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.10	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.7	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.8	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.6	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.12	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.5	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.11	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.3	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
-RemoteRandomAccessDistImpl.0	ServicesBaseConfig	todo	module read: client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
+RemoteRandomAccessDistImpl.4	ServicesBaseConfig	differs	RetrieveBytes to a sink, here or elsewhere. Drongo's client has no procedure 22 of its own.
+RemoteRandomAccessDistImpl.9	ServicesBaseConfig	differs	Body of entry 4: RemoteRandomAccessImpl 5 or the Courier call. No such caller either.
+RemoteRandomAccessDistImpl.2	ServicesBaseConfig	differs	Finds the handle's part of the session. As entry 1, nobody calls it.
+RemoteRandomAccessDistImpl.1	ServicesBaseConfig	differs	Runs a step on a session, the default one if none is given, others allowed beside it. No random access from Drongo's programs, which read and write whole files.
+RemoteRandomAccessDistImpl.10	ServicesBaseConfig	differs	Ends the use of the session after an error. Each command's session is its own.
+RemoteRandomAccessDistImpl.7	ServicesBaseConfig	differs	ReplaceBytes from a source, here or elsewhere. Not in Drongo's client, see entry 5.
+RemoteRandomAccessDistImpl.8	ServicesBaseConfig	differs	Body of entry 7: RemoteRandomAccessImpl 7 or the Courier call. No caller in Drongo.
+RemoteRandomAccessDistImpl.6	ServicesBaseConfig	differs	RetrieveBytes into memory, a block shorter than the count being unreasonable. Not in Drongo's client, see entry 4.
+RemoteRandomAccessDistImpl.12	ServicesBaseConfig	differs	Body of entry 6: RemoteRandomAccessImpl 8 or the Courier call. Nobody reads parts of files.
+RemoteRandomAccessDistImpl.5	ServicesBaseConfig	differs	ReplaceBytes from memory, a block shorter than the count being unreasonable. Drongo's client has no procedure 23 of its own.
+RemoteRandomAccessDistImpl.11	ServicesBaseConfig	differs	Body of entry 5: RemoteRandomAccessImpl 6 or the Courier call. Nobody writes parts of files.
+RemoteRandomAccessDistImpl.3	ServicesBaseConfig	differs	Puts an end to a stream nobody used. Client calls hold bytes, not streams.
+RemoteRandomAccessDistImpl.0	ServicesBaseConfig	glue	An empty main body.
 NSFileCourierClientImpl.1	ServicesBaseConfig	todo	module read: Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
 NSFileCourierClientImpl.61	ServicesBaseConfig	todo	module read: Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
 NSFileCourierClientImpl.20	ServicesBaseConfig	todo	module read: Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
@@ -515,15 +515,15 @@ NSFileCourierUtilityBImpl.36	ServicesBaseConfig	match	Filing 5 and 6 Store's arg
 NSFileCourierUtilityBImpl.38	ServicesBaseConfig	match	Filing 5 and 6 Deserialize's arguments [directory, attributes, controls, serializedFile, session], read in that order by Service::serve procedure 16
 NSFileCourierUtilityBImpl.0	ServicesBaseConfig	glue	sets the tables of variant sizes and calls 49
 NSFileCourierUtilityBImpl.49	ServicesBaseConfig	glue	allocates the tables of argument, result and error descriptions
-NSFileSecondariesImpl.5	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.3	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.6	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.4	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.2	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.8	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.7	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.1	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileSecondariesImpl.0	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
+NSFileSecondariesImpl.5	ServicesBaseConfig	differs	Decodes them the same way; a length that is no multiple of four words is an argument error. Logon reads the blocks, whose form makes that impossible, and leaves them coded.
+NSFileSecondariesImpl.3	ServicesBaseConfig	differs	Reads the items out of decoded memory, left-over bytes being an argument error. Drongo does not decode them: no drawer of its asks for a host system's password.
+NSFileSecondariesImpl.6	ServicesBaseConfig	match	Describes encrypted items: a sequence of blocks. Logon reads a count and four words for each.
+NSFileSecondariesImpl.4	ServicesBaseConfig	differs	Codes the items with DES, chained from zero, padded to blocks of four words. Drongo sends no secondary credentials.
+NSFileSecondariesImpl.2	ServicesBaseConfig	differs	Writes the items to memory in Courier's form before they are coded. Drongo's client sends none (Filing 5).
+NSFileSecondariesImpl.8	ServicesBaseConfig	differs	Codes the items with the conversation key taken from the credentials. No coding, as at entry 4.
+NSFileSecondariesImpl.7	ServicesBaseConfig	match	Describes a sequence of items of at most ten. Logon reads as many as the count says; the arguments' end bounds it.
+NSFileSecondariesImpl.1	ServicesBaseConfig	match	Describes one secondary item: its type, then a value as words. Logon in filing/mod.rs reads each as a long and a sequence of words.
+NSFileSecondariesImpl.0	ServicesBaseConfig	glue	Empty start of the module.
 NSFileCourierServerImpl5.0	ServicesBaseConfig	fixed	gets the Filing 2 and 3 descriptions and registers versions 2 and 3: VERSIONS starts at 2; Drongo answered them noSuchVersion [4, 6]
 NSFileCourierServerImpl5.5	ServicesBaseConfig	glue	runs the dispatcher with the call's own arguments kept in its frame
 NSFileCourierServerImpl5.14	ServicesBaseConfig	fixed	the dispatcher of Filing 2 and 3, procedures 0 to 21, each now served by Service::serve; an Open of a volumeID and a name opens the volume of that name (Service::open_volume, test a_filing_three_open_of_a_volume_id_and_a_name_opens_the_volume_of_that_name), and volumeID and systemElement say nothing elsewhere
@@ -927,69 +927,69 @@ AttributeConvertImpl.1	ServicesBaseConfig	match	bytes to pages, rounded up, no l
 AttributeConvertImpl.9	ServicesBaseConfig	match	a file's whole attribute record in Filing 4's form for a listing: Service::told converts those asked for
 AttributeConvertImpl.10	ServicesBaseConfig	glue	frees that record
 AttributeConvertImpl.6	ServicesBaseConfig	differs	a user name with any part missing is no name at all; attributes::read_key keeps the parts there are
-RemoteRandomAccessImpl.5	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.11	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.9	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.19	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.12	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.1	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.8	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.14	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.15	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.10	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.13	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.2	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.3	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.7	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.27	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.28	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.29	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.30	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.16	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.17	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.18	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.4	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.6	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.20	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.21	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.22	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.23	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.24	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.25	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.26	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-RemoteRandomAccessImpl.0	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
-NSFileStreamImpl.27	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.3	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.4	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.21	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.12	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.24	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.22	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.23	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.16	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.17	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.15	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.18	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.14	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.13	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.19	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.20	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.26	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.8	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.25	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.10	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.11	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.2	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.30	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.31	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.28	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.29	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.5	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.6	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.1	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.7	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.9	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
-NSFileStreamImpl.0	ServicesBaseConfig	todo	module n/a: NSFile stream plumbing (Mesa streams)
+RemoteRandomAccessImpl.5	ServicesBaseConfig	match	RetrieveBytes to a sink for a file here. Procedure 22, FileSource::open_range.
+RemoteRandomAccessImpl.11	ServicesBaseConfig	glue	Gives entry 5's buffer back.
+RemoteRandomAccessImpl.9	ServicesBaseConfig	differs	Body of entry 5: read access, first byte "end" illegal, past the end or none asked unreasonable, a range over the end cut short. Procedure 22 is as SDS: a first byte past the end, the end mark too, is unreasonable, and a count of 0 gives nothing.
+RemoteRandomAccessImpl.19	ServicesBaseConfig	glue	Entry 9's step for the file's size.
+RemoteRandomAccessImpl.12	ServicesBaseConfig	glue	Maps pages for entry 5.
+RemoteRandomAccessImpl.1	ServicesBaseConfig	match	Turns a range of bytes into pages, "to the end" being what is left. Filing's procedures 22 and 23 work in bytes and need no pages.
+RemoteRandomAccessImpl.8	ServicesBaseConfig	match	RetrieveBytes into memory for a program: the count of bytes got. Its checks are those of entry 15.
+RemoteRandomAccessImpl.14	ServicesBaseConfig	glue	Gives entry 8's buffer back and its count.
+RemoteRandomAccessImpl.15	ServicesBaseConfig	differs	Body of entry 8, with entry 9's checks and a count of all ones allowed only as far as the end. For a client this is procedure 22 as well.
+RemoteRandomAccessImpl.10	ServicesBaseConfig	glue	Entry 15's step for the file's size.
+RemoteRandomAccessImpl.13	ServicesBaseConfig	glue	Maps pages for entry 15.
+RemoteRandomAccessImpl.2	ServicesBaseConfig	glue	The address and length of a buffer.
+RemoteRandomAccessImpl.3	ServicesBaseConfig	glue	Runs a procedure with an entry of the job table.
+RemoteRandomAccessImpl.7	ServicesBaseConfig	differs	ReplaceBytes from a source: "to the end" as a count is illegal, a range half over the end unreasonable. Procedure 23 writes all the source sends, as SDS does.
+RemoteRandomAccessImpl.27	ServicesBaseConfig	glue	Gives entry 7's buffer back.
+RemoteRandomAccessImpl.28	ServicesBaseConfig	glue	Entry 7's step for the file's size.
+RemoteRandomAccessImpl.29	ServicesBaseConfig	glue	Maps pages for entry 7.
+RemoteRandomAccessImpl.30	ServicesBaseConfig	glue	Writes pages back for entry 7.
+RemoteRandomAccessImpl.16	ServicesBaseConfig	match	Body of entry 7 when the range passes the end or starts there: takes the bytes as they come and grows the file. Procedure 23 writes from a spool, so an aborted transfer changes nothing.
+RemoteRandomAccessImpl.17	ServicesBaseConfig	match	Sets the file's size after bytes were added. Procedure 23's write past the end does it, once room allows.
+RemoteRandomAccessImpl.18	ServicesBaseConfig	match	Body of entry 7 within the file: writes over it page by page. The same write in procedure 23.
+RemoteRandomAccessImpl.4	ServicesBaseConfig	match	A source that ends early is TransferError [aborted]. Spool's Aborted gives the same.
+RemoteRandomAccessImpl.6	ServicesBaseConfig	differs	ReplaceBytes from memory for a program: past the end or a range half over it is unreasonable, as is a count of 0. Drongo's procedure 23 follows SDS FS_ReplaceBytes, which looks at the first byte only.
+RemoteRandomAccessImpl.20	ServicesBaseConfig	glue	Gives entry 6's buffer back.
+RemoteRandomAccessImpl.21	ServicesBaseConfig	glue	Entry 6's step for the file's size.
+RemoteRandomAccessImpl.22	ServicesBaseConfig	glue	Maps pages for entry 6.
+RemoteRandomAccessImpl.23	ServicesBaseConfig	glue	Writes pages back for entry 6.
+RemoteRandomAccessImpl.24	ServicesBaseConfig	match	Body of entry 6 at the end: adds the bytes. As procedure 23's append.
+RemoteRandomAccessImpl.25	ServicesBaseConfig	match	Sets the size after entry 24. As at entry 17.
+RemoteRandomAccessImpl.26	ServicesBaseConfig	match	Body of entry 6 within the file. As at entry 18.
+RemoteRandomAccessImpl.0	ServicesBaseConfig	glue	Makes a small cache of buffers.
+NSFileStreamImpl.27	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.3	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.4	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.21	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.12	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.24	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.22	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.23	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.16	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.17	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.15	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.18	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.14	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.13	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.19	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.20	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.26	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.8	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.25	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.10	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.11	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.2	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.30	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.31	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.28	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.29	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.5	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.6	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.1	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.7	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.9	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
+NSFileStreamImpl.0	ServicesBaseConfig	glue	a Pilot stream over an open file's pages, for a program on the server; Drongo's read and write files whole
 AuthInitiatorImpl.10	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
 AuthInitiatorImpl.11	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
 AuthInitiatorImpl.12	ServicesBaseConfig	todo	module read: client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
