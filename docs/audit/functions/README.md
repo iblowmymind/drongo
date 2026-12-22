@@ -38,12 +38,12 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**5311 of 24469 functions compared by themselves. 4344 more were judged in groups and are to be gone back over, 14814 are left; 7335 are glue.**
+**5493 of 24393 functions compared by themselves. 4195 more were judged in groups and are to be gone back over, 14705 are left; 7411 are glue.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue |
 |---|---|---|---|---|---|---|---|
 | [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 268 | 0 | 286 | 22 | 355 | 460 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 741 | 1050 | 776 | 238 | 622 | 430 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 741 | 901 | 743 | 203 | 645 | 475 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 | 0 |
@@ -61,7 +61,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 121 | 0 | 0 | 0 | 0 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 400 | 0 | 0 | 0 | 0 | 0 |
 | [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 1117 | 0 | 0 | 0 | 0 | 0 |
-| [services11-mail](services11-mail.tsv) | 1454 | 500 | 3 | 434 | 55 | 111 | 354 |
+| [services11-mail](services11-mail.tsv) | 1454 | 391 | 3 | 495 | 58 | 125 | 385 |
 | [services11-pilot](services11-pilot.tsv) | 2443 | 623 | 0 | 11 | 0 | 19 | 1790 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 137 | 0 | 0 | 0 | 0 | 0 |
 | [services11-server-monitor](services11-server-monitor.tsv) | 226 | 226 | 0 | 0 | 0 | 0 | 0 |
@@ -77,4 +77,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 0 | 16 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 0 | 16 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 0 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 14814 | 4344 | 5006 | 618 | 4031 | 7335 |
+| Total | 31804 | 14705 | 4195 | 5034 | 586 | 4068 | 7411 |

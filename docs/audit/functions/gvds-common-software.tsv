@@ -946,158 +946,158 @@ MSPolicyImpl.SetValue	sds14	glue	writes a number to the MS profile
 MSPolicyImpl.GetValue	sds14	glue	reads a number from that profile
 MSPolicyImpl.GetParameters	sds14	glue	reads all those numbers at start
 MSPolicyImpl.StartTrap	sds14	glue	the start's hook that reads them
-MSQueueImpl.MSQueueImpl	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.AddToBFM	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.RmFromBFM	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.IncrQCount	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.DecrQCount	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.ResetQCount	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.GetCount	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.FlushMessagesFromQ	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.eachMsg	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.InnerWaitNonEmpty	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.MSPendingQFull	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.WaitForNonEmpty	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.GetItem	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.NextItem	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.ReleaseData	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.StartRead	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.EndRead	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.SubWrite	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.Write	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.Action	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.SubTransfer	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.Transfer	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.SLHeaderDesc	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.DescribeSLName	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.ReadSLHeader	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.FreeSLHeader	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.WriteSLHeader	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.DisplayQueue	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.eachMsg#2	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.EnumerateQueueMsgs	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.GetRPos	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.GetThisItem	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.EnumerateQueueObjs	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.StartShutdown	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.ResumeOperation	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.RestartQueues	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.InitQFile	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueImpl.InsertIntoQueue	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
-MSQueueReaderImpl.MSQueueReaderImpl	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.AdjustQReaders	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.GetValue	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.SetValue	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.StartQReaders	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.StopQReaders	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.ProcessIQueues	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.SortPendingQueue	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
-MSQueueReaderImpl.SortForwardQueue	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.IncrMsgStats	sds14	match	counts and log lines
-MSQueueReaderImpl.ExpandWildcards	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.AppendToInvalidRecipientList	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.FreeInvalidRecipientList	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.GenerateReportForTooComplex	sds14,sds12~	fixed	src/xns/mail/forward.rs too_complex: reason 8
-MSQueueReaderImpl.Cleanup	sds14,sds12~	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
-MSQueueReaderImpl.MakeBad	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.MakeGood	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.LookupSender	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.ExpandDL	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.ProcessModerateDL	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.Deliver	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.Wildcards	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.PutChar	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.DeliverToDL	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.DeliverExpress	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.Wildcards#2	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.PutChar#2	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.HasTimedOut	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.DeliverMsg	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.Cleanup#2	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.CheckSLName	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.ForwardMessage	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
-MSQueueReaderImpl.Cleanup#3	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.OffloadTheMessages	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
-MSQueueReaderImpl.LogInputProcessed	sds14,sds12~	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
-MSQueueReaderImpl.Add	sds14	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
-MSQueueReaderImpl.LogForward	sds14,sds12~	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
-MSQueueReaderImpl.LogTimeout	sds14,sds12~	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
-MSQueueReaderImpl.StartLog	sds14	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
-MSQueueReaderImpl.Flush	sds14	match	counts and log lines
-MSQueueReaderImpl.SetMessageTimeouts	sds14,sds12~	differs	the time limits are SDS's defaults, not settable
-MSQueueReaderImpl.GetMessageTimeouts	sds14	differs	the time limits are SDS's defaults, not settable
-MSBucketsImpl.MSBucketsImpl	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.DescribeDestinationPtrs	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.DescribeEncodedAttribute	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.DescribeOverflowName	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.PopInternal	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.Pop	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.PopOverflow	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.NewSL	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.PushOffServer	sds14	fixed	mail whose servers are all down is pending: src/xns/mail/routing.rs elsewhere
-MSBucketsImpl.PushOnOverflowList	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.PushWithOverflow	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.PushDegenerate	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.Push	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.LogPush	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.PushMsgOnQueue	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.AddWriter	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.DeleteWriter	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.Initialize	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.SetValues	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.Create	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.Destroy	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.GetBoolean	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.SetMaxDestinations	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.GetMaxDestinations	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSBucketsImpl.NoteRecipient	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
-MSServerCacheImpl.MSServerCacheImpl	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.Addr	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.AssertDown	sds14,sds12~	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.Enumerate	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.IsLocal	sds14,sds12	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.Name	sds14,sds12	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.Query	sds14,sds12	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.Get	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.AssertStatusKnown	sds14,sds12~	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.Create	sds14	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.LogChange	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.LogChangeInternal	sds14,sds12~	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.ProdServers	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.DoQuery	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
-MSServerCacheImpl.MakeValid	sds14	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSServerCacheImpl.Init	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSSiteCacheImpl.MSSiteCacheImpl	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.FindMBXSite	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
-MSSiteCacheImpl.NameFoundProc	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
-MSSiteCacheImpl.GetLocalMBoxHandle	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.NameFoundProc#2	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.ProvideCacheEntryData	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.GetMBXs	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
-MSSiteCacheImpl.ResolveAlias	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.NameFoundProc#3	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.SingleFlush	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.ClearNameInfo	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.ValidateName	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.NameFoundProc#4	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
-MSSiteCacheImpl.MakeXNSNameFromGatewayName	sds14	fixed	a gateway name with one unit reaches the user it names here; Drongo refused every one as illegalName: src/mail/rname.rs addressee
-MSSiteCacheInternalImpl.MSSiteCacheInternalImpl	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.ChangeCacheTimeLimit	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.ChangeMaxSizeOfCache	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.GetCacheStatistics	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.Create	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.CleanUpEntry	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.FlushCacheContents	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.ConfirmRemoval	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.Operate	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.LookUpRName	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.LookUpName	sds14	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.EntryInCacheMatched	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.ConfirmRemoval#2	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.ScanCache	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.PotentialHitProc	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
-MSSiteCacheInternalImpl.StartServerProdder	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSQueueImpl.MSQueueImpl	sds14	glue	module start: picks its heap zone and the longest queue file
+MSQueueImpl.AddToBFM	sds14	match	a message being read is noted, so a restart finds it still queued; `queue_to_forward`'s row stays until the message is done with
+MSQueueImpl.RmFromBFM	sds14	match	the note goes when the message is done with: the row goes in `off_forward_queue`
+MSQueueImpl.IncrQCount	sds14	match	one more on a queue and in its statistic, express counted with input: `count_queues` counts the rows instead
+MSQueueImpl.DecrQCount	sds14	match	SDS drops the length when a read starts and the statistic when it ends; `count_queues` after each change gives the second
+MSQueueImpl.ResetQCount	sds14	match	the counts are made again when the queues are read back at start: `count_queues`
+MSQueueImpl.GetCount	sds14,sds12~	match	how many messages a queue holds: `forward_queue_length`, `pending_queue_length`
+MSQueueImpl.FlushMessagesFromQ	sds14	differs	moves or drops messages of one queue by hand; nothing in either version calls it, and no command does it here
+MSQueueImpl.eachMsg	sds14,sds12~	differs	the flush's choice for each message, by its recipient; unused with it
+MSQueueImpl.InnerWaitNonEmpty	sds14	match	a reader sleeps until its queue holds something and is told of a stop; Drongo looks at the queue each 15 seconds: `send_due`
+MSQueueImpl.MSPendingQFull	sds14	differs	says the pending queue is stuck in a full object heap; nothing in SDS calls it, and Drongo's store grows with the disk
+MSQueueImpl.WaitForNonEmpty	sds14,sds12~	glue	the same wait, entered from outside the monitor
+MSQueueImpl.GetItem	sds14,sds12~	glue	one of 25 entries on a page of the queue file, the page last used kept at hand
+MSQueueImpl.NextItem	sds14	glue	the position after an entry: next on the page, next page, or round to the first
+MSQueueImpl.ReleaseData	sds14,sds12~	glue	a changed page is written and waited for
+MSQueueImpl.StartRead	sds14	match	waits for a message, takes the oldest entry and opens its list of recipients: `due_to_forward`, oldest first
+MSQueueImpl.EndRead	sds14	match	the entry is freed and the message and its list lose a holder: `off_forward_queue` and `collect`
+MSQueueImpl.SubWrite	sds14	match	a message and its recipient list go in the next free entry, both held; a full circle grows the file: `queue_to_forward`, a row without a limit
+MSQueueImpl.Write	sds14	match	puts a finished recipient list with its message on a queue and counts new input: `queue_to_forward`, `queue_pending`
+MSQueueImpl.Action	sds14,sds12~	glue	what Write does once the list has its lasting name
+MSQueueImpl.SubTransfer	sds14,sds12~	match	the same message and list go on another queue: the insert in `forward_to_pending`
+MSQueueImpl.Transfer	sds14,sds12~	match	to another queue and off this one, in that order, so a crash loses nothing: `forward_to_pending`
+MSQueueImpl.SLHeaderDesc	sds14,sds12~	match	what is kept for a queued message: dates, ID, sender, size, return and priority; `Waiting` has the message with its `since`
+MSQueueImpl.DescribeSLName	sds14	match	what is kept for a recipient: number, report wanted, and an XNS name, a gateway name or a word; the queue rows hold a `Recipient`
+MSQueueImpl.ReadSLHeader	sds14,sds12~	glue	reads the header as Courier data, any fault in it a bad queue entry
+MSQueueImpl.FreeSLHeader	sds14,sds12~	glue	frees the header's names
+MSQueueImpl.WriteSLHeader	sds14,sds12~	glue	writes the header as Courier data
+MSQueueImpl.DisplayQueue	sds14,sds12~	glue	debugging: calls a procedure for each message of a queue; nothing calls it
+MSQueueImpl.eachMsg#2	sds14,sds12~	glue	passes one message of that display on
+MSQueueImpl.EnumerateQueueMsgs	sds14	glue	goes through a queue without taking anything off, for the display alone
+MSQueueImpl.GetRPos	sds14,sds12~	glue	where that walk starts: the read position
+MSQueueImpl.GetThisItem	sds14,sds12~	glue	the walk's entry, its message held while looked at
+MSQueueImpl.EnumerateQueueObjs	sds14	glue	takes every message of a queue and puts back those not wanted, for the flush alone
+MSQueueImpl.StartShutdown	sds14,sds12~	match	a stop wakes all that wait for a queue, and they end; Drongo's senders look at `Policy::begin` before each message
+MSQueueImpl.ResumeOperation	sds14,sds12~	match	after a stop that was called off the queues are read again: `open_all`
+MSQueueImpl.RestartQueues	sds14	match	at start the queue files are read and what was queued stays queued: `Store::open` (test a_message_waits_a_minute_for_a_busy_server_and_goes_once_taken)
+MSQueueImpl.InitQFile	sds14,sds12~	differs	makes an empty queue file and logs "New Q file created"; there are no such files here, so no such line
+MSQueueImpl.InsertIntoQueue	sds14	match	a list found at start that no queue file names goes back on its queue; in one database message and row are written together: `Router::send`
+MSQueueReaderImpl.MSQueueReaderImpl	sds14	match	module start: 4 hours for urgent, 24 for normal, 36 for bulk mail and 48 for mail without priority: `Store::timed_out`'s hours
+MSQueueReaderImpl.AdjustQReaders	sds14	differs	as many readers for each queue as its limit allows, more started and extra ones ended; Drongo sends each queue from one thread: `send_due`, `retry_pending`
+MSQueueReaderImpl.GetValue	sds14	glue	reads a number from the profile's MS section
+MSQueueReaderImpl.SetValue	sds14	glue	writes such a number
+MSQueueReaderImpl.StartQReaders	sds14	differs	readers start as the service does, with the limits from the profile, 24 hours for all on a small server; Drongo has no small-server mode and its limits are fixed
+MSQueueReaderImpl.StopQReaders	sds14	match	a stop waits for each reader to end what it does: `close_down`
+MSQueueReaderImpl.ProcessIQueues	sds14	match	takes posted messages off the input queue one by one; Drongo routes in the post itself: `Router::send`
+MSQueueReaderImpl.SortPendingQueue	sds14	match	each round goes once through what was pending at its start, then waits: `retry_pending`, `pend_longer` puts the next try 150 minutes on
+MSQueueReaderImpl.SortForwardQueue	sds14	match	takes messages for other servers one by one, as long as reading that queue is open: the loop over `Op::ReadForward` in xns/mail/forward.rs
+MSQueueReaderImpl.IncrMsgStats	sds14	match	adds local, remote, pending and bad recipients to the statistics: `Router::settled`
+MSQueueReaderImpl.ExpandWildcards	sds14	match	all users with a mailbox that a pattern matches; one that can't be asked now stays pending, a bad pattern is an illegal name: `Router::matching` (test a_member_pattern_is_everyone_it_matches_who_has_a_mailbox)
+MSQueueReaderImpl.AppendToInvalidRecipientList	sds14	glue	a recipient with its reason on a growing list
+MSQueueReaderImpl.FreeInvalidRecipientList	sds14	glue	frees that list
+MSQueueReaderImpl.GenerateReportForTooComplex	sds14,sds12~	match	a message an old server can't be given goes back with reason 8 for each recipient of that server: `too_complex` (test what_an_old_mail_service_has_no_form_for_goes_back_to_its_sender)
+MSQueueReaderImpl.Cleanup	sds14,sds12~	glue	frees that report's list and header
+MSQueueReaderImpl.MakeBad	sds14,sds12~	match	a failure goes to the sender unless the recipient asks for none and the message doesn't ask for all, and once only for each: `Bad::note` and `report_all_bad` (test forwarded_mail_that_says_to_report_every_failure_is_reported_whatever_its_recipients_ask)
+MSQueueReaderImpl.MakeGood	sds14,sds12~	match	a delivery is told only where it was asked for: `Router::route` with `Report::All`
+MSQueueReaderImpl.LookupSender	sds14	match	the sender from the envelope, to see whether a moderator wrote it: `return_to` and `moderates`
+MSQueueReaderImpl.ExpandDL	sds14	match	a group's members, or pending when they can't be got: `Router::expand`
+MSQueueReaderImpl.ProcessModerateDL	sds14	match	a moderator's message goes to all, another's to the group's mailbox or the moderators, and pending when nobody can tell: `moderates` (test a_moderated_group_has_only_its_moderators_mail_and_they_have_the_rest)
+MSQueueReaderImpl.Deliver	sds14	match	one recipient: pattern, place, then mailbox, server, list, gateway or a reason why not: `Router::route` (test the_sender_hears_of_deliveries_and_failures_as_asked)
+MSQueueReaderImpl.Wildcards	sds14	match	a star counts as a pattern only where patterns are allowed; a post's own recipients may not have one: `wild` in `refusal`
+MSQueueReaderImpl.PutChar	sds14,sds12~	differs	while the log is on SDS writes a line of one letter for each recipient (L, F, G, X, P or B); Drongo has only the sums in `delivered`
+MSQueueReaderImpl.DeliverToDL	sds14	match	each member in turn, bad ones told to the group's owners, one without owners makes no report: `expand` (tests a_lists_owners_are_told_of_its_bad_members_and_the_others_get_the_mail, a_list_without_owners_makes_no_report)
+MSQueueReaderImpl.DeliverExpress	sds14	differs	SDS puts urgent mail for a mailbox here straight in it as it is posted and queues the rest; Drongo does so for all mail, and keeps no count of its own (215)
+MSQueueReaderImpl.Wildcards#2	sds14	glue	the same search for a star, for express mail
+MSQueueReaderImpl.PutChar#2	sds14	differs	the same letter in the log, for express mail
+MSQueueReaderImpl.HasTimedOut	sds14	fixed	the hours by priority, and for mail without one more days when they begin or end in a weekend, by the server's own weekday; in the first six hours after a start only urgent mail times out: `deadline` counted days in universal time (tests a_message_is_given_up_after_its_prioritys_time_and_later_over_a_weekend, only_urgent_mail_is_given_up_just_after_the_server_starts)
+MSQueueReaderImpl.DeliverMsg	sds14	match	header, timeout, then every recipient, the reports, "Delivered" or "Timeout" in the log, and what is left on its queue: `Router::retry`, `deliver` (test the_log_says_what_became_of_each_message)
+MSQueueReaderImpl.Cleanup#2	sds14	match	the message leaves its queue only after all was done: `off_pending_queue` after routing
+MSQueueReaderImpl.CheckSLName	sds14	differs	a damaged recipient list ends the message with "Steering list problems" in the log; a queue row holds one whole recipient each, so `due_pending` finds none half written
+MSQueueReaderImpl.ForwardMessage	sds14	match	down before the call or after it: pending; busy: a minute, then again; too long or refused: pending; old server: the old form: the match in xns/mail/forward.rs (test mail_for_a_mailbox_on_another_mail_service_is_sent_there)
+MSQueueReaderImpl.Cleanup#3	sds14	match	sent, returned or overshot leaves the forward queue, the rest moves to the pending queue: `forwarded`, `forward_to_pending`
+MSQueueReaderImpl.OffloadTheMessages	sds14	differs	the whole mailbox goes to another server message by message; SDS stops at one the old form can't hold, Drongo returns that one and goes on: `offload`
+MSQueueReaderImpl.LogInputProcessed	sds14,sds12~	match	"Delivered" with the numbers of local, remote, gateway, pending and bad, or " no recipients": `log::delivered`
+MSQueueReaderImpl.Add	sds14	match	a number and its word with a comma before all but the first, and nothing for none: the join in `log::delivered`
+MSQueueReaderImpl.LogForward	sds14,sds12~	match	six sentences for how forwarding went, with the server's name; Drongo adds why a call failed and writes SDS's "faild" as 11.2 does: `log::forwarding` (test the_log_says_what_other_mail_services_forward)
+MSQueueReaderImpl.LogTimeout	sds14,sds12~	match	"Timeout on" the message with its priority in words, or unspecified: `log::timeout`
+MSQueueReaderImpl.StartLog	sds14	match	recipients delivered here, sent on and bad offered as statistics 105, 203 and 204: `GetStatistics` (test the_other_servers_the_statistics_and_the_processes_are_told)
+MSQueueReaderImpl.Flush	sds14	match	one of the three queues is gone through now, on the caller's process: `pending_now` for the pending one, `send_due` for the forward queue
+MSQueueReaderImpl.SetMessageTimeouts	sds14,sds12~	differs	the hours for each priority can be set and kept in the profile, though nothing in the Common Software does; here they are fixed: `deadline`
+MSQueueReaderImpl.GetMessageTimeouts	sds14	differs	gives those hours, asked by nothing in the Common Software
+MSBucketsImpl.MSBucketsImpl	sds14	glue	module start: takes the heap zone
+MSBucketsImpl.DescribeDestinationPtrs	sds14	glue	describes the list of servers a recipient could go to, for the overflow list
+MSBucketsImpl.DescribeEncodedAttribute	sds14	glue	describes the servers in that list as single words
+MSBucketsImpl.DescribeOverflowName	sds14	glue	describes a recipient with its servers
+MSBucketsImpl.PopInternal	sds14	match	each server's list becomes one queue entry: `queue_to_forward` keeps one entry for a message and server
+MSBucketsImpl.Pop	sds14	match	ends the sorting of a message and says how many went to each kind of queue: `Tally`
+MSBucketsImpl.PopOverflow	sds14	match	recipients over the limit are sorted in further rounds; Drongo sorts all at once, up to `MAX_EXPANSION`
+MSBucketsImpl.NewSL	sds14	glue	opens a list of recipients and writes the message's header first
+MSBucketsImpl.PushOffServer	sds14	fixed	the first server that is not down gets the recipient, one already in use for this message at once, and with all down it is pending: `Router::site` (test mail_goes_to_a_users_second_server_while_the_first_is_down)
+MSBucketsImpl.PushOnOverflowList	sds14	match	sets a recipient aside until servers are free again; not needed by `Routes`, which has no limit on servers
+MSBucketsImpl.PushWithOverflow	sds14	match	recipient to a server, the pending or the gateway queue by its kind: `Routes::add` with a `Destination`
+MSBucketsImpl.PushDegenerate	sds14	match	the same without an overflow list, when useOverflow is off: `Routes::add` again
+MSBucketsImpl.Push	sds14	match	hands a recipient to whichever of the two is in use: the call of `Routes::add` in `Router::route`
+MSBucketsImpl.LogPush	sds14	differs	a log line "Push to: " for each recipient and queue, not written here; the message's own lines are in `delivered`
+MSBucketsImpl.PushMsgOnQueue	sds14	match	puts every recipient of a list on one queue, each noted: `queue_pending` for each in `forward_to_pending`
+MSBucketsImpl.AddWriter	sds14	differs	at most 50 recipient lists open at once in the whole server, else it waits; Drongo keeps none open
+MSBucketsImpl.DeleteWriter	sds14	differs	lets a waiting one open its list; no such limit here
+MSBucketsImpl.Initialize	sds14	differs	limits from the profile: 15 servers, 50 lists and 5000 overflowed, fewer on a small server; Drongo has only `MAX_EXPANSION`
+MSBucketsImpl.SetValues	sds14	glue	sets those limits, called by nothing
+MSBucketsImpl.Create	sds14	glue	a fresh sorter for one message
+MSBucketsImpl.Destroy	sds14	glue	drops a sorter with what it has not queued
+MSBucketsImpl.GetBoolean	sds14	glue	reads useOverflow from the profile
+MSBucketsImpl.SetMaxDestinations	sds14	glue	writes maxDestinations to the parameters file, called by nothing
+MSBucketsImpl.GetMaxDestinations	sds14	glue	reads maxDestinations, called by nothing
+MSBucketsImpl.NoteRecipient	sds14	differs	a log line with the name of each recipient put on a queue; Drongo leaves names out and `delivered` tells the numbers instead
+MSServerCacheImpl.MSServerCacheImpl	sds14,sds12~	glue	module start: the monitor and its zone
+MSServerCacheImpl.Addr	sds14	differs	a server's address from the Clearinghouse, and a name that is no Mail Service's is logged as invalid and its mail pending; `peer` takes any name with an address and a strong key, and the call to it then fails: `Failure::Down`
+MSServerCacheImpl.AssertDown	sds14,sds12~	match	a call that fails marks the server down: `heard_from` with `Contact::Down`
+MSServerCacheImpl.Enumerate	sds14,sds12~	match	every server known, for the asking and the statistics: `contacted`
+MSServerCacheImpl.IsLocal	sds14,sds12	match	whether a server is this one: `is_this_server`
+MSServerCacheImpl.Name	sds14,sds12	match	a server's name from its entry; `contacted` gives the names themselves
+MSServerCacheImpl.Query	sds14,sds12	match	up, down or invalid, as last seen; Drongo has up and down: `is_down`
+MSServerCacheImpl.Get	sds14,sds12~	match	a server's entry by its name, made when new: the search in `heard_from`
+MSServerCacheImpl.AssertStatusKnown	sds14,sds12~	differs	a server never spoken to is asked if it is up before its first mail; Drongo takes it as up, and the first call that fails makes the mail pending all the same: `Failure::Down`
+MSServerCacheImpl.Create	sds14	match	a new server is taken as up until asked: the start value in `heard_from`
+MSServerCacheImpl.LogChange	sds14	fixed	"Up server, Name: " or "Down server, Name: " in the log when it changes; Drongo wrote only what the 45-minute round found, in its own words: `heard_from` (test a_second_mailbox_here_gets_mail_only_while_the_first_server_is_down)
+MSServerCacheImpl.LogChangeInternal	sds14,sds12~	match	only a changed state is noted, under the monitor: the comparison in `heard_from`
+MSServerCacheImpl.ProdServers	sds14	match	each round the servers are asked and the pending queue read if one came up: `ask_due` with `ASK_WAIT` (test mail_for_a_server_that_is_down_is_pending_until_it_is_up)
+MSServerCacheImpl.DoQuery	sds14	match	QueryUp to one server, this one left out; no answer or a refusal is down: `is_up`
+MSServerCacheImpl.MakeValid	sds14	match	names whose servers were all down are good again once one is up; `Router::site` looks at the servers each time
+MSServerCacheImpl.Init	sds14,sds12~	match	this server is entered first and the asking starts: `ask_due` from the server's own round
+MSSiteCacheImpl.MSSiteCacheImpl	sds14,sds12~	glue	module start: takes the heap zone
+MSSiteCacheImpl.FindMBXSite	sds14	match	where a recipient's mail goes: mailbox here, servers, list, gateway, pending or no such name: `Router::route`
+MSSiteCacheImpl.NameFoundProc	sds14	match	the found entry as a place: a mailbox here first or second, else the servers, a list, or neither known: `Router::route`'s use of `Router::site`
+MSSiteCacheImpl.GetLocalMBoxHandle	sds14	match	the mailbox here for a name, through aliases, for logging on and reading: `Store::has_mailbox` after `distinguished`
+MSSiteCacheImpl.NameFoundProc#2	sds14	match	of an entry only a mailbox here counts, as first or as second server; one elsewhere only is no mailbox: `has_mailbox`
+MSSiteCacheImpl.ProvideCacheEntryData	sds14	match	the entry's properties say mailbox, members and moderators; a failed question is not kept as an answer: `Router::look`, `Look::Unknown`
+MSSiteCacheImpl.GetMBXs	sds14	fixed	the servers are taken in the order of the mailboxes property, this one's mailbox too, and a missing one here is made; a mailbox here took all mail before: `Router::site` (tests a_second_mailbox_here_gets_mail_only_while_the_first_server_is_down, mail_makes_a_mailbox_the_clearinghouse_has_here_and_the_server_lost)
+MSSiteCacheImpl.ResolveAlias	sds14,sds12~	match	an alias's own name, or that it is unknown or can't be asked now: `distinguished`
+MSSiteCacheImpl.NameFoundProc#3	sds14,sds12~	glue	copies the distinguished name out
+MSSiteCacheImpl.SingleFlush	sds14,sds12~	differs	forgets one name after its mailbox changed; Drongo keeps no names, so SendCacheFlush has nothing to forget in `call_interserver`
+MSSiteCacheImpl.ClearNameInfo	sds14	differs	marks the name's entry as not looked up, for that flush only
+MSSiteCacheImpl.ValidateName	sds14	match	a post's recipient: no such name, no mailbox, a list, or good; one that can't be asked is good: `refusal`
+MSSiteCacheImpl.NameFoundProc#4	sds14	match	a name with servers, all down or not, is a valid recipient, and a list is told apart: the end of `refusal`
+MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	differs	tells another server that is not down to forget a name, and logs it; Drongo sends none, see MSInterserverImpl
+MSSiteCacheImpl.MakeXNSNameFromGatewayName	sds14	fixed	a gateway name with this organization and one unit is the user of that name, domain and organization: `addressee` (test a_gateway_name_with_one_unit_reaches_the_user_it_names_here)
+MSSiteCacheInternalImpl.MSSiteCacheInternalImpl	sds14,sds12~	glue	module start: zones and the monitor of the name cache
+MSSiteCacheInternalImpl.ChangeCacheTimeLimit	sds14,sds12~	glue	how long a cached name holds, called by nothing in SDS
+MSSiteCacheInternalImpl.ChangeMaxSizeOfCache	sds14,sds12~	glue	how many names the cache may hold, called by nothing in SDS
+MSSiteCacheInternalImpl.GetCacheStatistics	sds14,sds12~	differs	names held, asked, found, replaced and too old, read by GetMSSiteCacheSize; Drongo has no cache and network management's statistics leave 206 to 210 out
+MSSiteCacheInternalImpl.Create	sds14,sds12~	differs	makes the cache of 300 names and offers its statistics; `Router::look` asks the Clearinghouse every time
+MSSiteCacheInternalImpl.CleanUpEntry	sds14,sds12~	glue	frees a cached name with its data
+MSSiteCacheInternalImpl.FlushCacheContents	sds14,sds12~	glue	empties the cache, called by nothing in SDS
+MSSiteCacheInternalImpl.ConfirmRemoval	sds14,sds12~	glue	agrees to every removal in that emptying
+MSSiteCacheInternalImpl.Operate	sds14,sds12~	match	gives the caller a name's data, looking it up first when new or too old, and only a sure answer is kept; `Router::look` is always fresh
+MSSiteCacheInternalImpl.LookUpRName	sds14,sds12~	match	an XNS name is looked up and a gateway name goes another way: the choice between `foreign_domain` and `look_anywhere`
+MSSiteCacheInternalImpl.LookUpName	sds14	match	a name by its hash, entered when new, an object part over 40 bytes refused at once: `look_anywhere`, where such a name finds nothing
+MSSiteCacheInternalImpl.EntryInCacheMatched	sds14,sds12~	glue	names with one hash are told apart by comparison
+MSSiteCacheInternalImpl.ConfirmRemoval#2	sds14,sds12~	glue	removes the one name that makes room for another
+MSSiteCacheInternalImpl.ScanCache	sds14,sds12~	glue	goes through the cache for a flush or a server that came up
+MSSiteCacheInternalImpl.PotentialHitProc	sds14,sds12~	glue	hands each cached name to that walk under its own monitor
+MSSiteCacheInternalImpl.StartServerProdder	sds14,sds12~	match	starts the process that asks servers whether they are up: `ask_due`
 InbasketServerImpl.InbasketServerImpl	sds14,sds12~	glue	main body: fills the frame with zones and the Mail Service's data
 InbasketServerImpl.Dispatcher	sds14,sds12~	match	a call on a connection: malformed arguments are Reject InvalidArguments, an unknown procedure NoSuchProcedure (`call_inbasket`)
 InbasketServerImpl.ExpeditedCheck	sds14,sds12~	match	only procedures 6 and 7 go without a connection; others get OtherError 0 (`inbasket_needs_courier`)
