@@ -473,6 +473,25 @@ fn xns_time_v1_v2_responses() {
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), 2);
 }
 
+/// The old form of the time answer has the zone and the daylight time
+/// days too, and a packet of today's type that asks nothing beyond its
+/// client type wants that form.
+#[test]
+fn the_old_time_answer_gives_the_zone_and_goes_to_whoever_asks_without_a_version() {
+    let zone = time::Zone { east_minutes: 90, dst_start: 90, dst_end: 300 };
+    for ptype in [IDP_OLD_PEX, IDP_PEX] {
+        let mut p = vec![0u8; 36];
+        p[2..4].copy_from_slice(&36u16.to_be_bytes());
+        p[5] = ptype;
+        p[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
+        p[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
+        let reply = xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, Some(zone), &|_| {}).expect("an answer in the old form");
+        let w = |i: usize| u16::from_be_bytes([reply[i], reply[i + 1]]);
+        assert_eq!((reply.len(), reply[5], w(34)), (30 + 6 + 16, ptype, 2));
+        assert_eq!([w(40), w(42), w(44)], [0x8000 | 1 << 8 | 30, 90, 300]);
+    }
+}
+
 /// A Services time server whose clock reads before 1968 is wedged: it
 /// still answers a workstation that asks it by address, but no longer
 /// answers broadcasts, so workstations take their time from a server

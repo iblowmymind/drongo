@@ -1,62 +1,62 @@
 # function	copies	status	note
-TimeServerImpl.0	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.9	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.17	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.18	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.19	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.20	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.21	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.22	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.23	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.24	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.25	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.26	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.27	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.28	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.29	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.5	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.16	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.10	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.11	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.6	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.13	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.7	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.8	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.4	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.1	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.3	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.12	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.2	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.14	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerImpl.15	ServicesBaseConfig	todo	module checked: response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-TimeServerLogDummy.0	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.1	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.2	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.3	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.4	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.5	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.6	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerLogDummy.7	ServicesBaseConfig	todo	module n/a: seven empty logging procedures
-TimeServerClockImpl.0	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.12	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.21	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.14	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.15	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.16	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.22	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.13	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.17	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.18	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.19	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.3	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.7	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.20	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.5	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.2	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.8	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.4	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.6	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.9	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.1	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.11	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
-TimeServerClockImpl.10	ServicesBaseConfig	todo	module read: tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
+TimeServerImpl.0	ServicesBaseConfig	glue	module start: the counts, the clock error and the socket's state
+TimeServerImpl.9	ServicesBaseConfig	differs	starts the server on socket 8 and its clock; Drongo answers there while `xns_time` is set
+TimeServerImpl.17	ServicesBaseConfig	differs	sets the time by hand with its error and drift; Drongo gives the host's clock, moved by the profile's Clock Offset
+TimeServerImpl.18	ServicesBaseConfig	differs	deletes the server: stops, ends its process and the clock; in Drongo the service's flag is all there is
+TimeServerImpl.19	ServicesBaseConfig	differs	gives the drift a day; Drongo's clock is the host's and has no such number
+TimeServerImpl.20	ServicesBaseConfig	differs	sets the drift a day, keeping the wobble; not kept by Drongo
+TimeServerImpl.21	ServicesBaseConfig	differs	gives the clock's present error; Drongo says `TIME_TOLERANCE` always
+TimeServerImpl.22	ServicesBaseConfig	differs	the count of answers in the old form; Drongo logs each answer and counts none
+TimeServerImpl.23	ServicesBaseConfig	differs	the count of answers in the new form and to other servers; logged, not counted
+TimeServerImpl.24	ServicesBaseConfig	differs	sets the clock's error alone; Drongo's is a constant
+TimeServerImpl.25	ServicesBaseConfig	differs	sets the wobble, keeping the drift; not kept by Drongo
+TimeServerImpl.26	ServicesBaseConfig	differs	runs the service again from inside; Drongo's Start Service sets the flag that `xns_echo_or_time` is given
+TimeServerImpl.27	ServicesBaseConfig	differs	has the clock found from the network again, from inside; Drongo's comes from the host
+TimeServerImpl.28	ServicesBaseConfig	differs	the 16 words of statistics for a caller on the same server; none kept
+TimeServerImpl.29	ServicesBaseConfig	differs	stops the service from inside, after which only questions sent to the server itself are answered; a stopped Drongo time service answers nobody
+TimeServerImpl.5	ServicesBaseConfig	match	type 11 from another time server: type 12 with the time, its error (unknown is all ones), the clock's version, not to a broadcast unless running; `xns_echo_or_time` answers the same words with a known error
+TimeServerImpl.16	ServicesBaseConfig	differs	type 13, another server's newer clock, makes this one look at the network again; Drongo follows its host and leaves it unanswered, as Services does
+TimeServerImpl.10	ServicesBaseConfig	differs	type 5, sent to the server itself, has it find the time again without any credentials; not answered by Drongo
+TimeServerImpl.11	ServicesBaseConfig	differs	type 9 starts the service for anyone who sends it to the server; in Drongo only an administrator does
+TimeServerImpl.6	ServicesBaseConfig	differs	type 3 gives anyone the statistics; Drongo keeps none to give
+TimeServerImpl.13	ServicesBaseConfig	differs	type 7 stops the service for anyone who sends it to the server; in Drongo only an administrator does
+TimeServerImpl.7	ServicesBaseConfig	match	version 2 type 2: time, zone direction, hours and minutes, the daylight days in 11 and 9 bits, error known, error, for `TIME_REQUEST` in that order
+TimeServerImpl.8	ServicesBaseConfig	fixed	the old form with zone and daylight days filled in, for a packet with nothing after its client type; Drongo gave zeros and answered only the old packet type (test the_old_time_answer_gives_the_zone_and_goes_to_whoever_asks_without_a_version)
+TimeServerImpl.4	ServicesBaseConfig	differs	puts the statistics together: running or not, resetting, the counts, by whom and when the clock was set; no such record in Drongo
+TimeServerImpl.1	ServicesBaseConfig	glue	fills in this host's address where a packet's destination has none
+TimeServerImpl.3	ServicesBaseConfig	differs	forks the search for the time; Drongo never searches
+TimeServerImpl.12	ServicesBaseConfig	differs	the search, marked as resetting while it runs; no such state in Drongo
+TimeServerImpl.2	ServicesBaseConfig	differs	marks the service stopped after its clock failed; Drongo's clock can't, one before 1968 is told by `WEDGED_BEFORE`
+TimeServerImpl.14	ServicesBaseConfig	glue	the same mark set from the server's own process
+TimeServerImpl.15	ServicesBaseConfig	fixed	takes Packet Exchange packets of client type 1 on socket 8; six bytes or less ask in the old form, else the type word decides, and unknown ones are dropped (test the_old_time_answer_gives_the_zone_and_goes_to_whoever_asks_without_a_version)
+TimeServerLogDummy.0	ServicesBaseConfig	glue	module start of the log that logs nothing
+TimeServerLogDummy.1	ServicesBaseConfig	glue	the server started: an empty body, so Services 11.2 logs no such thing
+TimeServerLogDummy.2	ServicesBaseConfig	glue	the server was deleted: an empty body too
+TimeServerLogDummy.3	ServicesBaseConfig	glue	the clock was set: takes the setting apart and drops it
+TimeServerLogDummy.4	ServicesBaseConfig	glue	two clocks clash: takes both apart and drops them
+TimeServerLogDummy.5	ServicesBaseConfig	glue	a clock out of bounds: empty
+TimeServerLogDummy.6	ServicesBaseConfig	glue	stopped from the network: empty
+TimeServerLogDummy.7	ServicesBaseConfig	glue	started from the network: empty
+TimeServerClockImpl.0	ServicesBaseConfig	glue	module start: the clock's variables, its drift and wobble
+TimeServerClockImpl.12	ServicesBaseConfig	differs	sets the clock by hand and counts its version up; Drongo's Clock Offset moves what is given and `CLOCK_VERSION` stays 1
+TimeServerClockImpl.21	ServicesBaseConfig	glue	the next version number, never 0
+TimeServerClockImpl.14	ServicesBaseConfig	differs	when and by whom the clock was set and its error numbers, for the statistics
+TimeServerClockImpl.15	ServicesBaseConfig	match	the time with its error and version, or nothing for a clock that isn't valid; Drongo takes `now_unix` and tests it against `WEDGED_BEFORE`
+TimeServerClockImpl.16	ServicesBaseConfig	differs	asks a network ten times each for the time and takes the first good answer; Drongo asks no server
+TimeServerClockImpl.22	ServicesBaseConfig	differs	the version a clock set from another server gets, never lower than its own
+TimeServerClockImpl.13	ServicesBaseConfig	differs	wakes the survey when a newer clock is told of; no survey in Drongo
+TimeServerClockImpl.17	ServicesBaseConfig	differs	stores drift and wobble and wakes the survey
+TimeServerClockImpl.18	ServicesBaseConfig	differs	starts the survey's process as the server starts
+TimeServerClockImpl.19	ServicesBaseConfig	differs	ends the survey's process as the server stops
+TimeServerClockImpl.3	ServicesBaseConfig	differs	sets the machine's clock from an answer when its version is newer or its error smaller; Drongo must not touch the host's clock
+TimeServerClockImpl.7	ServicesBaseConfig	differs	judges another server's time and, when both have the same version but are too far apart, warns; Drongo compares itself with nobody
+TimeServerClockImpl.20	ServicesBaseConfig	differs	logs that clash with both addresses and calls its own error unknown
+TimeServerClockImpl.5	ServicesBaseConfig	differs	collects the answers of a survey for as long as its socket waits and keeps the newest, surest one
+TimeServerClockImpl.2	ServicesBaseConfig	differs	the error grown since the setting by drift and wobble; `TIME_TOLERANCE` stands for it, since the host keeps itself right
+TimeServerClockImpl.8	ServicesBaseConfig	differs	calls the error unknown and picks the first survey's minute
+TimeServerClockImpl.4	ServicesBaseConfig	glue	a number under ten from the clock, to spread the surveys
+TimeServerClockImpl.6	ServicesBaseConfig	differs	the survey: this network, then those one to fourteen routers away, waiting 2 to 6 s
+TimeServerClockImpl.9	ServicesBaseConfig	differs	broadcasts type 13 after a setting by hand; Drongo has nothing to tell, its host is set by others
+TimeServerClockImpl.1	ServicesBaseConfig	differs	sends a question for the time, types 1 or 11, to one host or a whole network
+TimeServerClockImpl.11	ServicesBaseConfig	differs	surveys at the start and each time its wait ends, unless the server was told not to
+TimeServerClockImpl.10	ServicesBaseConfig	glue	waits so many minutes in pieces a timer can take

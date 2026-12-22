@@ -34,6 +34,8 @@ const WINDOW: u16 = 7;
 const CONNECT: Duration = Duration::from_secs(10);
 /// How long the other end may say nothing in an open connection.
 const SILENCE: Duration = Duration::from_secs(30);
+/// How often a quiet session asks whether the other end is still there.
+const PROBE: Duration = Duration::from_secs(10);
 /// Sockets for connections this server opens: above the well-known ones.
 const FIRST_SOCKET: u16 = 0x4000;
 /// How long after a request without a connection it is sent again.
@@ -380,6 +382,10 @@ pub struct Spp {
     out: Outgoing,
     inbox: VecDeque<Data>,
     opened: Instant,
+    /// When the other end was last heard, while [`Spp::recv_within`] waits.
+    heard: Instant,
+    /// When [`Spp::recv_within`] last asked whether it is still there.
+    asked: Instant,
     closed: bool,
 }
 
@@ -406,6 +412,8 @@ impl Spp {
             out: Outgoing::default(),
             inbox: VecDeque::new(),
             opened: Instant::now(),
+            heard: Instant::now(),
+            asked: Instant::now(),
             closed: false,
         };
         let start = Instant::now();
@@ -549,10 +557,41 @@ impl Spp {
         self.pump(|c| c.out.is_empty())
     }
 
+    /// Data to go as [`Spp::recv_within`] turns, not waited for.
+    pub fn queue(&mut self, sst: u8, data: &[u8], eom: bool, attention: bool) {
+        self.out.push(sst, data, eom, attention);
+    }
+
     /// The next data from the other end.
     pub fn recv(&mut self) -> Result<Data> {
         self.pump(|c| !c.inbox.is_empty())?;
         self.inbox.pop_front().ok_or(Error::Lost)
+    }
+
+    /// What came within `wait`, for a session that is also fed from
+    /// somewhere else: nothing here waits for an acknowledgement.
+    pub fn recv_within(&mut self, wait: Duration) -> Result<Option<Data>> {
+        if let Some(d) = self.inbox.pop_front() {
+            return Ok(Some(d));
+        }
+        if self.closed {
+            return Err(Error::Lost);
+        }
+        self.transmit()?;
+        match self.rx.recv_timeout(wait) {
+            Ok(pkt) => {
+                self.heard = Instant::now();
+                self.take(&pkt)?;
+            }
+            Err(RecvTimeoutError::Timeout) if self.heard.elapsed() > SILENCE => return Err(Error::Lost),
+            Err(RecvTimeoutError::Timeout) if self.heard.max(self.asked).elapsed() > PROBE => {
+                self.asked = Instant::now();
+                self.system(true)?;
+            }
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => return Err(Error::Detached),
+        }
+        Ok(self.inbox.pop_front())
     }
 
     /// Close the connection as SPP closes: end, end reply.
@@ -598,6 +637,12 @@ enum Versions {
 }
 
 impl Courier {
+    /// The connection under the session, which a call has turned into a
+    /// stream of its own (GAP's Create).
+    pub fn into_spp(self) -> Spp {
+        self.spp
+    }
+
     /// Open a session with the Courier server at `remote` (socket 5).
     pub fn open(ep: &Arc<Endpoint>, remote: Addr) -> Result<Courier> {
         let mut spp = Spp::connect(ep, Addr { socket: super::COURIER_SOCKET, ..remote })?;
@@ -709,6 +754,7 @@ fn simple_verifier(w: &mut Writer, who: Option<&Who>) {
 
 pub mod clearinghouse;
 pub mod filing;
+pub mod gap;
 pub mod printing;
 
 #[cfg(test)]

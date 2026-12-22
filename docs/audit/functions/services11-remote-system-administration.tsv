@@ -1,138 +1,138 @@
 # function	copies	status	note
-GreeterMessagesImpl.0	GreeterConfig	todo	module read: Greeter's built-in texts; the pattern listing, busy and GAP failure texts are for what Drongo does not build (COVERAGE: Greeter)
-GreeterMessagesImpl.1	GreeterConfig	todo	module read: Greeter's built-in texts; the pattern listing, busy and GAP failure texts are for what Drongo does not build (COVERAGE: Greeter)
-GreeterUserImpl.16	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.23	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.5	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.7	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.9	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.1	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.22	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.10	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.3	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.21	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.25	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.15	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.29	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.20	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.2	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.19	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.12	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.17	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.30	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.27	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.28	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.26	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.24	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.14	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.8	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.11	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.4	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.6	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.0	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.13	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterUserImpl.18	GreeterConfig	todo	module checked: numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
-GreeterImpl.8	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.3	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.2	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.12	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.4	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.10	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.11	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.13	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.1	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.6	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.5	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.7	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.0	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GreeterImpl.9	GreeterConfig	todo	module read: takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
-GateStreamInstance.8	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.12	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.6	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.13	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.10	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.1	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.3	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.9	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.16	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.2	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.7	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.4	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.0	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.11	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.5	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.14	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.17	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamInstance.15	ServicesBaseConfig	todo	module n/a: gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
-GateStreamCourier.0	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.9	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.2	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.7	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.5	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.3	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.14	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.16	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.6	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.11	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.15	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.10	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.13	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.12	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.8	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.1	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.18	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.4	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.19	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStreamCourier.17	ServicesBaseConfig	todo	module read: GAP argument and result marshalling for client and server; Drongo reads the same forms
-GateStubImpl.1	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.6	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.8	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.4	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.3	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.0	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.16	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.12	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.10	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.15	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.9	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.11	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.5	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.2	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.7	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.13	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.20	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.21	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.17	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.18	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.19	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateStubImpl.14	ServicesBaseConfig	todo	module read: GAP client (Create on another server); Drongo opens no GAP connections
-GateDispatcher.1	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.9	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.10	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.11	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.12	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.0	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.13	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.7	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.8	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.5	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.6	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.14	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.15	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.16	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.4	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.2	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateDispatcher.3	ServicesBaseConfig	todo	module read: Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
-GateStreamService.0	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.1	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.5	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.6	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.7	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.8	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.9	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.10	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.11	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.12	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.4	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.2	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
-GateStreamService.3	ServicesBaseConfig	todo	module read: exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
+GreeterMessagesImpl.0	GreeterConfig	glue	module start of the Greeter's texts
+GreeterMessagesImpl.1	GreeterConfig	match	the 42 texts and their keys; those Drongo says are in src/greeter.rs word for word, the Clearinghouse's troubles (30 to 36) and "Cannot find service address" are not said
+GreeterUserImpl.16	GreeterConfig	glue	copies a string and adds a character to it
+GreeterUserImpl.23	GreeterConfig	fixed	greets, shows the types, asks for one and its name, connects, and shows the menu again after; a name that fails is asked for again, where Drongo went back to the menu (test wrong_choices_and_names_are_asked_again_until_the_caller_cancels_and_quits)
+GreeterUserImpl.5	GreeterConfig	glue	puts a text without ending the line
+GreeterUserImpl.7	GreeterConfig	differs	reads a line as on a printing terminal, showing erased characters after a backslash; `ask_plain` edits as the Executive does, and Ctrl-C cancels with the same words
+GreeterUserImpl.9	GreeterConfig	glue	swallows attentions while the caller types
+GreeterUserImpl.1	GreeterConfig	glue	puts a text and ends the line
+GreeterUserImpl.22	GreeterConfig	match	"Service types are: ", then number and name of each; `greeter::menu`
+GreeterUserImpl.10	GreeterConfig	fixed	asks for a number, again when it is none of those shown, without the list; "Quit" only in the menu (test wrong_choices_and_names_are_asked_again_until_the_caller_cancels_and_quits)
+GreeterUserImpl.3	GreeterConfig	glue	sends what the caller hasn't been sent yet
+GreeterUserImpl.21	GreeterConfig	fixed	asks for the name; with an asterisk in it lists what matches and asks which, else locates it, saying the name as typed (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.25	GreeterConfig	glue	frees the list of names found
+GreeterUserImpl.15	GreeterConfig	fixed	Create at the host: a tty of eight-bit characters, transports service and teletype, 120 s; `client::gap::Session::open`, where Drongo reached only itself (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.29	GreeterConfig	glue	gives Create the caller's stream
+GreeterUserImpl.20	GreeterConfig	glue	puts the type's name into the text that asks for a name
+GreeterUserImpl.2	GreeterConfig	glue	puts a string into the 32 characters kept back
+GreeterUserImpl.19	GreeterConfig	match	"failed.", what the Clearinghouse has against the name, and "Please reenter correct name."; `Unlocated::text`. The Clearinghouse's own troubles (too busy, down) can't come from Drongo's own database
+GreeterUserImpl.12	GreeterConfig	fixed	takes a name with the type's property or any from 10000 to 19999, then its description and address; Drongo refused names of another type (test wrong_choices_and_names_are_asked_again_until_the_caller_cancels_and_quits)
+GreeterUserImpl.17	GreeterConfig	fixed	lists a pattern's matches over organizations, domains and objects, and warns when a Clearinghouse could not be asked; `greeter::matching` (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.30	GreeterConfig	differs	Ctrl-C or DEL while the list is made ends it; Drongo makes it from its database before it shows the first
+GreeterUserImpl.27	GreeterConfig	fixed	the domains a pattern matches in an organization; `matching` goes through those kept here (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.28	GreeterConfig	fixed	the names with the type's property in a domain, by `list_objects` here and `matching` of another Clearinghouse (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.26	GreeterConfig	fixed	a line of the list: number, name without the domain and organization it shares with the server, " -- " and the description or "no description."; `greeter::short` (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.24	GreeterConfig	fixed	a port for the local service: the greeting and RETURN first, then the service, and the line dropped without a word; Drongo greeted nobody and said it was locating (test a_port_for_the_local_its_takes_callers_straight_there)
+GreeterUserImpl.14	GreeterConfig	match	a number right in four columns, as `greeter::menu` and the list have it
+GreeterUserImpl.8	GreeterConfig	glue	puts so many blanks
+GreeterUserImpl.11	GreeterConfig	glue	puts a string and ends the line
+GreeterUserImpl.4	GreeterConfig	glue	puts a character, sending when 32 are kept
+GreeterUserImpl.6	GreeterConfig	glue	puts CR and LF
+GreeterUserImpl.0	GreeterConfig	match	module start: the three types with their properties 10008, 10005 and 10024 and services 3, 2 and 1; `Kind::property` and `Kind::service`
+GreeterUserImpl.13	GreeterConfig	fixed	"Connection failed. " and why: 9 and 17 too busy, 11 and 20 not available, 12 no answer, the rest unexpected; `Unconnected` (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GreeterUserImpl.18	GreeterConfig	glue	says that a name has no address, for a signal that nothing in the module raises
+GreeterImpl.8	GreeterConfig	match	takes a call: a stream over the line, the caller given to the Greeter, dropped if the port has gone; `greeter::answer`
+GreeterImpl.3	GreeterConfig	match	listens for a call on the port's line; `greeter::listen` accepts at the port's dial-in address
+GreeterImpl.2	GreeterConfig	differs	listens again every 60 s while the line can't be had; Drongo logs that the address is taken, and tries again when the service is next started
+GreeterImpl.12	GreeterConfig	match	stops a port's Greeter by its line; `listener` stops them all with the service
+GreeterImpl.4	GreeterConfig	match	the stopping: the listening ended or the call cut off
+GreeterImpl.10	GreeterConfig	match	stops those of one line number, as a changed port's are when the service listens anew
+GreeterImpl.11	GreeterConfig	match	whether a line's Greeter has a caller; `Statistics::in_use`
+GreeterImpl.13	GreeterConfig	glue	waits for stopped Greeters and frees them
+GreeterImpl.1	GreeterConfig	glue	sets a Greeter's state unless it is being stopped
+GreeterImpl.6	GreeterConfig	glue	forks the taking of a call
+GreeterImpl.5	GreeterConfig	match	serves a call, to the local service or through the menu as the port says, then listens again; `greeter::answer` and `greeter::greet`
+GreeterImpl.7	GreeterConfig	glue	finds the Greeter of a listening handle
+GreeterImpl.0	GreeterConfig	glue	module start: no Greeters
+GreeterImpl.9	GreeterConfig	fixed	a new Greeter for a port, with room for 80 characters typed; Drongo took 100 (test a_name_that_is_no_service_is_refused_and_an_overlong_answer_asked_again)
+GateStreamInstance.8	ServicesBaseConfig	match	a control sent within the data: only 193, 195, 198, 199 and 208 go out; Drongo sends of these only cleanup
+GateStreamInstance.12	ServicesBaseConfig	glue	a stream's change of subsequence type, passed down
+GateStreamInstance.6	ServicesBaseConfig	glue	sets how long a stream's reader waits
+GateStreamInstance.13	ServicesBaseConfig	glue	fills a block from the stream with the reader's options
+GateStreamInstance.10	ServicesBaseConfig	glue	one read of the driver, telling how it ended
+GateStreamInstance.1	ServicesBaseConfig	glue	hands a buffer to the driver
+GateStreamInstance.3	ServicesBaseConfig	glue	waits for a read in steps of at most two seconds
+GateStreamInstance.9	ServicesBaseConfig	glue	writes a block, giving up when its time is over
+GateStreamInstance.16	ServicesBaseConfig	glue	the forked half of such a read
+GateStreamInstance.2	ServicesBaseConfig	glue	writes a block through the driver
+GateStreamInstance.7	ServicesBaseConfig	glue	waits for the driver's next attention
+GateStreamInstance.4	ServicesBaseConfig	glue	marks a wait as over and wakes its waiter
+GateStreamInstance.0	ServicesBaseConfig	glue	module start: a stream's operations and its time limits
+GateStreamInstance.11	ServicesBaseConfig	glue	deletes a stream and its instance of the module
+GateStreamInstance.5	ServicesBaseConfig	glue	puts a driver under a stream
+GateStreamInstance.14	ServicesBaseConfig	glue	frees the module's one instance
+GateStreamInstance.17	ServicesBaseConfig	glue	takes the free instance or makes a new one
+GateStreamInstance.15	ServicesBaseConfig	glue	claims the free instance under the lock
+GateStreamCourier.0	ServicesBaseConfig	glue	module start: fills the tables of layouts for versions 0 to 3
+GateStreamCourier.9	ServicesBaseConfig	match	Create's arguments in version 3: session parameters, transports, time limit, credentials and verifier; read by `create_request`
+GateStreamCourier.2	ServicesBaseConfig	match	Create's results: two words, the session's handle
+GateStreamCourier.7	ServicesBaseConfig	match	Create's arguments in version 2, without credentials; `create_request` reads those only from version 3
+GateStreamCourier.5	ServicesBaseConfig	match	Delete's argument, the handle; Drongo takes any, a session ends with its connection
+GateStreamCourier.3	ServicesBaseConfig	match	Reset's argument in version 2 and up, nothing Drongo acts on either
+GateStreamCourier.14	ServicesBaseConfig	glue	gives the argument layout for a version and procedure
+GateStreamCourier.16	ServicesBaseConfig	glue	gives the result layout for a version and procedure
+GateStreamCourier.6	ServicesBaseConfig	match	session parameters, version 3: 21 and 22 have seven words, the rest what version 2 gives them; `skip_session_parameters`
+GateStreamCourier.11	ServicesBaseConfig	match	a transport, version 2: a line with its parameters, controllers and terminals with a name and an address; `read_transport`
+GateStreamCourier.15	ServicesBaseConfig	match	an error's argument layout, two words
+GateStreamCourier.10	ServicesBaseConfig	match	session parameters, version 2: a choice of up to four words, `skip_session_parameters`
+GateStreamCourier.13	ServicesBaseConfig	match	a transport, version 3: a service is a long number and the printers have a name and address; `read_transport`
+GateStreamCourier.12	ServicesBaseConfig	match	a line's dialled number and parameters, seven words, read past by `read_transport`
+GateStreamCourier.8	ServicesBaseConfig	match	a line to be reserved: its number, or a resource already held (`Transport::Line` and `Transport::Reserved`)
+GateStreamCourier.1	ServicesBaseConfig	match	the resource and its pair of words, which `read_transport` skips
+GateStreamCourier.18	ServicesBaseConfig	match	the end of a session by the side that did not begin it: end, then end reply; `Spp::take` answers so
+GateStreamCourier.4	ServicesBaseConfig	match	the ending itself: 254 sent, 255 waited for, or the other way round; `Session::end` sends SST_END and the connection does the rest
+GateStreamCourier.19	ServicesBaseConfig	match	waits for the other side's 254 or 255; the connection under `gap::Session` knows both
+GateStreamCourier.17	ServicesBaseConfig	match	the end by the side that begins it, as a Drongo session's terminal going away does
+GateStubImpl.1	ServicesBaseConfig	fixed	the caller's stream: sends an attention; `client::gap::Session` in Drongo, which had no such side (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GateStubImpl.6	ServicesBaseConfig	fixed	the caller's stream: reads, 208 or 254 being the end, as `client::gap::Session::heard` now does (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GateStubImpl.8	ServicesBaseConfig	fixed	the caller's stream: writes and, when asked, sends at once; `client::gap::Session::carry` sends keys as they come (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GateStubImpl.4	ServicesBaseConfig	glue	the caller's stream: changes the type of what is sent next
+GateStubImpl.3	ServicesBaseConfig	fixed	the caller's stream: waits for an attention, 208 being the end; one loop in `client::gap::Session::heard` (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GateStubImpl.0	ServicesBaseConfig	glue	module start: no line programs yet
+GateStubImpl.16	ServicesBaseConfig	glue	opens a session and puts a byte stream over it
+GateStubImpl.12	ServicesBaseConfig	fixed	deletes the caller's stream: 208, then the connection's end; `client::gap::Session::relay` (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GateStubImpl.10	ServicesBaseConfig	match	whether the host asked is this one, which then serves itself without the network; `greeter::connect` compares the host too
+GateStubImpl.15	ServicesBaseConfig	glue	notes the local operations when the server's half loads
+GateStubImpl.9	ServicesBaseConfig	fixed	opens a session: Create in version 3, in version 2 where a host has no 3 and no service is asked for; Drongo asks in version 3, since the Greeter names services only (test a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another)
+GateStubImpl.11	ServicesBaseConfig	glue	answers with nothing for an operation streams lack
+GateStubImpl.5	ServicesBaseConfig	glue	makes the Courier handle for version 3
+GateStubImpl.2	ServicesBaseConfig	match	the call of Create and its results, which `client::gap::Session::open` makes
+GateStubImpl.7	ServicesBaseConfig	glue	makes the Courier handle for version 2
+GateStubImpl.13	ServicesBaseConfig	glue	frees Create's results
+GateStubImpl.20	ServicesBaseConfig	glue	listens for calls on a line of this server
+GateStubImpl.21	ServicesBaseConfig	glue	ends that listening
+GateStubImpl.17	ServicesBaseConfig	glue	raises "unimplemented" for a call this side doesn't have
+GateStubImpl.18	ServicesBaseConfig	glue	raises "unimplemented" for a second such call
+GateStubImpl.19	ServicesBaseConfig	glue	changes a line's parameters, on this server only
+GateStubImpl.14	ServicesBaseConfig	match	waits until the stream has ended, as `relay` returns only then
+GateDispatcher.1	ServicesBaseConfig	glue	starts the two relay processes of a session, one each way, and waits while it lives
+GateDispatcher.9	ServicesBaseConfig	glue	raises the signal that ends a session's processes
+GateDispatcher.10	ServicesBaseConfig	match	from the caller to the service: bytes as they come, an attention as a control, 192 at the start; `Stream::data` and `Stream::attention` of `gap::Session` do it
+GateDispatcher.11	ServicesBaseConfig	match	from the service to the caller, its attentions passed on, 192 last; `gap::Session` polls the terminal's output for it
+GateDispatcher.12	ServicesBaseConfig	match	waits for attentions and ends the session at 208 (cleanup), as `control::CLEANUP` ends Drongo's
+GateDispatcher.0	ServicesBaseConfig	glue	module start: the list of registered services, empty, and the client's operations
+GateDispatcher.13	ServicesBaseConfig	match	chooses who serves a Create: the registered service whose number the transport names, or a line of 32000 and the number, else the lines; `create_request` maps `LINE_SERVICES` the same way and says serviceNotFound for others
+GateDispatcher.7	ServicesBaseConfig	glue	passes a request to listen for calls on a line to the line programs, if loaded
+GateDispatcher.8	ServicesBaseConfig	glue	passes the end of listening to the line programs
+GateDispatcher.5	ServicesBaseConfig	glue	passes the change of a line's parameters to the line programs
+GateDispatcher.6	ServicesBaseConfig	glue	passes the abort of a line's call to the line programs
+GateDispatcher.14	ServicesBaseConfig	match	registers a service under a number, a second one being refused (error 21); Drongo's are fixed: `SERVICE_ADMINISTRATOR`, `SERVICE_EXECUTIVE`, `SERVICE_ITS`
+GateDispatcher.15	ServicesBaseConfig	match	takes a service out once its last session has ended; Drongo's stop closes the sessions and refuses new ones
+GateDispatcher.16	ServicesBaseConfig	glue	notes the line programs when they load
+GateDispatcher.4	ServicesBaseConfig	glue	goes through the registered services, counting who uses each
+GateDispatcher.2	ServicesBaseConfig	glue	runs a service for a caller on the same server without the network, as `greeter::local` does in Drongo
+GateDispatcher.3	ServicesBaseConfig	glue	one user less of a registered service
+GateStreamService.0	ServicesBaseConfig	match	exports program 3 in versions 2 to 3, as `gap::call` takes those and names them to others
+GateStreamService.1	ServicesBaseConfig	match	the call itself: 0 and 3 return nothing, 2 opens the session on the connection after its results; `gap::call`
+GateStreamService.5	ServicesBaseConfig	match	reads for a session, taking 254 as its end; `Spp` keeps that from the session
+GateStreamService.6	ServicesBaseConfig	match	writes the session's data under the type 192, `control::NONE`
+GateStreamService.7	ServicesBaseConfig	match	sends an attention with its byte, `gap::attention`
+GateStreamService.8	ServicesBaseConfig	match	waits for one; 208 is answered once with 208 and ends the session, as the cleanup arm of `Stream::attention` does
+GateStreamService.9	ServicesBaseConfig	glue	changes the type of what is sent next
+GateStreamService.10	ServicesBaseConfig	match	sends Create's results, the type 130 for cleanups and the first 192; Drongo's first word is `control::MEDIUM_UP`
+GateStreamService.11	ServicesBaseConfig	match	waits until the caller has sent cleanup too; Drongo answers it whenever it comes
+GateStreamService.12	ServicesBaseConfig	glue	sets a session's time limit on the connection
+GateStreamService.4	ServicesBaseConfig	glue	an empty procedure for services with nothing to do at an end
+GateStreamService.2	ServicesBaseConfig	glue	an empty procedure, the second of its kind
+GateStreamService.3	ServicesBaseConfig	glue	sets who is told of opened, refused and ended sessions

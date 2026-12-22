@@ -477,6 +477,11 @@ impl Term for Script {
         self.page
     }
 
+    fn put_bytes(&mut self, b: &[u8]) -> io::Result<()> {
+        self.out.push_str(&String::from_utf8_lossy(b));
+        Ok(())
+    }
+
     fn key_within(&mut self, _wait: std::time::Duration) -> io::Result<Option<u8>> {
         Ok(if self.ahead { self.keys.pop_front() } else { None })
     }

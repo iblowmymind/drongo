@@ -22,6 +22,33 @@ fn greeted(srv: &Arc<Server>, port: &Port, keys: &str) -> String {
     t.out.replace('\x07', "")
 }
 
+/// A caller who hangs up when a session goes on for too long.
+struct Impatient {
+    script: Script,
+    until: std::time::Instant,
+}
+
+impl Term for Impatient {
+    fn put(&mut self, s: &str) -> std::io::Result<()> {
+        self.script.put(s)
+    }
+
+    fn key(&mut self) -> std::io::Result<u8> {
+        self.script.key()
+    }
+
+    fn put_bytes(&mut self, b: &[u8]) -> std::io::Result<()> {
+        self.script.put_bytes(b)
+    }
+
+    fn key_within(&mut self, wait: Duration) -> std::io::Result<Option<u8>> {
+        if std::time::Instant::now() > self.until {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.script.key_within(wait)
+    }
+}
+
 #[test]
 fn service_types_are_chosen_by_number_or_quit_as_greeter_user_impl_takes_them() {
     assert_eq!(choice("1"), Some(Choice::Type(Kind::Its)));
@@ -39,34 +66,76 @@ fn service_types_are_chosen_by_number_or_quit_as_greeter_user_impl_takes_them() 
 fn a_caller_is_greeted_chooses_the_services_executive_and_reaches_it() {
     let srv = server("exec");
     let out = greeted(&srv, &dial_in_port("", false), "x\r3\rDrongo\rlogon\r");
-    assert!(out.starts_with("Services 11.0 Greeter. Type CR to begin.\n\nServices 11.0 Greeter.  Choose a service type or enter \"Quit\" to disconnect.\nService types are: \n   1  Interactive Terminal Service\n   2  Mesa Executive\n   3  Services Executive\nPlease enter your choice: 3\nPlease specify name of Services Executive: Drongo\nLocating Drongo:Drongo:Xerox...\nMaking connection...\n"), "{out}");
+    assert!(out.starts_with("Services 11.0 Greeter. Type CR to begin.\nServices 11.0 Greeter.  Choose a service type or enter \"Quit\" to disconnect.\nService types are: \n   1  Interactive Terminal Service\n   2  Mesa Executive\n   3  Services Executive\nPlease enter your choice: 3\nPlease specify name of Services Executive: Drongo\nLocating Drongo...Making connection...\n"), "{out}");
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox"), "{out}");
     assert!(out.contains("User name:"), "the Executive's Logon: {out}");
 }
 
 #[test]
-fn wrong_choices_and_names_are_answered_with_the_greeters_words_then_quit_disconnects() {
+fn wrong_choices_and_names_are_asked_again_until_the_caller_cancels_and_quits() {
     let srv = server("wrong");
     srv.stop_service(Service::InteractiveTerminal).unwrap();
-    let out = greeted(&srv, &dial_in_port("", false), "\rmesa\r1\rNobody\r1\rDrongo\r2\rDrongo\rquit\r");
-    assert!(out.contains("Please enter your choice: mesa\nInvalid choice.  Reenter.\n"), "{out}");
-    assert!(out.contains("Locating Nobody:Drongo:Xerox...failed.\nName is not registered in Clearinghouse.\nPlease reenter correct name.\n"), "{out}");
+    let out = greeted(&srv, &dial_in_port("", false), "\rmesa\r1\rNobody\rNobody:Elsewhere\r\rDrongo\r\x03quit\r");
+    let asked = "Please specify name of Interactive Terminal Service: ";
+    assert!(out.contains("Please enter your choice: mesa\nInvalid choice.  Reenter.\nPlease enter your choice: 1\n"), "the menu is not shown again: {out}");
+    assert!(out.contains(&format!("{asked}Nobody\nLocating Nobody...failed.\nName is not registered in Clearinghouse.\nPlease reenter correct name.\n{asked}")), "{out}");
+    assert!(out.contains("Locating Nobody:Elsewhere...failed.\nName specified contains an invalid organization or domain name.\nPlease reenter correct name.\n"), "{out}");
+    assert!(out.contains("Locating ...failed.\nName is not registered in Clearinghouse.\n"), "{out}");
     // The ITS is not started on a new server.
-    assert!(out.contains("Locating Drongo:Drongo:Xerox...failed.\nService is not available at this time.\nPlease try again later.\n"), "{out}");
-    // Drongo is no workstation: its name is not a Mesa Executive's.
-    assert!(out.contains("Please specify name of Mesa Executive: Drongo\nLocating Drongo:Drongo:Xerox...failed.\nName is registered in Clearinghouse, but not as specified service type.\n"), "{out}");
+    assert!(out.contains(&format!("Locating Drongo...Making connection...\nConnection failed. Service is not available at this time.\n{asked}")), "{out}");
+    assert!(out.contains("  ...cancelled.\nServices 11.0 Greeter.  Choose"), "{out}");
     assert!(out.ends_with("Please enter your choice: quit\nGreeter disconnecting.\n"), "{out}");
+}
+
+#[test]
+fn a_name_that_is_no_service_is_refused_and_an_overlong_answer_asked_again() {
+    let srv = server("type");
+    crate::xns::add_user(&srv.chs, &Name::new("Tom", "Drongo", "Xerox"), "fence", None, "").unwrap();
+    let out = greeted(&srv, &dial_in_port("", false), &format!("\r3\r{}\rTom\r\x03quit\r", "x".repeat(81)));
+    assert!(out.contains("Input too long.  Reenter.\nPlease specify name of Services Executive: Tom\n"), "{out}");
+    assert!(out.contains("Locating Tom...failed.\nName is registered in Clearinghouse, but not as specified service type.\nPlease reenter correct name.\n"), "{out}");
 }
 
 #[test]
 fn a_port_for_the_local_its_takes_callers_straight_there() {
     let srv = server("auto");
-    let out = greeted(&srv, &dial_in_port("", true), "");
-    assert!(!out.contains("Type CR to begin"), "{out}");
-    assert!(out.starts_with("Locating Drongo:Drongo:Xerox...\nMaking connection...\nInteractive Terminal Service"), "{out}");
+    let out = greeted(&srv, &dial_in_port("", true), "\r");
+    assert!(out.starts_with(&format!("{BEGIN}\nInteractive Terminal Service")), "{out}");
     srv.stop_service(Service::InteractiveTerminal).unwrap();
-    let out = greeted(&srv, &dial_in_port("", true), "");
-    assert_eq!(out, "Locating Drongo:Drongo:Xerox...failed.\nService is not available at this time.\nPlease try again later.\nGreeter disconnecting.\n");
+    let out = greeted(&srv, &dial_in_port("", true), "\r");
+    assert_eq!(out, format!("{BEGIN}\nConnection failed. Service is not available at this time.\n"));
+}
+
+#[test]
+fn a_caller_lists_the_servers_a_pattern_matches_and_reaches_the_executive_of_another() {
+    use crate::prefix::profile::{NETWORK, SERVER};
+    let a = server("pattern-a");
+    let hub = a.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
+    let d = std::env::temp_dir().join(format!("drongo-greeter-pattern-b-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set(SERVER, "Server Name", "Brook:Drongo:Xerox").unwrap();
+    p.set(SERVER, "Processor Number", "00-00-AA-00-00-B2").unwrap();
+    p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
+    p.set(NETWORK, "NetHub Address", &hub).unwrap();
+    let b = Server::start(p).unwrap();
+    let brook = Name::new("Brook", "Drongo", "Xerox");
+    let here = b.client.here().unwrap();
+    a.chs.enter(&brook, &[]).unwrap();
+    crate::xns::enter_service(&a.chs, &brook, Addr { net: here.net, host: here.host, socket: 0 }, property::SERVER, "The other one").unwrap();
+
+    let mut t = Impatient { script: Script { ahead: true, ..Script::typing("\r3\rZ*\rB*\r7\r1\rquit\r") }, until: std::time::Instant::now() + Duration::from_secs(20) };
+    let _ = greet(&a, &mut t, &dial_in_port("", false));
+    let out = t.script.out.replace('\x07', "");
+    assert!(out.contains("Services Executive: Z*\nNo matches found.\nPlease specify name of Services Executive: B*\n   1  Brook -- The other one\nPlease enter your choice: 7\nInvalid choice.  Reenter.\nPlease enter your choice: 1\nMaking connection...\n"), "{out}");
+    assert!(out.contains("Server Name: Brook:Drongo:Xerox"), "the other server's Executive: {out}");
+    let after = out.split("Server Name: Brook").nth(1).unwrap();
+    assert!(after.contains(CHOOSE), "the menu again once that Executive has quit: {out}");
+    // It keeps no Interactive Terminal Service started.
+    b.stop_service(Service::InteractiveTerminal).ok();
+    let out = greeted(&a, &dial_in_port("", false), "\r1\rBrook\r");
+    assert!(out.contains("Locating Brook...Making connection...\nConnection failed. Service is not available at this time.\n"), "{out}");
 }
 
 #[test]
