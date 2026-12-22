@@ -217,3 +217,59 @@ fn the_mail_management_and_filing_subset_programs_are_answered_and_listed() {
         assert_eq!(low, high);
     }
 }
+
+/// A Courier server that sends its version pair with its first answer, as
+/// GlobalView's and SDS 14's do: every call returns nothing.
+struct LateVersions {
+    met: bool,
+}
+
+impl crate::xns::spp::Client for LateVersions {
+    fn data(&mut self, _: u8, data: &[u8], eom: bool) -> Vec<crate::xns::spp::Out> {
+        if !eom {
+            return Vec::new();
+        }
+        let call = if self.met { data } else { data.strip_prefix(&[0, 3, 0, 3]).unwrap_or(data) };
+        let mut w = Writer::default();
+        if !std::mem::replace(&mut self.met, true) {
+            w.word(VERSION).word(VERSION);
+        }
+        w.word(2).bytes(&call[2..4]);
+        vec![crate::xns::spp::Out { sst: SST_COURIER, data: w.done(), eom: true, attention: false }]
+    }
+
+    fn attention(&mut self, _: u8) -> Vec<crate::xns::spp::Out> {
+        Vec::new()
+    }
+}
+
+/// Rule: nothing waits for the other end's version pair before a call.
+#[test]
+fn a_courier_server_that_sends_its_versions_with_its_first_answer_is_called() {
+    use std::io::{Read, Write};
+    const HOST: [u8; 6] = [2, 0, 0xAA, 0, 0, 0x3B];
+    let a = server("late", "1", "00-00-AA-00-00-3A", None);
+    let mut wire = std::net::TcpStream::connect(hub(&a)).unwrap();
+    std::thread::spawn(move || {
+        let here = Here { net: [0, 0, 0, 1], host: HOST };
+        let mut open: Option<crate::xns::spp::Connection<LateVersions>> = None;
+        let mut len = [0; 2];
+        while wire.read_exact(&mut len).is_ok() {
+            let mut f = vec![0; usize::from(u16::from_be_bytes(len))];
+            wire.read_exact(&mut f).unwrap();
+            let Some(p) = f.get(14..).and_then(Packet::parse).filter(|p| p.dst.host == HOST) else { continue };
+            if open.is_none() {
+                open = crate::xns::spp::Connection::open(&p, here, 9, LateVersions { met: false }, Duration::ZERO);
+            }
+            for idp in open.iter_mut().flat_map(|c| c.receive(&p, Duration::ZERO)) {
+                let frame = [&f[6..12], &HOST[..], &ET_XNS[..], &idp[..]].concat();
+                wire.write_all(&(frame.len() as u16).to_be_bytes()).unwrap();
+                wire.write_all(&frame).unwrap();
+            }
+        }
+    });
+    let mut c = Courier::open(&a.client, courier_at([0, 0, 0, 1], HOST)).expect("a session");
+    for _ in 0..2 {
+        assert_eq!(c.call(1421, 1, 1, &[0; 4], None), Ok(Reply::Return { results: Vec::new(), bulk: None }));
+    }
+}

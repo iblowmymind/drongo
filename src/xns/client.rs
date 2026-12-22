@@ -624,6 +624,16 @@ pub struct Courier {
     tid: u16,
     /// Courier bytes taken from the connection and not yet read.
     input: Vec<u8>,
+    versions: Versions,
+}
+
+/// Whether the other end's version pair has come.  GlobalView's and SDS
+/// 14's Courier send it only with their first answer, so a call can't
+/// wait for it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Versions {
+    Awaited,
+    Agreed,
 }
 
 impl Courier {
@@ -631,20 +641,7 @@ impl Courier {
     pub fn open(ep: &Arc<Endpoint>, remote: Addr) -> Result<Courier> {
         let mut spp = Spp::connect(ep, remote)?;
         spp.send(SST_COURIER, &Writer::default().word(VERSION).word(VERSION).done(), false)?;
-        let mut c = Courier { spp, tid: 0, input: Vec::new() };
-        while c.input.len() < 4 {
-            let d = c.spp.recv()?;
-            if d.sst == SST_COURIER {
-                c.input.extend_from_slice(&d.data);
-            }
-        }
-        let mut r = Reader::new(&c.input);
-        let (low, high) = (r.word().unwrap_or(0), r.word().unwrap_or(0));
-        c.input.drain(..4);
-        if !(low..=high).contains(&VERSION) {
-            return Err(Error::Protocol("no common Courier version"));
-        }
-        Ok(c)
+        Ok(Courier { spp, tid: 0, input: Vec::new(), versions: Versions::Awaited })
     }
 
     /// Call a remote procedure.  `source` is the bulk data for the call's
@@ -669,6 +666,18 @@ impl Courier {
                 return Err(Error::TooLong);
             }
             into.extend_from_slice(&d.data);
+            if self.versions == Versions::Awaited && self.input.len() >= 4 {
+                let mut r = Reader::new(&self.input);
+                let (low, high) = (r.word().unwrap_or(0), r.word().unwrap_or(0));
+                self.input.drain(..4);
+                if !(low..=high).contains(&VERSION) {
+                    return Err(Error::Protocol("no common Courier version"));
+                }
+                self.versions = Versions::Agreed;
+                if self.input.is_empty() {
+                    continue;
+                }
+            }
             if d.sst != SST_COURIER || !d.eom {
                 continue;
             }
