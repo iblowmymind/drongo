@@ -764,6 +764,7 @@ impl Server {
             }
             Service::RemoteBatch => self.rbs_starting(),
             Service::ExternalCommunication => {
+                self.register_lines();
                 if let Some(me) = self.me.upgrade() {
                     crate::greeter::listen(&me);
                 }
@@ -1134,6 +1135,19 @@ impl Server {
     /// Whether a port's Clearinghouse entry says what it should.
     pub fn port_entered(&self, p: &crate::ecs::Port) -> bool {
         self.chs.says(&Name::parse(&p.name, &Name::default()), &self.port_items(p))
+    }
+
+    /// Give the ports and hosts registered in the Clearinghouse this
+    /// server's address, which may have changed since they were added: a
+    /// terminal emulator looks for a port where its entry says it is.
+    fn register_lines(&self) {
+        let here = crate::xns::address_item(self.courier_address());
+        let ports = self.ecs.ports().unwrap_or_default().into_iter().map(|p| p.name);
+        let hosts = crate::ecs::hosts::Family::ALL.into_iter().flat_map(|f| self.ecs.hosts(f).unwrap_or_default()).map(|h| h.name);
+        for name in ports.chain(hosts) {
+            // One whose entry was deleted stays deleted.
+            let _ = self.chs.set_item(&Name::parse(&name, &Name::default()), crate::chs::property::ADDRESS_LIST, &here);
+        }
     }
 
     /// Keep a Communication Interface Unit and register it in the

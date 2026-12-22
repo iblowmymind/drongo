@@ -48,6 +48,15 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     assert_eq!(data.1[3..5], [2, 2], "the line and its dialer's number in rs232CData");
     assert_eq!(data.1[9..12], [1, 0o21, 0o23], "flow control: its type first, then XOn and XOff");
 
+    // Its entry says where the server is now, not where it was.
+    let address = || srv.chs.retrieve_item(&vax, property::ADDRESS_LIST).unwrap().1;
+    srv.prefix.set("Server", "Processor Number", "00-00-AA-00-00-B7").unwrap();
+    let was = address();
+    srv.start_service(Service::ExternalCommunication).unwrap();
+    assert_ne!(address(), was);
+    assert_eq!(address(), crate::xns::address_item(srv.courier_address()));
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+
     // The line is had only while the service runs, and once at a time.
     let gw = srv.services_now().gateway.unwrap();
     assert!(matches!(gw.open(Gate::Line(2), Caller::Unnamed("WS")), Err(Refusal::TransmissionMediumUnavailable)));
