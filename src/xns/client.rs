@@ -35,6 +35,10 @@ const CONNECT: Duration = Duration::from_secs(10);
 const SILENCE: Duration = Duration::from_secs(30);
 /// Sockets for connections this server opens: above the well-known ones.
 const FIRST_SOCKET: u16 = 0x4000;
+/// How long after a request without a connection it is sent again.
+const ASK_AGAIN: Duration = Duration::from_millis(250);
+/// The most answers one such request takes.
+const MAX_ANSWERS: usize = 64;
 /// The most connections open at once.
 const MAX_SOCKETS: usize = 64;
 /// The most bytes of one Courier message or bulk transfer taken.
@@ -149,7 +153,7 @@ impl Endpoint {
             if net == here.net || net == [0; 4] || net == [0xff; 4] || delay >= 16 {
                 continue;
             }
-            if routers.get(&net).is_none_or(|&(_, d)| delay <= d) {
+            if routers.get(&net).is_none_or(|&(r, d)| r == router || delay <= d) {
                 routers.insert(net, (router, delay));
             }
         }
@@ -169,6 +173,23 @@ impl Endpoint {
         };
         net.frame(mac, ET_XNS, idp);
         Ok(())
+    }
+
+    /// The other networks at most `hops` routers away, nearest first: by
+    /// this server's own circuits and by the Ethernet's routers.
+    pub fn networks(&self, hops: u16) -> Vec<[u8; 4]> {
+        let Some(net) = self.network() else { return Vec::new() };
+        let mut far: Vec<([u8; 4], u16)> = lock(&self.routers).iter().map(|(&n, &(_, delay))| (n, delay)).collect();
+        far.extend(net.router.as_ref().map(|r| r.routes()).unwrap_or_default());
+        far.retain(|&(n, delay)| delay <= hops && n != net.here.net);
+        far.sort_by_key(|&(n, delay)| (delay, n));
+        let mut nets: Vec<[u8; 4]> = Vec::new();
+        for (n, _) in far {
+            if !nets.contains(&n) {
+                nets.push(n);
+            }
+        }
+        nets
     }
 
     fn open_socket(&self) -> Result<(u16, Receiver<Vec<u8>>)> {
@@ -192,31 +213,48 @@ impl Endpoint {
         lock(&self.sockets).remove(&socket);
     }
 
-    /// A Packet Exchange request to `to` (a broadcast host asks every
-    /// station): the answers that come within `wait`, each its sender and
-    /// the body after the exchange ID and client type.
-    pub fn exchange(&self, to: Addr, client_type: u16, body: &[u8], wait: Duration) -> Vec<(Addr, Vec<u8>)> {
+    /// A Packet Exchange request to each of `to` (a broadcast host asks
+    /// every station of its network): the first answer of each station
+    /// that answers within `wait`, its address and the body after the
+    /// exchange ID and client type. The request goes out twice, as the
+    /// expanding ring sends it (SDS 14 `ExpeditedCourierImpl.SendIt`),
+    /// since a packet can be lost.
+    pub fn exchange(&self, to: &[Addr], client_type: u16, body: &[u8], wait: Duration) -> Vec<(Addr, Vec<u8>)> {
         let Some(here) = self.here() else { return Vec::new() };
         let Ok((socket, rx)) = self.open_socket() else { return Vec::new() };
         let id = (crate::store::now_unix() as u32).wrapping_mul(0x9e37_79b9) ^ u32::from(socket);
         let mut pex = Writer::default();
         pex.long(id).word(client_type).bytes(body);
         let from = Addr { net: here.net, host: here.host, socket };
-        let mut got = Vec::new();
-        if self.send(&idp::build(idp::PEX, to, from, &pex.done())).is_ok() {
+        let pex = pex.done();
+        let ask = || to.iter().filter(|&&a| self.send(&idp::build(idp::PEX, a, from, &pex)).is_ok()).count() > 0;
+        let one = to.iter().all(|a| a.host[0] & 1 == 0) && to.len() == 1;
+        let mut got: Vec<(Addr, Vec<u8>)> = Vec::new();
+        if ask() {
             let end = Instant::now() + wait;
-            while let Ok(pkt) = rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
+            let mut again = Some(Instant::now() + ASK_AGAIN);
+            loop {
+                let until = again.map_or(end, |a| a.min(end));
+                let pkt = match rx.recv_timeout(until.saturating_duration_since(Instant::now())) {
+                    Ok(pkt) => pkt,
+                    Err(RecvTimeoutError::Timeout) if until < end => {
+                        again = None;
+                        ask();
+                        continue;
+                    }
+                    Err(_) => break,
+                };
                 let Some(p) = Packet::parse(&pkt) else { continue };
                 // An Error Protocol packet about this request ends the
                 // exchange (Services 11.2 Pilot PacketExchangeImpl.8
                 // turns each error into a failure of the request): only
                 // a request to one station, as a broadcast may still be
                 // answered by others.
-                if p.ptype == error::ERROR && to.host[0] & 1 == 0 && about(p.data, socket).is_some_and(|o| o.get(30..34) == Some(&id.to_be_bytes()[..])) {
+                if p.ptype == error::ERROR && one && about(p.data, socket).is_some_and(|o| o.get(30..34) == Some(&id.to_be_bytes()[..])) {
                     break;
                 }
                 let mut r = Reader::new(p.data);
-                if p.ptype == idp::PEX && r.long() == Ok(id) && r.word() == Ok(client_type) && got.len() < MAX_SOCKETS {
+                if p.ptype == idp::PEX && r.long() == Ok(id) && r.word() == Ok(client_type) && got.len() < MAX_ANSWERS && got.iter().all(|(a, _)| *a != p.src) {
                     got.push((p.src, r.rest().to_vec()));
                 }
             }
@@ -301,7 +339,6 @@ impl Drop for Echoer {
     }
 }
 
-/// Sequence numbers wrap: a is before b.
 /// The packet of ours an Error Protocol packet's data carries (after the
 /// error number and parameter), if it was sent from `socket`.
 fn about(data: &[u8], socket: u16) -> Option<&[u8]> {
@@ -309,6 +346,7 @@ fn about(data: &[u8], socket: u16) -> Option<&[u8]> {
     (orig.get(28..30)? == socket.to_be_bytes()).then_some(orig)
 }
 
+/// Sequence numbers wrap: a is before b.
 fn before(a: u16, b: u16) -> bool {
     (b.wrapping_sub(a) as i16) > 0
 }

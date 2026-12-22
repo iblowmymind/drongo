@@ -15,7 +15,7 @@ use crate::mail::routing::{items, optional_item, Destination, Pending, Recipient
 use crate::mail::{heading, Store};
 use crate::prefix::Error;
 use crate::server::Server;
-use crate::xns::client::clearinghouse::{find_clearinghouses, Answer, Remote};
+use crate::xns::client::clearinghouse::{ask_others, Answer, Remote};
 use crate::xns::client::Endpoint;
 use crate::xns::courier::{Reader, Writer};
 use std::sync::atomic::Ordering;
@@ -188,20 +188,25 @@ impl Router<'_> {
     /// server's is the only one, and what it does not know is not there.
     fn look_elsewhere(&self, mut ask: impl FnMut(&mut Remote) -> Result<Look, crate::xns::client::Error>) -> Look {
         let Some(network) = self.network else { return Look::Unknown };
-        let mut answer = Look::NoSuchName;
-        for at in find_clearinghouses(network) {
-            let said = Remote::open(network, at, None).and_then(|mut c| {
-                let said = ask(&mut c);
-                c.close();
-                said
-            });
+        let mut unknown = false;
+        let found = ask_others(network, None, |c| {
+            let (said, sent_on) = match c {
+                Ok(c) => (ask(c), c.sent_elsewhere()),
+                Err(e) => (Err(e), false),
+            };
             match said {
-                Ok(Look::Found(e)) => return Look::Found(e),
+                Ok(Look::Found(e)) => return Some(e),
                 Ok(Look::NoSuchName) => {}
-                Ok(Look::Unknown) | Err(_) => answer = Look::Unknown,
+                // One that names others leaves the answer to them.
+                Ok(Look::Unknown) | Err(_) => unknown |= !sent_on,
             }
+            None
+        });
+        match found {
+            Some(e) => Look::Found(e),
+            None if unknown => Look::Unknown,
+            None => Look::NoSuchName,
         }
-        answer
     }
 
     /// Why a post refuses a recipient (`ValidateRecipients`); one that

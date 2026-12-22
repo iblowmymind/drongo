@@ -7,6 +7,7 @@ use super::{simple_credentials, Courier, Endpoint, Error, Reply, Who};
 use crate::chs::{property, Database, Name};
 use crate::xns::courier::{Reader, Writer, PEX_EXPEDITED_COURIER, VERSION};
 use crate::xns::idp::Addr;
+use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -30,13 +31,26 @@ pub fn read_addresses(words: &[u16]) -> Vec<Addr> {
     v
 }
 
-/// The Clearinghouses that answer a broadcast on this network.
+/// How far the expanding ring reaches: first the networks this many
+/// routers away and nearer, then, when no Clearinghouse there answers, the
+/// next number (SDS 14 `CHNameToAddrMapper.GenerateServerAddresses`).
+const RINGS: [u16; 2] = [3, 6];
+/// The most networks one ring asks.
+const MAX_NETWORKS: usize = 64;
+
+/// The Clearinghouses that answer a broadcast, on this network and those
+/// around it, the nearest ring that has one.
 pub fn find_clearinghouses(ep: &Arc<Endpoint>) -> Vec<Addr> {
+    RINGS.iter().map(|&hops| ring(ep, hops)).find(|v| !v.is_empty()).unwrap_or_default()
+}
+
+fn ring(ep: &Arc<Endpoint>, hops: u16) -> Vec<Addr> {
     let Some(here) = ep.here() else { return Vec::new() };
     let call = Writer::default().word(VERSION).word(VERSION).word(0).word(1).long(PROGRAM).word(3).word(0).done();
-    let to = Addr { net: here.net, host: [0xff; 6], socket: CLEARINGHOUSE_SOCKET };
+    let nets = std::iter::once(here.net).chain(ep.networks(hops)).take(MAX_NETWORKS);
+    let to: Vec<Addr> = nets.map(|net| Addr { net, host: [0xff; 6], socket: CLEARINGHOUSE_SOCKET }).collect();
     let mut found = Vec::new();
-    for (_, body) in ep.exchange(to, PEX_EXPEDITED_COURIER, &call, LISTEN) {
+    for (_, body) in ep.exchange(&to, PEX_EXPEDITED_COURIER, &call, LISTEN) {
         // [low, high, return (2), tid, addresses].
         let mut r = Reader::new(&body);
         let head = (r.word(), r.word(), r.word(), r.word());
@@ -53,25 +67,50 @@ pub fn find_clearinghouses(ep: &Arc<Endpoint>) -> Vec<Addr> {
     found
 }
 
-/// RetrieveItem of `name`'s property `prop` from the Clearinghouse at
-/// `at`: the distinguished name and the item.
-pub fn retrieve_item(ep: &Arc<Endpoint>, at: Addr, name: &Name, prop: u32, who: Option<&Who>) -> Result<Option<(Name, Vec<u16>)>, Error> {
-    let mut c = Courier::open(ep, at)?;
-    let mut w = Writer::default();
-    name.write(&mut w);
-    w.long(prop);
-    simple_credentials(&mut w, who);
-    let r = c.call(PROGRAM, 3, 16, &w.done(), None);
-    c.close();
-    Ok(match r? {
-        Reply::Return { results, .. } => {
-            let mut r = Reader::new(&results);
-            let found = Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
-            let item = r.words().map_err(|_| Error::Protocol("bad item"))?;
-            Some((found, item))
+/// The most Clearinghouses one question is put to.
+const MAX_ASKED: usize = 32;
+
+/// Put a question to Clearinghouses until `ask` has its answer: those of
+/// `first`, and, right after one that says another keeps the domain, those
+/// it names (`elsewhere`). `ask` hears an error for each that cannot be
+/// reached.
+fn walk<C, T>(first: Vec<Addr>, mut open: impl FnMut(Addr) -> Result<C, Error>, mut ask: impl FnMut(Result<&mut C, Error>) -> Option<T>, mut elsewhere: impl FnMut(C) -> Option<Vec<Addr>>) -> Option<T> {
+    let mut asked: Vec<Addr> = Vec::new();
+    let mut next: VecDeque<Addr> = first.into();
+    while let Some(at) = next.pop_front() {
+        if asked.contains(&at) || asked.len() >= MAX_ASKED {
+            continue;
         }
-        _ => None,
-    })
+        asked.push(at);
+        let mut c = match open(at) {
+            Ok(c) => c,
+            Err(e) => {
+                if let Some(t) = ask(Err(e)) {
+                    return Some(t);
+                }
+                continue;
+            }
+        };
+        if let Some(t) = ask(Ok(&mut c)) {
+            return Some(t);
+        }
+        match elsewhere(c) {
+            Some(named) if named.is_empty() => {
+                if let Some(t) = ask(Err(Error::NoAnswer)) {
+                    return Some(t);
+                }
+            }
+            Some(named) => named.into_iter().rev().for_each(|a| next.push_front(a)),
+            None => {}
+        }
+    }
+    None
+}
+
+/// Put a question to the other Clearinghouses until `ask` has its answer,
+/// as [`walk`] does.
+pub fn ask_others<T>(ep: &Arc<Endpoint>, who: Option<&Who>, ask: impl FnMut(Result<&mut Remote, Error>) -> Option<T>) -> Option<T> {
+    walk(find_clearinghouses(ep), |at| Remote::open(ep, at, who.cloned()), ask, Remote::elsewhere)
 }
 
 /// Where the service `name` is: from this server's Clearinghouse, or
@@ -80,14 +119,10 @@ pub fn locate(ep: &Arc<Endpoint>, db: &Database, name: &Name, who: Option<&Who>)
     if let Ok((found, item)) = db.retrieve_item(name, property::ADDRESS_LIST) {
         return read_addresses(&item).first().map(|&a| (found, a));
     }
-    for ch in find_clearinghouses(ep) {
-        if let Ok(Some((found, item))) = retrieve_item(ep, ch, name, property::ADDRESS_LIST, who) {
-            if let Some(&a) = read_addresses(&item).first() {
-                return Some((found, a));
-            }
-        }
-    }
-    None
+    ask_others(ep, who, |c| {
+        let (found, item) = c.ok()?.named_item(name, property::ADDRESS_LIST).ok()??;
+        read_addresses(&item).first().map(|&a| (found, a))
+    })
 }
 
 /// One Courier session with another Clearinghouse, for many calls
@@ -95,6 +130,9 @@ pub fn locate(ep: &Arc<Endpoint>, db: &Database, name: &Name, who: Option<&Who>)
 pub struct Remote {
     c: Courier,
     who: Option<Who>,
+    /// What the last WrongServer error named: the entry whose members are
+    /// the Clearinghouses that keep the domain asked about.
+    hint: Option<Name>,
 }
 
 /// What a Clearinghouse says of a name.
@@ -111,6 +149,12 @@ pub enum Answer {
 /// noSuchObject.
 const ARGUMENT_ERROR: u16 = 2;
 const NO_SUCH: std::ops::RangeInclusive<u16> = 14..=16;
+
+/// CHOps3's WrongServer [hint: ObjectName].
+const WRONG_SERVER: u16 = 5;
+/// The most Clearinghouses of a hint asked about (SDS 14
+/// `CHNameToAddrMapper.ProcessHint`).
+const MAX_HINTED: usize = 20;
 
 const NEXT_SEGMENT: u16 = 0;
 const MAX_LISTED: usize = 100_000;
@@ -144,7 +188,7 @@ fn read_properties(results: &[u8]) -> Result<Vec<u32>, Error> {
 
 impl Remote {
     pub fn open(ep: &Arc<Endpoint>, at: Addr, who: Option<Who>) -> Result<Remote, Error> {
-        Ok(Remote { c: Courier::open(ep, at)?, who })
+        Ok(Remote { c: Courier::open(ep, at)?, who, hint: None })
     }
 
     pub fn close(self) {
@@ -158,9 +202,41 @@ impl Remote {
         simple_credentials(&mut w, self.who.as_ref());
         Ok(match self.c.call(PROGRAM, 3, procedure, &w.done(), source)? {
             Reply::Return { results, bulk } => Some((results, bulk.unwrap_or_default())),
-            Reply::Abort { .. } => None,
+            Reply::Abort { error, args } => {
+                self.note(error, &args);
+                None
+            }
             Reply::Reject { .. } => return Err(Error::Protocol("call rejected")),
         })
+    }
+
+    fn note(&mut self, error: u16, args: &[u8]) {
+        if error == WRONG_SERVER {
+            self.hint = Name::read(&mut Reader::new(args)).ok();
+        }
+    }
+
+    /// Whether this Clearinghouse said that another keeps the domain.
+    pub fn sent_elsewhere(&self) -> bool {
+        self.hint.is_some()
+    }
+
+    /// End the session. The addresses of the Clearinghouses it sent the
+    /// caller to, if it did: those of the hint's members, asked of it.
+    pub fn elsewhere(mut self) -> Option<Vec<Addr>> {
+        let hint = self.hint.take();
+        let named = hint.map(|hint| {
+            let servers = self.members(&hint, property::MEMBERS).ok().flatten().unwrap_or_default();
+            let mut at = Vec::new();
+            for s in servers.iter().take(MAX_HINTED) {
+                if let Ok(Some(item)) = self.item(s, property::ADDRESS_LIST) {
+                    at.extend(read_addresses(&item));
+                }
+            }
+            at
+        });
+        self.close();
+        named
     }
 
     /// ListDomainsServed: (organization, domain).
@@ -193,7 +269,10 @@ impl Remote {
         Ok(match self.c.call(PROGRAM, 3, 15, &w.done(), None)? {
             Reply::Return { results, .. } => Answer::Known(read_properties(&results)?),
             Reply::Abort { error: ARGUMENT_ERROR, args } if Reader::new(&args).word().is_ok_and(|p| NO_SUCH.contains(&p)) => Answer::NoSuchName,
-            Reply::Abort { .. } => Answer::Other,
+            Reply::Abort { error, args } => {
+                self.note(error, &args);
+                Answer::Other
+            }
             Reply::Reject { .. } => return Err(Error::Protocol("call rejected")),
         })
     }
@@ -208,13 +287,19 @@ impl Remote {
 
     /// RetrieveItem: the item, or None if the property is not an item.
     pub fn item(&mut self, name: &Name, prop: u32) -> Result<Option<Vec<u16>>, Error> {
+        Ok(self.named_item(name, prop)?.map(|(_, item)| item))
+    }
+
+    /// RetrieveItem: the distinguished name and the item, or None if there
+    /// is none.
+    pub fn named_item(&mut self, name: &Name, prop: u32) -> Result<Option<(Name, Vec<u16>)>, Error> {
         let mut w = Writer::default();
         name.write(&mut w);
         w.long(prop);
         let Some((results, _)) = self.call(16, w, None)? else { return Ok(None) };
         let mut r = Reader::new(&results);
-        Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
-        r.words().map(Some).map_err(|_| Error::Protocol("bad item"))
+        let found = Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
+        Ok(Some((found, r.words().map_err(|_| Error::Protocol("bad item"))?)))
     }
 
     /// RetrieveMembers: the group, or None if the property is not a group.
@@ -253,5 +338,33 @@ impl Remote {
             m.write(&mut s);
         }
         Ok(self.call(12, w, Some(&s.done()))?.is_some())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_question_follows_a_clearinghouse_that_names_the_ones_that_keep_the_domain() {
+        let at = |n: u8| Addr { net: [0, 0, 0, n], host: [0, 0, 0xAA, 0, 0, n], socket: 5 };
+        // 1 sends the caller to 3 and back to itself; 3 knows; 2 is never
+        // asked, since those 1 names come first.
+        let mut asked = Vec::new();
+        let got = walk(
+            vec![at(1), at(2)],
+            Ok,
+            |c| {
+                let c = *c.unwrap();
+                asked.push(c.net[3]);
+                (c == at(3)).then_some("found")
+            },
+            |c| (c == at(1)).then(|| vec![at(1), at(3)]),
+        );
+        assert_eq!((got, asked), (Some("found"), vec![1, 3]));
+        // One that names nobody who can be asked is as one not reached.
+        let mut lost = 0;
+        assert_eq!(walk(vec![at(1)], Ok, |c| { lost += usize::from(c.is_err()); None::<()> }, |_| Some(Vec::new())), None);
+        assert_eq!(lost, 1);
     }
 }

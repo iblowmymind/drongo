@@ -71,7 +71,7 @@ fn a_no_socket_error_ends_a_connection_and_an_exchange_at_once() {
     assert_eq!(Spp::connect(&a.client, to).err(), Some(Error::NoAnswer));
     assert!(started.elapsed() < Duration::from_secs(3), "not waited out: {:?}", started.elapsed());
     let started = std::time::Instant::now();
-    assert!(a.client.exchange(to, 2, &[0; 4], Duration::from_secs(5)).is_empty());
+    assert!(a.client.exchange(&[to], 2, &[0; 4], Duration::from_secs(5)).is_empty());
     assert!(started.elapsed() < Duration::from_secs(3), "not waited out: {:?}", started.elapsed());
     drop(b);
 }
@@ -118,6 +118,12 @@ fn a_server_reaches_a_server_on_another_network_through_a_circuit() {
     let mut c = Courier::open(&a.client, courier_at([0, 0, 0, 2], [0, 0, 0xAA, 0, 0, 0x2B])).expect("a session across the circuit");
     let Reply::Return { results, .. } = c.call(clearinghouse::PROGRAM, 3, 0, &[], None).unwrap() else { panic!("not a return") };
     assert_eq!(&results[2..6], &[0, 0, 0, 2], "network 2's server answered");
+    // A service only network 2's Clearinghouse has is found by the ring.
+    let far = Name::new("Far Files", "Drongo", "Xerox");
+    b.chs.create_object(&far).unwrap();
+    b.chs.add_item(&far, crate::chs::property::ADDRESS_LIST, &[1, 0, 2, 0, 0xAA00, 0x2B, 0]).unwrap();
+    let (found, at) = crate::xns::client::clearinghouse::locate(&a.client, &a.chs, &far, None).expect("found on network 2");
+    assert_eq!((found, at.net), (far, [0, 0, 0, 2]));
 }
 
 #[test]
