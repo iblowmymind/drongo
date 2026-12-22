@@ -4,7 +4,7 @@
 use super::seq;
 
 /// A master's tokens, written as the Xerox encoding writes them.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Master(pub Vec<u8>);
 
 impl Master {

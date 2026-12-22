@@ -37,6 +37,21 @@ pub fn codes(s: &str) -> impl Iterator<Item = u16> + '_ {
     })
 }
 
+/// The string of these character codes: `codes`, turned back.
+pub fn text(codes: impl IntoIterator<Item = u16>) -> String {
+    let mut out = String::new();
+    let mut now = 0;
+    for c in codes {
+        let [set, b] = c.to_be_bytes();
+        if set != now {
+            out.extend([char::from(SELECT), char::from(set)]);
+            now = set;
+        }
+        out.push(char::from(b));
+    }
+    out
+}
+
 /// The codes of a string of bytes, a to z for A to Z.
 pub fn letters(s: &[u8]) -> Vec<u16> {
     let text: String = s.iter().map(|&b| char::from(b)).collect();
@@ -138,6 +153,13 @@ pub fn matches(pattern: &str, s: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_string_made_of_codes_gives_those_codes() {
+        let all = [0x41, 0x2121, 0x2122, 0x42, 0xEE2D];
+        assert_eq!(codes(&text(all)).collect::<Vec<_>>(), all);
+        assert_eq!(text([0x48, 0x69]), "Hi");
+    }
 
     #[test]
     fn letters_outside_ascii_are_the_same_in_either_case() {

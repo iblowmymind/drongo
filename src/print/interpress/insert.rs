@@ -2,58 +2,80 @@
 //! sequenceInsertFile stands for the tokens of another file inside a body,
 //! sequenceInsertMaster for another master's block among the pages.  Both
 //! are put in place before the skeleton is read, as SDS 14's decomposer
-//! does.
+//! does, by the names the printing instructions map theirs to.
 
-use super::{header, op, seq, tokens, Class, Error, Result, Tok, Warning};
+use super::{header, op, seq, tokens, Error, Result, Tok};
+use std::iter::Peekable;
 
 /// How deep inserted files may insert others (SDS 14 stops at the same
 /// depth).
 const MAX_NESTING: usize = 16;
+/// How deep contents with instructions of their own may lie in others.
+const MAX_CONTENTS: usize = 64;
 /// The most tokens a master may come to with its files in place.
 const MAX_TOKENS: usize = 20_000_000;
 
 /// Finds a file by the name a master gives it, such as `LIB>ILF`.
 pub type Files<'a> = &'a dyn Fn(&str) -> Option<Vec<u8>>;
 
+/// A name a master gives, and the one to use instead (insertFileMapping).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Mapping {
+    pub given: Vec<u8>,
+    pub actual: Vec<u8>,
+}
+
+/// Where the files are, and what their names become.
+pub(super) struct Names<'a> {
+    pub files: Files<'a>,
+    /// The instructions body's.
+    pub mapping: &'a [Mapping],
+    /// A content instructions body's, told from its tokens.
+    pub of_content: &'a dyn Fn(Vec<Tok>) -> Vec<Mapping>,
+}
+
 /// `toks` with every insertion replaced by what it stands for.  A file the
-/// printer lacks leaves its place empty with a warning; a master it lacks
-/// is a master error.
-pub(super) fn expand(toks: Vec<Tok>, files: Files, warnings: &mut Vec<Warning>) -> Result<Vec<Tok>> {
+/// printer lacks is a master error where it would have been; a master it
+/// lacks ends the printing.
+pub(super) fn expand(toks: Vec<Tok>, names: &Names) -> Result<Vec<Tok>> {
     if !toks.iter().any(|t| matches!(t, Tok::Seq(seq::INSERT_FILE | seq::INSERT_MASTER, _))) {
         return Ok(toks);
     }
-    let mut out = Vec::with_capacity(toks.len());
-    let mut e = Expansion { files, warnings, out: &mut out, braces: 0, page: 0 };
+    let mut e = Expansion { names, contents: Vec::new(), out: Vec::with_capacity(toks.len()), braces: 0 };
     e.put(toks, 0)?;
-    Ok(out)
+    Ok(e.out)
 }
 
 struct Expansion<'a> {
-    files: Files<'a>,
-    warnings: &'a mut Vec<Warning>,
-    out: &'a mut Vec<Tok>,
+    names: &'a Names<'a>,
+    /// The mappings of the contents being read, the innermost last.
+    contents: Vec<Vec<Mapping>>,
+    out: Vec<Tok>,
     /// How many bodies are open.
     braces: usize,
-    /// The page body being read, counted from 1; 0 for a preamble.
-    page: usize,
 }
 
 impl Expansion<'_> {
     fn put(&mut self, toks: Vec<Tok>, depth: usize) -> Result<()> {
-        for t in toks {
+        let mut toks = toks.into_iter().peekable();
+        while let Some(t) = toks.next() {
             match t {
-                Tok::Seq(seq::INSERT_FILE, name) => self.file(&name_text(&name), depth)?,
-                Tok::Seq(seq::INSERT_MASTER, name) => self.master(&name_text(&name), depth)?,
+                Tok::Seq(seq::INSERT_FILE, name) => self.file(&self.actual(name), depth)?,
+                Tok::Seq(seq::INSERT_MASTER, name) => self.master(&self.actual(name), depth)?,
+                Tok::Op(op::CONTENTINSTRUCTIONS) if self.braces == 0 => {
+                    if self.contents.len() >= MAX_CONTENTS {
+                        return Err(Error::Limit("contents nested too deeply"));
+                    }
+                    let instructions = node(&mut toks);
+                    self.out.push(t);
+                    self.out.extend(instructions.iter().cloned());
+                    self.contents.push((self.names.of_content)(instructions));
+                    self.put(node(&mut toks), depth)?;
+                    self.contents.pop();
+                }
                 t => {
                     match &t {
-                        Tok::Op(op::LBRACE) => {
-                            // The body after a BEGIN is a preamble, any
-                            // other outermost body a page.
-                            if self.braces == 0 && !matches!(self.out.last(), None | Some(Tok::Op(op::BEGIN | op::CONTENTINSTRUCTIONS))) {
-                                self.page += 1;
-                            }
-                            self.braces += 1;
-                        }
+                        Tok::Op(op::LBRACE) => self.braces += 1,
                         Tok::Op(op::RBRACE) => self.braces = self.braces.saturating_sub(1),
                         _ => {}
                     }
@@ -67,6 +89,17 @@ impl Expansion<'_> {
         Ok(())
     }
 
+    /// The name a file goes by, by way of every content it is in, the
+    /// innermost first, and then of the whole master.
+    fn actual(&self, name: Vec<u8>) -> String {
+        let maps = self.contents.iter().rev().map(Vec::as_slice).chain([self.names.mapping]);
+        let name = maps.fold(name, |name, map| match map.iter().find(|m| m.given == name) {
+            Some(m) => m.actual.clone(),
+            None => name,
+        });
+        super::decode_string(&name).unwrap_or_default().into_iter().map(|c| char::from_u32(c as u32).unwrap_or('?')).collect()
+    }
+
     fn file(&mut self, name: &str, depth: usize) -> Result<()> {
         if self.braces == 0 {
             return Err(Error::Master(format!("file {name} is inserted outside a page")));
@@ -75,10 +108,7 @@ impl Expansion<'_> {
             return Err(Error::Limit("inserted files nested too deeply"));
         }
         let Some(inner) = self.read(name) else {
-            let w = Warning { page: self.page, class: Class::AppearanceError, text: format!("file {name} is not on the printer") };
-            if self.warnings.len() < super::MAX_WARNINGS && !self.warnings.contains(&w) {
-                self.warnings.push(w);
-            }
+            self.out.push(Tok::Missing(name.into()));
             return Ok(());
         };
         self.put(fragment(inner).map_err(|e| in_file(name, e))?, depth + 1)
@@ -100,7 +130,7 @@ impl Expansion<'_> {
     }
 
     fn read(&self, name: &str) -> Option<Vec<Tok>> {
-        let bytes = (self.files)(name)?;
+        let bytes = (self.names.files)(name)?;
         header(&bytes)?;
         tokens(&bytes).ok()
     }
@@ -113,8 +143,28 @@ fn in_file(name: &str, e: Error) -> Error {
     }
 }
 
-fn name_text(d: &[u8]) -> String {
-    super::decode_string(d).unwrap_or_default().into_iter().map(|c| char::from_u32(c as u32).unwrap_or('?')).collect()
+/// The next body, block or inserted master, whole, or what is left of one
+/// that does not end.
+pub(super) fn node(toks: &mut Peekable<impl Iterator<Item = Tok>>) -> Vec<Tok> {
+    let (open, close) = match toks.peek() {
+        Some(Tok::Op(op::LBRACE)) => (op::LBRACE, op::RBRACE),
+        Some(Tok::Op(op::BEGIN)) => (op::BEGIN, op::END),
+        _ => return toks.next().into_iter().collect(),
+    };
+    let mut out = Vec::new();
+    let mut depth = 0usize;
+    for t in toks.by_ref() {
+        match t {
+            Tok::Op(o) if o == open => depth += 1,
+            Tok::Op(o) if o == close => depth -= 1,
+            _ => {}
+        }
+        out.push(t);
+        if depth == 0 {
+            break;
+        }
+    }
+    out
 }
 
 /// What a file stands for inside a body: the tokens from its first BEGIN

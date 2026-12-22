@@ -41,7 +41,7 @@ fn square() -> Vec<u8> {
 
 /// The square queued on "P:D:O" with options: its document ID.
 fn queued(s: &Spooler, name: &str, o: &Options) -> i64 {
-    match s.submit_with("P:D:O", &square(), name, "x", 1, o).unwrap() {
+    match s.submit_with("P:D:O", &square(), name, "x", Some(1), o).unwrap() {
         Submitted::Queued(id) => id,
         Submitted::QueueFull => panic!("the queue is full"),
     }
@@ -164,15 +164,6 @@ fn a_test_pattern_prints_with_printing_stopped_and_is_counted() {
     assert!(pages_in(&std::fs::read(s.history_file(&d)).unwrap(), 1));
     assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::TestPatterns)), (1, 1));
     assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::Printed)), (0, 0));
-}
-
-#[test]
-fn pages_to_print_choose_a_range_counted_from_one_and_clipped_to_the_master() {
-    assert_eq!(selected((2, 3), 5), 1..3);
-    assert_eq!(selected((0, 1), 5), 0..1);
-    assert_eq!(selected((4, 9), 5), 3..5);
-    assert_eq!(selected((7, 9), 5), 5..5);
-    assert_eq!(selected((3, 2), 5), 2..2);
 }
 
 /// The printing thread takes a document as soon as it is queued: queued
@@ -316,7 +307,7 @@ fn set(tag: &str, change: impl FnOnce(&mut Settings)) -> Arc<Spooler> {
 
 /// `master` printed with options: its document, and the PDF as text.
 fn printed(s: &Spooler, master: &[u8], copies: u32, o: &Options) -> (Document, String) {
-    let Submitted::Queued(id) = s.submit_with(P, master, "Memo", "Tom", copies, o).unwrap() else { panic!("the queue is full") };
+    let Submitted::Queued(id) = s.submit_with(P, master, "Memo", "Tom", Some(copies), o).unwrap() else { panic!("the queue is full") };
     s.print(&s.document(id).unwrap().unwrap()).unwrap();
     let d = s.document(id).unwrap().unwrap();
     let pdf = std::fs::read(s.history_file(&d)).map_or(String::new(), |b| String::from_utf8_lossy(&b).into_owned());
@@ -377,7 +368,7 @@ fn two_sided_every_copy_begins_a_sheet_and_the_pdf_asks_to_be_printed_so() {
     let s = set("plex", |x| x.banner = Banner::Suppressed);
     let (_, pdf) = printed(&s, &square(), 2, &Options::default());
     assert!(sheets(&pdf).len() == 2 && !pdf.contains("/Duplex"));
-    let (_, pdf) = printed(&s, &square(), 2, &Options { two_sided: true, ..Options::default() });
+    let (_, pdf) = printed(&s, &square(), 2, &Options { two_sided: Some(true), ..Options::default() });
     assert!(sheets(&pdf).len() == 4 && pdf.contains("/Duplex /DuplexFlipLongEdge"), "asked by the document");
     s.change(P, |x| x.plex = Plex::TumbleDuplex).unwrap();
     assert!(printed(&s, &square(), 1, &Options::default()).1.contains("/Duplex /DuplexFlipShortEdge"), "set for the printer");
@@ -408,7 +399,7 @@ fn a_document_takes_in_the_files_it_names_from_the_printer_or_its_remote_directo
     assert_eq!(printed(&s, &with("Company"), 1, &Options::default()).0.status, Status::Completed, "looked for in every folder");
     let far = with("FRM>Far");
     let (d, _) = printed(&s, &far, 1, &Options::default());
-    assert_eq!((d.status, d.message.as_str()), (Status::CompletedWithWarning, "page 1: file FRM>Far is not on the printer"));
+    assert_eq!((d.status, d.message.as_str()), (Status::CompletedWithWarning, "page 1: master error: file FRM>Far is not on the printer"));
     let directory = RemoteDirectory { path: "(FS:D:O)Printer".into(), user: "Tom:D:O".into(), key: Some(77) };
     s.set_remote_directory(P, Some(&directory)).unwrap();
     assert_eq!(s.remote_directory(P).unwrap(), Some(directory.clone()));
@@ -554,4 +545,47 @@ fn every_kind_of_file_a_printer_holds_is_previewed_or_says_why_not() {
     assert!(matches!(look(Folder::Logos, "None"), Err(NoPreview::Missing)));
     std::fs::write(s.folder_dir("P:D:O", Folder::Fonts).join("Xerox.XC2.Odd.ip"), b"Interpress/Xerox/3.0 ?").unwrap();
     assert!(matches!(look(Folder::Fonts, "Xerox.XC2.Odd"), Err(NoPreview::UnknownFont)));
+}
+
+/// A one-page master whose instructions body leaves the vector `items`.
+fn asking(items: impl FnOnce(crate::print::interpress::writer::Master) -> crate::print::interpress::writer::Master) -> Vec<u8> {
+    use crate::print::interpress::{op, writer::Master};
+    let m = items(Master::new().op(op::LBRACE)).op(op::RBRACE).op(op::BEGIN).op(op::LBRACE).op(op::RBRACE).op(op::LBRACE);
+    m.n(0).n(0).r(1, 100).r(1, 100).op(op::MASKRECTANGLE).op(op::RBRACE).op(op::END).0
+}
+
+#[test]
+fn a_document_that_asks_nothing_in_its_request_is_printed_as_its_master_says() {
+    use crate::print::interpress::op::MAKEVEC;
+    let s = set("asks", |x| x.papers = vec![Paper::A4]);
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let to = said.clone();
+    *s.log.lock().unwrap() = Some(Box::new(move |l: &str| to.lock().unwrap().push(l.to_string())));
+    let master = asking(|m| {
+        let m = m.id("copySelect").n(2).n(1).n(2).op(MAKEVEC).id("plex").id("duplex").id("breakPageType").id("none");
+        let m = m.id("media").id("mediumName").id("Xerox").id("a4").n(2).op(MAKEVEC).n(2).op(MAKEVEC).n(1).op(MAKEVEC);
+        m.id("docStartMessage").string("Load\nblue paper").n(10).op(MAKEVEC)
+    });
+    let print = |o: &Options, copies| {
+        let Submitted::Queued(id) = s.submit_with(P, &master, "Memo", "Tom", copies, o).unwrap() else { panic!("the queue is full") };
+        let waiting = s.document(id).unwrap().unwrap();
+        assert_eq!(s.preview_document(&waiting, 1).unwrap().pages, 1);
+        s.print(&waiting).unwrap();
+        let d = s.document(id).unwrap().unwrap();
+        let pdf = String::from_utf8_lossy(&std::fs::read(s.history_file(&d)).unwrap()).into_owned();
+        assert_eq!(d.status, Status::Completed, "{}", d.message);
+        (d.copies, d.pages, sheets(&pdf).len(), sheets(&pdf)[0].to_string(), pdf.contains("/DuplexFlipLongEdge"))
+    };
+    // Two copies, each with a blank back, on A4 and without a break page.
+    assert_eq!(print(&Options::default(), None), (Some(2), 1, 4, sheets_of(Paper::A4), true));
+    assert_eq!(said.lock().unwrap().as_slice(), ["**P has a message from Memo: Loadblue paper."]);
+    // The request comes first.
+    let asked = Options { two_sided: Some(false), paper: Some(Paper::LETTER), ..Options::default() };
+    assert_eq!(print(&asked, Some(1)), (Some(1), 1, 1, sheets_of(Paper::LETTER), false));
+}
+
+/// A sheet as a PDF gives its size.
+fn sheets_of(p: Paper) -> String {
+    let b = crate::print::pdf::write_sheets("", &[(p, crate::print::Page::Text { lines: Vec::new(), cpi: 10.0, lpi: 6.0 })], Plex::Simplex);
+    sheets(&String::from_utf8_lossy(&b))[0].to_string()
 }

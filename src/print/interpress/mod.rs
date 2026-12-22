@@ -5,28 +5,35 @@
 //! The base language runs in full: literals, vectors and property
 //! vectors, frames, composed operators, the stack and control operators,
 //! arithmetic, and the skeleton (instructions body, blocks, preambles and
-//! page bodies, each page executed with DOSAVEALL on a fresh sheet).  The
+//! page bodies, each page executed with DOSAVEALL on a fresh sheet).
+//! Printing instructions, the master's and the request's, say how often, on
+//! what and in which order pages come out (`instructions`, `job`).  The
 //! imager has the current transformation and position, constant and
 //! sampled color, outlines and strokes (lines, cubic, conic and arc
-//! curves), rectangles, trapezoids, underlines, pixel arrays (packed),
-//! spacing correction,
-//! clipping to any outline, and characters from three kinds of font:
+//! curves), rectangles, trapezoids, underlines, pixel arrays (packed,
+//! compressed and CCITT-4), spacing correction, clipping to any outline,
+//! and characters from these kinds of font:
 //!
 //! * Interpress 3.0 FontDescriptions (characterMasks, characterMetrics,
 //!   transformation, substituteIndex), made by MAKEFONT or installed;
+//! * Interpress 2.1's, vectors of operators that move the position;
 //! * Cedar's Interpress fonts (`.ipfont`, a master whose preamble leaves
 //!   a property vector of character operators), installed as print fonts;
 //! * a built-in face drawn from the Hershey fonts, when the printer has
 //!   no font of the name a master asks for (an appearance warning).
 //!
 //! What the imager approximates is reported as a warning on the job;
-//! what a master gets wrong ends that page with a master error.  Every
+//! what a master gets wrong ends that page with a master error, or goes on
+//! at the UNMARK0 that answers its last mark.  Every
 //! count a master can raise (steps, stack, vectors, pages, nesting) is
 //! bounded.
 
+mod ccitt;
 pub mod color;
 pub mod font;
 pub mod insert;
+pub mod instructions;
+pub mod job;
 pub mod path;
 pub mod pixels;
 pub mod printer_font;
@@ -37,6 +44,8 @@ use font::{Face, FontLibrary};
 use color::{ColorOp, Constant};
 use pixels::Decompressor;
 use path::{End, Joint, Pen, Trajectory};
+pub use instructions::{BreakPage, Request};
+pub use job::{image, one_page, painted, print, print_page, render, Printed, Side};
 use raster::{Clip, Colors, Paint, Pixel, Pixels, Raster};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -62,11 +71,11 @@ pub enum Error {
     Malformed(String),
     /// A master error while executing.
     Master(String),
+    /// The same once it is reported, on its way to the mark that stops it
+    /// (§5.2.1, mark recovery).
+    Recovering(String),
     /// The master asked for more than a printer allows.
     Limit(&'static str),
-    /// A licensed font whose character masks are encrypted (a "Xerox/LCE"
-    /// sequence, type 14): a Xerox printer holds the key, Drongo does not.
-    Encrypted,
 }
 
 impl std::fmt::Display for Error {
@@ -74,8 +83,7 @@ impl std::fmt::Display for Error {
         match self {
             Error::NotInterpress => f.write_str("not an Interpress master"),
             Error::Malformed(s) => write!(f, "malformed master: {s}"),
-            Error::Master(s) => write!(f, "master error: {s}"),
-            Error::Encrypted => f.write_str("a licensed font with encrypted character masks, which Drongo cannot decrypt"),
+            Error::Master(s) | Error::Recovering(s) => write!(f, "master error: {s}"),
             Error::Limit(s) => write!(f, "master too large: {s}"),
         }
     }
@@ -119,7 +127,7 @@ impl std::fmt::Display for Warning {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match (self.class, self.page) {
             (Class::AppearanceWarning | Class::Comment, _) => f.write_str(&self.text),
-            (_, 0) => write!(f, "preamble: {}", self.text),
+            (_, 0) => write!(f, "before page 1: {}", self.text),
             (_, n) => write!(f, "page {n}: {}", self.text),
         }
     }
@@ -175,6 +183,12 @@ impl Medium {
     pub const LETTER: Medium = Medium { width: 0.2159, height: 0.2794 };
     pub const LEGAL: Medium = Medium { width: 0.2159, height: 0.3556 };
     pub const A4: Medium = Medium { width: 0.210, height: 0.297 };
+
+    /// The paper this large.
+    fn paper(self) -> super::Paper {
+        let points = |meters: f64| (meters / METERS_PER_INCH * 72.0) as f32;
+        super::Paper { name: "", width: points(self.width), height: points(self.height) }
+    }
 
     /// The dots an inch it is imaged at: `DPI`, less on a sheet so large
     /// that it would come to more than `MAX_DOTS`.
@@ -261,6 +275,11 @@ pub struct PixelArray {
 }
 
 impl PixelArray {
+    /// Whether it can be a mask or a black pattern: one sample a pixel.
+    fn black(&self) -> Result<()> {
+        if self.per_pixel == 1 { Ok(()) } else { master("a mask of more than one sample a pixel") }
+    }
+
     fn sample(&self, x: usize, y: usize, i: usize) -> u16 {
         let j = if self.interleaved { (x * self.y_pixels + y) * self.per_pixel + i } else { self.x_pixels * self.y_pixels * i + x * self.y_pixels + y };
         self.samples.get(j).copied().unwrap_or(0)
@@ -366,8 +385,8 @@ impl Value {
             Value::Color(_) => 7.0,
             Value::Traj(_) => 8.0,
             Value::Outline(_) => 9.0,
-            Value::Clipper(_) => 10.0,
-            Value::Font(_) => 4.0,
+            Value::Font(_) => 10.0,
+            Value::Clipper(_) => 11.0,
         }
     }
 
@@ -376,6 +395,15 @@ impl Value {
             (Value::Num(a), Value::Num(b)) => a == b,
             (Value::Id(a), Value::Id(b)) => a == b,
             _ => false,
+        }
+    }
+
+    /// Whether two property names are the same (*EQN, §2.4.3): EQ, or two
+    /// vectors alike element by element, as a universal name is.
+    fn same_name(&self, o: &Value) -> bool {
+        match (self, o) {
+            (Value::Vec(a), Value::Vec(b)) => a.lower == b.lower && a.items.len() == b.items.len() && a.items.iter().zip(&b.items).all(|(a, b)| a.eq(b)),
+            _ => self.eq(o),
         }
     }
 }
@@ -393,13 +421,24 @@ pub enum Ins {
     Body(u16, Rc<Body>),
     /// A compressed pixel vector token: what expands it, and its words.
     Pixels(Decompressor, Rc<[Value]>),
+    /// A token that stands for no value: what went wrong, found when it is
+    /// executed.
+    Bad(Error),
+    /// A token the printer passes over, with a master warning.
+    Skipped(String),
 }
 
 pub type Body = Vec<Ins>;
 
-/// The skeleton's nodes.
+/// The skeleton's nodes, each with the instructions given for it alone.
 #[derive(Debug)]
-pub enum Node {
+pub struct Node {
+    pub instructions: Option<Rc<Body>>,
+    pub content: Content,
+}
+
+#[derive(Debug)]
+pub enum Content {
     Page(Rc<Body>),
     Block(Block),
 }
@@ -551,17 +590,21 @@ pub mod seq {
     pub const PACKED_PIXEL_VECTOR: u8 = 9;
     pub const COMPRESSED_PIXEL_VECTOR: u8 = 10;
     pub const INSERT_FILE: u8 = 11;
+    pub const ADAPTIVE_PIXEL_VECTOR: u8 = 12;
+    pub const CCITT4_PIXEL_VECTOR: u8 = 13;
     /// Encrypted licensed font data ("Xerox/LCE"), as the GlobalView CD's
     /// PostScript-compatible and other licensed printer fonts carry their
     /// character masks.
     pub const ENCRYPTED: u8 = 14;
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum Tok {
     Num(f64),
     Op(u16),
     Seq(u8, Vec<u8>),
+    /// In place of an inserted file the printer has not got.
+    Missing(String),
 }
 
 /// The master's header, `Interpress/Xerox/n.m `, and where its tokens start.
@@ -607,7 +650,8 @@ fn tokens(b: &[u8]) -> Result<Vec<Tok>> {
                 if kind == seq::CONTINUED {
                     match out.last_mut() {
                         Some(Tok::Seq(_, d)) if d.len() + data.len() <= MAX_VECTOR * 2 => d.extend_from_slice(data),
-                        _ => return Err(Error::Malformed("sequenceContinued after no sequence".into())),
+                        Some(Tok::Seq(..)) => return Err(Error::Limit("sequence")),
+                        _ => out.push(Tok::Seq(kind, Vec::new())),
                     }
                 } else if kind != seq::COMMENT {
                     out.push(Tok::Seq(kind, data.to_vec()));
@@ -618,12 +662,13 @@ fn tokens(b: &[u8]) -> Result<Vec<Tok>> {
     Ok(out)
 }
 
+/// A two's complement integer of any length.
 fn int_be(b: &[u8]) -> f64 {
-    let mut v: i64 = if b.first().is_some_and(|&x| x & 0x80 != 0) { -1 } else { 0 };
-    for &x in b.iter().take(8) {
-        v = v << 8 | i64::from(x);
+    let start = if b.first().is_some_and(|&x| x & 0x80 != 0) { -1 } else { 0 };
+    if b.len() <= 8 {
+        return b.iter().fold(start, |v: i64, &x| v << 8 | i64::from(x)) as f64;
     }
-    v as f64
+    b.iter().fold(start as f64, |v, &x| v * 256.0 + f64::from(x))
 }
 
 /// A sequenceString's character codes (Xerox Character Code Standard
@@ -663,7 +708,15 @@ pub fn decode_string(d: &[u8]) -> Result<Vec<f64>> {
             }
         };
     }
+    // What ends inside an escape ends there: Xerox's own font samples show
+    // code 255 alone.
     Ok(out)
+}
+
+/// Whether an identifier is spelled as one (§2.2.2): letters, digits and
+/// hyphens, a letter first.
+fn is_identifier(d: &[u8]) -> bool {
+    d.first().is_some_and(u8::is_ascii_alphabetic) && d.iter().all(|c| c.is_ascii_alphanumeric() || *c == b'-')
 }
 
 /// A pixel vector token's words.
@@ -671,34 +724,45 @@ fn words(d: &[u8]) -> Rc<[Value]> {
     d.chunks(2).map(|c| Value::Num(f64::from(u16::from(c[0]) << 8 | u16::from(*c.get(1).unwrap_or(&0))))).collect()
 }
 
-fn literal(kind: u8, d: Vec<u8>) -> Result<Option<Ins>> {
-    let nums = |v: Vec<f64>| Value::Vec(Rc::new(Vector { lower: 0, items: v.into_iter().map(Value::Num).collect() }));
-    Ok(Some(match kind {
-        seq::STRING => Ins::Lit(nums(decode_string(&d)?)),
-        seq::INTEGER => Ins::Lit(Value::Num(int_be(&d))),
+/// What a sequence token does when it is executed.
+fn literal(kind: u8, d: &[u8]) -> Result<Ins> {
+    let nums = |v: Vec<f64>| Ins::Lit(vector(v.into_iter().map(Value::Num).collect()));
+    let bad = |why: &str| Ins::Bad(Error::Master(why.into()));
+    Ok(match kind {
+        seq::STRING => match decode_string(d) {
+            Ok(codes) => nums(codes),
+            Err(_) => bad("a string whose encoding is broken"),
+        },
+        seq::INTEGER => Ins::Lit(Value::Num(int_be(d))),
         seq::RATIONAL => {
-            let h = d.len() / 2;
-            let (n, q) = (int_be(&d[..h]), int_be(&d[h..]));
-            if q == 0.0 {
-                return Err(Error::Malformed("rational with zero denominator".into()));
+            let (n, q) = d.split_at(d.len() / 2);
+            match int_be(q) {
+                0.0 => bad("a rational with a zero denominator"),
+                q => Ins::Lit(Value::Num(int_be(n) / q)),
             }
-            Ins::Lit(Value::Num(n / q))
         }
-        seq::IDENTIFIER => Ins::Lit(Value::Id(String::from_utf8_lossy(&d).to_ascii_lowercase().into())),
-        seq::LARGE_VECTOR => {
-            let w = usize::from(*d.first().unwrap_or(&1)).max(1);
-            if (d.len().saturating_sub(1)) / w > MAX_VECTOR {
-                return Err(Error::Limit("large vector"));
+        seq::IDENTIFIER if !is_identifier(d) => bad("an identifier that is not spelled as one"),
+        seq::IDENTIFIER => Ins::Lit(Value::Id(String::from_utf8_lossy(d).to_ascii_lowercase().into())),
+        seq::LARGE_VECTOR => match d.split_first() {
+            Some((&w, d)) if w > 0 && d.len().is_multiple_of(usize::from(w)) => {
+                if d.len() / usize::from(w) > MAX_VECTOR {
+                    return Err(Error::Limit("large vector"));
+                }
+                nums(d.chunks_exact(usize::from(w)).map(int_be).collect())
             }
-            Ins::Lit(nums(d.get(1..).unwrap_or(&[]).chunks_exact(w).map(int_be).collect()))
-        }
-        seq::PACKED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Packed, words(&d)),
-        seq::COMPRESSED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Compressed, words(&d)),
-        seq::INSERT_MASTER | seq::INSERT_FILE => return Err(Error::Master("a font that inserts files".into())),
-        seq::ENCRYPTED => return Err(Error::Encrypted),
-        12 | 13 => return Err(Error::Master("a compressed pixel vector the printer cannot decompress".into())),
-        _ => return Ok(None),
-    }))
+            _ => bad("a large vector whose length does not fit its elements"),
+        },
+        seq::PACKED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Packed, words(d)),
+        seq::COMPRESSED_PIXEL_VECTOR => Ins::Pixels(Decompressor::Compressed, words(d)),
+        seq::CCITT4_PIXEL_VECTOR => Ins::Pixels(Decompressor::Ccitt4, words(d)),
+        // Its coding was published in no document that is left, and SDS
+        // 14's decomposer and Cedar's do not expand it either.
+        seq::ADAPTIVE_PIXEL_VECTOR => Ins::Bad(Error::Master(pixels::ADAPTIVE.into())),
+        seq::INSERT_MASTER | seq::INSERT_FILE => bad("a file is inserted where the printer has none"),
+        seq::ENCRYPTED => Ins::Bad(Error::Master("a licensed font with encrypted character masks, which Drongo cannot decrypt".into())),
+        seq::CONTINUED => Ins::Skipped("sequenceContinued after no sequence".into()),
+        kind => Ins::Skipped(format!("a sequence of unknown type {kind}")),
+    })
 }
 
 struct Parser {
@@ -707,6 +771,10 @@ struct Parser {
 }
 
 impl Parser {
+    fn new(toks: Vec<Tok>) -> Parser {
+        Parser { toks: toks.into_iter(), peeked: None }
+    }
+
     fn next(&mut self) -> Option<Tok> {
         self.peeked.take().or_else(|| self.toks.next())
     }
@@ -738,7 +806,8 @@ impl Parser {
                 Some(Tok::Op(o)) if BODY_OPS.contains(&o) => b.push(Ins::Body(o, self.body(depth + 1)?)),
                 Some(Tok::Op(o)) => b.push(Ins::Op(o)),
                 Some(Tok::Num(n)) => b.push(Ins::Lit(Value::Num(n))),
-                Some(Tok::Seq(k, d)) => b.extend(literal(k, d)?),
+                Some(Tok::Seq(k, d)) => b.push(literal(k, &d)?),
+                Some(Tok::Missing(name)) => b.push(Ins::Bad(Error::Master(format!("file {name} is not on the printer")))),
             }
         }
     }
@@ -751,30 +820,30 @@ impl Parser {
         let preamble = self.body(0)?;
         let mut nodes = Vec::new();
         loop {
-            match self.peek() {
-                Some(Tok::Op(op::END)) => {
+            let instructions = match self.peek() {
+                Some(Tok::Op(op::CONTENTINSTRUCTIONS)) => {
+                    self.next();
+                    Some(self.body(0)?)
+                }
+                _ => None,
+            };
+            let content = match self.peek() {
+                Some(Tok::Op(op::END)) if instructions.is_none() => {
                     self.next();
                     return Ok(Block { preamble, nodes });
                 }
-                Some(Tok::Op(op::CONTENTINSTRUCTIONS)) => {
-                    self.next();
-                    self.body(0)?;
-                }
-                Some(Tok::Op(op::BEGIN)) => nodes.push(Node::Block(self.block(depth + 1)?)),
-                Some(Tok::Op(op::LBRACE)) => nodes.push(Node::Page(self.body(0)?)),
+                Some(Tok::Op(op::BEGIN)) => Content::Block(self.block(depth + 1)?),
+                Some(Tok::Op(op::LBRACE)) => Content::Page(self.body(0)?),
                 t => return Err(Error::Malformed(format!("unexpected {t:?} in a block"))),
-            }
+            };
+            nodes.push(Node { instructions, content });
         }
     }
 }
 
-/// A master's skeleton.
+/// A master's skeleton, no file in place.
 pub fn parse(b: &[u8]) -> Result<Skeleton> {
-    skeleton(tokens(b)?)
-}
-
-fn skeleton(toks: Vec<Tok>) -> Result<Skeleton> {
-    let mut p = Parser { toks: toks.into_iter(), peeked: None };
+    let mut p = Parser::new(tokens(b)?);
     let instructions = match p.peek() {
         Some(Tok::Op(op::LBRACE)) => Some(p.body(0)?),
         _ => None,
@@ -850,7 +919,28 @@ enum Save {
 
 enum Item {
     V(Value),
-    Mark,
+    /// A mark, and the call that placed it.
+    Mark(Call),
+}
+
+/// A body being executed, told from every other: a mark is the call's that
+/// placed it (§2.4.6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Call(u64);
+
+impl Call {
+    /// The printer itself, which marks the stack around what it calls.
+    const PRINTER: Call = Call(0);
+}
+
+/// Which operators a body may use (§3.1.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Part {
+    /// An instructions body: the base language alone.
+    Instructions,
+    /// A preamble: no operator that leaves an image.
+    Preamble,
+    Page,
 }
 
 /// What CORRECT, CORRECTMASK and CORRECTSPACE share (Table 4.2), in device
@@ -881,6 +971,13 @@ struct Interp<'a> {
     stack: Vec<Item>,
     steps: u64,
     depth: usize,
+    /// The bodies being executed, the innermost last, and how many there
+    /// have been.
+    calls: Vec<Call>,
+    called: u64,
+    part: Part,
+    /// The copy being made, counted from 1, and its name, for IFCOPY.
+    copy: (usize, Value),
     st: Imager,
     page: Option<Raster>,
     fonts: &'a FontLibrary,
@@ -896,7 +993,7 @@ struct Interp<'a> {
 
 impl<'a> Interp<'a> {
     fn new(fonts: &'a FontLibrary) -> Interp<'a> {
-        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), at: 0, values: None, colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default() }
+        Interp { stack: Vec::new(), steps: 0, depth: 0, calls: Vec::new(), called: 0, part: Part::Page, copy: (1, Value::Id("null".into())), st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), at: 0, values: None, colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default() }
     }
 
     /// The printer could not do as asked, and did the nearest thing.
@@ -904,10 +1001,11 @@ impl<'a> Interp<'a> {
         self.report(Class::AppearanceWarning, text);
     }
 
-    /// Keep a warning, once however often it comes.
+    /// Keep a warning, once a page however often it comes; one about what
+    /// the printer lacks, once.
     fn report(&mut self, class: Class, text: String) {
         let w = Warning { page: self.at, class, text };
-        let known = |k: &Warning| k.class == w.class && k.text == w.text && (k.page == w.page || class == Class::AppearanceWarning);
+        let known = |k: &Warning| k.class == w.class && k.text == w.text && (k.page == w.page || matches!(class, Class::AppearanceWarning | Class::AppearanceError));
         if self.warnings.len() < MAX_WARNINGS && !self.warnings.iter().any(known) {
             self.warnings.push(w);
         }
@@ -924,8 +1022,8 @@ impl<'a> Interp<'a> {
     fn pop(&mut self) -> Result<Value> {
         match self.stack.pop() {
             Some(Item::V(v)) => Ok(v),
-            Some(Item::Mark) => {
-                self.stack.push(Item::Mark);
+            Some(mark) => {
+                self.stack.push(mark);
                 master("stack underflow at a mark")
             }
             None => master("stack underflow"),
@@ -1005,21 +1103,94 @@ impl<'a> Interp<'a> {
         Ok(())
     }
 
+    /// Execute a body.  A master error in it is reported, and execution
+    /// goes on at the UNMARK0 that answers this body's own mark; without
+    /// one the error goes to whoever called it (§5.2.1).
     fn run(&mut self, body: &Body, frame: &mut [Value]) -> Result<()> {
-        for ins in body {
-            self.step()?;
-            match ins {
-                Ins::Lit(v) => self.push(v.clone())?,
-                Ins::Op(o) => self.op(*o, frame)?,
-                Ins::Body(o, b) => self.body_op(*o, b, frame)?,
-                Ins::Pixels(Decompressor::Packed, v) if self.canvas == CanvasPixels::Exchanged && self.canvas_next() => {
-                    let ordered = pixels::neighbours_exchanged(v);
-                    self.push(Decompressor::Packed.apply(ordered.as_deref().unwrap_or(v))?)?;
-                }
-                Ins::Pixels(d, v) => self.push(d.apply(v)?)?,
+        self.called += 1;
+        let call = Call(self.called);
+        self.calls.push(call);
+        let r = self.execute(call, body, frame);
+        self.calls.pop();
+        r
+    }
+
+    fn execute(&mut self, call: Call, body: &Body, frame: &mut [Value]) -> Result<()> {
+        let mut at = 0;
+        while let Some(ins) = body.get(at) {
+            at += 1;
+            let Err(e) = self.instruction(ins, frame) else { continue };
+            let e = self.reported(e)?;
+            if self.unwind() != Some(call) {
+                return Err(e);
+            }
+            match body[at..].iter().position(|i| matches!(i, Ins::Op(op::UNMARK0))) {
+                Some(n) => at += n,
+                None => return Err(e),
             }
         }
         Ok(())
+    }
+
+    /// A master error, reported once; any other ends the printing.
+    fn reported(&mut self, e: Error) -> Result<Error> {
+        match e {
+            Error::Master(ref why) => {
+                self.report(Class::MasterError, e.to_string());
+                Ok(Error::Recovering(why.clone()))
+            }
+            Error::Recovering(_) => Ok(e),
+            Error::NotInterpress | Error::Malformed(_) | Error::Limit(_) => Err(e),
+        }
+    }
+
+    /// Drop what is above the topmost mark of a call still under way, and
+    /// say whose it is.
+    fn unwind(&mut self) -> Option<Call> {
+        while let Some(i) = self.stack.last() {
+            match i {
+                Item::Mark(c) if *c == Call::PRINTER || self.calls.contains(c) => return Some(*c),
+                _ => self.stack.pop(),
+            };
+        }
+        None
+    }
+
+    /// `f` between MARK and UNMARK0: a master error in it ends it alone.
+    /// Whether it came to its end.
+    fn guarded(&mut self, f: impl FnOnce(&mut Self) -> Result<()>) -> Result<bool> {
+        self.stack.push(Item::Mark(Call::PRINTER));
+        let mut r = f(self);
+        if r.is_ok() && !matches!(self.stack.last(), Some(Item::Mark(Call::PRINTER))) {
+            r = master("values are left on the stack");
+        }
+        let r = r.map_or_else(|e| self.reported(e).map(|_| false), |()| Ok(true));
+        while !matches!(self.stack.pop(), None | Some(Item::Mark(Call::PRINTER))) {}
+        r
+    }
+
+    /// The call whose body is being executed.
+    fn call_now(&self) -> Call {
+        self.calls.last().copied().unwrap_or(Call::PRINTER)
+    }
+
+    fn instruction(&mut self, ins: &Ins, frame: &mut [Value]) -> Result<()> {
+        self.step()?;
+        match ins {
+            Ins::Lit(v) => self.push(v.clone()),
+            Ins::Op(o) => self.op(*o, frame),
+            Ins::Body(o, b) => self.body_op(*o, b, frame),
+            Ins::Pixels(Decompressor::Packed, v) if self.canvas == CanvasPixels::Exchanged && self.canvas_next() => {
+                let ordered = pixels::neighbours_exchanged(v);
+                self.push(Decompressor::Packed.apply(ordered.as_deref().unwrap_or(v))?)
+            }
+            Ins::Pixels(d, v) => self.push(d.apply(v)?),
+            Ins::Bad(e) => Err(e.clone()),
+            Ins::Skipped(why) => {
+                self.report(Class::MasterWarning, why.clone());
+                Ok(())
+            }
+        }
     }
 
     /// A body operator's body: `b MAKESIMPLECO DO` (§2.4.5), so what it
@@ -1046,10 +1217,21 @@ impl<'a> Interp<'a> {
                     self.push(Value::Num(1.0))
                 }
             }
+            // The operator tells from the copy's number and name whether
+            // this copy has the body.
             op::IFCOPY => {
-                // Every copy is the same copy here.
-                self.pop()?;
-                self.nested(b, frame)
+                let test = self.operator()?;
+                self.guarded(|me| {
+                    let (number, name) = me.copy.clone();
+                    me.push(Value::Num(number as f64))?;
+                    me.push(name)?;
+                    me.call(&test, Save::All)?;
+                    if me.num()? != 0.0 {
+                        me.saved(Save::All, |me| me.nested(b, frame))?;
+                    }
+                    Ok(())
+                })?;
+                Ok(())
             }
             _ => self.correct(b, frame),
         }
@@ -1071,8 +1253,14 @@ impl<'a> Interp<'a> {
         let end = (self.st.cpx, self.st.cpy);
         let short = (target.0 - end.0, target.1 - end.1);
         (self.st.cpx, self.st.cpy) = start;
-        if measure == (0.0, 0.0) || length(short) <= length(self.st.correct_t) {
+        // A measure never set is no measure to correct to.
+        if measure == (0.0, 0.0) {
             return self.pass(0.0, b, frame);
+        }
+        if length(short) <= length(self.st.correct_t) {
+            self.pass(0.0, b, frame)?;
+            (self.st.cpx, self.st.cpy) = target;
+            return Ok(());
         }
         let c = &mut self.correct;
         c.masks -= 1.0;
@@ -1090,6 +1278,7 @@ impl<'a> Interp<'a> {
             }
         }
         self.pass(2.0, b, frame)?;
+        // A single mask without spaces stays where it is.
         (self.st.cpx, self.st.cpy) = target;
         Ok(())
     }
@@ -1097,14 +1286,9 @@ impl<'a> Interp<'a> {
     /// One pass over CORRECT's body, the stack below it protected.
     fn pass(&mut self, pass: f64, b: &Rc<Body>, frame: &[Value]) -> Result<()> {
         let before = std::mem::replace(&mut self.st.correct_pass, pass);
-        self.stack.push(Item::Mark);
-        let r = self.saved(Save::NonPersistent, |me| me.nested(b, frame));
+        let r = self.guarded(|me| me.saved(Save::NonPersistent, |me| me.nested(b, frame)));
         self.st.correct_pass = before;
-        r?;
-        match self.stack.pop() {
-            Some(Item::Mark) => Ok(()),
-            _ => master("CORRECT's body left values on the stack"),
-        }
+        r.map(|_| ())
     }
 
     fn correct_mask(&mut self) {
@@ -1199,6 +1383,11 @@ impl<'a> Interp<'a> {
 
     fn op(&mut self, o: u16, frame: &mut [Value]) -> Result<()> {
         use op::*;
+        match self.part {
+            Part::Instructions if imaging(o) => return master(format!("operator {o} may not be used in printing instructions")),
+            Part::Preamble if masking(o) => self.report(Class::MasterWarning, format!("operator {o} makes no image in a preamble")),
+            Part::Instructions | Part::Preamble | Part::Page => {}
+        }
         match o {
             NOP => {}
             // Vectors.
@@ -1233,7 +1422,7 @@ impl<'a> Interp<'a> {
             }
             GETPROP => {
                 let name = self.pop()?;
-                let v = self.vec()?;
+                let v = self.properties()?;
                 match prop(&v, &name) {
                     Some(x) => {
                         self.push(x)?;
@@ -1244,15 +1433,15 @@ impl<'a> Interp<'a> {
             }
             GETP => {
                 let name = self.pop()?;
-                let v = self.vec()?;
+                let v = self.properties()?;
                 match prop(&v, &name) {
                     Some(x) => self.push(x)?,
                     None => return master("no such property"),
                 }
             }
             MERGEPROP => {
-                let b = self.vec()?;
-                let a = self.vec()?;
+                let b = self.properties()?;
+                let a = self.properties()?;
                 let mut items = Vec::new();
                 for pair in a.items.chunks(2).filter(|p| p.len() == 2) {
                     if prop(&b, &pair[0]).is_none() {
@@ -1297,6 +1486,7 @@ impl<'a> Interp<'a> {
                 let name = name_of(&v);
                 match Decompressor::named(&name) {
                     Some(d) => self.push(Value::Op(Rc::new(Operator::Decompress(d))))?,
+                    None if name == "xerox/adaptive" => return master(pixels::ADAPTIVE),
                     None => return master(format!("no decompressor {name}")),
                 }
             }
@@ -1341,7 +1531,7 @@ impl<'a> Interp<'a> {
             MARK => {
                 let n = self.card()?;
                 let v = self.take(n)?;
-                self.stack.push(Item::Mark);
+                self.stack.push(Item::Mark(self.call_now()));
                 for x in v {
                     self.push(x)?;
                 }
@@ -1349,26 +1539,35 @@ impl<'a> Interp<'a> {
             UNMARK => {
                 let n = self.card()?;
                 let v = self.take(n)?;
-                match self.stack.pop() {
-                    Some(Item::Mark) => {}
-                    _ => return master("UNMARK without its mark"),
-                }
+                self.unmark()?;
                 for x in v {
                     self.push(x)?;
                 }
             }
-            UNMARK0 => match self.stack.pop() {
-                Some(Item::Mark) => {}
-                _ => return master("UNMARK0 without a mark"),
-            },
+            UNMARK0 => self.unmark()?,
             COUNT => {
                 let n = self.stack.iter().rev().take_while(|i| matches!(i, Item::V(_))).count();
                 self.push(Value::Num(n as f64))?;
             }
             ERROR => {
                 let code = self.num()?;
-                self.pop()?;
-                self.report(Class::Comment, format!("the master reported error {code}"));
+                let message = self.vec()?;
+                let text = crate::xns::xchar::text(message.items.iter().filter_map(|v| if let Value::Num(n) = v { Some(*n as u16) } else { None }));
+                let class = match code as i64 {
+                    0 => Class::MasterError,
+                    10 => Class::MasterWarning,
+                    50 => Class::AppearanceError,
+                    60 => Class::AppearanceWarning,
+                    100 => Class::Comment,
+                    _ => {
+                        self.report(Class::MasterWarning, format!("the master reported an error of no class, {code}: {text}"));
+                        return Ok(());
+                    }
+                };
+                self.report(class, text.clone());
+                if class == Class::MasterError {
+                    return Err(Error::Recovering(text));
+                }
             }
             // Tests and arithmetic.
             EQ => {
@@ -1414,9 +1613,9 @@ impl<'a> Interp<'a> {
                     _ => bool(a != 0.0 || b != 0.0),
                 };
                 if !r.is_finite() {
-                    return master("arithmetic overflow");
+                    self.report(Class::MasterWarning, "a number too large".into());
                 }
-                self.push(Value::Num(r))?;
+                self.push(Value::Num(if r.is_nan() { 0.0 } else { r.clamp(f64::MIN, f64::MAX) }))?;
             }
             // Imager state.
             IGET => {
@@ -1505,10 +1704,13 @@ impl<'a> Interp<'a> {
                 let interleaved = self.num()? != 0.0;
                 let max = match self.pop()? {
                     Value::Num(n) => vec![n],
-                    Value::Vec(v) => v.items.iter().map(|x| if let Value::Num(n) = x { *n } else { 1.0 }).collect(),
-                    _ => return master("bad maxSampleValue"),
+                    Value::Vec(v) if v.lower == 0 => v.items.iter().map(|x| if let Value::Num(n) = x { Ok(*n) } else { master("a maxSampleValue that is not a number") }).collect::<Result<Vec<f64>>>()?,
+                    _ => return master("a maxSampleValue that is neither a number nor a vector from 0"),
                 };
-                let per_pixel = self.card()?.max(1);
+                let per_pixel = self.card()?;
+                if per_pixel == 0 || (max.len() != 1 && max.len() != per_pixel) {
+                    return master("a pixel array whose maxSampleValue does not fit its samples per pixel");
+                }
                 let y_pixels = self.card()?;
                 let x_pixels = self.card()?;
                 let need = x_pixels.checked_mul(y_pixels).and_then(|n| n.checked_mul(per_pixel)).filter(|&n| n <= MAX_VECTOR).ok_or(Error::Limit("pixel array"))?;
@@ -1521,17 +1723,23 @@ impl<'a> Interp<'a> {
             EXTRACTPIXELARRAY => {
                 let select = self.vec()?;
                 let p = self.pixels()?;
-                let sel: Vec<usize> = select.items.iter().map(|v| if let Value::Num(n) = v { *n as usize } else { 0 }).collect();
+                let sel: Vec<usize> = select.items.iter().filter_map(|v| if let Value::Num(n) = v { Some(*n as usize) } else { None }).filter(|&i| i < p.per_pixel).collect();
+                if sel.is_empty() || sel.len() != select.items.len() {
+                    return master("EXTRACTPIXELARRAY of samples the pixel array has not got");
+                }
+                if sel.len().checked_mul(p.x_pixels * p.y_pixels).is_none_or(|n| n > MAX_VECTOR) {
+                    return Err(Error::Limit("pixel array"));
+                }
                 let mut s = Vec::with_capacity(p.x_pixels * p.y_pixels * sel.len());
                 for &i in &sel {
                     for x in 0..p.x_pixels {
                         for y in 0..p.y_pixels {
-                            s.push(p.sample(x, y, i.min(p.per_pixel - 1)));
+                            s.push(p.sample(x, y, i));
                         }
                     }
                 }
                 let max = sel.iter().map(|&i| p.max.get(i).or(p.max.first()).copied().unwrap_or(1.0)).collect();
-                self.push(Value::Pixels(Rc::new(PixelArray { x_pixels: p.x_pixels, y_pixels: p.y_pixels, per_pixel: sel.len().max(1), max, interleaved: false, m: p.m, samples: Rc::new(s) })))?;
+                self.push(Value::Pixels(Rc::new(PixelArray { x_pixels: p.x_pixels, y_pixels: p.y_pixels, per_pixel: sel.len(), max, interleaved: false, m: p.m, samples: Rc::new(s) })))?;
             }
             // Color.
             MAKEGRAY | SETGRAY => {
@@ -1546,7 +1754,7 @@ impl<'a> Interp<'a> {
                     (None, "white") => Constant::Gray(0.0),
                     (None, "black") => Constant::Gray(1.0),
                     _ => {
-                        self.warn(format!("color {n} printed as black"));
+                        self.report(Class::AppearanceError, format!("color {n} printed as black"));
                         Constant::Gray(1.0)
                     }
                 };
@@ -1569,6 +1777,7 @@ impl<'a> Interp<'a> {
             MAKESAMPLEDBLACK | SETSAMPLEDBLACK => {
                 let clear = self.num()? != 0.0;
                 let (pa, to_device) = self.placed(o == SETSAMPLEDBLACK)?;
+                pa.black()?;
                 let half = pa.max.first().map_or(1.0, |m| m / 2.0);
                 let white = if clear { Pixel::Clear } else { Pixel::of(&Constant::Gray(0.0)) };
                 let pixels = pa.colors(|s| Ok(if f64::from(s[0]) >= half && s[0] != 0 { Pixel::BLACK } else { white }))?;
@@ -1703,13 +1912,17 @@ impl<'a> Interp<'a> {
                 let offset = self.num()?;
                 let pattern = self.vec()?;
                 let t = self.traj()?;
-                let pat: Vec<f64> = pattern.items.iter().map(|v| if let Value::Num(n) = v { n.abs() } else { 0.0 }).collect();
+                let pat: Vec<f64> = pattern.items.iter().map(|v| if let Value::Num(n) = v { *n } else { -1.0 }).collect();
+                if pat.iter().any(|&q| q < 0.0) || pat.iter().sum::<f64>() <= 0.0 {
+                    return master("a dash pattern without lengths");
+                }
                 for piece in path::dashes(&t.flat(&self.st.t), &pat, offset, length) {
                     self.stroke(&piece, false);
                 }
             }
             MASKPIXEL => {
                 let pa = self.pixels()?;
+                pa.black()?;
                 self.mask_pixel(&pa);
             }
             CLIPRECTANGLE => {
@@ -1739,15 +1952,13 @@ impl<'a> Interp<'a> {
             }
             MODIFYFONT => {
                 let m = self.tf()?;
-                match self.pop()? {
-                    Value::Font(f) => self.push(Value::Font(Rc::new(Font { face: f.face.clone(), m: f.m.then(&m) })))?,
-                    v => return master(format!("MODIFYFONT of {}", kind(&v))),
-                }
+                let f = font_of(&self.pop()?)?;
+                self.push(Value::Font(Rc::new(Font { face: f.face.clone(), m: f.m.then(&m) })))?;
             }
             SETFONT => {
                 let n = self.card()?;
-                match frame.get(n) {
-                    Some(Value::Font(f)) => self.st.font = Some(f.clone()),
+                match frame.get(n).map(font_of) {
+                    Some(Ok(f)) => self.st.font = Some(f),
                     _ => return master(format!("SETFONT {n}: no font there")),
                 }
             }
@@ -1814,6 +2025,24 @@ impl<'a> Interp<'a> {
             _ => return master(format!("unknown operator {o}")),
         }
         Ok(())
+    }
+
+    /// Take off a mark of this call's own.
+    fn unmark(&mut self) -> Result<()> {
+        match self.stack.last() {
+            Some(Item::Mark(c)) if *c == self.call_now() => {
+                self.stack.pop();
+                Ok(())
+            }
+            Some(Item::Mark(_)) => master("the mark on the stack is another body's"),
+            _ => master("no mark where UNMARK looks for one"),
+        }
+    }
+
+    /// A property vector: names and values in turn.
+    fn properties(&mut self) -> Result<Rc<Vector>> {
+        let v = self.vec()?;
+        if v.items.len().is_multiple_of(2) { Ok(v) } else { master("a property vector with a name and no value") }
     }
 
     /// The top `n` values, deepest first.
@@ -1921,10 +2150,7 @@ impl<'a> Interp<'a> {
             },
             5 => s.priority = num(&v)?,
             6..=11 => return master("the medium and field are the printer's"),
-            12 => match v {
-                Value::Font(f) => s.font = Some(f),
-                _ => return master("font takes a font"),
-            },
+            12 => s.font = Some(font_of(&v)?),
             13 => match v {
                 Value::Color(c) => s.color = c,
                 _ => return master("color takes a color"),
@@ -1998,6 +2224,9 @@ impl<'a> Interp<'a> {
     }
 
     fn stroke(&mut self, points: &[(f64, f64)], closed: bool) {
+        if !closed && self.st.stroke_end == 0.0 && self.st.no_image == 0.0 && points.windows(2).all(|w| w[0] == w[1]) {
+            self.report(Class::AppearanceError, "a square-ended stroke of a single point has no direction".into());
+        }
         let pen = Pen { width: self.st.stroke_width, end: End::of(self.st.stroke_end), joint: Joint::of(self.st.stroke_joint) };
         self.paint(&pen.stroke(points, closed, &self.st.t), false);
     }
@@ -2028,6 +2257,28 @@ impl<'a> Interp<'a> {
     }
 }
 
+/// Whether an operator is one of the imager's (IMAGE, §3.1.1), not of the
+/// base language.
+fn imaging(o: u16) -> bool {
+    use op::*;
+    matches!(o, SETXY..=SPACE | IGET | ISET | SHOW..=MOVETO | CORRECT | MASKCHAR..=TRANS | CURVETO..=MASKPIXEL)
+}
+
+/// Whether it leaves an image: one with MASK in its name, or made of one.
+fn masking(o: u16) -> bool {
+    use op::*;
+    matches!(o, SHOW | MASKSTROKE | MASKCHAR..=SHOWANDXREL | MASKFILL..=MASKTRAPEZOIDY | MASKUNDERLINE | MASKSTROKECLOSED..=MASKDASHEDSTROKE | MASKPIXEL)
+}
+
+/// A font, or Interpress 2.1's: a vector of character operators.
+fn font_of(v: &Value) -> Result<Rc<Font>> {
+    match v {
+        Value::Font(f) => Ok(f.clone()),
+        Value::Vec(v) => Ok(Rc::new(Font { face: Rc::new(Face::Operators(v.clone())), m: Tf::IDENTITY })),
+        v => master(format!("expected a font, found {}", kind(v))),
+    }
+}
+
 fn kind(v: &Value) -> &'static str {
     match v {
         Value::Num(_) => "a number",
@@ -2046,45 +2297,12 @@ fn kind(v: &Value) -> &'static str {
 
 /// A property vector's value for `name`.
 pub fn prop(v: &Vector, name: &Value) -> Option<Value> {
-    v.items.chunks(2).find(|p| p.len() == 2 && p[0].eq(name)).map(|p| p[1].clone())
+    v.items.chunks(2).find(|p| p.len() == 2 && p[0].same_name(name)).map(|p| p[1].clone())
 }
 
 /// A universal name, its identifiers joined with `/`.
 pub fn name_of(v: &Vector) -> String {
     v.items.iter().map(|x| if let Value::Id(s) = x { s.to_string() } else { "?".into() }).collect::<Vec<_>>().join("/")
-}
-
-/// Image a master's pages on `medium` in `colors`, giving each to `page` as
-/// it is done, for a printer without files of its own; `canvas` is how the
-/// master holds a color canvas.
-pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors, canvas: CanvasPixels, page: &mut dyn FnMut(Raster)) -> Result<Vec<Warning>> {
-    image(master, &Environment { fonts, medium, colors, canvas, files: &|_| None, values: &|_, _| None }, page)
-}
-
-/// Image a master's pages, giving each to `page` as it is done.  What is
-/// returned is what the master got wrong and what the printer had to
-/// approximate.
-pub fn image(master: &[u8], env: &Environment, page: &mut dyn FnMut(Raster)) -> Result<Vec<Warning>> {
-    run(master, env, Want::All, page).map(|(_, warnings)| warnings)
-}
-
-/// One page of a master, counted from 1, and how many it has.  The pages
-/// before it are passed over: none depends on another (XNSS 048601 §2.4).
-pub fn one_page(master: &[u8], env: &Environment, wanted: usize) -> Result<(usize, Option<Raster>, Vec<Warning>)> {
-    let mut found = None;
-    let (pages, warnings) = run(master, env, Want::Page(wanted), &mut |r| found = Some(r))?;
-    Ok((pages, found, warnings))
-}
-
-/// Where a master's first page paints, in meters from the bottom left
-/// corner of its sheet, the sheet's edges cutting nothing off; None if it
-/// paints nothing.
-pub fn painted(master: &[u8], env: &Environment) -> Result<Option<raster::Bounds>> {
-    let mut found = None;
-    run(master, env, Want::Bounds, &mut |r| found = r.bounds())?;
-    let k = env.medium.dpi() / METERS_PER_INCH;
-    let h = (env.medium.height * k).round();
-    Ok(found.map(|b| raster::Bounds { x0: b.x0 / k, y0: (h - b.y1) / k, x1: b.x1 / k, y1: (h - b.y0) / k }))
 }
 
 /// Whether a file is what a page body takes in rather than a master of its
@@ -2095,124 +2313,13 @@ pub fn is_fragment(file: &[u8]) -> bool {
     rest.next().is_some() && !matches!(rest.next(), Some(Tok::Op(op::LBRACE)))
 }
 
-/// What is wanted of a master's pages.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Want {
-    All,
-    /// This one, counted from 1.
-    Page(usize),
-    /// Where the first one paints.
-    Bounds,
-}
-
-impl Want {
-    fn takes(self, page: usize) -> bool {
-        match self {
-            Want::All => true,
-            Want::Page(n) => n == page,
-            Want::Bounds => page == 1,
-        }
-    }
-}
-
-/// Image the pages wanted: how many there are in all, and what went wrong.
-fn run(master: &[u8], env: &Environment, want: Want, page: &mut dyn FnMut(Raster)) -> Result<(usize, Vec<Warning>)> {
-    let mut warnings = Vec::new();
-    let sk = skeleton(insert::expand(tokens(master)?, env.files, &mut warnings)?)?;
-    let mut ip = Interp::new(env.fonts);
-    ip.warnings = warnings;
-    ip.values = Some(env.values);
-    ip.colors = env.colors;
-    ip.canvas = env.canvas;
-    let medium = env.medium;
-    if let Some(b) = &sk.instructions {
-        // Printing instructions: run for their errors, the results unused.
-        let mut frame = vec![Value::Num(0.0); TOP_FRAME];
-        ip.stack.push(Item::Mark);
-        let _ = ip.run(b, &mut frame);
-        while let Some(i) = ip.stack.pop() {
-            if matches!(i, Item::Mark) {
-                break;
-            }
-        }
-    }
-    let mut pages = Pages { done: 0, want, page };
-    block(&mut ip, &sk.block, vec![Value::Num(0.0); TOP_FRAME], medium, &mut pages)?;
-    Ok((pages.done, ip.warnings))
-}
-
-/// Execute a body on a clean stack with DOSAVEALL, a mark protecting the
-/// stack below; what it leaves is dropped.
-fn protected(ip: &mut Interp, b: &Body, frame: &mut [Value]) -> Result<()> {
-    ip.stack.push(Item::Mark);
-    let r = ip.saved(Save::All, |me| me.run(b, frame));
-    while let Some(i) = ip.stack.pop() {
-        if matches!(i, Item::Mark) {
-            break;
-        }
-    }
-    r
-}
-
-/// The pages made so far, and who takes them.
-struct Pages<'a> {
-    done: usize,
-    want: Want,
-    page: &'a mut dyn FnMut(Raster),
-}
-
-fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages: &mut Pages) -> Result<()> {
-    let mut frame = initial;
-    ip.at = 0;
-    if let Err(e) = protected(ip, &b.preamble, &mut frame) {
-        ip.report(Class::MasterError, e.to_string());
-        if matches!(e, Error::Limit(_)) {
-            return Err(e);
-        }
-    }
-    for n in &b.nodes {
-        if pages.done >= MAX_PAGES {
-            return Err(Error::Limit("pages"));
-        }
-        match n {
-            Node::Block(inner) => block(ip, inner, frame.clone(), medium, pages)?,
-            Node::Page(_) if !pages.want.takes(pages.done + 1) => pages.done += 1,
-            Node::Page(body) => {
-                let k = medium.dpi() / METERS_PER_INCH;
-                ip.at = pages.done + 1;
-                let (w, h) = ((medium.width * k).round() as usize, (medium.height * k).round() as usize);
-                let measuring = pages.want == Want::Bounds;
-                ip.page = Some(if measuring { Raster::measuring() } else { Raster::new(w, h, ip.colors) });
-                let start = ip.st.clone();
-                ip.st.t = Tf { a: k, b: 0.0, c: 0.0, d: 0.0, e: -k, f: h as f64 };
-                ip.st.medium = (medium.width, medium.height);
-                ip.st.field = (0.0, 0.0, medium.width, medium.height);
-                ip.st.clip = if measuring { Clip::NONE } else { Clip::page(w, h) };
-                let mut f = frame.clone();
-                let r = protected(ip, body, &mut f);
-                ip.st = start;
-                if let Some(page) = ip.page.take() {
-                    pages.done += 1;
-                    (pages.page)(page);
-                }
-                match r {
-                    Ok(()) => {}
-                    Err(e @ Error::Limit(_)) => return Err(e),
-                    Err(e) => ip.report(Class::MasterError, e.to_string()),
-                }
-            }
-        }
-    }
-    Ok(())
-}
-
 /// Run a font master's preamble and take the property vector it leaves.
 pub fn font_vector(bytes: &[u8]) -> Result<Rc<Vector>> {
     let sk = parse(bytes)?;
     let lib = FontLibrary::default();
     let mut ip = Interp::new(&lib);
-    let mut frame = vec![Value::Num(0.0); TOP_FRAME];
-    let bodies = std::iter::once(&sk.block.preamble).chain(sk.block.nodes.iter().filter_map(|n| if let Node::Page(b) = n { Some(b) } else { None }));
+    let mut frame = job::top_frame();
+    let bodies = std::iter::once(&sk.block.preamble).chain(sk.block.nodes.iter().filter_map(|n| if let Content::Page(b) = &n.content { Some(b) } else { None }));
     for b in bodies {
         ip.run(b, &mut frame)?;
         if let Some(Item::V(Value::Vec(v))) = ip.stack.last() {

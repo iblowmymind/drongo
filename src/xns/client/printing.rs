@@ -124,9 +124,12 @@ fn read_media(r: &mut Reader, papers: &mut Vec<u16>) -> std::result::Result<(), 
 /// here.
 pub fn print_args(d: &Document) -> Vec<u8> {
     let o = &d.options;
-    let mut n = 1;
+    let mut n = 0;
     let mut options = Writer::default();
-    options.word(3).word(d.copies.clamp(1, 0xffff) as u16);
+    if let Some(copies) = d.copies {
+        n += 1;
+        options.word(3).word(copies.clamp(1, 0xffff) as u16);
+    }
     if !o.recipient.is_empty() {
         n += 1;
         options.word(1).string(&o.recipient);
@@ -149,11 +152,13 @@ pub fn print_args(d: &Document) -> Vec<u8> {
         n += 1;
         options.word(6).word(hint as u16);
     }
-    for (option, asked) in [(8, o.staple), (9, o.two_sided)] {
-        if asked {
-            n += 1;
-            options.word(option).bool(true);
-        }
+    if o.staple {
+        n += 1;
+        options.word(8).bool(true);
+    }
+    if let Some(two_sided) = o.two_sided {
+        n += 1;
+        options.word(9).bool(two_sided);
     }
     let mut w = Writer::default();
     w.word(1);

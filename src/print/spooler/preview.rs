@@ -8,11 +8,11 @@
 //! place and size its document gives it, so it is made to fill the sheet
 //! instead.  A font is shown as a sheet of its characters.
 
-use super::render::{paper, Imaging};
-use super::{selected, Detail, Document, Error, Folder, Spooler, Status, MAX_MASTER};
+use super::render::{request, Imaging};
+use super::{Detail, Document, Error, Folder, Spooler, Status, MAX_MASTER};
 use crate::print::interpress::op::{BEGIN, CONCAT, CONCATT, END, FINDFONT, FSET, LBRACE, MAKEVEC, MODIFYFONT, RBRACE, SCALE, SETFONT, SETXY, SHOW, TRANSLATE};
 use crate::print::interpress::raster::Raster;
-use crate::print::interpress::{self, font, writer::Master, CanvasPixels, Class, Medium, Warning};
+use crate::print::interpress::{self, instructions::About, font, writer::Master, CanvasPixels, Class, Medium, Warning};
 use crate::print::pages::{self, Sheet};
 use crate::print::pdf;
 
@@ -113,18 +113,8 @@ impl Spooler {
         let master = std::fs::read(self.spool_file(d)).map_err(|_| NoPreview::NotKept)?;
         let imaging = Imaging::of(self, &p)?;
         let files = |name: &str| imaging.file(name);
-        let env = imaging.environment(Medium::from(paper(&p, d)), d.options.canvas, &files, &|_, _| None);
-        let Some(range) = d.options.pages else {
-            let (pages, raster, _) = interpress::one_page(&master, &env, page)?;
-            return Ok(Preview { pages, page, png: png(&raster.ok_or(NoPreview::Missing)?) });
-        };
-        // Only the pages asked for print, so only they are counted.
-        let first = usize::from(range.0).max(1);
-        let (all, raster, _) = interpress::one_page(&master, &env, first + page.saturating_sub(1))?;
-        let pages = selected(range, all).len();
-        if page > pages {
-            return Err(NoPreview::Missing);
-        }
+        let env = imaging.environment(Medium::from(p.settings.paper), d.options.canvas, &files, &|_, _| None);
+        let (pages, raster, _) = interpress::print_page(&master, &env, &request(&p, d), page)?;
         Ok(Preview { pages, page, png: png(&raster.ok_or(NoPreview::Missing)?) })
     }
 
@@ -149,6 +139,7 @@ impl Spooler {
             sender: "Sender",
             recipient: "Recipient",
             message: "Message",
+            about: About::default(),
             submitted: today.clone(),
             printed: today,
             printer: p.name.split(':').next().unwrap_or(""),

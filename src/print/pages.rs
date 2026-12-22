@@ -5,7 +5,7 @@
 
 use super::interpress::op::*;
 use super::interpress::writer::Master;
-use super::interpress::{Answer, Asked, Class, Warning};
+use super::interpress::{instructions::About, Answer, Asked, Class, Warning};
 use super::settings::Detail;
 use super::Paper;
 
@@ -48,6 +48,8 @@ pub struct Sheet<'a> {
     pub recipient: &'a str,
     /// What the sender said to go with it.
     pub message: &'a str,
+    /// What the master says of itself.
+    pub about: About,
     pub submitted: String,
     pub printed: String,
     pub printer: &'a str,
@@ -86,6 +88,8 @@ pub fn break_page(s: &Sheet, paper: Paper) -> Vec<u8> {
             format!("Copies: {}", s.copies),
             format!("Pages per copy: {}", s.pages),
         ]);
+        let about = [("Document name", &s.about.name), ("Document creator", &s.about.creator), ("Creation date", &s.about.created), ("Document comment", &s.about.comment)];
+        lines.extend(about.into_iter().filter(|(_, v)| !v.is_empty()).map(|(label, v)| format!("{label}: {v}")));
     }
     page_on(paper, |m| {
         let m = rect(m, 75, 950, 700, 6);
@@ -111,7 +115,11 @@ pub fn value(s: &Sheet, paper: Paper, asked: Asked, name: &str) -> Option<Answer
     let meters = |points: f32| Some(Answer::Number(f64::from(points) / 72.0 * 0.0254));
     match (asked, name) {
         (Asked::Instruction, "breakpagetype") => Some(Answer::Identifier(s.detail.code())),
+        (Asked::Instruction, "docname") if !s.about.name.is_empty() => text(&s.about.name),
         (Asked::Instruction, "jobname" | "docname") => text(s.document),
+        (Asked::Instruction, "doccreator") => text(&s.about.creator),
+        (Asked::Instruction, "doccreationdate") => text(&s.about.created),
+        (Asked::Instruction, "doccomment") => text(&s.about.comment),
         (Asked::Instruction, "jobsender") => text(s.sender),
         (Asked::Instruction, "jobcomment") => text(s.message),
         (Asked::Instruction, _) => None,
@@ -311,7 +319,7 @@ mod tests {
     }
 
     fn sheet<'a>(message: &'a str, warnings: &'a [Warning], detail: Detail) -> Sheet<'a> {
-        Sheet { document: "Memo", sender: "Tom Sawyer", recipient: "Becky Thatcher", message, submitted: "today".into(), printed: "today".into(), printer: "Dover", copies: 2, pages: 3, warnings, detail }
+        Sheet { document: "Memo", sender: "Tom Sawyer", recipient: "Becky Thatcher", message, about: About::default(), submitted: "today".into(), printed: "today".into(), printer: "Dover", copies: 2, pages: 3, warnings, detail }
     }
 
     fn says(m: &[u8], what: &str) -> bool {

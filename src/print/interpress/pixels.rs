@@ -1,7 +1,7 @@
 //! Compressed pixel vectors: the decompression operators of §2.5.3 and the
 //! sequence tokens that stand for them.
 
-use super::{vector, Error, Result, Value, MAX_VECTOR};
+use super::{ccitt, vector, Error, Result, Value, MAX_VECTOR};
 
 /// Name [Xerox, …] FINDDECOMPRESSOR gives an operator for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,13 +12,19 @@ pub enum Decompressor {
     /// PARC's XeroxDecompressImpl and GlobalView's IPXeroxCompressedImpl
     /// read it.
     Compressed,
+    /// CCITT Group 4 facsimile.
+    Ccitt4,
 }
+
+/// Why `[Xerox, adaptive]` finds nothing.
+pub const ADAPTIVE: &str = "a pixel vector in Xerox's adaptive compression, which the printer cannot expand";
 
 impl Decompressor {
     pub fn named(name: &str) -> Option<Self> {
         match name {
             "xerox/packed" => Some(Decompressor::Packed),
             "xerox/compressed" => Some(Decompressor::Compressed),
+            "xerox/ccitt-4" => Some(Decompressor::Ccitt4),
             _ => None,
         }
     }
@@ -28,6 +34,7 @@ impl Decompressor {
         let samples = match self {
             Decompressor::Packed => packed(&words)?,
             Decompressor::Compressed => compressed(&words)?,
+            Decompressor::Ccitt4 => ccitt::expand(&words)?,
         };
         Ok(vector(samples.into_iter().map(|s| Value::Num(f64::from(s))).collect()))
     }

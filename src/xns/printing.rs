@@ -124,13 +124,13 @@ impl Medium {
 struct Request {
     name: String,
     sender: String,
-    copies: u32,
+    copies: Option<u32>,
     options: Options,
     medium: Medium,
 }
 
 fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
-    let mut q = Request { copies: 1, ..Request::default() };
+    let mut q = Request::default();
     let attrs = r.word()?;
     if attrs > 3 {
         return Ok(None);
@@ -156,7 +156,7 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
             }
             1 => q.options.recipient = r.string()?,
             2 => q.options.message = r.string()?,
-            3 => q.copies = u32::from(r.word()?).max(1),
+            3 => q.copies = Some(u32::from(r.word()?).max(1)),
             4 => q.options.pages = Some((r.word()?, r.word()?)),
             // mediumHint: Medium (paper) of Paper (unknown, known size, other size).
             5 => {
@@ -186,7 +186,7 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                 q.options.release_key = (k != 0xffff).then_some(k);
             }
             8 => q.options.staple = r.bool()?,
-            9 => q.options.two_sided = r.bool()?,
+            9 => q.options.two_sided = Some(r.bool()?),
             _ => return Ok(None),
         }
     }

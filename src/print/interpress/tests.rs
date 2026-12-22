@@ -215,7 +215,7 @@ fn a_font_with_encrypted_masks_is_named_as_such_and_falls_back() {
     use op::*;
     let enc = Master::new().op(BEGIN).op(LBRACE).id("characterMasks").seq(seq::ENCRYPTED, b"Xerox/LCE \x01\x02");
     let enc = enc.n(2).op(MAKEVEC).op(RBRACE).op(END).0;
-    assert!(matches!(font_vector(&enc), Err(Error::Encrypted)));
+    assert!(font_vector(&enc).unwrap_err().to_string().contains("encrypted"));
     assert!(font::is_encrypted(&enc));
     let wrapped = crate::pcfa::write(&crate::pcfa::Item { name: b"Optima".to_vec(), file_type: 4499, data: enc.clone(), ..Default::default() }, 3_000_000_000);
     assert!(font::is_encrypted(&wrapped), "as copied from the CD");
@@ -474,6 +474,8 @@ fn what_a_body_stores_in_its_frame_does_not_change_its_callers() {
     for (i, operator) in bodies.into_iter().enumerate() {
         let m = page(|m| {
             let m = operator(m.n(100).n(0).op(FSET)).op(LBRACE).n(10).n(0).op(FSET).op(RBRACE);
+            // IFELSE leaves a value for the next one.
+            let m = if i == 2 { m.op(POP) } else { m };
             m.n(0).n(0).n(0).op(FGET).n(100).op(MASKRECTANGLE)
         });
         assert_eq!(color_at(&printed(Colors::Full, &m), 50, 50), [0; 3], "operator {i}");

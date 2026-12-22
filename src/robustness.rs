@@ -169,6 +169,41 @@ fn inserted(file: &[u8]) {
     for m in [head.op(LBRACE).seq(seq::INSERT_FILE, b"A").op(RBRACE), Master::new().op(BEGIN).op(LBRACE).op(RBRACE).seq(seq::INSERT_MASTER, b"A")] {
         let _ = image(&m.op(END).0, &env, &mut |_| {});
     }
+    for m in [Master::new().op(LBRACE).seq(seq::INSERT_FILE, b"A").op(RBRACE), Master::new().op(LBRACE).seq(seq::CCITT4_PIXEL_VECTOR, &file[..file.len().min(200)]).op(RBRACE)] {
+        let _ = image(&m.op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE).op(RBRACE).op(END).0, &env, &mut |_| {});
+    }
+}
+
+/// A document whose instructions hold anything, for the whole of it and for
+/// a page.
+fn instructed(random: &mut Random) {
+    use crate::print::interpress::{font::FontLibrary, op::*, print, raster::Colors, writer::Master, CanvasPixels, Environment, Medium, Request};
+    use crate::print::Paper;
+    const NAMES: [&str; 18] = [
+        "copySelect", "pageSelect", "media", "mediaSelect", "plex", "onSimplex", "xImageShift", "yImageShift", "copyName", "insertFileMapping", "insertFileUses", "breakPageType", "docName",
+        "contentPageSelect", "contentPlex", "pageMediaSelect", "pageOnSimplex", "contentInsertFileMapping",
+    ];
+    fn value(m: Master, random: &mut Random, depth: u32) -> Master {
+        match random.next() % if depth < 3 { 8 } else { 5 } {
+            0 => m.n(random.next() as i32 % 1_000_000),
+            1 => m.id(["duplex", "simplex", "default", "a4"][random.next() as usize % 4]),
+            2 | 3 => m.n((random.next() % 4) as i32),
+            4 => m.r(i32::MAX, 1),
+            _ => {
+                let n = random.next() % 5;
+                (0..n).fold(m, |m, _| value(m, random, depth + 1)).n(n as i32).op(MAKEVEC)
+            }
+        }
+    }
+    let mut body = |m: Master| {
+        let m = (0..6).fold(m.op(LBRACE), |m, _| value(m.id(NAMES[random.next() as usize % NAMES.len()]), random, 0));
+        m.n(12).op(MAKEVEC).op(RBRACE)
+    };
+    let m = body(Master::new()).op(BEGIN).op(LBRACE).op(RBRACE).op(CONTENTINSTRUCTIONS);
+    let m = body(m).op(LBRACE).op(RBRACE).op(LBRACE).op(RBRACE).op(END);
+    let env = Environment { fonts: &FontLibrary::default(), medium: Medium::LETTER, colors: Colors::Black, canvas: CanvasPixels::AsSent, files: &|_| None, values: &|_, _| None };
+    let small = Paper::other(25.0, 25.0).expect("a size there is");
+    let _ = print(&m.0, &env, &Request::plain(small), &mut |_, _| {});
 }
 
 #[test]
@@ -187,6 +222,7 @@ fn files_from_a_prefix_are_refused_or_read_never_a_panic() {
         let _ = crate::print::interpress::parse(&b);
         let _ = crate::print::interpress::decode_string(&b);
         inserted(&b);
+        instructed(&mut random);
         let _ = crate::mail::format::Heading::decode(&b);
         let _ = crate::mail::format::note_text(&b);
         let _ = crate::mail::old::to_new(&b, "a:b:c", "1", "");

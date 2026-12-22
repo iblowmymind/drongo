@@ -33,7 +33,7 @@ pub const MAX_MASTER: usize = 32 << 20;
 pub const MAX_QUEUE: usize = 500;
 /// The most copies of one document printed (Drongo's bound on one
 /// output; SDS 14's Print Test Pattern takes up to 100).
-const MAX_COPIES: u32 = 100;
+const MAX_COPIES: u32 = super::interpress::job::MAX_COPIES as u32;
 /// How many finished documents' records are kept per printer.
 const HISTORY: i64 = 2000;
 
@@ -146,7 +146,9 @@ pub struct Document {
     pub status: Status,
     pub message: String,
     pub pages: u32,
-    pub copies: u32,
+    /// The copies asked for; what the master itself says when none.  Once
+    /// it is printed, those there are.
+    pub copies: Option<u32>,
     /// When it was completed, aborted or canceled (0 until then).
     pub finished: i64,
     pub options: Options,
@@ -221,10 +223,11 @@ pub struct Options {
     /// What the sender says to go on the banner page (Printing's message;
     /// SDS 14 `NSPrintImpl.Print` makes it the job's comment).
     pub message: String,
-    /// Its copies stapled (only a Target Print Service may), and printed
-    /// on both sides.
+    /// Its copies stapled (only a Target Print Service may).
     pub staple: bool,
-    pub two_sided: bool,
+    /// Printed on both sides, or on one; what the master or the printer says
+    /// when none.
+    pub two_sided: Option<bool>,
     /// The paper asked for (Printing's mediumHint); the printer's default
     /// when none.
     pub paper: Option<Paper>,
@@ -419,15 +422,6 @@ fn switch(by: Option<String>, reason: Option<String>) -> Switch {
         None => Switch::Started,
         Some(by) => Switch::Stopped { by, reason: reason.unwrap_or_default() },
     }
-}
-
-/// The pages a request's pagesToPrint selects of `n`, as indexes: from
-/// the first (0 meaning 1) to the last, counted from 1 (SDS 14
-/// `NSPrintImpl.ConvertPagesToPrintAndAppend` skips first - 1 pages and
-/// prints last - first + 1).
-pub fn selected((first, last): (u16, u16), n: usize) -> std::ops::Range<usize> {
-    let start = (usize::from(first.max(1)) - 1).min(n);
-    start..usize::from(last).clamp(start, n)
 }
 
 impl Spooler {
@@ -708,7 +702,7 @@ impl Spooler {
             status: Status::from_code(r.get(5)?),
             message: r.get(6)?,
             pages: r.get(7)?,
-            copies: r.get(8)?,
+            copies: Some(r.get(8)?).filter(|&n| n > 0),
             finished: r.get(9)?,
             options: Options {
                 pages: match (r.get::<_, i64>(10)?, r.get::<_, i64>(11)?) {
@@ -723,7 +717,11 @@ impl Spooler {
                 },
                 message: r.get(16)?,
                 staple: r.get(17)?,
-                two_sided: r.get(18)?,
+                two_sided: match r.get::<_, i64>(18)? {
+                    1 => Some(true),
+                    2 => Some(false),
+                    _ => None,
+                },
                 paper: Paper::parse(&r.get::<_, String>(19)?),
                 canvas: if r.get(15)? { CanvasPixels::Exchanged } else { CanvasPixels::AsSent },
             },
@@ -750,14 +748,14 @@ impl Spooler {
 
     /// Queue a master; the document's ID.
     pub fn submit(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32) -> Result<i64> {
-        match self.submit_with(printer, master, name, sender, copies, &Options::default())? {
+        match self.submit_with(printer, master, name, sender, Some(copies), &Options::default())? {
             Submitted::Queued(id) => Ok(id),
             Submitted::QueueFull => Err(Error::Io(std::io::Error::other("the queue is full"))),
         }
     }
 
     /// Queue a master with what its request asks of the printing.
-    pub fn submit_with(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32, o: &Options) -> Result<Submitted> {
+    pub fn submit_with(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: Option<u32>, o: &Options) -> Result<Submitted> {
         let queued = self.documents(printer, false)?.len();
         if queued >= MAX_QUEUE {
             self.count(printer, Stat::QueueFailures);
@@ -777,7 +775,7 @@ impl Spooler {
                     name,
                     sender,
                     crate::store::now_unix(),
-                    copies.clamp(1, 999),
+                    copies.map_or(0, |n| n.clamp(1, 999)),
                     o.pages.map_or(0, |p| p.0),
                     o.pages.map_or(0, |p| p.1),
                     o.priority as i64,
@@ -787,7 +785,11 @@ impl Spooler {
                     o.canvas == CanvasPixels::Exchanged,
                     o.message,
                     o.staple,
-                    o.two_sided,
+                    match o.two_sided {
+                        None => 0,
+                        Some(true) => 1,
+                        Some(false) => 2,
+                    },
                     o.paper.map_or(String::new(), |p| p.code())
                 ],
             )?;

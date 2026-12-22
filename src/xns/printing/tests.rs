@@ -29,7 +29,7 @@ fn print_queues_the_master_and_its_request_status_says_pending() {
     let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
     assert_eq!(id.len(), 10);
     let queued = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap();
-    assert_eq!((queued[0].name.as_str(), queued[0].copies), ("Memo", 2));
+    assert_eq!((queued[0].name.as_str(), queued[0].copies), ("Memo", Some(2)));
     let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
     // [status pending, statusMessage "Service Status: started.  "].
     let text = "Service Status: started.  ";
@@ -188,10 +188,10 @@ fn a_document_sent_on_to_a_target_keeps_what_its_request_asked() {
     let mut r = Reader::new(&args);
     r.bulk().unwrap();
     let q = read_request(&mut r).unwrap().unwrap();
-    assert_eq!((q.name.as_str(), q.sender.as_str(), q.copies), ("Memo", "Tom Sawyer", 4));
+    assert_eq!((q.name.as_str(), q.sender.as_str(), q.copies), ("Memo", "Tom Sawyer", Some(4)));
     assert_eq!(q.options, d.options);
     let o = q.options;
-    assert_eq!((o.recipient.as_str(), o.message.as_str(), o.pages, o.priority, o.staple, o.two_sided), ("Becky Thatcher", "Read this first", Some((2, 5)), Priority::High, true, true));
+    assert_eq!((o.recipient.as_str(), o.message.as_str(), o.pages, o.priority, o.staple, o.two_sided), ("Becky Thatcher", "Read this first", Some((2, 5)), Priority::High, true, Some(true)));
 }
 
 #[test]

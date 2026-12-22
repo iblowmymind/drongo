@@ -7,7 +7,7 @@
 //! master coordinates at the current position.
 
 use super::printer_font::PrinterFont;
-use super::{font_vector, master, prop, seq, tokens, Interp, Result, Save, Tf, Tok, Value, Vector};
+use super::{font_vector, master, prop, seq, tokens, Class, Interp, Result, Save, Tf, Tok, Value, Vector};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -33,6 +33,9 @@ pub enum Face {
     /// Character operators and metrics from a font description, and how
     /// the codes a master shows become the font's codes.
     Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, t: Tf, substitute: Option<i64>, map: CodeMap },
+    /// Character operators that move the position themselves, a font as
+    /// Interpress 2.1 has it (XSIS 048404 §4.9.1).
+    Operators(Rc<Vector>),
     /// A built-in stroke face.
     Stroke(Builtin),
     /// A printer font's bitmaps, the size nearest the one shown, and how
@@ -44,8 +47,9 @@ impl Face {
     /// A face from a font description (a property vector).
     pub fn from_vector(fd: Rc<Vector>) -> Face {
         let get = |n: &str| prop(&fd, &Value::Id(n.into()));
-        let masks = match get("charactermasks") {
-            Some(Value::Vec(v)) => Rc::new(Codes::new(v, |x| matches!(x, Value::Op(_)))),
+        let masks = match (get("charactermasks"), get("operators")) {
+            (Some(Value::Vec(v)), _) => Rc::new(Codes::new(v, |x| matches!(x, Value::Op(_)))),
+            (_, Some(Value::Vec(v))) => return Face::Operators(v),
             _ => return Face::Empty,
         };
         let metrics = match get("charactermetrics") {
@@ -82,6 +86,7 @@ impl Face {
         match self {
             Face::Masks { masks, metrics, t, substitute, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), t: *t, substitute: *substitute, map },
             Face::Empty => Face::Empty,
+            Face::Operators(v) => Face::Operators(v.clone()),
             Face::Stroke(b) => Face::Stroke(*b),
             Face::Printer { font, .. } => Face::Printer { font: font.clone(), map },
         }
@@ -96,10 +101,18 @@ impl Face {
         let at = Tf { c: me.st.cpx.round(), f: me.st.cpy.round(), ..me.st.t };
         let (to_master, metrics) = match self {
             Face::Empty => return Ok(()),
+            Face::Operators(v) => {
+                let Some(Value::Op(op)) = usize::try_from(c - v.lower).ok().and_then(|i| v.items.get(i)) else { return missing(me) };
+                me.st.t = f.m.then(&at);
+                return me.call(op, Save::None);
+            }
             Face::Masks { masks, metrics, t, substitute, map } => {
                 let c = map.code(c);
-                let missing = metrics.as_ref().is_some_and(|m| m.get(c).is_none());
-                let c = substitute.filter(|_| missing).unwrap_or(c);
+                let unknown = metrics.as_ref().is_some_and(|m| m.get(c).is_none());
+                let c = substitute.filter(|_| unknown).unwrap_or(c);
+                if masks.get(c).is_none() && metrics.as_ref().is_none_or(|m| m.get(c).is_none()) {
+                    return missing(me);
+                }
                 let to_master = t.then(&f.m);
                 if let Some(Value::Op(op)) = masks.get(c).cloned() {
                     me.st.t = to_master.then(&at);
@@ -111,7 +124,7 @@ impl Face {
                 let to_device = f.m.then(&at);
                 let em = (to_device.a * to_device.e - to_device.b * to_device.d).abs().sqrt();
                 let glyph = u16::try_from(map.code(c)).ok().and_then(|c| font.glyph(c, em));
-                let Some((g, font_em)) = glyph else { return Ok(()) };
+                let Some((g, font_em)) = glyph else { return missing(me) };
                 if let Some(pa) = g.pixel_array(font_em) {
                     me.st.t = to_device;
                     me.mask_pixel(&pa);
@@ -120,7 +133,7 @@ impl Face {
             }
             Face::Stroke(b) => {
                 let Some(g) = u8::try_from(c).ok().and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) else {
-                    return Ok(());
+                    return missing(me);
                 };
                 me.st.t = f.m.then(&at);
                 me.st.stroke_width = b.weight();
@@ -143,6 +156,12 @@ impl Face {
         }
         Ok(())
     }
+}
+
+/// A character its font has not got leaves nothing, and no space.
+fn missing(me: &mut Interp) -> Result<()> {
+    me.report(Class::AppearanceWarning, "characters that a font has not got are left out".into());
+    Ok(())
 }
 
 /// A font description's characters by code: a vector indexed by code
@@ -210,19 +229,22 @@ impl Metrics {
     /// default if it is not there.
     fn of(metrics: Option<&Codes>, c: i64) -> Metrics {
         let m = metrics.and_then(|m| m.get(c));
-        let num = |n: &str| match m {
+        let get = |n: &str| match m {
             Some(Value::Vec(m)) => match prop(m, &Value::Id(n.into())) {
-                Some(Value::Num(x)) => x,
-                _ => 0.0,
+                Some(Value::Num(x)) => Some(x),
+                _ => None,
             },
-            _ => 0.0,
+            _ => None,
         };
+        let num = |n: &str| get(n).unwrap_or(0.0);
+        // Interpress 2.1 has other names and other numbers for the same.
+        let old = get("widthx").or(get("widthy")).is_some();
         Metrics {
-            escapement: (num("escapementx"), num("escapementy")),
+            escapement: if old { (num("widthx"), num("widthy")) } else { (num("escapementx"), num("escapementy")) },
             amplified: num("amplified") != 0.0,
-            correction: match num("correction") as i64 {
-                0 => Correction::Mask,
-                1 => Correction::Space,
+            correction: match (old, num("correction") as i64) {
+                (false, 0) | (true, 2) => Correction::Mask,
+                (_, 1) => Correction::Space,
                 _ => Correction::None,
             },
         }
@@ -602,6 +624,7 @@ pub fn is_encrypted(file: &[u8]) -> bool {
 pub fn characters(file: &[u8]) -> Option<Vec<u16>> {
     match Face::installed(&Rc::from(file))? {
         Face::Masks { masks, .. } => Some(masks.codes().into_iter().filter(|c| matches!(masks.get(*c), Some(Value::Op(_)))).filter_map(|c| u16::try_from(c).ok()).collect()),
+        Face::Operators(v) => Some((v.lower..).zip(&v.items).filter(|(_, x)| matches!(x, Value::Op(_))).filter_map(|(c, _)| u16::try_from(c).ok()).collect()),
         Face::Printer { font, .. } => Some(font.codes()),
         Face::Empty | Face::Stroke(_) => None,
     }

@@ -121,7 +121,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     assert_eq!(fps.spool.document(id).unwrap().unwrap().message, "Forwarded.");
     let there = target.spool.documents(&target.name(), false).unwrap();
     assert_eq!(there.len(), 1, "{there:?}");
-    assert_eq!((there[0].name.as_str(), there[0].sender.as_str(), there[0].copies), ("Quarterly Plan", "Ada", 2));
+    assert_eq!((there[0].name.as_str(), there[0].sender.as_str(), there[0].copies), ("Quarterly Plan", "Ada", Some(2)));
     let out = session(&fps, "print\rquery target print service\r");
     assert!(out.contains("Network address: 0-001.2-852-126-763.0\nSpooler: available\nFormatter: disabled\nPrinter: disabled\nPaper size = A4\n"), "{out}");
 }
@@ -173,7 +173,7 @@ fn a_test_pattern_prints_up_to_a_hundred_copies() {
     assert!(out.contains("Number out of range"), "{out}");
     assert!(out.contains("sent to the printer."), "{out}");
     let docs = srv.spool.documents(&srv.name(), true).unwrap();
-    assert!(docs.iter().any(|d| d.sender == "Test Pattern" && d.copies == 100), "{docs:?}");
+    assert!(docs.iter().any(|d| d.sender == "Test Pattern" && d.copies == Some(100)), "{docs:?}");
 }
 
 fn description(srv: &Server, name: &str) -> Option<String> {

@@ -81,7 +81,7 @@ pub fn jobs(c: &Call) -> Answer {
     let docs = c.server.spool.documents(&c.name("printer")?.to_string(), c.flag("done")?.unwrap_or(false)).map_err(fail)?;
     Ok(docs
         .iter()
-        .map(|d| json!({"id": d.id, "name": d.name, "sender": d.sender, "submitted": d.submitted, "status": d.status.text(), "message": d.message, "pages": d.pages, "copies": d.copies, "priority": d.options.priority.text()}))
+        .map(|d| json!({"id": d.id, "name": d.name, "sender": d.sender, "submitted": d.submitted, "status": d.status.text(), "message": d.message, "pages": d.pages, "copies": d.copies.unwrap_or(1), "priority": d.options.priority.text()}))
         .collect())
 }
 
