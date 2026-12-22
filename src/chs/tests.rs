@@ -105,6 +105,20 @@ fn an_item_keeps_the_bytes_of_a_name_with_accented_letters() {
 }
 
 #[test]
+fn a_name_is_found_in_either_case_of_the_letters_ascii_lacks() {
+    let d = db();
+    let (capital, little) = (n("\u{e9}rsted"), n("\u{f9}rsted"));
+    d.create_object(&capital).unwrap();
+    assert_eq!(d.lookup(&little).unwrap(), capital);
+    assert!(d.create_object(&little).is_err(), "it is the same name");
+    d.set_acl(&Scope::Domain("Drongo".into(), "Dev".into()), AccessList::Administrators, &capital, true).unwrap();
+    assert!(d.administers(&little, "Drongo", "Dev"));
+    // An accent is not another accent's capital.
+    d.create_object(&n("\u{c2}ecole")).unwrap();
+    assert!(d.lookup(&n("\u{e2}ecole")).is_err());
+}
+
+#[test]
 fn genesis_lasts_until_someone_administers_a_domain() {
     let d = db();
     let tom = n("Tom Sawyer");

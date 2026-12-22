@@ -4,9 +4,10 @@
 //! object or property one side lacks is copied to it; one both have but
 //! with different values is counted and left as it is.
 
-use super::{Database, Name};
+use super::{small, Database, Name};
 use crate::xns::client::clearinghouse::Remote;
 use crate::xns::client::Error;
+use crate::xns::xchar::equivalent;
 
 /// What a comparison did.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -50,7 +51,7 @@ fn remote_value(r: &mut Remote, n: &Name, prop: u32) -> Result<Option<Value>, Er
 }
 
 fn key(n: &Name) -> (String, String, String) {
-    (n.organization.to_ascii_lowercase(), n.domain.to_ascii_lowercase(), n.object.to_ascii_lowercase())
+    (small(&n.organization), small(&n.domain), small(&n.object))
 }
 
 /// Reconcile every domain both Clearinghouses serve.
@@ -58,7 +59,7 @@ pub fn compare(db: &Database, r: &mut Remote) -> Result<Outcome, Error> {
     let mut out = Outcome::default();
     let mine = db.all_domains().unwrap_or_default();
     for (org, domain) in r.domains_served()? {
-        if !mine.iter().any(|(o, d)| o.eq_ignore_ascii_case(&org) && d.eq_ignore_ascii_case(&domain)) {
+        if !mine.iter().any(|(o, d)| equivalent(o, &org) && equivalent(d, &domain)) {
             continue;
         }
         out.domains += 1;
@@ -66,14 +67,14 @@ pub fn compare(db: &Database, r: &mut Remote) -> Result<Outcome, Error> {
         let ours = db.list_objects(&Name::new("*", &domain, &org), 0).unwrap_or_default();
         let mut all: Vec<String> = theirs.clone();
         for o in &ours {
-            if !all.iter().any(|t| t.eq_ignore_ascii_case(o)) {
+            if !all.iter().any(|t| equivalent(t, o)) {
                 all.push(o.clone());
             }
         }
         for object in all {
             let n = Name::new(&object, &domain, &org);
-            let here = ours.iter().any(|o| o.eq_ignore_ascii_case(&object));
-            let there = theirs.iter().any(|o| o.eq_ignore_ascii_case(&object));
+            let here = ours.iter().any(|o| equivalent(o, &object));
+            let there = theirs.iter().any(|o| equivalent(o, &object));
             if !here && db.create_object(&n).is_ok() {
                 out.pulled += 1;
             }

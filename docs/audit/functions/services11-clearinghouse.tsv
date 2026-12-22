@@ -1,7 +1,7 @@
 # function	copies	status	note
-CHSAnnouncer.0	CHSAnnouncer	todo	module n/a: one procedure that calls CHSControl to announce the Clearinghouse Service to the Services Executive (Drongo: catalog)
-ClearinghouseSDF.0	ClearinghouseSDF	todo	module read: service description: "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub, ESRConfig, messages ClearinghouseService.messages and EventRecipients.database (Drongo: catalog, esr)
-ClearinghouseSDF.1	ClearinghouseSDF	todo	module read: service description: "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub, ESRConfig, messages ClearinghouseService.messages and EventRecipients.database (Drongo: catalog, esr)
+CHSAnnouncer.0	CHSAnnouncer	match	Announces the Clearinghouse Service to the Executive, which can start and stop it: Service::Clearinghouse in the catalog
+ClearinghouseSDF.0	ClearinghouseSDF	match	Service description, "Clearinghouse Service" with its configurations and files: catalog has the name
+ClearinghouseSDF.1	ClearinghouseSDF	glue	Empty second procedure of the description
 ChSvcTop.28	DistSvcConfig	match	Add External Communication Service is property 10006, the one src/exec/chs.rs COMMANDS gives that command
 ChSvcTop.15	DistSvcConfig	match	Add File Service is property 10000, the one src/exec/chs.rs COMMANDS gives that command
 ChSvcTop.9	DistSvcConfig	match	Add Gateway Service is property 10009, the one src/exec/chs.rs COMMANDS gives that command
@@ -415,45 +415,45 @@ ChSvcShowHostsAndPorts.12	DistSvcConfig	glue	Frees the port's items
 ChSvcShowHostsAndPorts.6	DistSvcConfig	match	Unassigned to Phototypesetter, SDS 14 adds "820 Emulation": CLIENTS
 ChSvcShowHostsAndPorts.1	DistSvcConfig	match	19 speeds from 50 to 57600 bps: SPEEDS of ecs.rs
 ChSvcShowHostsAndPorts.3	DistSvcConfig	fixed	Property 60 if the host has it, else 20002 or 20003 for IBM and Siemens; Drongo read only the family's own: show_host, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-CHConvertSupport1.11	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.13	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.10	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.12	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.2	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.1	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.3	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.9	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.6	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.4	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.7	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.5	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.8	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport1.0	DistSvcConfig	todo	module n/a: converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
-CHConvertSupport2.6	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.19	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.20	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.4	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.8	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.23	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.17	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.21	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.22	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.2	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.5	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.3	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.16	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.1	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.10	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.12	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.9	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.7	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.13	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.11	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.14	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.18	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.15	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.24	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
-CHConvertSupport2.0	DistSvcConfig	todo	module n/a: the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
+CHConvertSupport1.11	DistSvcConfig	differs	Fetches objects of a domain from another server in the newer form, for conversion; nobody in DistSvcConfig calls it; Drongo has one copy of a domain, in SQLite
+CHConvertSupport1.13	DistSvcConfig	glue	Hands the arriving stream to CHConvertSupport2's reader of the newer form
+CHConvertSupport1.10	DistSvcConfig	differs	Fetches one object's entry from another server in the older form; nobody in DistSvcConfig calls it; Drongo has one copy of a domain, in SQLite
+CHConvertSupport1.12	DistSvcConfig	glue	Reads the arriving words of the older form, growing the block for them
+CHConvertSupport1.2	DistSvcConfig	differs	Takes an arriving object if its time stamp is newer than the one here: a Clearinghouse beside others does, Drongo stands alone
+CHConvertSupport1.1	DistSvcConfig	differs	Reads an old entry's head, mark 32095, its kind, times and number of parts: no such files are read by Drongo
+CHConvertSupport1.3	DistSvcConfig	differs	Looks at that head and goes back to its start: only wanted while converting
+CHConvertSupport1.9	DistSvcConfig	differs	Every old entry of a stored object given to a procedure: only wanted while converting
+CHConvertSupport1.6	DistSvcConfig	differs	Goes through the old entries of one stream, one after the other, until told to stop
+CHConvertSupport1.4	DistSvcConfig	differs	Skips old entries until the one with a given time or a later one
+CHConvertSupport1.7	DistSvcConfig	differs	Reads an old name update, mark 32096, and puts the name into this server's tables
+CHConvertSupport1.5	DistSvcConfig	differs	The same with fresh strings, the object freed after it
+CHConvertSupport1.8	DistSvcConfig	differs	Whether an old object's mark, 32096 or 32097, is the kind wanted, else propertyType wrong (21)
+CHConvertSupport1.0	DistSvcConfig	glue	Module start
+CHConvertSupport2.6	DistSvcConfig	differs	Finds the old object of a name, or makes an answer that there is none; Drongo has one copy of a domain, in SQLite
+CHConvertSupport2.19	DistSvcConfig	glue	Copies the result of that search for the caller
+CHConvertSupport2.20	DistSvcConfig	glue	Fills an answer for an object that is there, with its reader
+CHConvertSupport2.4	DistSvcConfig	glue	Always answers noSuchObject's internal 2
+CHConvertSupport2.8	DistSvcConfig	differs	Looks a name up in the old store and takes each entry that fits
+CHConvertSupport2.23	DistSvcConfig	differs	One entry of that lookup, given on when alias and object are as wanted
+CHConvertSupport2.17	DistSvcConfig	differs	Writes a converted object in place of the old one, or as a new one
+CHConvertSupport2.21	DistSvcConfig	glue	Keeps the place of the object found
+CHConvertSupport2.22	DistSvcConfig	differs	Counts the old entries kept, puts the last one's time on the object
+CHConvertSupport2.2	DistSvcConfig	glue	Reads one string of a stream into given room, or says it is too short
+CHConvertSupport2.5	DistSvcConfig	glue	Words a name takes in the old form
+CHConvertSupport2.3	DistSvcConfig	glue	Reads three strings of a name, with more room when it is short
+CHConvertSupport2.16	DistSvcConfig	glue	Skips an entry by its length
+CHConvertSupport2.1	DistSvcConfig	glue	Reads an entry's mark and length and stops at a mark not expected
+CHConvertSupport2.10	DistSvcConfig	glue	Whether another entry follows
+CHConvertSupport2.12	DistSvcConfig	glue	Looks at the next entry's mark and goes back
+CHConvertSupport2.9	DistSvcConfig	differs	Reads an old entry's times, mark 32094, and the name after them
+CHConvertSupport2.7	DistSvcConfig	glue	Reads an entry's six words of time and server
+CHConvertSupport2.13	DistSvcConfig	differs	Reads a list of names in the old form, marks 32097 to 32099, each given on
+CHConvertSupport2.11	DistSvcConfig	glue	Reads a length of two words
+CHConvertSupport2.14	DistSvcConfig	differs	Order of two old time stamps, by time, then server, then number: Drongo has no time stamps
+CHConvertSupport2.18	DistSvcConfig	glue	First entry's times, as an answer to entry 15's question
+CHConvertSupport2.15	DistSvcConfig	differs	Whether an old object has any entry at all, with the first one's times
+CHConvertSupport2.24	DistSvcConfig	glue	Stops at the first entry
+CHConvertSupport2.0	DistSvcConfig	glue	Module start
 CHEntryConvertImpl.2	DistSvcConfig	differs	Goes through a whole old database at the first start of Services 10 and renames its properties; Drongo opens no Xerox database
 CHEntryConvertImpl.6	DistSvcConfig	differs	One object of that database: adds the new properties, takes the old away, puts it under its new name; not needed without such a database
 CHEntryConvertImpl.7	DistSvcConfig	differs	Adds one new property, waiting while the domain is full, for that conversion only
@@ -472,16 +472,16 @@ CHEntryConvertImpl.1	DistSvcConfig	match	The fourteen old numbers and their new 
 CHEntryConvertImpl.3	DistSvcConfig	match	Reads the new properties and builds the old record: xns/clearinghouse.rs old_value; a missing address or data property leaves zeros, tests an_old_service_property_number_... to an_old_interface_unit_...
 CHEntryConvertImpl.17	DistSvcConfig	glue	Frees the up to five values read for one old record
 CHEntryConvertImpl.0	DistSvcConfig	glue	Module start, takes the heap of CHReader
-CHDBRestart.6	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.7	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.8	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.9	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.1	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.4	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.2	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.3	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.5	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.0	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
+CHDBRestart.6	DistSvcConfig	differs	Checks the version, goes through every stored object, sorts them by name, then compacts; Drongo opens chs/config.db and SQLite replays its log
+CHDBRestart.7	DistSvcConfig	differs	Puts each served domain and its organization into the sort: Drongo's domains table has them
+CHDBRestart.8	DistSvcConfig	differs	Drops an object that is dead, invalid or older than another of its name; objects has one row to a name (UNIQUE organization, domain, name)
+CHDBRestart.9	DistSvcConfig	glue	Frees the reader and the name of one object
+CHDBRestart.1	DistSvcConfig	differs	Log line about a deadObject, duplicate, invalidObject or unknown one dropped; nothing is dropped
+CHDBRestart.4	DistSvcConfig	differs	Newer of two objects by time stamp, then by transaction; no two of a name in Drongo
+CHDBRestart.2	DistSvcConfig	match	A database of a later version is refused, "Software downgrade attempt", one of an earlier one brought up: prefix::Db::open and Error::Newer
+CHDBRestart.3	DistSvcConfig	differs	Transaction numbers compared modulo 65536; SQLite numbers its own
+CHDBRestart.5	DistSvcConfig	differs	Shows the database's version, major and minor, among the server's controls: Drongo has it in the meta table alone
+CHDBRestart.0	DistSvcConfig	glue	Makes the sorting heap
 StubStarter.0	DistSvcConfig	glue	Starts the Courier stubs of the Clearinghouse
 CHADC.9	DistSvcConfig	differs	As AddItemProperty but takes properties 1 and 2 too, which the Clearinghouse itself uses for aliases; Drongo refuses them, having its own table of aliases
 CHADC.22	DistSvcConfig	match	Adds the group unless there are 250 properties; add_group
@@ -1042,22 +1042,22 @@ OldCHEntriesImpl.14	DistSvcConfig	match	Index, string, flag, two names, three st
 OldCHEntriesImpl.16	DistSvcConfig	match	Number 17, address and description: first arm of old_value
 OldCHEntriesImpl.21	DistSvcConfig	match	Picks the layout by property number; the match on prop in old_value does
 OldCHEntriesImpl.0	DistSvcConfig	glue	Empty module start
-XNameImpl.9	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.2	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.5	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.1	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.3	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.4	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.6	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.7	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.8	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.10	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XNameImpl.0	DistSvcConfig	todo	module read: three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
-XPatternsImpl.1	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.4	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.3	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.2	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.0	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
+XNameImpl.9	DistSvcConfig	match	Appends each part of one name to another's, 255 set 0 between: Name's clone in chs/mod.rs
+XNameImpl.2	DistSvcConfig	glue	New name with copies of three given parts
+XNameImpl.5	DistSvcConfig	glue	A name's parts by reference
+XNameImpl.1	DistSvcConfig	fixed	Same name if all three parts are the same without regard to case, over the whole Xerox alphabet; Drongo folded ASCII alone: Name::same, test a_name_is_found_in_either_case_of_the_letters_ascii_lacks
+XNameImpl.3	DistSvcConfig	match	From an NSString name to an XString one: Name::read takes the bytes as they are
+XNameImpl.4	DistSvcConfig	match	From an XString name to an NSString one, first way: Name::write
+XNameImpl.6	DistSvcConfig	match	From an XString name to an NSString one, second way, same body: Name::write
+XNameImpl.7	DistSvcConfig	match	Room for parts of 20, 20 and 40 characters: MAX_ORGANIZATION and its two neighbours, checked in new_part
+XNameImpl.8	DistSvcConfig	glue	Empties the three parts
+XNameImpl.10	DistSvcConfig	glue	Frees the three parts
+XNameImpl.0	DistSvcConfig	glue	Module start
+XPatternsImpl.1	DistSvcConfig	match	Starts the matching of one pattern and one string: xchar::matches
+XPatternsImpl.4	DistSvcConfig	match	Star takes any run, tried again one further, here without the rule about accents: xchar::matches keeps PatternsImpl's stricter rule
+XPatternsImpl.3	DistSvcConfig	fixed	Next character, made small unless case matters; Drongo took accent codes for capitals: xchar::folded, test a_star_does_not_part_an_accent_from_its_letter
+XPatternsImpl.2	DistSvcConfig	match	A name matches when object, domain and organization do: chs::covers
+XPatternsImpl.0	DistSvcConfig	glue	Module start
 CHPolicyImpl.2	DistSvcConfig	glue	Readers and writer lock, taken
 CHPolicyImpl.1	DistSvcConfig	glue	Lock given back
 CHPolicyImpl.15	DistSvcConfig	differs	Counts an operation in, refuses it as not allowed, too busy or too many for one user; the only place where a Clearinghouse says tooBusy, Drongo never does
@@ -1421,25 +1421,25 @@ MCHBitmapImpl.3	DistSvcConfig	todo	module n/a: volume page bitmap
 MCHBitmapImpl.4	DistSvcConfig	todo	module n/a: volume page bitmap
 MCHBitmapImpl.6	DistSvcConfig	todo	module n/a: volume page bitmap
 MCHBitmapImpl.0	DistSvcConfig	todo	module n/a: volume page bitmap
-HeapStringImpl.10	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.13	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.12	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.9	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.11	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.2	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.6	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.1	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.3	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.4	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.5	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.0	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.8	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-HeapStringImpl.7	DistSvcConfig	todo	module n/a: strings kept in the virtual-memory heap
-PatternsImpl.5	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.1	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.3	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.4	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.2	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.7	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.6	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
-PatternsImpl.0	DistSvcConfig	todo	module read: * matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
+HeapStringImpl.10	DistSvcConfig	glue	Appends a number to a heap string, made if there is none
+HeapStringImpl.13	DistSvcConfig	glue	Appends a long number in a base
+HeapStringImpl.12	DistSvcConfig	glue	Appends a number in a base
+HeapStringImpl.9	DistSvcConfig	glue	Appends a long decimal number
+HeapStringImpl.11	DistSvcConfig	glue	Appends an octal number
+HeapStringImpl.2	DistSvcConfig	glue	Appends a piece of a string and grows the target
+HeapStringImpl.6	DistSvcConfig	glue	Appends a string and grows the target
+HeapStringImpl.1	DistSvcConfig	glue	Grows a string by so many bytes
+HeapStringImpl.3	DistSvcConfig	glue	Appends one character
+HeapStringImpl.4	DistSvcConfig	glue	Appends a date and time as text
+HeapStringImpl.5	DistSvcConfig	glue	Appends a name with colons between its parts
+HeapStringImpl.0	DistSvcConfig	glue	Takes the page cache's heap
+HeapStringImpl.8	DistSvcConfig	glue	Reads a long number from a string
+HeapStringImpl.7	DistSvcConfig	glue	Reads a number from a string
+PatternsImpl.5	DistSvcConfig	match	One star alone matches at once, else the string is unpacked first: xchar::matches does the unpacking always
+PatternsImpl.1	DistSvcConfig	fixed	A star's run does not end between an accent and its letter (set 0 301B to 317B, set 53B 300B to 337B); Drongo let it: xchar::matches, test a_star_does_not_part_an_accent_from_its_letter
+PatternsImpl.3	DistSvcConfig	glue	Same for an unpacked pattern, giving also the first letter as a key into the object directory
+PatternsImpl.4	DistSvcConfig	fixed	Copy of entry 1 for a pattern already unpacked, same accent rule: is_accent in xchar.rs, test a_star_does_not_part_an_accent_from_its_letter
+PatternsImpl.2	DistSvcConfig	glue	Unpacks a string, gives its first character that is no accent and matches it
+PatternsImpl.7	DistSvcConfig	match	Object, domain, organization in that order, each by entry 2: covers
+PatternsImpl.6	DistSvcConfig	match	Same three by entry 3: covers as well
+PatternsImpl.0	DistSvcConfig	glue	Module start

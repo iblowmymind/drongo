@@ -85,17 +85,17 @@ CHEntryConvertImpl.CHEntryConvertImpl	sds14,sds12~	glue	Module start, takes the 
 CHEntryConvertImpl.OldToNewPropertyID	sds14	match	The fourteen old numbers and their new ones (10 to 10000, 11 to 10001, 14 to 10003, 30 to 31 and so on): chs/mod.rs property::renumbered, all fourteen checked
 CHEntryConvertImpl.LookupOldValueProperty	sds14	match	Reads the new properties and builds the old record: xns/clearinghouse.rs old_value; a missing address or data property leaves zeros, tests an_old_service_property_number_... to an_old_interface_unit_...
 CHEntryConvertImpl.FreeRightHandSides	sds14,sds12~	glue	Frees the up to five values read for one old record
-CHDBRestart.CHDBRestart	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.RestartCHDB	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.EachDomainThatIsServedHere	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.EachObject	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.Cleanup	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.CheckDbVersion	sds14	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.FirstMoreRecent	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.FirstTIDMoreRecent	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.LogDeletion	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-CHDBRestart.RegisterControls	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
-StubStarter.StubStarter	sds14,sds12~	differs	starts the client stub inside the server's program; Drongo calls its own database
+CHDBRestart.CHDBRestart	sds14,sds12~	glue	Makes the sorting heap
+CHDBRestart.RestartCHDB	sds14,sds12~	differs	Checks the version, goes through every stored object, sorts them by name, then compacts; Drongo opens chs/config.db and SQLite replays its log
+CHDBRestart.EachDomainThatIsServedHere	sds14,sds12~	differs	Puts each served domain and its organization into the sort: Drongo's domains table has them
+CHDBRestart.EachObject	sds14,sds12~	differs	Drops an object that is dead, invalid or older than another of its name; objects has one row to a name (UNIQUE organization, domain, name)
+CHDBRestart.Cleanup	sds14,sds12~	glue	Frees the reader and the name of one object
+CHDBRestart.CheckDbVersion	sds14	match	A database of a later version is refused, "Software downgrade attempt", one of an earlier one brought up: prefix::Db::open and Error::Newer
+CHDBRestart.FirstMoreRecent	sds14,sds12~	differs	Newer of two objects by time stamp, then by transaction; no two of a name in Drongo
+CHDBRestart.FirstTIDMoreRecent	sds14,sds12~	differs	Transaction numbers compared modulo 65536; SQLite numbers its own
+CHDBRestart.LogDeletion	sds14,sds12~	differs	Log line about a deadObject, duplicate, invalidObject or unknown one dropped; nothing is dropped
+CHDBRestart.RegisterControls	sds14,sds12~	differs	Shows the database's version, major and minor, among the server's controls: Drongo has it in the meta table alone
+StubStarter.StubStarter	sds14,sds12~	glue	Starts the Courier stubs
 CHADC.CHADC	sds14,sds12~	glue	Module start: logging switch and the Clearinghouse's zone
 CHADC.IsPropertyAlreadyThere	sds14,sds12~	match	Whether a property number is among those listed; check_new_property's SELECT 1
 CHADC.AddName	sds14,sds12~	match	CreateObject: legal name, no * and not empty (13), noChange if it names anything, then rights in its domain; Database::creatable, then admin
@@ -547,30 +547,30 @@ CHObjectHandlerGroups.DeliverFixedMembers	sds14	glue	Gives the members of the re
 CHObjectHandlerGroups.Elements#2	sds14	glue	One member, its stamp put back to now if it lies in the future
 CHObjectHandlerGroups.Domains#2	sds14	glue	Keeps the domain for the members that follow
 CHObjectHandlerGroups.Orgs#2	sds14	glue	Keeps the organization for the members that follow
-CHProfileImpl.CHProfileImpl	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.Open	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.Close	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.Delete	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetServiceName	sds14	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetName	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetServiceDesc	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetDesc	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetDatabaseSize	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetCHSName	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetName#2	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetExpunging	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetDatabaseHealthy	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.GetDbSizeChanged	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.FreeServiceName	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.FreeServiceDesc	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.FreeCHSName	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetServiceName	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetServiceDesc	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetDatabaseSize	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetCHSName	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetExpunging	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetDatabaseHealthy	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHProfileImpl.SetDbSizeChanged	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
+CHProfileImpl.CHProfileImpl	sds14,sds12~	glue	Makes the option names' strings
+CHProfileImpl.Open	sds14,sds12~	differs	Opens the service's profile file; Drongo's settings are rows of config.db
+CHProfileImpl.Close	sds14,sds12~	glue	Closes that file
+CHProfileImpl.Delete	sds14,sds12~	glue	Deletes that file
+CHProfileImpl.GetServiceName	sds14	differs	Name of the Clearinghouse Service from its profile, else none: Drongo's Clearinghouse goes by the server's name
+CHProfileImpl.GetName	sds14,sds12~	glue	Copies the name read
+CHProfileImpl.GetServiceDesc	sds14,sds12~	differs	Description from the profile: Drongo takes the Server Description
+CHProfileImpl.GetDesc	sds14,sds12~	glue	Copies the description read
+CHProfileImpl.GetDatabaseSize	sds14,sds12~	differs	Pages the database may take; Drongo's grows with the disk
+CHProfileImpl.GetCHSName	sds14,sds12~	differs	This server's name in CHServers: Drongo has no CHServers entry of its own
+CHProfileImpl.GetName#2	sds14,sds12~	glue	Copies that server name
+CHProfileImpl.GetExpunging	sds14,sds12~	differs	Whether an expunge was cut off and must go on; Drongo has no expunge
+CHProfileImpl.GetDatabaseHealthy	sds14,sds12~	differs	Whether the database was left in order; SQLite finds out by its log
+CHProfileImpl.GetDbSizeChanged	sds14,sds12~	differs	Whether an expansion was cut off; Drongo has no fixed size
+CHProfileImpl.FreeServiceName	sds14,sds12~	glue	Frees the service's name
+CHProfileImpl.FreeServiceDesc	sds14,sds12~	glue	Frees the service's description
+CHProfileImpl.FreeCHSName	sds14,sds12~	glue	Frees the server's name
+CHProfileImpl.SetServiceName	sds14,sds12~	differs	Writes the name with its domain and organization into the profile: the server's name comes from its profile
+CHProfileImpl.SetServiceDesc	sds14,sds12~	differs	Writes the description into the profile: the Server Description is asked at setup
+CHProfileImpl.SetDatabaseSize	sds14,sds12~	differs	Writes the size in pages; nothing to write
+CHProfileImpl.SetCHSName	sds14,sds12~	differs	Writes the server's name in CHServers; nothing to write
+CHProfileImpl.SetExpunging	sds14,sds12~	differs	Marks an expunge as begun or done; nothing to mark
+CHProfileImpl.SetDatabaseHealthy	sds14,sds12~	differs	Marks the database as left in order; SQLite closes its log
+CHProfileImpl.SetDbSizeChanged	sds14,sds12~	differs	Marks an expansion as begun or done; nothing to mark
 CHReader.CHReader	sds14,sds12~	glue	Module start: makes a heap and clears the genesis and read-check switches
 CHReader.AuthenticateAndCheckAccessRights	sds14	differs	Caller on the list, then the caller's distinguished name: chs/mod.rs in_acl. An organization administrator keeps the right in a domain with its own list (administers), as the May 88 administration guide says; the code here drops it
 CHReader.ReadNameFromObject	sds14,sds12~	fixed	All three parts of the name come from the object. Drongo gave domain and organization back as the caller wrote them; now chs/mod.rs find uses name_of, test an_answer_spells_all_parts_of_a_name_as_the_object_does
@@ -611,8 +611,8 @@ CHServerDispatcher.RegisterControls	sds14	differs	Three limits on calls at once:
 CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses
 CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	glue	Lets local clients call the dispatcher as a procedure
 CHServerDispatcher.Dispatch	sds14,sds12~	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 left out for want of replicas
-CHServerDispatcher.RealDispatch	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHServerDispatcher.RealDispatch	sds14,sds12~	match	Procedure number to operation, 2 to 23 and 42, 30 to 41 by property or domain list, codes 60 to 65 as Authentication's: serve and serve_acl in xns/clearinghouse.rs, 24 to 29 and 43 being the replication's
+CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	Every so many calls takes a made-up member off CHServers to see that its other servers answer; Drongo has no other servers
 CHServerDispatcher.SignalRemoteError	sds14,sds12~	match	Turns a result code into Courier's error with the arguments it takes; error()
 CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	match	Program 2: procedures 0 to 23, else no such procedure; the last arm of serve
 CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	Program 16: 24 to 29 and 43; not exported in Drongo
@@ -624,8 +624,8 @@ CHServerDispatcher.WriteAName	sds14,sds12~	match	Writes each name with the parts
 CHServerDispatcher.WriteABlock	sds14,sds12~	differs	Writes a block of words of a dumped object; no replicas
 CHServerDispatcher.NoteRejectionsAndCheckOperation	sds14,sds12~	differs	Refuses a call as tooBusy when too many run; Drongo never says so
 CHServerDispatcher.EndOperationAndReportIfBusy	sds14,sds12~	differs	Lets the next call in and notes a busy time; no such limits
-CHServerDispatcher.DispatchIt	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.DispatchWithBDT	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.DispatchIt	sds14,sds12~	match	One operation within its count, any unforeseen error told as CallError other: call with Error::Other
+CHServerDispatcher.DispatchWithBDT	sds14,sds12~	match	The same for an operation with bulk data, whose stream is closed in the end: Outcome::ReturnWithBulk of serve
 CHServerDispatcher.LogObjectsEnumerated	sds14,sds12~	differs	Log line when a replica starts reading a domain
 CHServerDispatcher.LogFinishedEnumerating	sds14,sds12~	differs	Log line when a replica has read a domain
 CHServerDispatcher.LogOddRC	sds14,sds12~	differs	Log line for a result code nobody expects
@@ -642,7 +642,7 @@ CHServerPacketExchanger.MakeARHS	sds14,sds12~	glue	pages for a 0x103-word result
 CHServerPacketExchanger.ReleaseARHS	sds14,sds12~	glue	unmaps those pages
 CHServerPacketExchanger.SignalRemoteError	sds14,sds12~	match	CHMUX describes the error's arguments into the answer packet; Outcome::Abort in courier::expedited does
 CHServerPacketExchanger.ExpeditedCourierStubToServerMUXer	sds14,sds12~	fixed	procedure 0 always, below 44 by bit 0x80000 of CHProtocol's table, else CallError 4: clearinghouse::may_be_expedited
-CHServerPacketExchanger.ExpeditedCourierServerToServerMUXer	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHServerPacketExchanger.ExpeditedCourierServerToServerMUXer	sds14,sds12~	differs	Replication's calls in one packet, for those procedures a table allows; Drongo does not serve program 16
 CHServerPacketExchanger.ExpeditedAccessControl	sds14,sds12~	fixed	CallError 4 for any call of program 127 (xns/mod.rs NameCalls)
 CHServerPacketExchanger.DispatchIt	sds14	fixed	overflow of the packet's stream raises CallError 4 in place of the results: clearinghouse::in_a_packet; its policy refusal, CallError 2, has no counterpart
 CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	glue	copies the results record out of the enclosing frame
@@ -1115,16 +1115,16 @@ ChSvcShowHostsAndPorts.GetLanguage	sds14,sds12~	match	26 languages in this order
 ChSvcShowHostsAndPorts.GetDeviceModel	sds14,sds12~	match	Unused, Model1 to Model5, Printer, Other: MODELS in host_lines
 ChSvcShowHostsAndPorts.GetOwningClientType	sds14	match	Unassigned to Phototypesetter, SDS 14 adds "820 Emulation": CLIENTS
 ChSvcShowHostsAndPorts.GetLineSpeed	sds14	match	19 speeds from 50 to 57600 bps: SPEEDS of ecs.rs
-ChSvcAuthMessagesFileImpl.ChSvcAuthMessagesFileImpl	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
-ChSvcAuthMessagesFileImpl.AuthGet	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
-ChSvcAuthMessagesFileImpl.Get	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
-ChSvcAuthMessagesFileImpl.InitMessages	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
-ChSvcAuthMessagesFileImpl.MsgHandle	sds14,sds12	differs	loads the message file; Drongo's texts are in the code
-CHSMessagesFileBImpl.CHSMessagesFileBImpl	sds14,sds12	differs	loads the message file; Drongo's texts are in the code
+ChSvcAuthMessagesFileImpl.ChSvcAuthMessagesFileImpl	sds14,sds12~	glue	Module start
+ChSvcAuthMessagesFileImpl.AuthGet	sds14,sds12~	glue	Text of an Authentication message by key
+ChSvcAuthMessagesFileImpl.Get	sds14,sds12~	glue	Text by key from the loaded file
+ChSvcAuthMessagesFileImpl.InitMessages	sds14,sds12~	glue	Loads the Authentication messages' file
+ChSvcAuthMessagesFileImpl.MsgHandle	sds14,sds12	glue	The loaded file
+CHSMessagesFileBImpl.CHSMessagesFileBImpl	sds14,sds12	glue	Loads the Clearinghouse messages' file
 CHSMessagesFileBImpl.HelpRegisterCHService	sds14,sds12~	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
-CHSMessagesFileBImpl.Get	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
-CHSMessagesFileBImpl.Expand	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
-CHSMessagesFileBImpl.ExpandMsg	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+CHSMessagesFileBImpl.Get	sds14,sds12~	glue	A Clearinghouse text by key
+CHSMessagesFileBImpl.Expand	sds14,sds12~	glue	A text with its fields filled in
+CHSMessagesFileBImpl.ExpandMsg	sds14,sds12~	glue	The same from the message itself
 AuthRemoteProgramImpl.Dispatcher@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
 AuthRemoteProgramImpl.AppendNetworkNumber@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
 AuthRemoteProgramImpl.UnexportRemotePrograms@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)

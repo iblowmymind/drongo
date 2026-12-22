@@ -100,7 +100,7 @@ impl Database {
                     (SELECT MIN(k.rank) FROM properties p JOIN kinds k ON k.property = p.property WHERE p.object = o.id) AS rank
                 FROM objects o
                 WHERE o.alias_of IS NULL
-                    AND (?4 = '' OR o.organization = ?4 COLLATE NOCASE) AND (?5 = '' OR o.domain = ?5 COLLATE NOCASE)
+                    AND (?4 = '' OR o.organization = ?4 COLLATE XEROX) AND (?5 = '' OR o.domain = ?5 COLLATE XEROX)
                     AND ((o.name LIKE ?1 ESCAPE '\\' AND o.domain LIKE ?2 ESCAPE '\\' AND o.organization LIKE ?3 ESCAPE '\\')
                         OR EXISTS (SELECT 1 FROM objects a WHERE a.alias_of = o.id AND a.name LIKE ?1 ESCAPE '\\' AND a.domain LIKE ?2 ESCAPE '\\' AND a.organization LIKE ?3 ESCAPE '\\'))
              )"
@@ -155,7 +155,7 @@ impl Database {
         let c = self.db.lock();
         let mut q = c.prepare(
             "SELECT d.organization, d.name, (SELECT COUNT(*) FROM objects o WHERE o.organization = d.organization AND o.domain = d.name AND o.alias_of IS NULL)
-             FROM domains d ORDER BY d.organization COLLATE NOCASE, d.name COLLATE NOCASE",
+             FROM domains d ORDER BY d.organization COLLATE XEROX, d.name COLLATE XEROX",
         )?;
         let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, usize::try_from(r.get::<_, i64>(2)?).unwrap_or(0))))?.collect::<std::result::Result<_, _>>()?;
         Ok(v)

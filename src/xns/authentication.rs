@@ -107,10 +107,7 @@ pub enum Freshness {
 /// A password's simple key (XNSAuthImpl.SimpleKeyFromPassword): letters
 /// folded to lower case, each character taken into a remainder mod 65357.
 pub fn hash(password: &str) -> u16 {
-    password.chars().fold(0u16, |h, c| {
-        let c = c.to_ascii_lowercase() as u32 & 0xffff;
-        ((u32::from(h) << 16 | c) % 65357) as u16
-    })
+    super::xchar::folded(password).fold(0, |h, c| ((u32::from(h) << 16 | u32::from(c)) % 65357) as u16)
 }
 
 /// Credentials and verifier as a call carries them.

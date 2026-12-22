@@ -1,0 +1,145 @@
+//! Xerox characters (XSIS 058404): what a string's bytes stand for, and
+//! which of them are the same letter. Drongo keeps strings as their bytes,
+//! one `char` each, as they came (`courier::Reader::string`).
+use std::cmp::Ordering;
+
+/// Selects the character set of the bytes that follow; twice, that every
+/// character now takes two bytes.
+const SELECT: u8 = 0xFF;
+
+/// The character codes of a string, the character set in the high byte.
+/// A string cut off within a selection just ends; what is no byte (text
+/// that never was on the network) stands for itself.
+pub fn codes(s: &str) -> impl Iterator<Item = u16> + '_ {
+    enum Run {
+        OneSet(u8),
+        TwoBytes,
+    }
+    let mut chars = s.chars();
+    let mut run = Run::OneSet(0);
+    std::iter::from_fn(move || loop {
+        let c = chars.next()?;
+        let Ok(b) = u8::try_from(c) else { return Some(c as u32 as u16) };
+        let mut byte = || chars.next().map(|c| c as u32 as u8);
+        if b != SELECT {
+            return Some(match run {
+                Run::OneSet(set) => u16::from_be_bytes([set, b]),
+                Run::TwoBytes => u16::from_be_bytes([b, byte()?]),
+            });
+        }
+        run = match byte()? {
+            SELECT => {
+                byte()?;
+                Run::TwoBytes
+            }
+            set => Run::OneSet(set),
+        };
+    })
+}
+
+/// The small letter of a capital, everything else as it is (SDS 14
+/// `XCharImpl.LowerCase`).
+pub fn lower_case(c: u16) -> u16 {
+    let [set, code] = c.to_be_bytes();
+    let up = match (set, code) {
+        (0, b'A'..=b'Z') => 0x20,
+        // The letters that are no plain letter with an accent.
+        (0, 0xE1 | 0xE2 | 0xE4 | 0xE6..=0xEA | 0xEC..=0xEE) => 0x10,
+        (0x23, 0x41..=0x48) => 0x20,
+        // Greek.
+        (0x26, 0x41..=0x5E) => 0x20,
+        // Cyrillic.
+        (0x27, 0x21..=0x4E | 0xA1..=0xA5) => 0x30,
+        // Letters with their accent.
+        (0xF1, 0x21..=0x42 | 0x44..=0x73) => 0x80,
+        _ => 0,
+    };
+    c + up
+}
+
+/// The codes of a string with its capitals made small.
+pub fn folded(s: &str) -> impl Iterator<Item = u16> + '_ {
+    codes(s).map(lower_case)
+}
+
+/// Whether two strings are the same without regard to case.
+pub fn equivalent(a: &str, b: &str) -> bool {
+    folded(a).eq(folded(b))
+}
+
+/// The order of two strings without regard to case.
+pub fn compare(a: &str, b: &str) -> Ordering {
+    folded(a).cmp(folded(b))
+}
+
+/// Whether a code is an accent, which belongs to the letter after it.
+fn is_accent(c: u16) -> bool {
+    matches!(c, 0x00C1..=0x00CF | 0x2BC0..=0x2BDF)
+}
+
+/// Whether a string is of a pattern: `*` matches any run of characters but
+/// one that ends between an accent and its letter, everything else itself
+/// without regard to case (Services 11.2 `PatternsImpl`).
+pub fn matches(pattern: &str, s: &str) -> bool {
+    const STAR: u16 = b'*' as u16;
+    let (p, s): (Vec<u16>, Vec<u16>) = (folded(pattern).collect(), folded(s).collect());
+    let after_accent = |i: usize| i.checked_sub(1).and_then(|i| s.get(i)).is_some_and(|c| is_accent(*c));
+    let (mut at, mut from) = (0, 0);
+    // The last `*` passed, and where what follows it is being tried: only
+    // that one need ever take more, so many of them cost no more time.
+    let mut star: Option<(usize, usize)> = None;
+    while from < s.len() {
+        match (p.get(at), star) {
+            (Some(&STAR), _) => {
+                star = Some((at + 1, from));
+                at += 1;
+            }
+            (Some(c), _) if *c == s[from] => (at, from) = (at + 1, from + 1),
+            (_, Some((after, tried))) => {
+                let next = (tried + 1..s.len()).find(|&i| !after_accent(i)).unwrap_or(s.len());
+                star = Some((after, next));
+                (at, from) = (after, next);
+            }
+            (_, None) => return false,
+        }
+    }
+    p[at..].iter().all(|c| *c == STAR)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letters_outside_ascii_are_the_same_in_either_case() {
+        // Ørsted, with the capital and the small letter of set 0.
+        assert!(equivalent("\u{e9}rsted", "\u{f9}RSTED"));
+        // Greek alpha and beta, one set selected; the same in two bytes.
+        assert!(equivalent("\u{ff}\u{26}\u{41}\u{42}", "\u{ff}\u{26}\u{61}\u{62}"));
+        assert!(equivalent("\u{ff}\u{ff}\u{0}\u{26}\u{41}\u{26}\u{42}", "\u{ff}\u{26}\u{61}\u{62}"));
+        // Cyrillic.
+        assert!(equivalent("\u{ff}\u{27}\u{21}\u{ff}\u{0}x", "\u{ff}\u{27}\u{51}\u{ff}\u{0}X"));
+        // An acute accent is not a small letter's capital.
+        assert!(!equivalent("\u{c2}e", "\u{e2}e"));
+        assert!(!equivalent("A", "\u{ff}\u{26}A"));
+    }
+
+    #[test]
+    fn a_star_does_not_part_an_accent_from_its_letter() {
+        // "café", its accent before the e.
+        let cafe = "caf\u{c2}e";
+        assert!(!matches("*e", cafe));
+        assert!(matches("*\u{c2}E", cafe) && matches("caf*", cafe) && matches("*", cafe));
+        assert!(!matches("*e*", cafe));
+        assert!(matches("*e", "caf\u{c2}ee"));
+        // A capital accent code is no letter.
+        assert!(!matches("\u{c2}*", "\u{e2}x"));
+    }
+
+    #[test]
+    fn a_string_cut_off_within_a_selection_just_ends() {
+        for s in ["\u{ff}", "\u{ff}\u{ff}", "\u{ff}\u{ff}\u{0}\u{26}"] {
+            assert_eq!(codes(s).count(), 0, "{s:?}");
+        }
+    }
+}

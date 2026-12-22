@@ -22,6 +22,8 @@ pub mod workstation;
 
 use crate::prefix::secret::Sealer;
 use crate::prefix::Db;
+use crate::xns::xchar::equivalent;
+pub use crate::xns::xchar::matches;
 use rusqlite::{params, OptionalExtension};
 use std::sync::Arc;
 
@@ -197,7 +199,7 @@ impl Name {
     }
 
     pub fn same(&self, o: &Name) -> bool {
-        self.organization.eq_ignore_ascii_case(&o.organization) && self.domain.eq_ignore_ascii_case(&o.domain) && self.object.eq_ignore_ascii_case(&o.object)
+        equivalent(&self.organization, &o.organization) && equivalent(&self.domain, &o.domain) && equivalent(&self.object, &o.object)
     }
 }
 
@@ -205,30 +207,6 @@ impl std::fmt::Display for Name {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(f, "{}:{}:{}", self.object, self.domain, self.organization)
     }
-}
-
-/// `*` matches any run of characters; otherwise without regard to case.
-pub fn matches(pattern: &str, s: &str) -> bool {
-    let (p, s): (Vec<char>, Vec<char>) = (pattern.to_lowercase().chars().collect(), s.to_lowercase().chars().collect());
-    let (mut at, mut from) = (0, 0);
-    // The last `*` passed, and where what follows it is being tried: only
-    // that one need ever take more, so many of them cost no more time.
-    let mut star: Option<(usize, usize)> = None;
-    while from < s.len() {
-        match (p.get(at), star) {
-            (Some('*'), _) => {
-                star = Some((at + 1, from));
-                at += 1;
-            }
-            (Some(c), _) if *c == s[from] => (at, from) = (at + 1, from + 1),
-            (_, Some((after, tried))) => {
-                star = Some((after, tried + 1));
-                (at, from) = (after, tried + 1);
-            }
-            (_, None) => return false,
-        }
-    }
-    p[at..].iter().all(|c| *c == '*')
 }
 
 /// The rights an access list gives someone (`volumes::rights` bits).
@@ -322,6 +300,12 @@ impl AccessList {
     }
 }
 
+/// A part of a name with its letters small, as `Scope::key` has it: a
+/// character for each code.
+fn small(s: &str) -> String {
+    crate::xns::xchar::folded(s).map(|c| char::from_u32(u32::from(c)).unwrap_or(char::REPLACEMENT_CHARACTER)).collect()
+}
+
 /// What an access list belongs to.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Scope {
@@ -334,27 +318,27 @@ pub enum Scope {
 impl Scope {
     fn key(&self) -> String {
         match self {
-            Scope::Organization(o) => format!("O:{}", o.to_lowercase()),
-            Scope::Domain(o, d) => format!("D:{}:{}", o.to_lowercase(), d.to_lowercase()),
-            Scope::Property(n, p) => format!("P:{}:{}:{}:{p}", n.organization.to_lowercase(), n.domain.to_lowercase(), n.object.to_lowercase()),
+            Scope::Organization(o) => format!("O:{}", small(o)),
+            Scope::Domain(o, d) => format!("D:{}:{}", small(o), small(d)),
+            Scope::Property(n, p) => format!("P:{}:{}:{}:{p}", small(&n.organization), small(&n.domain), small(&n.object)),
         }
     }
 }
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS organizations (
-    name TEXT PRIMARY KEY COLLATE NOCASE
+    name TEXT PRIMARY KEY COLLATE XEROX
 );
 CREATE TABLE IF NOT EXISTS domains (
-    organization TEXT NOT NULL COLLATE NOCASE,
-    name TEXT NOT NULL COLLATE NOCASE,
+    organization TEXT NOT NULL COLLATE XEROX,
+    name TEXT NOT NULL COLLATE XEROX,
     PRIMARY KEY (organization, name)
 );
 CREATE TABLE IF NOT EXISTS objects (
     id INTEGER PRIMARY KEY,
-    organization TEXT NOT NULL COLLATE NOCASE,
-    domain TEXT NOT NULL COLLATE NOCASE,
-    name TEXT NOT NULL COLLATE NOCASE,
+    organization TEXT NOT NULL COLLATE XEROX,
+    domain TEXT NOT NULL COLLATE XEROX,
+    name TEXT NOT NULL COLLATE XEROX,
     alias_of INTEGER REFERENCES objects(id) ON DELETE CASCADE,
     UNIQUE (organization, domain, name)
 );
@@ -367,18 +351,18 @@ CREATE TABLE IF NOT EXISTS properties (
 CREATE TABLE IF NOT EXISTS members (
     object INTEGER NOT NULL,
     property INTEGER NOT NULL,
-    organization TEXT NOT NULL COLLATE NOCASE,
-    domain TEXT NOT NULL COLLATE NOCASE,
-    name TEXT NOT NULL COLLATE NOCASE,
+    organization TEXT NOT NULL COLLATE XEROX,
+    domain TEXT NOT NULL COLLATE XEROX,
+    name TEXT NOT NULL COLLATE XEROX,
     PRIMARY KEY (object, property, organization, domain, name),
     FOREIGN KEY (object, property) REFERENCES properties(object, property) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS acl (
     scope TEXT NOT NULL,
     list INTEGER NOT NULL,
-    organization TEXT NOT NULL COLLATE NOCASE,
-    domain TEXT NOT NULL COLLATE NOCASE,
-    name TEXT NOT NULL COLLATE NOCASE,
+    organization TEXT NOT NULL COLLATE XEROX,
+    domain TEXT NOT NULL COLLATE XEROX,
+    name TEXT NOT NULL COLLATE XEROX,
     PRIMARY KEY (scope, list, organization, domain, name)
 );
 CREATE TABLE IF NOT EXISTS keys (
@@ -564,7 +548,7 @@ impl Database {
         c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Domain(org.into(), domain.into()).key()])?;
         // The access lists of its objects' properties go too, or a group
         // made later under the same name would have the old administrators.
-        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:", org.to_lowercase(), domain.to_lowercase())])?;
+        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:", small(org), small(domain))])?;
         drop(c);
         self.delete_empty_organization(org)
     }
@@ -579,7 +563,7 @@ impl Database {
 
     pub fn organizations(&self, pattern: &str) -> Result<Vec<String>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name FROM organizations ORDER BY name COLLATE NOCASE")?;
+        let mut q = c.prepare("SELECT name FROM organizations ORDER BY name COLLATE XEROX")?;
         let all: Vec<String> = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
         Ok(all.into_iter().filter(|o| matches(pattern, o)).collect())
     }
@@ -593,7 +577,7 @@ impl Database {
             return Err(Error::Argument(ArgumentProblem::NoSuchOrganization, Which::First));
         }
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT organization, name FROM domains WHERE organization = ?1 ORDER BY name COLLATE NOCASE")?;
+        let mut q = c.prepare("SELECT organization, name FROM domains WHERE organization = ?1 ORDER BY name COLLATE XEROX")?;
         let all: Vec<(String, String)> = q.query_map(params![org], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
         Ok(all.into_iter().filter(|(_, d)| matches(pattern, d)).collect())
     }
@@ -601,7 +585,7 @@ impl Database {
     /// Every domain this database holds (ListDomainsServed).
     pub fn all_domains(&self) -> Result<Vec<(String, String)>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT organization, name FROM domains ORDER BY organization COLLATE NOCASE, name COLLATE NOCASE")?;
+        let mut q = c.prepare("SELECT organization, name FROM domains ORDER BY organization COLLATE XEROX, name COLLATE XEROX")?;
         let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
         Ok(v)
     }
@@ -622,7 +606,7 @@ impl Database {
 
     fn rows(&self, n: &Name) -> Result<Vec<(i64, String, Option<i64>)>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT id, name, alias_of FROM objects WHERE organization = ?1 AND domain = ?2 ORDER BY name COLLATE NOCASE")?;
+        let mut q = c.prepare("SELECT id, name, alias_of FROM objects WHERE organization = ?1 AND domain = ?2 ORDER BY name COLLATE XEROX")?;
         let v = q.query_map(params![n.organization, n.domain], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<std::result::Result<_, _>>()?;
         Ok(v)
     }
@@ -703,7 +687,7 @@ impl Database {
         let f = self.exact(name, Which::First)?;
         let c = self.db.lock();
         c.execute("DELETE FROM objects WHERE id = ?1 OR alias_of = ?1", params![f.id])?;
-        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:{}:", f.name.organization.to_lowercase(), f.name.domain.to_lowercase(), f.name.object.to_lowercase())])?;
+        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:{}:", small(&f.name.organization), small(&f.name.domain), small(&f.name.object))])?;
         Ok(f.name)
     }
 
@@ -714,9 +698,9 @@ impl Database {
         self.check_domain(&p, Which::First)?;
         let c = self.db.lock();
         let sql = if prop == property::ALL {
-            "SELECT name FROM objects o WHERE organization = ?1 AND domain = ?2 AND alias_of IS NULL AND ?3 = ?3 ORDER BY name COLLATE NOCASE"
+            "SELECT name FROM objects o WHERE organization = ?1 AND domain = ?2 AND alias_of IS NULL AND ?3 = ?3 ORDER BY name COLLATE XEROX"
         } else {
-            "SELECT name FROM objects o WHERE organization = ?1 AND domain = ?2 AND alias_of IS NULL AND EXISTS (SELECT 1 FROM properties p WHERE p.object = o.id AND p.property = ?3) ORDER BY name COLLATE NOCASE"
+            "SELECT name FROM objects o WHERE organization = ?1 AND domain = ?2 AND alias_of IS NULL AND EXISTS (SELECT 1 FROM properties p WHERE p.object = o.id AND p.property = ?3) ORDER BY name COLLATE XEROX"
         };
         let mut q = c.prepare(sql)?;
         let all: Vec<String> = q.query_map(params![p.organization, p.domain, prop], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
@@ -735,7 +719,7 @@ impl Database {
     fn alias_row(&self, alias: &Name) -> Result<(i64, Name)> {
         let a = self.complete(alias);
         self.check_domain(&a, Which::First)?;
-        let row = self.rows(&a)?.into_iter().find(|(_, n, t)| n.eq_ignore_ascii_case(&a.object) && t.is_some());
+        let row = self.rows(&a)?.into_iter().find(|(_, n, t)| equivalent(n, &a.object) && t.is_some());
         let Some((id, _, Some(target))) = row else { return Err(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)) };
         Ok((id, self.name_of(target)?))
     }
@@ -770,7 +754,7 @@ impl Database {
     pub fn aliases_of(&self, pattern: &Name) -> Result<(Name, Vec<Name>)> {
         let f = self.find(pattern, Which::First)?;
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT organization, domain, name FROM objects WHERE alias_of = ?1 ORDER BY name COLLATE NOCASE")?;
+        let mut q = c.prepare("SELECT organization, domain, name FROM objects WHERE alias_of = ?1 ORDER BY name COLLATE XEROX")?;
         let v = q.query_map(params![f.id], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
         Ok((f.name, v))
     }
@@ -795,7 +779,7 @@ impl Database {
             None => Err(Error::Property(PropertyProblem::Missing, f.name.clone())),
             Some(Some(item)) => Ok(Value::Item(blob_item(&item))),
             Some(None) => {
-                let mut q = c.prepare("SELECT organization, domain, name FROM members WHERE object = ?1 AND property = ?2 ORDER BY organization COLLATE NOCASE, domain COLLATE NOCASE, name COLLATE NOCASE")?;
+                let mut q = c.prepare("SELECT organization, domain, name FROM members WHERE object = ?1 AND property = ?2 ORDER BY organization COLLATE XEROX, domain COLLATE XEROX, name COLLATE XEROX")?;
                 let v = q.query_map(params![f.id, prop], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
                 Ok(Value::Group(v))
             }
@@ -1035,7 +1019,7 @@ impl Database {
 
     pub fn acl(&self, scope: &Scope, list: AccessList) -> Result<Vec<Name>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT organization, domain, name FROM acl WHERE scope = ?1 AND list = ?2 ORDER BY organization COLLATE NOCASE, domain COLLATE NOCASE, name COLLATE NOCASE")?;
+        let mut q = c.prepare("SELECT organization, domain, name FROM acl WHERE scope = ?1 AND list = ?2 ORDER BY organization COLLATE XEROX, domain COLLATE XEROX, name COLLATE XEROX")?;
         let v = q.query_map(params![scope.key(), list as i64], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
         Ok(v)
     }

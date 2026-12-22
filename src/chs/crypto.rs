@@ -95,9 +95,9 @@ pub fn odd_parity(mut k: Block) -> Block {
 }
 
 /// The 16-bit character codes of a password as the protocol takes them:
-/// ASCII capitals made small.
+/// capitals made small.
 fn codes(password: &str) -> Vec<u16> {
-    password.chars().map(|c| c.to_ascii_lowercase() as u32 as u16).collect()
+    crate::xns::xchar::folded(password).collect()
 }
 
 /// A password's strong key (XSIS 098404 section 5.3): its codes in

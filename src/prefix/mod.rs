@@ -91,6 +91,7 @@ impl Db {
     /// Open (creating) `path` and bring its tables up to `schema`.
     pub fn open(path: &Path, schema: &str) -> Result<Db> {
         let c = Connection::open(path)?;
+        c.create_collation(c"XEROX", crate::xns::xchar::compare)?;
         c.pragma_update(None, "journal_mode", "WAL")?;
         c.pragma_update(None, "foreign_keys", "ON")?;
         c.busy_timeout(std::time::Duration::from_secs(5))?;
@@ -109,6 +110,7 @@ impl Db {
     /// An in-memory database, for tests.
     pub fn memory(schema: &str) -> Result<Db> {
         let c = Connection::open_in_memory()?;
+        c.create_collation(c"XEROX", crate::xns::xchar::compare)?;
         c.execute_batch(schema)?;
         Ok(Db(Mutex::new(c)))
     }

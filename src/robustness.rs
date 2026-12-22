@@ -66,6 +66,7 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = attributes::matches(s.as_bytes(), b"Recent Purchases");
         let _ = crate::chs::Name::parse(&s, &crate::chs::Name::default());
         let _ = crate::chs::matches(&s, "Debbie M. Jansen");
+        let _ = crate::xns::xchar::compare(&s, "Debbie M. Jansen");
         let _ = crate::time::ClockOffset::parse(&s);
         let _ = crate::time::DateTime::parse(&s);
         let _ = crate::adobe::parse_description(&s);
