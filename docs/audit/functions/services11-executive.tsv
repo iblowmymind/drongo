@@ -59,7 +59,7 @@ NSTTYAImpl.48	ServicesBaseConfig	glue	puts an octal number
 NSTTYAImpl.19	ServicesBaseConfig	glue	puts part of a string
 NSTTYAImpl.35	ServicesBaseConfig	glue	tells how typed keys are shown
 NSTTYAImpl.20	ServicesBaseConfig	glue	takes the first character out of the buffer
-NSTTYAImpl.54	ServicesBaseConfig	match	whether the cursor is at a line's start, which Drongo's commands know by writing whole lines: `say`
+NSTTYAImpl.54	ServicesBaseConfig	match	whether the cursor is at a line's start: `Pager` keeps the column, and `fresh_line` starts a new line only within one
 NSTTYAImpl.52	ServicesBaseConfig	glue	takes the last character out of the buffer
 NSTTYAImpl.0	ServicesBaseConfig	glue	module start of the terminals
 NSTTYBImpl.16	ServicesBaseConfig	glue	default procedure that does nothing

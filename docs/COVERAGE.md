@@ -151,381 +151,381 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 | Command | Services 10 manuals | Services 11.2 code | SDS 14 | Drongo |
 |---|---|---|---|---|
-| Activate Service | yes | yes |  | done |
-| Add Alias | yes |  |  | done |
-| Add Boot Preset |  |  |  | done |
-| Add Circuit | yes |  |  | done |
-| Add Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
-| Add Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
-| Add Data Files |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Add Domain | yes |  |  | done (SDS 14 `ChSvcDatabase`: the user who adds an organization or domain becomes its administrator. SDS also asks for a password derived from the organization's name; Drongo deliberately asks for none, on the owner's instruction: see Clearinghouse below) |
-| Add File Drawer | yes |  |  | done |
-| Add Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Add Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Add Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
-| Add Group | yes |  |  | done |
-| Add Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
-| Add Host File Drawer |  |  |  | done |
-| Add IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; the buffer prompt read: SDLC a number 60-512, 265 for a new controller, BSC a choice of 128, 256 and 512; the rest read: Name asked only when adding and again while refused, "Is this a dial-up line?" for SDLC ports, the number up to 50 characters, "Confirm this ... information?" No starts over) |
-| Add Mailboxes | yes |  |  | done |
-| Add Management Token |  |  |  | done |
-| Add Member | yes |  |  | done |
-| Add Moderator |  |  |  | done (SDS 14 `ChSvcGroups`) |
-| Add Monitored Server | yes | yes |  | done |
-| Add NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
-| Add Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Add Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Add Print Service | yes |  |  | done (after Enable Manual Registration) |
-| Add RS232C Port | yes | yes |  | done |
-| Add Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig add-controller procedure read: address 0-7, one buffer size, 256, as a choice, ports 1-8, no XID; no dial-up question; the rest as IBM's) |
-| Add Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
-| Add User | yes |  |  | done |
-| Add User Notification | yes | yes |  | done |
-| Add Workstation | yes |  |  | done |
-| Add X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
-| Assign Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port (the later families list all of theirs), "No ... Host lists ... as the RS232C port through which it is accessed." when there are none, then "Done" without a period) |
-| Assign Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
-| Assign IBM 3270 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
-| Assign IBM 3270 Host | yes |  |  | done (the 10.0 name; Services 11 calls it Assign IBM 3270 Default Host, which Drongo has) |
-| Assign NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
-| Assign Siemens 9750 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
-| Assign Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
-| Backup | yes |  |  | done (CHS: to any File Service's Clearinghouse drawer, two versions kept) |
-| Backup Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Backup File System | yes |  |  | done (Services 11.0 guide 610E09060's prompts; increments to a .tar.gz archive or a rigid backup volume) |
-| Backup Server Monitor | yes | yes |  | done |
+| Activate Service | yes | yes |  | checked (Services 11.2 NSExecDImpl 27) |
+| Add Alias | yes |  |  | checked (Services 11.2 ChSvcAddOrChangeMisc 9; SDS 14 ChSvcAddOrChangeMisc.AddAlias) |
+| Add Boot Preset |  |  |  | done (Drongo's own) |
+| Add Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
+| Add Communication Interface Unit | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl1 6; SDS 14 MSBucketsImpl.PushWithOverflow; Communication Services messages; CIU ports are TCP lines like the server's own) |
+| Add Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
+| Add Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.AddPrinterFiles; GVDS PS Executive, see Print Service) |
+| Add Domain | yes |  |  | checked (Services 11.2 ChSvcDatabase 12; SDS 14 CHAdminAImpl.AddDomainToServiceInternal; SDS 14 `ChSvcDatabase`: the user who adds an organization or domain becomes its administrator. SDS also asks for a password derived from the organization's name; Drongo deliberately asks for none, on the owner's instruction: see Clearinghouse below) |
+| Add File Drawer | yes |  |  | checked (SDS 14 FSAddFileDrawer) |
+| Add Foreign Domain | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 8, MGWExtInterfaceImplB 27; External Mail Gateway) |
+| Add Foreign Gateway | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 9, MailGatewayImpl 19; External Mail Gateway) |
+| Add Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 6) |
+| Add Group | yes |  |  | checked (Services 11.2 ChSvcGroups 7; SDS 14 ChSvcGroups.AddGroup) |
+| Add Hitachi 560 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 13) |
+| Add Host File Drawer |  |  |  | done (Drongo's own) |
+| Add IBM 3270 Host | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 10) |
+| Add Mailboxes | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 21; SDS 14 MSExtInterfaceImpl.AddMailboxes) |
+| Add Management Token |  |  |  | done (Drongo's own) |
+| Add Member | yes |  |  | checked (Services 11.2 ChSvcGroups 6) |
+| Add Moderator |  |  |  | checked (SDS 14 ChSvcGroups.AddModerator; SDS 14 `ChSvcGroups`) |
+| Add Monitored Server | yes | yes |  | checked (Services 11.2 SMOperatorImpl 46) |
+| Add NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 10) |
+| Add Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Add Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Add Print Service | yes |  |  | checked (Services 11.2 ChSvcTop 33; SDS 14 ChSvcAddOrChangeMisc.AddService; after Enable Manual Registration) |
+| Add RS232C Port | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl2 9) |
+| Add Siemens 9750 Host |  | yes |  | checked (Services 11.2 SiemensHostSvcUserInterfaceImpl 16) |
+| Add Univac 50 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 20) |
+| Add User | yes |  |  | checked (Services 11.2 ChSvcAddOrChangeUser 1; SDS 14 ChSvcAddOrChangeUser.AddUser) |
+| Add User Notification | yes | yes |  | checked (Services 11.2 SMOperatorImpl 23) |
+| Add Workstation | yes |  |  | checked (Services 11.2 ChSvcTop 22; SDS 14 ChSvcAddOrChangeMisc.AddWorkstation) |
+| Add X.25 Network | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0; Internetwork Routing Service booklet's Form IRS1 screen) |
+| Assign Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 21) |
+| Assign Hitachi 560 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 30) |
+| Assign IBM 3270 Default Host |  | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 23) |
+| Assign IBM 3270 Host | yes |  |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 23) |
+| Assign NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 29) |
+| Assign Siemens 9750 Default Host |  | yes |  | checked (Services 11.2 SiemensHostSvcUserInterfaceImpl 8) |
+| Assign Univac 50 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 11) |
+| Backup | yes |  |  | checked (SDS 14 ChSvcBackup.ServiceBackup, ChSvcBackup.DoStore; Services 11.2 ChSvcBackup 3; CHS: to any File Service's Clearinghouse drawer, two versions kept) |
+| Backup Databases |  | yes |  | checked (Services 11.2 LibServControl 26) |
+| Backup File System | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; Services 11.0 guide 610E09060's prompts; increments to a .tar.gz archive or a rigid backup volume) |
+| Backup Server Monitor | yes | yes |  | checked (Services 11.2 SMOperatorImpl 36) |
 | Backup Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 9 and 18; the files are in Drongo's own form) |
-| Cancel All Jobs |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Cancel Document | yes |  |  | done |
-| Change Circuit | yes |  |  | done |
-| Change Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
-| Change Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
-| Change Default | yes |  |  | done |
-| Change Domain Access | yes |  |  | done (as SDS 14 `ChSvcGroups`: a name or pattern, registered or not; revoking oneself refused; a warning when the last administrator goes) |
+| Cancel All Jobs |  |  | yes | checked (SDS 14 PSExecCImpl.CancelAllJobs; GVDS PS Executive, see Print Service) |
+| Cancel Document | yes |  |  | checked (SDS 14 PSExecCImpl.CancelJob) |
+| Change Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
+| Change Communication Interface Unit | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl1 7; Communication Services messages; CIU ports are TCP lines like the server's own) |
+| Change Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
+| Change Default | yes |  |  | checked (Services 11.2 ChSvcMisc 7; SDS 14 ChSvcMisc.ChangeDefault) |
+| Change Domain Access | yes |  |  | checked (Services 11.2 ChSvcGroups 5; SDS 14 ChSvcGroups.ChangeDomainAccess; as SDS 14 `ChSvcGroups`: a name or pattern, registered or not; revoking oneself refused; a warning when the last administrator goes) |
 | Change FieldList |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlC 8, AdobeServerInternalsB) |
-| Change File Drawer | yes |  |  | done |
-| Change Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Change Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
-| Change Group Access | yes |  |  | done |
-| Change Group Moderation |  |  |  | done (SDS 14 `ChSvcGroups`) |
-| Change Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
-| Change IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
-| Change Interpress Parameters |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Change Job Priority |  |  | yes | done (GVDS PS Executive, see Print Service) |
+| Change File Drawer | yes |  |  | checked (SDS 14 FSChangeFileDrawer) |
+| Change Foreign Gateway | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 11, MGWExtInterfaceImplB 11; External Mail Gateway) |
+| Change Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 7) |
+| Change Group Access | yes |  |  | checked (Services 11.2 ChSvcGroups 9; SDS 14 ChSvcGroups.ChangeGroupAccess) |
+| Change Group Moderation |  |  |  | checked (SDS 14 ChSvcGroups.ChangeGroupModeration; SDS 14 `ChSvcGroups`) |
+| Change Hitachi 560 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 14) |
+| Change IBM 3270 Host | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 11) |
+| Change Interpress Parameters |  |  | yes | checked (SDS 14 PSCommandBImpl.ReadBreakPageDir; GVDS PS Executive, see Print Service) |
+| Change Job Priority |  |  | yes | checked (SDS 14 PSExecCImpl.ChangeJobPriority; GVDS PS Executive, see Print Service) |
 | Change Location of ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 65; the directory is looked up when a client asks, not when it is typed) |
-| Change NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
-| Change Organization Access | yes |  |  | done |
-| Change Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Change Password | yes |  |  | done |
-| Change Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Change Print Service | yes |  |  | done (after Enable Manual Registration) |
+| Change NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 25) |
+| Change Organization Access | yes |  |  | checked (Services 11.2 ChSvcGroups 12; SDS 14 ChSvcGroups.ChangeOrgAccess) |
+| Change Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Change Password | yes |  |  | checked (Services 11.2 ChSvcAddOrChangeMisc 10; SDS 14 ChSvcAddOrChangeMisc.ChangePassword) |
+| Change Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Change Print Service | yes |  |  | checked (Services 11.2 ChSvcTop 16; after Enable Manual Registration) |
 | Change Profile | yes | yes | yes | checked (UserProfileNSExecEditorImpl entries 15, 16, 14, 19: the value as it is offered to be changed; an answer rubbed out leaves the entry without one; nothing is said at the end). Differs: Drongo's entries are fixed, so "Values to be removed" (entry 22) is not asked, and a value that cannot be is refused |
-| Change RS232C Port | yes | yes |  | done |
-| Change Sampling Rate | yes | yes |  | done |
-| Change Service Profile |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Change Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
-| Change Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
-| Change User | yes |  |  | done |
-| Change Volume | yes | yes |  | done |
-| Change Workstation | | | | done (Drongo's own: the processor number, and the workarounds the services make for that machine (Hide Clearinghouse, Fix Color Canvas), kept in property 0x44520001 of its entry) |
-| Change Workstation | | | | done (Drongo's own: the processor number, and the workarounds the services make for that machine, kept in property 0x44520001 of its entry) |
-| Change Workstation |  |  |  | done (SDS 14 `ChSvcAddOrChangeMisc`) |
-| Change X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
-| Checkin Libject |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
-| Close Volume | yes | yes |  | done |
-| Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
-| Copy Container | yes |  |  | done (to a .tar.gz archive; outside the incremental backup, as the guide says) |
+| Change RS232C Port | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl2 10) |
+| Change Sampling Rate | yes | yes |  | checked (Services 11.2 SMOperatorImpl 25) |
+| Change Service Profile |  |  | yes | checked (SDS 14 PSExecSvcProfileImpl.ChangeProfile; GVDS PS Executive, see Print Service) |
+| Change Siemens 9750 Host |  | yes |  | checked (Services 11.2 SiemensHostSvcUserInterfaceImpl 10) |
+| Change Univac 50 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 33) |
+| Change User | yes |  |  | checked (Services 11.2 ChSvcAddOrChangeUser 6; SDS 14 ChSvcAddOrChangeUser.ChangeUser) |
+| Change Volume | yes | yes |  | checked (SDS 14 FSChangeVolume; Services 11.2 ServerCmdsImpl 15) |
+| Change Workstation |  |  |  | checked (Services 11.2 ChSvcTop 18; SDS 14 ChSvcAddOrChangeMisc.ChangeWorkstation; (Drongo's own: the processor number, and the workarounds the services make for that machine (Hide Clearinghouse, Fix Color Canvas), kept in property 0x44520001 of its entry)) |
+| Change Workstation |  |  |  | checked (Services 11.2 ChSvcTop 18; SDS 14 ChSvcAddOrChangeMisc.ChangeWorkstation; Drongo's own: the processor number, and the workarounds the services make for that machine, kept in property 0x44520001 of its entry) |
+| Change Workstation |  |  |  | checked (Services 11.2 ChSvcTop 18; SDS 14 ChSvcAddOrChangeMisc.ChangeWorkstation; SDS 14 `ChSvcAddOrChangeMisc`) |
+| Change X.25 Network | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0; Internetwork Routing Service booklet's Form IRS1 screen) |
+| Checkin Libject |  | yes |  | checked (Services 11.2 LibServControl 30) |
+| CIU | yes | yes |  | checked (Services 11.2 CIUTestImpl 2; Test: waits for an 873 boot request; Drongo emulates no CIU) |
+| Close Volume | yes | yes |  | checked (Services 11.2 ServerCmdsImpl 16, ServerCmdsImpl 25) |
+| Compare Databases | yes |  |  | checked (Services 11.2 ChSvcDatabase 7; SDS 14 ChSvcDatabase.ServiceCompare; both ways over the Clearinghouse protocol; see Clearinghouse below) |
+| Copy Container | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; to a .tar.gz archive; outside the incremental backup, as the guide says) |
 | Copy Volume | yes | yes |  | checked (ServerCmdsImpl entry 28: the same destination refused with "Destination must differ from source." and asked again, "Confirm" with Y offered then "Are you sure?", a no to either "Command Cancelled" (Drongo said "Command aborted."), "Copying..." and "done"; Services asks for drives, Drongo for volumes, as its volumes are folders; test `copy_volume_makes_the_destination_a_copy_of_the_source`) |
-| Create Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Create Volume | yes | yes |  | done |
+| Create Database |  | yes |  | checked (Services 11.2 LibServControl 41) |
+| Create Volume | yes | yes |  | checked (SDS 14 FSCreateVolume; Services 11.2 ServerCmdsImpl 21) |
 | Deactivate | yes |  |  | n/a (Services 10 booklet's name for Deactivate Service) |
-| Deactivate Service | yes | yes |  | done |
-| Delete | yes |  |  | done |
-| Delete Alias | yes |  |  | done |
-| Delete All Jobs |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Delete Any RS232C Port |  | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
-| Delete Circuit | yes |  |  | done |
-| Delete Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
-| Delete Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
-| Delete Data Files |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Delete Desktop | yes |  |  | done |
-| Delete Domain | yes |  |  | done |
-| Delete File Drawer | yes |  |  | done |
+| Deactivate Service | yes | yes |  | checked (Services 11.2 NSExecDImpl 24) |
+| Delete | yes |  |  | checked (Services 11.2 ChSvcDelete 2) |
+| Delete Alias | yes |  |  | checked (Services 11.2 ChSvcDelete 1; SDS 14 ChSvcDelete.DeleteAlias) |
+| Delete All Jobs |  |  | yes | checked (SDS 14 PSExecCImpl.DeleteAllJobs; GVDS PS Executive, see Print Service) |
+| Delete Any RS232C Port |  | yes |  | done (its text alone is in the messages of Services 11.2; no program on the floppies uses it; Communication Services messages; CIU ports are TCP lines like the server's own) |
+| Delete Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
+| Delete Communication Interface Unit | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl1 9; Communication Services messages; CIU ports are TCP lines like the server's own) |
+| Delete Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
+| Delete Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.DeletePrinterFile; GVDS PS Executive, see Print Service) |
+| Delete Desktop | yes |  |  | checked (SDS 14 FSDeleteDesktop) |
+| Delete Domain | yes |  |  | checked (SDS 14 ChSvcDatabase.DoDeleteDomain) |
+| Delete File Drawer | yes |  |  | checked (SDS 14 FSDeleteFileDrawer) |
 | Delete Files | yes | yes |  | checked (SCSFileMgmtImpl entries 38, 12 and 76; lists with commas, each file's end told) |
-| Delete Font | yes |  |  | done |
-| Delete Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Delete Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Delete Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
-| Delete Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
-| Delete IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asks "... Delete from configuration data file anyway?", then the default-host warning) |
-| Delete Job |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Delete Mailboxes | yes |  |  | done |
-| Delete Management Token |  |  |  | done |
-| Delete Member | yes |  |  | done |
-| Delete Moderator |  |  |  | done (SDS 14 `ChSvcGroups`) |
-| Delete NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
-| Delete Obsolete Backup Increments | yes |  |  | done (Confirm each delete, as the guide shows) |
-| Delete Old Versions | yes |  |  | done |
-| Delete Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Delete Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
+| Delete Font | yes |  |  | checked (SDS 14 PSExecEImpl.DeletePrinterFile) |
+| Delete Foreign Domain | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 16; External Mail Gateway) |
+| Delete Foreign Gateway | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 15; External Mail Gateway) |
+| Delete Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 18) |
+| Delete Hitachi 560 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 15) |
+| Delete IBM 3270 Host | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 9) |
+| Delete Job |  |  | yes | checked (SDS 14 PSExecCImpl.DeleteJob; GVDS PS Executive, see Print Service) |
+| Delete Mailboxes | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 39; SDS 14 MSExtInterfaceImpl.DeleteMailboxes) |
+| Delete Management Token |  |  |  | done (Drongo's own) |
+| Delete Member | yes |  |  | checked (SDS 14 ChSvcGroups.DeleteMember) |
+| Delete Moderator |  |  |  | checked (SDS 14 ChSvcGroups.DeleteModerator; SDS 14 `ChSvcGroups`) |
+| Delete NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 12) |
+| Delete Obsolete Backup Increments | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; Confirm each delete, as the guide shows) |
+| Delete Old Versions | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command) |
+| Delete Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Delete Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Delete Remote Files | yes | yes |  | checked (SCSFileMgmtImpl entries 32, 55, 12, 76 and 75: of a name without a version the oldest goes) |
-| Delete Remote Server's Event Recipient |  | yes |  | done (procedures 4 and 1 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
-| Delete RS232C Port | yes | yes |  | done |
+| Delete Remote Server's Event Recipient |  | yes |  | checked (Services 11.2 SMOperatorImpl 19; procedures 4 and 1 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
+| Delete RS232C Port | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl2 8) |
 | Delete Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 16: the log chosen, the latest offered, goes without a question or a word) |
-| Delete Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: as IBM's; with no hosts it says "No RS232C ports found.", as its catch phrase does) |
-| Delete Target Print Service |  |  |  | done (Drongo: the printer prints its own documents again) |
-| Delete Test Pattern | yes |  |  | done |
+| Delete Siemens 9750 Host |  | yes |  | checked (Services 11.2 SiemensHostSvcUserInterfaceImpl 7) |
+| Delete Target Print Service |  |  |  | done (Drongo's own; Drongo: the printer prints its own documents again) |
+| Delete Test Pattern | yes |  |  | checked (SDS 14 PSExecEImpl.DeletePrinterFile) |
 | Delete Trace |  |  | yes | checked, done (SDS 14 scsx DeleteTrace: removes NAME_* and NAME.*, keeps the control file) |
-| Delete Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
-| Delete Volume |  |  |  | done |
-| Delete X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
-| Describe RS232C Port | yes | yes |  | done |
+| Delete Univac 50 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 22) |
+| Delete Volume |  |  |  | checked (SDS 14 DeleteVolume) |
+| Delete X.25 Network | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0; Internetwork Routing Service booklet's Form IRS1 screen) |
+| Describe RS232C Port | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl3 11) |
 | Destroy AR System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 16) |
-| Destroy Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Disable | yes | yes |  | done |
+| Destroy Database |  | yes |  | checked (Services 11.2 LibServControl 36) |
+| Disable | yes | yes |  | checked (Services 11.2 NSExecCImpl 25) |
 | Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
 | Display Summary Log |  | yes |  | n/a (Test > Floppy: Drongo has no floppy drive) |
-| Echo | yes | yes |  | done (Test: Services 11.2 DiagnosticsConfig EchoTestImpl: its questions, defaults and layout; a remote source runs the test itself, over Courier program 50) |
+| Echo | yes | yes |  | checked (Services 11.2 EchoTestImpl 20; Test: Services 11.2 DiagnosticsConfig EchoTestImpl: its questions, defaults and layout; a remote source runs the test itself, over Courier program 50) |
 | Eject Floppy |  |  |  | n/a (Drongo has no floppy drive) |
-| Enable | yes | yes | yes | done |
-| Enable Manual Registration | yes |  |  | done |
+| Enable | yes | yes | yes | checked (Services 11.2 NSExecCImpl 17) |
+| Enable Manual Registration | yes |  |  | checked (Services 11.2 ChSvcTop 95) |
 | Examine UpdateList |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 60) |
-| Expunge Mail Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did). Checked against NSExecDImpl entry 32: the question is "<acronym>: Confirm" with no question mark and Y offered (Drongo asked "Confirm?" with nothing offered); "Expunging <1>." and "<1> expunged." as Drongo |
+| Expunge Mail Gateway | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 17; External Mail Gateway) |
+| Expunge Service | yes | yes | yes | checked (Services 11.2 NSExecDImpl 32; at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did). Checked against NSExecDImpl entry 32: the question is "<acronym>: Confirm" with no question mark and Y offered (Drongo asked "Confirm?" with nothing offered); "Expunging <1>." and "<1> expunged." as Drongo) |
 | Find DataBase/Service |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 52) |
 | Floppy | yes | yes |  | n/a (Drongo has no floppy drive) |
-| Force Backup | yes |  |  | done |
+| Force Backup | yes |  |  | checked (Services 11.2 MSBackupImpl 13) |
 | Get Default User File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 24) |
 | Insert Floppy |  |  |  | n/a (Drongo has no floppy drive) |
-| Install Font |  |  |  | done |
+| Install Font |  |  |  | checked (SDS 14 PSExecEImpl.AddPrinterFiles, PSCommandEImpl.CopyFontAndRename) |
 | Install From Floppy | yes |  |  | n/a (Drongo has no floppy drive; fonts are installed from files) |
 | Install Service | yes | yes | yes | checked (no floppy: lists expunged services). NSExecEImpl entries 15, 19: once any service has been run it says "Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services." (Drongo installed at any time); "Installing <1>..." then "done" (Drongo had a blank and "done."); "<1>: Activate?" with Y offered, or "<1>: Already activated."; tests `install_service_at_the_interrupt_puts_an_expunged_service_back`, `at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back`. The floppy prompts (insert, label, hardware errors) are n/a |
-| Install Test Pattern |  |  |  | done |
-| List Aliases |  |  |  | done |
-| List All RS232C Ports | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
-| List Boot Files |  |  |  | done |
-| List Boot Presets |  |  |  | done |
-| List Boot Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
-| List Boot Statistics | yes |  |  | done |
-| List Circuits | yes |  |  | done |
-| List Clearinghouse Services |  |  |  | done |
-| List Communication Interface Units | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
-| List Communications Monitoring Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
-| List Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
-| List Contents | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| List Data Files |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| List Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| List Desktops | yes |  |  | done |
-| List Documents | yes |  |  | done |
-| List Domains | yes |  |  | done |
+| Install Test Pattern |  |  |  | checked (SDS 14 PSExecEImpl.AddPrinterFiles) |
+| List Aliases |  |  |  | checked (Services 11.2 ChSvcList 3; SDS 14 ChSvcList.ListAliases) |
+| List All RS232C Ports | yes | yes |  | checked (Services 11.2 DeletePorts 5; Communication Services messages; CIU ports are TCP lines like the server's own) |
+| List Boot Files |  |  |  | done (Drongo's own) |
+| List Boot Presets |  |  |  | done (Drongo's own) |
+| List Boot Services |  |  |  | checked (Services 11.2 ChSvcTop 43; Maintenance Guide; SDS 14 `ChSvcList`) |
+| List Boot Statistics | yes |  |  | done (from the manual, no code for it survives: Boot Service) |
+| List Circuits | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
+| List Clearinghouse Services |  |  |  | done (Drongo's own, as the other lists of services) |
+| List Communication Interface Units | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl1 8; SDS 14 CHADC.AddOrDeleteMember; Communication Services messages; CIU ports are TCP lines like the server's own) |
+| List Communications Monitoring Services |  |  |  | checked (Services 11.2 ChSvcTop 42; Maintenance Guide; SDS 14 `ChSvcList`) |
+| List Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
+| List Contents | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| List Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.ListPrinterFiles; GVDS PS Executive, see Print Service) |
+| List Databases |  | yes |  | checked (Services 11.2 LibServControl 28) |
+| List Desktops | yes |  |  | checked (SDS 14 FSListDesktops) |
+| List Documents | yes |  |  | done (from the manual, no code for it survives: Print Service 10.0) |
+| List Domains | yes |  |  | checked (Services 11.2 ChSvcList 8; SDS 14 ChSvcList.ListDomains) |
 | List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on, System Administrator once enabled and Non System Administrator before, "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
-| List External Communication Services |  |  |  | done |
-| List File Attributes | yes |  |  | done (Interactive Terminal Service user command) |
-| List File Drawers | yes |  |  | done |
-| List File Services |  |  |  | done |
+| List External Communication Services |  |  |  | checked (Services 11.2 ChSvcTop 20) |
+| List File Attributes | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| List File Drawers | yes |  |  | checked (SDS 14 FSListFileDrawers) |
+| List File Services |  |  |  | checked (Services 11.2 ChSvcTop 21) |
 | List Files | yes | yes |  | checked (SCSFileMgmtImpl entries 25 and 60: "*" offered, dates as `25-May-86 11:24:08`) |
 | List Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
-| List Fonts | yes |  |  | done |
-| List Foreign Domains | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| List Foreign Gateways | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| List Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
-| List Gateway Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
-| List Groups | yes |  |  | done |
-| List Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
-| List IBM 3270 Hosts | yes | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
-| List Interactive Terminal Services |  |  |  | done |
-| List Internetwork Routing Services |  |  |  | done |
-| List Jobs |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| List Local Domains |  |  |  | done |
-| List Local Organizations |  |  |  | done |
-| List Mail Services | yes |  |  | done |
-| List Mailboxes | yes |  |  | done |
-| List Management Tokens |  |  |  | done |
-| List Members |  |  |  | done |
-| List Moderators |  |  |  | done (SDS 14 `ChSvcGroups`) |
-| List Monitored Servers |  | yes |  | done |
-| List NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
-| List Organizations |  |  |  | done |
-| List Print Services |  |  |  | done |
-| List Remote Batch Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
+| List Fonts | yes |  |  | checked (SDS 14 PSExecEImpl.ListPrinterFiles) |
+| List Foreign Domains | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 10; External Mail Gateway) |
+| List Foreign Gateways | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 10; External Mail Gateway) |
+| List Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 ChSvcTop 48; each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
+| List Gateway Services |  |  |  | checked (Services 11.2 ChSvcTop 23; Maintenance Guide; SDS 14 `ChSvcList`) |
+| List Groups | yes |  |  | checked (Services 11.2 ChSvcList 4) |
+| List Hitachi 560 Host |  | yes |  | checked (Services 11.2 ChSvcTop 50; each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
+| List IBM 3270 Hosts | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 17) |
+| List Interactive Terminal Services |  |  |  | checked (Services 11.2 ChSvcTop 26) |
+| List Internetwork Routing Services |  |  |  | checked (Services 11.2 ChSvcTop 31) |
+| List Jobs |  |  | yes | checked (SDS 14 PSExecCImpl.ListJobs; GVDS PS Executive, see Print Service) |
+| List Local Domains |  |  |  | done (Drongo's own) |
+| List Local Organizations |  |  |  | done (Drongo's own) |
+| List Mail Services | yes |  |  | checked (Services 11.2 ChSvcTop 54) |
+| List Mailboxes | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 28; SDS 14 MSExtInterfaceImpl.ListMailboxes) |
+| List Management Tokens |  |  |  | done (Drongo's own) |
+| List Members |  |  |  | checked (Services 11.2 ChSvcGroups 8; SDS 14 ChSvcGroups.ListMembers) |
+| List Moderators |  |  |  | checked (SDS 14 ChSvcGroups.ListModerators; SDS 14 `ChSvcGroups`) |
+| List Monitored Servers |  | yes |  | checked (Services 11.2 SMOperatorImpl 24) |
+| List NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 24) |
+| List Organizations |  |  |  | checked (Services 11.2 ChSvcList 5; SDS 14 ChSvcList.ListOrgs) |
+| List Print Services |  |  |  | checked (Services 11.2 ChSvcTop 29) |
+| List Remote Batch Services |  |  |  | checked (Services 11.2 ChSvcTop 30; Maintenance Guide; SDS 14 `ChSvcList`) |
 | List Remote Files |  | yes |  | checked (SCSFileMgmtImpl entries 39, 53 and 60: every version, `name!version`) |
-| List Remote Server's Event Recipients |  | yes |  | done (procedure 4 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
-| List Routes |  |  |  | done |
-| List RS232C Ports |  | yes |  | done |
+| List Remote Server's Event Recipients |  | yes |  | checked (Services 11.2 SMOperatorImpl 26; procedure 4 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
+| List Routes |  |  |  | done (Drongo's own) |
+| List RS232C Ports |  | yes |  | checked (Services 11.2 ECSOperatorCommandImpl3 12) |
 | List Scavenger Logs |  | yes |  | checked (NSFileSupportBImpl entries 17 and 23) |
-| List Servers |  | yes |  | done. Read in Services 11.2 ListServersImpl entry 2: "Press Break key to cancel." before "Enquiring Network Servers from Clearinghouse..." (DiagMessageImplA messages 3 and 5; Drongo said only the second; test `exec::test::tests`), "List Servers command cancelled." on BREAK (Drongo's listing takes no BREAK) |
-| List Services |  | yes | yes | done |
-| List Siemens 9750 Hosts |  | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the labelled per-controller layout is Describe RS232C Port's for a Siemens port's default host) |
+| List Servers |  | yes |  | checked (Services 11.2 ListServersImpl 2; Read in Services 11.2 ListServersImpl entry 2: "Press Break key to cancel." before "Enquiring Network Servers from Clearinghouse..." (DiagMessageImplA messages 3 and 5; Drongo said only the second; test `exec::test::tests`), "List Servers command cancelled." on BREAK (Drongo's listing takes no BREAK)) |
+| List Services |  | yes | yes | checked (Services 11.2 ServerCmdsImpl 23; SDS 14 SCImpl.ListServices) |
+| List Siemens 9750 Hosts |  | yes |  | checked (Services 11.2 ChSvcTop 87; each host as "name   description", "None" when there are none; the labelled per-controller layout is Describe RS232C Port's for a Siemens port's default host) |
 | List Software Options |  | yes |  | out of scope (owner: no software options) |
-| List Stations |  |  |  | done |
+| List Stations |  |  |  | done (Drongo's own) |
 | List Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 35) |
-| List Test Patterns |  |  |  | done |
+| List Test Patterns |  |  |  | checked (SDS 14 PSExecEImpl.ListPrinterFiles) |
 | List Traces |  |  | yes | checked, done (SDS 14 scsx ListTraces) |
-| List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
-| List User Notifications |  | yes |  | done |
-| List Users |  |  |  | done |
-| List Volumes |  | yes |  | done. Read in ServerCmdsImpl entry 29: a server command (Drongo has it in the FS context, as with Open, Close, Create and Change Volume, which ServerCmdsImpl entry 13 also registers as server commands; not moved), headed "Volume name", "Used/available (%)" at column 17, "Status" at 40 and "Drive" at 51, a row per volume (ServerCmdsImpl entry 45, read 2026-12-20, with CommonVolumeOpsImpl giving the volumes): the name (the local name alone when its domain and organization are the server's, else the full name; "<unknown>" for a volume being copied or scavenged), at 17 "<used>/<available> (<used*100/(used+available)>%)" or "?" while copied or scavenged, at 40 "online", "open", "scavenging" or "copying", and at 51 the drive number for a volume on a drive; columns as NSTTY SetColumn sets them (past the column, a new line and that many blanks). Drongo now lays it out so (tests `a_new_prefix_serves_one_volume_named_as_the_server`, `set_column_pads_or_starts_a_new_line_past_it`); it keeps no volume size, so its usage is "?", has no drives, and a closed volume keeps its name with no status word (Drongo keeps volume names outside the volume) |
-| List Workstations |  |  |  | done |
-| List X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
-| Logoff | yes | yes | yes | done |
-| Logon | yes | yes | yes | done |
+| List Univac 50 Host |  | yes |  | checked (Services 11.2 ChSvcTop 36; each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
+| List User Notifications |  | yes |  | checked (Services 11.2 SMOperatorImpl 29) |
+| List Users |  |  |  | checked (Services 11.2 ChSvcTop 37, ChSvcList 4) |
+| List Volumes |  | yes |  | checked (Services 11.2 ServerCmdsImpl 29; Read in ServerCmdsImpl entry 29: a server command (Drongo has it in the FS context, as with Open, Close, Create and Change Volume, which ServerCmdsImpl entry 13 also registers as server commands; not moved), headed "Volume name", "Used/available (%)" at column 17, "Status" at 40 and "Drive" at 51, a row per volume (ServerCmdsImpl entry 45, read 2026-12-20, with CommonVolumeOpsImpl giving the volumes): the name (the local name alone when its domain and organization are the server's, else the full name; "<unknown>" for a volume being copied or scavenged), at 17 "<used>/<available> (<used*100/(used+available)>%)" or "?" while copied or scavenged, at 40 "online", "open", "scavenging" or "copying", and at 51 the drive number for a volume on a drive; columns as NSTTY SetColumn sets them (past the column, a new line and that many blanks). Drongo now lays it out so (tests `a_new_prefix_serves_one_volume_named_as_the_server`, `set_column_pads_or_starts_a_new_line_past_it`); it keeps no volume size, so its usage is "?", has no drives, and a closed volume keeps its name with no status word (Drongo keeps volume names outside the volume)) |
+| List Workstations |  |  |  | checked (Services 11.2 ChSvcTop 38) |
+| List X.25 Network | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0; Internetwork Routing Service booklet's Form IRS1 screen) |
+| Logoff | yes | yes | yes | checked (Services 11.2 NSExecCImpl 11) |
+| Logon | yes | yes | yes | checked (Services 11.2 NSExecCImpl 24, NSExecCImpl 20) |
 | Make Accelerator File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 56, AdobeCourierServerImplB 30) |
-| Offline Volume | yes |  |  | done |
-| Online Volume | yes |  |  | done |
-| Open Volume | yes | yes |  | done |
-| Print Test Pattern | yes |  |  | done |
-| Proceed | yes | yes |  | done |
+| Offline Volume | yes |  |  | checked (SDS 14 FSOfflineVolume) |
+| Online Volume | yes |  |  | checked (SDS 14 FSOnlineVolume) |
+| Open Volume | yes | yes |  | checked (Services 11.2 ServerCmdsImpl 26, ServerCmdsImpl 34) |
+| Print Test Pattern | yes |  |  | checked (SDS 14 PSCommandDImpl.PrintTestPatternInternal) |
+| Proceed | yes | yes |  | checked (Services 11.2 NSExecAImpl 28) |
 | Put Default User File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 26) |
 | Put Submit Number |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 25) |
 | Put System Description |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 62, ParseSystemDescriptionImpl) |
-| Query Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
+| Query Target Print Service | yes |  |  | done (from the manual, no code for it survives: Formatting Print Service) |
 | Quit Connection |  | yes | yes | checked (ServerCmdsImpl entry 17: "Executive disconnected." before the connection ends; Drongo said nothing) |
-| Recover Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Register Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Register Server |  | yes | yes | fixed (NSExecAImpl entries 33, 75: the name and description first; a new name and description are asked for and tried while the name is taken) |
+| Recover Database |  | yes |  | checked (Services 11.2 LibServControl 42) |
+| Register Database |  | yes |  | checked (Services 11.2 LibServControl 44) |
+| Register Server |  | yes | yes | checked (Services 11.2 NSExecAImpl 40, NSExecAImpl 6; NSExecAImpl entries 33, 75: the name and description first; a new name and description are asked for and tried while the name is taken) |
 | Register System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 23) |
-| Remove Monitored Server |  | yes |  | done |
-| Remove User Notification |  | yes |  | done |
-| Rename |  |  |  | done (ITS context, Maintenance Guide 1988 wording) |
-| Release Job |  |  | yes | done (GVDS PS Executive `PSExecCImpl.ReleaseJob`; password hash comparison inferred) |
-| Rename Print Service |  |  |  | done |
-| Rename Service |  | yes |  | done (Remote Batch Service, manual-sourced) |
-| Report Disk Usage |  |  |  | done |
-| Reset Context |  | yes |  | done |
-| Reset Statistics |  |  |  | done |
-| Restore | yes |  |  | done (CHS: from the Clearinghouse drawer) |
+| Remove Monitored Server |  | yes |  | checked (Services 11.2 SMOperatorImpl 47) |
+| Remove User Notification |  | yes |  | checked (Services 11.2 SMOperatorImpl 32) |
+| Rename |  |  |  | done (from the manual, no code for it survives: Interactive Terminal Service, 1988 Maintenance Guide; ITS context, Maintenance Guide 1988 wording) |
+| Release Job |  |  | yes | checked (SDS 14 PSExecCImpl.ReleaseJob; GVDS PS Executive `PSExecCImpl.ReleaseJob`; password hash comparison inferred) |
+| Rename Print Service |  |  |  | checked (SDS 14 PSExecAImpl.RenameService) |
+| Rename Service |  | yes |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Report Disk Usage |  |  |  | done (Drongo's own) |
+| Reset Context |  | yes |  | checked (Services 11.2 NSExecAImpl 30) |
+| Reset Statistics |  |  |  | checked (SDS 14 PSExecDImpl.ResetStatistics) |
+| Restore | yes |  |  | checked (SDS 14 ChSvcBackup.ServiceRestore; Services 11.2 ChSvcBackup 3; CHS: from the Clearinghouse drawer) |
 | Restore AR System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 25; it needs the description) |
-| Restore Container | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
-| Restore File System | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
-| Restore Mail Service |  |  |  | done |
+| Restore Container | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; from the increments log, archives or a rigid backup volume, newest first) |
+| Restore File System | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; from the increments log, archives or a rigid backup volume, newest first) |
+| Restore Mail Service |  |  |  | done (Drongo's own, as the Clearinghouse's Restore) |
 | Retrieve Files | yes | yes |  | checked (SCSFileMgmtImpl entries 33, 71, 21 and 73: the newest version) |
 | Retrieve Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
 | Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
-| Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
-| Run Scavenger |  | yes |  | done (at the interrupt; the Scavenge dialogue below) |
-| Run Service | yes | yes |  | fixed (NSExecDImpl entry 8: "<acronym>: Normal startup?" with Y offered, the service's own lines before "<1> run." and a blank line. Without a normal startup the Clearinghouse Service is run but not started, circuits wait, ITS asks for its resources and Print whether to stay stopped; sizes of databases do not exist in Drongo) |
-| Save Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
+| Run Files |  | yes |  | checked (Services 11.2 SCSFileMgmtImpl 27; refuses: Drongo runs no Mesa programs) |
+| Run Scavenger |  | yes |  | checked (Services 11.2 ServerCmdsImpl 22; at the interrupt; the Scavenge dialogue below) |
+| Run Service | yes | yes |  | checked (Services 11.2 NSExecDImpl 29; NSExecDImpl entry 8: "<acronym>: Normal startup?" with Y offered, the service's own lines before "<1> run." and a blank line. Without a normal startup the Clearinghouse Service is run but not started, circuits wait, ITS asks for its resources and Print whether to stay stopped; sizes of databases do not exist in Drongo) |
+| Save Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Scavenge | yes | yes |  | checked against NSFileSupportAImpl entries 24, 9 and 25: "Select Volume" only when there are several, "Normal scavenge?" with Y offered, what will be done, "Confirm", each stage with "done", "<n> files found.", the time it took, and "See scavenger log for problems found." only when there are some; test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Drongo checks its own volumes; logs in fs/scavenger/ |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
-| Set Authentication Level |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Set Backup Parameters | yes |  |  | done (Mail and File Service) |
-| Set Backup Path |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Set Banner | yes |  |  | done |
-| Set Default Substitution Font |  |  |  | done |
-| Set Flow Control | yes |  |  | done (Interactive Terminal Service user command) |
-| Set Formatting Options | yes |  |  | done (Interactive Terminal Service user command) |
-| Set Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Set Log Attributes | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Set Log Name | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Set Monitoring Profile | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Set Parameters | yes |  |  | done |
-| Set Printing Options | yes |  |  | done (Interactive Terminal Service user command) |
-| Set Protocol | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Set Readers |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Set Remote Directory | yes | yes |  | done (coresident or another server's, found through the Clearinghouse) |
-| Set Remote Log Handling | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Set Resources |  |  |  | done (Drongo, ITS context: the non-normal startup questions of Run Service) |
+| Set Authentication Level |  | yes |  | checked (Services 11.2 LibServControl 33) |
+| Set Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 16; SDS 14 MSBackupImpl.SetParameters; Mail and File Service) |
+| Set Backup Path |  | yes |  | checked (Services 11.2 LibServControl 39) |
+| Set Banner | yes |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
+| Set Default Substitution Font |  |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
+| Set Flow Control | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| Set Formatting Options | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| Set Interpretation | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Set Log Attributes | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Set Log Name | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Set Monitoring Profile | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Set Parameters | yes |  |  | done (from the manual, no code for it survives: Print Service 10.0) |
+| Set Printing Options | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| Set Protocol | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Set Readers |  | yes |  | checked (Services 11.2 LibServControl 35) |
+| Set Remote Directory | yes | yes |  | checked (Services 11.2 SCSFileMgmtImpl 22; coresident or another server's, found through the Clearinghouse) |
+| Set Remote Log Handling | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Set Resources |  |  |  | done (Drongo's own; Drongo, ITS context: the non-normal startup questions of Run Service) |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
 | Set Start Time |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 54) |
 | Set Stop Time |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 49) |
-| Set Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
-| Set Tracing | yes |  |  | done (ITS context) |
-| Set Writers |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
+| Set Target Print Service | yes |  |  | done (from the manual, no code for it survives: Formatting Print Service) |
+| Set Tracing | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; ITS context) |
+| Set Writers |  | yes |  | checked (Services 11.2 LibServControl 37) |
 | Show Accelerator Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 29) |
-| Show Active Log | yes |  |  | done (Communications Monitoring Service, Drongo's words) |
-| Show Activity | yes |  |  | done |
-| Show Backstop Log |  | yes |  | done |
-| Show Backup Index | yes |  |  | done (of a volume's log, or one archive's contents) |
-| Show Backup Parameters | yes |  |  | done (Mail and File Service) |
-| Show Boot Service |  |  |  | done (and every other kind of service the Clearinghouse lists; SDS 14 `ChSvcShow`) |
+| Show Active Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Show Activity | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 24; SDS 14 FSShowActivity) |
+| Show Backstop Log |  | yes |  | checked (Services 11.2 ServerCmdsImpl 24) |
+| Show Backup Index | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; of a volume's log, or one archive's contents) |
+| Show Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 15; Mail and File Service) |
+| Show Boot Service |  |  |  | checked (Services 11.2 ChSvcTop 68; and every other kind of service the Clearinghouse lists; SDS 14 `ChSvcShow`) |
 | Show Client Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 24) |
-| Show Connection Statistics | yes |  |  | done |
-| Show Default | yes |  |  | done |
-| Show Delays | yes |  |  | done |
-| Show Domain | yes |  |  | done |
-| Show Ethernet Statistics | yes | yes |  | done (Test) |
-| Show File Service |  |  |  | done |
-| Show Files | yes | yes |  | done |
-| Show Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Show Group |  |  |  | done (SDS 14 `ChSvcGroups`) |
-| Show Group Access | yes |  |  | done |
-| Show History | yes |  |  | done |
-| Show IBM 3270 Host |  |  |  | done (and the five other host families; SDS 14 `ChSvcShowHostsAndPorts`) |
-| Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Show Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Show Logged On User | yes | yes | yes | fixed (ServerCmdsImpl entry 19: eight blanks, "User:  " and the name or None; "Status: System Administrator, Enabled" once enabled, no status line before, as the privileges come with Enable) |
-| Show Mail Service |  |  |  | done |
-| Show Message Lengths | yes |  |  | done |
-| Show Monitored Server Statistics | yes | yes |  | done |
-| Show Monitoring Profile | yes |  |  | done (Communications Monitoring Service, Drongo's layout) |
-| Show Network |  |  |  | done |
-| Show Organization | yes |  |  | done |
-| Show Other Servers | yes |  |  | done |
-| Show Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Show Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Show Print Service |  |  |  | done |
+| Show Connection Statistics | yes |  |  | done (from the manual, no code for it survives) |
+| Show Default | yes |  |  | checked (Services 11.2 ChSvcMisc 6; SDS 14 ChSvcMisc.ShowDefault) |
+| Show Delays | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 30; SDS 14 MSExtInterfaceImpl.ShowDelays) |
+| Show Domain | yes |  |  | checked (Services 11.2 ChSvcTop 45; SDS 14 ChSvcShow.ShowDomain) |
+| Show Ethernet Statistics | yes | yes |  | checked (Services 11.2 ShowEtherStatImpl 12; Test) |
+| Show File Service |  |  |  | checked (Services 11.2 ChSvcTop 47) |
+| Show Files | yes | yes |  | checked (Services 11.2 SCSFileMgmtImpl 28) |
+| Show Foreign Gateway | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 21; External Mail Gateway) |
+| Show Group |  |  |  | checked (Services 11.2 ChSvcGroups 13; SDS 14 ChSvcGroups.ShowGroup; SDS 14 `ChSvcGroups`) |
+| Show Group Access | yes |  |  | checked (Services 11.2 ChSvcGroups 13; SDS 14 ChSvcGroups.ShowGroup) |
+| Show History | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 29; SDS 14 MSExtInterfaceImpl.ShowHistory) |
+| Show IBM 3270 Host |  |  |  | checked (Services 11.2 ChSvcTop 51; and the five other host families; SDS 14 `ChSvcShowHostsAndPorts`) |
+| Show Interpretation | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Show Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Show Logged On User | yes | yes | yes | checked (Services 11.2 ServerCmdsImpl 19; ServerCmdsImpl entry 19: eight blanks, "User:  " and the name or None; "Status: System Administrator, Enabled" once enabled, no status line before, as the privileges come with Enable) |
+| Show Mail Service |  |  |  | checked (Services 11.2 ChSvcTop 53) |
+| Show Message Lengths | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 32; SDS 14 MSExtInterfaceImpl.ShowMessageLengths) |
+| Show Monitored Server Statistics | yes | yes |  | checked (Services 11.2 SMOperatorImpl 34) |
+| Show Monitoring Profile | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Show Network |  |  |  | done (Drongo's own) |
+| Show Organization | yes |  |  | checked (Services 11.2 ChSvcTop 55; SDS 14 ChSvcShow.ShowOrg) |
+| Show Other Servers | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 35; SDS 14 MSExtInterfaceImpl.ShowOtherServers) |
+| Show Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Show Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
+| Show Print Service |  |  |  | checked (Services 11.2 ChSvcTop 56) |
 | Show Profile | yes | yes |  | checked (UserProfileNSExecEditorImpl entries 18 and 20: `entry: value` lines, a blank line after each section, asked again until nothing is chosen) |
-| Show RS232C Port |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcShowHostsAndPorts`) |
-| Show RS232C Port Statistics | yes | yes |  | done (ECS: Services 11.2 ECServiceConfig read: asynchronous and host ports with "All ports", a host port's controller and devices) |
+| Show RS232C Port |  |  |  | checked (Services 11.2 ChSvcShowHostsAndPorts 2; SDS 14 ChSvcShowHostsAndPorts.GetPortInfo; Maintenance Guide; SDS 14 `ChSvcShowHostsAndPorts`) |
+| Show RS232C Port Statistics | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl4 11; ECS: Services 11.2 ECServiceConfig read: asynchronous and host ports with "All ports", a host port's controller and devices) |
 | Show Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 6: the log chosen under "Select Scavenger Log", the latest offered; entries 9 and 13 give the order of its lines; entry 18 ends with "No problems found." or "End of log.") |
 | Show Server |  |  | yes | checked, done (SDS 14 scsx ShowServer and Register -s; the Network Number grouping follows Services, not read from Register) |
-| Show Server Log |  |  |  | done |
-| Show Server Monitor Configuration | yes | yes |  | done |
-| Show Service Profile |  |  | yes | done (GVDS PS Executive, see Print Service) |
+| Show Server Log |  |  |  | checked (SDS 14 SCImpl.ShowLog) |
+| Show Server Monitor Configuration | yes | yes |  | checked (Services 11.2 SMOperatorImpl 33) |
+| Show Service Profile |  |  | yes | checked (SDS 14 PSExecSvcProfileImpl.ShowProfile; GVDS PS Executive, see Print Service) |
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |
-| Show Statistics | yes |  | yes | done |
-| Show Status | yes |  |  | done |
+| Show Statistics | yes |  | yes | checked (SDS 14 PSExecDImpl.ShowStatistics) |
+| Show Status | yes |  |  | checked (Services 11.2 ChSvcMisc 8; SDS 14 PSExecDImpl.ShowStatus) |
 | Show System Parameters |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 39) |
-| Show Time | yes | yes | yes | done |
-| Show Usage | yes |  |  | done |
-| Show User | yes |  |  | done |
-| Show Workstation | | | | done (Drongo's own) |
-| Show Workstation |  |  |  | done (SDS 14 `ChSvcShow`) |
-| Shutdown Mail Service | yes |  |  | done |
-| Shutdown Printer | yes |  |  | done |
-| Start | yes |  |  | done |
-| Start Circuit | yes |  |  | done |
-| Start Communication | yes |  |  | done (Start Communications Monitoring Service) |
-| Start Diagnostic |  |  |  | done |
-| Start Fujitsu 6650 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
-| Start Hitachi 560 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
-| Start IBM 3270 Emulation | yes | yes |  | done (Services 11.2 ECServiceConfig read: not offered while quiescing; Services says "... is started." only when a path with a default host was taken, which Drongo does not require) |
-| Start Logging | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Start NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
-| Start Printing | yes |  |  | done |
-| Start Queuing | yes |  |  | done |
-| Start Service | yes | yes | yes | done |
-| Start Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: not offered while quiescing; Services says "... is started." only when a path with a default host was taken, which Drongo does not require) |
+| Show Time | yes | yes | yes | checked (Services 11.2 ServerCmdsImpl 18) |
+| Show Usage | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 27; SDS 14 MSExtInterfaceImpl.ShowProtocolUsage) |
+| Show User | yes |  |  | checked (Services 11.2 ChSvcShow 7; SDS 14 ChSvcShow.ShowUser) |
+| Show Workstation |  |  |  | checked (Services 11.2 ChSvcTop 10; Drongo's own) |
+| Show Workstation |  |  |  | checked (Services 11.2 ChSvcTop 10; SDS 14 `ChSvcShow`) |
+| Shutdown Mail Service | yes |  |  | checked (Services 11.2 MSPolicyImpl 25) |
+| Shutdown Printer | yes |  |  | done (from the manual, no code for it survives) |
+| Start | yes |  |  | checked (Services 11.2 ECSOperator 37; SDS 14 PSCommandAImpl.StartServiceInternal) |
+| Start Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
+| Start Communication | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service; Start Communications Monitoring Service) |
+| Start Diagnostic |  |  |  | done (Drongo's own) |
+| Start Fujitsu 6650 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 2; says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
+| Start Hitachi 560 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 4; says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
+| Start IBM 3270 Emulation | yes | yes |  | checked (Services 11.2 ECSOperator 14; not offered while quiescing; Services says "... is started." only when a path with a default host was taken, which Drongo does not require) |
+| Start Logging | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Start NEC 6300 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 6; says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
+| Start Printing | yes |  |  | checked (SDS 14 PSExecAImpl.StartPrinting) |
+| Start Queuing | yes |  |  | checked (SDS 14 PSExecAImpl.StartQueueing) |
+| Start Service | yes | yes | yes | checked (Services 11.2 NSExecDImpl 37) |
+| Start Siemens 9750 Emulation |  | yes |  | checked (Services 11.2 ECSOperator 35; not offered while quiescing; Services says "... is started." only when a path with a default host was taken, which Drongo does not require) |
 | Start Trace |  |  | yes | checked, done (SDS 14 scsx StartTrace, GetChoiceSH layout; Drongo traces COURIER and EXEC) |
-| Start Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
-| Stop | yes |  |  | done |
-| Stop Backup | yes |  |  | done |
-| Stop Circuit | yes |  |  | done |
-| Stop Communication | yes |  |  | done (Stop Communications Monitoring Service) |
-| Stop Fujitsu 6650 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
-| Stop Hitachi 560 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
-| Stop IBM 3270 Emulation | yes | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
-| Stop NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
-| Stop Printing |  |  |  | done |
-| Stop Queuing |  |  |  | done |
+| Start Univac 50 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 8; says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
+| Stop | yes |  |  | checked (Services 11.2 ECSOperator 45; SDS 14 PSCommandAImpl.StopServiceInternal) |
+| Stop Backup | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command) |
+| Stop Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
+| Stop Communication | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service; Stop Communications Monitoring Service) |
+| Stop Fujitsu 6650 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 10; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
+| Stop Hitachi 560 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 12; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
+| Stop IBM 3270 Emulation | yes | yes |  | checked (Services 11.2 ECSOperator 44; "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
+| Stop NEC 6300 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 14; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
+| Stop Printing |  |  |  | checked (SDS 14 PSExecStatusImpl.UserSAAndPrintingStarted) |
+| Stop Queuing |  |  |  | checked (SDS 14 PSExecAImpl.StopQueueing) |
 | Stop Service |  | yes | yes | checked (NSExecDImpl entry 31: "<acronym>: Stop immediately?" with Y offered; the answer only says whether to stop at once or after current work, and the service stops either way. Drongo took N as "do not stop"; its services stop at once; test `a_stopped_service_is_started_again_and_list_services_shows_it`) |
-| Stop Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
+| Stop Siemens 9750 Emulation |  | yes |  | checked (Services 11.2 ECSOperator 33; "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
 | Stop Trace |  |  | yes | checked, done (SDS 14 scsx StopTrace, which offers names without comments) |
-| Stop Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
+| Stop Univac 50 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 16; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
 | Store Files |  | yes |  | checked (SCSFileMgmtImpl entries 30, 69, 21 and 73) |
 | Terminal | yes | yes |  | done (Test: Drongo's addition: Services 11.2 registers no Terminal command; Drongo's screen pattern and key echo) |
-| Test |  | yes |  | done |
-| Toggle Tracing |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Unload Service |  |  |  | done |
-| Unregister Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
+| Test |  | yes |  | checked (Services 11.2 DiagnosticsImpl 13) |
+| Toggle Tracing |  | yes |  | checked (Services 11.2 LibServControl 43) |
+| Unload Service |  |  |  | done (Drongo's own) |
+| Unregister Database |  | yes |  | checked (Services 11.2 LibServControl 20) |
 | Unregister Server |  |  | yes | checked, done (SDS 14 scsx UnregServer, scsxmessages set 10; Drongo keeps the profile name, SDS empties it) |
 | UnRegister System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 17) |
 | Update All ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 59) |
 | Update Specified ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 61) |
-| Verify Clearinghouse Entries |  | yes |  | done |
-| Verify Monitored Server |  | yes |  | done |
-| Wakeup Printer |  |  |  | done |
+| Verify Clearinghouse Entries |  | yes |  | checked (Services 11.2 ECSOperatorCommandImpl5 10) |
+| Verify Monitored Server |  | yes |  | checked (Services 11.2 SMOperatorImpl 41) |
+| Wakeup Printer |  |  |  | done (Drongo's own) |
 
 ### Missing commands by service
 
