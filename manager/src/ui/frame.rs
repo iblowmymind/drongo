@@ -299,8 +299,10 @@ pub fn row_shares(ui: &mut egui::Ui, shares: &[f32], mut each: impl FnMut(&mut e
 /// Which edge of the room a pane stands at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum At {
+    Top,
     Bottom,
     Left,
+    Right,
 }
 
 /// A pane at an edge of the room left, `size` deep until dragged; what
@@ -308,14 +310,16 @@ pub enum At {
 pub fn pane<R>(ui: &mut egui::Ui, at: At, id: &str, size: f32, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let fill = style::page_fill(ui.visuals());
     let room = match at {
-        At::Bottom => ui.available_height(),
-        At::Left => ui.available_width(),
+        At::Top | At::Bottom => ui.available_height(),
+        At::Left | At::Right => ui.available_width(),
     };
     let most = (room - 120.).max(80.);
     let id = egui::Id::unique(("manager-pane", id.to_owned()));
     let panel = match at {
+        At::Top => egui::Panel::top(id),
         At::Bottom => egui::Panel::bottom(id),
         At::Left => egui::Panel::left(id),
+        At::Right => egui::Panel::right(id),
     };
     panel
         .resizable(true)
@@ -344,7 +348,7 @@ pub fn pager(ui: &mut egui::Ui, offset: &mut usize, shown: usize, total: usize, 
     }
     let n = |x: usize| super::kit::count(x as f64);
     let first = if shown == 0 { 0 } else { was + 1 };
-    ui.label(t!("frame-page-of", first = n(first), last = n(was + shown), total = n(total)));
+    ui.label(if page == 1 { t!("frame-page-one", page = n(first), total = n(total)) } else { t!("frame-page-of", first = n(first), last = n(was + shown), total = n(total)) });
     *offset != was
 }
 

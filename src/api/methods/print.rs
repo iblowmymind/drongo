@@ -2,7 +2,7 @@
 
 use super::more::{base64, payload, MAX_PAYLOAD};
 use super::{bad, refused, Call, Fault};
-use crate::print::spooler::{Banner, Detail, Document, ErrorPage, Folder, Model, OnRun, Plex, Power, Printer, Priority, Release, RemoteDirectory, Settings, Stat, Status, Switch, MAX_PAPERS};
+use crate::print::spooler::{NoPreview, Preview, Banner, Detail, Document, ErrorPage, Folder, Model, OnRun, Plex, Power, Printer, Priority, Release, RemoteDirectory, Settings, Stat, Status, Switch, MAX_PAPERS};
 use crate::print::Paper;
 use serde_json::{json, Value};
 
@@ -390,4 +390,28 @@ pub fn document_pdf(c: &Call) -> Answer {
         return Err(refused(format!("The PDF is over {MAX_PAYLOAD} bytes.")));
     }
     Ok(json!({"id": d.id, "name": d.name, "pdf": base64(&data)}))
+}
+
+fn preview(answer: Result<Preview, NoPreview>) -> Answer {
+    let p = answer.map_err(|e| refused(e.to_string()))?;
+    Ok(json!({"page": p.page, "pages": p.pages, "png": base64(&p.png)}))
+}
+
+/// The page asked for, counted from 1; the first when none is.
+fn page(c: &Call) -> Result<usize, Fault> {
+    let n = c.number("page")?.unwrap_or(1);
+    usize::try_from(n).ok().filter(|n| *n > 0).ok_or_else(|| bad("\"page\" counts from 1"))
+}
+
+pub fn document_preview(c: &Call) -> Answer {
+    preview(c.server.spool.preview_document(&document(c)?, page(c)?))
+}
+
+pub fn file_preview(c: &Call) -> Answer {
+    /// The sides a font's sheet may have, in points.
+    const SIDES: std::ops::RangeInclusive<u64> = 72..=1440;
+    let side = |key: &str, letter: u64| c.number(key)?.map_or(Ok(letter), |n| if SIDES.contains(&n) { Ok(n) } else { Err(bad(format!("\"{key}\" is from {} to {}", SIDES.start(), SIDES.end()))) });
+    let sheet = (side("width", 612)? as f64, side("height", 792)? as f64);
+    let p = printer(c, "printer")?;
+    preview(c.server.spool.preview_file(&p.name, folder(c)?, c.text("name")?, page(c)?, sheet))
 }

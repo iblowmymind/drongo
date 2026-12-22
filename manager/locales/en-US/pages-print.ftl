@@ -228,3 +228,8 @@ print-rename-ask = Rename Printer…
 print-rename-title = Rename Printer
 print-rename-button = Rename
 print-renamed = Renamed { $name } to { $to }
+
+print-preview = Preview
+print-preview-none = No selection
+print-preview-unavailable = This server can't draw previews
+print-preview-unreadable = The picture can't be read

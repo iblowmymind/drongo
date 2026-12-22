@@ -2065,6 +2065,58 @@ pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors
 /// returned is what the master got wrong and what the printer had to
 /// approximate.
 pub fn image(master: &[u8], env: &Environment, page: &mut dyn FnMut(Raster)) -> Result<Vec<Warning>> {
+    run(master, env, Want::All, page).map(|(_, warnings)| warnings)
+}
+
+/// One page of a master, counted from 1, and how many it has.  The pages
+/// before it are passed over: none depends on another (XNSS 048601 §2.4).
+pub fn one_page(master: &[u8], env: &Environment, wanted: usize) -> Result<(usize, Option<Raster>, Vec<Warning>)> {
+    let mut found = None;
+    let (pages, warnings) = run(master, env, Want::Page(wanted), &mut |r| found = Some(r))?;
+    Ok((pages, found, warnings))
+}
+
+/// Where a master's first page paints, in meters from the bottom left
+/// corner of its sheet, the sheet's edges cutting nothing off; None if it
+/// paints nothing.
+pub fn painted(master: &[u8], env: &Environment) -> Result<Option<raster::Bounds>> {
+    let mut found = None;
+    run(master, env, Want::Bounds, &mut |r| found = r.bounds())?;
+    let k = env.medium.dpi() / METERS_PER_INCH;
+    let h = (env.medium.height * k).round();
+    Ok(found.map(|b| raster::Bounds { x0: b.x0 / k, y0: (h - b.y1) / k, x1: b.x1 / k, y1: (h - b.y0) / k }))
+}
+
+/// Whether a file is what a page body takes in rather than a master of its
+/// own: its first BEGIN is not followed by a preamble.
+pub fn is_fragment(file: &[u8]) -> bool {
+    let Ok(toks) = tokens(file) else { return false };
+    let mut rest = toks.iter().skip_while(|t| !matches!(t, Tok::Op(op::BEGIN)));
+    rest.next().is_some() && !matches!(rest.next(), Some(Tok::Op(op::LBRACE)))
+}
+
+/// What is wanted of a master's pages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Want {
+    All,
+    /// This one, counted from 1.
+    Page(usize),
+    /// Where the first one paints.
+    Bounds,
+}
+
+impl Want {
+    fn takes(self, page: usize) -> bool {
+        match self {
+            Want::All => true,
+            Want::Page(n) => n == page,
+            Want::Bounds => page == 1,
+        }
+    }
+}
+
+/// Image the pages wanted: how many there are in all, and what went wrong.
+fn run(master: &[u8], env: &Environment, want: Want, page: &mut dyn FnMut(Raster)) -> Result<(usize, Vec<Warning>)> {
     let mut warnings = Vec::new();
     let sk = skeleton(insert::expand(tokens(master)?, env.files, &mut warnings)?)?;
     let mut ip = Interp::new(env.fonts);
@@ -2084,8 +2136,9 @@ pub fn image(master: &[u8], env: &Environment, page: &mut dyn FnMut(Raster)) -> 
             }
         }
     }
-    block(&mut ip, &sk.block, vec![Value::Num(0.0); TOP_FRAME], medium, &mut Pages { done: 0, page })?;
-    Ok(ip.warnings)
+    let mut pages = Pages { done: 0, want, page };
+    block(&mut ip, &sk.block, vec![Value::Num(0.0); TOP_FRAME], medium, &mut pages)?;
+    Ok((pages.done, ip.warnings))
 }
 
 /// Execute a body on a clean stack with DOSAVEALL, a mark protecting the
@@ -2104,6 +2157,7 @@ fn protected(ip: &mut Interp, b: &Body, frame: &mut [Value]) -> Result<()> {
 /// The pages made so far, and who takes them.
 struct Pages<'a> {
     done: usize,
+    want: Want,
     page: &'a mut dyn FnMut(Raster),
 }
 
@@ -2122,16 +2176,18 @@ fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages:
         }
         match n {
             Node::Block(inner) => block(ip, inner, frame.clone(), medium, pages)?,
+            Node::Page(_) if !pages.want.takes(pages.done + 1) => pages.done += 1,
             Node::Page(body) => {
                 let k = medium.dpi() / METERS_PER_INCH;
                 ip.at = pages.done + 1;
                 let (w, h) = ((medium.width * k).round() as usize, (medium.height * k).round() as usize);
-                ip.page = Some(Raster::new(w, h, ip.colors));
+                let measuring = pages.want == Want::Bounds;
+                ip.page = Some(if measuring { Raster::measuring() } else { Raster::new(w, h, ip.colors) });
                 let start = ip.st.clone();
                 ip.st.t = Tf { a: k, b: 0.0, c: 0.0, d: 0.0, e: -k, f: h as f64 };
                 ip.st.medium = (medium.width, medium.height);
                 ip.st.field = (0.0, 0.0, medium.width, medium.height);
-                ip.st.clip = Clip::page(w, h);
+                ip.st.clip = if measuring { Clip::NONE } else { Clip::page(w, h) };
                 let mut f = frame.clone();
                 let r = protected(ip, body, &mut f);
                 ip.st = start;

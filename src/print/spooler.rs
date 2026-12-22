@@ -20,9 +20,11 @@ use crate::xns::idp::Addr;
 use std::time::Duration;
 
 mod folders;
+mod preview;
 mod render;
 
 pub use folders::{DataFile, Fetch, Folder, FontKind, RemoteDirectory};
+pub use preview::{NoPreview, Preview};
 
 pub type Result<T> = std::result::Result<T, Error>;
 

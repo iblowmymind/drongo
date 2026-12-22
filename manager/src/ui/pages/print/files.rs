@@ -47,6 +47,11 @@ impl Files {
         self.selected = None;
     }
 
+    /// The folder and name of the file chosen.
+    pub fn chosen(&self) -> Option<(&str, &str)> {
+        Some((&self.folder, self.selected.as_deref()?))
+    }
+
     /// Add and delete files, right to left.
     pub fn buttons(&mut self, ui: &mut egui::Ui, here: &mut Here, p: &Printer, dialog: &mut Dialog) {
         let chosen = self.selected.clone();
@@ -89,13 +94,18 @@ impl Files {
         self.adding = kit::Batch::new(&t!("print-adding-files"), jobs);
     }
 
-    pub fn show(&mut self, ui: &mut egui::Ui, here: &mut Here, p: &Printer) {
+    /// The files; true when some were just added.
+    pub fn show(&mut self, ui: &mut egui::Ui, here: &mut Here, p: &Printer) -> bool {
         match here.allowed("print.files") {
             Allowed::Yes => {}
-            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Files, other)),
+            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => {
+                frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Files, other));
+                return false;
+            }
         }
         let read = json!({"printer": p.name, "folder": self.folder});
-        if self.adding.pump(here.conn) {
+        let added = self.adding.pump(here.conn);
+        if added {
             self.list.request(here.conn, "print.files", read.clone());
         }
         self.list.keep_fresh(here.conn, "print.files", read, Duration::from_secs(10));
@@ -106,7 +116,7 @@ impl Files {
                 self.adding = kit::Batch::default();
             }
         }
-        let Some(all) = self.list.show(ui) else { return };
+        let Some(all) = self.list.show(ui) else { return added };
         let mut rows: Vec<&PrintFile> = all.iter().filter(|f| kit::matches(&self.filter, &f.name)).collect();
         self.sort.apply(&mut rows, |f, c| match c {
             0 => kit::text_key(&f.name),
@@ -126,5 +136,6 @@ impl Files {
         if let Some(f) = clicked.row.and_then(|r| rows.get(r)) {
             self.selected = Some(f.name.clone());
         }
+        added
     }
 }

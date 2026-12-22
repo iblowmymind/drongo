@@ -157,9 +157,92 @@ pub fn write_sheets<P: Borrow<Page>>(title: &str, sheets: &[(Paper, P)], plex: P
     w.out
 }
 
+/// A page read back from a PDF `write_sheets` made: its image's dots, or
+/// None for a sheet left blank.
+pub struct Printed {
+    /// The pages of the whole PDF.
+    pub pages: usize,
+    pub paper: (f32, f32),
+    pub image: Option<Image>,
+}
+
+/// An image of a PDF: rows as [`Page::Raster`] (one bit a dot, 1 black) or
+/// [`Page::Color`] (three bytes a dot) keeps them.
+pub struct Image {
+    pub width: usize,
+    pub height: usize,
+    pub color: bool,
+    pub rows: Vec<u8>,
+}
+
+/// The most bytes a page's image comes to: a sheet at the most dots the
+/// Print Service images, in color.
+const MAX_IMAGE: usize = 256 << 20;
+
+/// Page `n`, counted from 1, of a PDF this module wrote.  It reads no
+/// other's: the objects are where `write_sheets` puts them.
+pub fn read_page(pdf: &[u8], n: usize) -> Option<Printed> {
+    let number = |b: &[u8]| std::str::from_utf8(b).ok()?.trim().parse::<usize>().ok();
+    let after = |b: &[u8], key: &str| {
+        let at = b.windows(key.len()).position(|w| w == key.as_bytes())? + key.len();
+        let end = b[at..].iter().position(|c| !c.is_ascii_digit())?;
+        number(&b[at..at + end])
+    };
+    let tail = &pdf[pdf.len().saturating_sub(64)..];
+    let table = pdf.get(after(tail, "startxref\n")?..)?;
+    let entries = table.iter().enumerate().filter(|(_, b)| **b == b'\n').nth(1)?.0 + 1;
+    // Every entry of the table is 20 bytes.
+    let object = |id: usize| pdf.get(number(table.get(entries + id * 20..entries + id * 20 + 10)?)?..);
+    let dictionary = |o: &'static str, b: &'_ [u8]| b.windows(o.len()).position(|w| w == o.as_bytes());
+    let head = |id: usize| {
+        let o = object(id)?;
+        o.get(..dictionary("endobj", o)?.min(dictionary("stream\n", o).unwrap_or(usize::MAX)))
+    };
+    let pages = after(head(2)?, "/Count ")?;
+    if n == 0 || n > pages {
+        return None;
+    }
+    let page = std::str::from_utf8(head(4 + 3 * (n - 1))?).ok()?;
+    let mut sides = page.split_once("/MediaBox [0 0 ")?.1.split_once(']')?.0.split(' ').map(str::parse::<f32>);
+    let paper = (sides.next()?.ok()?, sides.next()?.ok()?);
+    if !page.contains("/Im1") {
+        return Some(Printed { pages, paper, image: None });
+    }
+    let id = 4 + 3 * (n - 1) + 2;
+    let dict = head(id)?;
+    let (width, height, length) = (after(dict, "/Width ")?, after(dict, "/Height ")?, after(dict, "/Length ")?);
+    let color = after(dict, "/BitsPerComponent ")? == 8;
+    let data = object(id)?.get(dict.len() + "stream\n".len()..)?.get(..length)?;
+    let row = if color { width.checked_mul(3)? } else { width.div_ceil(8) };
+    let size = row.checked_mul(height).filter(|s| *s <= MAX_IMAGE)?;
+    let rows = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(data, size).ok().filter(|r| r.len() == size)?;
+    Some(Printed { pages, paper, image: Some(Image { width, height, color, rows }) })
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{Job, Page, Paper};
+
+    #[test]
+    fn a_page_written_reads_back_and_a_damaged_pdf_does_not() {
+        let rgb = [255, 0, 0, 0, 128, 0];
+        let pages = vec![
+            Page::Raster { width: 16, height: 2, dpi: 300.0, bits: vec![0xff, 0x00, 0x0f, 0xf0] },
+            Page::Text { lines: Vec::new(), cpi: 10.0, lpi: 6.0 },
+            Page::Color { width: 2, height: 1, dpi: 300.0, rgb: super::deflate(&rgb) },
+        ];
+        let pdf = Job { title: "stream startxref 9".into(), paper: Paper::A4, pages }.to_pdf();
+        let read = |n| super::read_page(&pdf, n).unwrap();
+        let first = read(1);
+        assert_eq!((first.pages, first.paper), (3, (595.28, 841.89)));
+        assert_eq!(first.image.map(|i| (i.width, i.height, i.color, i.rows)), Some((16, 2, false, vec![0xff, 0x00, 0x0f, 0xf0])));
+        assert!(read(2).image.is_none());
+        assert_eq!(read(3).image.map(|i| (i.color, i.rows)), Some((true, rgb.to_vec())));
+        assert!(super::read_page(&pdf, 0).is_none() && super::read_page(&pdf, 4).is_none());
+        for cut in [0, 10, pdf.len() / 2, pdf.len() - 30] {
+            assert!(super::read_page(&pdf[..cut], 1).is_none());
+        }
+    }
 
     #[test]
     fn writes_a_well_formed_pdf() {

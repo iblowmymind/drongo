@@ -489,3 +489,69 @@ fn a_printer_substitutes_the_families_of_its_fonts() {
     }
     assert_eq!(s.families(P), ["Modern", "Classic", "Optima"]);
 }
+
+/// A PNG's width and height.
+fn size(png: &[u8]) -> (u32, u32) {
+    let side = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().unwrap());
+    assert!(png.starts_with(b"\x89PNG\r\n\x1a\n") && png.ends_with(b"IEND\xae\x42\x60\x82"));
+    (side(16), side(20))
+}
+
+/// How much of a gray PNG this module made is dark.
+fn darkness(png: &[u8]) -> f64 {
+    let (w, h) = size(png);
+    let n = u32::from_be_bytes(png[33..37].try_into().unwrap()) as usize;
+    let rows = miniz_oxide::inflate::decompress_to_vec_zlib(&png[41..41 + n]).unwrap();
+    assert_eq!(rows.len() as u32, h * (w + 1), "gray");
+    let sum: u64 = rows.chunks(w as usize + 1).flat_map(|r| &r[1..]).map(|g| u64::from(255 - *g)).sum();
+    sum as f64 / 255.0 / f64::from(w * h)
+}
+
+#[test]
+fn a_document_is_previewed_the_same_waiting_and_printed_but_not_while_held() {
+    let s = spooler("preview");
+    s.add_printer("P:D:O").unwrap();
+    let id = queued(&s, "Square", &Options::default());
+    let look = |id, page| s.preview_document(&s.document(id).unwrap().unwrap(), page);
+    let waiting = look(id, 1).unwrap();
+    assert_eq!((waiting.page, waiting.pages, size(&waiting.png)), (1, 1, (1275, 1650)));
+    assert!((darkness(&waiting.png) - 0.25 / 93.5).abs() < 1e-4, "{}", darkness(&waiting.png));
+    s.change("P:D:O", |x| x.banner = Banner::Suppressed).unwrap();
+    s.print(&s.document(id).unwrap().unwrap()).unwrap();
+    let printed = look(id, 1).unwrap();
+    assert!((darkness(&printed.png) - darkness(&waiting.png)).abs() < 1e-4);
+    assert!(matches!(look(id, 2), Err(NoPreview::Missing)));
+    let held = queued(&s, "Secret", &Options { release_key: Some(5), ..Options::default() });
+    assert!(matches!(look(held, 1), Err(NoPreview::Held)));
+}
+
+#[test]
+fn every_kind_of_file_a_printer_holds_is_previewed_or_says_why_not() {
+    use crate::print::interpress::op::*;
+    use crate::print::interpress::writer::Master;
+    let s = spooler("preview-files");
+    s.add_printer("P:D:O").unwrap();
+    let look = |folder, name: &str| s.preview_file("P:D:O", folder, name, 1, (300.0, 400.0));
+    for pattern in crate::print::pages::TEST_PATTERNS {
+        assert!(darkness(&look(Folder::TestPatterns, pattern).unwrap().png) > 0.001, "{pattern}");
+    }
+    s.add_data_file("P:D:O", Folder::BreakPages, "Mine", &square()).unwrap();
+    assert_eq!(size(&look(Folder::BreakPages, "mine").unwrap().png), (1275, 1650));
+    // Forms drawn in units only their documents know, larger than any
+    // sheet or a speck on one, fill the picture.
+    for (name, side) in [("Large", 4000.0), ("Small", 0.001)] {
+        let form = Master::new().op(BEGIN).real(side).real(side).real(2.0 * side).real(side).op(MASKRECTANGLE).op(END).0;
+        s.add_data_file("P:D:O", Folder::Forms, name, &form).unwrap();
+        let p = look(Folder::Forms, name).unwrap();
+        let (w, h) = size(&p.png);
+        assert!((f64::from(w) / f64::from(h) - 2.16 / 1.16).abs() < 0.01, "{name}: {w} x {h}");
+        assert!(darkness(&p.png) > 0.75, "{name}: {}", darkness(&p.png));
+    }
+    assert!(matches!(look(Folder::Utilities, "ILF"), Err(NoPreview::Empty(None))));
+    let broken = Master::new().op(BEGIN).op(POP).op(POP).op(END).0;
+    s.add_data_file("P:D:O", Folder::Logos, "Broken", &broken).unwrap();
+    assert!(matches!(look(Folder::Logos, "Broken"), Err(NoPreview::Empty(Some(why))) if why.contains("underflow")));
+    assert!(matches!(look(Folder::Logos, "None"), Err(NoPreview::Missing)));
+    std::fs::write(s.folder_dir("P:D:O", Folder::Fonts).join("Xerox.XC2.Odd.ip"), b"Interpress/Xerox/3.0 ?").unwrap();
+    assert!(matches!(look(Folder::Fonts, "Xerox.XC2.Odd"), Err(NoPreview::UnknownFont)));
+}

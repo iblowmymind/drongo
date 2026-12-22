@@ -214,6 +214,8 @@ pub static METHODS: &[Method] = &[
     m("print.file.add", Scope::Admin, "Put a file in a printer's folder, raw or NSInterop-wrapped {printer, folder, name, data (base64)} -> {name it has there}.", print::file_add),
     m("print.file.delete", Scope::Admin, "Delete a file from a printer's folder {printer, folder, name}.", print::file_delete),
     m("print.testPattern", Scope::Operate, "Print a test pattern {printer, name (a file of the TP folder), copies? (1 to 100)} -> {id}.", print::test_pattern),
+    m("print.document.preview", Scope::Read, "A picture of a document's page, waiting or printed {id, page? (from 1)} -> {page, pages, png (base64)}.", print::document_preview),
+    m("print.file.preview", Scope::Read, "A picture of a file in a printer's folder: its page, a form, logo or image filling the sheet, or a sheet of a font's characters {printer, folder, name, page?, width?, height? (of a font's sheet, in points)} -> {page, pages, png (base64)}.", print::file_preview),
     m("print.document.pdf", Scope::Read, "A printed document as PDF {id}; pdf is base64.", print::document_pdf),
     m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),

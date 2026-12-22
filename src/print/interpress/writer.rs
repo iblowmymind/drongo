@@ -23,6 +23,16 @@ impl Master {
         self.0.extend(b.to_be_bytes());
         self
     }
+    /// Any number, to nine figures.
+    pub fn real(self, v: f64) -> Self {
+        const MOST: f64 = 2e9;
+        let v = v.clamp(-MOST, MOST);
+        let mut of = 1;
+        while of < 1_000_000_000 && (v * f64::from(of) * 10.0).abs() < MOST {
+            of *= 10;
+        }
+        self.r((v * f64::from(of)).round() as i32, of)
+    }
     pub fn op(mut self, o: u16) -> Self {
         if o < 32 {
             self.0.push(0x80 | o as u8);
@@ -39,6 +49,15 @@ impl Master {
     }
     pub fn id(self, s: &str) -> Self {
         self.seq(seq::IDENTIFIER, s.as_bytes())
+    }
+    /// The file `name` of the printer's, in this place.
+    pub fn insert(self, name: &str) -> Self {
+        self.seq(seq::INSERT_FILE, name.as_bytes())
+    }
+    /// Character codes, each with its character set.
+    pub fn codes(self, codes: &[u16]) -> Self {
+        let b: Vec<u8> = [255, 255, 0].into_iter().chain(codes.iter().flat_map(|c| c.to_be_bytes())).collect();
+        self.seq(seq::STRING, &b)
     }
     pub fn string(self, s: &str) -> Self {
         // A short sequence holds at most 255 bytes.

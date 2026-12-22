@@ -16,7 +16,7 @@ struct Set<'a> {
 }
 
 /// What a printer images with, for one document.
-struct Imaging<'a> {
+pub(super) struct Imaging<'a> {
     spooler: &'a Spooler,
     printer: &'a Printer,
     fonts: FontLibrary,
@@ -25,11 +25,30 @@ struct Imaging<'a> {
     files: RefCell<HashMap<String, Option<Vec<u8>>>>,
 }
 
-impl Imaging<'_> {
+impl<'a> Imaging<'a> {
+    pub(super) fn of(spooler: &'a Spooler, printer: &'a Printer) -> Result<Imaging<'a>> {
+        Ok(Imaging {
+            spooler,
+            printer,
+            fonts: FontLibrary::load_dir(&spooler.folder_dir(&printer.name, Folder::Fonts)).with_substitution(&printer.settings.substitution),
+            remote: spooler.remote_directory(&printer.name)?,
+            files: RefCell::default(),
+        })
+    }
+
+    /// The file a master names, looked for once.
+    pub(super) fn file(&self, name: &str) -> Option<Vec<u8>> {
+        self.files.borrow_mut().entry(name.to_ascii_lowercase()).or_insert_with(|| self.spooler.inserted(&self.printer.name, self.remote.as_ref(), name)).clone()
+    }
+
+    pub(super) fn environment<'e>(&'e self, medium: Medium, canvas: CanvasPixels, files: &'e dyn Fn(&str) -> Option<Vec<u8>>, values: interpress::Values<'e>) -> Environment<'e> {
+        Environment { fonts: &self.fonts, medium, colors: self.printer.model.colors(), canvas, files, values }
+    }
+
     fn image(&self, master: &[u8], paper: Paper, canvas: CanvasPixels, values: interpress::Values) -> std::result::Result<(Vec<Page>, Vec<Warning>), interpress::Error> {
         let medium = Medium::from(paper);
-        let files = |name: &str| self.files.borrow_mut().entry(name.to_ascii_lowercase()).or_insert_with(|| self.spooler.inserted(&self.printer.name, self.remote.as_ref(), name)).clone();
-        let env = Environment { fonts: &self.fonts, medium, colors: self.printer.model.colors(), canvas, files: &files, values };
+        let files = |name: &str| self.file(name);
+        let env = self.environment(medium, canvas, &files, values);
         let mut pages = Vec::new();
         let warnings = interpress::image(master, &env, &mut |r| pages.push(r.into_page(medium.dpi() as f32)))?;
         Ok((pages, warnings))
@@ -57,7 +76,7 @@ impl Imaging<'_> {
 
 /// What a document is printed on: the paper it asked for, if the printer
 /// holds it.
-fn paper(p: &Printer, d: &Document) -> Paper {
+pub(super) fn paper(p: &Printer, d: &Document) -> Paper {
     d.options.paper.filter(|x| p.papers().contains(x)).unwrap_or(p.settings.paper)
 }
 
@@ -99,13 +118,7 @@ impl Spooler {
             self.set_power(&p.name, Power::Full)?;
         }
         let set = &p.settings;
-        let imaging = Imaging {
-            spooler: self,
-            printer: &p,
-            fonts: FontLibrary::load_dir(&self.folder_dir(&p.name, Folder::Fonts)).with_substitution(&set.substitution),
-            remote: self.remote_directory(&p.name)?,
-            files: RefCell::default(),
-        };
+        let imaging = Imaging::of(self, &p)?;
         let paper = paper(&p, d);
         let outcome = match std::fs::read(self.spool_file(d)) {
             Err(e) => Err(("cannot be processed and has been aborted", e.to_string())),

@@ -4,10 +4,11 @@
 
 use super::super::entries::{self, Takes};
 use super::super::autoprint;
-use super::super::grid::{Col, Grid};
+use super::super::grid::{self, Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use files::Files;
+use preview::{Preview, Subject};
 use crate::fleet::Allowed;
 use crate::model::{Job, JobStatus, Pdf, Power, PrintFile, PrintStatistics, Printer, PrinterSettings, Priority, TargetAnswer, RunState, Switch};
 use crate::saved::Tab as Entries;
@@ -17,6 +18,7 @@ use settings::{model_label, paper_label};
 use std::time::Duration;
 
 mod files;
+mod preview;
 mod settings;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -86,6 +88,7 @@ pub struct State {
     files: Files,
     /// The files of the printer's break page folder.
     designs: Fetch<Vec<PrintFile>>,
+    preview: Preview,
     settings: kit::Draft<PrinterSettings>,
     statistics: Fetch<PrintStatistics>,
     /// Whether the Print Service just made a printer's target answered.
@@ -137,10 +140,19 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let selected = rows.iter().position(|p| Some(&p.name) == st.printer.as_ref());
     let chosen = selected.and_then(|i| rows.get(i)).copied();
     frame::bar(ui, |ui| toolbar(ui, here, st, chosen));
-    if let Some(p) = chosen {
-        let size = (ui.available_height() * 0.6).max(200.);
-        frame::pane(ui, frame::At::Bottom, "printer", size, |ui| printer_pane(ui, here, st, p));
+    match chosen {
+        Some(p) => {
+            // The printers and their headings; the rest is the one chosen's.
+            let list = grid::HEAD + 4. * grid::ROW;
+            frame::pane(ui, frame::At::Top, "printers", list, |ui| list_printers(ui, st, &rows, selected));
+            printer_pane(ui, here, st, p);
+        }
+        None => list_printers(ui, st, &rows, selected),
     }
+    dialogs(ui.ctx(), here, st);
+}
+
+fn list_printers(ui: &mut egui::Ui, st: &mut State, rows: &[&Printer], selected: Option<usize>) {
     let columns = [
         Col::new(t!("print-col-printer"), 190.),
         Col::new(t!("print-col-printing"), 90.),
@@ -168,7 +180,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if let Some(p) = clicked.row.and_then(|r| rows.get(r)) {
         st.printer = Some(p.name.clone());
     }
-    dialogs(ui.ctx(), here, st);
 }
 
 fn short(name: &str) -> &str {
@@ -311,8 +322,21 @@ fn printer_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
     }
     pdf_result(ui, here, st);
     match st.tab {
-        Tab::Queue | Tab::History => jobs(ui, st),
-        Tab::Files => st.files.show(ui, here, p),
+        Tab::Queue | Tab::History => {
+            let list = if st.tab == Tab::Queue { &st.queue } else { &st.history };
+            let there = list.ok().into_iter().flatten().any(|j| Some(j.id) == st.selected);
+            let subject = st.selected.filter(|_| there).map(Subject::Document);
+            st.preview.show(ui, here, subject);
+            jobs(ui, st);
+        }
+        Tab::Files => {
+            let subject = st.files.chosen().map(|(folder, name)| Subject::File { printer: p.name.clone(), folder: folder.into(), name: name.into() });
+            st.preview.show(ui, here, subject);
+            if st.files.show(ui, here, p) {
+                // One of them may have taken the place of the one shown.
+                st.preview.forget();
+            }
+        }
         Tab::Settings => {
             let designs: Vec<String> = st.designs.ok().map(|d| d.iter().map(|f| f.name.clone()).collect()).unwrap_or_default();
             egui::ScrollArea::vertical().id_salt("printer-settings").auto_shrink([false, false]).show(ui, |ui| {
@@ -447,14 +471,14 @@ fn jobs(ui: &mut egui::Ui, st: &mut State) {
     });
     let selected = rows.iter().position(|j| Some(j.id) == st.selected);
     let columns = [
-        Col::new(t!("print-col-number"), 56.).right(),
+        Col::new(t!("print-col-number"), 44.).right(),
         Col::rest(t!("print-col-document")),
-        Col::new(t!("print-col-sender"), 200.),
-        Col::new(t!("print-col-status"), 190.),
-        Col::new(t!("print-col-pages"), 60.).right(),
-        Col::new(t!("print-col-copies"), 64.).right(),
-        Col::new(t!("print-col-priority"), 80.),
-        Col::new(t!("print-col-submitted"), 84.).right(),
+        Col::new(t!("print-col-sender"), 140.),
+        Col::new(t!("print-col-status"), 130.),
+        Col::new(t!("print-col-pages"), 52.).right(),
+        Col::new(t!("print-col-copies"), 56.).right(),
+        Col::new(t!("print-col-priority"), 68.),
+        Col::new(t!("print-col-submitted"), 78.).right(),
     ];
     let clicked = Grid::new("print-jobs", &columns).sort(&mut sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(j) = rows.get(r) else { return };

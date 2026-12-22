@@ -769,6 +769,7 @@ dependencies = [
  "fluent-syntax",
  "jiff",
  "muda",
+ "png 0.18.1",
  "rfd",
  "serde",
  "serde_json",

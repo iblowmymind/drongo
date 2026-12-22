@@ -128,6 +128,24 @@ impl PrinterFont {
         v
     }
 
+    /// The codes of the characters it has a bitmap for, lowest first.
+    pub fn codes(&self) -> Vec<u16> {
+        let mut v: Vec<u16> = Vec::new();
+        for s in &self.segments {
+            let Ok(set) = u8::try_from(s.set) else { continue };
+            let table = s.at + (usize::from(s.last - s.first) + 1) * RECORD;
+            let drawn = |c: u8| {
+                let i = usize::from(c - s.first);
+                let side = |k: usize| word(&self.data, s.at + i * RECORD + k).is_some_and(|w| w as i16 > 0);
+                side(12) && side(14) && long(&self.data, table + i * 4).is_some_and(|off| off != u32::MAX)
+            };
+            v.extend((s.first..=s.last).filter(|c| drawn(*c)).map(|c| u16::from_be_bytes([set, c])));
+        }
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+
     /// The character `code` (character set in the high byte) in the size
     /// nearest `em` dots per em that has it.
     pub fn glyph(&self, code: u16, em: f64) -> Option<(Rc<Glyph>, f64)> {
@@ -237,6 +255,7 @@ mod tests {
         assert_eq!(turned([53, 0, 0, 0, 1, 0, 2, 4]), (53.0, 0.0), "Japanese");
         assert_eq!(turned([53, 0, 50, 0, 1, 0, 2, 4]), (50.0, 0.0), "Japanese rules");
         let upright = font(5400, [0, 0, 3, 0, 1, 0, 2, 4], &[0xf000, 0x8000]);
+        assert_eq!(upright.codes(), [u16::from(b'A')]);
         assert_eq!(upright.glyph(u16::from(b'A'), 50.0).map(|(g, _)| (g.width, g.top, g.escapement)), Some((4, 1, (3.0, 0.0))));
     }
 }

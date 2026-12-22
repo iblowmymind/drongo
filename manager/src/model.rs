@@ -1236,6 +1236,15 @@ pub struct PrintFile {
     pub created: i64,
 }
 
+/// A page as a picture (`print.document.preview`, `print.file.preview`);
+/// `png` is base64.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Picture {
+    pub page: usize,
+    pub pages: usize,
+    pub png: String,
+}
+
 /// A printed document as PDF (`print.document.pdf`); `pdf` is base64.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Pdf {

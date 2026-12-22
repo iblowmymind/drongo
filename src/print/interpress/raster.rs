@@ -148,6 +148,24 @@ enum Dots {
     Black(Vec<u8>),
     /// Rows of red, green and blue bytes (sRGB).
     Full(Vec<u8>),
+    /// Nothing is painted; only the bounds of what would be are kept.
+    Bounds(Option<Bounds>),
+}
+
+/// An upright rectangle, in device dots.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Bounds {
+    pub x0: f64,
+    pub y0: f64,
+    pub x1: f64,
+    pub y1: f64,
+}
+
+impl Bounds {
+    /// The least rectangle around both.
+    fn with(self, o: Bounds) -> Bounds {
+        Bounds { x0: self.x0.min(o.x0), y0: self.y0.min(o.y0), x1: self.x1.max(o.x1), y1: self.y1.max(o.y1) }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -168,6 +186,40 @@ impl Raster {
             Colors::Full => Dots::Full(vec![255; width * height * 3]),
         };
         Raster { width, height, dots }
+    }
+
+    /// A sheet without edges that keeps only where it is painted.
+    pub fn measuring() -> Raster {
+        Raster { width: 1, height: 1, dots: Dots::Bounds(None) }
+    }
+
+    /// Where a measuring sheet was painted, if anywhere.
+    pub fn bounds(&self) -> Option<Bounds> {
+        match self.dots {
+            Dots::Bounds(b) => b,
+            Dots::Black(_) | Dots::Full(_) => None,
+        }
+    }
+
+    /// Add the part of `points`' bounds inside `clip` on a measuring
+    /// sheet; false on any other.
+    fn measured(&mut self, points: &[(f64, f64)], clip: &Clip) -> bool {
+        let Dots::Bounds(all) = &mut self.dots else { return false };
+        let c = clip.bounded(points);
+        let new = Bounds { x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1 };
+        if [new.x0, new.y0, new.x1, new.y1].iter().all(|v| v.is_finite()) && new.x0 <= new.x1 && new.y0 <= new.y1 {
+            *all = Some(all.map_or(new, |old| old.with(new)));
+        }
+        true
+    }
+
+    /// Whether nothing on the page is other than white.
+    pub fn is_blank(&self) -> bool {
+        match &self.dots {
+            Dots::Black(bits) => bits.iter().all(|b| *b == 0),
+            Dots::Full(rgb) => rgb.iter().all(|b| *b == 255),
+            Dots::Bounds(b) => b.is_none(),
+        }
     }
 
     fn paint_dot(&mut self, x: usize, y: usize, paint: &Paint) {
@@ -192,6 +244,7 @@ impl Raster {
                 let i = (y * self.width + x) * 3;
                 dots[i..i + 3].copy_from_slice(&rgb);
             }
+            Dots::Bounds(_) => {}
         }
     }
 
@@ -209,6 +262,7 @@ impl Raster {
                 let i = (y * self.width + x) * 3;
                 [rgb[i], rgb[i + 1], rgb[i + 2]]
             }
+            Dots::Bounds(_) => WHITE,
         }
     }
 
@@ -234,12 +288,16 @@ impl Raster {
                 }
                 Page::Raster { width, height, dpi, bits }
             }
+            Dots::Bounds(_) => Page::Raster { width, height, dpi, bits: vec![0] },
         }
     }
 
     /// Paint the dots whose centres `on` says are, among those `corners`
     /// bound.
     pub fn stamp(&mut self, corners: &[(f64, f64)], paint: &Paint, clip: &Clip, on: impl Fn(f64, f64) -> bool) {
+        if self.measured(corners, clip) {
+            return;
+        }
         let bounds = clip.bounded(corners);
         let range = |a: f64, b: f64, n: usize| (a - 0.5).ceil().max(0.0) as usize..((b - 0.5).ceil().max(0.0) as usize).min(n);
         for y in range(bounds.y0, bounds.y1, self.height) {
@@ -254,6 +312,12 @@ impl Raster {
     /// Paint the dots inside `polys` (closed polygons in device
     /// coordinates) with `paint`.
     pub fn fill(&mut self, polys: &[Vec<(f64, f64)>], even_odd: bool, paint: &Paint, clip: &Clip) {
+        if matches!(self.dots, Dots::Bounds(_)) {
+            for p in polys.iter().filter(|p| !p.is_empty()) {
+                self.measured(p, clip);
+            }
+            return;
+        }
         let mut edges: Vec<(f64, f64, f64, f64, i32)> = Vec::new();
         for p in polys {
             for i in 0..p.len() {

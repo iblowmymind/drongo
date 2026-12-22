@@ -54,6 +54,21 @@ impl Face {
         Face::Masks { masks, metrics, t, substitute, map: CodeMap::Same }
     }
 
+    /// The face of an installed font's file; None if it is of a kind Drongo
+    /// cannot draw.
+    fn installed(file: &Rc<[u8]>) -> Option<Face> {
+        // A file copied from the GlobalView CD as it is keeps its NSInterop
+        // (PC File Access) wrapping; Install Font takes it off.
+        let m = match crate::pcfa::parse(file) {
+            Ok(item) if !item.is_dir => Rc::from(item.data),
+            _ => file.clone(),
+        };
+        match PrinterFont::parse(m.clone()) {
+            Some(p) => Some(Face::Printer { font: Rc::new(p), map: CodeMap::Same }),
+            None => font_vector(&m).ok().map(Face::from_vector),
+        }
+    }
+
     /// The same characters, shown through `map`.
     fn mapped(&self, map: CodeMap) -> Face {
         match self {
@@ -143,6 +158,18 @@ impl Codes {
             return Codes::Indexed(v);
         }
         Codes::Pairs(v.items.chunks(2).filter_map(|p| if let Value::Num(c) = p[0] { Some((c as i64, p[1].clone())) } else { None }).collect())
+    }
+
+    /// The codes it holds anything for, lowest first.
+    fn codes(&self) -> Vec<i64> {
+        match self {
+            Codes::Indexed(v) => (0..v.items.len()).filter_map(|i| Some(v.lower + i64::try_from(i).ok()?)).collect(),
+            Codes::Pairs(m) => {
+                let mut codes: Vec<i64> = m.keys().copied().collect();
+                codes.sort_unstable();
+                codes
+            }
+        }
     }
 
     fn get(&self, c: i64) -> Option<&Value> {
@@ -556,6 +583,16 @@ pub fn font_files(dir: &std::path::Path) -> Vec<(String, std::path::PathBuf)> {
     v
 }
 
+/// The codes a font's file has characters for, lowest first; None if
+/// Drongo cannot draw the font.
+pub fn characters(file: &[u8]) -> Option<Vec<u16>> {
+    match Face::installed(&Rc::from(file))? {
+        Face::Masks { masks, .. } => Some(masks.codes().into_iter().filter(|c| matches!(masks.get(*c), Some(Value::Op(_)))).filter_map(|c| u16::try_from(c).ok()).collect()),
+        Face::Printer { font, .. } => Some(font.codes()),
+        Face::Empty | Face::Stroke(_) => None,
+    }
+}
+
 /// The faces a job has found, so each font master runs once.
 #[derive(Default)]
 pub struct Cache {
@@ -613,16 +650,7 @@ impl Cache {
         if let Some(f) = self.masters.get(found) {
             return f.clone();
         }
-        // A file copied from the GlobalView CD as it is keeps its NSInterop
-        // (PC File Access) wrapping; Install Font takes it off.
-        let unwrapped = |m: &Rc<[u8]>| match crate::pcfa::parse(m) {
-            Ok(item) if !item.is_dir => Rc::from(item.data),
-            _ => m.clone(),
-        };
-        let f = lib.fonts.get(found).map(unwrapped).and_then(|m| match PrinterFont::parse(m.clone()) {
-            Some(p) => Some(Rc::new(Face::Printer { font: Rc::new(p), map: CodeMap::Same })),
-            None => font_vector(&m).ok().map(|fd| Rc::new(Face::from_vector(fd))),
-        });
+        let f = lib.fonts.get(found).and_then(Face::installed).map(Rc::new);
         self.masters.insert(found.to_string(), f.clone());
         f
     }

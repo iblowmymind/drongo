@@ -236,6 +236,10 @@ fn a_printer_s_settings_files_and_documents_are_read_and_changed_as_its_page_doe
     let data = drongo_manager::base64::encode(b"Interpress/Xerox/3.0 ");
     call(c, "print.file.add", json!({"printer": "Dover", "folder": "TP", "name": "Lines.ip", "data": data}));
     call(c, "print.testPattern", json!({"printer": "Dover", "name": "Lines", "copies": 1}));
+    let picture = call(c, "print.file.preview", json!({"printer": "Dover", "folder": "TP", "name": "Solid Areas", "page": 1}));
+    let picture = model::parse::<model::Picture>("print.file.preview", picture).unwrap();
+    assert_eq!((picture.page, picture.pages), (1, 1));
+    assert!(drongo_manager::base64::decode(&picture.png).unwrap().starts_with(b"\x89PNG"));
     call(c, "print.file.delete", json!({"printer": "Dover", "folder": "TP", "name": "Lines"}));
     model::parse::<model::PrintStatistics>("print.statistics", call(c, "print.statistics", json!({"printer": "Dover"}))).unwrap();
     call(c, "print.statistics.reset", json!({"printer": "Dover"}));
