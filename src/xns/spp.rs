@@ -11,7 +11,12 @@
 //!
 //! Lost packets come back: the workstation's acknowledgements and probes
 //! name what it has, and anything sent and not acknowledged goes again
-//! when it probes or once a second (`tick`).
+//! when it probes or when an acknowledgement is overdue (`tick`).
+//!
+//! A real server's processor spaces its packets out; Drongo's does not,
+//! and an 8010 or a 6085 takes several milliseconds to put one away. So
+//! the packets under way are held to what the workstation has shown it
+//! keeps up with (`Flight`), not to all its allocation allows at once.
 
 use super::idp::{self, Addr, Packet};
 use std::collections::VecDeque;
@@ -28,7 +33,12 @@ const HEADER: usize = 12;
 pub const MAX_DATA: usize = idp::MAX_PACKET - idp::HEADER - HEADER;
 /// Packets the workstation may send beyond the next one expected.
 const WINDOW: u16 = 7;
-const RESEND: Duration = Duration::from_secs(1);
+/// How long an acknowledgement may take before packets go again: at
+/// first, and the bounds of what is learnt (Pilot NetworkStreamImpl,
+/// `rexmtrDefaults`).
+const RESEND: Duration = Duration::from_millis(500);
+const RESEND_FLOOR: Duration = Duration::from_millis(200);
+const RESEND_CEILING: Duration = Duration::from_secs(24);
 const IDLE: Duration = Duration::from_secs(300);
 /// The most packets kept for a connection before it is given up: room
 /// for the largest bulk transfer and its answer.
@@ -77,6 +87,30 @@ struct Pending {
     sent: bool,
 }
 
+/// How many packets may be under way at once. It starts small and grows
+/// as they are acknowledged; when some are lost it drops and stays under
+/// what lost them for the rest of the connection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Flight {
+    now: usize,
+    most: usize,
+}
+
+impl Flight {
+    const START: Flight = Flight { now: 2, most: usize::MAX };
+
+    /// `n` packets were acknowledged of a full flight.
+    fn grow(&mut self, n: usize) {
+        self.now = self.now.saturating_add(n).min(self.most);
+    }
+
+    /// Of `sent` packets some were lost.
+    fn lost(&mut self, sent: usize) {
+        self.most = (sent * 2 / 3).max(1);
+        self.now = self.most;
+    }
+}
+
 /// How far the connection has got.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum State {
@@ -120,6 +154,11 @@ pub struct Connection<C: Client> {
     established: bool,
     last_heard: Duration,
     last_sent: Duration,
+    flight: Flight,
+    /// How long an acknowledgement may take, learnt from those that came.
+    resend: Duration,
+    /// Times the packets under way have gone.
+    tries: u32,
     opened: Duration,
     pub counts: Counts,
     pub client: C,
@@ -159,6 +198,9 @@ impl<C: Client> Connection<C> {
             established: false,
             last_heard: now,
             last_sent: now,
+            flight: Flight::START,
+            resend: RESEND,
+            tries: 0,
             opened: now,
             counts: Counts::default(),
             client,
@@ -236,12 +278,44 @@ impl<C: Client> Connection<C> {
         }
     }
 
-    /// Send what the allocation allows; with `again`, what was sent and
-    /// not acknowledged too. The last packet asks for an acknowledgement.
+    /// Packets sent and not acknowledged.
+    fn under_way(&self) -> usize {
+        self.queue.iter().take_while(|p| p.sent).count()
+    }
+
+    /// Forget what the workstation acknowledged, and learn from it how
+    /// many packets it keeps up with and how soon it answers.
+    fn acknowledged(&mut self, now: Duration) {
+        let under_way = self.under_way();
+        while self.queue.front().is_some_and(|p| before(p.seq, self.acked)) {
+            self.queue.pop_front();
+        }
+        let n = under_way - self.under_way();
+        if n == 0 {
+            return;
+        }
+        if under_way >= self.flight.now {
+            self.flight.grow(n);
+        }
+        if self.tries == 1 {
+            // Pilot's: one and a half times what it took, weighed one to
+            // three against what was learnt before.
+            let took = now.saturating_sub(self.last_sent) * 3 / 2;
+            self.resend = ((self.resend * 3 + took) / 4).clamp(RESEND_FLOOR, RESEND_CEILING);
+        }
+        self.tries = u32::from(self.under_way() > 0);
+    }
+
+    /// Send what the allocation and the flight allow; with `again`, what
+    /// was sent and not acknowledged too. The last packet asks for an
+    /// acknowledgement.
     fn transmit(&mut self, again: bool, now: Duration) -> Vec<Vec<u8>> {
+        if again {
+            self.flight.lost(self.under_way());
+        }
         let limit = self.alloc;
         // In sequence order: only the head up to the allocation may go.
-        let go: Vec<usize> = (0..self.queue.len())
+        let go: Vec<usize> = (0..self.queue.len().min(self.flight.now))
             .take_while(|&i| !before(limit, self.queue[i].seq))
             .filter(|&i| again || !self.queue[i].sent)
             .collect();
@@ -258,6 +332,7 @@ impl<C: Client> Connection<C> {
         }
         if n > 0 {
             self.last_sent = now;
+            self.tries = if again { self.tries.saturating_add(1) } else { 1 };
         }
         pkts
     }
@@ -276,9 +351,7 @@ impl<C: Client> Connection<C> {
             self.acked = ack;
             self.alloc = alloc;
         }
-        while self.queue.front().is_some_and(|p| before(p.seq, self.acked)) {
-            self.queue.pop_front();
-        }
+        self.acknowledged(now);
         let send_ack = cc & SEND_ACK != 0;
         let mut need_ack = send_ack || dst_id == 0;
         let mut again = false;
@@ -324,10 +397,10 @@ impl<C: Client> Connection<C> {
     }
 
     /// Send what the client has for the other end, and resend what has
-    /// gone unacknowledged a second.
+    /// gone unacknowledged too long, less often each time.
     pub fn tick(&mut self, now: Duration) -> Vec<Vec<u8>> {
         self.refill();
-        if self.queue.front().is_some_and(|p| p.sent) && now.saturating_sub(self.last_sent) >= RESEND {
+        if self.queue.front().is_some_and(|p| p.sent) && now.saturating_sub(self.last_sent) >= (self.resend * self.tries.max(1)).min(RESEND_CEILING) {
             return self.transmit(true, now);
         }
         self.transmit(false, now)
@@ -373,6 +446,50 @@ pub(crate) mod tests {
         (p.data[0], p.data[1], rd(4), rd(6), rd(8), rd(10), p.data[HEADER..].to_vec())
     }
 
+    /// The workstation's end of a connection: it takes what comes in
+    /// order and acknowledges it.
+    pub(crate) struct Workstation {
+        ids: (u16, u16),
+        seq: u16,
+        taken: u16,
+        alloc: u16,
+    }
+
+    impl Workstation {
+        pub(crate) fn new(ids: (u16, u16), alloc: u16) -> Workstation {
+            Workstation { ids, seq: 0, taken: 0, alloc }
+        }
+
+        /// Send a packet: the (connection control, datastream type, data)
+        /// of all that comes back.
+        pub(crate) fn send<C: Client>(&mut self, c: &mut Connection<C>, now: Duration, cc: u8, sst: u8, data: &[u8]) -> Vec<(u8, u8, Vec<u8>)> {
+            let p = from_ws(cc, sst, self.ids, self.seq, self.taken, self.taken + self.alloc, data);
+            self.seq += 1;
+            let out = c.receive(&Packet::parse(&p).unwrap(), now);
+            self.take(c, now, out)
+        }
+
+        /// Take packets, and those their acknowledgement brings.
+        pub(crate) fn take<C: Client>(&mut self, c: &mut Connection<C>, now: Duration, mut out: Vec<Vec<u8>>) -> Vec<(u8, u8, Vec<u8>)> {
+            let mut got = Vec::new();
+            loop {
+                let before = self.taken;
+                for p in &out {
+                    let (cc, sst, _, seq, _, _, data) = header(p);
+                    if cc & SYSTEM == 0 && seq == self.taken {
+                        self.taken += 1;
+                        got.push((cc, sst, data));
+                    }
+                }
+                if self.taken == before {
+                    return got;
+                }
+                let ack = from_ws(SYSTEM, 0, self.ids, self.seq, self.taken, self.taken + self.alloc, &[]);
+                out = c.receive(&Packet::parse(&ack).unwrap(), now);
+            }
+        }
+    }
+
     struct Upper;
     impl Client for Upper {
         fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out> {
@@ -390,8 +507,8 @@ pub(crate) mod tests {
         assert_eq!(out.len(), 1);
         let (cc, sst, theirs, seq, ack, _, data) = header(&out[0]);
         assert_eq!((cc & !SEND_ACK, sst, theirs, seq, ack, data), (0, 0, 0x1234, 0, 1, b"HI".to_vec()));
-        // Not acknowledged: sent again after a second, not before.
-        assert!(c.tick(Duration::from_millis(500)).is_empty());
+        // Not acknowledged: sent again when that is overdue, not before.
+        assert!(c.tick(Duration::from_millis(400)).is_empty());
         assert_eq!(c.tick(RESEND).len(), 1);
         // Acknowledged by the next packet: nothing more to resend.
         let next = from_ws(EOM, 0, (0x1234, 0x55), 1, 1, 3, b"yo");
@@ -481,5 +598,37 @@ pub(crate) mod tests {
         let reply = from_ws(0, SST_END_REPLY, (7, 9), 2, 4, 5, &[]);
         c.receive(&Packet::parse(&reply).unwrap(), now);
         assert!(c.closed());
+    }
+
+    /// Star OS 5.2 fetching its desktop: its 8010 keeps two packets that
+    /// come together and loses the third, and says nothing until asked.
+    /// Sent all its allocation allowed, every third packet took a second.
+    #[test]
+    fn a_workstation_that_loses_packets_sent_together_is_sent_no_more_than_it_keeps() {
+        struct File;
+        impl Client for File {
+            fn data(&mut self, sst: u8, _: &[u8], _: bool) -> Vec<Out> {
+                vec![Out { sst, data: vec![0; 60 * MAX_DATA], eom: true, attention: false }]
+            }
+        }
+        let here = idp::Here { net: [0, 0, 0, 1], host: SERVER_MAC };
+        let first = from_ws(EOM, 0, (7, 0), 0, 0, 8, b"send it");
+        let first = Packet::parse(&first).unwrap();
+        let mut now = Duration::ZERO;
+        let mut c = Connection::open(&first, here, 9, File, now).unwrap();
+        let mut out = c.receive(&first, now);
+        let mut next = 0;
+        while next < 60 {
+            let mut asked = false;
+            for p in out.iter().take(2) {
+                let (cc, _, _, seq, ..) = header(p);
+                next += u16::from(seq == next);
+                asked |= cc & SEND_ACK != 0;
+            }
+            now += Duration::from_millis(10);
+            assert!(now < Duration::from_secs(2), "{next} packets of 60 in {now:?}, {} resent", c.counts.resent);
+            out = if asked { c.receive(&Packet::parse(&from_ws(SYSTEM, 0, (7, 9), 1, next, next + 8, &[])).unwrap(), now) } else { c.tick(now) };
+        }
+        assert!(c.counts.resent <= 4, "{} resent", c.counts.resent);
     }
 }

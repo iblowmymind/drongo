@@ -2,7 +2,7 @@ use super::*;
 use crate::services::Services;
 use crate::xns::courier::Session as Courier;
 use crate::xns::idp::Packet;
-use crate::xns::spp::tests::{from_ws, header};
+use crate::xns::spp::tests::{from_ws, Workstation};
 use crate::xns::spp::{self, Connection};
 use crate::xns::{Programs, Xns};
 use std::sync::{Arc, Mutex};
@@ -77,20 +77,14 @@ fn create(version: u16, transports: &[&[u16]]) -> Vec<u8> {
     w.done()
 }
 
-/// What the connection sends over the next while, each packet once
-/// (resent packets are left out).
-fn settle(c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8>)> {
+/// What the connection sends over the next while.
+fn settle(ws: &mut Workstation, c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8>)> {
     let mut got = Vec::new();
-    let mut seen = std::collections::HashSet::new();
     for _ in 0..40 {
         std::thread::sleep(Duration::from_millis(5));
         *now += Duration::from_millis(50);
-        for p in c.tick(*now) {
-            let (cc, sst, _, seq, _, _, data) = header(&p);
-            if seen.insert(seq) {
-                got.push((cc, sst, data));
-            }
-        }
+        let out = c.tick(*now);
+        got.extend(ws.take(c, *now, out));
     }
     got
 }
@@ -102,30 +96,25 @@ fn create_for_the_administrator_turns_the_connection_into_a_terminal_session() {
     let mut now = Duration::ZERO;
     let first = from_ws(0, 0, (0x4321, 0), 0, 0, 20, &[]);
     let mut c = Connection::open(&Packet::parse(&first).unwrap(), super::super::idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
-    let mut seq = 0;
-    let mut send = |c: &mut Connection<Client>, cc: u8, sst: u8, data: &[u8]| {
-        let p = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 20, data);
-        seq += 1;
-        c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect::<Vec<_>>()
-    };
+    let mut ws = Workstation::new((0x4321, 0x77), 20);
     let mut msg = Writer::default().word(3).word(3).done();
     msg.extend(Writer::default().word(0).word(5).long(PROGRAM).word(3).word(2).bytes(&create(3, &[&[7, 0, 1], &[2]])).done());
-    let out = send(&mut c, 0x10, 0, &msg);
+    let out = ws.send(&mut c, now, 0x10, 0, &msg);
     let data: Vec<u8> = out.iter().filter(|o| o.1 == 0).flat_map(|o| o.2.clone()).collect();
     assert_eq!(data, [0, 3, 0, 3, 0, 2, 0, 5, 0, 0, 0, 1], "versions, then a return with a session handle");
     assert!(out.iter().any(|o| o.0 & 0x20 != 0 && o.2 == [control::MEDIUM_UP]), "medium up as an attention: {out:?}");
     assert_eq!(*gw.0.lock().unwrap(), [Gate::Executive]);
 
-    send(&mut c, 0, control::NONE, b"hi");
-    let got = settle(&mut c, &mut now);
+    ws.send(&mut c, now, 0, control::NONE, b"hi");
+    let got = settle(&mut ws, &mut c, &mut now);
     let typed: Vec<u8> = got.iter().filter(|g| g.1 == control::NONE && g.0 & 0x20 == 0).flat_map(|g| g.2.clone()).collect();
     assert_eq!(typed, b"HI");
-    let out = send(&mut c, 0x20, control::NONE, &[control::ARE_YOU_THERE]);
+    let out = ws.send(&mut c, now, 0x20, control::NONE, &[control::ARE_YOU_THERE]);
     assert!(out.iter().any(|o| o.0 & 0x20 != 0 && o.2 == [control::I_AM_HERE]), "{out:?}");
 
     // The session ends: cleanup, then the connection's end.
-    send(&mut c, 0, control::NONE, b"q");
-    let got = settle(&mut c, &mut now);
+    ws.send(&mut c, now, 0, control::NONE, b"q");
+    let got = settle(&mut ws, &mut c, &mut now);
     assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
     assert!(got.iter().any(|g| g.1 == SST_END), "{got:?}");
 }
@@ -231,7 +220,7 @@ fn a_refused_create_tells_the_gateway_what_it_asked_for() {
 }
 
 /// A Create for the Executive on a new connection, the medium-up read.
-fn opened() -> (Connection<Client>, Arc<Shouting>, Duration) {
+fn opened() -> (Workstation, Connection<Client>, Arc<Shouting>, Duration) {
     let gw = Arc::new(Shouting::default());
     let programs = programs(gw.clone());
     let now = Duration::ZERO;
@@ -239,33 +228,30 @@ fn opened() -> (Connection<Client>, Arc<Shouting>, Duration) {
     let mut c = Connection::open(&Packet::parse(&first).unwrap(), super::super::idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
     let mut msg = Writer::default().word(3).word(3).done();
     msg.extend(Writer::default().word(0).word(5).long(PROGRAM).word(3).word(2).bytes(&create(3, &[&[7, 0, 1], &[2]])).done());
-    let p = from_ws(0x10, 0, (0x4321, 0x77), 0, 0, 20, &msg);
-    let out = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO);
-    assert!(out.iter().any(|p| header(p).6 == [control::MEDIUM_UP]));
-    (c, gw, now)
+    let mut ws = Workstation::new((0x4321, 0x77), 20);
+    let out = ws.send(&mut c, now, 0x10, 0, &msg);
+    assert!(out.iter().any(|o| o.2 == [control::MEDIUM_UP]));
+    (ws, c, gw, now)
 }
 
 #[test]
 fn a_workstations_cleanup_is_answered_with_a_cleanup_and_its_end_with_the_end_reply() {
     // SDS 14 p3.v3: an attention cleanup from the workstation gets a
     // cleanup back; the workstation then ends the connection.
-    let (mut c, _gw, mut now) = opened();
-    let p = from_ws(0x20, control::NONE, (0x4321, 0x77), 1, 0, 20, &[control::CLEANUP]);
-    let mut got: Vec<_> = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect();
-    got.extend(settle(&mut c, &mut now));
+    let (mut ws, mut c, _gw, mut now) = opened();
+    let mut got = ws.send(&mut c, now, 0x20, control::NONE, &[control::CLEANUP]);
+    got.extend(settle(&mut ws, &mut c, &mut now));
     assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
     assert!(!got.iter().any(|g| g.1 == SST_END), "the workstation, which began the ending, sends the end: {got:?}");
-    let p = from_ws(0, SST_END, (0x4321, 0x77), 2, 0, 20, &[]);
-    let out = c.receive(&Packet::parse(&p).unwrap(), now);
-    assert!(out.iter().any(|p| header(p).1 == spp::SST_END_REPLY), "end reply");
+    let out = ws.send(&mut c, now, 0, SST_END, &[]);
+    assert!(out.iter().any(|o| o.1 == spp::SST_END_REPLY), "end reply");
 }
 
 #[test]
 fn medium_down_from_the_workstation_ends_the_session() {
-    let (mut c, _gw, mut now) = opened();
-    let p = from_ws(0x20, control::NONE, (0x4321, 0x77), 1, 0, 20, &[control::MEDIUM_DOWN]);
-    let mut got: Vec<_> = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect();
-    got.extend(settle(&mut c, &mut now));
+    let (mut ws, mut c, _gw, mut now) = opened();
+    let mut got = ws.send(&mut c, now, 0x20, control::NONE, &[control::MEDIUM_DOWN]);
+    got.extend(settle(&mut ws, &mut c, &mut now));
     assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
     assert!(got.iter().any(|g| g.1 == SST_END), "{got:?}");
 }

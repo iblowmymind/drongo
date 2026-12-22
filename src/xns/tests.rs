@@ -166,13 +166,8 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     let x = Xns::for_services(&s).unwrap();
     let now = Duration::ZERO;
     let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap();
-    let mut seq = 0;
-    let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> {
-        let pkt = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 4, data);
-        seq += 1;
-        let out = c.receive(&Packet::parse(&pkt).unwrap(), now);
-        out.iter().flat_map(|p| header(p).6).collect()
-    };
+    let mut end = spp::tests::Workstation::new((0x4321, 0x77), 4);
+    let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> { end.send(&mut c, now, cc, sst, data).into_iter().flat_map(|o| o.2).collect() };
     // Logon (Filing 6): versions first.
     let mut w = Writer::default();
     w.word(3).word(3).word(0).word(1).long(10).word(6).word(0);
