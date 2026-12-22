@@ -30,6 +30,11 @@ pub mod control {
     pub const CLEANUP: u8 = 0o320;
     pub const MEDIUM_UP: u8 = 0o321;
     pub const MEDIUM_DOWN: u8 = 0o322;
+    /// In-band marks of 3270 emulation (Services 8.0 Programmer's Guide
+    /// B.2.2): the host's command follows; the terminal's read modified
+    /// data follows.
+    pub const UNCHAINED_3270: u8 = 0o335;
+    pub const READ_MODIFIED_3270: u8 = 0o336;
 }
 
 /// Service numbers a service transport names.
@@ -55,7 +60,8 @@ pub enum Gate {
     Line(u16),
     /// A device of an emulated cluster controller (a 3270 terminal or
     /// printer): the host controller's name, as the workstation gives
-    /// it, and the device's address.
+    /// it (`ecs::hosts::controller_name`), and the device's address, or
+    /// `ecs::hosts::ANY_TERMINAL`.
     Device { controller: String, address: u16 },
 }
 
@@ -335,7 +341,7 @@ pub fn call(dir: &Directory, gateway: Option<&dyn Gateway>, version: u16, proced
         2 => {
             let opened = create_request(args, version, dir).and_then(|(gate, user)| gateway.ok_or(Refusal::ServiceNotFound)?.open(gate, user.as_deref().unwrap_or("GAP")));
             match opened {
-                Ok(t) => Outcome::Stream { results: Writer::default().word(0).word(1).done(), stream: Box::new(Session { term: t, record: Vec::new(), started: false, ended: false }) },
+                Ok(t) => Outcome::Stream { results: Writer::default().word(0).word(1).done(), stream: Box::new(Session { term: t, record: None, started: false, ended: false }) },
                 Err(why) => {
                     if let Some(g) = gateway {
                         g.refused(&describe(args, version), why);
@@ -351,8 +357,9 @@ pub fn call(dir: &Directory, gateway: Option<&dyn Gateway>, version: u16, proced
 /// A session on the connection, after Create.
 struct Session {
     term: Terminal,
-    /// A block-mode device's message so far.
-    record: Vec<u8>,
+    /// A block-mode device's message so far: read modified data the
+    /// workstation marked, or none begun.
+    record: Option<Vec<u8>>,
     started: bool,
     ended: bool,
 }
@@ -364,6 +371,14 @@ fn attention(byte: u8) -> Out {
 impl Stream for Session {
     fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out> {
         match sst {
+            // Its data follows, in this packet or the next ones.
+            control::READ_MODIFIED_3270 => {
+                self.record = Some(Vec::new());
+                match data.is_empty() {
+                    true => Vec::new(),
+                    false => self.data(control::NONE, data, eom),
+                }
+            }
             // The standard says 300B; Interlisp's CHAT sends 0.
             control::NONE | 0 => {
                 match &self.term.keys {
@@ -373,18 +388,27 @@ impl Stream for Session {
                         }
                     }
                     Keys::Records(records) => {
-                        if self.record.len() + data.len() <= crate::ecs::tn3270::MAX_RECORD {
-                            self.record.extend_from_slice(data);
+                        // Data under no mark, or another one (a status),
+                        // is not for the host.
+                        if let Some(record) = &mut self.record {
+                            if record.len() + data.len() <= crate::ecs::tn3270::MAX_RECORD {
+                                record.extend_from_slice(data);
+                            }
                         }
                         if eom {
-                            let _ = records.send(std::mem::take(&mut self.record));
+                            if let Some(record) = self.record.take() {
+                                let _ = records.send(record);
+                            }
                         }
                     }
                 }
                 Vec::new()
             }
             control::CLEANUP => self.end(),
-            _ => Vec::new(),
+            _ => {
+                self.record = None;
+                Vec::new()
+            }
         }
     }
 
@@ -426,7 +450,13 @@ impl Stream for Session {
         }
         loop {
             match self.term.output.try_recv() {
-                Ok(bytes) => out.push(Out { sst: control::NONE, data: bytes, eom: true, attention: false }),
+                Ok(bytes) => {
+                    // A 3270 command goes after its mark.
+                    if let Keys::Records(_) = self.term.keys {
+                        out.push(Out { sst: control::UNCHAINED_3270, data: Vec::new(), eom: false, attention: false });
+                    }
+                    out.push(Out { sst: control::NONE, data: bytes, eom: true, attention: false });
+                }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     out.extend(self.end());

@@ -132,12 +132,21 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     assert!(out.contains("Name: Sna:Drongo:Xerox\nController: Total time: 0 minutes. Current number of users: 1. Percent utilized: 12%\nErrors: 0, Percent transmission errors 0%.\nDevice 1: Display. User: WS. Current state: in use\nTotal session time: 0 minutes. Number of busy rejects: 1\n"), "{out}");
     assert!(!out.contains("Total characters sent"), "{out}");
     c.write_all(&[0xF5, 0xC3, 0xFF, 0xEF]).unwrap();
-    assert_eq!(t.output.recv_timeout(Duration::from_secs(3)).unwrap(), [0xF5, 0xC3]);
+    assert_eq!(t.output.recv_timeout(Duration::from_secs(3)).unwrap(), [0x27, 0xF5, 0xC3]);
     let Keys::Records(keys) = &t.keys else { panic!("a 3270 device takes records") };
     keys.send(vec![0x7D, 0x40, 0x40]).unwrap();
     let mut b = [0u8; 5];
     c.read_exact(&mut b).unwrap();
     assert_eq!(b, [0x7D, 0x40, 0x40, 0xFF, 0xEF]);
+
+    // As a real workstation names it: controller 193, any terminal.
+    let named = |c: &str, a| gw.open(Gate::Device { controller: c.into(), address: a }, "WS").map(|_| ());
+    assert_eq!(named("Development#302B", 0xFFFF).unwrap_err(), Refusal::ControllerDoesNotExist);
+    assert_eq!(named("Development#301B", 2).unwrap_err(), Refusal::TerminalAddressInvalid);
+    let any = Gate::Device { controller: "Development#301B".into(), address: 0xFFFF };
+    let _first = gw.open(any.clone(), "WS").unwrap();
+    let _line = l.accept().unwrap();
+    assert!(matches!(gw.open(any, "WS3"), Err(Refusal::TerminalAddressInUse)), "no terminal is free");
 
     let out = run(&srv, "external communication service\rstop ibm 3270 emulation\ry\r");
     assert!(out.contains("IBM 3270 Emulation is stopped."), "{out}");

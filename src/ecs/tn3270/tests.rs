@@ -36,7 +36,7 @@ fn a_session_carries_records_both_ways_and_ends_when_stopped() {
     let t = std::thread::spawn(move || bridge(&addr, records, out, stop2, Arc::default(), crate::cms::Tap::default()));
     let (mut c, _) = l.accept().unwrap();
     c.write_all(&[IAC, DO, END_OF_RECORD, 0xF5, 0xC3, IAC, EOR]).unwrap();
-    assert_eq!(from_host.recv_timeout(Duration::from_secs(3)).unwrap(), [0xF5, 0xC3]);
+    assert_eq!(from_host.recv_timeout(Duration::from_secs(3)).unwrap(), [ESC, 0xF5, 0xC3]);
     let mut b = [0u8; 3];
     c.read_exact(&mut b).unwrap();
     assert_eq!(b, [IAC, WILL, END_OF_RECORD]);
@@ -47,4 +47,11 @@ fn a_session_carries_records_both_ways_and_ends_when_stopped() {
     stop.store(true, Ordering::Relaxed);
     t.join().unwrap();
     assert!(from_host.recv_timeout(Duration::from_millis(100)).is_err(), "the session is over");
+}
+
+#[test]
+fn a_command_goes_after_esc_with_its_bsc_code() {
+    assert_eq!(command(vec![0xF5, 0xC3, 0x05]), [ESC, 0xF5, 0xC3, 0x05]);
+    assert_eq!(command(vec![0x05, 0xC3]), [ESC, 0xF5, 0xC3]);
+    assert_eq!(command(vec![0x01]), [ESC, 0xF1]);
 }

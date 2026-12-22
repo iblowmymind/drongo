@@ -1,13 +1,10 @@
 //! An IBM 3270 host's sessions, as Drongo reaches the host: a TN3270
 //! server (RFC 1576) in place of the synchronous line.  The emulated
 //! controller's device is an IBM 3278 model 2; each 3270 data stream
-//! record goes as one message each way (the host's Write, Erase/Write,
-//! Read commands to the workstation, its AID, cursor and fields back).
-//!
-//! This passes the records through unchanged: what a Xerox workstation's
-//! 3270 emulation puts in a GAP message is not written down anywhere
-//! Drongo has found, so this is Drongo's reading, not checked against a
-//! real workstation.
+//! record goes as one message each way: the host's Write, Erase/Write and
+//! Read commands to the workstation, beginning with the ESC a BSC line
+//! has before a command (Services 8.0 Programmer's Guide B.2.1), and its
+//! read modified data (AID, cursor and fields) back.
 
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -128,6 +125,41 @@ pub fn record(data: &[u8]) -> Vec<u8> {
     out
 }
 
+/// EBCDIC ESC, which comes before a command on a BSC line.
+const ESC: u8 = 0x27;
+
+/// A host's record as the workstation takes it: ESC, then the command as
+/// a BSC line has it.  A TN3270 server may send a local channel's command
+/// code in its place (RFC 1576, section 3.1).
+fn command(record: Vec<u8>) -> Vec<u8> {
+    let mut out = Vec::with_capacity(record.len() + 1);
+    out.push(ESC);
+    out.extend(record);
+    if let Some(code) = out.get_mut(1) {
+        *code = match *code {
+            0x01 => 0xF1, // Write
+            0x05 => 0xF5, // Erase/Write
+            0x0D => 0x7E, // Erase/Write Alternate
+            0x0F => 0x6F, // Erase All Unprotected
+            0x11 => 0xF3, // Write Structured Field
+            0x02 => 0xF2, // Read Buffer
+            0x06 => 0xF6, // Read Modified
+            0x0E => 0x6E, // Read Modified All
+            c => c,
+        };
+    }
+    out
+}
+
+/// A cleared screen with one line of text at its top.
+fn message(text: &str) -> Vec<u8> {
+    // Erase/Write with the keyboard restored; at the first position a
+    // protected field.
+    let mut out = vec![0xF5, 0xC3, 0x11, 0x40, 0x40, 0x1D, 0x60];
+    out.extend(text.bytes().map(crate::rbs::ebcdic::to_ebcdic));
+    command(out)
+}
+
 /// Run a session: records from the workstation go to the server at
 /// `address`, the server's records come back, until either end goes or
 /// `stop` is set (the emulation is stopped).  A server that can't be
@@ -135,7 +167,7 @@ pub fn record(data: &[u8]) -> Vec<u8> {
 pub fn bridge(address: &str, records: Receiver<Vec<u8>>, out: Sender<Vec<u8>>, stop: Arc<AtomicBool>, stats: Arc<super::Statistics>, tap: crate::cms::Tap) {
     let addr = std::net::ToSocketAddrs::to_socket_addrs(address).ok().and_then(|mut a| a.next());
     let Some(conn) = addr.and_then(|a| std::net::TcpStream::connect_timeout(&a, Duration::from_secs(10)).ok()) else {
-        let _ = out.send(b"medium connection failed (bad phone number or no answer)".to_vec());
+        let _ = out.send(message("medium connection failed (bad phone number or no answer)"));
         return;
     };
     stats.connections.fetch_add(1, Ordering::Relaxed);
@@ -174,7 +206,7 @@ pub fn bridge(address: &str, records: Receiver<Vec<u8>>, out: Sender<Vec<u8>>, s
                 for r in done_records {
                     stats.received.fetch_add(r.len() as u64, Ordering::Relaxed);
                     tap.get(&r);
-                    if out.send(r).is_err() {
+                    if out.send(command(r)).is_err() {
                         break 'reading;
                     }
                 }

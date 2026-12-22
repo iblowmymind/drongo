@@ -27,13 +27,25 @@ fn hosts_are_kept_with_their_controllers_and_a_default_follows_a_rename() {
 
 #[test]
 fn devices_are_numbered_across_a_hosts_controllers() {
-    let p = ports("devices");
     let two = |n| Controller { ports: n, ..Controller::default() };
     let h = host("Dev:Drongo:Xerox", "Sna", vec![two(2), two(3)]);
-    assert_eq!(p.device(&h, 0), Some((0, 0)));
-    assert_eq!(p.device(&h, 2), Some((1, 0)));
-    assert_eq!(p.device(&h, 4), Some((1, 2)));
-    assert_eq!(p.device(&h, 5), None);
+    let place = |number, controller, port| Place { number, controller, port };
+    assert_eq!(h.places(None).unwrap(), [place(0, 0, 0), place(1, 0, 1), place(2, 1, 0), place(3, 1, 1), place(4, 1, 2)]);
+}
+
+#[test]
+fn a_controllers_name_ends_with_its_number_in_octal() {
+    assert_eq!(controller_name("PaloAltoHost#5B"), ("PaloAltoHost", Some(5)));
+    assert_eq!(controller_name("Development#301B"), ("Development", Some(193)));
+    assert_eq!(controller_name("Development"), ("Development", None));
+    // Not a controller number: part of the name.
+    for odd in ["Host#", "Host#5", "Host#9B", "Host#400B", "Host#B"] {
+        assert_eq!(controller_name(odd), (odd, None));
+    }
+    let c = |address, ports| Controller { address, ports, ..Controller::default() };
+    let h = host("Dev:Drongo:Xerox", "Sna", vec![c(193, 2), c(194, 2)]);
+    assert_eq!(h.places(Some(194)).unwrap().iter().map(|p| p.number).collect::<Vec<_>>(), [2, 3]);
+    assert_eq!(h.places(Some(195)), None);
 }
 
 #[test]

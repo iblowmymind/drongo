@@ -205,6 +205,24 @@ fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
     }
 }
 
+#[test]
+fn a_3270_session_marks_the_hosts_commands_and_takes_only_marked_read_modified_data() {
+    let (keys, records) = std::sync::mpsc::channel();
+    let (host, output) = std::sync::mpsc::channel();
+    let mut s = Session { term: Terminal { keys: Keys::Records(keys), output }, record: None, started: true, ended: false };
+    host.send(vec![0x27, 0xF5, 0xC3]).unwrap();
+    let sent: Vec<_> = s.poll().into_iter().map(|o| (o.sst, o.data, o.eom)).collect();
+    assert_eq!(sent, [(control::UNCHAINED_3270, vec![], false), (control::NONE, vec![0x27, 0xF5, 0xC3], true)]);
+    // The mark in its own packet, or on the data; a status is not data.
+    s.data(control::READ_MODIFIED_3270, &[], false);
+    s.data(control::NONE, &[0x7D], false);
+    s.data(control::NONE, &[0x40, 0x40], true);
+    s.data(0o337, &[], false);
+    s.data(control::NONE, &[0x01], true);
+    s.data(control::READ_MODIFIED_3270, &[0x6D], true);
+    assert_eq!(records.try_iter().collect::<Vec<_>>(), [vec![0x7D, 0x40, 0x40], vec![0x6D]]);
+}
+
 /// A gateway that has no lines and remembers what it refused.
 #[derive(Default)]
 struct NoLines(Mutex<Vec<String>>);

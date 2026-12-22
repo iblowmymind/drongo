@@ -425,18 +425,42 @@ impl Ports {
         Ok(v)
     }
 
-    /// The device (terminal address) of `host` a session asks for, as a
-    /// controller and its port: devices are numbered across the host's
-    /// controllers in order.
-    pub fn device(&self, host: &Host, terminal: u16) -> Option<(usize, u8)> {
-        let mut n = terminal;
-        for (i, c) in host.controllers.iter().enumerate() {
-            if n < u16::from(c.ports) {
-                return Some((i, n as u8));
-            }
-            n -= u16::from(c.ports);
-        }
-        None
+}
+
+/// The terminal address that asks for any terminal that is free.
+pub const ANY_TERMINAL: u16 = 0xFFFF;
+
+/// A virtual controller as a session names it (Services 8.0 Programmer's
+/// Guide B.2.5): the host's name, `#`, the controller's number in octal
+/// and `B`, such as `PaloAltoHost#5B`.  A name without a number means the
+/// host with all its controllers.
+pub fn controller_name(name: &str) -> (&str, Option<u8>) {
+    let number = |s: &str| u8::from_str_radix(s.strip_suffix(['B', 'b'])?, 8).ok();
+    match name.rsplit_once('#') {
+        Some((host, n)) if number(n).is_some() => (host, number(n)),
+        _ => (name, None),
+    }
+}
+
+/// One device of a host: its number across the host's controllers in
+/// order (what sessions and statistics go by), and its controller and
+/// port.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Place {
+    pub number: u16,
+    pub controller: usize,
+    pub port: u8,
+}
+
+impl Host {
+    /// The devices of the controller numbered `address`, or of all of
+    /// them; None if the host has no such controller.
+    pub fn places(&self, address: Option<u8>) -> Option<Vec<Place>> {
+        let known = address.is_none_or(|a| self.controllers.iter().any(|c| c.address == a));
+        let all = self.controllers.iter().enumerate().flat_map(|(i, c)| (0..c.ports).map(move |port| (i, c.address, port)));
+        known.then(|| {
+            (0..).zip(all).filter(|(_, (_, a, _))| address.is_none_or(|want| want == *a)).map(|(number, (controller, _, port))| Place { number, controller, port }).collect()
+        })
     }
 }
 
@@ -480,6 +504,11 @@ impl Sessions {
         open.push((host.to_string(), terminal, stop.clone()));
         self.count.store(open.len() as u32, Ordering::Relaxed);
         Some(stop)
+    }
+
+    /// Whether a device of a host is in a session.
+    pub fn in_use(&self, host: &str, terminal: u16) -> bool {
+        self.open.lock().unwrap_or_else(|p| p.into_inner()).iter().any(|(h, t, _)| h.eq_ignore_ascii_case(host) && *t == terminal)
     }
 
     pub fn give_back(&self, host: &str, terminal: u16, now: i64) {

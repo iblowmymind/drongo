@@ -1393,11 +1393,12 @@ impl Server {
     /// A session with a device of an emulated controller: an IBM 3270
     /// host's terminal or printer, through its TN3270 server.
     fn open_device(self: &Arc<Server>, controller: &str, address: u16, from: &str) -> Result<Terminal, Refusal> {
-        use crate::ecs::hosts::Family;
+        use crate::ecs::hosts::{controller_name, Family, ANY_TERMINAL};
         if self.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
             return Err(Refusal::TransmissionMediumUnavailable);
         }
-        let host = self.ecs.any_host(&self.qualify(controller)).ok().flatten().ok_or(Refusal::ControllerDoesNotExist)?;
+        let (name, number) = controller_name(controller);
+        let host = self.ecs.any_host(&self.qualify(name)).ok().flatten().ok_or(Refusal::ControllerDoesNotExist)?;
         if !self.ecs.emulating(host.family) {
             return Err(Refusal::TransmissionMediumUnavailable);
         }
@@ -1405,17 +1406,22 @@ impl Server {
         if host.family != Family::Ibm3270 || host.address.is_empty() {
             return Err(Refusal::NoCommunicationHardware);
         }
-        let (c, port) = self.ecs.device(&host, address).ok_or(Refusal::TerminalAddressInvalid)?;
-        let group = host.controllers[c].group(port);
-        if !group.is_empty() {
-            let who = Name::parse(from, &Name::default());
-            let allowed = self.chs.is_member(&Name::parse(&self.qualify(group), &Name::default()), crate::chs::property::MEMBERS, crate::chs::property::MEMBERS, &who).is_ok_and(|(is, _)| is);
-            if !allowed {
-                return Err(Refusal::UserNotAuthorized);
-            }
+        let mut places = host.places(number).ok_or(Refusal::ControllerDoesNotExist)?;
+        if address != ANY_TERMINAL {
+            places = vec![*places.get(usize::from(address)).ok_or(Refusal::TerminalAddressInvalid)?];
         }
+        let who = Name::parse(from, &Name::default());
+        places.retain(|p| {
+            let group = host.controllers[p.controller].group(p.port);
+            let members = crate::chs::property::MEMBERS;
+            group.is_empty() || self.chs.is_member(&Name::parse(&self.qualify(group), &Name::default()), members, members, &who).is_ok_and(|(is, _)| is)
+        });
         let line = self.ecs.port(&host.port).ok().flatten().map_or(0, |p| p.line);
         let sessions = self.ecs.sessions(host.family);
+        // Any terminal: the first free one; with none free the first is
+        // asked for, and counts the refusal.
+        let first = places.first().ok_or(Refusal::UserNotAuthorized)?;
+        let address = places.iter().find(|p| !sessions.in_use(&host.name, p.number)).unwrap_or(first).number;
         let stop = sessions.take(&host.name, address, from, crate::time::DateTime::now().unix_seconds()).ok_or(Refusal::TerminalAddressInUse)?;
         let (keys, records) = std::sync::mpsc::channel();
         let (out_tx, output) = std::sync::mpsc::channel();
