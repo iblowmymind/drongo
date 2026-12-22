@@ -601,6 +601,23 @@ fn a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded() {
 }
 
 #[test]
+fn a_file_with_a_long_japanese_name_is_stored_and_found_again() {
+    let (s, _) = service("long-name");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    // 100 code bytes none of which a host name may have: 300 as `%XX`.
+    let names = [0xa1, 0xa2].map(|last| [vec![0xff], vec![0xa4; 98], vec![last]].concat());
+    for (i, name) in names.iter().enumerate() {
+        store(&s, 5, &sess, d, &[attr(NAME, string_value(name))], &[b'x'; 5][..=i]);
+    }
+    for (i, name) in names.iter().enumerate() {
+        let h = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(name))]));
+        let got = get_attributes(&s, 5, &sess, h, &[NAME, DATA_SIZE]);
+        assert_eq!((value(&got, NAME), value(&got, DATA_SIZE)), (string_value(name), long_value(i as u32 + 1)));
+    }
+}
+
+#[test]
 fn a_logon_is_shown_as_activity_until_logoff_and_its_calls_are_counted() {
     let (s, dir) = service("activity");
     let sess = session(&s, 6);

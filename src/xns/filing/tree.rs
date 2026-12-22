@@ -246,9 +246,30 @@ pub fn name_of_host(host: &str) -> Vec<u8> {
     unescape(host).filter(|name| host_name(name) == host).unwrap_or_else(|| host.as_bytes().to_vec())
 }
 
+/// The longest host name given to a file: the 255 bytes hosts take, less
+/// room for a version (`!65535`) and a suffix while it is written.
+const MAX_HOST_NAME: usize = 240;
+
 /// A host name for a Xerox name: characters a host file system may not
-/// take, and `%` itself, as `%XX`.
+/// take, and `%` itself, as `%XX`.  A name that gets too long for a host
+/// that way (Japanese ones do) is cut and ends in a number made from the
+/// whole of it; its sidecar keeps the name itself (SDS MakeFileName cuts
+/// the UNIX name to what the disk takes).
 pub fn host_name(name: &[u8]) -> String {
+    let s = escaped(name);
+    if s.len() <= MAX_HOST_NAME {
+        return s;
+    }
+    let mut end = MAX_HOST_NAME - 9;
+    // Not in the middle of a `%XX`.
+    while s.as_bytes()[end - 2..end].contains(&b'%') {
+        end -= 1;
+    }
+    let whole = name.iter().fold(0x811c_9dc5_u32, |h, &c| (h ^ u32::from(c)).wrapping_mul(0x0100_0193));
+    format!("{}~{whole:08x}", &s[..end])
+}
+
+fn escaped(name: &[u8]) -> String {
     let mut s = String::new();
     for &c in name {
         let bad = !(0x20..0x7f).contains(&c) || matches!(c, b'/' | b'\\' | b':' | b'*' | b'?' | b'"' | b'<' | b'>' | b'|' | b'%');
@@ -710,6 +731,18 @@ mod tests {
         assert_eq!(host_name(b"Thumbs.db"), "%54humbs.db", "a Xerox file named like host clutter is still listed");
         assert_eq!(host_name(b"desktop.ini"), "%64esktop.ini");
         assert!(!is_clutter(&host_name(b"Thumbs.db")));
+    }
+
+    #[test]
+    fn a_name_too_long_for_the_host_once_escaped_is_cut_and_stays_its_own() {
+        let japanese = |last: u8| [[0x30, 0xa2].repeat(49), vec![0x30, last]].concat();
+        let hosts = [1, 2].map(|last| host_name(&[&[0xe0; 60][..], &japanese(last)[60..]].concat()));
+        assert!(hosts.iter().all(|h| h.len() <= MAX_HOST_NAME), "{hosts:?}");
+        assert_ne!(hosts[0], hosts[1]);
+        for filler in 0..3 {
+            let h = host_name(&[&b"abc"[..filler], &[0xe0; 97]].concat());
+            assert!(unescape(h.split_once('~').unwrap().0).is_some(), "{h}: no escape is cut in two");
+        }
     }
 
     #[test]
