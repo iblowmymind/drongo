@@ -4,7 +4,7 @@ use crate::xns::Offered;
 
 /// What a ForwardMessage call from another Mail Service says.
 pub(super) fn arrival() -> interserver::Arrival {
-    interserver::Arrival { from: Name::new("Elsewhere", "Dunnock", "Xerox"), id: vec![0, 8, 0, 1, 0, 2, 0, 3, 0, 4], priority: crate::mail::routing::Priority::Urgent }
+    interserver::Arrival { from: Name::new("Elsewhere", "Dunnock", "Xerox"), id: vec![0, 8, 0, 1, 0, 2, 0, 3, 0, 4], priority: crate::mail::routing::Priority::Urgent, report_all_bad: false }
 }
 
 /// Log a Mail Service's lines, from now on.

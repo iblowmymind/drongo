@@ -83,6 +83,15 @@ impl Tally {
         }
         self.bad += routes.bad.len();
     }
+
+    /// Recipients on another Mail Service or behind a gateway.
+    pub fn sent_on(self) -> u64 {
+        (self.remote + self.gateway) as u64
+    }
+
+    pub fn bad(self) -> u64 {
+        self.bad as u64
+    }
 }
 
 impl<'a> FromIterator<&'a Routes> for Tally {

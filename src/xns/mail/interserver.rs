@@ -12,7 +12,7 @@
 use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use std::sync::Arc;
 use super::log;
-use super::report::{self, NonDelivered, Reason};
+use super::report::{self, Delivered, NonDelivered, Reason};
 use super::{Mail, Service};
 use crate::chs::{property, Name};
 use crate::mail::old;
@@ -20,6 +20,7 @@ use crate::mail::registration;
 use crate::mail::rname::RName;
 use crate::mail::policy::{Op, Refusal, Running};
 use crate::mail::routing::{Destination, Priority, Recipient, Report};
+use crate::store::now_unix;
 use crate::xns::authentication;
 use crate::xns::courier::Aborted;
 
@@ -103,6 +104,10 @@ pub(super) struct Arrival {
     pub from: Name,
     pub id: Vec<u8>,
     pub priority: Priority,
+    /// Its sender hears of every recipient that can't have it, whatever
+    /// each asks (`MSQueueReaderImpl.MakeBad`): so with mail from a Mail
+    /// Gateway.
+    pub report_all_bad: bool,
 }
 
 /// A forwarded message as read from its stream.
@@ -308,8 +313,8 @@ impl Service {
         let id = read_message_id(r)?;
         r.word()?;
         let priority = Priority::from_word(r.word()?);
-        r.bool()?;
-        let arrival = Arrival { from, id, priority };
+        let report_all_bad = r.bool()?;
+        let arrival = Arrival { from, id, priority, report_all_bad };
         let caller = self.credentials(r)?;
         let source = r.bulk()?;
         let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
@@ -335,7 +340,7 @@ impl Service {
     /// Take a message another Mail Service forwarded, from its stream as
     /// `read` reads it: `DoForwardMessage`'s answer when it can't be had.
     fn take(&self, arrival: &Arrival, data: &[u8], read: fn(&[u8]) -> Result<Forwarded, Malformed>) -> Result<(), u16> {
-        let f = read(data).map_err(|Malformed| {
+        let mut f = read(data).map_err(|Malformed| {
             self.store.log.write(|| log::illegal(&arrival.from));
             DAMAGED
         })?;
@@ -343,6 +348,11 @@ impl Service {
         if f.contents_type == registration::MAILBOX_UPDATE && !f.to.is_empty() && f.to.iter().all(|n| self.is_this_server(&n.name)) {
             let content: Vec<u8> = f.parts.into_iter().flat_map(|p| p.1).collect();
             return self.mailbox_moved(&content).map_err(|Malformed| DAMAGED);
+        }
+        if arrival.report_all_bad {
+            for r in f.to.iter_mut().filter(|r| r.report == Report::Never) {
+                r.report = Report::NonDelivery;
+            }
         }
         self.deliver_forwarded(&f)
     }
@@ -375,6 +385,18 @@ impl Service {
     fn deliver_forwarded(&self, f: &Forwarded) -> Result<(), u16> {
         let router = self.router();
         let mut routes = router.routes(f.return_to.as_ref(), &f.to);
+        // The other server could not reach the first: the second mailbox,
+        // here, takes it.
+        for d in &mut routes.to {
+            let Destination::Elsewhere { to, .. } = &*d else { continue };
+            let mailbox = to.name.to_string();
+            if self.store.has_mailbox(&mailbox) {
+                if to.report == Report::All {
+                    routes.good.push(Delivered { recipient: to.clone(), at: now_unix() });
+                }
+                *d = Destination::Mailbox(mailbox);
+            }
+        }
         let (elsewhere, here): (Vec<_>, Vec<_>) = routes.to.into_iter().partition(|d| matches!(d, Destination::Elsewhere { .. }));
         if f.to.is_empty() || (here.is_empty() && !elsewhere.is_empty()) {
             return Err(REFUSED);
@@ -410,7 +432,7 @@ impl Service {
         let id = read_message_id(r)?;
         read_old_envelope(r)?;
         // Version 2 has no priority to say.
-        let arrival = Arrival { from, id, priority: Priority::Unspecified };
+        let arrival = Arrival { from, id, priority: Priority::Unspecified, report_all_bad: false };
         let source = r.bulk()?;
         let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
         let running = match running {

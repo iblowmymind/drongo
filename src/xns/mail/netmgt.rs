@@ -324,8 +324,16 @@ impl Service {
             (105, Figure::Count(c.local_deliveries)),
             (106, Figure::Plain(mailboxes)),
             (107, Figure::Count(c.received)),
+            (203, Figure::Count(c.remote)),
+            (204, Figure::Count(c.bad)),
+            // The queues with what is being read of them, then without:
+            // the same here (`MSQueueImpl.RestartQueues`).
             (110, Figure::Gauge(c.forward)),
             (111, Figure::Gauge(c.input)),
+            (112, Figure::Gauge(c.pending)),
+            (101, Figure::Gauge(c.forward)),
+            (103, Figure::Gauge(c.input)),
+            (104, Figure::Gauge(c.pending)),
         ];
         for (f, counts) in c.delays.iter().enumerate().take(FATES.len()) {
             let first = 60_000 + 100 * f as u16;

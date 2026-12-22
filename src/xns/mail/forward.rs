@@ -128,12 +128,8 @@ pub fn ask_due(server: &Arc<Server>, now: i64) {
     f.ask_next.store(now + ASK_WAIT, Ordering::Relaxed);
     let s = server.clone();
     std::thread::spawn(move || {
-        for (name, was) in s.mail.contacted() {
-            let how = if is_up(&s, &name) { Contact::Up } else { Contact::Down };
-            s.mail.heard_from(&name, how);
-            if how != was {
-                s.log("Mail Service", &format!("{name} is {}.", if how == Contact::Up { "up" } else { "down" }));
-            }
+        for (name, _) in s.mail.contacted() {
+            s.mail.heard_from(&name, if is_up(&s, &name) { Contact::Up } else { Contact::Down });
         }
         s.mail.forward.asking.store(false, Ordering::Release);
     });

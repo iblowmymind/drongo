@@ -87,6 +87,10 @@ pub struct Counts {
     pub lengths: [u64; LENGTH_ROWS],
     pub received: u64,
     pub local_deliveries: u64,
+    /// Recipients sent on to another Mail Service or a gateway, and those
+    /// that can't have their mail.
+    pub remote: u64,
+    pub bad: u64,
     pub input: Level,
     pub forward: Level,
     pub pending: Level,
@@ -117,6 +121,14 @@ impl Stats {
     /// A message was put in a mailbox here.
     pub fn delivered(&self) {
         self.0.lock().unwrap_or_else(|p| p.into_inner()).local_deliveries += 1;
+    }
+
+    /// A message was sent on for `remote` recipients, and `bad` can't have
+    /// it.
+    pub fn routed(&self, remote: u64, bad: u64) {
+        let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        c.remote += remote;
+        c.bad += bad;
     }
 
     /// A message `bytes` long was received.

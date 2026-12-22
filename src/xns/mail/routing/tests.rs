@@ -1,4 +1,5 @@
 use super::super::tests::{arrival, service, Lines};
+use crate::mail::forward::Contact;
 use super::*;
 use crate::chs::{AccessList, Scope};
 use crate::xns::courier::{Outcome, Writer};
@@ -171,10 +172,44 @@ fn mail_goes_to_a_users_second_server_while_the_first_is_down() {
         d => panic!("one server, not {d:?}"),
     };
     assert_eq!(server(), "One:Dunnock:Xerox");
-    s.store.heard_from("One:Dunnock:Xerox", crate::mail::forward::Contact::Down);
+    s.store.heard_from("One:Dunnock:Xerox", Contact::Down);
     assert_eq!(server(), "Two:Dunnock:Xerox");
-    s.store.heard_from("Two:Dunnock:Xerox", crate::mail::forward::Contact::Down);
+    s.store.heard_from("Two:Dunnock:Xerox", Contact::Down);
     assert_eq!(s.router().routes(None, &[to("Bob", Report::Never)]).to, [Destination::Pending(to("Bob", Report::Never))], "neither is up: it waits");
+}
+
+/// `MSSiteCacheImpl.GetMBXs`, on the server that has the second mailbox.
+#[test]
+fn a_second_mailbox_here_gets_mail_only_while_the_first_server_is_down() {
+    let s = service("route-second-here");
+    user(&s, "Bob", &[name("One"), s.dir.server.clone()]);
+    let bob = name("Bob").to_string();
+    s.store.add_mailbox(&bob).unwrap();
+    let to_bob = [to("Bob", Report::Never)];
+    let first = Destination::Elsewhere { server: "One:Dunnock:Xerox".into(), to: to("Bob", Report::Never) };
+    assert_eq!(s.router().routes(None, &to_bob).to, [first], "the first is where Bob reads");
+    let m = s.store.message(send(&s, &[], &[to("John Smith", Report::Never)])).unwrap().unwrap();
+    let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&s.dir.server, &m, &to_bob, &content)).unwrap();
+    assert_eq!(mail_of(&s, "Bob").len(), 1, "a server that can't reach the first sends it here");
+    let lines = Lines::of(&s);
+    for how in [Contact::Up, Contact::Down, Contact::Down] {
+        s.store.heard_from("One:Dunnock:Xerox", how);
+    }
+    assert_eq!(lines.take(), ["Down server, Name: One:Dunnock:Xerox"], "told once, when it changes");
+    assert_eq!(s.router().routes(None, &to_bob).to, [Destination::Mailbox(bob)]);
+    s.store.heard_from("One:Dunnock:Xerox", Contact::Up);
+    assert_eq!(lines.take(), ["Up server, Name: One:Dunnock:Xerox"]);
+}
+
+/// `MailboxMgrImpl.LookupMailbox`.
+#[test]
+fn mail_makes_a_mailbox_the_clearinghouse_has_here_and_the_server_lost() {
+    let s = service("route-lost-mailbox");
+    user(&s, "Bob", std::slice::from_ref(&s.dir.server));
+    assert!(!s.store.has_mailbox(&name("Bob").to_string()));
+    send(&s, &[], &[to("Bob", Report::Never)]);
+    assert_eq!(mail_of(&s, "Bob").len(), 1);
 }
 
 fn transport_options(contents: bool, alternate: bool) -> Vec<u8> {
@@ -299,6 +334,21 @@ fn forwarded_mail_for_nobody_here_is_reported_to_its_sender() {
     s.accept_forwarded(&arrival(), &super::super::forward::stream(&me, &m, &[to("Ghost", Report::NonDelivery)], &content)).unwrap();
     let got = mail_of(&s, "Tom Sawyer");
     assert_eq!(read_report(&got[0]).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 5, 0)] });
+    assert_eq!(s.store.stats.snapshot().bad, 1);
+}
+
+/// `MakeBad`: the last word of version 3's SLInfo.
+#[test]
+fn forwarded_mail_that_says_to_report_every_failure_is_reported_whatever_its_recipients_ask() {
+    let s = service("route-report-all-bad");
+    let me = s.dir.server.clone();
+    let m = s.store.message(send(&s, &[], &[to("John Smith", Report::Never)])).unwrap().unwrap();
+    let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
+    let stream = super::super::forward::stream(&me, &m, &[to("Ghost", Report::Never)], &content);
+    s.accept_forwarded(&arrival(), &stream).unwrap();
+    assert!(mail_of(&s, "Tom Sawyer").is_empty(), "nobody asked");
+    s.accept_forwarded(&crate::xns::mail::interserver::Arrival { report_all_bad: true, ..arrival() }, &stream).unwrap();
+    assert_eq!(mail_of(&s, "Tom Sawyer").len(), 1);
 }
 
 /// `SendNewReport` tells returnToName, not the originator.

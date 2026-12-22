@@ -123,7 +123,8 @@ impl Store {
         self.off_forward_queue(w)
     }
 
-    /// Note how a call to another Mail Service went.  Mail may be pending
+    /// Note how a call to another Mail Service went, logged when it changed
+    /// (`LogChange`); one not called yet counts as up.  Mail may be pending
     /// for one that has come up, so the pending queue is read at once
     /// (`ProdServers`).
     pub fn heard_from(&self, server: &str, how: Contact) {
@@ -137,7 +138,11 @@ impl Store {
                 }
             }
         };
-        if (was, how) == (Some(Contact::Down), Contact::Up) {
+        if was.unwrap_or(Contact::Up) == how {
+            return;
+        }
+        self.log.write(|| format!("{} server, Name: {server}", if how == Contact::Up { "Up" } else { "Down" }));
+        if how == Contact::Up {
             let _ = self.pending_now();
         }
     }

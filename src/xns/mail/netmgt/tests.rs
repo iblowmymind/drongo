@@ -175,6 +175,8 @@ fn the_other_servers_the_statistics_and_the_processes_are_told() {
     let b = tom(&s, 3, |_| ());
     assert_eq!((&b[..2], &b[b.len() - 2..]), (&[0u8, 1][..], &[0u8, 1][..]), "one, down");
     s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20])], &[JOHN.into()]).unwrap();
+    s.store.stats.routed(3, 2);
+    s.store.stats.queues(0, 5, 6);
     let b = tom(&s, 4, |_| ());
     let r = &mut Reader::new(&b);
     let rows: std::collections::BTreeMap<u16, (bool, bool, u32)> = (0..r.word().unwrap())
@@ -187,6 +189,8 @@ fn the_other_servers_the_statistics_and_the_processes_are_told() {
         .collect();
     assert_eq!(r.string().unwrap(), "12.2");
     assert_eq!((rows[&105], rows[&106], rows[&107]), ((false, true, 1), (false, false, 2), (false, true, 1)));
+    assert_eq!((rows[&203], rows[&204]), ((false, true, 3), (false, true, 2)), "sent on, and bad");
+    assert_eq!([110, 111, 112, 101, 103, 104].map(|k| rows[&k].2), [5, 0, 6, 5, 0, 6], "forward, input and pending queue");
     assert_eq!((rows[&60_000].2, rows[&60_001].2, rows[&61_001].2, rows.contains_key(&61_016)), (1, 1, 1, true));
     let b = tom(&s, 5, |_| ());
     assert_eq!(&b[..8], &[0, 10, 2, 38, 0, 0, 0, 100], "every message is 0-1 pages long");

@@ -126,12 +126,10 @@ impl Message {
     /// deliver `since` then, as a rule when it was posted: 36, 24 or 4
     /// hours after that for nonUrgent, normal and urgent; 48
     /// hours for no priority, and longer when that begins or ends in a
-    /// weekend.
-    fn deadline(&self, since: i64) -> i64 {
-        /// 0 is Monday, as Mesa's DayOfWeek.
-        fn weekday(unix: i64) -> i64 {
-            (unix.div_euclid(DAY) + 3).rem_euclid(7)
-        }
+    /// weekend, in the zone `offset` seconds east of UTC.
+    fn deadline(&self, since: i64, offset: i64) -> i64 {
+        // 0 is Monday, as Mesa's DayOfWeek.
+        let weekday = |unix: i64| ((unix + offset).div_euclid(DAY) + 3).rem_euclid(7);
         match self.priority() {
             Priority::NonUrgent => since + 36 * HOUR,
             Priority::Normal => since + DAY,
@@ -164,7 +162,7 @@ pub struct Pending {
 impl Store {
     /// Whether to give a message up (`HasTimedOut`).
     pub fn timed_out(&self, m: &Message, since: i64, now: i64) -> bool {
-        now >= m.deadline(since) && (now - self.opened >= SETTLING || m.priority() == Priority::Urgent)
+        now >= m.deadline(since, crate::time::host_utc_offset()) && (now - self.opened >= SETTLING || m.priority() == Priority::Urgent)
     }
 
     pub(super) fn queue_pending(&self, id: i64, since: i64, due: i64, to: &Recipient) -> Result<()> {
@@ -237,7 +235,7 @@ mod tests {
     fn a_message_is_given_up_after_its_prioritys_time_and_later_over_a_weekend() {
         // Monday 1997-12-01, 12:00.
         let monday = 880_977_600;
-        let hours = |p: Option<Priority>, from: i64| (message(from, p).deadline(from) - from) / HOUR;
+        let hours = |p: Option<Priority>, from: i64| (message(from, p).deadline(from, 0) - from) / HOUR;
         assert_eq!(hours(None, monday), 48, "none given is unspecified");
         assert_eq!(hours(Some(Priority::Normal), monday), 24);
         assert_eq!(hours(Some(Priority::NonUrgent), monday), 36);
@@ -246,6 +244,10 @@ mod tests {
         assert_eq!(hours(Some(Priority::Unspecified), monday + 3 * DAY), 96, "Thursday ends on Saturday");
         assert_eq!(hours(Some(Priority::Unspecified), monday + 4 * DAY), 72, "Friday ends on Sunday");
         assert_eq!(hours(Some(Priority::Unspecified), monday + 5 * DAY), 96, "Saturday itself");
+        // Wednesday 20:00 is Thursday four hours east.
+        let evening = monday + 2 * DAY + 8 * HOUR;
+        let zone = |east: i64| (message(evening, None).deadline(evening, east * HOUR) - evening) / HOUR;
+        assert_eq!((zone(0), zone(4)), (48, 96), "the days are the server's own");
     }
 
     #[test]

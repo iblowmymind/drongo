@@ -237,19 +237,28 @@ impl Router<'_> {
         }
     }
 
-    /// Where a user's mail goes when the mailboxes property names other
-    /// Mail Services: the first of them not known to be down
+    /// Where a user's mail goes by the Mail Services the mailboxes property
+    /// names: the first of them not known to be down, which may be this one
     /// (`MSSiteCacheImpl.GetMBXs`), else it is pending
-    /// (`MSBucketsImpl.PushOffServer`).
-    fn elsewhere(&self, servers: &[Name], to: Recipient) -> Option<Destination> {
-        let others: Vec<String> = servers.iter().filter(|s| !self.is_here(s)).map(|s| self.db.complete(s).to_string()).collect();
-        if others.is_empty() {
-            return None;
+    /// (`MSBucketsImpl.PushOffServer`).  A mailbox the Clearinghouse has
+    /// here and this server does not is made (`MailboxMgrImpl.LookupMailbox`).
+    fn site(&self, servers: &[Name], to: Recipient) -> Option<Destination> {
+        let mut down = false;
+        for s in servers {
+            if self.is_here(s) {
+                let mailbox = to.name.to_string();
+                if self.store.has_mailbox(&mailbox) || self.store.add_mailbox(&mailbox).unwrap_or(false) {
+                    return Some(Destination::Mailbox(mailbox));
+                }
+                continue;
+            }
+            let server = self.db.complete(s).to_string();
+            if !self.store.is_down(&server) {
+                return Some(Destination::Elsewhere { server, to });
+            }
+            down = true;
         }
-        Some(match others.into_iter().find(|s| !self.store.is_down(s)) {
-            Some(server) => Destination::Elsewhere { server, to },
-            None => Destination::Pending(to),
-        })
+        down.then_some(Destination::Pending(to))
     }
 
     /// Whether the sender is in the closure of a group's moderators; None
@@ -351,14 +360,11 @@ impl Router<'_> {
                 Some(false) => {}
             }
         }
-        if here {
-            let to = Destination::Mailbox(mailbox);
-            if r.report == Report::All && matches!(bad, Bad::Own) && !routes.to.contains(&to) {
+        let site = e.servers.as_deref().and_then(|s| self.site(s, Recipient { name: e.name.clone(), ..r.clone() }));
+        if let Some(d) = site.or_else(|| here.then_some(Destination::Mailbox(mailbox))) {
+            if matches!(d, Destination::Mailbox(_)) && r.report == Report::All && matches!(bad, Bad::Own) && !routes.to.contains(&d) {
                 routes.good.push(Delivered { recipient: r, at: crate::store::now_unix() });
             }
-            return routes.add(to);
-        }
-        if let Some(d) = e.servers.as_deref().and_then(|s| self.elsewhere(s, Recipient { name: e.name.clone(), ..r.clone() })) {
             return routes.add(d);
         }
         match &e.members {
@@ -408,10 +414,17 @@ impl Router<'_> {
 
     fn deliver(&self, m: &crate::mail::Message, routes: &Routes) -> Result<i64, Error> {
         self.store.place(m, &routes.to)?;
-        self.store.log.write(|| log::delivered(self.here, m, [routes].into_iter().collect()));
+        self.settled(m, [routes].into_iter().collect());
         self.report(m, routes)?;
         self.store.collect(m.id)?;
         Ok(m.id)
+    }
+
+    /// Log and count where a message went (`LogInputProcessed`,
+    /// `IncrMsgStats`).
+    fn settled(&self, m: &crate::mail::Message, tally: Tally) {
+        self.store.log.write(|| log::delivered(self.here, m, tally));
+        self.store.stats.routed(tally.sent_on(), tally.bad());
     }
 
     /// Send the reports a message's routes call for: to the sender of
@@ -548,7 +561,7 @@ impl Router<'_> {
         let mut tally = Tally::default();
         for r in recipients {
             // What one Mail Service tells another is addressed to the server.
-            let mut routes = match self.elsewhere(std::slice::from_ref(&r.name), r.clone()) {
+            let mut routes = match self.site(std::slice::from_ref(&r.name), r.clone()) {
                 Some(d) if m.contents_type == MAILBOX_UPDATE => Routes { to: vec![d], ..Routes::default() },
                 Some(_) | None => self.routes(sender.as_ref(), std::slice::from_ref(r)),
             };
@@ -563,7 +576,7 @@ impl Router<'_> {
             self.store.place_from(m, *since, &routes.to)?;
             self.report(m, &routes)?;
         }
-        self.store.log.write(|| log::delivered(self.here, m, tally));
+        self.settled(m, tally);
         self.store.collect(m.id)
     }
 
