@@ -284,7 +284,7 @@ fn register_database(s: &mut Session) -> Outcome {
             let _ = s.server.librarian.set_registered(&d.name, true);
             say(s, DONE)
         }
-        Err(e) => say(s, refusal(&e)),
+        Err(e) => s.indented(refusal(&e)).map_err(Stop::from),
     }
 }
 
@@ -296,7 +296,7 @@ fn unregister_database(s: &mut Session) -> Outcome {
     let n = ch_name(&s.server, &typed);
     match unregister(&s.server, &n) {
         Ok(()) => say(s, DONE),
-        Err(e) => say(s, refusal(&e)),
+        Err(e) => s.indented(refusal(&e)).map_err(Stop::from),
     }
 }
 
@@ -309,7 +309,7 @@ pub fn unregister(server: &Server, n: &Name) -> crate::chs::Result<()> {
 
 fn toggle_tracing(s: &mut Session) -> Outcome {
     let on = s.server.librarian.toggle_tracing();
-    say(s, if on { "Tracing now on." } else { "No more tracing." })
+    s.indented(if on { "Tracing now on." } else { "No more tracing." }).map_err(Stop::from)
 }
 
 /// What the Executive says of the Librarian's error (the catch phrase of

@@ -111,9 +111,13 @@ fn create_volume(s: &mut Session) -> Outcome {
 
 fn online_volume(s: &mut Session) -> Outcome {
     let Some(v) = select_volume(s, &[State::Open])? else { return Ok(()) };
-    s.say(&format!("Bringing volume online ...\n    Validating Clearinghouse entry for\n    {v}"))?;
+    s.say("Bringing volume online ...")?;
+    s.indented(&format!("Validating Clearinghouse entry for: {v}"))?;
     match s.server.volume_online(&v) {
-        Ok(()) => s.say("    Done\nVolume online.").map_err(Stop::from),
+        Ok(()) => {
+            s.indented("Done")?;
+            s.say("Volume online.").map_err(Stop::from)
+        }
         Err(e) => s.say(&e.to_string()).map_err(Stop::from),
     }
 }

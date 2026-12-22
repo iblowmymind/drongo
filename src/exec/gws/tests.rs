@@ -35,8 +35,8 @@ fn configuring_then_restarting_shows_the_maintenance_guides_screens() {
     assert!(out.contains("Enter mail clerk name:  Mike Jones\nEnter mail clerk domain:  Drongo\nEnter mail clerk organization:  Xerox\n        The equipment connected to this port is\n        1    full duplex\n        2    half duplex\n"), "{out}");
     assert!(out.contains("        Select line speed\n        1    300 bps\n        2    600 bps\n        3    1200 bps\n        4    2400 bps\n"), "{out}");
     assert!(out.contains("Done.\nGWS:Gateway Service is stopped.\n"), "{out}");
-    assert!(out.contains("Gateway Service is starting\nService name and description unknown.\n"), "{out}");
-    assert!(out.contains("Validating Clearinghouse entry for: Star Gate:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\nGateway Service is started.\n"), "{out}");
+    assert!(out.contains("Gateway Service is starting\n        Service name and description unknown.\n"), "{out}");
+    assert!(out.contains("Validating Clearinghouse entry for: Star Gate:Drongo:Xerox\n        A new Clearinghouse entry was created.\n        Done\nGateway Service is started.\n"), "{out}");
     assert!(out.contains("Local port: 0, Line speed: 2400 bps, Port duplex: half duplex.\nThis Gateway Service is using Mail Clerk Mike Jones:Drongo:Xerox\n"), "{out}");
     assert!(out.contains("The RS232C port is awaiting incoming calls\n0 total sessions\n0 total blocks sent\n0 good data blocks received\nDone.\n"), "{out}");
     srv.gws.stop(true);

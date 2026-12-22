@@ -1454,7 +1454,7 @@ SelfRegImpl.8	ServicesBaseConfig	match	"Validating" or "Deleting Clearinghouse e
 SelfRegImpl.40	ServicesBaseConfig	glue	Gives the two strings of entry 8 back
 SelfRegImpl.1	ServicesBaseConfig	glue	Fetches one of the texts of `SelfRegMessagesImpl`
 SelfRegImpl.11	ServicesBaseConfig	match	Looks at the entry, writes it when missing, incomplete or changed, sets the key, 1 when nothing was to do; `selfreg::enter`
-SelfRegImpl.2	ServicesBaseConfig	match	Says a text at the Executive, or on the display without one; `Session::say`
+SelfRegImpl.2	ServicesBaseConfig	fixed	Says a text at the Executive, eight blanks in, or on the display without one; Drongo said it at the margin: `Session::indented` in `selfreg::register`; test `rename_registers_the_service_under_its_new_name_and_takes_it_off_the_server`
 SelfRegImpl.17	ServicesBaseConfig	fixed	"appears to be in use", "Should the current entry be overwritten?", "Are you sure?"; Drongo overwrote without a word; test `an_entry_in_use_is_overwritten_only_when_sure`
 SelfRegImpl.28	ServicesBaseConfig	fixed	Asks for another name alone and has it confirmed; Drongo never asked again; test `a_service_name_that_will_not_do_is_said_to_be_so_and_asked_for_again`
 SelfRegImpl.38	ServicesBaseConfig	glue	Gives entry 28's name back

@@ -110,14 +110,14 @@ pub fn delete(server: &Server, n: &Name, prop: u32) {
 
 /// Rename's first half: the old entry goes.
 pub fn unregister(s: &mut Session, n: &Name, prop: u32) -> Outcome {
-    s.say(&format!("Deleting Clearinghouse entry for: {n}"))?;
+    s.indented(&format!("Deleting Clearinghouse entry for: {n}"))?;
     delete(&s.server, n, prop);
-    s.say("Done").map_err(Stop::from)
+    s.indented("Done").map_err(Stop::from)
 }
 
 /// Ask for a service's name and description until they are confirmed.
 pub fn ask_name(s: &mut Session) -> Result<(Name, String), Stop> {
-    s.say("Service name and description unknown.")?;
+    s.indented("Service name and description unknown.")?;
     loop {
         let n = s.ask_name("  Enter service name", Naming::New)?;
         let description: String = s.ask("  Enter service description")?.trim().chars().take(MAX_DESCRIPTION).collect();
@@ -136,22 +136,22 @@ pub fn register(s: &mut Session, has: Option<(String, String)>, prop: u32) -> Re
         Some((n, d)) => (Name::parse(&n, &Name::default()), d),
         None => ask_name(s)?,
     };
-    s.say(&format!("Validating Clearinghouse entry for: {n}"))?;
+    s.indented(&format!("Validating Clearinghouse entry for: {n}"))?;
     let mut in_use = InUse::Refuse;
     loop {
         let why = match enter(&s.server, &n, &description, prop, in_use) {
             Ok(did) => {
                 match did {
-                    Entered::Created => s.say("A new Clearinghouse entry was created.")?,
-                    Entered::Updated => s.say("Existing Clearinghouse entry was updated.")?,
+                    Entered::Created => s.indented("A new Clearinghouse entry was created.")?,
+                    Entered::Updated => s.indented("Existing Clearinghouse entry was updated.")?,
                     Entered::Same => {}
                 }
-                s.say("Done")?;
+                s.indented("Done")?;
                 return Ok(Some((n, description)));
             }
             Err(why) => why,
         };
-        s.say(&why.to_string())?;
+        s.indented(&why.to_string())?;
         in_use = InUse::Refuse;
         match why {
             Refused::InUse if s.confirm("Should the current entry be overwritten?")? && s.confirm("Are you sure?")? => {
@@ -160,7 +160,7 @@ pub fn register(s: &mut Session, has: Option<(String, String)>, prop: u32) -> Re
             }
             Refused::InUse | Refused::Alias | Refused::Clearinghouse(chs::Error::Argument(..)) => {}
             Refused::Clearinghouse(_) => {
-                s.say("Operation Aborted. No changes made.")?;
+                s.indented("Operation Aborted. No changes made.")?;
                 return Ok(None);
             }
         }

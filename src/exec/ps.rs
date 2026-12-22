@@ -489,7 +489,7 @@ mod tests;
 fn describe(s: &mut Session, n: &Name, description: &str) -> Outcome {
     match super::selfreg::enter(&s.server, n, description, PRINT_SERVICE, super::selfreg::InUse::Refuse) {
         Ok(_) => Ok(()),
-        Err(why) => s.say(&why.to_string()).map_err(Stop::from),
+        Err(why) => s.indented(&why.to_string()).map_err(Stop::from),
     }
 }
 
@@ -501,14 +501,14 @@ pub fn on_start(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let (name, description) = super::selfreg::ask_name(s)?;
-    s.say(&format!("Validating Clearinghouse entry for: {name}"))?;
+    s.indented(&format!("Validating Clearinghouse entry for: {name}"))?;
     match s.server.spool.add_printer(&name.to_string()) {
         Ok(_) => {
             if !description.is_empty() {
                 describe(s, &name, &description)?;
             }
             s.server.refresh_services();
-            s.say("Done.").map_err(Stop::from)
+            s.indented("Done").map_err(Stop::from)
         }
         Err(e) => s.say(&format!("Failed: {e}")).map_err(Stop::from),
     }

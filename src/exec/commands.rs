@@ -258,7 +258,7 @@ fn copy_volume(s: &mut Session) -> Outcome {
         if to != from {
             break to;
         }
-        s.say("Destination must differ from source.")?;
+        s.indented("Destination must differ from source.")?;
     };
     s.say("WARNING: This operation will destroy all previous contents of the destination volume.")?;
     if !s.confirm_default("Confirm", true)? || !s.confirm("Are you sure?")? {
@@ -296,7 +296,7 @@ fn log_date(unix: i64) -> String {
 fn scavenge(s: &mut Session) -> Outcome {
     let vols: Vec<String> = s.server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state != crate::volumes::State::Online).map(|v| v.name).collect();
     if vols.is_empty() {
-        return s.say("No open volumes.").map_err(Stop::from);
+        return s.indented("No open volumes.").map_err(Stop::from);
     }
     // Entry 24: the one volume there is needs no question; of several the
     // first is offered.
@@ -613,7 +613,7 @@ fn unload_service(s: &mut Session) -> Outcome {
 fn install_service(s: &mut Session) -> Outcome {
     if !s.server.contexts().is_empty() {
         for line in ["Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services."] {
-            s.say(line)?;
+            s.indented(line)?;
         }
         return Ok(());
     }
@@ -687,17 +687,20 @@ fn expunge_service(s: &mut Session) -> Outcome {
 fn register_server(s: &mut Session) -> Outcome {
     loop {
         let (name, description) = (s.server.name(), s.server.profile(profile::SERVER, "Server Description"));
-        s.say(&format!("Server Name: {name}\nServer Description: {description}\nValidating server registration..."))?;
+        s.say(&format!("Server Name: {name}\nServer Description: {description}"))?;
+        s.term.put("Validating server registration... ")?;
         let (text, taken) = match s.server.register_server() {
             Registration::Validated => ("Server entry validated", false),
             Registration::Registered => ("Server registered", false),
             Registration::Alias => ("Server name already exists as alias", true),
             Registration::InUse => ("Entry already exists in Clearinghouse", true),
         };
-        s.say(text)?;
+        // NSExecAImpl entry 43: what went well ends the line, what did not
+        // has one of its own.
         if !taken {
-            return Ok(());
+            return s.say(text).map_err(Stop::from);
         }
+        s.indented(text)?;
         let name = s.ask_name("Server Name", Naming::New)?.to_string();
         let description = s.ask_default("Server Description", &description)?;
         let set = |entry, value: &str| s.server.prefix.set(profile::SERVER, entry, value);

@@ -39,7 +39,9 @@ fn workstations_attached_to_a_hosted_nethub_hear_each_other_and_not_frames_for_o
     to_b.extend([0x06, 0x00]);
     to_b.extend([7; 40]);
     a.send(&to_b);
-    assert_eq!(wait(&mut b), Some(to_b));
+    // Everyone hears the server's own broadcasts, such as a route's.
+    let heard = std::iter::from_fn(|| wait(&mut b)).find(|f| !f.starts_with(&[0xff; 6]));
+    assert_eq!(heard, Some(to_b));
 }
 
 #[test]

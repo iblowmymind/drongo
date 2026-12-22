@@ -65,7 +65,7 @@ fn a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian
     let service = super::super::databases::Keeper::Librarian.name(&srv);
     let out = run(&srv, "librarian service\rregister database\rTools\rregister database\rTools\rregister database\rNone\r");
     assert!(out.contains("Database name:  Tools\nRegistering 'Tools' ... done.\n"), "{out}");
-    assert!(out.contains("Registering 'Tools' ... CH entry already existed"), "{out}");
+    assert!(out.contains("Registering 'Tools' ... \n        CH entry already existed"), "{out}");
     assert!(out.contains("Registering 'None' ... No such database.\n"), "{out}");
     let n = Name::parse("Tools:Drongo:Xerox", &Name::default());
     assert!(srv.chs.retrieve_item(&n, property::LIBRARIAN_DATABASE).is_ok());
@@ -115,7 +115,7 @@ fn a_database_backs_up_to_a_file_drawer_and_recovers_from_it() {
     let out = run(&srv, "librarian service\rrecover database\r1\r\ry\rtoggle tracing\rtoggle tracing\r");
     assert!(out.contains("Recover will delete existing data base.  Confirm (Y/N): ") && !out.contains("recovery"), "{out}");
     assert_eq!(who().as_deref(), Some("Ann:Drongo:Xerox"));
-    assert!(out.contains("Tracing now on.\n") && out.contains("No more tracing.\n"), "{out}");
+    assert!(out.contains("        Tracing now on.\n") && out.contains("        No more tracing.\n"), "{out}");
     // One that can't be had leaves the database alone.
     run(&srv, &format!("librarian service\rrecover database\r1\r\x08\x08\x08({vol})Nowhere/\ry\r"));
     assert!(who().is_some());

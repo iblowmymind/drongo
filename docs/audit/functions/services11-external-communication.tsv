@@ -576,7 +576,7 @@ ECSOperatorCommandImpl3.6	ECServiceConfig	match	a full three-part name with a pe
 ECSOperatorCommandImpl4.0	ECServiceConfig	glue	module start, empty
 ECSOperatorCommandImpl4.9	ECServiceConfig	glue	forwards its arguments to entry 2
 ECSOperatorCommandImpl4.2	ECServiceConfig	glue	puts up to three names in a message and lets entry 4 say it
-ECSOperatorCommandImpl4.4	ECServiceConfig	match	says a line on the terminal, to the log or as a broadcast by what is asked: `say`
+ECSOperatorCommandImpl4.4	ECServiceConfig	fixed	says a line at the margin, eight blanks in, to the log or as a broadcast by what is asked; the connect time, characters and parity since boot and a controller's errors are blanks in, which Drongo had at the margin: `line_statistics`, test `an_unused_line_has_no_session_statistics_and_all_ports_shows_each`
 ECSOperatorCommandImpl4.3	ECServiceConfig	glue	forwards a message of five names to entry 1
 ECSOperatorCommandImpl4.1	ECServiceConfig	glue	puts up to five names in a message and lets entry 4 say it
 ECSOperatorCommandImpl4.7	ECServiceConfig	match	an asynchronous line's statistics since boot: time, connections, connect times, percent utilized: `line_statistics`
@@ -754,7 +754,7 @@ IBMHostSvcUtilitiesImpl.14	ECServiceConfig	fixed	IBM: the first controller's por
 IBMHostSvcUtilitiesImpl.10	ECServiceConfig	glue	IBM: frees the data made for the Clearinghouse
 IBMHostSvcUtilitiesImpl.7	ECServiceConfig	glue	IBM: frees that name
 IBMHostSvcUtilitiesImpl.5	ECServiceConfig	differs	IBM: takes back the Clearinghouse entry of a host the configuration then has no room for; Drongo writes the configuration first, so none is left over: `save` in exec/ecs/hosts.rs
-IBMHostSvcUtilitiesImpl.1	ECServiceConfig	glue	IBM: prints a message with its parameters
+IBMHostSvcUtilitiesImpl.1	ECServiceConfig	fixed	IBM: a message with its parameters, eight blanks in; Drongo said it at the margin: `tell`, test `every_family_has_its_own_commands_and_the_later_ones_keep_their_words`
 IBMHostSvcUtilitiesImpl.22	ECServiceConfig	differs	IBM: writes the entry again for Verify and keeps in the configuration whether that worked; Drongo compares the entry itself with `says`
 IBMHostSvcUtilitiesImpl.31	ECServiceConfig	glue	IBM: keeps the record Verify looks at
 IBMHostSvcUtilitiesImpl.8	ECServiceConfig	match	IBM: replaces the record with that mark changed, the port's default host set anew: `put_host`
@@ -813,7 +813,7 @@ SiemensHostSvcUtilitiesImpl.11	ECServiceConfig	fixed	Siemens: writes type 10012 
 SiemensHostSvcUtilitiesImpl.13	ECServiceConfig	fixed	Siemens: a controller's address, ports, link type, language, and for each port the terminal model 2 and the group: `data_item`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
 SiemensHostSvcUtilitiesImpl.10	ECServiceConfig	glue	Siemens: frees the data made for the Clearinghouse
 SiemensHostSvcUtilitiesImpl.5	ECServiceConfig	differs	Siemens: takes back the Clearinghouse entry of a host the configuration then has no room for; Drongo writes the configuration first, so none is left over: `save` in exec/ecs/hosts.rs
-SiemensHostSvcUtilitiesImpl.1	ECServiceConfig	glue	Siemens: prints a message with its parameters
+SiemensHostSvcUtilitiesImpl.1	ECServiceConfig	fixed	Siemens: the same for its messages: `tell`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
 SiemensHostSvcUtilitiesImpl.20	ECServiceConfig	differs	Siemens: writes the entry again for Verify and keeps in the configuration whether that worked; Drongo compares the entry itself with `says`
 SiemensHostSvcUtilitiesImpl.28	ECServiceConfig	glue	Siemens: keeps the record Verify looks at
 SiemensHostSvcUtilitiesImpl.9	ECServiceConfig	match	Siemens: replaces the record with that mark changed, the port's default host set anew: `put_host`
@@ -926,7 +926,7 @@ FujiHostSvcUtilitiesImpl.11	ECServiceConfig	fixed	The later families: writes typ
 FujiHostSvcUtilitiesImpl.13	ECServiceConfig	fixed	The later families: a controller's address, ports, link type, language, and for each port the terminal model 2 and the group: `data_item`, test `the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified`
 FujiHostSvcUtilitiesImpl.10	ECServiceConfig	glue	The later families: frees the data made for the Clearinghouse
 FujiHostSvcUtilitiesImpl.5	ECServiceConfig	differs	The later families: takes back the Clearinghouse entry of a host the configuration then has no room for; Drongo writes the configuration first, so none is left over: `save` in exec/ecs/hosts.rs
-FujiHostSvcUtilitiesImpl.1	ECServiceConfig	glue	The later families: prints a message with its parameters
+FujiHostSvcUtilitiesImpl.1	ECServiceConfig	fixed	The later families: the same for theirs: `tell`, test `the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified`
 FujiHostSvcUtilitiesImpl.20	ECServiceConfig	differs	The later families: writes the entry again for Verify and keeps in the configuration whether that worked; Drongo compares the entry itself with `says`
 FujiHostSvcUtilitiesImpl.28	ECServiceConfig	glue	The later families: keeps the record Verify looks at
 FujiHostSvcUtilitiesImpl.9	ECServiceConfig	match	The later families: replaces the record with that mark changed, the port's default host set anew: `put_host`

@@ -2,7 +2,7 @@
 //! and ECSOperatorCommandImpl3 and 4): items after each other on a line,
 //! parted by commas and ended with a period.
 
-use super::super::{Outcome, Session, Stop};
+use super::super::{INDENT, Outcome, Session, Stop};
 use super::short;
 use crate::catalog::Service;
 use crate::ecs::hosts::{self as host, Family, Host, LANGUAGES};
@@ -324,9 +324,9 @@ fn line_statistics(s: &Session, p: &Port, now: i64) -> Vec<String> {
     let used = i64::try_from(c.total).unwrap_or(i64::MAX).saturating_add(current);
     lines.push(format!("Since boot: Total time: {}. Number of connections: {}. Percent utilized: {}%", minutes(up), n(&st.connections), (used * 100 / up).min(100)));
     let secs = |t: u64| minutes(i64::try_from(t).unwrap_or(i64::MAX));
-    lines.push(format!("Connect time: Total: {}. Minimum: {}. Maximum: {}.", secs(c.total), secs(c.min.unwrap_or(0)), secs(c.max)));
-    lines.push(format!("Total characters sent: {}. Total characters received: {}.", n(&st.sent), n(&st.received)));
-    lines.push("Parity errors: 0. Percentage of characters with parity error: 0%.".to_string());
+    lines.push(format!("{INDENT}Connect time: Total: {}. Minimum: {}. Maximum: {}.", secs(c.total), secs(c.min.unwrap_or(0)), secs(c.max)));
+    lines.push(format!("{INDENT}Total characters sent: {}. Total characters received: {}.", n(&st.sent), n(&st.received)));
+    lines.push(format!("{INDENT}Parity errors: 0. Percentage of characters with parity error: 0%."));
     lines
 }
 
@@ -345,7 +345,7 @@ fn host_statistics(s: &Session, p: &Port, f: Family, now: i64) -> Vec<String> {
     let since = sessions.started().unwrap_or(s.server.started);
     let mut lines = vec![
         format!("Controller: Total time: {}. Current number of users: {users}. Percent utilized: {}%", minutes(now - since), users * 1000 / 80),
-        "Errors: 0, Percent transmission errors 0%.".to_string(),
+        format!("{INDENT}Errors: 0, Percent transmission errors 0%."),
     ];
     for (address, d) in devices {
         // An idle device's user has gone.

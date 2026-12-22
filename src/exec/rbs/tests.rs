@@ -33,8 +33,8 @@ fn the_first_run_names_the_service_registers_it_and_waits_for_a_port_and_partner
     let _ = srv.stop_service(Service::RemoteBatch);
     let out = run(&srv, "start service\r1\rPasadena\rWestern region RBS\ry\r");
     assert!(
-        out.contains("Initializing Remote Batch Service.\nService name and description unknown.\n")
-            && out.contains("Validating Clearinghouse entry for: Pasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\n")
+        out.contains("Initializing Remote Batch Service.\n        Service name and description unknown.\n")
+            && out.contains("Validating Clearinghouse entry for: Pasadena:Drongo:Xerox\n        A new Clearinghouse entry was created.\n        Done\n")
             && out.contains("RBS: 4000 disk pages of scratch file space was available.\nRBS: Failed: no RS232C port entry in profile file.\nFailed - no communication partner entry in profile file.\nRBS: Remote Batch Service needs profile information.\nRBS: Remote Batch Service is idle.\n"),
         "{out}"
     );
@@ -139,7 +139,7 @@ fn start_runs_the_default_partner_when_the_answer_is_yes() {
     let _ = srv.stop_service(Service::RemoteBatch);
     let out = run(&srv, "start service\r1\ry\r");
     srv.rbs.end(true);
-    assert!(out.contains("Validating Clearinghouse entry for: Pasadena:Drongo:Xerox\nDone\nRBS: 4000 disk pages of scratch file space was available.\nWARNING - The port is not dedicated to RBS, conflicts may arise\nDefault partner option:YES\nCommunication partner: Hawthorne\nCommunicating with IBM mainframe in 3780 mode.\nDefault partner option (answer within 30 sec.)? (Y/N): "), "{out}");
+    assert!(out.contains("Validating Clearinghouse entry for: Pasadena:Drongo:Xerox\n        Done\nRBS: 4000 disk pages of scratch file space was available.\nWARNING - The port is not dedicated to RBS, conflicts may arise\nDefault partner option:YES\nCommunication partner: Hawthorne\nCommunicating with IBM mainframe in 3780 mode.\nDefault partner option (answer within 30 sec.)? (Y/N): "), "{out}");
     assert!(out.contains("File drawer for output retrieval: Out\nRBS: Deleting temporary files from local file system\nRBS: Remote Batch Service is started.\n"), "{out}");
 }
 
@@ -168,7 +168,7 @@ fn show_statistics_prints_every_section_of_the_report() {
 fn rename_service_moves_the_clearinghouse_entry() {
     let srv = started("rename");
     let out = run(&srv, "remote batch\rrename service\rSoPasadena\rOld Pasadena RBS\ry\r");
-    assert!(out.contains("Deleting Clearinghouse entry for: Pasadena:Drongo:Xerox\nDone\nService name and description unknown.\n"), "{out}");
-    assert!(out.contains("Confirm? (Y/N):  y\nValidating Clearinghouse entry for: SoPasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\n"), "{out}");
+    assert!(out.contains("Deleting Clearinghouse entry for: Pasadena:Drongo:Xerox\n        Done\n        Service name and description unknown.\n"), "{out}");
+    assert!(out.contains("Confirm? (Y/N):  y\n        Validating Clearinghouse entry for: SoPasadena:Drongo:Xerox\n        A new Clearinghouse entry was created.\n        Done\n"), "{out}");
     assert_eq!(srv.rbs.name().map(|n| n.0), Some("SoPasadena:Drongo:Xerox".into()));
 }

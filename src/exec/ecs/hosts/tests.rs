@@ -63,7 +63,7 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
         "Is all the Emulated 3276 Controller information correct? (Y/N)",
         "Add another Emulated 3276 Controller to this IBM 3270 Host? (Y/N)",
         "Confirm this IBM 3270 Host information? (Y/N)",
-        "Clearinghouse update complete\nDone.  Development (IBM 3270 Host) added.\n",
+        "Clearinghouse update complete\n        Done.  Development (IBM 3270 Host) added.\n",
         "Add Another IBM 3270 Host? (Y/N)",
         "Development   First Floor, Rm 202\n",
     ] {
@@ -111,7 +111,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     run(&srv, &format!("external communication service\r{SNA_PORT}"));
     let typed = format!("external communication service\radd ibm 3270 host\rDevelopment\rDev\r1\rn\r193\r265\r2\rn\r9\ry\rn\r{tn}\ry\rn\rassign ibm 3270 default host\r1\r1\r");
     let out = run(&srv, &typed);
-    assert!(out.contains("        Possible IBM 3270 Hosts are\n        1    Development\n") && out.contains("        1    Development\n        Enter choice number: 1\nDone\n"), "{out}");
+    assert!(out.contains("        Possible IBM 3270 Hosts are\n        1    Development\n") && out.contains("        1    Development\n        Enter choice number: 1\n        Done\n"), "{out}");
     assert_eq!(srv.ecs.default_host("Sna:Drongo:Xerox", Family::Ibm3270).unwrap().as_deref(), Some("Development:Drongo:Xerox"));
 
     let gw = srv.services_now().gateway.unwrap();
@@ -131,7 +131,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     // asynchronous line's.
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r1\r");
     assert!(out.contains("        Which port\n        1    Sna\n        2    All ports\n"), "{out}");
-    assert!(out.contains("Name: Sna, Description: SNA line.\nController: Total time: 0 minutes. Current number of users: 1. Percent utilized: 12%\nErrors: 0, Percent transmission errors 0%.\nDevice 1: Display. User: WS. Current state: in use\nTotal session time: 0 minutes. Number of busy rejects: 1\n"), "{out}");
+    assert!(out.contains("Name: Sna, Description: SNA line.\nController: Total time: 0 minutes. Current number of users: 1. Percent utilized: 12%\n        Errors: 0, Percent transmission errors 0%.\nDevice 1: Display. User: WS. Current state: in use\nTotal session time: 0 minutes. Number of busy rejects: 1\n"), "{out}");
     assert!(!out.contains("Total characters sent"), "{out}");
     c.write_all(&[0xF5, 0xC3, 0xFF, 0xEF]).unwrap();
     assert_eq!(t.output.recv_timeout(Duration::from_secs(3)).unwrap(), [0x27, 0xF5, 0xC3]);
@@ -181,12 +181,12 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
         "Done.  Tokyo (NEC 6300 Host) added.",
         "Tokyo   NEC host\nECS>",
-        "Hosts\nNone\n",
+        "Hosts\n        None\n",
         "The NEC 6300 Host named Tokyo has been deleted\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
-    assert!(out.contains("Clearinghouse update complete\nDone.  Tokyo (NEC 6300 Host) added."), "{out}");
+    assert!(out.contains("Clearinghouse update complete\n        Done.  Tokyo (NEC 6300 Host) added."), "{out}");
     assert!(srv.chs.lookup(&Name::new("Tokyo", "Drongo", "Xerox")).is_err(), "deleted from the Clearinghouse too");
     // Fujitsu's text alone among the later families' ends with a period.
     let out = run(&srv, "external communication service\radd rs232c port\rFujLine\r5\r7\rFuji\r1\r8\ry\rn\radd fujitsu 6650 host\rKobe\r\r1\r\r\r\rn\r\ry\r\ry\rn\rdelete fujitsu 6650 host\r1\ry\r");
@@ -210,7 +210,7 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     for want in [
         "9\nNumber out of range\nEnter the Emulated 8171 Controller's address (0-7):",
         "        Size of buffers to Siemens 9750 Host\n        1    256\n        Enter choice number: 1\n",
-        "Clearinghouse update complete\nDone.  Munich (Siemens 9750 Host) added.\n",
+        "Clearinghouse update complete\n        Done.  Munich (Siemens 9750 Host) added.\n",
         "Munich   BS2000\n",
         "Name: Msv,  Line Number: 4.\nLine speed: 9600 bps,  Local port: 4.\nDescription: MSV1 line.\nPort duplex: full duplex,  Synchronous capability: byte synchronous.\nPort use: Siemens9750.\n",
         "Default Host Name: Munich.\nDefault Host Description: BS2000.\nController Address: 5,  Number of Ports on Controller: 3.\nLanguage: German,   RS232C port: Msv.\nLink Type: Siemens 8171 Emulation Protocol,       Buffer Size: 256.\nAccess control: .\n    for port 0:   Marketing:Drongo:Xerox.\n    for port 1:   World.\n    for port 2:   World.\n",
@@ -249,7 +249,7 @@ fn delete_chooses_the_host_from_the_list_and_takes_its_clearinghouse_entry_befor
     // No hosts yet: IBM says so; Siemens, as its catch phrase does, says
     // there are no ports.
     let out = run(&srv, "external communication service\rdelete ibm 3270 host\rdelete siemens 9750 host\r");
-    assert!(out.contains("No IBM 3270 Hosts found.\n") && out.contains("No RS232C ports found.\n"), "{out}");
+    assert!(out.contains("        No IBM 3270 Hosts found.\n") && out.contains("        No RS232C ports found.\n"), "{out}");
     let typed = "external communication service\radd ibm 3270 host\rDevelopment\rDev\r1\rn\r193\r265\r2\rn\r9\ry\rn\r\ry\rn\rassign ibm 3270 default host\r1\r1\r";
     run(&srv, typed);
     // Delete offers the hosts as Change does, and never asks for a name;
@@ -348,7 +348,7 @@ fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_n
     // 2 ports, Marketing on both, English (US).
     let typed = "external communication service\radd rs232c port\rHitLine\r4\r8\rHitachi\r1\r8\ry\rn\radd hitachi 560 host\rOsaka\rHitachi host\r1\r5\r1\r2\ry\ry\rMarketing\r9\ry\rn\ry\rn\r";
     let out = run(&srv, typed);
-    assert!(out.contains("Clearinghouse update complete\nDone.  Osaka (Hitachi 560 Host) added."), "{out}");
+    assert!(out.contains("Clearinghouse update complete\n        Done.  Osaka (Hitachi 560 Host) added."), "{out}");
     let osaka = Name::new("Osaka", "Drongo", "Xerox");
     let desc = srv.chs.retrieve_item(&osaka, property::HITACHI_560_HOST).unwrap().1;
     assert_eq!(crate::chs::item_string(&desc).as_deref(), Some("Hitachi host"));
@@ -386,7 +386,7 @@ fn a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most() {
         "Is access control desired? (Y/N):  Y\x08 \x08n\n",
         "        Enter choice number: 9\n",
         // An XID is five digits.
-        "Enter Emulated 3276 Controller's XID:  1\nIllegal XID. Only Hex digits are allowed.\nEnter Emulated 3276 Controller's XID:  11111\n",
+        "Enter Emulated 3276 Controller's XID:  1\n        Illegal XID. Only Hex digits are allowed.\nEnter Emulated 3276 Controller's XID:  11111\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }

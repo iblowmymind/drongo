@@ -77,7 +77,7 @@ fn a_volume_taken_offline_serves_no_drawers_until_online_again() {
     assert!(out.contains("No active users.\nDone\n"), "{out}");
     assert!(srv.fs.shares().is_empty());
     let out = session(&srv, "file\ronline volume\r");
-    assert!(out.contains("Bringing volume online ...\n    Validating Clearinghouse entry for\n    Drongo:Drongo:Xerox\n    Done\nVolume online."), "{out}");
+    assert!(out.contains("Bringing volume online ...\n        Validating Clearinghouse entry for: Drongo:Drongo:Xerox\n        Done\nVolume online."), "{out}");
     assert_eq!(srv.fs.shares().len(), 2);
 }
 

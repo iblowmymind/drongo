@@ -463,7 +463,7 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     // NSExecEImpl entry 15: once a service has been run, nothing can be
     // installed.
     let out = session(&srv, "install service\r", false);
-    assert!(out.contains("Cannot install any services.\nOne or more services have already been run or loaded.\nPlease re-boot the server and attempt installation\nbefore running any services.\n"), "{out}");
+    assert!(out.contains("        Cannot install any services.\n        One or more services have already been run or loaded.\n        Please re-boot the server and attempt installation\n        before running any services.\n"), "{out}");
 }
 
 /// `MSRestartImpl.Expunge` deletes the whole database: queued mail and the
@@ -505,7 +505,7 @@ fn install_service_at_the_interrupt_puts_an_expunged_service_back() {
     // NSExecEImpl entry 19: "Installing <1>..." then "done"; "Activate?"
     // with Y offered.
     assert!(out.contains("Installing Print Service...done\nPrint Service: Activate? (Y/N):  Y\nPrint Service activated."), "{out}");
-    assert!(out.contains("Done.\nPrint Service run.\n\n"), "{out}");
+    assert!(out.contains("        Done\nPrint Service run.\n\n"), "{out}");
     let out = session(&srv, "install service\r", false);
     assert!(out.contains("Cannot install any services."), "{out}");
 }
@@ -550,11 +550,11 @@ fn register_server_validates_the_servers_entry_and_puts_a_damaged_one_right() {
     let srv = server("register");
     let out = session(&srv, "register server\r", false);
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox\nServer Description: "), "{out}");
-    assert!(out.contains("Validating server registration...\nServer entry validated\n"), "{out}");
+    assert!(out.contains("Validating server registration... Server entry validated\n"), "{out}");
     let me = crate::chs::Name::parse(&srv.name(), &crate::chs::Name::default());
     srv.chs.delete_property(&me, crate::chs::property::ADDRESS_LIST).unwrap();
     let out = session(&srv, "register server\rregister server\r", false);
-    assert!(out.contains("Validating server registration...\nServer registered\n") && out.contains("Server entry validated"), "{out}");
+    assert!(out.contains("Validating server registration... Server registered\n") && out.contains("Server entry validated"), "{out}");
     // The server's name turned into an alias of someone else's entry.
     let other = crate::chs::Name { object: "Somebody".into(), ..me.clone() };
     srv.chs.delete_object(&me).unwrap();
@@ -563,9 +563,9 @@ fn register_server_validates_the_servers_entry_and_puts_a_damaged_one_right() {
     let out = session(&srv, "register server\rBrook\rA new one\r", false);
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox\nServer Description: "), "{out}");
     // NSExecAImpl entry 75: a new name and description are asked for.
-    assert!(out.contains("Server Name: Brook:Drongo:Xerox\nServer Description: A new one\nValidating server registration...\nServer entry validated\n"), "{out}");
+    assert!(out.contains("Server Name: Brook:Drongo:Xerox\nServer Description: A new one\nValidating server registration... Server entry validated\n"), "{out}");
     assert_eq!(srv.name(), "Brook:Drongo:Xerox");
-    assert!(out.contains("Validating server registration...\nServer name already exists as alias\n"), "{out}");
+    assert!(out.contains("Validating server registration... \n        Server name already exists as alias\n"), "{out}");
     assert!(srv.chs.retrieve_item(&other, crate::chs::property::ADDRESS_LIST).is_err(), "the other's entry is untouched");
 }
 
@@ -620,7 +620,7 @@ fn copy_volume_makes_the_destination_a_copy_of_the_source() {
     // again; "Confirm" (Y offered) and then "Are you sure?"; a no to
     // either is "Command Cancelled".
     let out = session(&srv, "copy volume\r1\r1\r\x03copy volume\r1\r2\r\rn\r", false);
-    assert!(out.contains("Destination must differ from source.\n"), "{out}");
+    assert!(out.contains("        Destination must differ from source.\n"), "{out}");
     assert!(out.contains("Confirm (Y/N):  Y\nAre you sure? (Y/N):  n\nCommand Cancelled\n"), "{out}");
     let out = session(&srv, "copy volume\r1\r2\r\ry\r", false);
     assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nConfirm (Y/N):  Y\nAre you sure? (Y/N):  y\nCopy Volume started at "), "{out}");

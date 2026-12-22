@@ -161,7 +161,7 @@ LibServControl.31	LibrarianService	match	"Readers:" and "Writers:" lines with `*
 LibServControl.11	LibrarianService	glue	prints a three-part name
 LibServControl.34	LibrarianService	match	"Authentication level:" line (`describe`)
 LibServControl.19	LibrarianService	match	"Backup path:" line or "don't backup" with a blank line after (`describe`)
-LibServControl.43	LibrarianService	match	Toggle Tracing: "Tracing now on." or "No more tracing." (`toggle_tracing`)
+LibServControl.43	LibrarianService	fixed	Toggle Tracing: "Tracing now on." or "No more tracing.", eight blanks in; Drongo said it at the margin: `toggle_tracing`, test a_database_backs_up_to_a_file_drawer_and_recovers_from_it
 LibServControl.4	LibrarianService	glue	runs a command's body under a database's lock
 LibServControl.46	LibrarianService	glue	makes strings of a name and a pattern and compares them
 LibServControl.8	LibrarianService	differs	compares a name with a pattern without case, `*` and `#` (`matches`); `#` never stands for `<` or `>` in Services, a leftover of folder names that Drongo does not copy
@@ -371,7 +371,7 @@ AccessCHImpl.4	LibrarianService	match	failures of the service's own registration
 AccessCHImpl.7	LibrarianService	match	failures of taking the service's registration away by kind; Expunge goes on whatever they are
 AccessCHImpl.1	LibrarianService	match	sorts result codes, "already there" and an existing entry apart (`refusal`)
 AccessCHImpl.3	LibrarianService	match	says why the operator could not be authenticated; Enable has checked it already in Drongo
-AccessCHImpl.8	LibrarianService	match	says a Clearinghouse failure in its usual words before giving up (`refusal`)
+AccessCHImpl.8	LibrarianService	fixed	says a Clearinghouse failure in its usual words, eight blanks in on a line of its own; Drongo went on in the line: `refusal`, test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
 AccessCHUserImpl.0	LibrarianService	glue	empty start of the client's half
 AccessCHUserImpl.2	LibrarianService	fixed	the 13 texts of a failure to register or unregister (`refusal` in src/exec/databases.rs); Drongo had its own words; test a_registered_database_has_an_entry_that_names_its_librarian_and_the_librarian_one_that_names_it
 AccessCHUserImpl.3	LibrarianService	match	the service that keeps a database, from its group (`Keeper::keeper`)

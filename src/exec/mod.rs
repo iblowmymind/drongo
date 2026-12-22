@@ -240,6 +240,10 @@ impl<'a> Pager<'a> {
     pub fn put(&mut self, s: &str) -> io::Result<()> {
         let page = self.inner.page();
         if page == 0 {
+            self.column = match s.rsplit_once('\n') {
+                Some((_, last)) => last.chars().count(),
+                None => self.column + s.chars().count(),
+            };
             return self.inner.put(s);
         }
         let mut from = 0;
@@ -267,9 +271,22 @@ impl<'a> Pager<'a> {
         self.inner.put(&s[from..])
     }
 
+    /// A new line unless the cursor is at the start of one.
+    pub fn fresh_line(&mut self) -> io::Result<()> {
+        if self.column == 0 {
+            return Ok(());
+        }
+        self.put("\n")
+    }
+
     pub fn key(&mut self) -> io::Result<u8> {
         self.lines = 0;
-        self.inner.key()
+        let k = self.inner.key()?;
+        // A terminal that echoes has gone to a new line by itself.
+        if k == b'\r' && self.inner.echoes() {
+            self.column = 0;
+        }
+        Ok(k)
     }
 
     pub fn echoes(&self) -> bool {
@@ -360,8 +377,10 @@ impl<'a> Session<'a> {
         self.term.put("\n")
     }
 
-    /// A line eight blanks in (Services 11.2 SCSCommonImpl entries 3 and 4).
+    /// A line eight blanks in, a new one when the cursor is within a line
+    /// (Services 11.2 NSExecZImpl entry 8, SCSCommonImpl entries 3 and 4).
     pub fn indented(&mut self, s: &str) -> io::Result<()> {
+        self.term.fresh_line()?;
         self.say(&format!("{INDENT}{s}"))
     }
 

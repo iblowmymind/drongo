@@ -93,6 +93,12 @@ fn say(s: &mut Session, text: &str) -> Outcome {
     s.say(text).map_err(Stop::from)
 }
 
+/// What the host commands say stands eight blanks in
+/// (IBMHostSvcUtilitiesImpl entry 1 and its Siemens and Fuji kin).
+fn tell(s: &mut Session, text: &str) -> Outcome {
+    s.indented(text).map_err(Stop::from)
+}
+
 /// "IBM 3270 Host".
 fn kind(f: Family) -> String {
     format!("{} Host", f.name())
@@ -144,7 +150,7 @@ fn family_ports(s: &Session, f: Family) -> Vec<Port> {
 fn choose_port(s: &mut Session, f: Family, current: Option<&str>) -> Result<Option<Port>, Stop> {
     let ports = family_ports(s, f);
     if ports.is_empty() {
-        s.say("No RS232C ports found.")?;
+        s.indented("No RS232C ports found.")?;
         return Ok(None);
     }
     let names: Vec<String> = ports.iter().map(|p| short(&p.name).to_string()).collect();
@@ -180,7 +186,7 @@ fn ask_controller(s: &mut Session, line: Line, c: &mut Controller) -> Outcome {
         let named = if f.western() { f } else { Family::Fujitsu6650 };
         c.xid = s.ask_until(&format!("Enter {}'s XID", controller(named)), &c.xid, |x| {
             let x = x.trim();
-            hosts::xid_ok(x).then(|| x.to_ascii_uppercase()).ok_or("Illegal XID. Only Hex digits are allowed.")
+            hosts::xid_ok(x).then(|| x.to_ascii_uppercase()).ok_or("        Illegal XID. Only Hex digits are allowed.")
         })?;
     } else {
         c.xid.clear();
@@ -296,7 +302,7 @@ fn ask_name(s: &mut Session, f: Family) -> Result<String, Stop> {
         let name = s.ask_name("Name", Naming::New)?.to_string();
         if s.server.ecs.any_host(&name).ok().flatten().is_some() {
             let said = exists(f, short(&name));
-            s.say(&said)?;
+            s.indented(&said)?;
         } else if !super::appropriated(s, &name, f.property())? {
             return Ok(name);
         }
@@ -327,7 +333,7 @@ fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Hos
     let phone = if dial_up {
         s.ask_until("Enter the phone number to be dialed", was.map_or("", |h| h.phone.as_str()), |p| {
             let p = p.trim();
-            hosts::phone_ok(p).then(|| p.to_string()).ok_or("Illegal phone number.\n    \tLegal characters are 0..9 # * = less-than greater-than")
+            hosts::phone_ok(p).then(|| p.to_string()).ok_or("        Illegal phone number.\n    \tLegal characters are 0..9 # * = less-than greater-than")
         })?
     } else {
         String::new()
@@ -349,16 +355,16 @@ fn confirmed(s: &mut Session, f: Family) -> Result<bool, Stop> {
 fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Outcome {
     let f = h.family;
     if let Err(e) = s.server.ecs.put_host(was.map(|w| w.name.as_str()), h) {
-        s.say(&format!("Not enough room in configuration data file to add {}.", kind(f)))?;
+        s.indented(&format!("Not enough room in configuration data file to add {}.", kind(f)))?;
         s.server.log("External Communication Service", &e.to_string());
         return Ok(());
     }
     let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.bsc());
     match hosts::register(&s.server.chs, h, bsc, s.server.courier_address()) {
-        Ok(()) => s.say("Clearinghouse update complete")?,
-        Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
+        Ok(()) => s.indented("Clearinghouse update complete")?,
+        Err(e) => s.indented(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
     }
-    say(s, &format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))
+    tell(s, &format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))
 }
 
 fn add<const F: u8>(s: &mut Session) -> Outcome {
@@ -385,7 +391,7 @@ fn choose_host(s: &mut Session, f: Family, none: &str) -> Result<Option<Host>, S
 /// is said when there are none.
 fn pick_host(s: &mut Session, f: Family, all: &[Host], none: &str) -> Result<Option<Host>, Stop> {
     if all.is_empty() {
-        s.say(none)?;
+        s.indented(none)?;
         return Ok(None);
     }
     let names: Vec<String> = all.iter().map(|h| short(&h.name).to_string()).collect();
@@ -437,7 +443,7 @@ fn delete<const F: u8>(s: &mut Session) -> Outcome {
     }
     let _ = s.server.ecs.delete_host(&h.name);
     let period = if f.western() || f == Family::Fujitsu6650 { "." } else { "" };
-    say(s, &format!("The {} named {name} has been deleted{period}", kind(f)))
+    tell(s, &format!("The {} named {name} has been deleted{period}", kind(f)))
 }
 
 /// Make a host the one a port reaches by default, in place of the one it
@@ -456,11 +462,11 @@ fn assign<const F: u8>(s: &mut Session) -> Outcome {
     let none = if f.western() { format!("No {} lists {} as the RS232C port through which it is accessed.", kind(f), short(&port.name)) } else { none_found(f) };
     let Some(host) = pick_host(s, f, &all, &none)? else { return Ok(()) };
     if let Err(e) = s.server.ecs.set_default_host(&port.name, f, &host.name) {
-        return say(s, &e.to_string());
+        return tell(s, &e.to_string());
     }
     // IBM 3270 text 276, "Done", has no period (IBMHostSvcUserInterfaceImpl
     // entry 23).
-    say(s, "Done")
+    tell(s, "Done")
 }
 
 /// List ... Host(s) (IBMHostSvcUserInterfaceImpl entries 17 and 25, and
@@ -472,10 +478,10 @@ fn list<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     let all = s.server.ecs.hosts(f).unwrap_or_default();
     if all.is_empty() {
-        return say(s, "None");
+        return tell(s, "None");
     }
     for h in all {
-        s.say(&format!("{}   {}", short(&h.name), h.description))?;
+        s.indented(&format!("{}   {}", short(&h.name), h.description))?;
     }
     Ok(())
 }

@@ -79,7 +79,7 @@ fn appropriated(s: &mut Session, name: &str, kind: u32) -> Result<bool, Stop> {
             _ => return Ok(false),
         }
     };
-    s.say(&format!("Name could not be updated in Clearinghouse: Name Validation Procedure reports {why}"))?;
+    s.indented(&format!("Name could not be updated in Clearinghouse: Name Validation Procedure reports {why}"))?;
     Ok(true)
 }
 
@@ -90,16 +90,16 @@ fn confirmed(s: &mut Session) -> Result<bool, Stop> {
 /// Keep a port and register it; whether it was kept.
 fn save(s: &mut Session, was: Option<&str>, p: &Port, done: &str) -> Result<bool, Stop> {
     if s.server.ecs.line_taken(p.line, was).unwrap_or(false) {
-        s.say("There is already an active entry assigned to this RS232C port.")?;
+        s.indented("There is already an active entry assigned to this RS232C port.")?;
         return Ok(false);
     }
     match s.server.put_port(was, p) {
         Err(e) => {
-            s.say(&e.to_string())?;
+            s.indented(&e.to_string())?;
             return Ok(false);
         }
-        Ok(Err(e)) => s.say(&not_updated(&e))?,
-        Ok(Ok(())) if p.registered() => s.say("Clearinghouse update complete")?,
+        Ok(Err(e)) => s.indented(&not_updated(&e))?,
+        Ok(Ok(())) if p.registered() => s.indented("Clearinghouse update complete")?,
         Ok(Ok(())) => {}
     }
     s.say(&format!("Done.  {PORT} {} has been {done}.", short(&p.name)))?;
@@ -191,7 +191,7 @@ fn verify(s: &mut Session) -> Outcome {
         }
         s.say(&format!("Attempting to update entry for {PORT}, {}.", p.name))?;
         if let Ok(Err(e)) = s.server.put_port(Some(&p.name), &p) {
-            s.say(&not_updated(&e))?;
+            s.indented(&not_updated(&e))?;
         }
     }
     for f in Family::ALL.into_iter().filter(|f| f.western()) {
@@ -202,7 +202,7 @@ fn verify(s: &mut Session) -> Outcome {
             }
             s.say(&format!("Attempting to update entry for {} Host, {}.", f.name(), h.name))?;
             if let Err(e) = crate::ecs::hosts::register(&s.server.chs, &h, bsc, s.server.courier_address()) {
-                s.say(&not_updated(&e))?;
+                s.indented(&not_updated(&e))?;
             }
         }
     }

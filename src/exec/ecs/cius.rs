@@ -38,7 +38,7 @@ fn confirmed(s: &mut Session) -> Result<bool, Stop> {
 fn save(s: &mut Session, was: Option<&str>, c: &Ciu, done: &str) -> Outcome {
     match s.server.put_ciu(was, c) {
         Err(e) => return s.say(&e.to_string()).map_err(Stop::from),
-        Ok(Err(e)) => s.say(&super::not_updated(&e))?,
+        Ok(Err(e)) => s.indented(&super::not_updated(&e))?,
         Ok(Ok(())) => {}
     }
     s.say(&format!("Done.  {CIU} {} has been {done}.", short(&c.name))).map_err(Stop::from)

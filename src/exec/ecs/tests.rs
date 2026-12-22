@@ -198,7 +198,7 @@ fn an_unused_line_has_no_session_statistics_and_all_ports_shows_each() {
     run(&srv, "external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\rn\r1\r12\rn\rlocalhost:23\ry\rn\r");
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r2\r");
     assert!(out.contains("Name: Vax, Description: The VAX.\nCurrent state: idle\nNo session statistics available.\nSince boot: Total time: "), "{out}");
-    assert!(out.contains("Total characters sent: 0. Total characters received: 0.\nParity errors: 0. Percentage of characters with parity error: 0%.\n"), "{out}");
+    assert!(out.contains("Total characters sent: 0. Total characters received: 0.\n        Parity errors: 0. Percentage of characters with parity error: 0%.\n"), "{out}");
 }
 
 /// ECSOperator entry 32 deletes the ports, every family's hosts and the

@@ -31,7 +31,7 @@ fn the_first_start_names_and_registers_the_service() {
     let srv = server("start");
     let out = run(&srv, &format!("{CMS}stop communications monitoring service\rstart communications monitoring service\rLine Watch\rWatches lines\ry\r"));
     assert!(out.contains("Communications Monitoring Service is stopping.\nCommunications Monitoring Service is stopped.\n"), "{out}");
-    assert!(out.contains("  Enter service name:  Line Watch\n  Enter service description:  Watches lines\nConfirm? (Y/N):  y\nValidating Clearinghouse entry for: Line Watch:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone\nCMS: Communications Monitoring Service is started.\n"), "{out}");
+    assert!(out.contains("  Enter service name:  Line Watch\n  Enter service description:  Watches lines\nConfirm? (Y/N):  y\n        Validating Clearinghouse entry for: Line Watch:Drongo:Xerox\n        A new Clearinghouse entry was created.\n        Done\nCMS: Communications Monitoring Service is started.\n"), "{out}");
     let n = Name::new("Line Watch", "Drongo", "Xerox");
     assert!(srv.chs.retrieve_item(&n, property::COMMUNICATIONS_MONITORING_SERVICE).is_ok());
     assert!(srv.chs.simple_key(&n).is_some(), "the service has credentials of its own for filing logs");

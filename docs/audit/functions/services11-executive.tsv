@@ -295,7 +295,7 @@ NSExecAImpl.6	ServicesBaseConfig	fixed	shows the name and description, and asks 
 NSExecAImpl.8	ServicesBaseConfig	match	enters the server under its name and writes the profile: `register_server` with `selfreg::enter`
 NSExecAImpl.75	ServicesBaseConfig	match	makes the server's key when it has none, enters it, tells the result and asks anew for a name that is taken; Drongo's server needs no key at itself
 NSExecAImpl.9	ServicesBaseConfig	match	"Please enter fully qualified server name.  Caution: ...", then name and description, kept in the profile: `genesis::dialog` at first, `register_server` later
-NSExecAImpl.43	ServicesBaseConfig	match	what each result of registering is told as; the texts of `clearinghouse_problem`
+NSExecAImpl.43	ServicesBaseConfig	fixed	ends the line of "Validating server registration..." with what went well, and says anything else on a line eight blanks in; Drongo had both at the margin: `register_server`; test `register_server_validates_the_servers_entry_and_puts_a_damaged_one_right`, which looks for both
 NSExecAImpl.36	ServicesBaseConfig	match	asks "Server Name" with the present one offered: `ask_name`
 NSExecAImpl.47	ServicesBaseConfig	match	asks "Server Description" with the present one offered: `register_server`
 NSExecAImpl.0	ServicesBaseConfig	glue	module start: empty state, message table
@@ -496,7 +496,7 @@ NSExecDImpl.11	ServicesBaseConfig	match	puts "<acronym>: " before a question: th
 NSExecDImpl.21	ServicesBaseConfig	glue	joins a list and a new text
 NSExecEImpl.3	ServicesBaseConfig	glue	whether a program file is on the installation floppy
 NSExecEImpl.4	ServicesBaseConfig	glue	copies one file from the floppy to the disk
-NSExecEImpl.15	ServicesBaseConfig	match	Install Service: refused in four lines once a service has been run, then "Installation choices": `install_service`, whose choices are the services Drongo carries and not a floppy's
+NSExecEImpl.15	ServicesBaseConfig	fixed	Install Service: refused in four lines, eight blanks in (Drongo had them at the margin), once a service has been run, then "Installation choices": `install_service`, whose choices are the services Drongo carries; test `at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back`
 NSExecEImpl.38	ServicesBaseConfig	glue	frees the list of what the floppy holds
 NSExecEImpl.9	ServicesBaseConfig	differs	waits for the floppy and opens it; Drongo has no floppies, by the owner's word
 NSExecEImpl.21	ServicesBaseConfig	differs	reads a floppy's descriptions of services, "No services were found on this floppy."; `install_service` says "Every service is installed."
@@ -547,7 +547,7 @@ NSExecFImpl.7	ServicesBaseConfig	match	a service leaves the list: `expunge_servi
 NSExecFImpl.8	ServicesBaseConfig	match	registers a service's commands under its context: the lists each service has in `src/exec`
 NSExecZImpl.13	ServicesBaseConfig	glue	shows a duplicate command's error on every Executive; only the registering of commands calls it
 NSExecZImpl.15	ServicesBaseConfig	glue	passes that error to one session
-NSExecZImpl.8	ServicesBaseConfig	match	a line at the left margin, starting a new line first when the cursor is not there: `say`
+NSExecZImpl.8	ServicesBaseConfig	match	a line eight blanks in, on a new line when the cursor is within one: `Session::indented`
 NSExecZImpl.12	ServicesBaseConfig	match	the same for a line without a leading CR of its own: `say`
 NSExecZImpl.10	ServicesBaseConfig	match	puts "context: message" before a user, at once when idle at the prompt; only the duplicate command's error uses it
 NSExecZImpl.14	ServicesBaseConfig	match	notes the time of the last command: `touch` of the session's `info`
@@ -588,7 +588,7 @@ ServerCmdsImpl.16	ServicesBaseConfig	differs	Close Volume says only "done"; `clo
 ServerCmdsImpl.40	ServicesBaseConfig	glue	takes the services' words off when the system volume is closed
 ServerCmdsImpl.47	ServicesBaseConfig	match	asks each service whether it still uses the volume; Drongo refuses to close an online one in `close_volume`
 ServerCmdsImpl.36	ServicesBaseConfig	glue	keeps a service's answer about the volume
-ServerCmdsImpl.28	ServicesBaseConfig	match	Copy Volume: source, destination, a warning, two questions, "Copying..." and the counts with the time it took: `copy_volume`
+ServerCmdsImpl.28	ServicesBaseConfig	fixed	Copy Volume: source, destination ("Destination must differ from source." eight blanks in, which Drongo had at the margin), a warning, two questions, "Copying..." and the counts with the time it took: `copy_volume`; test `copy_volume_makes_the_destination_a_copy_of_the_source`
 ServerCmdsImpl.21	ServicesBaseConfig	differs	Create Volume formats a drive after a warning; Drongo's volumes are folders, nothing is destroyed and `create_volume` follows the File Service's words
 ServerCmdsImpl.37	ServicesBaseConfig	glue	frees the name typed for the new volume
 ServerCmdsImpl.29	ServicesBaseConfig	match	List Volumes: name at 0, "Used/available (%)" at 17, "Status" at 40: `list_volumes`
