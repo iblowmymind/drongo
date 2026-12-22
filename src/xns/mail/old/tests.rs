@@ -363,3 +363,34 @@ fn an_old_client_is_told_a_gateways_sender_by_a_clearinghouse_name() {
     let items = old_items(&[(0, postmark), (5, sender)], 0);
     assert_eq!(items, [(0, [name.clone(), vec![0, 0, 0, 7]].concat()), (2, vec![0; 4]), (4, name)]);
 }
+
+/// ViewPoint 2.0 asks for message 1 first and crashes when there is none.
+#[test]
+fn an_inbasket_1_session_numbers_the_messages_from_1_whatever_was_deleted_before() {
+    let s = service("numbers");
+    let note = |t: &str| lafite_note("John Smith:Dunnock:Xerox", t, "b");
+    for t in ["first", "second", "third"] {
+        returned(post4(&s, &["John Smith"], true, &note(t)));
+    }
+    s.store.delete("John Smith:Dunnock:Xerox", 1, 1).unwrap();
+    let ib = logon1(&s);
+    let last = |s: &Arc<Service>| returned(call1(s, 6, &ib, &[]))[..2].to_vec();
+    let subject = |i: u8| match call1(&s, 8, &ib, &[0, i, 0xff, 0xff, 0xff, 0xff, 0, 1]) {
+        Outcome::ReturnWithBulk { bulk, .. } => {
+            let tree = crate::mail::old::read_file(&bulk).unwrap();
+            tree.attributes.iter().find(|a| a.0 == 9).map(|a| Reader::new(&a.1).string().unwrap())
+        }
+        Outcome::Abort { error: 4, args } if args == [0, i] => None,
+        o => panic!("{o:?}"),
+    };
+    assert_eq!(last(&s), [0, 2]);
+    assert_eq!((subject(1).as_deref(), subject(2).as_deref(), subject(3)), (Some("second"), Some("third"), None));
+    // A message deleted in the session leaves its number empty, and mail
+    // that comes meanwhile takes the next one at the next MailCheck.
+    returned(call1(&s, 1, &ib, &[0, 1, 0, 1]));
+    returned(post4(&s, &["John Smith"], true, &note("fourth")));
+    assert_eq!(subject(3), None);
+    assert_eq!(last(&s), [0, 3]);
+    assert_eq!((subject(1), subject(2).as_deref(), subject(3).as_deref()), (None, Some("third"), Some("fourth")));
+    assert_eq!(returned(call1(&s, 3, &ib, &[0, 0])), [0, 2], "Locate NEW passes over the deleted one");
+}
