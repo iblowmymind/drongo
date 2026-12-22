@@ -17,7 +17,7 @@ Drongo is a Xerox Network Services server for modern platforms targeting Pup-bas
 | Interlisp-D, Mesa XDE, Cedar | Clearinghouse, Authentication, Filing, Printing, Mail; Pup FTP, Leaf and Grapevine |
 | Alto, Dolphin, Dorado (Alto mode) | Pup FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot |
 
-Drongo is not fully tested for every service just yet. (primary testing was done with GVWin 2.2) Suggestions and feedback are welcome, especially on the older versions of software and non-ViewPoint software (ie. Interlisp)
+Drongo is tested with real Xerox software, from Star OS 5.2 to GVX 2.3.3: [docs/GUESTS.md](docs/GUESTS.md) lists every service tried with each, and what was not. ViewPoint 1.x was only started and logged on. Suggestions and feedback are welcome, especially on the older versions of software and non-ViewPoint software (ie. Interlisp)
 
 ## Features
 

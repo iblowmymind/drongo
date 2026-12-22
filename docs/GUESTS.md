@@ -1,0 +1,68 @@
+# Real Xerox software against Drongo
+
+Drongo's services were tried from the workstation software itself, as a user
+would, with the machine in Dunnock (GVWin and GVX in their own ports) on a NetHub and
+Drongo running separately. A cell says what was seen on the guest's screen.
+
+- **passed**: done from the guest, with the result seen there
+- **n/a**: this software has no such thing
+- **not tried**: nothing is known either way
+
+## XNS workstations
+
+| | Star OS 5.2 | ViewPoint 2.0 | XWS 3.2 | GVWin 2.2 | GVX 2.3.3 | XDE 5.0 | Medley 1.1 | Harmony |
+|---|---|---|---|---|---|---|---|---|
+| Machine | 8010 | 6085 | 6085-2 | gvwin-port | gvx-port | 8010 | 6085 | 8010 |
+| Time | passed | passed | passed | n/a, uses the host's | n/a, uses the host's | passed | passed | passed |
+| Logon (Authentication) | passed | passed | passed | passed | passed | passed | passed | passed |
+| Clearinghouse look-ups | passed | passed | passed | passed | passed | passed | passed | passed |
+| Files: store, list, retrieve | passed | passed | passed | passed | passed | passed | passed, and loads its fonts from a drawer | passed, 31,744 bytes there and back |
+| Desktop saved and restored | passed | passed | passed | passed | passed | n/a | n/a | n/a |
+| Mail: send, list, open | passed | passed | passed, with Star users | passed | passed | passed | passed, with Lafite | not tried |
+| Print | passed | passed | passed | passed | passed | passed | passed, with its completion status | not tried |
+| Remote System Administration | passed | passed | passed | passed | passed, and the form-based Service Executive | passed | passed | not tried |
+| TTY through an RS-232-C port | passed | passed | passed | not tried | not tried | passed | passed | not tried |
+| VT100 | passed | passed | not tried | not tried | not tried | n/a | passed | not tried |
+| IBM 3270 | passed | passed | passed | not tried | not tried | n/a | the host connects; Medley has no 3270 screen | n/a |
+| Interactive Terminal Service | not tried | not tried | not tried | not tried | not tried | passed | passed | not tried |
+| Drongo commit | 03ddf70 | c004bdc | 03ddf70 | 42965ba | 42965ba, c004bdc for the forms | 03ddf70 and later | 744ddc1 | 744ddc1 |
+
+ViewPoint 1.0 starts, takes the time and logs on. The rest was not tested,
+because its NetCom disks are not at hand.
+
+## Booting from the network
+
+| Machine | Reached | Drongo |
+|---|---|---|
+| Alto II XM, no disk | Net Executive | a45eca1 |
+| Dorado, no disk | Net Executive | a45eca1 |
+| Dolphin | Net Executive; Othello 11 with the AlphaMesa boot | a45eca1 |
+| 6085 | Network Executive | f13716b |
+| 8010 | Network Executive | f13716b |
+| 6085 | ViewPoint 2.0 Installer, installing from an Installation Drawer | c004bdc |
+| 8010, SA4000 and Trident | Installer, listing the scripts of an Installation Drawer | 711eeb7 |
+
+Cedar 6.1 on a Dorado and Tajo 11 on a Dolphin start from their own disks and
+use Drongo for the time, their names and logging in (711eeb7). Tajo 11 calls its
+debugger when a Clearinghouse answers it, a fault between Pilot 11 and the
+Dolphin's microcode: turn on "Hide Clearinghouse" for that workstation.
+
+## What the guests need
+
+- **Clock.** Authentication refuses credentials when the guest's clock and
+  Drongo's are more than 10 minutes apart. ViewPoint then says "Credentials are
+  invalid". A headless Dunnock runs fast: give it `--realtime`.
+- **Clock Offset** (profile section Time Service) puts the network in the
+  years the software knows. Used here: Star OS 5.2 and XWS 3.2 -28y, ViewPoint
+  2.0 -29y, XDE 5.0 and Harmony -40y, GVWin and GVX none. Start Dunnock with
+  the same `--tod`.
+- **Software options.** ViewPoint and XWS take their option passwords only
+  while the clock is in December 1997. Type the password in Set Software
+  Options, choose Set Options, turn on the options of each Product Group and
+  choose Store Options for each. Star OS 5.2 takes them from the Customer
+  Configuration Utility and stops at MP 7505 without them.
+- **Never set the clock back after that.** Star and XWS delete their options
+  when the clock is earlier than the day they were stored.
+- Remote System Administration, TTY and 3270 are in the Directory only while
+  their applications run. Set AUTO RUN to Yes in the Loader to keep them.
+- GVWin does not come back to the NetHub after Drongo restarts: restart it too.
