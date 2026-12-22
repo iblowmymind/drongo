@@ -25,6 +25,13 @@
 //! - a bitmap: a word holding four times the words per row in its high
 //!   byte and the rows in its low byte, then the rows top first, the most
 //!   significant bit leftmost.
+//!
+//! A segment whose resolution is 0 (every one of the Arabic, Chinese and
+//! Japanese files, no other) holds its characters turned a quarter
+//! clockwise, for a line of text running down the raster: x in the record
+//! and the bitmap is height above the baseline, y the way along it.  Its
+//! escapement is the y one, or, in the Japanese files, the x one or the
+//! first of the words not used elsewhere.
 
 use super::{PixelArray, Tf};
 use std::cell::RefCell;
@@ -50,6 +57,8 @@ struct Segment {
     last: u8,
     /// Dots per em: the size at the resolution.
     em: f64,
+    /// Its characters lie on their sides.
+    turned: bool,
     /// Byte offset and length in the file.
     at: usize,
     len: usize,
@@ -104,7 +113,7 @@ impl PrinterFont {
             let len = usize::try_from(long(e, 14)?).ok()?.checked_mul(2)?;
             let set = word(e, 20)? / 10;
             if first <= last && micas > 0.0 && at.checked_add(len).is_some_and(|end| end <= data.len()) {
-                segments.push(Segment { set, first, last, em: micas * dpi / MICAS_PER_INCH, at, len });
+                segments.push(Segment { set, first, last, em: micas * dpi / MICAS_PER_INCH, turned: res == 0, at, len });
             }
             i += ENTRY;
         }
@@ -149,6 +158,10 @@ impl PrinterFont {
         let height = usize::try_from(sw(12)?).unwrap_or(0);
         let width = usize::try_from(sw(14)?).unwrap_or(0);
         let mut g = Glyph { escapement: (f64::from(ex), f64::from(ey)), top, left, height, width, dots: Vec::new() };
+        if s.turned {
+            let along = [ey, ex].into_iter().find(|e| *e != 0).or_else(|| sw(0).filter(|_| sw(2) == Some(0))).unwrap_or(0);
+            g = Glyph { escapement: (f64::from(along), 0.0), top: -(left + sw(14)?), left: top, height: width, width: height, dots: Vec::new() };
+        }
         let table = n * RECORD;
         let off = long(d, table + i * 4)?;
         if off == u32::MAX || height == 0 || width == 0 {
@@ -161,7 +174,12 @@ impl PrinterFont {
             return Some(g);
         }
         let rows = d.get(p + 2..p + 2 + stride * height)?;
-        g.dots = rows.chunks(stride).flat_map(|row| (0..width).map(move |x| row[x / 8] & (0x80 >> (x % 8)) != 0)).collect();
+        let dot = |x: usize, y: usize| rows[y * stride + x / 8] & (0x80 >> (x % 8)) != 0;
+        g.dots = if s.turned {
+            (0..width).rev().flat_map(|x| (0..height).map(move |y| dot(x, y))).collect()
+        } else {
+            (0..height).flat_map(|y| (0..width).map(move |x| dot(x, y))).collect()
+        };
         Some(g)
     }
 }
@@ -182,5 +200,43 @@ impl Glyph {
         }
         let m = Tf { a: 1.0 / em, b: 0.0, c: f64::from(self.left) / em, d: 0.0, e: -1.0 / em, f: -f64::from(self.top) / em };
         Some(PixelArray { x_pixels: self.width, y_pixels: self.height, per_pixel: 1, max: vec![1.0], interleaved: false, m, samples: Rc::new(samples) })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A font of one "A": `record` its words, `rows` its bitmap, a word each.
+    fn font(resolution: u16, record: [i16; 8], rows: &[u16]) -> PrinterFont {
+        let mut d = vec![0x10, 0x0c, 0x00, 0x01, 1, b'T'];
+        d.resize(24, 0);
+        d.extend([0x30, 0x0b, 0x01, 0x00, b'A', b'A']);
+        let words = 8 + 2 + 1 + rows.len() as u16;
+        for w in [423, resolution, 0, 24, 0, words, 0, 0, 0] {
+            d.extend(w.to_be_bytes());
+        }
+        for w in record {
+            d.extend(w.to_be_bytes());
+        }
+        d.extend([0, 0, 0, 2, 4, rows.len() as u8]);
+        rows.iter().for_each(|r| d.extend(r.to_be_bytes()));
+        PrinterFont::parse(d.into()).unwrap()
+    }
+
+    #[test]
+    fn characters_that_lie_on_their_sides_are_stood_up() {
+        // An L, 2 wide and 4 high, a dot from the origin.
+        let turned = |record| {
+            let (g, _) = font(0, record, &[0xf000, 0x8000]).glyph(u16::from(b'A'), 50.0).unwrap();
+            assert_eq!((g.width, g.height, g.left, g.top), (2, 4, 1, -4));
+            assert_eq!(g.dots, [true, false, true, false, true, false, true, true]);
+            g.escapement
+        };
+        assert_eq!(turned([20, -23643, 0, 3, 1, 0, 2, 4]), (3.0, 0.0), "Arabic");
+        assert_eq!(turned([53, 0, 0, 0, 1, 0, 2, 4]), (53.0, 0.0), "Japanese");
+        assert_eq!(turned([53, 0, 50, 0, 1, 0, 2, 4]), (50.0, 0.0), "Japanese rules");
+        let upright = font(5400, [0, 0, 3, 0, 1, 0, 2, 4], &[0xf000, 0x8000]);
+        assert_eq!(upright.glyph(u16::from(b'A'), 50.0).map(|(g, _)| (g.width, g.top, g.escapement)), Some((4, 1, (3.0, 0.0))));
     }
 }
