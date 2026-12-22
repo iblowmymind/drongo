@@ -516,105 +516,105 @@ CHADC.15	DistSvcConfig	match	Checks the object's name as the first and the alias
 CHADC.16	DistSvcConfig	glue	Frees AddAlias's conversation
 CHADC.21	DistSvcConfig	match	Writes the alias with the distinguished name it stands for; create_alias keeps the object's id
 CHADC.0	DistSvcConfig	glue	Module start: logging switch and the Clearinghouse's zone
-CHAdminAImpl.36	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.29	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.38	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.1	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.15	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.9	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.10	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.25	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.35	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.45	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.34	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.48	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.40	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.60	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.30	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.62	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.41	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.42	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.5	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.54	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.2	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.4	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.61	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.43	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.3	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.59	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.6	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.58	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.57	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.21	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.22	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.64	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.33	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.0	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.32	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.16	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.63	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.53	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.65	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.55	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.67	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.14	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.27	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.17	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.24	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.66	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.13	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.23	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.8	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.56	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.52	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.7	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.26	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.37	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.20	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.44	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.12	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.39	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.28	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.11	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.51	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.49	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.68	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.46	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.50	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.47	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.31	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.19	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminAImpl.18	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
-CHAdminBImpl.3	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.4	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.7	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.9	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.15	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.6	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.17	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.8	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.19	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.10	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.11	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.12	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.13	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.14	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.1	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.16	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.2	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.5	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.18	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminBImpl.0	DistSvcConfig	todo	module read: locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
-CHAdminDataImpl.2	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.1	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.3	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.8	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.4	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.6	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.9	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.5	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.0	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
-CHAdminDataImpl.7	DistSvcConfig	todo	module n/a: server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
+CHAdminAImpl.36	DistSvcConfig	differs	Remembers that the database is in trouble (2 with the free pages it asks for) and wakes the watcher; Drongo's SQLite file has no such state
+CHAdminAImpl.29	DistSvcConfig	differs	Tells the service state asker about a full or fragmented heap; Drongo's database has no fixed size, its errors go to Show Service Log
+CHAdminAImpl.38	DistSvcConfig	glue	Puts the text of a result code on the terminal and frees it; src/exec/chs.rs problem has the texts
+CHAdminAImpl.1	DistSvcConfig	glue	Expands a message and shows it, as Session::say
+CHAdminAImpl.15	DistSvcConfig	glue	Expands a message and asks it as a yes or no question, as Session::confirm
+CHAdminAImpl.9	DistSvcConfig	match	Name checked (11 illegal organization), served already is no change, else added to CHServers and to the database: chs/mod.rs create_organization, without the CHServers copy
+CHAdminAImpl.10	DistSvcConfig	match	Domain and organization checked (12, 11), served already is no change, else AddDomainToServiceLocked: chs/mod.rs create_domain, which also wants the organization there first (src/exec/chs.rs add_domain makes it)
+CHAdminAImpl.25	DistSvcConfig	differs	True when the domain part is CHServers, where organizations live as objects; Drongo keeps organizations in a table of their own
+CHAdminAImpl.35	DistSvcConfig	differs	Takes the organization from this server but leaves it in CHServers for others; Drongo has no other servers, an organization goes with its last domain in delete_domain
+CHAdminAImpl.45	DistSvcConfig	match	Domain and organization checked, one not served is no change, else DestroyDomainLocked: chs/mod.rs delete_domain; src/exec/chs.rs delete_domain says it is not served
+CHAdminAImpl.34	DistSvcConfig	glue	Takes the monitor and calls AddDomainToServiceInternal
+CHAdminAImpl.48	DistSvcConfig	glue	Takes the monitor and calls AddOrgToServiceInternal
+CHAdminAImpl.40	DistSvcConfig	differs	Whether the organization has a domain here, also yes if the server's own name is in it; delete_domain counts the domains left, there is no server name to keep
+CHAdminAImpl.60	DistSvcConfig	differs	The comparison of one served domain for LocalDomainsOfOrg; the COUNT in delete_domain does it
+CHAdminAImpl.30	DistSvcConfig	match	Goes through the served domains without those of CHServers: chs/mod.rs all_domains, where CHServers never is
+CHAdminAImpl.62	DistSvcConfig	match	Leaves out the CHServers names one at a time; all_domains reads a table that holds none
+CHAdminAImpl.41	DistSvcConfig	differs	Hands out log, heap and server name; src/exec/chs.rs show_status reads the size of chs/config.db and the start time itself
+CHAdminAImpl.42	DistSvcConfig	differs	Whether this server's name is the only one for its domain; Drongo is always alone
+CHAdminAImpl.5	DistSvcConfig	differs	Counts the servers of a domain in CHServers, stops at two; a domain of Drongo has one copy
+CHAdminAImpl.54	DistSvcConfig	differs	The count of DomainIsReplicated, one server at a time
+CHAdminAImpl.2	DistSvcConfig	glue	Opens the server's log file once; Drongo's log is Server::log
+CHAdminAImpl.4	DistSvcConfig	differs	Asks, marks the profile as expunging so that a crash resumes it, takes the server's name from CHServers everywhere, deletes the files; not offered by Drongo
+CHAdminAImpl.61	DistSvcConfig	differs	Takes this server's name from one served domain during an expunge
+CHAdminAImpl.43	DistSvcConfig	differs	Refuses with 35 or 36 unless not started, then erases the whole Clearinghouse; with Drongo the administrator deletes the domains, or chs/config.db
+CHAdminAImpl.3	DistSvcConfig	differs	Deletes the server from the domain's group in CHServers, and the domain's name when nobody serves it any more; Drongo's domain list is its database
+CHAdminAImpl.59	DistSvcConfig	differs	Finds out whether another server is left in that group
+CHAdminAImpl.6	DistSvcConfig	differs	Goes through all organizations to take a server's name away; no CHServers domain in Drongo
+CHAdminAImpl.58	DistSvcConfig	differs	One organization of that walk, then its domains
+CHAdminAImpl.57	DistSvcConfig	differs	One domain of that walk
+CHAdminAImpl.21	DistSvcConfig	glue	Closes the heap and the log
+CHAdminAImpl.22	DistSvcConfig	glue	Deletes the data, object directory, chain and log files of the heap
+CHAdminAImpl.64	DistSvcConfig	glue	Deletes one of those files, whatever happens
+CHAdminAImpl.33	DistSvcConfig	differs	Deletes the server's object and its name in all groups of CHServers; Drongo registers no Clearinghouse servers there
+CHAdminAImpl.0	DistSvcConfig	glue	Module start: heaps, conversation keys, the version numbers of programs 2, 16 and 127, then RegisterControls
+CHAdminAImpl.32	DistSvcConfig	differs	Refuses with 35 or 36 when already started, then opens or makes the database and offers to erase a damaged one; Drongo opens chs/config.db in Database::open and fails to start if it cannot
+CHAdminAImpl.16	DistSvcConfig	differs	Makes the heap file, finds its own name, puts back domains missing from the database or erases what an expunge had left; a SQLite transaction leaves nothing half done
+CHAdminAImpl.63	DistSvcConfig	glue	Does nothing, stands in for the action that takes back a domain
+CHAdminAImpl.53	DistSvcConfig	differs	At a cold start puts a domain that the log knows but the database lacks back in service; Drongo keeps the two in one database
+CHAdminAImpl.65	DistSvcConfig	glue	Calls CrashThisMachine again if that ever comes back
+CHAdminAImpl.55	DistSvcConfig	glue	Stops the machine in the debugger when the name in the profile and in the database differ
+CHAdminAImpl.67	DistSvcConfig	differs	At a cold start registers each served domain again in CHServers with this server's name; Drongo has no CHServers domain
+CHAdminAImpl.14	DistSvcConfig	glue	Makes the heap file of the first size and opens it; Db::open does it for SQLite
+CHAdminAImpl.27	DistSvcConfig	glue	This machine's network address; Services.here in Drongo
+CHAdminAImpl.17	DistSvcConfig	glue	Asks how many pages to add (at least 10) and enlarges the heap; SQLite grows its file by itself
+CHAdminAImpl.24	DistSvcConfig	differs	A server off longer than deletions are kept must copy its domains afresh; one copy per domain has nobody to copy from
+CHAdminAImpl.66	DistSvcConfig	differs	Decides for one such domain whether to keep it or mark it for copying
+CHAdminAImpl.13	DistSvcConfig	differs	Asks for the service's name until one is typed, and keeps it with the password; Drongo's Clearinghouse has no object of its own, the server name comes from genesis
+CHAdminAImpl.23	DistSvcConfig	glue	Reads an address list from a property value; src/exec/chs/show.rs addresses reads the same words
+CHAdminAImpl.8	DistSvcConfig	differs	Tells of two Clearinghouses with one name, forgets this server's name and stops the machine; Drongo would not stop for it, and never gets such calls
+CHAdminAImpl.56	DistSvcConfig	glue	Calls the stop of the machine again after the name clash
+CHAdminAImpl.52	DistSvcConfig	glue	Stops the machine after the name clash
+CHAdminAImpl.7	DistSvcConfig	glue	Frees such a list
+CHAdminAImpl.26	DistSvcConfig	differs	Puts the domain, with this server as a member, into CHServers and logs what came of it; Drongo has one server for all its domains
+CHAdminAImpl.37	DistSvcConfig	differs	A call from another machine under this server's own name: checks its credentials, then stops one of the two machines; there are no server to server calls here
+CHAdminAImpl.20	DistSvcConfig	differs	Compares the caller's name with this server's, for program 16 only, which Drongo does not serve
+CHAdminAImpl.44	DistSvcConfig	glue	Takes the monitor and calls CHServerColdFinishInternal
+CHAdminAImpl.12	DistSvcConfig	glue	Unhooks the local database from the client stub, from started to not started
+CHAdminAImpl.39	DistSvcConfig	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 (and 1501 on SDS) left out, no replication
+CHAdminAImpl.28	DistSvcConfig	glue	Takes the monitor and calls StopServingInternal
+CHAdminAImpl.11	DistSvcConfig	match	Takes the programs and the packet listener down with Authentication, the database stays open: Server::stopping leaves chs open and exported no longer names 2 and 127
+CHAdminAImpl.51	DistSvcConfig	match	Copies the heap while updates wait, with a log line before and after: chs/mod.rs backup_to holds the lock during the copy, src/exec/chs.rs backup logs it
+CHAdminAImpl.49	DistSvcConfig	match	Stops serving, throws the database away, opens the restored one: chs/mod.rs restore_from does it in one transaction, so the old one stays when the file is bad
+CHAdminAImpl.68	DistSvcConfig	glue	Destroys one served domain before a restore; restore_from empties the tables
+CHAdminAImpl.46	DistSvcConfig	glue	Puts the heap's name before a file name
+CHAdminAImpl.50	DistSvcConfig	glue	File name ending .data
+CHAdminAImpl.47	DistSvcConfig	glue	File name ending .objectDir
+CHAdminAImpl.31	DistSvcConfig	glue	File name ending .chain
+CHAdminAImpl.19	DistSvcConfig	differs	Asks another server three times whether it has the domain, keeps the old copy if none answers
+CHAdminAImpl.18	DistSvcConfig	differs	Makes the fullness warning (80 percent) an adjustable control of program 30; Drongo's database has no fullness
+CHAdminBImpl.3	DistSvcConfig	glue	Adds the organization to the database, an existing one is no error: INSERT OR IGNORE in create_organization
+CHAdminBImpl.4	DistSvcConfig	differs	Looks whether the domain exists elsewhere, asks to make it new or to copy it from there, registers it in CHServers, undoes all on an error; Drongo makes it new in one statement (create_domain)
+CHAdminBImpl.7	DistSvcConfig	match	A new domain is confirmed by the caller, one in an organization served nowhere twice: src/exec/chs.rs add_domain asks for the organization and for the domain
+CHAdminBImpl.9	DistSvcConfig	differs	Asks the other server for the domain's size and lets the caller confirm the copy with it; Drongo copies no domains, GetDomainSize itself is served (clearinghouse.rs)
+CHAdminBImpl.15	DistSvcConfig	differs	Tells that the found server cannot be copied from; no copying in Drongo
+CHAdminBImpl.6	DistSvcConfig	differs	Copies a whole domain from another Clearinghouse through program 16; Drongo keeps one copy of a domain
+CHAdminBImpl.17	DistSvcConfig	differs	One name of that copy, a vanished object is skipped
+CHAdminBImpl.8	DistSvcConfig	differs	Fetches one object's stored form, checks it and keeps the newer of two; Drongo stores properties in tables and fetches none
+CHAdminBImpl.19	DistSvcConfig	differs	Waits for the compactor every ten objects of a copy; nothing to compact in SQLite
+CHAdminBImpl.10	DistSvcConfig	differs	Notes a full heap during a copy; SQLite answers an error, create_domain returns it
+CHAdminBImpl.11	DistSvcConfig	glue	Writes one block of a fetched object into the heap
+CHAdminBImpl.12	DistSvcConfig	differs	Takes back a domain whose copy failed and logs Aborted domain addition; a failed insert of create_domain leaves nothing
+CHAdminBImpl.13	DistSvcConfig	differs	Takes this server or the new domain out of CHServers again after a failure
+CHAdminBImpl.14	DistSvcConfig	differs	Makes the domain's object in CHServers, its group of servers, and puts this server in; Drongo has no CHServers domain
+CHAdminBImpl.1	DistSvcConfig	match	Frees all objects of the domain, then the domain: chs/mod.rs delete_domain deletes objects (properties, members and keys go with them), the domain and its access lists
+CHAdminBImpl.16	DistSvcConfig	match	Frees one object, marks the domain as going first so a crash finishes it; the DELETE FROM objects of delete_domain
+CHAdminBImpl.2	DistSvcConfig	differs	The same test for CHServers as in CHAdminAImpl, private to this module
+CHAdminBImpl.5	DistSvcConfig	match	Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns of the only copy and asks, chs/mod.rs delete_domain
+CHAdminBImpl.18	DistSvcConfig	differs	Counts the servers of the domain; always one in Drongo, so the warning is always given
+CHAdminBImpl.0	DistSvcConfig	glue	Module start: pause every ten objects, for 25 seconds
+CHAdminDataImpl.2	DistSvcConfig	glue	Courier layout of the record: version, name, two flags
+CHAdminDataImpl.1	DistSvcConfig	glue	Frees the server's name
+CHAdminDataImpl.3	DistSvcConfig	differs	Server name, expunging and healthy flags from the machine's stable data; Drongo has only the name, in config.db
+CHAdminDataImpl.8	DistSvcConfig	glue	Reads that record and checks its version
+CHAdminDataImpl.4	DistSvcConfig	differs	Writes the three back; a clean shutdown needs no flag with SQLite
+CHAdminDataImpl.6	DistSvcConfig	glue	Deletes the record from the stable data
+CHAdminDataImpl.9	DistSvcConfig	glue	Says yes to each record found, so that it is deleted
+CHAdminDataImpl.5	DistSvcConfig	differs	Changes the two flags only
+CHAdminDataImpl.0	DistSvcConfig	glue	Module start, takes the heap
+CHAdminDataImpl.7	DistSvcConfig	differs	Changes the name only; Drongo's server name is set by genesis and the Server Profile
 CHAntiEntropyImpl.21	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
 CHAntiEntropyImpl.2	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
 CHAntiEntropyImpl.17	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
