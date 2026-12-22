@@ -77,22 +77,19 @@ fn create(version: u16, transports: &[&[u16]]) -> Vec<u8> {
     w.done()
 }
 
-/// What the connection sends over the next while, each packet once
-/// (resent packets are left out).
+/// What the connection sends over the next while, each packet once and in
+/// its order: one that went out as `send` was called comes again later.
 fn settle(c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8>)> {
-    let mut got = Vec::new();
-    let mut seen = std::collections::HashSet::new();
+    let mut got = std::collections::BTreeMap::new();
     for _ in 0..40 {
         std::thread::sleep(Duration::from_millis(5));
         *now += Duration::from_millis(50);
         for p in c.tick(*now) {
             let (cc, sst, _, seq, _, _, data) = header(&p);
-            if seen.insert(seq) {
-                got.push((cc, sst, data));
-            }
+            got.entry(seq).or_insert((cc, sst, data));
         }
     }
-    got
+    got.into_values().collect()
 }
 
 #[test]
