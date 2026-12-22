@@ -87,38 +87,81 @@ impl std::fmt::Display for ClockOffset {
     }
 }
 
-/// The host's offset from UTC in seconds (0 where it cannot be found).
-pub fn host_utc_offset() -> i64 {
-    #[cfg(unix)]
-    {
-        #[repr(C)]
-        struct Tm {
-            sec: i32,
-            min: i32,
-            hour: i32,
-            mday: i32,
-            mon: i32,
-            year: i32,
-            wday: i32,
-            yday: i32,
-            isdst: i32,
-            gmtoff: std::os::raw::c_long,
-            zone: *const std::os::raw::c_char,
+/// The host's local time at one moment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HostZone {
+    /// Seconds east of Greenwich, daylight time counted in.
+    pub east: i64,
+    pub daylight: bool,
+}
+
+impl HostZone {
+    pub const GMT: HostZone = HostZone { east: 0, daylight: false };
+
+    /// The zone at a moment in Unix time (Greenwich's where the host
+    /// cannot tell).
+    pub fn at(unix: i64) -> HostZone {
+        #[cfg(unix)]
+        {
+            #[repr(C)]
+            struct Tm {
+                sec: i32,
+                min: i32,
+                hour: i32,
+                mday: i32,
+                mon: i32,
+                year: i32,
+                wday: i32,
+                yday: i32,
+                isdst: i32,
+                gmtoff: std::os::raw::c_long,
+                zone: *const std::os::raw::c_char,
+            }
+            extern "C" {
+                fn localtime_r(t: *const i64, out: *mut Tm) -> *mut Tm;
+            }
+            // SAFETY: localtime_r fills the caller's struct and keeps no reference.
+            unsafe {
+                let mut tm: Tm = std::mem::zeroed();
+                if !localtime_r(&unix, &mut tm).is_null() {
+                    return HostZone { east: tm.gmtoff as i64, daylight: tm.isdst > 0 };
+                }
+            }
         }
-        extern "C" {
-            fn time(t: *mut i64) -> i64;
-            fn localtime_r(t: *const i64, out: *mut Tm) -> *mut Tm;
-        }
-        // SAFETY: localtime_r fills the caller's struct and keeps no reference.
-        unsafe {
-            let now = time(std::ptr::null_mut());
-            let mut tm: Tm = std::mem::zeroed();
-            if !localtime_r(&now, &mut tm).is_null() {
-                return tm.gmtoff as i64;
+        #[cfg(not(unix))]
+        let _ = unix;
+        HostZone::GMT
+    }
+
+    /// Seconds east of Greenwich without daylight time.
+    pub fn standard(self) -> i64 {
+        self.east - if self.daylight { 3600 } else { 0 }
+    }
+
+    /// The zone as Services writes it (`XTimeImpl`'s field 14): `PST` or
+    /// `PDT` in North America, `GMT`, else hours east or west, `+3` or
+    /// `-3:30`.
+    pub fn name(self) -> String {
+        let west = -self.standard() / 60;
+        let kind = if self.daylight { 'D' } else { 'S' };
+        match (west / 60, west % 60) {
+            (hours @ 4..=10, 0) => format!("{}{kind}T", ["A", "E", "C", "M", "P", "Y", "H"][hours as usize - 4]),
+            (3, 30) => format!("N{kind}T"),
+            _ => {
+                let m = self.east.abs() / 60;
+                match (m, m % 60) {
+                    (0, _) => "GMT".into(),
+                    (_, 0) => format!("{}{}", if self.east < 0 { '-' } else { '+' }, m / 60),
+                    (_, minutes) => format!("{}{}:{minutes:02}", if self.east < 0 { '-' } else { '+' }, m / 60),
+                }
             }
         }
     }
-    0
+}
+
+/// The host's offset from UTC now, in seconds (0 where it cannot be found).
+pub fn host_utc_offset() -> i64 {
+    HostZone::at(crate::store::now_unix()).east
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

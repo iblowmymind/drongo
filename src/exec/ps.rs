@@ -278,7 +278,7 @@ fn show_status(s: &mut Session) -> Outcome {
         p.name.split(':').next().unwrap_or(""),
         switch_text("Queuing", &p.queuing),
         switch_text("Printing", &p.printing),
-        super::format::date(crate::time::DateTime::from_unix(s.server.started + crate::time::host_utc_offset())),
+        super::format::local_date(s.server.started),
         p.settings.substitution,
         queue.len()
     );

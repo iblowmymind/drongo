@@ -5,7 +5,7 @@ use super::{always, format, INDENT, Access, Command, Echo, Logon, Naming, Outcom
 use crate::catalog::Service;
 use crate::prefix::profile::{self, Kind};
 use crate::server::{self, Refused, Registration, Run, ServiceStartup};
-use crate::time::{host_utc_offset, ClockOffset, DateTime};
+use crate::time::{ClockOffset, DateTime, HostZone};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: None, access, when, run }
@@ -166,11 +166,11 @@ fn server_now(s: &Session) -> DateTime {
 }
 
 pub(super) fn local_date(unix: i64) -> String {
-    format::date(DateTime::from_unix(unix + host_utc_offset()))
+    format::local_date(unix)
 }
 
 fn show_time(s: &mut Session) -> Outcome {
-    let line = format::show_time(server_now(s), host_utc_offset());
+    let line = format::show_time(server_now(s), HostZone::at(crate::store::now_unix()));
     s.indented(&line).map_err(Stop::from)
 }
 
@@ -288,7 +288,7 @@ fn copy_volume(s: &mut Session) -> Outcome {
 
 /// A date as scavenger logs give it.
 fn log_date(unix: i64) -> String {
-    format::date(DateTime::from_unix(unix + host_utc_offset()))
+    format::local_date(unix)
 }
 
 /// Scavenge (and Run Scavenger at the interrupt): check a volume that is
@@ -856,10 +856,10 @@ fn list_tokens(s: &mut Session) -> Outcome {
     if all.is_empty() {
         return s.say("No management tokens.").map_err(Stop::from);
     }
-    let mut out = format!("{:<24}{:<10}{:<24}{}\n", "Token", "Scope", "Added", "Last used");
+    let mut out = format!("{:<24}{:<10}{:<26}{}\n", "Token", "Scope", "Added", "Last used");
     for t in all {
         let last = t.last_used.map_or_else(|| "Never".to_string(), local_date);
-        out.push_str(&format!("{:<24}{:<10}{:<24}{last}\n", t.name, t.scope.name(), local_date(t.created)));
+        out.push_str(&format!("{:<24}{:<10}{:<26}{last}\n", t.name, t.scope.name(), local_date(t.created)));
     }
     s.term.put(&out).map_err(Stop::from)
 }

@@ -165,7 +165,7 @@ fn field_values_come_from_ar_text_by_the_fields_type() {
     assert_eq!(Value::parse(kind(4), "12345"), Some(Value::Numeric(12345)));
     let t = Value::parse(kind(5), "6-Apr-87").unwrap();
     assert_eq!(Value::parse(kind(5), "6-Apr-87 00:00:00"), Some(t.clone()));
-    assert_eq!(t.text(kind(5)), "6-Apr-87 00:00:00");
+    assert_eq!(t.text(kind(5)), "06-Apr-87 0:00:00");
     assert_eq!(Value::Enumerated(62).text(kind(8)), "Retired");
     assert_eq!(Value::parse(kind(11), "unbounded strings have no accelerator"), None);
 }

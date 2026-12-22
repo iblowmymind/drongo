@@ -9,7 +9,6 @@
 use super::super::{format, Command, Outcome, Session, Stop};
 use super::select_volume;
 use crate::server::file_backups::Kind;
-use crate::time::{host_utc_offset, DateTime};
 use crate::volumes::{backup_manifest, each_in_backup, BackupParams, Destination, Existing, Increment, Medium, Next, Place, Progress, Restore, State, Stopped, Target, Verdict, MAX_CYCLE};
 use std::path::PathBuf;
 
@@ -28,7 +27,7 @@ pub static COMMANDS: &[Command] = &[
 const ANY: &[State] = &[State::Open, State::Online];
 
 fn date(unix: i64) -> String {
-    format::date(DateTime::from_unix(unix + host_utc_offset()))
+    format::local_date(unix)
 }
 
 fn ask_time(s: &mut Session, prompt: &str, was: &str) -> Result<String, Stop> {

@@ -6,7 +6,8 @@
 //! blanks beside another separator don't count).  A date is `25-Apr-85`,
 //! `Apr 25, 1985`, `25Apr85` or `4/25/85`; months may be cut short or
 //! roman numerals.  A time may follow: `14:00`, `1400`, `14:00:30`,
-//! `140030`, `2:00 PM`; and after it a zone: `PST`, `GMT`, `Z`, `+0100`.
+//! `140030`, `2:00 PM`; and after it a zone: `PST`, `GMT`, `Z`, `+0100`,
+//! `+5:30`.
 
 use crate::store::days_from_civil;
 use crate::time::DateTime;
@@ -155,7 +156,12 @@ impl<'t> Reader<'t> {
                     4 => n.split_at(2),
                     _ => return None,
                 };
-                let east = i64::from(within(h, 0, 23)? * 60 + within(m, 0, 59)?);
+                let mut east = i64::from(within(h, 0, 23)? * 60 + within(m, 0, 59)?);
+                if n.len() < 3 && self.peek() == Some(Token::Separator(':')) {
+                    self.at += 1;
+                    let Token::Number(m) = self.next()? else { return None };
+                    east += i64::from(within(m, 0, 59)?);
+                }
                 if sign == '-' { -east } else { east }
             }
             _ => return None,
@@ -207,6 +213,7 @@ fn zone_named(word: &str) -> Option<i64> {
         [c] => Some(at("YXWVUTSRQPONZABCDEFGHIKLM", c)? * 60 - 720),
         ['G', 'S' | 'M', 'T'] => Some(0),
         ['N', 'S' | 'M', 'T'] => Some(-210),
+        ['N', 'D', 'T'] => Some(-150),
         [c, kind @ ('S' | 'M' | 'D'), 'T'] => Some(at("BHYPMCEA", c)? * 60 - 660 + if kind == 'D' { 60 } else { 0 }),
         _ => None,
     }

@@ -73,8 +73,8 @@ MSExtInterfaceImpl.50	DistSvcConfig	fixed	now, highest, refused and total in tha
 MSExtInterfaceImpl.29	DistSvcConfig	fixed	heads at columns 30, 40 and 50, and the queues at column 8: `show_history` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.63	DistSvcConfig	differs	11.2 counts the pages in use from the free ones; Drongo keeps the pages themselves: `Stats::database`
 MSExtInterfaceImpl.48	DistSvcConfig	match	now, smallest, largest, with a percent sign where it is one: the closure `at` in `show_history`
-MSExtInterfaceImpl.24	DistSvcConfig	fixed	"None found." without sessions, as SDS; the heads at columns 44 and 64, where 11.2 shows times without the date and needs less: `show_activity` (test show_activity_puts_the_times_under_their_heads)
-MSExtInterfaceImpl.58	DistSvcConfig	match	user, start and last action: the loop in `show_activity`
+MSExtInterfaceImpl.24	DistSvcConfig	fixed	"None found." without sessions, as SDS; the heads at columns 44 and 57; Drongo had SDS's 64: `show_activity` (test show_activity_puts_the_times_under_their_heads)
+MSExtInterfaceImpl.58	DistSvcConfig	fixed	The user, then the times of day of start and last action at columns 44 and 57; Drongo wrote whole dates: the loop in `show_activity` (test show_activity_puts_the_times_under_their_heads)
 MSExtInterfaceImpl.26	DistSvcConfig	fixed	the queues stand at column 8 with their numbers at 25, and the backup lines at 8: `show_status` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.60	DistSvcConfig	match	only the present value of a statistic: `current` of each queue in `show_status`
 MSExtInterfaceImpl.52	DistSvcConfig	differs	11.2 counts all and takes off the server's and the Clearinghouse's own; Drongo has none of those: `users_mailboxes`
@@ -92,7 +92,7 @@ MSExtInterfaceImpl.16	DistSvcConfig	match	the backup commands while started or s
 MSExtInterfaceImpl.4	DistSvcConfig	match	anyone logged on may see the lists: `Access::LoggedOn`
 MSExtInterfaceImpl.7	DistSvcConfig	match	rounded to the nearest, 0 of nothing: `percent`
 MSExtInterfaceImpl.33	DistSvcConfig	match	the eight operations' names, as the 11.2 terminal has them: `USAGE`
-MSExtInterfaceImpl.9	DistSvcConfig	match	a date in full or the time alone: `local_date`
+MSExtInterfaceImpl.9	DistSvcConfig	fixed	A date in full, or for Show Activity the time alone, which Drongo gave in full there too: `local_date` and `local_clock`, test `show_activity_puts_the_times_under_their_heads`
 MSExtInterfaceImpl.3	DistSvcConfig	match	a number with no blanks before it: `to_string` in each `row`
 MSExtInterfaceImpl.11	DistSvcConfig	glue	writes a text with strings put in
 MSExtInterfaceImpl.5	DistSvcConfig	match	a name in full, object first: `Name::to_string`

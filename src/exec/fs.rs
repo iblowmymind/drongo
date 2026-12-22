@@ -668,7 +668,7 @@ fn activity_table(list: &[crate::xns::filing::activity::Connection]) -> String {
     let volume = |c: &crate::xns::filing::activity::Connection| c.volume.split(':').next().unwrap_or("").to_string();
     let uw = list.iter().map(|c| c.user.len()).max().unwrap_or(0).max("User Name".len());
     let vw = list.iter().map(|c| volume(c).len()).max().unwrap_or(0).max("Volume Name".len());
-    let time = |t: i64| super::commands::local_date(t).split_whitespace().nth(1).unwrap_or_default().to_string();
+    let time = super::format::local_clock;
     let mut out = format!("{:<uw$}  {:<vw$}  {:<10}  Last Action\n", "User Name", "Volume Name", "Start Time");
     for c in list {
         out.push_str(&format!("{:<uw$}  {:<vw$}  {:<10}  {}\n", c.user, volume(c), time(c.start), time(c.last)));

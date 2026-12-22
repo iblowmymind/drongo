@@ -107,7 +107,7 @@ fn describe(s: &Session, d: &Database) -> String {
         |_| String::new(),
         |m| {
             let when = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |t| t.as_secs() as i64);
-            format!("  .{FILE_TYPE:<25}{}    {:>3}\n", super::format::local_date(when), m.len().div_ceil(512))
+            format!("  .{FILE_TYPE:<25}{:>8}    {}\n", m.len(), super::format::pilot_date(when))
         },
     );
     format!("{file}  Readers:  {}\n  Writers:  {}\n  Authentication level:  {level}\n  Backup path:  {backup}\n", d.readers, d.writers)

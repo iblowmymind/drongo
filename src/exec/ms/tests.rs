@@ -295,6 +295,7 @@ fn show_activity_puts_the_times_under_their_heads() {
     srv.mail.sessions.open(crate::mail::sessions::Session::Retrieve { mailbox: "Smith:Drongo:Xerox".into(), held: None, step: crate::mail::sessions::Step::Ready }, Name::new("Smith", "Drongo", "Xerox"), running).unwrap();
     let out = run(&srv, "mail\rshow activity\r");
     let lines: Vec<&str> = out.lines().skip_while(|l| !l.starts_with("User Name")).collect();
-    assert_eq!((lines[0].find("Start Time"), lines[0].find("Last Action")), (Some(44), Some(64)), "{out}");
-    assert!(lines[1].starts_with("Smith:Drongo:Xerox  ") && lines[1].as_bytes()[43] == b' ' && lines[1].as_bytes()[44].is_ascii_digit() && lines[1].as_bytes()[64].is_ascii_digit(), "{out}");
+    assert_eq!((lines[0].find("Start Time"), lines[0].find("Last Action")), (Some(44), Some(57)), "{out}");
+    let (start, last) = (lines[1][44..57].trim_end(), &lines[1][57..]);
+    assert!(lines[1].starts_with("Smith:Drongo:Xerox  ") && [start, last].iter().all(|t| crate::xtime::parse_clock(t).is_some()), "{out}");
 }

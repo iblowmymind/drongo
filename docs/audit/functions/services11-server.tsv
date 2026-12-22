@@ -243,7 +243,7 @@ XTimeImpl.8	ServicesBaseConfig	match	Seconds to year, month, day, hour, minute, 
 XTimeImpl.1	ServicesBaseConfig	match	Whether a date is past the Sunday summer time begins or ends; Drongo's host tells it, `time::host_utc_offset`
 XTimeImpl.11	ServicesBaseConfig	match	Year to second back to seconds, refusing a date that is none; `DateTime::unix_seconds` after `Reader::date` has checked it
 XTimeImpl.10	ServicesBaseConfig	match	Entry 7 for a string's end; `format::date`
-XTimeImpl.7	ServicesBaseConfig	match	Writes a date by a template of numbered fields; the ones Services shows are `format::date` and `format::long_date`
+XTimeImpl.7	ServicesBaseConfig	fixed	Writes a date by a template of numbered fields, 14 being the zone (`PST`, `GMT`, `+3`), which Drongo never wrote: `format::date` with `HostZone::name`, test `dates_have_their_zone_and_show_time_gives_its_offset_without_daylight_time`
 XTimeImpl.5	ServicesBaseConfig	match	Writes a zone by its name or as `+h:mm`; only Show Time gives a zone, `format::show_time`
 XTimeImpl.4	ServicesBaseConfig	differs	"noon" and "midnight" for a template's field 13, which no Services text uses; `format::date` has no such field
 XTimeImpl.6	ServicesBaseConfig	glue	Reads AM, PM and the templates from the messages
@@ -290,7 +290,7 @@ XFormatImpl.1	ServicesBaseConfig	glue	Fetches the default output procedure under
 XFormatImpl.21	ServicesBaseConfig	match	So many blanks, sixteen at a time; the `INDENT` constants and `format!` widths
 XFormatImpl.3	ServicesBaseConfig	glue	Puts one character through the output procedure
 XFormatImpl.4	ServicesBaseConfig	glue	Puts so many new lines
-XFormatImpl.31	ServicesBaseConfig	match	A date and time as both, the date alone or the time alone; `format::date`, whose callers leave a part out themselves
+XFormatImpl.31	ServicesBaseConfig	fixed	The date alone (0), the time alone (1) or both (2), by the templates `<2>-<6>-<4>`, `<8>:<9>:<10>` and `<02>-<6>-<4> <8>:<9>:<10> <14>`; Drongo left out the zone and the nought before the day, and wrote one before the hour: `format::date` and `format::local_clock`, test `dates_have_their_zone_and_show_time_gives_its_offset_without_daylight_time`
 XFormatImpl.18	ServicesBaseConfig	glue	Puts a string and so many new lines after it; `Session::say` with one
 XFormatImpl.19	ServicesBaseConfig	glue	Puts a character kept in the frame, the same as entry 3
 XFormatImpl.20	ServicesBaseConfig	glue	Entry 11 and new lines after it

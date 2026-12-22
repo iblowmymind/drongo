@@ -436,10 +436,10 @@ fn show_activity(s: &mut Session) -> Outcome {
         return s.say("None found.").map_err(Stop::from);
     }
     let mut out = String::new();
-    row(&mut out, &[(0, "User Name".into()), (44, "Start Time".into()), (64, "Last Action".into())]);
+    row(&mut out, &[(0, "User Name".into()), (44, "Start Time".into()), (57, "Last Action".into())]);
     for x in sessions {
-        let [start, last] = [x.since, x.last_action].map(super::commands::local_date);
-        row(&mut out, &[(0, x.user.to_string()), (44, start), (64, last)]);
+        let [start, last] = [x.since, x.last_action].map(format::local_clock);
+        row(&mut out, &[(0, x.user.to_string()), (44, start), (57, last)]);
     }
     s.term.put(&out).map_err(Stop::from)
 }

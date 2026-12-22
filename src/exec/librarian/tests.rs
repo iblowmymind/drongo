@@ -47,6 +47,9 @@ fn databases_are_created_set_listed_registered_and_destroyed_with_services_11_wo
     let out = run(&srv, "librarian service\rset readers\r1\rCoders\rset authentication level\r1\r1\rlist databases\r\ry\r");
     assert!(out.contains("        Which database?\n        1    Tools\n") && out.contains("Group allowed to read this data base: "), "{out}");
     assert!(out.contains("\nTools\n  .LibDB  ") && out.contains("  Readers:  Coders:Drongo:Xerox\n  Writers:  *\n  Authentication level:  strong\n  Backup path:  don't backup\n\n"), "{out}");
+    let file: Vec<&str> = out.lines().find_map(|l| l.strip_prefix("  .LibDB")).unwrap().split("    ").collect();
+    let (date, size) = (file[file.len() - 1], file[file.len() - 2].trim().parse::<u64>());
+    assert!(size.is_ok_and(|n| n > 0) && crate::xtime::parse(date, 0).is_some(), "bytes, then the date: {out}");
     // `*` where the server is stands for anyone.
     run(&srv, "librarian service\rset readers\r1\r*\r");
     assert_eq!(srv.librarian.database("Tools").unwrap().readers, "*");

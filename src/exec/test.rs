@@ -13,7 +13,7 @@ use crate::catalog::Service;
 use crate::chs::{self, Name};
 use crate::net::EtherCount;
 use crate::server::Run;
-use crate::time::{host_utc_offset, DateTime};
+use crate::time::DateTime;
 use crate::xns::client;
 use crate::xns::diagnostics::{Counts, EchoTest, Event, Failure, Pace, Pattern, Plan};
 use crate::xns::idp::Addr;
@@ -120,7 +120,7 @@ fn count_line(out: &mut String, name: &str, n: u64) {
 /// bits per second (entry 1: words times 16 over the seconds; none when no
 /// time has passed).  With no base, "No statistics first time around".
 pub fn statistics(counted: Option<(EtherCount, i64)>, now: i64, label: &str, rates: bool) -> String {
-    let at = |t: i64| format::date(DateTime::from_unix(t + host_utc_offset()));
+    let at = format::local_date;
     let mut out = format!("Statistics at {}{label}\n\n", at(now));
     let Some((c, since)) = counted else {
         out.push_str("No statistics first time around--counters don't have a base time\n");
@@ -329,7 +329,7 @@ fn echo(s: &mut Session) -> Outcome {
 /// it starts.
 fn echo_parameters(here: &Partner, from: Option<&Partner>, to: &Partner, plan: &Plan, pattern: &str, feedback: bool) -> String {
     let partner = |label: &str, p: &Partner| format!("{label}{}\n{}", p.name, three_ways(p.at));
-    let mut text = format!("{}\n  Echo Test Parameters\n\n", format::date(DateTime::from_unix(DateTime::now().unix_seconds() + host_utc_offset())));
+    let mut text = format!("{}\n  Echo Test Parameters\n\n", format::local_date(crate::store::now_unix()));
     text.push_str(&partner("Local network Address: ", here));
     text.push_str(&partner("Echo Source: ", from.unwrap_or(here)));
     text.push_str(if from.is_some() { "Echo source is remote.\n" } else { "Echo source is local.\n" });

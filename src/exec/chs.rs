@@ -908,7 +908,7 @@ fn show_status(s: &mut Session) -> Outcome {
     let mut out = format!(
         "Service is {}\nDatabase: {pages} disk pages used\nBooted: {}\nUptime: {}\nDomains served:\n",
         if running { "started" } else { "stopped" },
-        super::format::date(crate::time::DateTime::from_unix(s.server.started + crate::time::host_utc_offset())),
+        super::format::local_date(s.server.started),
         super::format::uptime(crate::store::now_unix() - s.server.started)
     );
     for (o, d) in s.server.chs.all_domains().unwrap_or_default() {

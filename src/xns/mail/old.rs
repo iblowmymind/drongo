@@ -291,7 +291,7 @@ impl Service {
                         // The unique string is the date and time, as a workstation
                         // writes its own; it shows it in a reply.
                         let now = crate::time::DateTime::from_unix(crate::store::now_unix() + me.dir.clock_offset);
-                        match old::to_new(&data, &poster, &format!("{} GMT", crate::exec::format::date(now)), "") {
+                        match old::to_new(&data, &poster, &crate::exec::format::date(now, crate::time::HostZone::GMT), "") {
                             Ok(p) => p,
                             Err(Malformed) => return abort(TRANSFER, &[0]),
                         }

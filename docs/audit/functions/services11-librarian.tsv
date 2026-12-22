@@ -156,7 +156,7 @@ LibServControl.55	LibrarianService	match	its body: puts path and versions in the
 LibServControl.14	LibrarianService	fixed	asks a group's name with the present one offered; `*` in the server's domain and organization is anyone; Drongo stored it as a name; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
 LibServControl.28	LibrarianService	fixed	List Databases: pattern `*` offered, "Verbose feedback?" with No offered, nothing said when none match; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
 LibServControl.52	LibrarianService	fixed	its body for a database: name, files, groups, level, path; Drongo wrote another layout; test databases_are_created_set_listed_registered_and_destroyed_with_services_11_words
-LibServControl.9	LibrarianService	match	a file's line: extension padded to 25 columns, date, four blanks, pages in three (`describe`)
+LibServControl.9	LibrarianService	fixed	a file's line: extension padded to 25 columns, its bytes in eight, four blanks, the date in Pilot's full form; Drongo wrote the date first and then pages: `describe`, test `databases_are_created_set_listed_registered_and_destroyed_with_services_11_words`
 LibServControl.31	LibrarianService	match	"Readers:" and "Writers:" lines with `*` for anyone (`describe`)
 LibServControl.11	LibrarianService	glue	prints a three-part name
 LibServControl.34	LibrarianService	match	"Authentication level:" line (`describe`)

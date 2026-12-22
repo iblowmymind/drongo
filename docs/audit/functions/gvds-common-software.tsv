@@ -407,8 +407,8 @@ MSExtInterfaceImpl.WritePolicyControl	sds14	fixed	now, highest, refused and tota
 MSExtInterfaceImpl.ShowHistory	sds14	fixed	heads at columns 30, 40 and 50, and the queues at column 8: `show_history` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.ShowStorageProc	sds14,sds12~	differs	11.2 counts the pages in use from the free ones; Drongo keeps the pages themselves: `Stats::database`
 MSExtInterfaceImpl.WriteStatistic	sds14	match	now, smallest, largest, with a percent sign where it is one: the closure `at` in `show_history`
-MSExtInterfaceImpl.ShowSessionActivity	sds14,sds12~	fixed	"None found." without sessions, as SDS; the heads at columns 44 and 64, where 11.2 shows times without the date and needs less: `show_activity` (test show_activity_puts_the_times_under_their_heads)
-MSExtInterfaceImpl.CallBack	sds14	match	user, start and last action: the loop in `show_activity`
+MSExtInterfaceImpl.ShowSessionActivity	sds14,sds12~	fixed	"None found." without sessions; the heads at columns 44 and 57 as 11.2's terminal has them, SDS's window having whole dates and 64: `show_activity` (test show_activity_puts_the_times_under_their_heads)
+MSExtInterfaceImpl.CallBack	sds14	differs	User, start and last action with whole dates; Drongo's terminal gives the times of day alone, as 11.2's: the loop in `show_activity`
 MSExtInterfaceImpl.ShowStatus	sds14	fixed	the queues stand at column 8 with their numbers at 25, and the backup lines at 8: `show_status` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.Write	sds14,sds12~	glue	writes the line collected and empties it
 MSExtInterfaceImpl.WriteCurrent	sds14	match	only the present value of a statistic: `current` of each queue in `show_status`
@@ -2301,7 +2301,7 @@ MSExtInterfaceImpl.ServerStatus@sds12	sds12	differs	The same calls, tested numbe
 MSExtInterfaceImpl.WritePolicyControl@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (33 steps, order 1.00). now, highest, refused and total in that order under the heads: `row` in `show_usage` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.ShowHistory@sds12	sds12	fixed	The same table of the history as in SDS 14, from the statistics under their older numbers. heads at columns 30, 40 and 50, and the queues at column 8: `show_history` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.WriteStatistic@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (27 steps, order 1.00). now, smallest, largest, with a percent sign where it is one: the closure `at` in `show_history`
-MSExtInterfaceImpl.CallBack@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (40 steps, order 1.00). user, start and last action: the loop in `show_activity`
+MSExtInterfaceImpl.CallBack@sds12	sds12	differs	The same line as SDS 14's with whole dates; Drongo keeps the 11.2 terminal's times of day: the loop in `show_activity`
 MSExtInterfaceImpl.ShowStatus@sds12	sds12	fixed	The same lines of the status as in SDS 14, from the statistics under their older numbers. the queues stand at column 8 with their numbers at 25, and the backup lines at 8: `show_status` (test the_statistics_count_what_was_posted_and_how_long_it_was)
 MSExtInterfaceImpl.WriteCurrent@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (7 steps, order 1.00). only the present value of a statistic: `current` of each queue in `show_status`
 MSExtInterfaceImpl.WriteMailboxes@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). 11.2 counts all and takes off the server's and the Clearinghouse's own; Drongo has none of those: `users_mailboxes`

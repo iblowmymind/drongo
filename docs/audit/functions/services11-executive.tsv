@@ -606,7 +606,7 @@ ServerCmdsImpl.19	ServicesBaseConfig	match	Show Logged On User eight blanks in, 
 ServerCmdsImpl.32	ServicesBaseConfig	match	List Executives begins with a blank line: `list_executives`
 ServerCmdsImpl.48	ServicesBaseConfig	match	an Executive's user and status, address, creation, last activity and a blank line: `list_executives`
 ServerCmdsImpl.24	ServicesBaseConfig	fixed	Show Backstop Log prints the crash log of the Mesa system, else "No Backstop log exists.", and "done" at the end, which Drongo left out: `show_backstop_log`; test `show_backstop_log_says_there_is_none_and_ends_with_done`
-ServerCmdsImpl.18	ServicesBaseConfig	match	Show Time with the offset from GMT in hours and minutes, eight blanks in: `show_time`
+ServerCmdsImpl.18	ServicesBaseConfig	fixed	Show Time with the zone and its offset from GMT in hours and minutes, daylight time left out, which Drongo counted in: `show_time`, test `dates_have_their_zone_and_show_time_gives_its_offset_without_daylight_time`
 ServerCmdsImpl.17	ServicesBaseConfig	match	"Executive disconnected.", then the connection ends: `quit`
 ServerCmdsImpl.0	ServicesBaseConfig	glue	module start of the server commands
 ServerCmdsImpl.1	ServicesBaseConfig	glue	looks up a text of ServerCmds

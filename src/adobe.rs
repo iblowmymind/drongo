@@ -237,7 +237,10 @@ impl Value {
         match self {
             Value::Ar(n) | Value::Numeric(n) => n.to_string(),
             Value::Time(0) => String::new(),
-            Value::Time(t) => crate::exec::format::local_date(i64::from(*t) - crate::xns::filing::tree::XEROX_EPOCH),
+            Value::Time(t) => {
+                let unix = i64::from(*t) - crate::xns::filing::tree::XEROX_EPOCH;
+                crate::exec::format::zoneless(crate::time::DateTime::from_unix(unix + crate::time::HostZone::at(unix).east))
+            }
             Value::Bounded(s) => s.clone(),
             Value::Enumerated(k) => kind.items().find(|i| i.key == *k).map_or_else(String::new, |i| i.name.clone()),
         }

@@ -5,9 +5,9 @@
 //! `0-105`, 8056 is `8-056`, processor 2852132141 is `2-852-132-141`;
 //! only nought is a bare `0` (Services 11.2 `XFormatImpl`).
 //! A host address is `network.processor.socket` in that form.  Dates are
-//! `6-Apr-87 14:01:51`.
+//! `06-Apr-87 14:01:51 PST`.
 
-use crate::time::DateTime;
+use crate::time::{DateTime, HostZone};
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -225,14 +225,36 @@ pub fn net_and_host(net: u32, host: [u8; 6]) -> String {
     format!("{}.{}", number(u64::from(net)), processor(host))
 }
 
-/// `6-Apr-87 14:01:51`.
-pub fn date(t: DateTime) -> String {
-    format!("{}-{}-{:02} {:02}:{:02}:{:02}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second)
+/// `06-Apr-87 8:01:51 PST`: Services 11.2's template for a date and time
+/// (`XFormatImpl` 31 with `<02>-<6>-<4> <8>:<9>:<10> <14>`).  Its manuals'
+/// screens, older, have no zone and no nought before the day.
+pub fn date(t: DateTime, zone: HostZone) -> String {
+    format!("{} {}", zoneless(t), zone.name())
 }
 
-/// A moment as [`date`] writes it, in the server's local time.
+/// The same without its zone, for a date that is a value to edit.
+pub fn zoneless(t: DateTime) -> String {
+    format!("{:02}-{}-{:02} {}:{:02}:{:02}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second)
+}
+
+/// A moment as [`date`] writes it, in the server's local time then.
 pub fn local_date(unix: i64) -> String {
-    date(DateTime::from_unix(unix + crate::time::host_utc_offset()))
+    let zone = HostZone::at(unix);
+    date(DateTime::from_unix(unix + zone.east), zone)
+}
+
+/// ` 6-Apr-87  8:01:51 PST`: a local date as Pilot writes it (`Time.Append`,
+/// `Format`'s full form), with blanks for the noughts.
+pub fn pilot_date(unix: i64) -> String {
+    let zone = HostZone::at(unix);
+    let t = DateTime::from_unix(unix + zone.east);
+    format!("{:>2}-{}-{:02} {:>2}:{:02}:{:02} {}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second, zone.name())
+}
+
+/// A moment's time of day alone, `8:01:51` (the template `<8>:<9>:<10>`).
+pub fn local_clock(unix: i64) -> String {
+    let t = DateTime::from_unix(unix + HostZone::at(unix).east);
+    format!("{}:{:02}:{:02}", t.hour, t.minute, t.second)
 }
 
 /// A line of the server log, as Show Server Log and drongo's own output
@@ -290,11 +312,12 @@ pub fn uptime(seconds: i64) -> String {
     format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
 }
 
-/// Show Time's line: the time, and its zone as an offset from GMT.
-pub fn show_time(t: DateTime, offset_seconds: i64) -> String {
-    let sign = if offset_seconds < 0 { '-' } else { '+' };
-    let m = offset_seconds.unsigned_abs() / 60;
-    format!("{}   (offset from GMT: {} {} hours {} minutes)", date(t), sign, m / 60, m % 60)
+/// Show Time's line: the time, and its zone's offset from GMT, daylight
+/// time left out.
+pub fn show_time(t: DateTime, zone: HostZone) -> String {
+    let sign = if zone.standard() < 0 { '-' } else { '+' };
+    let m = zone.standard().unsigned_abs() / 60;
+    format!("{}   (offset from GMT: {} {} hours {} minutes)", date(t, zone), sign, m / 60, m % 60)
 }
 
 #[cfg(test)]
@@ -364,9 +387,16 @@ mod tests {
     }
 
     #[test]
-    fn dates_are_day_month_year_and_show_time_gives_the_zone() {
-        let t = DateTime::new(1987, 4, 6, 14, 1, 51);
-        assert_eq!(date(t), "6-Apr-87 14:01:51");
-        assert_eq!(show_time(t, -8 * 3600), "6-Apr-87 14:01:51   (offset from GMT: - 8 hours 0 minutes)");
+    fn dates_have_their_zone_and_show_time_gives_its_offset_without_daylight_time() {
+        let t = DateTime::new(1987, 4, 6, 8, 1, 51);
+        let pacific = HostZone { east: -7 * 3600, daylight: true };
+        assert_eq!(date(t, HostZone::GMT), "06-Apr-87 8:01:51 GMT");
+        assert_eq!(show_time(t, pacific), "06-Apr-87 8:01:51 PDT   (offset from GMT: - 8 hours 0 minutes)");
+        for (minutes, daylight, name) in [(-300, false, "EST"), (-210, false, "NST"), (-150, true, "NDT"), (60, false, "+1"), (120, true, "+2"), (330, false, "+5:30"), (-180, false, "-3"), (60, true, "+1")] {
+            let zone = HostZone { east: minutes * 60, daylight };
+            assert_eq!(zone.name(), name);
+            let read = crate::xtime::parse(&date(t, zone), 0);
+            assert_eq!(read, Some(t.unix_seconds() - zone.east), "a date shown is a date an answer may have: {name}");
+        }
     }
 }
