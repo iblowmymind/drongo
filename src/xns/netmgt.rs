@@ -24,7 +24,7 @@
 //! - 18 (B.8): a STRING shown at the Executive; Drongo writes it to the
 //!   server log (Show Server Log).
 //! - 21-24 (E.2-E.5): the Executive sessions, the services and their
-//!   states, whether any service is in a state, and who is logged on at
+//!   states, whether a service of a kind runs, and who is logged on at
 //!   the Executive.  Services raises error 4 [1] when its Executive is not
 //!   loaded; a Drongo server's Executive always is, so only services put
 //!   on the network without a server (Dunnock's) raise it.
@@ -35,6 +35,8 @@
 
 use super::courier::{Outcome, Reader, Reject, Writer};
 use super::filing::tree::XEROX_EPOCH;
+use crate::catalog::Service;
+use crate::chs::property;
 
 pub const PROGRAM: u32 = 30;
 pub const VERSION: u16 = 0;
@@ -52,30 +54,70 @@ pub const NEXT_BOOT_FILES: u16 = 8;
 pub const CONSOLE_MESSAGE: u16 = 18;
 pub const EXECUTIVE_SESSIONS: u16 = 21;
 pub const SERVICES: u16 = 22;
-pub const ANY_SERVICE_IN_STATE: u16 = 23;
+pub const RUNS_KIND: u16 = 23;
 pub const LOGGED_ON_USER: u16 = 24;
 
 /// Services' error 4 with argument 1: the Executive is not loaded.
 pub const NO_EXECUTIVE: u16 = 4;
-/// The state procedure 22 gives a service no record is registered for
-/// (`NetMgtServiceSupportImpl`), read from Services' code.
+/// The kind procedure 22 gives a service that registered none.
 pub const UNREGISTERED: u16 = 32;
-/// The states Drongo gives a started and a stopped service.  Services'
-/// own state values are not read (services register them through
-/// NetMgtServiceSupport); these are Drongo's choice.
+/// The states of `ServerCmdsImpl`'s Show Status ("Started", "Starting",
+/// "Stopped", "Stopping"), one more on the wire (`NetMgtServiceImplE`
+/// entry 1).  Drongo's services start and stop at once.
 pub const STARTED: u16 = 1;
-pub const STOPPED: u16 = 2;
+pub const STOPPED: u16 = 3;
+
+/// What a service registers with `NetMgtServiceSupport`: its kind, and the
+/// Clearinghouse property its entries have (0: none).  Read from the
+/// services that are on the Services 11.2 floppies (and Adobe's on XDE
+/// 5.0's); the numbers of the others are not known.
+fn registered(s: Service) -> (u16, u32) {
+    match s {
+        Service::ServerMonitor => (35, 0),
+        Service::Clearinghouse => (46, property::CLEARINGHOUSE_SERVICE),
+        Service::ExternalCommunication => (47, property::EXTERNAL_COMMUNICATIONS_SERVICE),
+        Service::Mail => (50, property::MAIL_SERVICE),
+        Service::Adobe => (56, property::ADOBE_SERVICE),
+        Service::Librarian => (57, property::LIBRARIAN_SERVICE),
+        Service::File
+        | Service::Print
+        | Service::Boot
+        | Service::InternetworkRouting
+        | Service::Time
+        | Service::InteractiveTerminal
+        | Service::RemoteBatch
+        | Service::Gateway
+        | Service::CommunicationsMonitoring
+        | Service::Pup => (UNREGISTERED, 0),
+    }
+}
+
+/// An open Executive someone is logged on to: their fully qualified name,
+/// and whether they are enabled.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoggedOn {
+    pub name: String,
+    pub enabled: bool,
+}
+
+/// A service run here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listed {
+    pub service: Service,
+    /// The object it is registered as in the Clearinghouse.
+    pub name: String,
+    pub started: bool,
+}
 
 /// What procedures 18 and 21-24 read from the server: its Executive,
 /// its services and its log.
 pub trait Host: Send + Sync {
     /// Show `text` at the Executive.
     fn console(&self, text: &str);
-    /// The open Executives: who is logged on to each, a fully qualified
-    /// name.
-    fn executives(&self) -> Vec<Option<String>>;
-    /// The services run (loaded), with whether each is started.
-    fn services(&self) -> Vec<(&'static str, bool)>;
+    /// The open Executives: who is logged on to each.
+    fn executives(&self) -> Vec<Option<LoggedOn>>;
+    /// The services run (loaded).
+    fn services(&self) -> Vec<Listed>;
     /// Who is logged on at the server's Executive.
     fn logged_on(&self) -> Option<String>;
 }
@@ -192,43 +234,38 @@ fn name(w: &mut Writer, n: Option<&str>) {
 }
 
 /// Procedure 21 (`NetMgtSupport` entries 29 and 3): a SEQUENCE of
-/// [three words, Name], one per open Executive.  Services' three words
-/// come from `NSExecCImpl` 4, the first non-zero when someone is logged
-/// on; Drongo gives [1, 0, 0] then and [0, 0, 0] otherwise, and the
-/// user's Name only then.
+/// [BOOLEAN logged on, BOOLEAN enabled, CARDINAL privileges, Name], one
+/// per open Executive (`NSExecCImpl` entry 4; Enable sets the privileges
+/// to 1 and Disable to 0).
 fn sessions(host: &dyn Host) -> Vec<u8> {
     let list = host.executives();
     let mut w = Writer::default();
     w.word(list.len() as u16);
     for user in &list {
-        w.word(u16::from(user.is_some())).word(0).word(0);
-        name(&mut w, user.as_deref());
+        let enabled = user.as_ref().is_some_and(|u| u.enabled);
+        w.bool(user.is_some()).bool(enabled).word(u16::from(enabled));
+        name(&mut w, user.as_ref().map(|u| u.name.as_str()));
     }
     w.done()
 }
 
-/// Drongo's state for a service, see [`STARTED`].
-fn state(started: bool) -> u16 {
-    if started { STARTED } else { STOPPED }
-}
-
 /// Procedure 22 (`NetMgtSupport` entries 30 and 2): a SEQUENCE of
-/// [STRING name, STRING second text, CARDINAL state, LONG CARDINAL,
-/// LONG CARDINAL, CARDINAL, CARDINAL, STRING], one per service run.
-/// The second text and its word (w13) are what Services gives a service
-/// without one (empty, 0); the two LONGs, which come from a service's
-/// NetMgtServiceSupport record, are 0; the last STRING is always empty.
-/// The second LONG is not noted in Services' description, so it goes on
-/// the wire low word first.
-fn services(host: &dyn Host) -> Vec<u8> {
+/// [STRING object name, STRING acronym, CARDINAL kind, LONG CARDINAL
+/// Clearinghouse property, LONG CARDINAL when the service's program was
+/// made, BOOLEAN state known, CARDINAL state, STRING said of the state],
+/// one per service run.  The second LONG is not noted in Services'
+/// description, so it goes on the wire low word first; a service that
+/// registered no kind has none.
+fn services(host: &dyn Host, built: i64) -> Vec<u8> {
     let list = host.services();
     let mut w = Writer::default();
     w.word(list.len() as u16);
-    for (service, started) in &list {
-        let (first, second) = (0u32, 0u32);
-        w.string(service).string("").word(state(*started)).long(first);
-        w.word(second as u16).word((second >> 16) as u16);
-        w.word(0).word(0).string("");
+    for l in &list {
+        let (kind, property) = registered(l.service);
+        let made = if kind == UNREGISTERED { 0 } else { xerox_time(built) };
+        w.string(&l.name).string(l.service.acronym()).word(kind).long(property);
+        w.word(made as u16).word((made >> 16) as u16);
+        w.bool(true).word(if l.started { STARTED } else { STOPPED }).string("");
     }
     w.done()
 }
@@ -258,7 +295,7 @@ pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome 
             Some(_) => Outcome::Return(Writer::default().word(0).string("").word(0).long(0).long(0).bytes(&[0; 10]).done()),
             None => bad,
         },
-        // A null next ID and four boot files [STRING, CARDINAL, CARDINAL]
+        // A null next ID and four boot files [STRING, CARDINAL]
         // (hard microcode, soft microcode, germ, Pilot).  Diskless
         // Services names the boot files it was loaded from; Drongo was
         // loaded from none, so the strings are empty.
@@ -267,7 +304,7 @@ pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome 
                 let mut w = Writer::default();
                 w.bytes(&[0; 10]);
                 for _ in 0..4 {
-                    w.string("").word(0).word(0);
+                    w.string("").word(0);
                 }
                 Outcome::Return(w.done())
             }
@@ -284,13 +321,13 @@ pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome 
             }
             Err(_) => bad,
         },
-        EXECUTIVE_SESSIONS | SERVICES | ANY_SERVICE_IN_STATE | LOGGED_ON_USER => {
+        EXECUTIVE_SESSIONS | SERVICES | RUNS_KIND | LOGGED_ON_USER => {
             let Some(h) = cx.host else { return Outcome::Abort { error: NO_EXECUTIVE, args: Writer::default().word(1).done() } };
             match procedure {
                 EXECUTIVE_SESSIONS => Outcome::Return(sessions(h)),
-                SERVICES => Outcome::Return(services(h)),
-                ANY_SERVICE_IN_STATE => match Reader::new(args).word() {
-                    Ok(wanted) => Outcome::Return(Writer::default().bool(h.services().iter().any(|(_, started)| state(*started) == wanted)).done()),
+                SERVICES => Outcome::Return(services(h, build_time(cx.started))),
+                RUNS_KIND => match Reader::new(args).word() {
+                    Ok(wanted) => Outcome::Return(Writer::default().bool(h.services().iter().any(|l| matches!(registered(l.service), (kind, _) if kind == wanted && kind != UNREGISTERED))).done()),
                     Err(_) => bad,
                 },
                 _ => {

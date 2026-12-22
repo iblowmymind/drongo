@@ -1351,12 +1351,16 @@ impl crate::xns::netmgt::Host for NetMgt {
         }
     }
 
-    fn executives(&self) -> Vec<Option<String>> {
-        self.0.upgrade().map_or_else(Vec::new, |s| s.executives().iter().map(|e| e.user().map(|(u, _)| u.name)).collect())
+    fn executives(&self) -> Vec<Option<crate::xns::netmgt::LoggedOn>> {
+        let user = |e: &Arc<ExecInfo>| e.user().map(|(u, enabled)| crate::xns::netmgt::LoggedOn { name: u.name, enabled });
+        self.0.upgrade().map_or_else(Vec::new, |s| s.executives().iter().map(user).collect())
     }
 
-    fn services(&self) -> Vec<(&'static str, bool)> {
-        self.0.upgrade().map_or_else(Vec::new, |s| s.lock().run.iter().map(|(svc, run)| (svc.name(), *run == Run::Started)).collect())
+    fn services(&self) -> Vec<crate::xns::netmgt::Listed> {
+        let Some(s) = self.0.upgrade() else { return Vec::new() };
+        let name = s.name().split(':').next().unwrap_or_default().to_string();
+        let run = s.lock();
+        run.run.iter().map(|(service, run)| crate::xns::netmgt::Listed { service: *service, name: name.clone(), started: *run == Run::Started }).collect()
     }
 
     /// Services has one Executive at its console; Drongo's are local and

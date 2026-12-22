@@ -22,10 +22,10 @@
 //!   [6, 6], another procedure noSuchProcedureValue (2).
 //!
 //! Services fills the volume names from its Pilot volumes, which Drongo
-//! has none of: both are the server's own name. `loggedIn` is whether
-//! someone is logged on at the Executive and `userName` their name
-//! (`NSExecAImpl`); Drongo gives FALSE and an empty name, as a server
-//! nobody is logged on to does. The version is Services' herald version
+//! has none of: both are the server's own name, and their length word is
+//! always 40, the end being the first NUL. `userName` is who is logged on
+//! at the Executive, "object:domain:organization" (`NSExecAImpl` 46);
+//! `loggedIn` stays FALSE all the same, on a real server too. The version is Services' herald version
 //! (at most 6 characters); Drongo gives its own.
 
 use super::courier::{Reader, Writer};
@@ -48,6 +48,8 @@ const PILOT_INFO_REPLY: u16 = 3;
 const XDE_INFO: u16 = 4;
 const XDE_INFO_REPLY: u16 = 5;
 
+const NAME_BYTES: usize = 40;
+
 /// What a request is answered with.
 pub struct Info<'a> {
     pub host: [u8; 6],
@@ -57,6 +59,8 @@ pub struct Info<'a> {
     pub built: i64,
     pub name: &'a str,
     pub version: &'a str,
+    /// Who is logged on at the Executive, or nobody.
+    pub user: &'a str,
 }
 
 #[derive(Clone, Copy)]
@@ -73,6 +77,13 @@ fn fixed(w: &mut Writer, s: &str, max: usize) {
     let mut padded = b.clone();
     padded.resize(max, 0);
     w.word(b.len() as u16).bytes(&padded);
+}
+
+/// A volume name, which Services gives the full length whatever it is.
+fn volume_name(w: &mut Writer, s: &str) {
+    let mut b: Vec<u8> = s.bytes().take(NAME_BYTES).collect();
+    b.resize(NAME_BYTES, 0);
+    w.word(NAME_BYTES as u16).bytes(&b);
 }
 
 fn host(r: &mut Reader) -> Option<[u8; 6]> {
@@ -124,13 +135,13 @@ pub fn answer(pex: &[u8], info: &Info) -> Option<Vec<u8>> {
         PILOT_INFO => {
             w.word(RETURN).word(tid).word(PILOT_INFO_REPLY).word(48);
             w.long(xerox_time(info.now)).long(xerox_time(info.started)).long(xerox_time(info.built));
-            fixed(&mut w, info.name, 40);
-            fixed(&mut w, info.name, 40);
+            volume_name(&mut w, info.name);
+            volume_name(&mut w, info.name);
         }
         XDE_INFO => {
             w.word(RETURN).word(tid).word(XDE_INFO_REPLY).word(26).bool(false);
             fixed(&mut w, info.version, 6);
-            fixed(&mut w, "", 40);
+            fixed(&mut w, info.user, NAME_BYTES);
         }
         _ => return reject(w, Rejected::InvalidArguments),
     }
@@ -144,7 +155,7 @@ mod tests {
     const ME: [u8; 6] = [0, 0, 0xaa, 0, 8, 1];
 
     fn info() -> Info<'static> {
-        Info { host: ME, now: 1_000_000, started: 999_000, built: 900_000, name: "Svc", version: "Drongo" }
+        Info { host: ME, now: 1_000_000, started: 999_000, built: 900_000, name: "Svc", version: "Drongo", user: "Ann:Drongo:Xerox" }
     }
 
     fn call(version: u16, kind: u16, rest: &[u8]) -> Vec<u8> {
@@ -186,16 +197,17 @@ mod tests {
         assert_eq!(got[7..9], [PILOT_INFO_REPLY, 48]);
         let t = |i: usize| (u32::from(got[i]) << 16) | u32::from(got[i + 1]);
         assert_eq!([t(9), t(11), t(13)], [xerox_time(1_000_000), xerox_time(999_000), xerox_time(900_000)]);
-        assert_eq!(got[15], 3, "name length");
-        assert_eq!(got[36], 3, "second name after 20 words of bytes");
+        assert_eq!(got[15], 40, "always the full length");
+        assert_eq!(got[16..19], [0x5376, 0x6300, 0], "Svc, then NULs");
+        assert_eq!(got[36], 40, "second name after 20 words of bytes");
     }
 
     #[test]
-    fn xde_info_says_nobody_is_logged_on() {
+    fn xde_info_names_who_is_logged_on_at_the_executive_and_still_says_nobody_is() {
         let got = words(&answer(&call(VERSION, XDE_INFO, &[]), &info()).expect("answered"));
         assert_eq!(got.len(), 9 + 26);
         assert_eq!(got[7..11], [XDE_INFO_REPLY, 26, 0, 6]);
-        assert_eq!(got[14], 0, "no user name");
+        assert_eq!(got[14..16], [16, 0x416E], "Ann:Drongo:Xerox");
     }
 
     #[test]

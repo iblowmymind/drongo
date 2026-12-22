@@ -722,7 +722,8 @@ impl Xns {
             (idp::PEX, wsinfo::SOCKET) => {
                 let pr = &self.programs;
                 let now = super::store::now_unix() + pr.dir.clock_offset;
-                let info = wsinfo::Info { host: net.here.host, now, started: pr.started, built: netmgt::build_time(pr.started), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION") };
+                let user = self.programs.netmgt.as_ref().and_then(|h| h.logged_on()).unwrap_or_default();
+                let info = wsinfo::Info { host: net.here.host, now, started: pr.started, built: netmgt::build_time(pr.started), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION"), user: &user };
                 if let Some(body) = wsinfo::answer(p.data, &info) {
                     net.log("xns: workstation information answered".into());
                     net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));

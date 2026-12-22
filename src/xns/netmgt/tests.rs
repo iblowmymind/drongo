@@ -21,11 +21,11 @@ impl Host for Fake {
     fn console(&self, text: &str) {
         self.0.lock().unwrap().push(text.to_string());
     }
-    fn executives(&self) -> Vec<Option<String>> {
-        vec![None, Some("Ann:Drongo:Xerox".into())]
+    fn executives(&self) -> Vec<Option<LoggedOn>> {
+        vec![None, Some(LoggedOn { name: "Ann:Drongo:Xerox".into(), enabled: true })]
     }
-    fn services(&self) -> Vec<(&'static str, bool)> {
-        vec![("File Service", true), ("Mail Service", false)]
+    fn services(&self) -> Vec<Listed> {
+        [(Service::File, true), (Service::Mail, false)].map(|(service, started)| Listed { service, name: "Svc".into(), started }).to_vec()
     }
     fn logged_on(&self) -> Option<String> {
         Some("Ann:Drongo:Xerox".into())
@@ -142,7 +142,7 @@ fn procedure_18_shows_the_text_on_the_console() {
 
 #[test]
 fn procedures_21_to_24_raise_error_4_without_an_executive() {
-    for p in [EXECUTIVE_SESSIONS, SERVICES, ANY_SERVICE_IN_STATE, LOGGED_ON_USER] {
+    for p in [EXECUTIVE_SESSIONS, SERVICES, RUNS_KIND, LOGGED_ON_USER] {
         assert_eq!(call(&cx(0, &[]), VERSION, p, &[0, 1]), Outcome::Abort { error: 4, args: vec![0, 1] }, "procedure {p}");
     }
 }
@@ -155,35 +155,37 @@ fn procedure_21_lists_the_open_executives_with_who_is_logged_on() {
     assert_eq!(r.word().unwrap(), 2);
     let session = |r: &mut Reader| ((0..3).map(|_| r.word().unwrap()).collect::<Vec<_>>(), (0..3).map(|_| r.string().unwrap()).collect::<Vec<_>>());
     assert_eq!(session(&mut r), (vec![0, 0, 0], vec![String::new(), String::new(), String::new()]), "nobody logged on: an empty Name");
-    assert_eq!(session(&mut r), (vec![1, 0, 0], vec!["Xerox".to_string(), "Drongo".into(), "Ann".into()]), "a Name, organization first");
+    assert_eq!(session(&mut r), (vec![1, 1, 1], vec!["Xerox".to_string(), "Drongo".into(), "Ann".into()]), "a Name, organization first");
     assert!(r.rest().is_empty());
 }
 
+/// `NetMgtServiceImplE` entry 3 with what the Clearinghouse Service gives
+/// it (`ChSvcTop` entries 100, 92 and 82): its object's name, "CHS", 46 and
+/// 10021, when it was made, and Show Status's state.
 #[test]
-fn procedure_22_lists_the_services_run_with_their_states() {
+fn procedure_22_lists_the_services_run_by_name_acronym_kind_and_state() {
     let h = Fake::default();
     let r = returned(call(&with(&h), VERSION, SERVICES, &[]));
     let mut r = Reader::new(&r);
     assert_eq!(r.word().unwrap(), 2);
-    for (name, state) in [("File Service", STARTED), ("Mail Service", STOPPED)] {
-        assert_eq!(r.string().unwrap(), name);
-        assert_eq!(r.string().unwrap(), "", "no second text");
-        assert_eq!(r.word().unwrap(), state);
-        assert_eq!((r.long().unwrap(), r.long().unwrap(), r.word().unwrap(), r.word().unwrap()), (0, 0, 0, 0));
-        assert_eq!(r.string().unwrap(), "");
+    let made = xerox_time(build_time(0));
+    for (acronym, kind, property, made, state) in [("FS", UNREGISTERED, 0, 0, 1), ("MS", 50, 10004, made, 3)] {
+        assert_eq!((r.string().unwrap(), r.string().unwrap()), ("Svc".to_string(), acronym.to_string()));
+        assert_eq!((r.word().unwrap(), r.long().unwrap()), (kind, property));
+        assert_eq!((r.word().unwrap(), r.word().unwrap()), (made as u16, (made >> 16) as u16), "low word first");
+        assert_eq!((r.bool().unwrap(), r.word().unwrap(), r.string().unwrap()), (true, state, String::new()));
     }
     assert!(r.rest().is_empty());
-    assert_ne!(STARTED, UNREGISTERED);
 }
 
 #[test]
-fn procedure_23_says_whether_any_service_is_in_a_state() {
+fn procedure_23_says_whether_a_service_of_a_kind_runs() {
     let h = Fake::default();
-    let any = |state: u16| returned(call(&with(&h), VERSION, ANY_SERVICE_IN_STATE, &state.to_be_bytes()));
-    assert_eq!(any(STARTED), [0, 1]);
-    assert_eq!(any(STOPPED), [0, 1]);
-    assert_eq!(any(UNREGISTERED), [0, 0]);
-    assert_eq!(call(&with(&h), VERSION, ANY_SERVICE_IN_STATE, &[]), Outcome::Reject(Reject::InvalidArguments));
+    let runs = |kind: u16| returned(call(&with(&h), VERSION, RUNS_KIND, &kind.to_be_bytes()));
+    assert_eq!(runs(50), [0, 1], "the Mail Service, stopped or not");
+    assert_eq!(runs(46), [0, 0], "no Clearinghouse Service");
+    assert_eq!(runs(UNREGISTERED), [0, 0], "only what registered is looked at");
+    assert_eq!(call(&with(&h), VERSION, RUNS_KIND, &[]), Outcome::Reject(Reject::InvalidArguments));
 }
 
 #[test]
@@ -205,7 +207,7 @@ fn procedures_6_to_8_answer_as_a_diskless_server() {
     let mut r = Reader::new(&boot);
     assert_eq!((0..5).map(|_| r.word().unwrap()).collect::<Vec<_>>(), [0; 5], "a null next volume");
     for _ in 0..4 {
-        assert_eq!((r.string().unwrap(), r.word().unwrap(), r.word().unwrap()), (String::new(), 0, 0));
+        assert_eq!((r.string().unwrap(), r.word().unwrap()), (String::new(), 0));
     }
     assert!(r.rest().is_empty());
     for p in [NEXT_DRIVE, NEXT_VOLUME, NEXT_BOOT_FILES] {
@@ -269,17 +271,16 @@ fn a_servers_executives_services_and_log_answer_network_management() {
     let mut r = Reader::new(&r);
     let mut listed = Vec::new();
     for _ in 0..r.word().unwrap() {
-        let (name, _, state) = (r.string().unwrap(), r.string().unwrap(), r.word().unwrap());
-        let _ = (r.long(), r.long(), r.word(), r.word(), r.string());
-        listed.push((name, state));
+        let (name, acronym) = (r.string().unwrap(), r.string().unwrap());
+        let _ = (r.word(), r.long(), r.long(), r.word());
+        let state = r.word().unwrap();
+        r.string().unwrap();
+        listed.push((name, acronym, state));
     }
-    let run: Vec<(String, u16)> = a.contexts().into_iter().map(|s| (s.name().to_string(), if a.state(s) == Some(crate::server::Run::Started) { STARTED } else { STOPPED })).collect();
+    let object = a.name().split(':').next().unwrap().to_string();
+    let run: Vec<(String, String, u16)> = a.contexts().into_iter().map(|s| (object.clone(), s.acronym().to_string(), if a.state(s) == Some(crate::server::Run::Started) { STARTED } else { STOPPED })).collect();
     assert!(!run.is_empty(), "the test server runs services");
     assert_eq!(listed, run);
-    let first = a.contexts()[0];
-    a.stop_service(first).unwrap();
-    let any_stopped = returned(through_services_with(&a.services_now(), ANY_SERVICE_IN_STATE, STOPPED.to_be_bytes().to_vec()));
-    assert_eq!(any_stopped, [0, 1], "{} stopped", first.name());
 
     assert_eq!(through_services_with(&services, CONSOLE_MESSAGE, Writer::default().string("Shutting down at noon").done()), Outcome::Return(Vec::new()));
     let logged: Vec<(String, String)> = {
