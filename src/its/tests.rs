@@ -80,6 +80,14 @@ fn backspace_and_ctrl_w_echo_what_they_take_back_as_a_teletype_does() {
 }
 
 #[test]
+fn the_list_of_commands_breaks_between_words_at_the_terminal_width() {
+    let srv = server("list");
+    let out = run(&srv, "?\rquit\r");
+    let list: Vec<&str> = out.lines().skip_while(|l| !l.starts_with("Possible commands are:")).take(2).collect();
+    assert_eq!(list, ["Possible commands are: help, logon, quit, set height, set width, set padding,", "set terminal, set flow control."], "{out}");
+}
+
+#[test]
 fn a_logon_shows_new_mail_and_a_message_is_sent_read_and_deleted_at_logoff() {
     let srv = server("mail");
     let out = run(&srv, "logon\rJohn Smith\rsecret\rcreate message\rAnn Admin\r\rLunch\rAt noon?\x1b\r\r\rquit\r");

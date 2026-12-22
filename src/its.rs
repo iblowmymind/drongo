@@ -452,7 +452,7 @@ impl<'a> Its<'a> {
             Parsed::One(c) => c,
             Parsed::None if line.trim().is_empty() => return Ok(false),
             Parsed::None => {
-                self.say(&format!("Possible commands are: {}.", available.join(", ")))?;
+                self.possible(&available)?;
                 return Ok(false);
             }
             Parsed::Ambiguous(v) => {
@@ -517,6 +517,12 @@ impl<'a> Its<'a> {
         Ok(())
     }
 
+    /// The commands open now, broken between words at the terminal width.
+    fn possible(&mut self, available: &[&str]) -> Result<(), Stop> {
+        let list = mail::wrap(&format!("Possible commands are: {}.", available.join(", ")), self.profile.number("width", 79));
+        self.say(&list.join("\n"))
+    }
+
     /// The command line: `?` lists the commands open now.
     fn read_command(&mut self) -> Result<String, Stop> {
         loop {
@@ -524,7 +530,7 @@ impl<'a> Its<'a> {
             let (line, ended) = self.edit_line("", Echo::Plain, true)?;
             if ended == Ended::Question {
                 let available = self.available();
-                self.say(&format!("Possible commands are: {}.", available.join(", ")))?;
+                self.possible(&available)?;
                 continue;
             }
             return Ok(line);
