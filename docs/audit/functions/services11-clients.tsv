@@ -1,50 +1,50 @@
 # function	copies	status	note
-TomPImpl.0	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.32	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.33	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.34	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.35	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.30	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.37	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.36	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.15	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.10	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.9	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.12	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.6	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.14	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.26	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.8	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.28	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.27	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.29	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.20	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.41	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.17	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.11	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.1	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.24	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.25	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.16	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.19	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.18	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.40	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.21	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.22	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.23	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.4	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.13	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.3	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.42	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.2	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.7	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.5	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.38	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.31	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TomPImpl.39	ServicesBaseConfig	todo	module read: program 35 decoded; not served (no client)
-TimerTomP.0	ServicesBaseConfig	todo	module read: the one TomP object, "Timer"
-TimerTomP.1	ServicesBaseConfig	todo	module read: the one TomP object, "Timer"
-TimerTomP.2	ServicesBaseConfig	todo	module read: the one TomP object, "Timer"
+TomPImpl.0	ServicesBaseConfig	differs	Exports Courier program 35 version 2 with five procedures, sessions timed at 60 s; program 35 is not served (COVERAGE)
+TomPImpl.32	ServicesBaseConfig	differs	Registers a measurement object by name, once; program 35 is not served (COVERAGE)
+TomPImpl.33	ServicesBaseConfig	differs	Takes an object out of the list by name; program 35 is not served (COVERAGE)
+TomPImpl.34	ServicesBaseConfig	differs	Client: lists objects here or at another machine; program 35 is not served (COVERAGE)
+TomPImpl.35	ServicesBaseConfig	differs	Client: lists the counters of an object, here or elsewhere; program 35 is not served (COVERAGE)
+TomPImpl.30	ServicesBaseConfig	differs	Client: opens a session on some counters, here or elsewhere; program 35 is not served (COVERAGE)
+TomPImpl.37	ServicesBaseConfig	differs	Client: reads a session's values, here or elsewhere; program 35 is not served (COVERAGE)
+TomPImpl.36	ServicesBaseConfig	differs	Client: ends a session, here or elsewhere; program 35 is not served (COVERAGE)
+TomPImpl.15	ServicesBaseConfig	differs	The names of the registered objects; program 35 is not served (COVERAGE)
+TomPImpl.10	ServicesBaseConfig	differs	The counters of an object by name, with <ALL> first; program 35 is not served (COVERAGE)
+TomPImpl.9	ServicesBaseConfig	differs	Opens a session: finds each counter and gathers each object's reader once; program 35 is not served (COVERAGE)
+TomPImpl.12	ServicesBaseConfig	differs	Calls each gathered reader so the values are fresh; program 35 is not served (COVERAGE)
+TomPImpl.6	ServicesBaseConfig	differs	Frees a local session; program 35 is not served (COVERAGE)
+TomPImpl.14	ServicesBaseConfig	differs	Finds an object by name, error 3 when there is none; program 35 is not served (COVERAGE)
+TomPImpl.26	ServicesBaseConfig	differs	Finds a counter in an object by name, error 6 when there is none; program 35 is not served (COVERAGE)
+TomPImpl.8	ServicesBaseConfig	differs	Frees a list of names; program 35 is not served (COVERAGE)
+TomPImpl.28	ServicesBaseConfig	differs	Calls procedure 0 on another machine; program 35 is not served (COVERAGE)
+TomPImpl.27	ServicesBaseConfig	differs	Calls procedure 1 on another machine with the object's name; program 35 is not served (COVERAGE)
+TomPImpl.29	ServicesBaseConfig	differs	Calls procedure 2 on another machine with the counters wanted; program 35 is not served (COVERAGE)
+TomPImpl.20	ServicesBaseConfig	differs	Calls procedure 3 on another machine and stores the values; program 35 is not served (COVERAGE)
+TomPImpl.41	ServicesBaseConfig	differs	Describes the values 3 answers with, two words each; program 35 is not served (COVERAGE)
+TomPImpl.17	ServicesBaseConfig	differs	Calls procedure 4 on another machine, unless it is gone, and frees the session; program 35 is not served (COVERAGE)
+TomPImpl.11	ServicesBaseConfig	differs	Frees the names an answer held; program 35 is not served (COVERAGE)
+TomPImpl.1	ServicesBaseConfig	differs	One Courier call of program 35 version 2; program 35 is not served (COVERAGE)
+TomPImpl.24	ServicesBaseConfig	differs	Dispatcher: procedures 0 to 4, any other refused as unknown; program 35 is not served (COVERAGE)
+TomPImpl.25	ServicesBaseConfig	differs	Serves 0, the objects' names; program 35 is not served (COVERAGE)
+TomPImpl.16	ServicesBaseConfig	differs	Serves 1, the counters of the object named; program 35 is not served (COVERAGE)
+TomPImpl.19	ServicesBaseConfig	differs	Serves 2, opens the one session for the caller; program 35 is not served (COVERAGE)
+TomPImpl.18	ServicesBaseConfig	differs	Serves 3, only to the machine and handle that opened the session, else error 8; program 35 is not served (COVERAGE)
+TomPImpl.40	ServicesBaseConfig	differs	Describes the values the server sends for 3; program 35 is not served (COVERAGE)
+TomPImpl.21	ServicesBaseConfig	differs	Serves 4, ends the session for the machine that opened it; program 35 is not served (COVERAGE)
+TomPImpl.22	ServicesBaseConfig	differs	Keeps the session with its caller's address; only one at a time, else error 7; program 35 is not served (COVERAGE)
+TomPImpl.23	ServicesBaseConfig	differs	Ends a session nobody has read from for 60 s; program 35 is not served (COVERAGE)
+TomPImpl.4	ServicesBaseConfig	differs	Describes a session handle, two words; program 35 is not served (COVERAGE)
+TomPImpl.13	ServicesBaseConfig	differs	Describes the arguments of an error, a list of words; program 35 is not served (COVERAGE)
+TomPImpl.3	ServicesBaseConfig	differs	Describes the counters wanted, a list of pairs of names; program 35 is not served (COVERAGE)
+TomPImpl.42	ServicesBaseConfig	differs	Describes one such pair, object and counter; program 35 is not served (COVERAGE)
+TomPImpl.2	ServicesBaseConfig	differs	Describes a list of names; program 35 is not served (COVERAGE)
+TomPImpl.7	ServicesBaseConfig	differs	Describes one name; program 35 is not served (COVERAGE)
+TomPImpl.5	ServicesBaseConfig	differs	Describes an error that carries two names; program 35 is not served (COVERAGE)
+TomPImpl.38	ServicesBaseConfig	differs	Makes the Courier handle to another machine; program 35 is not served (COVERAGE)
+TomPImpl.31	ServicesBaseConfig	differs	Drops that handle; program 35 is not served (COVERAGE)
+TomPImpl.39	ServicesBaseConfig	differs	Whether a session is with a given machine; its catch code turns Courier errors into the module's own; program 35 is not served (COVERAGE)
+TimerTomP.0	ServicesBaseConfig	differs	Offers a measurement object "Timer" in milliseconds on the network; Drongo serves no program 35 (COVERAGE)
+TimerTomP.1	ServicesBaseConfig	differs	The clock now in milliseconds, as the one counter; no program 35
+TimerTomP.2	ServicesBaseConfig	differs	Describes the counter by its name and unit; no program 35
 NSFilingControlAImpl.16	ServicesBaseConfig	glue	Gives a buffer back to the pool, or unmaps one that was extra
 NSFilingControlAImpl.28	ServicesBaseConfig	glue	Copies words, from the end when they overlap
 NSFilingControlAImpl.32	ServicesBaseConfig	differs	The default session for calls that give none. As entry 31
@@ -1241,268 +1241,268 @@ CredsCacheServerImpl.11	ServicesBaseConfig	differs	Counts how long an entry live
 CredsCacheServerImpl.13	ServicesBaseConfig	differs	Running mean of entries' lives; statistics only
 CredsCacheServerImpl.0	ServicesBaseConfig	differs	Module start: a cache of 20 callers and its statistics; SDS 14's services run without one, and check_credentials opens the credentials each time
 CredsCacheServerImpl.7	ServicesBaseConfig	differs	Installs the cache in place of the empty one; SDS 14 has only the empty one
-LKAMImpl.2	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.3	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.14	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.21	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.12	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.11	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.1	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.6	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.5	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.7	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.10	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.27	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.8	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.26	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.20	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.28	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.24	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.22	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.17	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.18	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.19	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.30	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.9	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.29	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.23	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.0	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.16	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.4	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.15	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.25	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
-LKAMImpl.13	ServicesBaseConfig	todo	module n/a: keyed access method (name hash, key pages)
+LKAMImpl.2	ServicesBaseConfig	differs	Next block of the chain, held for reading; the credentials cache's own memory; memory of the credentials cache, which Drongo does not have
+LKAMImpl.3	ServicesBaseConfig	differs	Takes a block out of the chain; memory of the credentials cache, which Drongo does not have
+LKAMImpl.14	ServicesBaseConfig	differs	Waits until a writer is gone, then holds a block for reading; memory of the credentials cache, which Drongo does not have
+LKAMImpl.21	ServicesBaseConfig	differs	Lets a reader's hold go; memory of the credentials cache, which Drongo does not have
+LKAMImpl.12	ServicesBaseConfig	differs	Waits until readers are gone, or fails at once, to hold a block for writing; memory of the credentials cache, which Drongo does not have
+LKAMImpl.11	ServicesBaseConfig	differs	Lets a writer's hold go; memory of the credentials cache, which Drongo does not have
+LKAMImpl.1	ServicesBaseConfig	differs	Counts holds on a block up or down; memory of the credentials cache, which Drongo does not have
+LKAMImpl.6	ServicesBaseConfig	differs	Adds a block of virtual memory to the chain, unless it is closing; memory of the credentials cache, which Drongo does not have
+LKAMImpl.5	ServicesBaseConfig	differs	Maps five pages for a block; memory of the credentials cache, which Drongo does not have
+LKAMImpl.7	ServicesBaseConfig	differs	Unmaps a block; memory of the credentials cache, which Drongo does not have
+LKAMImpl.10	ServicesBaseConfig	differs	Takes the spare block or maps one; memory of the credentials cache, which Drongo does not have
+LKAMImpl.27	ServicesBaseConfig	differs	Takes the spare block under the lock; memory of the credentials cache, which Drongo does not have
+LKAMImpl.8	ServicesBaseConfig	differs	Keeps a block as the spare one, or unmaps it; memory of the credentials cache, which Drongo does not have
+LKAMImpl.26	ServicesBaseConfig	differs	Keeps the spare block if there is none; memory of the credentials cache, which Drongo does not have
+LKAMImpl.20	ServicesBaseConfig	differs	Adds an entry, in the first block with room, else a new one; memory of the credentials cache, which Drongo does not have
+LKAMImpl.28	ServicesBaseConfig	differs	Puts an entry in a block and reuses the place of one deleted; memory of the credentials cache, which Drongo does not have
+LKAMImpl.24	ServicesBaseConfig	differs	Removes an entry under the lock, and the block with it when that was its last; memory of the credentials cache, which Drongo does not have
+LKAMImpl.22	ServicesBaseConfig	differs	Appends an entry to a chain meant to be read in order; memory of the credentials cache, which Drongo does not have
+LKAMImpl.17	ServicesBaseConfig	differs	Takes the oldest entry of such a chain; memory of the credentials cache, which Drongo does not have
+LKAMImpl.18	ServicesBaseConfig	differs	Walks the entries, a block at a time, for the caller to match by key; memory of the credentials cache, which Drongo does not have
+LKAMImpl.19	ServicesBaseConfig	differs	Key of a name: the length of each part and a set of its letters, so that most names differ early; memory of the credentials cache, which Drongo does not have
+LKAMImpl.30	ServicesBaseConfig	differs	One letter of the object part for 19, without case; memory of the credentials cache, which Drongo does not have
+LKAMImpl.9	ServicesBaseConfig	differs	First letter of the organization or domain for 19; memory of the credentials cache, which Drongo does not have
+LKAMImpl.29	ServicesBaseConfig	differs	Notes that letter for 9; memory of the credentials cache, which Drongo does not have
+LKAMImpl.23	ServicesBaseConfig	differs	Copies a string without case, for comparing; memory of the credentials cache, which Drongo does not have
+LKAMImpl.0	ServicesBaseConfig	glue	Module start: one spare block kept, a lock
+LKAMImpl.16	ServicesBaseConfig	differs	Makes a chain with its lock; memory of the credentials cache, which Drongo does not have
+LKAMImpl.4	ServicesBaseConfig	differs	Sets a chain's lock and its waits; memory of the credentials cache, which Drongo does not have
+LKAMImpl.15	ServicesBaseConfig	differs	Closes a chain and unmaps each block; memory of the credentials cache, which Drongo does not have
+LKAMImpl.25	ServicesBaseConfig	differs	Marks a chain closing and waits for the others to leave; memory of the credentials cache, which Drongo does not have
+LKAMImpl.13	ServicesBaseConfig	differs	Gives 126, the entries a block holds; memory of the credentials cache, which Drongo does not have
 CHStatsHot.1	ServicesBaseConfig	differs	Counts an event if a table is installed; Drongo counts calls in dir.counters
 CHStatsHot.2	ServicesBaseConfig	differs	Adds to a count if a table is installed; as entry 1
 CHStatsHot.3	ServicesBaseConfig	differs	Reads a count, 0 without a table; dir.counters is read by the Executive
 CHStatsHot.0	ServicesBaseConfig	glue	Module start: no statistics table
-NSAddrImpl.5	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.1	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.9	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.4	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.7	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.10	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.11	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.2	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.8	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.3	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.6	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-NSAddrImpl.0	ServicesBaseConfig	todo	module n/a: network address formatting helpers
-CHNameToAddrMapper.19	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.13	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.18	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.42	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.12	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.3	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.31	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.9	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.26	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.29	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.22	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.5	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.37	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.38	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.4	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.1	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.2	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.27	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.7	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.39	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.48	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.32	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.11	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.24	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.8	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.17	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.23	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.16	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.49	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.30	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.44	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.52	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.40	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.41	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.10	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.21	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.34	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.35	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.36	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.33	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.6	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.43	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.50	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.45	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.46	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.28	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.47	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.15	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.25	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.14	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.51	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.20	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-CHNameToAddrMapper.0	ServicesBaseConfig	todo	module read: finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
-StubImpl.6	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.3	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.15	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.13	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.12	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.9	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.10	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.7	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.5	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.11	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.4	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.27	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.2	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.28	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.29	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.30	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.31	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.32	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.23	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.1	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.18	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.8	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.20	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.21	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.22	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.25	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.17	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.26	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.24	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.16	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.14	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.0	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-StubImpl.19	ServicesBaseConfig	todo	module read: Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
-CHStubImpl2.2	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.3	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.9	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.10	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.18	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.19	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.4	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.8	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.14	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.15	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.16	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.17	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.21	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.23	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.25	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.27	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.39	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.30	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.28	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.22	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.24	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.26	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.29	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.31	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.38	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.5	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.6	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.7	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.11	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.12	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.13	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.32	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.33	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.34	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.35	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.36	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.37	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.1	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.20	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHStubImpl2.0	ServicesBaseConfig	todo	module read: Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
-CHMUXer.5	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.15	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.16	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.3	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.18	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.19	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.10	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.1	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.2	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.20	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.21	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.14	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.6	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.7	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.23	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.8	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.22	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.17	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.4	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.13	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.9	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.11	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.12	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.24	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHMUXer.0	ServicesBaseConfig	todo	module read: runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
-CHStreamer.4	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.7	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.11	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.16	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.5	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.2	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.1	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.3	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.6	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.10	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.15	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.8	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.13	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.12	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.17	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.14	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.9	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHStreamer.0	ServicesBaseConfig	todo	module n/a: stream plumbing for list results
-CHSorter.11	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.14	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.7	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.2	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.21	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.22	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.23	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.4	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.18	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.15	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.9	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.5	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.8	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.6	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.1	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.3	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.25	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.17	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.16	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.13	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.27	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.19	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.24	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.10	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.12	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.20	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.26	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.29	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.30	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.28	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHSorter.0	ServicesBaseConfig	todo	module read: orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
-CHClientUtilities.5	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.6	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.2	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.1	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.3	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.8	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.7	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.4	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHClientUtilities.0	ServicesBaseConfig	todo	module read: Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
-CHCommonLookupsImpl.1	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
-CHCommonLookupsImpl.5	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
-CHCommonLookupsImpl.3	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
-CHCommonLookupsImpl.4	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
-CHCommonLookupsImpl.2	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
-CHCommonLookupsImpl.0	ServicesBaseConfig	todo	module read: lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
+NSAddrImpl.5	ServicesBaseConfig	match	Nearer of two addresses: this host, then this network, then fewer routers; locate() orders by ring, and any address that answers will do
+NSAddrImpl.1	ServicesBaseConfig	match	An address list: at most 40 of six words; read_addresses takes up to 64 and so all of these
+NSAddrImpl.9	ServicesBaseConfig	match	Reads an address list item, refusing what does not parse; read_addresses keeps the whole addresses there are
+NSAddrImpl.4	ServicesBaseConfig	glue	Frees an address list
+NSAddrImpl.7	ServicesBaseConfig	match	The nearest of a list's addresses; walk() tries them in the order listed until one answers
+NSAddrImpl.10	ServicesBaseConfig	differs	Whether one address list holds the other, either way round; Drongo compares single addresses only
+NSAddrImpl.11	ServicesBaseConfig	differs	Whether every address of one list is in the other, sockets and networks counted if asked; no caller in Drongo
+NSAddrImpl.2	ServicesBaseConfig	match	This machine's addresses, one for each network it is on; a Drongo server is on one, address_item(courier_address())
+NSAddrImpl.8	ServicesBaseConfig	glue	Frees such an item
+NSAddrImpl.3	ServicesBaseConfig	match	Writes a list as an item; xns::address_item
+NSAddrImpl.6	ServicesBaseConfig	glue	Waits until the network number is known and then sets the addresses
+NSAddrImpl.0	ServicesBaseConfig	glue	Module start: finds this machine's addresses
+CHNameToAddrMapper.19	ServicesBaseConfig	differs	The closest Clearinghouse, chosen again when it is not known; Drongo asks the network each time, in find_clearinghouses
+CHNameToAddrMapper.13	ServicesBaseConfig	differs	An address for a domain not in the cache: one of the organization's servers when only that is known, else the closest; locate() begins with the nearest ring for every name
+CHNameToAddrMapper.18	ServicesBaseConfig	differs	The closest server of any domain in the organization; Drongo learns which server has a domain from its hint alone
+CHNameToAddrMapper.42	ServicesBaseConfig	differs	Compares one domain's server with the best so far, within 18; no table of domains to walk
+CHNameToAddrMapper.12	ServicesBaseConfig	differs	The cached address for organization and domain, else 13; locate() keeps none
+CHNameToAddrMapper.3	ServicesBaseConfig	differs	Moves a server that is up to the head of a domain's list; walk() keeps its order within one question only
+CHNameToAddrMapper.31	ServicesBaseConfig	differs	12 under the monitor; Drongo's locate() has nothing shared to lock
+CHNameToAddrMapper.9	ServicesBaseConfig	differs	Takes an address out of a domain's list, unless it was marked down less than 600 s ago; no such list
+CHNameToAddrMapper.26	ServicesBaseConfig	differs	Whether a domain was found unavailable in the last 300 s, so as not to ask again; Drongo asks again each time
+CHNameToAddrMapper.29	ServicesBaseConfig	differs	Whether the cache is being filled; no cache
+CHNameToAddrMapper.22	ServicesBaseConfig	differs	13 under the monitor, for a pattern in the organization; the rings again in locate()
+CHNameToAddrMapper.5	ServicesBaseConfig	differs	Picks the closest server again by going over all domains; find_clearinghouses takes those that answered first
+CHNameToAddrMapper.37	ServicesBaseConfig	differs	Goes over one organization's domains for 5; no table
+CHNameToAddrMapper.38	ServicesBaseConfig	differs	Takes a domain's server if it is closer than the closest yet; NSAddrImpl.5 is what decides, and Drongo orders by ring
+CHNameToAddrMapper.4	ServicesBaseConfig	differs	Adds a server to a domain's list, the nearer ones first; walk() puts hinted servers at the front instead
+CHNameToAddrMapper.1	ServicesBaseConfig	differs	Finds or makes a domain's entry under its organization; no table
+CHNameToAddrMapper.2	ServicesBaseConfig	differs	Finds or makes an organization's entry, always with one for its * domain; no table
+CHNameToAddrMapper.27	ServicesBaseConfig	differs	Drops a server that gave no answer; walk() only passes it by for this question
+CHNameToAddrMapper.7	ServicesBaseConfig	differs	Drops a host from every list, and the closest one if it is that host; no lists to clear
+CHNameToAddrMapper.39	ServicesBaseConfig	differs	Takes one host out of one list, for 7; no lists
+CHNameToAddrMapper.48	ServicesBaseConfig	differs	Goes over an organization's domains for 7; no lists
+CHNameToAddrMapper.32	ServicesBaseConfig	differs	Hands each domain's list to 39; no lists
+CHNameToAddrMapper.11	ServicesBaseConfig	differs	Marks an address down with the time; Drongo tries it again at the next question
+CHNameToAddrMapper.24	ServicesBaseConfig	differs	A busy server is left alone for 1800 s; Drongo passes to another at once and may ask the busy one next time
+CHNameToAddrMapper.8	ServicesBaseConfig	differs	Finds a host in a domain's list; walk() looks through those asked already with contains
+CHNameToAddrMapper.17	ServicesBaseConfig	differs	Lets a server marked down be tried again after 300 s; Drongo keeps no such marks
+CHNameToAddrMapper.23	ServicesBaseConfig	differs	After a failure picks another server for the domain, or the closest; walk() goes on to the next address
+CHNameToAddrMapper.16	ServicesBaseConfig	match	Asks procedure 0 in one packet at port 20 and tries the other version once; ring() with NEW, then OLD
+CHNameToAddrMapper.49	ServicesBaseConfig	match	Takes the reply if it is a return with an address list, and notes a server; ring() checks the same reply kind and reads the list
+CHNameToAddrMapper.30	ServicesBaseConfig	match	Follows a hint: reads the hinted name's members and their addresses from the server that gave it, then asks those; Remote::elsewhere, tested by a_question_follows_a_clearinghouse_that_names_the_ones_that_keep_the_domain
+CHNameToAddrMapper.44	ServicesBaseConfig	differs	Makes room in the table for the hint's domain before following it; no table
+CHNameToAddrMapper.52	ServicesBaseConfig	differs	The closest server, for a hint that came from nobody known; Remote::elsewhere always asks the server that gave the hint
+CHNameToAddrMapper.40	ServicesBaseConfig	match	For each member of the hint, asks its address list (property 4) and keeps its best address; Remote::elsewhere keeps all its addresses, best not chosen
+CHNameToAddrMapper.41	ServicesBaseConfig	differs	Notes a hinted server under the domain in the table and says whether it is up; walk() finds out by asking it
+CHNameToAddrMapper.10	ServicesBaseConfig	glue	Frees a list of addresses
+CHNameToAddrMapper.21	ServicesBaseConfig	differs	Lists the domains the client has met, for its own user interface; Drongo's Remote.domains_served asks one server
+CHNameToAddrMapper.34	ServicesBaseConfig	differs	Copies the domains met to a sorted list under the monitor; no table
+CHNameToAddrMapper.35	ServicesBaseConfig	differs	Goes over one organization of 34, not the * one; no table
+CHNameToAddrMapper.36	ServicesBaseConfig	differs	Adds one domain of 35 to the list; no table
+CHNameToAddrMapper.33	ServicesBaseConfig	differs	Starts a refill of the table when a listing found nothing; no table
+CHNameToAddrMapper.6	ServicesBaseConfig	differs	Fills the table again: a ring, then each server's domains; Drongo does it for each question
+CHNameToAddrMapper.43	ServicesBaseConfig	differs	Lets one process at a time refill; nothing to refill
+CHNameToAddrMapper.50	ServicesBaseConfig	differs	Waits for hint followers to finish and empties the table; no table
+CHNameToAddrMapper.45	ServicesBaseConfig	differs	Notes a domain a server says it serves; Drongo relies on hints instead of a list of what each serves
+CHNameToAddrMapper.46	ServicesBaseConfig	match	Rings of 3 and then 6 routers away; RINGS in client/clearinghouse.rs
+CHNameToAddrMapper.28	ServicesBaseConfig	differs	A Clearinghouse in the same machine is entered as the closest; Drongo looks in its own Directory first and then calls locate()
+CHNameToAddrMapper.47	ServicesBaseConfig	differs	Enters each domain the local server has; Directory.db answers those without a table
+CHNameToAddrMapper.15	ServicesBaseConfig	match	A ring of broadcasts asked in the current version; ring(ep, nets, NEW)
+CHNameToAddrMapper.25	ServicesBaseConfig	match	A ring asked for a caller outside the module, with the first version named; ring takes the version too
+CHNameToAddrMapper.14	ServicesBaseConfig	match	Broadcasts procedure 0 to the networks as far as the ring goes, then tries the other version if refused; find_clearinghouses asks the old version last
+CHNameToAddrMapper.51	ServicesBaseConfig	match	Each answer's best address joins the list if its host is not there yet; ring() adds each address not found yet
+CHNameToAddrMapper.20	ServicesBaseConfig	differs	Notes a domain nobody could be found for, with the time; not kept
+CHNameToAddrMapper.0	ServicesBaseConfig	glue	Module start: empty cache, then a background process fills it
+StubImpl.6	ServicesBaseConfig	match	Copies the three parts of a name; Name's Clone
+StubImpl.3	ServicesBaseConfig	match	A part must fit its length and, where no pattern is allowed, hold no *; chs checks the same before it changes anything
+StubImpl.15	ServicesBaseConfig	match	Parts of 20, 20 and 40 bytes, else problems 11, 12 and 13 (illegal organization, domain, object); chs::ArgumentProblem gives these numbers
+StubImpl.13	ServicesBaseConfig	glue	Moves string pointers of a name between base registers
+StubImpl.12	ServicesBaseConfig	differs	A local server hands in its dispatcher for such calls; Drongo's Server owns the Directory
+StubImpl.9	ServicesBaseConfig	match	Wrong server: follow its hint; busy: another server; no such address: forget it; walk() follows hints first and passes on to the next server, and keeps no addresses to forget
+StubImpl.10	ServicesBaseConfig	differs	Tries once more with new credentials after errors 61 to 64, and marks a busy server; Drongo sends simple credentials, which do not go stale, and asks the next server
+StubImpl.7	ServicesBaseConfig	match	The addresses for a name's domain, or any Clearinghouse for a pattern; locate() asks those found on the rings and follows their hints
+StubImpl.5	ServicesBaseConfig	differs	Copies a call to a Clearinghouse on the same machine without the network; Drongo's own services call chs::Database directly
+StubImpl.11	ServicesBaseConfig	match	One call: at the address given, or at each address found until one answers; Remote::open for one, ask_others for a search
+StubImpl.4	ServicesBaseConfig	match	Sends a call in one packet when the procedure allows it and falls back to a stream; ring() sends procedure 0 so, everything else goes by stream, which every server takes
+StubImpl.27	ServicesBaseConfig	match	Tells a timeout from an answer in the single-packet way; Endpoint::exchange gives only the answers
+StubImpl.2	ServicesBaseConfig	match	The Courier call itself, with the version the server speaks; Remote.ask through in_a_version_spoken
+StubImpl.28	ServicesBaseConfig	match	Sorts Courier's failures: no such version turns to the old one; in_a_version_spoken does it once and remembers
+StubImpl.29	ServicesBaseConfig	match	A rejected call other than a version is an error of the call; Remote.call gives Protocol("call rejected")
+StubImpl.30	ServicesBaseConfig	match	A connection that cannot be made passes on to another server; walk() hands the error to its caller and goes on
+StubImpl.31	ServicesBaseConfig	match	Reads a server's error by its number and keeps a wrong server's hint; Remote.note
+StubImpl.32	ServicesBaseConfig	glue	Ends the conversation when the caller's process is aborted
+StubImpl.23	ServicesBaseConfig	differs	Bulk data waits 75 s, or 300 s for a long list; Drongo's stream has one time limit for every call
+StubImpl.1	ServicesBaseConfig	match	A call to one address only, no search; Remote::open and Remote.ask
+StubImpl.18	ServicesBaseConfig	match	Asks a server at a given address if it is there; Remote::open says so by its result
+StubImpl.8	ServicesBaseConfig	glue	Allocates the caller's properties array
+StubImpl.20	ServicesBaseConfig	match	Hands ListDomainsServed (1) to its caller name by name; Remote.domains_served reads them all
+StubImpl.21	ServicesBaseConfig	differs	Procedure 26 of program 16, which name a server has; Drongo has no replicas to tell apart
+StubImpl.22	ServicesBaseConfig	match	GetDomainSize (42 of program 127) by way of 25; now served by clearinghouse.rs domain_size
+StubImpl.25	ServicesBaseConfig	match	Reads GetDomainSize's item as one LONG CARDINAL; domain_size writes [2, high, low]
+StubImpl.17	ServicesBaseConfig	differs	Procedure 43 of program 16, checksum and timestamp of a domain's objects, asked of the local server; for replicas only
+StubImpl.26	ServicesBaseConfig	differs	The caller's half of 43 for a server elsewhere; Drongo compares no replicas
+StubImpl.24	ServicesBaseConfig	differs	Passes the names and checksums 43 streams to its caller; no replicas
+StubImpl.16	ServicesBaseConfig	differs	NewDumpObject (28 of program 16): objects with their timestamps, for replicas
+StubImpl.14	ServicesBaseConfig	differs	Procedure 29 of program 16, a BOOLEAN back, for replicas
+StubImpl.0	ServicesBaseConfig	glue	Module start: empty server and zone words
+StubImpl.19	ServicesBaseConfig	differs	Procedure 27 of program 16, nothing back, for replicas
+CHStubImpl2.2	ServicesBaseConfig	match	LookupObject (4) [name, agent], one distinguished name back; clearinghouse.rs serve 4 reads and answers so
+CHStubImpl2.3	ServicesBaseConfig	match	RetrieveItem (16) [name, property, agent], name then item; serve 16, and Remote.named_item asks it
+CHStubImpl2.9	ServicesBaseConfig	match	IsMember (23) [group, property, secondary property, name, agent], BOOLEAN then name; serve 23 in that order
+CHStubImpl2.10	ServicesBaseConfig	match	IsMember with the property itself as secondary property when none is given; the caller's choice, served by 23 as any other
+CHStubImpl2.18	ServicesBaseConfig	match	ListProperties (15) [name, agent], name then the numbers; serve 15 and Remote.properties, in the version's word order
+CHStubImpl2.19	ServicesBaseConfig	match	Frees the numbers ListProperties gave its caller; Remote.properties returns a Vec
+CHStubImpl2.4	ServicesBaseConfig	match	RetrieveMembers (18) [name, property, sink, agent], members streamed, name back; serve 18, Remote.members
+CHStubImpl2.8	ServicesBaseConfig	match	ListAliasesOf (9) [name, sink, agent], whole names streamed; serve 9
+CHStubImpl2.14	ServicesBaseConfig	match	ListObjects (7) [pattern, property, sink, agent], object parts streamed; serve 7, Remote.matching
+CHStubImpl2.15	ServicesBaseConfig	match	ListDomains (6) [organization, domain pattern, sink, agent], domain parts streamed; serve 6
+CHStubImpl2.16	ServicesBaseConfig	match	ListOrganizations (5) [pattern, sink, agent]; serve 5
+CHStubImpl2.17	ServicesBaseConfig	match	ListAliases (8) [pattern, sink, agent], object parts streamed; serve 8
+CHStubImpl2.21	ServicesBaseConfig	match	CreateObject (2) [name, agent], nothing back; serve 2, Remote.create
+CHStubImpl2.23	ServicesBaseConfig	match	CreateAlias (10) [alias, the name it stands for, agent]; serve 10 reads the alias first
+CHStubImpl2.25	ServicesBaseConfig	match	AddItemProperty (13) [name, property, item, agent]; serve 13, Remote.add_item
+CHStubImpl2.27	ServicesBaseConfig	match	AddGroupProperty (12) [name, property, source of members, agent]; serve 12, Remote.add_group
+CHStubImpl2.39	ServicesBaseConfig	match	The member source used when the caller gives none: an empty stream; read_names takes an empty last segment, and a null source makes an empty group too
+CHStubImpl2.30	ServicesBaseConfig	match	AddMember (19) [name, property, member, agent]; serve 19
+CHStubImpl2.28	ServicesBaseConfig	match	AddSelf (20) [name, property, agent]; serve 20 adds the agent's own name
+CHStubImpl2.22	ServicesBaseConfig	match	DeleteObject (3) [name, agent], nothing back; serve 3
+CHStubImpl2.24	ServicesBaseConfig	match	DeleteAlias (11) [alias, agent]; serve 11
+CHStubImpl2.26	ServicesBaseConfig	match	ChangeItem (17) [name, property, new item, agent]; serve 17
+CHStubImpl2.29	ServicesBaseConfig	match	DeleteProperty (14) [name, property, agent]; serve 14
+CHStubImpl2.31	ServicesBaseConfig	match	DeleteMember (21) [name, property, member, agent]; serve 21
+CHStubImpl2.38	ServicesBaseConfig	match	DeleteSelf (22) [name, property, agent]; serve 22 removes the agent's own name
+CHStubImpl2.5	ServicesBaseConfig	match	RetrievePropertyACL (30) [name, property, list, sink, agent], name back; serve_acl kind 0
+CHStubImpl2.6	ServicesBaseConfig	match	RetrieveDomainACL (34) [organization, domain, list, sink, agent], name back; serve_acl writes the domain's name below 38
+CHStubImpl2.7	ServicesBaseConfig	match	RetrieveOrgACL (38) [organization, list, sink, agent], nothing beside the stream; serve_acl writes no name from 38 up
+CHStubImpl2.11	ServicesBaseConfig	match	IsInPropertyACL (33) [name, property, list, secondary property, member, agent], the property itself as secondary when none is given; serve_acl kind 3 reads secondary before member
+CHStubImpl2.12	ServicesBaseConfig	match	IsInDomainACL (37) [organization, domain, list, secondary property, member, agent], only a BOOLEAN back; property_result adds no name from 34 up
+CHStubImpl2.13	ServicesBaseConfig	match	IsInOrgACL (41) [organization, list, secondary property, member, agent], a BOOLEAN back; serve_acl kind 3 for an organization
+CHStubImpl2.32	ServicesBaseConfig	match	AddMemberToPropertyACL (31) [name, property, list, member, agent]; serve_acl kind 1
+CHStubImpl2.33	ServicesBaseConfig	match	DeleteMemberFromPropertyACL (32), arguments as 31; serve_acl kind 2
+CHStubImpl2.34	ServicesBaseConfig	match	AddMemberToDomainACL (35) [organization, domain, list, member, agent], nothing back; serve_acl kind 1, tested by domain_administrators_are_listed_and_changed_through_the_acl_program
+CHStubImpl2.35	ServicesBaseConfig	match	DeleteMemberFromDomainACL (36), arguments as 35; serve_acl kind 2 for a domain
+CHStubImpl2.36	ServicesBaseConfig	match	AddMemberToOrgACL (39) [organization, list, member, agent]; serve_acl kind 1 for an organization
+CHStubImpl2.37	ServicesBaseConfig	match	DeleteMemberFromOrgACL (40), arguments as 39; serve_acl kind 2 for an organization
+CHStubImpl2.1	ServicesBaseConfig	differs	DumpObject (24 of program 16) streams one object between replicas; Drongo keeps one copy of a domain and serves no program 16
+CHStubImpl2.20	ServicesBaseConfig	differs	EnumerateObjects (25 of program 16) streams names for a replica to compare; not served, for want of replicas
+CHStubImpl2.0	ServicesBaseConfig	glue	Module start: one flag word
+CHMUXer.5	ServicesBaseConfig	differs	A name's checksum and timestamp, streamed between replicas; no program 16
+CHMUXer.15	ServicesBaseConfig	match	Program 2 for procedures 0 to 23, 16 for 24 to 29 and 43, 127 for 30 to 42; Drongo's server answers 2 and 127 with the same split
+CHMUXer.16	ServicesBaseConfig	match	Remembers the version servers speak, for all of them at once; Remote.version remembers it for each server, so one old server does not hold back the rest
+CHMUXer.3	ServicesBaseConfig	match	The other of the two versions; in_a_version_spoken goes from new to old only, because every new server also takes the old one
+CHMUXer.18	ServicesBaseConfig	match	The version tried first, 3 when it starts; Remote::open starts with NEW
+CHMUXer.19	ServicesBaseConfig	match	Which description a server uses: the old one for version 2 of program 2 alone; listed_property tests just that
+CHMUXer.10	ServicesBaseConfig	match	Whether a refusal's range allows the other version; Drongo tries the old one after any version refusal and reports what that says
+CHMUXer.1	ServicesBaseConfig	differs	Global timestamp, five words, sent only between replicas; Drongo has no program 16
+CHMUXer.2	ServicesBaseConfig	match	Arguments by the procedure's bits: name parts, property, list, secondary property, second name, item, bulk data, agent; the order serve and serve_acl read them in
+CHMUXer.20	ServicesBaseConfig	match	Of a name, only the parts a procedure takes (organization alone, organization and domain, or all three); serve 5 and 6 and serve_acl 34 to 41 read as many
+CHMUXer.21	ServicesBaseConfig	match	An item as a sequence of words, never more than its room; Reader::words
+CHMUXer.14	ServicesBaseConfig	glue	Frees an argument record's strings and item
+CHMUXer.6	ServicesBaseConfig	match	Pairs the arguments with their description, an item only where the procedure takes one; each Remote method writes its own
+CHMUXer.7	ServicesBaseConfig	match	Results in version 2, whose property numbers go low word first; listed_property, test version_2_lists_property_numbers_low_word_first_and_version_3_high_word_first
+CHMUXer.23	ServicesBaseConfig	match	Reads a result item in version 2, bounded by the room; read by Remote.named_item with Reader::words
+CHMUXer.8	ServicesBaseConfig	match	Results in version 3: yes or no first, then name, then item or properties; serve 15, 16 and 23 write that order
+CHMUXer.22	ServicesBaseConfig	match	Reads a result item in version 3, as 23 does for version 2; the same Remote.named_item
+CHMUXer.17	ServicesBaseConfig	glue	Frees a result record's strings, item and properties
+CHMUXer.4	ServicesBaseConfig	match	Chooses the old or the new description by the version of the call; read_properties takes the version
+CHMUXer.13	ServicesBaseConfig	glue	Hands out the zone results are allocated from
+CHMUXer.9	ServicesBaseConfig	differs	Test switch that shifts version numbers so test servers and real ones do not meet; Drongo has no such mode
+CHMUXer.11	ServicesBaseConfig	differs	Description of one such record with its lengths; no program 16
+CHMUXer.12	ServicesBaseConfig	differs	Description of the record for reading, with the name parts the call streams; no program 16
+CHMUXer.24	ServicesBaseConfig	differs	The name parts within 12, chosen by the call in hand; no program 16
+CHMUXer.0	ServicesBaseConfig	glue	Copies the tables of what each procedure takes and gives to the global frame; the tables themselves were compared procedure by procedure under CHStubImpl2
+CHStreamer.4	ServicesBaseConfig	glue	Picks the description of a stream item
+CHStreamer.7	ServicesBaseConfig	match	One name, or the parts wanted, as a segment of one item; read_names takes segments of any length
+CHStreamer.11	ServicesBaseConfig	match	Lets the client name each member and writes it; Remote.add_group writes its members in one stream
+CHStreamer.16	ServicesBaseConfig	match	Called for each member, writes one through 7; the loop over members in add_group
+CHStreamer.5	ServicesBaseConfig	match	Ends a stream with an empty last segment; read_names stops at any last segment, empty or not, and stream() marks its last full one
+CHStreamer.2	ServicesBaseConfig	match	Tells a stream that is not there; Bulk::Null in serve
+CHStreamer.1	ServicesBaseConfig	glue	Ends reading a stream
+CHStreamer.3	ServicesBaseConfig	match	Reads the wanted parts of a name and leaves the others empty; read_stream with string() for objects and domains, Name::read for members
+CHStreamer.6	ServicesBaseConfig	glue	Frees a name's three strings
+CHStreamer.10	ServicesBaseConfig	match	Reads segments until the last, sorted and without doubles when asked; read_stream, whose callers take the server's order
+CHStreamer.15	ServicesBaseConfig	match	One segment: its count, then each name; the inner loop of read_stream
+CHStreamer.8	ServicesBaseConfig	match	Reads blocks until the last and refuses a kind other than next or last; read_stream ends at any other kind
+CHStreamer.13	ServicesBaseConfig	match	Hands one block of words to the client; Drongo's client asks for no list sent as blocks
+CHStreamer.12	ServicesBaseConfig	differs	Reads names with checksums and timestamps, for replicas; no program 16
+CHStreamer.17	ServicesBaseConfig	differs	One segment of 12's records; no program 16
+CHStreamer.14	ServicesBaseConfig	differs	Frees 12's records; no program 16
+CHStreamer.9	ServicesBaseConfig	match	A block of words behind a kind word and a count; stream() writes the same head
+CHStreamer.0	ServicesBaseConfig	glue	Fetches CHMUXer's zone
+CHSorter.11	ServicesBaseConfig	glue	Takes a kept heap or makes one for a tree
+CHSorter.14	ServicesBaseConfig	glue	Gives a heap back to one of ten slots, else deletes it
+CHSorter.7	ServicesBaseConfig	glue	Allocates a tree entry with a copy of the name's wanted parts; a row of the objects table here
+CHSorter.2	ServicesBaseConfig	glue	Frees one entry and counts one less
+CHSorter.21	ServicesBaseConfig	match	Makes a tree or a list, and says whether organization, domain and object count in comparing; the queries of src/chs/search.rs choose columns
+CHSorter.22	ServicesBaseConfig	glue	Gives a tree's heap and its limit
+CHSorter.23	ServicesBaseConfig	match	Drops a tree after freeing each entry, when its last user is done; rows go with the query
+CHSorter.4	ServicesBaseConfig	match	Walks the tree in order, either way, from a given name on; ORDER BY name in search.rs gives the ascending order
+CHSorter.18	ServicesBaseConfig	match	Walks from first to last or from the last back; only the ascending walk reaches a client, as list_objects returns it
+CHSorter.15	ServicesBaseConfig	match	Puts a name in the tree, or at the end of the list when order is not wanted; member order is dropped in Drongo too, whose members come by rowid or name
+CHSorter.9	ServicesBaseConfig	match	Tree insert: an equal name is given back and not added twice; PRIMARY KEY and COLLATE NOCASE in the tables refuse the double
+CHSorter.5	ServicesBaseConfig	glue	Single rotation of the balanced tree
+CHSorter.8	ServicesBaseConfig	glue	Double rotation of the balanced tree
+CHSorter.6	ServicesBaseConfig	glue	Puts a new subtree in its parent's link
+CHSorter.1	ServicesBaseConfig	glue	Sets the left or right link of an entry
+CHSorter.3	ServicesBaseConfig	glue	Gives the left or right link of an entry
+CHSorter.25	ServicesBaseConfig	glue	The name inside an entry
+CHSorter.17	ServicesBaseConfig	match	Finds a name, by equality in a list and by order in a tree; WHERE name = ?, compared without case
+CHSorter.16	ServicesBaseConfig	glue	The caller's word kept with a tree
+CHSorter.13	ServicesBaseConfig	glue	Self-check of a tree, for testing
+CHSorter.27	ServicesBaseConfig	glue	Counts depths and balance for the self-check
+CHSorter.19	ServicesBaseConfig	match	Walks all entries in order with the client's data; the same order as list_objects' rows
+CHSorter.24	ServicesBaseConfig	match	How many entries there are; COUNT(*) or the length of the Vec
+CHSorter.10	ServicesBaseConfig	match	Removes a name from a list, first entry or later; DELETE by name
+CHSorter.12	ServicesBaseConfig	glue	Swaps in the rightmost entry when one with two subtrees goes
+CHSorter.20	ServicesBaseConfig	match	Removes a name from a tree if it is there; DELETE by name removes nothing when it is not
+CHSorter.26	ServicesBaseConfig	glue	Unlinks an entry with one subtree
+CHSorter.29	ServicesBaseConfig	glue	Finds the entry that replaces a deleted one
+CHSorter.30	ServicesBaseConfig	glue	Balances the tree again after a removal
+CHSorter.28	ServicesBaseConfig	glue	Walks down to the entry to delete
+CHSorter.0	ServicesBaseConfig	glue	Clears the ten heap slots
+CHClientUtilities.5	ServicesBaseConfig	match	Credentials of nobody, for asking without logging on; simple_credentials with no one named
+CHClientUtilities.6	ServicesBaseConfig	glue	Frees them
+CHClientUtilities.2	ServicesBaseConfig	glue	Allocates an item buffer
+CHClientUtilities.1	ServicesBaseConfig	glue	Frees an item buffer
+CHClientUtilities.3	ServicesBaseConfig	match	Writes any value as an item: Courier's words, their number counted in words; Writer::words over a written value
+CHClientUtilities.8	ServicesBaseConfig	match	Reads a value from an item and says if it did not fit; Reader over the item's words with an Err
+CHClientUtilities.7	ServicesBaseConfig	glue	Makes an item, lends it to the caller and frees it
+CHClientUtilities.4	ServicesBaseConfig	glue	Lends the caller empty name strings with room for 20, 20 and 40 bytes
+CHClientUtilities.0	ServicesBaseConfig	glue	Module start, nothing to do
+CHCommonLookupsImpl.1	ServicesBaseConfig	match	A name's address: property 4, up to seven words asked for, nearest address; Remote.item with ADDRESS_LIST and read_addresses
+CHCommonLookupsImpl.5	ServicesBaseConfig	glue	Frees the buffer when the caller is aborted
+CHCommonLookupsImpl.3	ServicesBaseConfig	match	An item that is a string; Remote.item, then chs::item_string
+CHCommonLookupsImpl.4	ServicesBaseConfig	match	An item that is a name, as mailboxes and forwarding are; Remote.item, then Name::read
+CHCommonLookupsImpl.2	ServicesBaseConfig	match	Any item, read by the description the caller gives; Remote.named_item and a Reader
+CHCommonLookupsImpl.0	ServicesBaseConfig	glue	Allocates a shared buffer of 500 words, the longest item
 CHEntriesImpl.4	ServicesBaseConfig	match	An item that is a string, such as a description; chs::string_item and item_string
 CHEntriesImpl.6	ServicesBaseConfig	match	User data: a word and the home file service's name; exec::chs::home_of skips the word and reads the name
 CHEntriesImpl.7	ServicesBaseConfig	match	Address list: at most 40 addresses of six words; client::clearinghouse::read_addresses, which takes up to 64
