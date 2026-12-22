@@ -427,8 +427,45 @@ impl Ports {
 
 }
 
-/// The terminal address that asks for any terminal that is free.
-pub const ANY_TERMINAL: u16 = 0xFFFF;
+/// The terminal a session's address names, or None for any that is free.
+/// Services 11.2 (SNALUExecImpl) takes the low byte alone, 255 for any:
+/// Star writes 65535, the XWS emulator 255 below a `Screen` byte.
+pub fn terminal_number(address: u16) -> Option<u8> {
+    let [_, n] = address.to_be_bytes();
+    (n != 0xFF).then_some(n)
+}
+
+/// The IBM 3278 a workstation's emulation can show, from the high byte of
+/// its terminal address.  Services 11.2 checks the host's BIND against it
+/// (SNALUSessionImpl2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Screen {
+    /// 24 lines of 80, which every emulation has.
+    #[default]
+    Model2,
+    /// 12 lines of 40 (number 4).
+    Model1,
+    /// 32 lines of 80 (number 1).
+    Model3,
+    /// 43 lines of 80 (number 2).
+    Model4,
+    /// 27 lines of 132 (number 3).
+    Model5,
+}
+
+impl Screen {
+    /// 0 and 255 leave it open.  5 is any size up to 43 lines and 132
+    /// columns: the host is given the one every emulation has.
+    pub fn of(address: u16) -> Screen {
+        match address.to_be_bytes()[0] {
+            1 => Screen::Model3,
+            2 => Screen::Model4,
+            3 => Screen::Model5,
+            4 => Screen::Model1,
+            _ => Screen::Model2,
+        }
+    }
+}
 
 /// A virtual controller as a session names it (Services 8.0 Programmer's
 /// Guide B.2.5): the host's name, `#`, the controller's number in octal

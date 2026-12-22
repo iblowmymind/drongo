@@ -1393,7 +1393,7 @@ impl Server {
     /// A session with a device of an emulated controller: an IBM 3270
     /// host's terminal or printer, through its TN3270 server.
     fn open_device(self: &Arc<Server>, controller: &str, address: u16, from: &str) -> Result<Terminal, Refusal> {
-        use crate::ecs::hosts::{controller_name, Family, ANY_TERMINAL};
+        use crate::ecs::hosts::{controller_name, terminal_number, Family, Screen};
         if self.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
             return Err(Refusal::TransmissionMediumUnavailable);
         }
@@ -1407,8 +1407,9 @@ impl Server {
             return Err(Refusal::NoCommunicationHardware);
         }
         let mut places = host.places(number).ok_or(Refusal::ControllerDoesNotExist)?;
-        if address != ANY_TERMINAL {
-            places = vec![*places.get(usize::from(address)).ok_or(Refusal::TerminalAddressInvalid)?];
+        let screen = Screen::of(address);
+        if let Some(n) = terminal_number(address) {
+            places = vec![*places.get(usize::from(n)).ok_or(Refusal::TerminalAddressInvalid)?];
         }
         let who = Name::parse(from, &Name::default());
         places.retain(|p| {
@@ -1431,7 +1432,7 @@ impl Server {
             .name("3270 device".into())
             .spawn(move || {
                 let stats = server.ecs.statistics(line);
-                crate::ecs::tn3270::bridge(&host.address, records, out_tx, stop, stats, crate::cms::Tap::new(server.cms.clone(), line));
+                crate::ecs::tn3270::bridge(&host.address, screen, records, out_tx, stop, stats, crate::cms::Tap::new(server.cms.clone(), line));
                 server.ecs.sessions(host.family).give_back(&host.name, address, crate::time::DateTime::now().unix_seconds());
             })
             .map_err(|_| Refusal::ServiceTooBusy)?;

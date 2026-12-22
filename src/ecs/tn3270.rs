@@ -1,6 +1,6 @@
 //! An IBM 3270 host's sessions, as Drongo reaches the host: a TN3270
 //! server (RFC 1576) in place of the synchronous line.  The emulated
-//! controller's device is an IBM 3278 model 2; each 3270 data stream
+//! controller's device is an IBM 3278 of the workstation's screen; each 3270 data stream
 //! record goes as one message each way: the host's Write, Erase/Write and
 //! Read commands to the workstation, beginning with the ESC a BSC line
 //! has before a command (Services 8.0 Programmer's Guide B.2.1), and its
@@ -11,6 +11,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::sync::Arc;
 use std::time::Duration;
+
+use super::hosts::Screen;
 
 const IAC: u8 = 255;
 const DONT: u8 = 254;
@@ -26,8 +28,17 @@ const END_OF_RECORD: u8 = 25;
 const SEND: u8 = 1;
 const IS: u8 = 0;
 
-/// The terminal type Drongo says it is.
-pub const TERMINAL: &[u8] = b"IBM-3278-2";
+/// The terminal type Drongo says it is, for the workstation's screen.
+pub fn terminal_type(screen: Screen) -> &'static [u8] {
+    match screen {
+        Screen::Model1 => b"IBM-3278-1",
+        Screen::Model2 => b"IBM-3278-2",
+        Screen::Model3 => b"IBM-3278-3",
+        Screen::Model4 => b"IBM-3278-4",
+        Screen::Model5 => b"IBM-3278-5",
+    }
+}
+
 /// The longest record kept; a longer one is cut there.
 pub const MAX_RECORD: usize = 64 * 1024;
 
@@ -44,12 +55,17 @@ enum State {
 /// What the TN3270 server sends: records taken out, options answered.
 #[derive(Default)]
 pub struct Reader {
+    screen: Screen,
     state: State,
     record: Vec<u8>,
     sub: Vec<u8>,
 }
 
 impl Reader {
+    pub fn new(screen: Screen) -> Reader {
+        Reader { screen, ..Reader::default() }
+    }
+
     /// Feed what came from the server: the records it finished, and what
     /// to answer it.
     pub fn feed(&mut self, input: &[u8]) -> (Vec<Vec<u8>>, Vec<u8>) {
@@ -94,7 +110,7 @@ impl Reader {
                 (State::SubIac, SE) => {
                     if self.sub == [TERMINAL_TYPE, SEND] {
                         answer.extend([IAC, SB, TERMINAL_TYPE, IS]);
-                        answer.extend(TERMINAL);
+                        answer.extend(terminal_type(self.screen));
                         answer.extend([IAC, SE]);
                     }
                     State::Data
@@ -164,7 +180,7 @@ fn message(text: &str) -> Vec<u8> {
 /// `address`, the server's records come back, until either end goes or
 /// `stop` is set (the emulation is stopped).  A server that can't be
 /// reached is said as the Communication Services message.
-pub fn bridge(address: &str, records: Receiver<Vec<u8>>, out: Sender<Vec<u8>>, stop: Arc<AtomicBool>, stats: Arc<super::Statistics>, tap: crate::cms::Tap) {
+pub fn bridge(address: &str, screen: Screen, records: Receiver<Vec<u8>>, out: Sender<Vec<u8>>, stop: Arc<AtomicBool>, stats: Arc<super::Statistics>, tap: crate::cms::Tap) {
     let addr = std::net::ToSocketAddrs::to_socket_addrs(address).ok().and_then(|mut a| a.next());
     let Some(conn) = addr.and_then(|a| std::net::TcpStream::connect_timeout(&a, Duration::from_secs(10)).ok()) else {
         let _ = out.send(message("medium connection failed (bad phone number or no answer)"));
@@ -193,7 +209,7 @@ pub fn bridge(address: &str, records: Receiver<Vec<u8>>, out: Sender<Vec<u8>>, s
         let _ = to_host.shutdown(std::net::Shutdown::Both);
     });
     let mut from_host = conn;
-    let mut reader = Reader::default();
+    let mut reader = Reader::new(screen);
     let mut buf = [0u8; 4096];
     'reading: while !stop.load(Ordering::Relaxed) {
         match from_host.read(&mut buf) {

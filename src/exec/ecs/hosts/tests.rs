@@ -139,7 +139,8 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     c.read_exact(&mut b).unwrap();
     assert_eq!(b, [0x7D, 0x40, 0x40, 0xFF, 0xEF]);
 
-    // As a real workstation names it: controller 193, any terminal.
+    // As a real workstation names it: controller 193, any terminal (Star
+    // writes 65535, XWS 255 below its screen's number).
     let named = |c: &str, a| gw.open(Gate::Device { controller: c.into(), address: a }, "WS").map(|_| ());
     assert_eq!(named("Development#302B", 0xFFFF).unwrap_err(), Refusal::ControllerDoesNotExist);
     assert_eq!(named("Development#301B", 2).unwrap_err(), Refusal::TerminalAddressInvalid);
@@ -147,10 +148,20 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     let _first = gw.open(any.clone(), "WS").unwrap();
     let _line = l.accept().unwrap();
     assert!(matches!(gw.open(any, "WS3"), Err(Refusal::TerminalAddressInUse)), "no terminal is free");
+    assert_eq!(named("Development#301B", 0x05FF).unwrap_err(), Refusal::TerminalAddressInUse);
+    assert_eq!(named("Development#301B", 0x0501).unwrap_err(), Refusal::TerminalAddressInUse);
+    assert_eq!(named("Development#301B", 0x0502).unwrap_err(), Refusal::TerminalAddressInvalid);
 
     let out = run(&srv, "external communication service\rstop ibm 3270 emulation\ry\r");
     assert!(out.contains("IBM 3270 Emulation is stopped."), "{out}");
     while t.output.recv_timeout(Duration::from_secs(3)).is_ok() {}
+    let sessions = srv.ecs.sessions(Family::Ibm3270);
+    for _ in 0..300 {
+        if !(0..2).any(|n| sessions.in_use("Development:Drongo:Xerox", n)) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
     assert!(matches!(gw.open(dev(1), "WS"), Err(Refusal::TransmissionMediumUnavailable)));
 
     let out = run(&srv, "external communication service\rdelete ibm 3270 host\r1\ry\r");

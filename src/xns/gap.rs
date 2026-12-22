@@ -60,8 +60,8 @@ pub enum Gate {
     Line(u16),
     /// A device of an emulated cluster controller (a 3270 terminal or
     /// printer): the host controller's name, as the workstation gives
-    /// it (`ecs::hosts::controller_name`), and the device's address, or
-    /// `ecs::hosts::ANY_TERMINAL`.
+    /// it (`ecs::hosts::controller_name`), and the device's address
+    /// (`ecs::hosts::terminal_number`, `ecs::hosts::Screen`).
     Device { controller: String, address: u16 },
 }
 
