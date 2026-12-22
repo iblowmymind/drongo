@@ -12,7 +12,7 @@
 //! parse (Error 8) or names a file that is not there (Error 31, the
 //! directory's children miscounted), a name too long for Filing (Error
 //! 27, truncated), and, in a page-level scavenge, a file that cannot be read
-//! (Error 29).
+//! (Error 29). Temporary files a stop of the server left are deleted.
 
 use super::{Result, Volumes};
 use crate::xns::filing::tree::{self, SIDECAR};
@@ -263,6 +263,14 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
         faults.push(Fault::InvalidAttributeValue { line: l.chars().take(80).collect() });
         changed = true;
     }
+    // Temporary files go: nobody has one open on a volume that is not
+    // online (NSScavTableImpl 20). A stop of the server can leave some.
+    side.retain(|host, m| {
+        let path = dir.join(host);
+        let gone = m.temporary && host_child(host) && if path.is_dir() { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) }.is_ok();
+        changed |= gone;
+        !gone
+    });
     let old = side.len();
     side.retain(|host, _| dir.join(host).exists());
     if side.len() != old {
@@ -304,6 +312,12 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
             r.problems.push(Problem { name: child, kind: "unspecified", faults: vec![Fault::UnreadablePages] });
         }
     }
+}
+
+/// Whether a sidecar's host name is a file of the directory itself.
+fn host_child(host: &str) -> bool {
+    let mut parts = Path::new(host).components();
+    matches!((parts.next(), parts.next()), (Some(std::path::Component::Normal(_)), None))
 }
 
 /// Whether every byte of a file can be read.

@@ -2134,6 +2134,23 @@ fn every_pathname_component_carries_its_version_as_xde_strips_back_to_it() {
     let opened = handle(open(&s, 5, &sess, 0, &[attr(PATHNAME, string_value(b"/Drawer/Sub"))]));
     let opened_path = read_string(&value(&get_attributes(&s, 5, &sess, opened, &[PATHNAME]), PATHNAME)).unwrap();
     assert_eq!(opened_path, b"Drawer!1/Sub!1");
+    // A slash alone and the empty pathname name no file.
+    for none in [&b"/"[..], b""] {
+        assert_eq!(aborted(open(&s, 5, &sess, 0, &[attr(PATHNAME, string_value(none))])), (6, vec![0, 5]));
+    }
+}
+
+#[test]
+fn a_file_copied_in_on_the_host_keeps_its_xerox_name_in_its_pathname_and_when_changed() {
+    let (s, dir) = service("host-name-path");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    std::fs::write(dir.join("Re%3A plan"), b"one").unwrap();
+    let f = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Re: plan"))]));
+    let named = || read_string(&value(&get_attributes(&s, 5, &sess, f, &[PATHNAME]), PATHNAME)).unwrap();
+    assert_eq!(named(), b"Drawer!1/Re: plan!1");
+    returned(change_attributes(&s, 5, &sess, f, &[attr(TYPE, long_value(4353))]));
+    assert_eq!(named(), b"Drawer!1/Re: plan!1");
 }
 
 #[test]

@@ -1094,6 +1094,10 @@ impl Service {
 
     fn walk(&self, from: &Node, path: &[u8]) -> Result<Node> {
         let parts = parse_pathname(path).ok_or(Fail::AttributeValue(Problem::Illegal, PATHNAME))?;
+        // "/" and the empty pathname name no file (SDS XnsToUnixPathname).
+        if parts.is_empty() {
+            return Err(Fail::Access(AccessProblem::FileNotFound));
+        }
         let mut at = from.clone();
         for (name, version) in parts {
             if !self.tree().is_dir(&at) {
@@ -1174,7 +1178,7 @@ impl Service {
                 Node::Root(_) => break,
             };
             let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree().meta(&at) };
-            parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), meta.version.unwrap_or(1)));
+            parts.push((meta.name.clone().unwrap_or_else(|| tree::name_of_host(&host)), meta.version.unwrap_or(1)));
             at = p;
         }
         let mut out = Vec::new();
@@ -1788,7 +1792,7 @@ impl Service {
         }
         let mut meta = self.tree().meta(n);
         let host_now = self.tree().rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
-        let old_name = meta.name.clone().unwrap_or_else(|| host_now.clone().into_bytes());
+        let old_name = meta.name.clone().unwrap_or_else(|| tree::name_of_host(&host_now));
         meta.name = Some(old_name.clone());
         let old_version = *meta.version.get_or_insert(1);
         // Move and ChangeAttributes make the file modified now by the

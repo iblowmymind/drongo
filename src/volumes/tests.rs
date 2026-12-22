@@ -117,6 +117,29 @@ fn a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken() 
 }
 
 #[test]
+fn a_scavenge_deletes_temporary_files_and_nothing_outside_the_directory() {
+    let v = volumes("temporary");
+    v.create("Vol").unwrap();
+    v.add_drawer("Vol", "Memos", "", 0).unwrap();
+    let dir = v.drawer_dir("Vol", "Memos");
+    for f in ["Draft", "Kept", "../Beside"] {
+        std::fs::write(dir.join(f), b"one").unwrap();
+    }
+    let mut side = tree::Sidecar::default();
+    for (host, temporary) in [("Draft", true), ("Kept", false), ("../Beside", true)] {
+        side.insert(host.to_string(), tree::Meta { temporary, version: Some(1), ..tree::Meta::default() });
+    }
+    std::fs::write(dir.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
+    v.scavenge("Vol", false, false, &|_| "today".to_string()).unwrap();
+    assert!(!dir.join("Draft").exists(), "a temporary file nobody has open");
+    assert!(dir.join("Kept").exists());
+    let beside = |d: &std::path::Path| d.join("Beside").exists();
+    let root = dir.parent().unwrap();
+    let moved = std::fs::read_dir(root).unwrap().flatten().any(|e| beside(&e.path()));
+    assert!(beside(root) || moved, "a line that names a file elsewhere deletes nothing");
+}
+
+#[test]
 fn a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own() {
     let v = volumes("same-version");
     v.create("Vol").unwrap();
