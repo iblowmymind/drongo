@@ -108,11 +108,11 @@ ChSvcTop.91	DistSvcConfig	todo	module read: command registration, start/stop, se
 ChSvcTop.105	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.2	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.78	DistSvcConfig	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcAuthMessagesImpl.0	DistSvcConfig	todo	module read: loads ClearinghouseService.messages (domain "ClearinghouseService") and maps Authentication problems to texts 1-29 (Drongo's CHS problem texts)
-ChSvcAuthMessagesImpl.3	DistSvcConfig	todo	module read: loads ClearinghouseService.messages (domain "ClearinghouseService") and maps Authentication problems to texts 1-29 (Drongo's CHS problem texts)
-ChSvcAuthMessagesImpl.1	DistSvcConfig	todo	module read: loads ClearinghouseService.messages (domain "ClearinghouseService") and maps Authentication problems to texts 1-29 (Drongo's CHS problem texts)
-ChSvcAuthMessagesImpl.2	DistSvcConfig	todo	module read: loads ClearinghouseService.messages (domain "ClearinghouseService") and maps Authentication problems to texts 1-29 (Drongo's CHS problem texts)
-ChSvcAuthMessagesImpl.4	DistSvcConfig	todo	module read: loads ClearinghouseService.messages (domain "ClearinghouseService") and maps Authentication problems to texts 1-29 (Drongo's CHS problem texts)
+ChSvcAuthMessagesImpl.0	DistSvcConfig	glue	Module start
+ChSvcAuthMessagesImpl.3	DistSvcConfig	glue	Gives the text of a message number
+ChSvcAuthMessagesImpl.1	DistSvcConfig	glue	The built-in English texts of the commands
+ChSvcAuthMessagesImpl.2	DistSvcConfig	glue	Opens ClearinghouseService.messages, or takes the built-in texts
+ChSvcAuthMessagesImpl.4	DistSvcConfig	glue	Hands out the message handle
 ChSvcMessagesAImpl.0	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
 ChSvcMessagesAImpl.6	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
 ChSvcMessagesAImpl.3	DistSvcConfig	todo	module read: CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
@@ -615,57 +615,57 @@ CHAdminDataImpl.9	DistSvcConfig	glue	Says yes to each record found, so that it i
 CHAdminDataImpl.5	DistSvcConfig	differs	Changes the two flags only
 CHAdminDataImpl.0	DistSvcConfig	glue	Module start, takes the heap
 CHAdminDataImpl.7	DistSvcConfig	differs	Changes the name only; Drongo's server name is set by genesis and the Server Profile
-CHAntiEntropyImpl.21	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.2	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.17	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.1	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.3	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.14	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.6	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.18	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.8	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.5	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.25	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.32	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.33	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.9	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.12	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.36	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.37	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.24	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.40	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.41	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.42	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.43	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.19	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.10	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.46	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.47	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.23	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.7	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.50	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.26	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.27	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.28	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.29	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.30	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.31	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.44	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.45	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.34	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.35	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.48	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.49	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.38	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.39	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.13	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.4	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.20	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.22	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.16	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.0	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.11	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHAntiEntropyImpl.15	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
+CHAntiEntropyImpl.21	DistSvcConfig	differs	Procedure 26 of program 16: checks the caller, compares, fetches; not served
+CHAntiEntropyImpl.2	DistSvcConfig	glue	Takes the kept conversation with another server, or makes one
+CHAntiEntropyImpl.17	DistSvcConfig	glue	Logs the server on for calls to others
+CHAntiEntropyImpl.1	DistSvcConfig	glue	Keeps or ends that conversation
+CHAntiEntropyImpl.3	DistSvcConfig	glue	This server's name
+CHAntiEntropyImpl.14	DistSvcConfig	differs	Compares one object with the checksum another server gave, fetches it when the other's is newer
+CHAntiEntropyImpl.6	DistSvcConfig	differs	Whether it is before six in the morning, the hour of the nightly run
+CHAntiEntropyImpl.18	DistSvcConfig	differs	Waits for the night, runs once; Drongo has nothing to compare
+CHAntiEntropyImpl.8	DistSvcConfig	differs	Address of another Clearinghouse from CHServers; Drongo knows no others
+CHAntiEntropyImpl.5	DistSvcConfig	differs	Fetches an object from another server and merges it; one copy per domain in Drongo
+CHAntiEntropyImpl.25	DistSvcConfig	glue	Writes one fetched block into the heap
+CHAntiEntropyImpl.32	DistSvcConfig	differs	Newer value wins when two copies are merged
+CHAntiEntropyImpl.33	DistSvcConfig	differs	Calls DumpObject (24 of program 16) of the other server
+CHAntiEntropyImpl.9	DistSvcConfig	differs	Compares one domain with another server's copy and logs what it fetched
+CHAntiEntropyImpl.12	DistSvcConfig	differs	Lists both copies with checksums and compares name by name
+CHAntiEntropyImpl.36	DistSvcConfig	glue	Puts one name into the sorted list
+CHAntiEntropyImpl.37	DistSvcConfig	glue	Puts one name with checksum and stamp into the sorted list
+CHAntiEntropyImpl.24	DistSvcConfig	differs	One object that differs: fetch, send or both, by stamp
+CHAntiEntropyImpl.40	DistSvcConfig	differs	Checksum and stamp of the copy here
+CHAntiEntropyImpl.41	DistSvcConfig	differs	Calls CompareObject (26 of program 16) of the other server
+CHAntiEntropyImpl.42	DistSvcConfig	differs	Lists the other server's domain with checksums, or without when it is too old for that
+CHAntiEntropyImpl.43	DistSvcConfig	glue	Frees list and name of one domain
+CHAntiEntropyImpl.19	DistSvcConfig	differs	Compares all shared domains with the server at an address
+CHAntiEntropyImpl.10	DistSvcConfig	differs	Asks what the other serves, then compares each domain both have
+CHAntiEntropyImpl.46	DistSvcConfig	differs	Notes a domain or organization both serve
+CHAntiEntropyImpl.47	DistSvcConfig	differs	Compares one of them
+CHAntiEntropyImpl.23	DistSvcConfig	differs	The same for a server given by name
+CHAntiEntropyImpl.7	DistSvcConfig	differs	The nightly run: each domain in random order with a random other server
+CHAntiEntropyImpl.50	DistSvcConfig	glue	Weight of a distance in networks for that choice
+CHAntiEntropyImpl.26	DistSvcConfig	glue	Adds the weights up to a scale from 0 to 1
+CHAntiEntropyImpl.27	DistSvcConfig	glue	Picks a server on that scale, a near one more often
+CHAntiEntropyImpl.28	DistSvcConfig	differs	One domain of the nightly run, if the limits allow it
+CHAntiEntropyImpl.29	DistSvcConfig	glue	Seconds since the domain was begun
+CHAntiEntropyImpl.30	DistSvcConfig	glue	Tells the limits that the domain is done
+CHAntiEntropyImpl.31	DistSvcConfig	glue	Calls DoDomainWithAddress and tells whether it worked
+CHAntiEntropyImpl.44	DistSvcConfig	differs	Counts the other servers of a domain by distance
+CHAntiEntropyImpl.45	DistSvcConfig	differs	Distance of one of them from the router; Drongo has nobody to measure
+CHAntiEntropyImpl.34	DistSvcConfig	glue	Number of domains served
+CHAntiEntropyImpl.35	DistSvcConfig	glue	One domain counted
+CHAntiEntropyImpl.48	DistSvcConfig	glue	The domain at a random place
+CHAntiEntropyImpl.49	DistSvcConfig	glue	Counts down to that place
+CHAntiEntropyImpl.38	DistSvcConfig	glue	Logs START antientropy, asks the router for the distances
+CHAntiEntropyImpl.39	DistSvcConfig	glue	Logs END antientropy
+CHAntiEntropyImpl.13	DistSvcConfig	glue	Random number from 0 to 1
+CHAntiEntropyImpl.4	DistSvcConfig	glue	Random number between two limits
+CHAntiEntropyImpl.20	DistSvcConfig	glue	Starts the nightly process
+CHAntiEntropyImpl.22	DistSvcConfig	glue	Ends the nightly process
+CHAntiEntropyImpl.16	DistSvcConfig	differs	A run at once, asked for through program 142
+CHAntiEntropyImpl.0	DistSvcConfig	glue	Module start: random numbers, a wait of 5 minutes, the controls
+CHAntiEntropyImpl.11	DistSvcConfig	differs	Registers AntiEntropy as an operation and its counts for program 142
+CHAntiEntropyImpl.15	DistSvcConfig	glue	Starts the random numbers from the clock
 CHDBImpl.16	DistSvcConfig	match	Entries of a domain that a pattern and property fit: chs/mod.rs rows with matches, list_objects
 CHDBImpl.37	DistSvcConfig	match	Checks the real name and property after the key fits, a literal name without regard to case: matches and COLLATE NOCASE
 CHDBImpl.6	DistSvcConfig	differs	Folds a character to four bits for the key of its name; SQLite compares whole names
@@ -733,37 +733,37 @@ CHDomainAccessImpl.22	DistSvcConfig	differs	Keys for live item properties of a r
 CHDomainAccessImpl.23	DistSvcConfig	differs	Bytes of the object Keep replaces; nothing is replaced from outside in Drongo
 CHDomainAccessImpl.0	DistSvcConfig	glue	Module start, calls Init
 CHDomainAccessImpl.3	DistSvcConfig	differs	Registers the switch "Updates are mailed" to other copies; Drongo has no other copies
-CHIntentionImpl.12	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.8	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.1	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.6	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.5	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.4	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.2	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.3	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.17	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.30	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.15	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.28	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.26	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.24	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.20	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.18	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.16	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.19	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.14	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.27	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.7	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.13	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.9	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.29	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.21	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.11	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.22	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.23	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.10	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.25	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIntentionImpl.0	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
+CHIntentionImpl.12	DistSvcConfig	differs	Watches how full the heap is and reports trouble; Drongo's database has no fixed size
+CHIntentionImpl.8	DistSvcConfig	glue	Layout of the server's name and password
+CHIntentionImpl.1	DistSvcConfig	glue	Layout of a domain's name and state
+CHIntentionImpl.6	DistSvcConfig	glue	Layout of the two version numbers of the database
+CHIntentionImpl.5	DistSvcConfig	glue	Deletes one record of the server's own object in the database
+CHIntentionImpl.4	DistSvcConfig	glue	Makes the object just written the server's own
+CHIntentionImpl.2	DistSvcConfig	glue	Reads one record of the server's own object
+CHIntentionImpl.3	DistSvcConfig	glue	Writes one record of the server's own object
+CHIntentionImpl.17	DistSvcConfig	differs	Keeps which domains are served and whether one is being added or deleted; Drongo's domains table says which exist, a change is one transaction
+CHIntentionImpl.30	DistSvcConfig	glue	Finds a free number for such a record, 64 to 4999
+CHIntentionImpl.15	DistSvcConfig	differs	Goes through those states; chs/mod.rs all_domains lists the domains, there are no states
+CHIntentionImpl.28	DistSvcConfig	glue	Copies the list before going through it
+CHIntentionImpl.26	DistSvcConfig	glue	Reads one state from its record
+CHIntentionImpl.24	DistSvcConfig	differs	The name the Clearinghouse logs on to other servers with; Drongo's logs on nowhere
+CHIntentionImpl.20	DistSvcConfig	differs	Keeps that name and password in the database
+CHIntentionImpl.18	DistSvcConfig	differs	Version of the database, for the conversion from before Services 10; Drongo reads no Xerox database
+CHIntentionImpl.16	DistSvcConfig	differs	Writes that version after the conversion
+CHIntentionImpl.19	DistSvcConfig	differs	At a start takes up what was unfinished: mail, states, need of a scavenge; SQLite rolls back by itself in Database::open
+CHIntentionImpl.14	DistSvcConfig	differs	Finds the newest copy of the server's own object, makes one when there is none
+CHIntentionImpl.27	DistSvcConfig	glue	Compares one copy with the newest so far, throws the older away
+CHIntentionImpl.7	DistSvcConfig	differs	Remembers that the server did not stop cleanly, so that the database is checked; SQLite's journal does that
+CHIntentionImpl.13	DistSvcConfig	glue	Reads name and password at a start
+CHIntentionImpl.9	DistSvcConfig	glue	Reads the domains and the kept limits at a start
+CHIntentionImpl.29	DistSvcConfig	glue	One record of them, by its number a domain or a limit
+CHIntentionImpl.21	DistSvcConfig	glue	Starts mailer, comparison with other servers and the watch on the heap
+CHIntentionImpl.11	DistSvcConfig	glue	Starts the watch on the heap
+CHIntentionImpl.22	DistSvcConfig	differs	Marks the database for erasing before an expunge
+CHIntentionImpl.23	DistSvcConfig	differs	Whether an expunge was cut short
+CHIntentionImpl.10	DistSvcConfig	glue	Ends the watch on the heap
+CHIntentionImpl.25	DistSvcConfig	glue	Ends those processes and forgets what was read
+CHIntentionImpl.0	DistSvcConfig	glue	Module start
 CHIsMemberClosureImpl.1	DistSvcConfig	differs	Hash of a name part for the caches; Drongo compares names in Name::same and keeps no cache
 CHIsMemberClosureImpl.6	DistSvcConfig	differs	Most recent answer first in the cache of answers; is_member asks the database anew each time
 CHIsMemberClosureImpl.9	DistSvcConfig	differs	Gives an IsMember answer up to an hour old (ten minutes when FALSE); Drongo's is always current
@@ -794,39 +794,39 @@ CHIsMemberClosureImpl.27	DistSvcConfig	glue	Frees the heap and identity of one I
 CHIsMemberClosureImpl.28	DistSvcConfig	match	The same for the members of the first group, before any subgroup: first pass of the queue in in_group
 CHIsMemberClosureImpl.11	DistSvcConfig	differs	Sizes of the caches and their statistics for the log; Drongo has neither
 CHIsMemberClosureImpl.0	DistSvcConfig	glue	Module start, calls Init and clears the caches
-CHLogImpl.0	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.3	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.7	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.1	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.2	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.5	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.4	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHLogImpl.6	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
-CHMailer.1	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.2	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.8	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.18	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.13	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.14	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.15	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.16	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.17	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.3	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.6	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.12	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.9	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.19	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.20	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.21	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.22	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.23	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.24	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.5	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.7	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.11	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.10	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.4	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
-CHMailer.0	DistSvcConfig	todo	module n/a: update propagation by mail between replicas (not built by design)
+CHLogImpl.0	DistSvcConfig	glue	Module start: a string of 1,800 bytes for one log line
+CHLogImpl.3	DistSvcConfig	glue	Builds a log line, @ standing for the next value (number, name, string, address); format! does it for Server::log
+CHLogImpl.7	DistSvcConfig	glue	Adds one piece to that line
+CHLogImpl.1	DistSvcConfig	glue	Adds a name as object, domain and organization with colons, as Display of chs::Name
+CHLogImpl.2	DistSvcConfig	glue	Hands up to three values to LogLotsOfStuff
+CHLogImpl.5	DistSvcConfig	glue	Logs a list of names with commas between
+CHLogImpl.4	DistSvcConfig	glue	Logs a text and a name
+CHLogImpl.6	DistSvcConfig	glue	Logs a text alone
+CHMailer.1	DistSvcConfig	differs	Waits for the next update to mail to the other servers of a domain; Drongo has no other servers to tell
+CHMailer.2	DistSvcConfig	differs	Puts an update into that queue; a change in Drongo ends with the SQLite transaction
+CHMailer.8	DistSvcConfig	differs	The process that mails updates, after getting credentials
+CHMailer.18	DistSvcConfig	differs	Posts one update as a message of its own type through the local mail system, tries again later when that fails
+CHMailer.13	DistSvcConfig	glue	Copies the stored update into the message
+CHMailer.14	DistSvcConfig	glue	Takes this server from the recipients
+CHMailer.15	DistSvcConfig	differs	Works out from CHServers who holds the changed object
+CHMailer.16	DistSvcConfig	differs	Reads the servers of the domain in CHServers
+CHMailer.17	DistSvcConfig	glue	Collects those servers in a growing list
+CHMailer.3	DistSvcConfig	differs	Drops an update that needs no mail, a domain with one copy: always so in Drongo
+CHMailer.6	DistSvcConfig	differs	Marks a change as still to be mailed, so that a crash does not lose it
+CHMailer.12	DistSvcConfig	glue	Marks the object just written
+CHMailer.9	DistSvcConfig	differs	The process that reads updates mailed by other servers; Drongo's mail/mod.rs has no such messages
+CHMailer.19	DistSvcConfig	differs	Waits for such mail and for room in the heap
+CHMailer.20	DistSvcConfig	differs	Checks an update and merges it into the domain, reports a damaged one
+CHMailer.21	DistSvcConfig	glue	Sets the read position in the message
+CHMailer.22	DistSvcConfig	glue	Gives the read position in the message
+CHMailer.23	DistSvcConfig	differs	Merges the mailed object with the one kept, the newer value wins
+CHMailer.24	DistSvcConfig	glue	Frees the names of one update
+CHMailer.5	DistSvcConfig	differs	Asks a server at an address for its name, for program 16; not served
+CHMailer.7	DistSvcConfig	differs	At a start queues the updates left unmailed
+CHMailer.11	DistSvcConfig	differs	Checks one such update, throws a damaged one away
+CHMailer.10	DistSvcConfig	glue	Lets the mailer run
+CHMailer.4	DistSvcConfig	glue	Stops the mailer
+CHMailer.0	DistSvcConfig	glue	Module start: waits of 30 seconds and 5 minutes
 CHObjectHandler.18	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
 CHObjectHandler.21	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
 CHObjectHandler.26	DistSvcConfig	todo	module read: object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
@@ -998,28 +998,28 @@ CHServerPacketExchanger.8	DistSvcConfig	fixed	access list calls always get CallE
 CHServerPacketExchanger.7	DistSvcConfig	differs	the same check for server-to-server calls (program 16), which Drongo does not serve
 CHServerPacketExchanger.0	DistSvcConfig	differs	module start registers the "expedited courier" control and keeps the switch; Drongo has no such control, expedited calls are always on
 CHServerPacketExchanger.4	DistSvcConfig	differs	registers the control "expedited courier" under "Incoming Requests"; Drongo copies none of CHPolicy's limits
-CHSMessagesBImpl.0	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
-CHSMessagesBImpl.5	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
-CHSMessagesBImpl.4	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
-CHSMessagesBImpl.2	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
-CHSMessagesBImpl.3	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
-CHSMessagesBImpl.1	DistSvcConfig	todo	module read: Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
-CHTimeImpl.2	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.10	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.3	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.6	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.5	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.14	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.15	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.12	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.1	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.7	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.9	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.8	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.13	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.4	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.11	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-CHTimeImpl.0	DistSvcConfig	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
+CHSMessagesBImpl.0	DistSvcConfig	glue	Module start
+CHSMessagesBImpl.5	DistSvcConfig	glue	Gives the text of a message number
+CHSMessagesBImpl.4	DistSvcConfig	glue	Opens the message file
+CHSMessagesBImpl.2	DistSvcConfig	glue	The built-in English messages, the same texts as ClearinghouseService.messages (compared for the commands in src/exec/chs.rs)
+CHSMessagesBImpl.3	DistSvcConfig	glue	Puts up to five values into a message
+CHSMessagesBImpl.1	DistSvcConfig	glue	Expands a message whose values are given in order, as format! does
+CHTimeImpl.2	DistSvcConfig	differs	Orders two stamps by time, then by host; it decides which of two replicas wins, Drongo has no replicas
+CHTimeImpl.10	DistSvcConfig	differs	Waits until the clock is past a given stamp, so that the next change is newer; changes to chs/config.db need no stamps
+CHTimeImpl.3	DistSvcConfig	glue	Orders two times
+CHTimeImpl.6	DistSvcConfig	glue	Orders two processor numbers word by word
+CHTimeImpl.5	DistSvcConfig	differs	A deletion older than 30 days may be forgotten; Drongo deletes at once, nobody has to hear of it
+CHTimeImpl.14	DistSvcConfig	differs	At start refuses a clock earlier than the last stamp in the database; Drongo stamps nothing with the time, a wrong clock harms no entry
+CHTimeImpl.15	DistSvcConfig	differs	Finds the last logged stamp in the database for Awake
+CHTimeImpl.12	DistSvcConfig	glue	Starts the process that logs the time
+CHTimeImpl.1	DistSvcConfig	differs	A new stamp, an error when the clock went back or leaps; SQLite keeps the order of changes itself
+CHTimeImpl.7	DistSvcConfig	differs	Writes the time into the database every two minutes for Awake
+CHTimeImpl.9	DistSvcConfig	glue	Keeps the object just written as the last logged time
+CHTimeImpl.8	DistSvcConfig	glue	Moves the limits that GetCurrentTime compares with
+CHTimeImpl.13	DistSvcConfig	glue	Stops the time log and forgets its object
+CHTimeImpl.4	DistSvcConfig	glue	Ends the process that logs the time
+CHTimeImpl.11	DistSvcConfig	glue	Takes the monitor and calls StopInternal
+CHTimeImpl.0	DistSvcConfig	glue	Module start: log the time every two minutes, keep deletions 30 days, wait 250 ms between two stamps
 OldCHEntriesImpl.2	DistSvcConfig	match	Two strings, an enumeration, a time, then host and networks: arm 28 of xns/clearinghouse.rs old_value, test an_old_interface_unit_property_number_answers_its_host_and_networks
 OldCHEntriesImpl.4	DistSvcConfig	match	Host of three words, socket, then the networks with their count: the end of arm 28 of old_value
 OldCHEntriesImpl.17	DistSvcConfig	differs	Property 20104, string, enumeration and time that only the database conversion writes; arm 28 puts their empty values in place
@@ -1058,100 +1058,100 @@ XPatternsImpl.4	DistSvcConfig	todo	module read: wildcard matching of strings and
 XPatternsImpl.3	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
 XPatternsImpl.2	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
 XPatternsImpl.0	DistSvcConfig	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-CHPolicyImpl.2	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.1	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.15	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.17	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.26	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.8	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.30	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.14	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.31	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.24	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.32	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.5	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.3	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.7	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.4	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.27	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.22	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.33	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.21	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.6	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.35	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.29	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.11	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.9	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.10	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.20	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.46	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.16	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.28	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.34	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.37	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.38	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.18	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.50	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.47	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.36	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.49	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.39	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.40	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.41	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.42	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.43	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.13	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.12	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.44	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.45	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.19	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.23	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.48	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.0	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHPolicyImpl.25	DistSvcConfig	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
-CHNetMgtServerImpl.5	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.14	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.15	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.8	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.9	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.13	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.19	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.10	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.11	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.12	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.3	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.16	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.17	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.18	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.2	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.1	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.7	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.0	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.4	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtServerImpl.6	DistSvcConfig	todo	module read: program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-CHNetMgtCourierImpl.16	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.4	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.12	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.5	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.13	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.10	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.15	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.6	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.14	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.7	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.8	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.3	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.11	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.9	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.1	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.2	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHNetMgtCourierImpl.0	DistSvcConfig	todo	module read: argument and result layouts of program 142, which Drongo does not serve
-CHMiscPolicyControls.2	DistSvcConfig	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-CHMiscPolicyControls.3	DistSvcConfig	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-CHMiscPolicyControls.1	DistSvcConfig	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-CHMiscPolicyControls.4	DistSvcConfig	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-CHMiscPolicyControls.0	DistSvcConfig	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
-CHMiscPolicyControls.5	DistSvcConfig	todo	module read: registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
+CHPolicyImpl.2	DistSvcConfig	glue	Readers and writer lock, taken
+CHPolicyImpl.1	DistSvcConfig	glue	Lock given back
+CHPolicyImpl.15	DistSvcConfig	differs	Counts an operation in, refuses it as not allowed, too busy or too many for one user; the only place where a Clearinghouse says tooBusy, Drongo never does
+CHPolicyImpl.17	DistSvcConfig	differs	Counts running, most at once, total and refused; Drongo keeps no such counts for the Clearinghouse
+CHPolicyImpl.26	DistSvcConfig	differs	Counts an operation out and wakes who waits
+CHPolicyImpl.8	DistSvcConfig	glue	Wakes who waits for the limits
+CHPolicyImpl.30	DistSvcConfig	differs	Waits until the limits let an operation start
+CHPolicyImpl.14	DistSvcConfig	glue	Waits for a change of the limits
+CHPolicyImpl.31	DistSvcConfig	differs	Waits until none of an operation runs
+CHPolicyImpl.24	DistSvcConfig	glue	Reader becomes writer
+CHPolicyImpl.32	DistSvcConfig	differs	Puts an operation such as AntiEntropy into the tree, with a limit on how many at once; Drongo limits no Clearinghouse calls
+CHPolicyImpl.5	DistSvcConfig	glue	Walks the tree for that name
+CHPolicyImpl.3	DistSvcConfig	glue	Hash of a name with case ignored
+CHPolicyImpl.7	DistSvcConfig	glue	Copies a name and gives its hash
+CHPolicyImpl.4	DistSvcConfig	glue	Finds or makes the record of one user of an operation
+CHPolicyImpl.27	DistSvcConfig	differs	Names a variable so that program 142 can read or set it
+CHPolicyImpl.22	DistSvcConfig	differs	Names a value got by a procedure, for program 142
+CHPolicyImpl.33	DistSvcConfig	differs	Names a class of operations with a shared limit
+CHPolicyImpl.21	DistSvcConfig	glue	Finds an operation by name under the lock
+CHPolicyImpl.6	DistSvcConfig	glue	Hash and text equal, case ignored
+CHPolicyImpl.35	DistSvcConfig	glue	Whether an operation can be started by name
+CHPolicyImpl.29	DistSvcConfig	glue	Whether an operation has a limit
+CHPolicyImpl.11	DistSvcConfig	glue	The same for a lasting setting
+CHPolicyImpl.9	DistSvcConfig	glue	Walks the list of values for that name
+CHPolicyImpl.10	DistSvcConfig	differs	Refuses a value that is not a control or of another kind (6, 10, 11), else sets it
+CHPolicyImpl.20	DistSvcConfig	glue	Finds a value by name under the lock
+CHPolicyImpl.46	DistSvcConfig	glue	Goes through all operations under the lock
+CHPolicyImpl.16	DistSvcConfig	glue	One level of that walk
+CHPolicyImpl.28	DistSvcConfig	glue	Goes through the instances of an operation
+CHPolicyImpl.34	DistSvcConfig	glue	Goes through all values
+CHPolicyImpl.37	DistSvcConfig	differs	Starts an operation by its name for procedure 0 of program 142
+CHPolicyImpl.38	DistSvcConfig	differs	Reads a value for the server itself, without resetting it
+CHPolicyImpl.18	DistSvcConfig	differs	Reads a value by its kind (count, average, ratio, text) and may reset it
+CHPolicyImpl.50	DistSvcConfig	glue	Average in thousandths, rounded, -1 for no divisor
+CHPolicyImpl.47	DistSvcConfig	differs	Reads a value by its name
+CHPolicyImpl.36	DistSvcConfig	differs	Sets a value by its name for procedure 7 of program 142
+CHPolicyImpl.49	DistSvcConfig	differs	Reads the limits of an operation
+CHPolicyImpl.39	DistSvcConfig	differs	Reads the counts of an operation or of one of its users
+CHPolicyImpl.40	DistSvcConfig	differs	Sets how many of an operation may run
+CHPolicyImpl.41	DistSvcConfig	differs	Sets how many one user may run
+CHPolicyImpl.42	DistSvcConfig	differs	Allows or stops an operation
+CHPolicyImpl.43	DistSvcConfig	differs	Keeps the limits of an operation in the database for the next start
+CHPolicyImpl.13	DistSvcConfig	glue	Finds or makes the record of one lasting setting, numbered from 10000
+CHPolicyImpl.12	DistSvcConfig	glue	Writes that record into the database
+CHPolicyImpl.44	DistSvcConfig	differs	Keeps a value in the database for the next start
+CHPolicyImpl.45	DistSvcConfig	differs	Lists or forgets what was kept
+CHPolicyImpl.19	DistSvcConfig	glue	Layout of a kept record: name, then limit or value
+CHPolicyImpl.23	DistSvcConfig	glue	Pages of that heap
+CHPolicyImpl.48	DistSvcConfig	differs	Sets the kept limits and values again at a start
+CHPolicyImpl.0	DistSvcConfig	glue	Module start: a heap and the root of the operation classes
+CHPolicyImpl.25	DistSvcConfig	glue	Registers the size of its own heap
+CHNetMgtServerImpl.5	DistSvcConfig	differs	Procedures 0-8 of program 142: start a named operation, read names, limits, users and statistics, set them, keep them; only for a caller with the server's own password or an administrator of its domain
+CHNetMgtServerImpl.14	DistSvcConfig	glue	Frees the arguments and results of a call
+CHNetMgtServerImpl.15	DistSvcConfig	differs	Names of the operations matching a pattern, for procedure 1 of 142
+CHNetMgtServerImpl.8	DistSvcConfig	differs	Names of the values matching a pattern, for procedure 1 of 142
+CHNetMgtServerImpl.9	DistSvcConfig	differs	Limits and counts of the matching operations, for procedures 2 and 3 of 142
+CHNetMgtServerImpl.13	DistSvcConfig	glue	Counts the instances of an operation
+CHNetMgtServerImpl.19	DistSvcConfig	glue	Counts the matching operations
+CHNetMgtServerImpl.10	DistSvcConfig	differs	Counts of each instance of one operation, for procedure 3 of 142
+CHNetMgtServerImpl.11	DistSvcConfig	differs	Kind and value of the matching statistics, for procedure 4 of 142
+CHNetMgtServerImpl.12	DistSvcConfig	differs	Lists or forgets the settings that outlast a restart, for procedure 8 of 142
+CHNetMgtServerImpl.3	DistSvcConfig	glue	Counts all names to size the answers, ten more for safety
+CHNetMgtServerImpl.16	DistSvcConfig	glue	One operation counted
+CHNetMgtServerImpl.17	DistSvcConfig	glue	One value counted
+CHNetMgtServerImpl.18	DistSvcConfig	glue	One lasting setting counted
+CHNetMgtServerImpl.2	DistSvcConfig	glue	Whether the pattern is empty or a star
+CHNetMgtServerImpl.1	DistSvcConfig	glue	Pattern match of a name, as chs::matches
+CHNetMgtServerImpl.7	DistSvcConfig	glue	Courier layout of credentials and verifier
+CHNetMgtServerImpl.0	DistSvcConfig	glue	Module start, exports the program in 11.2
+CHNetMgtServerImpl.4	DistSvcConfig	differs	Exports Courier program 142 for Xerox's own network management of the Clearinghouse; not served, docs/audit/GAPS.md lists it. No client of it is known
+CHNetMgtServerImpl.6	DistSvcConfig	differs	Withdraws program 142
+CHNetMgtCourierImpl.16	DistSvcConfig	differs	The layouts of the nine procedures of program 142, which Drongo does not serve
+CHNetMgtCourierImpl.4	DistSvcConfig	differs	Arguments of procedures 1 to 3 of 142: who asks, and a pattern
+CHNetMgtCourierImpl.12	DistSvcConfig	differs	Result of procedures 0 and 5 to 7 of 142: one status word
+CHNetMgtCourierImpl.5	DistSvcConfig	differs	Arguments of procedure 0 of 142: operation and instance
+CHNetMgtCourierImpl.13	DistSvcConfig	differs	Result of procedure 1 of 142: two lists of names
+CHNetMgtCourierImpl.10	DistSvcConfig	differs	Result of procedure 2 of 142: for each operation its limits and counts
+CHNetMgtCourierImpl.15	DistSvcConfig	differs	Result of procedure 3 of 142: for each instance its limit and counts
+CHNetMgtCourierImpl.6	DistSvcConfig	differs	Arguments of procedure 4 of 142: pattern, and whether to reset
+CHNetMgtCourierImpl.14	DistSvcConfig	differs	Result of procedure 4 of 142: for each value its kind, number or text
+CHNetMgtCourierImpl.7	DistSvcConfig	differs	Arguments of procedure 5 of 142: operation, allowed, limit
+CHNetMgtCourierImpl.8	DistSvcConfig	differs	Arguments of procedure 6 of 142: the same for one instance
+CHNetMgtCourierImpl.3	DistSvcConfig	differs	Arguments of procedure 7 of 142: name and new value
+CHNetMgtCourierImpl.11	DistSvcConfig	differs	Arguments of procedure 8 of 142: pattern, list or forget
+CHNetMgtCourierImpl.9	DistSvcConfig	differs	Result of procedure 8 of 142: a list of names with their settings
+CHNetMgtCourierImpl.1	DistSvcConfig	differs	Credentials and verifier in front of every call of program 142
+CHNetMgtCourierImpl.2	DistSvcConfig	differs	The new value by kind, a long number for kinds 0, 1 and 6
+CHNetMgtCourierImpl.0	DistSvcConfig	glue	Empty module start
+CHMiscPolicyControls.2	DistSvcConfig	differs	Hours since the log was started, as a value of program 142; src/exec/chs.rs show_status prints the uptime
+CHMiscPolicyControls.3	DistSvcConfig	differs	Pages of the Courier heap as a value of program 142
+CHMiscPolicyControls.1	DistSvcConfig	differs	Date the program was made, as a value of program 142
+CHMiscPolicyControls.4	DistSvcConfig	differs	Date of the boot file, as a value of program 142
+CHMiscPolicyControls.0	DistSvcConfig	glue	Module start, registers the values
+CHMiscPolicyControls.5	DistSvcConfig	differs	Registers those values and the call counts of the client stub under their names for program 142
 NSFileSystem.7	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
 NSFileSystem.28	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files
 NSFileSystem.1	DistSvcConfig	todo	module n/a: Mail Service file system on UNIX files

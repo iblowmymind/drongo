@@ -222,57 +222,57 @@ CHAdminDataImpl.Get	sds14,sds12~	differs	Server name, expunging and healthy flag
 CHAdminDataImpl.Set	sds14,sds12~	differs	Writes the three back; a clean shutdown needs no flag with SQLite
 CHAdminDataImpl.SetExpunging	sds14,sds12~	differs	Changes the two flags only
 CHAdminDataImpl.SetServerName	sds14,sds12~	differs	Changes the name only; Drongo's server name is set by genesis and the Server Profile
-CHAntiEntropyImpl.CHAntiEntropyImpl	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.RegisterControls	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.GetConversation	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.FreeConversation	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.MyName	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ServerNameToAddr	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.SnarfABlock	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DoMerge	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DumpObjectLocked	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DoDomainWithAddress	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DoDomainWithAddressInternal	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.NoteEachObject	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.NoteChecksumAndGts	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ProcessEachObject	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.GetChecksumLocked	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.RemoteCompare	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.EnumerateLocked	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.Cleanup	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DoItWithAddress	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DoItWithAddressInternal	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.EachDomainHeServes	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.EachDomainWeServe	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DoItWithServer	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.CompareEachDomain	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.R	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ComputeProbabilityFunctions	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ChooseRandomServer	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.AEForDomain	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.DeltaT	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.Cleanup#2	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.PerformAE	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.CountServers	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.EachServerName	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.CountDomainsServed	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.EachDomain	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.GetIthDomainServed	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.EachDomain#2	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.Init	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.Cleanup#3	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ItsTime	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.LocalCompareObject	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.CompareObject	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.MakeConversation	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.AntiEntropyDriver	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.RunAtMidnight	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ForceAE	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.ShutDown	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.InitRandom	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.RandomInRange	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHAntiEntropyImpl.RandomProbability	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
+CHAntiEntropyImpl.CHAntiEntropyImpl	sds14,sds12~	glue	Module start: random numbers, a wait of 5 minutes, the controls
+CHAntiEntropyImpl.RegisterControls	sds14	differs	Registers AntiEntropy as an operation and its counts for program 142
+CHAntiEntropyImpl.GetConversation	sds14,sds12~	glue	Takes the kept conversation with another server, or makes one
+CHAntiEntropyImpl.FreeConversation	sds14,sds12~	glue	Keeps or ends that conversation
+CHAntiEntropyImpl.MyName	sds14,sds12~	glue	This server's name
+CHAntiEntropyImpl.ServerNameToAddr	sds14	differs	Address of another Clearinghouse from CHServers; Drongo knows no others
+CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	Fetches an object from another server and merges it; one copy per domain in Drongo
+CHAntiEntropyImpl.SnarfABlock	sds14,sds12~	glue	Writes one fetched block into the heap
+CHAntiEntropyImpl.DoMerge	sds14,sds12~	differs	Newer value wins when two copies are merged
+CHAntiEntropyImpl.DumpObjectLocked	sds14,sds12~	differs	Calls DumpObject (24 of program 16) of the other server
+CHAntiEntropyImpl.DoDomainWithAddress	sds14	differs	Compares one domain with another server's copy and logs what it fetched
+CHAntiEntropyImpl.DoDomainWithAddressInternal	sds14	differs	Lists both copies with checksums and compares name by name
+CHAntiEntropyImpl.NoteEachObject	sds14,sds12~	glue	Puts one name into the sorted list
+CHAntiEntropyImpl.NoteChecksumAndGts	sds14,sds12~	glue	Puts one name with checksum and stamp into the sorted list
+CHAntiEntropyImpl.ProcessEachObject	sds14	differs	One object that differs: fetch, send or both, by stamp
+CHAntiEntropyImpl.GetChecksumLocked	sds14	differs	Checksum and stamp of the copy here
+CHAntiEntropyImpl.RemoteCompare	sds14,sds12~	differs	Calls CompareObject (26 of program 16) of the other server
+CHAntiEntropyImpl.EnumerateLocked	sds14,sds12~	differs	Lists the other server's domain with checksums, or without when it is too old for that
+CHAntiEntropyImpl.Cleanup	sds14,sds12~	glue	Frees list and name of one domain
+CHAntiEntropyImpl.DoItWithAddress	sds14,sds12~	differs	Compares all shared domains with the server at an address
+CHAntiEntropyImpl.DoItWithAddressInternal	sds14,sds12~	differs	Asks what the other serves, then compares each domain both have
+CHAntiEntropyImpl.EachDomainHeServes	sds14,sds12~	differs	Notes a domain or organization both serve
+CHAntiEntropyImpl.EachDomainWeServe	sds14,sds12~	differs	Compares one of them
+CHAntiEntropyImpl.DoItWithServer	sds14,sds12~	differs	The same for a server given by name
+CHAntiEntropyImpl.CompareEachDomain	sds14,sds12~	differs	The nightly run: each domain in random order with a random other server
+CHAntiEntropyImpl.R	sds14,sds12~	glue	Weight of a distance in networks for that choice
+CHAntiEntropyImpl.ComputeProbabilityFunctions	sds14	glue	Adds the weights up to a scale from 0 to 1
+CHAntiEntropyImpl.ChooseRandomServer	sds14,sds12~	glue	Picks a server on that scale, a near one more often
+CHAntiEntropyImpl.AEForDomain	sds14	differs	One domain of the nightly run, if the limits allow it
+CHAntiEntropyImpl.DeltaT	sds14,sds12~	glue	Seconds since the domain was begun
+CHAntiEntropyImpl.Cleanup#2	sds14,sds12~	glue	Tells the limits that the domain is done
+CHAntiEntropyImpl.PerformAE	sds14,sds12~	glue	Calls DoDomainWithAddress and tells whether it worked
+CHAntiEntropyImpl.CountServers	sds14	differs	Counts the other servers of a domain by distance
+CHAntiEntropyImpl.EachServerName	sds14	differs	Distance of one of them from the router; Drongo has nobody to measure
+CHAntiEntropyImpl.CountDomainsServed	sds14,sds12~	glue	Number of domains served
+CHAntiEntropyImpl.EachDomain	sds14,sds12~	glue	One domain counted
+CHAntiEntropyImpl.GetIthDomainServed	sds14,sds12~	glue	The domain at a random place
+CHAntiEntropyImpl.EachDomain#2	sds14,sds12~	glue	Counts down to that place
+CHAntiEntropyImpl.Init	sds14,sds12~	glue	Logs START antientropy, asks the router for the distances
+CHAntiEntropyImpl.Cleanup#3	sds14,sds12~	glue	Logs END antientropy
+CHAntiEntropyImpl.ItsTime	sds14,sds12~	differs	Whether it is before six in the morning, the hour of the nightly run
+CHAntiEntropyImpl.LocalCompareObject	sds14,sds12~	differs	Compares one object with the checksum another server gave, fetches it when the other's is newer
+CHAntiEntropyImpl.CompareObject	sds14	differs	Procedure 26 of program 16: checks the caller, compares, fetches; not served
+CHAntiEntropyImpl.MakeConversation	sds14,sds12~	glue	Logs the server on for calls to others
+CHAntiEntropyImpl.AntiEntropyDriver	sds14,sds12~	glue	Starts the nightly process
+CHAntiEntropyImpl.RunAtMidnight	sds14	differs	Waits for the night, runs once; Drongo has nothing to compare
+CHAntiEntropyImpl.ForceAE	sds14,sds12~	differs	A run at once, asked for through program 142
+CHAntiEntropyImpl.ShutDown	sds14,sds12~	glue	Ends the nightly process
+CHAntiEntropyImpl.InitRandom	sds14,sds12~	glue	Starts the random numbers from the clock
+CHAntiEntropyImpl.RandomInRange	sds14	glue	Random number between two limits
+CHAntiEntropyImpl.RandomProbability	sds14,sds12~	glue	Random number from 0 to 1
 CHDBImpl.CHDBImpl	sds14,sds12~	glue	Module start: two heaps and the empty list of organizations
 CHDBImpl.CharacterToNibble	sds14	differs	Folds a character to four bits for the key of its name; SQLite compares whole names
 CHDBImpl.BuildNameHash	sds14,sds12~	differs	Which letters a name has, one bit each, a star giving no bits; chs/mod.rs matches compares the letters themselves
@@ -341,37 +341,37 @@ CHDomainAccessImpl.PropertyAdder#2	sds14,sds12~	differs	Keys for live item prope
 CHDomainAccessImpl.DetermineSize#3	sds14,sds12~	differs	Bytes of the object Keep replaces; nothing is replaced from outside in Drongo
 CHDomainAccessImpl.GetReturnCode	sds14,sds12~	differs	missing, noSuchObject, noSuchDomain and noSuchOrganization as check_domain and value_of give them; wrongServer (50) never, as Drongo knows no other server's domains
 CHDomainAccessImpl.Init	sds14,sds12~	differs	Registers the switch "Updates are mailed" to other copies; Drongo has no other copies
-CHIntentionImpl.CHIntentionImpl	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.DescribeNameAndPassword	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.DescribeDomainStatus	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.DescribeTwoVersion	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.DeleteIntentionProperty	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.DeliverIntentionProperty	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.ChangeOrAddIntentionsProperty	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.SetLocalDomainStatus	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.EachProperty	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.EnumerateLocalDomainStatii	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.CopyEachEntry	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.EachDomainAndItsPID	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.GetServerNameAndPassword	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.SetServerNameAndPassword	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.GetDbVersion	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.SetDbVersion	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.Awake	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.RecoverIntentions	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.EachIntention	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.RecoverServersNameAndPassword	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.RecoverNeedScavengingAndSet	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.RecoverLocalDomainsAndPolicyControls	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.EachProperty#2	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.KeepIntention	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.StartLogging	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.StartSentry	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.Sentry	sds14	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.ShutdownSentry	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.Stop	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.CondemnDatabase	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIntentionImpl.DatabaseCondemned	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
+CHIntentionImpl.CHIntentionImpl	sds14,sds12~	glue	Module start
+CHIntentionImpl.DescribeNameAndPassword	sds14,sds12~	glue	Layout of the server's name and password
+CHIntentionImpl.DescribeDomainStatus	sds14,sds12~	glue	Layout of a domain's name and state
+CHIntentionImpl.DescribeTwoVersion	sds14,sds12~	glue	Layout of the two version numbers of the database
+CHIntentionImpl.DeleteIntentionProperty	sds14,sds12~	glue	Deletes one record of the server's own object in the database
+CHIntentionImpl.DeliverIntentionProperty	sds14,sds12~	glue	Reads one record of the server's own object
+CHIntentionImpl.ChangeOrAddIntentionsProperty	sds14,sds12~	glue	Writes one record of the server's own object
+CHIntentionImpl.SetLocalDomainStatus	sds14,sds12~	differs	Keeps which domains are served and whether one is being added or deleted; Drongo's domains table says which exist, a change is one transaction
+CHIntentionImpl.EachProperty	sds14,sds12~	glue	Finds a free number for such a record, 64 to 4999
+CHIntentionImpl.EnumerateLocalDomainStatii	sds14,sds12~	differs	Goes through those states; chs/mod.rs all_domains lists the domains, there are no states
+CHIntentionImpl.CopyEachEntry	sds14,sds12~	glue	Copies the list before going through it
+CHIntentionImpl.EachDomainAndItsPID	sds14,sds12~	glue	Reads one state from its record
+CHIntentionImpl.GetServerNameAndPassword	sds14,sds12~	differs	The name the Clearinghouse logs on to other servers with; Drongo's logs on nowhere
+CHIntentionImpl.SetServerNameAndPassword	sds14,sds12~	differs	Keeps that name and password in the database
+CHIntentionImpl.GetDbVersion	sds14,sds12~	differs	Version of the database, for the conversion from before Services 10; Drongo reads no Xerox database
+CHIntentionImpl.SetDbVersion	sds14,sds12~	differs	Writes that version after the conversion
+CHIntentionImpl.Awake	sds14,sds12~	differs	At a start takes up what was unfinished: mail, states, need of a scavenge; SQLite rolls back by itself in Database::open
+CHIntentionImpl.RecoverIntentions	sds14,sds12~	differs	Finds the newest copy of the server's own object, makes one when there is none
+CHIntentionImpl.EachIntention	sds14,sds12~	glue	Compares one copy with the newest so far, throws the older away
+CHIntentionImpl.RecoverServersNameAndPassword	sds14,sds12~	glue	Reads name and password at a start
+CHIntentionImpl.RecoverNeedScavengingAndSet	sds14,sds12~	differs	Remembers that the server did not stop cleanly, so that the database is checked; SQLite's journal does that
+CHIntentionImpl.RecoverLocalDomainsAndPolicyControls	sds14,sds12~	glue	Reads the domains and the kept limits at a start
+CHIntentionImpl.EachProperty#2	sds14,sds12~	glue	One record of them, by its number a domain or a limit
+CHIntentionImpl.KeepIntention	sds14,sds12~	glue	Makes the object just written the server's own
+CHIntentionImpl.StartLogging	sds14,sds12~	glue	Starts mailer, comparison with other servers and the watch on the heap
+CHIntentionImpl.StartSentry	sds14,sds12~	glue	Starts the watch on the heap
+CHIntentionImpl.Sentry	sds14	differs	Watches how full the heap is and reports trouble; Drongo's database has no fixed size
+CHIntentionImpl.ShutdownSentry	sds14,sds12~	glue	Ends the watch on the heap
+CHIntentionImpl.Stop	sds14,sds12~	glue	Ends those processes and forgets what was read
+CHIntentionImpl.CondemnDatabase	sds14,sds12~	differs	Marks the database for erasing before an expunge
+CHIntentionImpl.DatabaseCondemned	sds14,sds12~	differs	Whether an expunge was cut short
 CHIsMemberClosureImpl.CHIsMemberClosureImpl	sds14,sds12~	glue	Module start, calls Init and clears the caches
 CHIsMemberClosureImpl.StrMult	sds14	differs	Hash of a name part for the caches; Drongo compares names in Name::same and keeps no cache
 CHIsMemberClosureImpl.MoveResultToFrontOfCache	sds14,sds12~	differs	Most recent answer first in the cache of answers; is_member asks the database anew each time
@@ -403,40 +403,40 @@ CHIsMemberClosureImpl.ProcessChild	sds14,sds12~	match	A member pattern that cove
 CHIsMemberClosureImpl.Cleanup	sds14,sds12~	glue	Frees the heap and identity of one IsMember
 CHIsMemberClosureImpl.ProcessChild#2	sds14,sds12~	match	The same for the members of the first group, before any subgroup: first pass of the queue in in_group
 CHIsMemberClosureImpl.Init	sds14	differs	Sizes of the caches and their statistics for the log; Drongo has neither
-CHLogImpl.CHLogImpl	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHLogImpl.LogLotsOfStuff	sds14	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHLogImpl.AppendToLogStr	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHLogImpl.LogStuff	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHLogImpl.LogNameArray	sds14	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHLogImpl.LogLiteralAndName	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHLogImpl.LogLiteral	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
-CHMailer.CHMailer	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.DontMailUpdate	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.SetUpdateIntention	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.SetIntention	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.WhoAreYou	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.QueueMailOut	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.GetNextMailOut	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.RestartMailObjects	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.EachMailOut	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.TurnOffMailer	sds14,sds12	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.TurnOnMailer	sds14,sds12	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.OutgoingMailer	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.ProcessMailOut	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.PutDataToStream	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.ExcludeMe	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.GetMailOutRecipients	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.WhoGetsTheUpdate	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.EachMember	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.MailReader	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.ProcessMailIn	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.ReadMailUpdateBody	sds14	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.SetMailReaderPosition	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.GetMailReaderPosition	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.DoMerge	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.FreeIt	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.FormatProc	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
-CHMailer.DumpBlock	sds14,sds12~	differs	compared: queues each update and mails it to the other servers of the domain; Drongo serves its domains alone (GAPS program 16)
+CHLogImpl.CHLogImpl	sds14,sds12~	glue	Module start: a string of 1,800 bytes for one log line
+CHLogImpl.LogLotsOfStuff	sds14	glue	Builds a log line, @ standing for the next value (number, name, string, address); format! does it for Server::log
+CHLogImpl.AppendToLogStr	sds14,sds12~	glue	Adds one piece to that line
+CHLogImpl.LogStuff	sds14,sds12~	glue	Hands up to three values to LogLotsOfStuff
+CHLogImpl.LogNameArray	sds14	glue	Logs a list of names with commas between
+CHLogImpl.LogLiteralAndName	sds14,sds12~	glue	Logs a text and a name
+CHLogImpl.LogLiteral	sds14,sds12~	glue	Logs a text alone
+CHMailer.CHMailer	sds14,sds12~	glue	Module start: waits of 30 seconds and 5 minutes
+CHMailer.DontMailUpdate	sds14,sds12~	differs	Drops an update that needs no mail, a domain with one copy: always so in Drongo
+CHMailer.SetUpdateIntention	sds14,sds12~	differs	Marks a change as still to be mailed, so that a crash does not lose it
+CHMailer.SetIntention	sds14,sds12~	glue	Marks the object just written
+CHMailer.WhoAreYou	sds14	differs	Asks a server at an address for its name, for program 16; not served
+CHMailer.QueueMailOut	sds14,sds12~	differs	Puts an update into that queue; a change in Drongo ends with the SQLite transaction
+CHMailer.GetNextMailOut	sds14,sds12~	differs	Waits for the next update to mail to the other servers of a domain; Drongo has no other servers to tell
+CHMailer.RestartMailObjects	sds14,sds12~	differs	At a start queues the updates left unmailed
+CHMailer.EachMailOut	sds14,sds12~	differs	Checks one such update, throws a damaged one away
+CHMailer.TurnOffMailer	sds14,sds12	glue	Stops the mailer
+CHMailer.TurnOnMailer	sds14,sds12	glue	Lets the mailer run
+CHMailer.OutgoingMailer	sds14	differs	The process that mails updates, after getting credentials
+CHMailer.ProcessMailOut	sds14	differs	Posts one update as a message of its own type through the local mail system, tries again later when that fails
+CHMailer.PutDataToStream	sds14	glue	Copies the stored update into the message
+CHMailer.ExcludeMe	sds14,sds12~	glue	Takes this server from the recipients
+CHMailer.GetMailOutRecipients	sds14	differs	Works out from CHServers who holds the changed object
+CHMailer.WhoGetsTheUpdate	sds14	differs	Reads the servers of the domain in CHServers
+CHMailer.EachMember	sds14	glue	Collects those servers in a growing list
+CHMailer.MailReader	sds14,sds12~	differs	The process that reads updates mailed by other servers; Drongo's mail/mod.rs has no such messages
+CHMailer.ProcessMailIn	sds14	differs	Waits for such mail and for room in the heap
+CHMailer.ReadMailUpdateBody	sds14	differs	Checks an update and merges it into the domain, reports a damaged one
+CHMailer.SetMailReaderPosition	sds14,sds12~	glue	Sets the read position in the message
+CHMailer.GetMailReaderPosition	sds14,sds12~	glue	Gives the read position in the message
+CHMailer.DoMerge	sds14,sds12~	differs	Merges the mailed object with the one kept, the newer value wins
+CHMailer.FreeIt	sds14,sds12~	glue	Frees the names of one update
+CHMailer.FormatProc	sds14,sds12~	glue	Adds a piece of text to a debugging dump
+CHMailer.DumpBlock	sds14,sds12~	glue	Shows a damaged update in octal and as text
 CHObjectHandler.CHObjectHandler	sds14,sds12~	differs	compared: the object file format (time stamps, item, group and alias records, deletion marks) and the merge of two copies; Drongo keeps objects as SQLite rows and has no second copy to merge. What a client sees of it matches: properties in number order, a name keeps the letters it was made with
 CHObjectHandler.GetHeap	sds14,sds12	differs	compared: the object file format (time stamps, item, group and alias records, deletion marks) and the merge of two copies; Drongo keeps objects as SQLite rows and has no second copy to merge. What a client sees of it matches: properties in number order, a name keeps the letters it was made with
 CHObjectHandler.DescribeCommonHeader	sds14	differs	compared: the object file format (time stamps, item, group and alias records, deletion marks) and the merge of two copies; Drongo keeps objects as SQLite rows and has no second copy to merge. What a client sees of it matches: properties in number order, a name keeps the letters it was made with
@@ -646,23 +646,23 @@ CHServerPacketExchanger.ExpeditedCourierServerToServerMUXer	sds14,sds12~	differs
 CHServerPacketExchanger.ExpeditedAccessControl	sds14,sds12~	fixed	CallError 4 for any call of program 127 (xns/mod.rs NameCalls)
 CHServerPacketExchanger.DispatchIt	sds14	fixed	overflow of the packet's stream raises CallError 4 in place of the results: clearinghouse::in_a_packet; its policy refusal, CallError 2, has no counterpart
 CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	glue	copies the results record out of the enclosing frame
-CHTimeImpl.CHTimeImpl	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.GetCurrentTime	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.GetTimeAfter	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.CompareTimestamps	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.CompareGMTs	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.CompareHosts	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.DiscardZombie	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.FutureTimeStamp	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.Awake	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.FindGreatestTime	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.Hibernate	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.StartLogging	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.Stop	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.StopInternal	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.Insert	sds14,sds12~	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.LogTimes	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
-CHTimeImpl.UpdateGlobalTimes	sds14	differs	compared: time stamps of updates, deletion marks discarded after 30 days, future stamps refused, clock written every 40 minutes to catch it going back; Drongo stamps nothing in its directory because it has one copy
+CHTimeImpl.CHTimeImpl	sds14	glue	Module start: log the time every two minutes, keep deletions 30 days, wait 250 ms between two stamps
+CHTimeImpl.GetCurrentTime	sds14	differs	A new stamp, an error when the clock went back or leaps; SQLite keeps the order of changes itself
+CHTimeImpl.GetTimeAfter	sds14,sds12~	differs	Waits until the clock is past a given stamp, so that the next change is newer; changes to chs/config.db need no stamps
+CHTimeImpl.CompareTimestamps	sds14,sds12~	differs	Orders two stamps by time, then by host; it decides which of two replicas wins, Drongo has no replicas
+CHTimeImpl.CompareGMTs	sds14,sds12~	glue	Orders two times
+CHTimeImpl.CompareHosts	sds14,sds12~	glue	Orders two processor numbers word by word
+CHTimeImpl.DiscardZombie	sds14,sds12~	differs	A deletion older than 30 days may be forgotten; Drongo deletes at once, nobody has to hear of it
+CHTimeImpl.FutureTimeStamp	sds14	differs	A stamp more than a day ahead of this clock is refused from another server; Drongo takes no stamps from others
+CHTimeImpl.Awake	sds14,sds12~	differs	At start refuses a clock earlier than the last stamp in the database; Drongo stamps nothing with the time, a wrong clock harms no entry
+CHTimeImpl.FindGreatestTime	sds14,sds12~	differs	Finds the last logged stamp in the database for Awake
+CHTimeImpl.Hibernate	sds14,sds12~	glue	Stops the time log and forgets its object
+CHTimeImpl.StartLogging	sds14,sds12~	glue	Starts the process that logs the time
+CHTimeImpl.Stop	sds14,sds12~	glue	Takes the monitor and calls StopInternal
+CHTimeImpl.StopInternal	sds14	glue	Ends the process that logs the time
+CHTimeImpl.Insert	sds14,sds12~	glue	Keeps the object just written as the last logged time
+CHTimeImpl.LogTimes	sds14	differs	Writes the time into the database every two minutes for Awake
+CHTimeImpl.UpdateGlobalTimes	sds14	glue	Moves the limits that GetCurrentTime compares with
 OldCHEntriesImpl.OldCHEntriesImpl	sds14,sds12	glue	Empty module start
 OldCHEntriesImpl.CIUDescribe	sds14,sds12~	match	Two strings, an enumeration, a time, then host and networks: arm 28 of xns/clearinghouse.rs old_value, test an_old_interface_unit_property_number_answers_its_host_and_networks
 OldCHEntriesImpl.DescribeCIUBack	sds14,sds12~	differs	Property 20104, string, enumeration and time that only the database conversion writes; arm 28 puts their empty values in place
@@ -688,110 +688,110 @@ OldCHEntriesImpl.RS232CPortDescribe	sds14,sds12~	match	Four strings, fifteen wor
 OldCHEntriesImpl.UserDescribe	sds14,sds12~	match	Index, string, flag, two names, three strings, flag: arm 14 of old_value, test an_old_user_property_number_answers_the_old_user_record
 OldCHEntriesImpl.WorkstationDescribe	sds14,sds12~	match	Number 17, address and description: first arm of old_value
 OldCHEntriesImpl.Describe	sds14	match	Picks the layout by property number; the match on prop in old_value does
-CHPolicyImpl.CHPolicyImpl	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Obtain	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.ObtainMore	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Release	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.RegisterOperation	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.RegisterVariable	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.RegisterStatistic	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.RegisterClass	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FindOperation	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FindOpInternal	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FindValue	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FindValInternal	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EnumerateOps	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EnumOpsInternal	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EnumerateInstances	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EnumerateValues	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.IsProc	sds14,sds12	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.IsControl	sds14,sds12	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Hash	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.CopyString	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Match	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.MatchPerm	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FindInstance	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.CheckOperation	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Tally	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EndOperation	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.WaitAndStartOperation	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EntryWait	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.WakeWait	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.WaitForNoOperation	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.NamedOperation	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.CheckValue	sds14,sds12	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.CheckStatistic	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Divide	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.NamedValue	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.ChangeValue	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.ChangeValueInternal	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.ReadControl	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.ReadTotals	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.SetLimit	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.SetInstanceLimit	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.SetAllowed	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.MakeOpPermanent	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.MakeVarPermanent	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.EnumeratePermanent	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FindPermRec	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.SetIntention	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.RecoverPolicyControl	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.DescribePermFiled	sds14	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.Init	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHPolicyImpl.FetchHeapSize	sds14,sds12~	differs	compared: table of named limits, variables and statistics, permanent settings and concurrent operation counts; Drongo has no such limits (its choice, COVERAGE CHPolicyImpl)
-CHNetMgtServerImpl.CHNetMgtServerImpl	sds14	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.ExportCHNetMgtProgram	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.UnexportCHNetMgtProgram	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.CourierDispatcher	sds14	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Cleanup	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.GetOps	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.GetVals	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.GetOps#2	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.GetInsts	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Count	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Copy	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.GetStats	sds14	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.PermProc	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.MatchAll	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Match	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.CountNames	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Ops	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Vals	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.Perms	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.ExportCHNetMgtProc	sds14	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtServerImpl.NoteAuthStuff	sds14,sds12~	differs	compared: program 142 version 1 procedures 16-24 (invoke, list names, operations, instances, statistics, set limits and values, permanent settings; administrators of the Clearinghouse only); not served, no client of it exists in Services 11.2, SDS or GlobalView
-CHNetMgtCourierImpl.CHNetMgtCourierImpl	sds14,sds12	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.GetDescriptionProcs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.NoteFixedPart	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeAuthAndName	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeInvokeArgs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeGetStatisticsArgs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeSetPolicyArgs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeSetInstPolicyArgs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeSetValueArgs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.NoteNewValue	sds14	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribePermanenceArgs	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeNestedStrings	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeNestedStringsRec	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeNestedControls	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeNestedControlsRec	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeInstControls	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeInstControlsRec	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeStatistics	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeStatisticsRec	sds14	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeStatus	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeGetNamesResults	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeGetPolicyResults	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeGetInstancesResults	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribeGetStatisticsResults	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHNetMgtCourierImpl.DescribePermanenceResults	sds14,sds12~	differs	compared: argument and result layouts of program 142, not served
-CHMiscPolicyControls.CHMiscPolicyControls	sds14,sds12~	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
-CHMiscPolicyControls.Uptime	sds14	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
-CHMiscPolicyControls.DBPagesUsed	sds14	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
-CHMiscPolicyControls.DBPagesTotal	sds14	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
-CHMiscPolicyControls.MUXHeap	sds14,sds12~	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
-CHMiscPolicyControls.ObjectDate	sds14,sds12~	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
-CHMiscPolicyControls.RegisterAll	sds14	differs	compared: registers up time, database pages used and total, heap and build date as statistics for program 142, which is not served
+CHPolicyImpl.CHPolicyImpl	sds14,sds12~	glue	Module start: a heap and the root of the operation classes
+CHPolicyImpl.Obtain	sds14,sds12~	glue	Readers and writer lock, taken
+CHPolicyImpl.ObtainMore	sds14,sds12~	glue	Reader becomes writer
+CHPolicyImpl.Release	sds14,sds12~	glue	Lock given back
+CHPolicyImpl.RegisterOperation	sds14	differs	Puts an operation such as AntiEntropy into the tree, with a limit on how many at once; Drongo limits no Clearinghouse calls
+CHPolicyImpl.RegisterVariable	sds14	differs	Names a variable so that program 142 can read or set it
+CHPolicyImpl.RegisterStatistic	sds14,sds12~	differs	Names a value got by a procedure, for program 142
+CHPolicyImpl.RegisterClass	sds14,sds12~	differs	Names a class of operations with a shared limit
+CHPolicyImpl.FindOperation	sds14,sds12~	glue	Finds an operation by name under the lock
+CHPolicyImpl.FindOpInternal	sds14,sds12~	glue	Walks the tree for that name
+CHPolicyImpl.FindValue	sds14,sds12~	glue	Finds a value by name under the lock
+CHPolicyImpl.FindValInternal	sds14,sds12~	glue	Walks the list of values for that name
+CHPolicyImpl.EnumerateOps	sds14,sds12~	glue	Goes through all operations under the lock
+CHPolicyImpl.EnumOpsInternal	sds14,sds12~	glue	One level of that walk
+CHPolicyImpl.EnumerateInstances	sds14,sds12~	glue	Goes through the instances of an operation
+CHPolicyImpl.EnumerateValues	sds14,sds12~	glue	Goes through all values
+CHPolicyImpl.IsProc	sds14,sds12	glue	Whether an operation can be started by name
+CHPolicyImpl.IsControl	sds14,sds12	glue	Whether an operation has a limit
+CHPolicyImpl.Hash	sds14,sds12~	glue	Hash of a name with case ignored
+CHPolicyImpl.CopyString	sds14,sds12~	glue	Copies a name and gives its hash
+CHPolicyImpl.Match	sds14,sds12~	glue	Hash and text equal, case ignored
+CHPolicyImpl.MatchPerm	sds14,sds12~	glue	The same for a lasting setting
+CHPolicyImpl.FindInstance	sds14,sds12~	glue	Finds or makes the record of one user of an operation
+CHPolicyImpl.CheckOperation	sds14	differs	Counts an operation in, refuses it as not allowed, too busy or too many for one user; the only place where a Clearinghouse says tooBusy, Drongo never does
+CHPolicyImpl.Tally	sds14,sds12~	differs	Counts running, most at once, total and refused; Drongo keeps no such counts for the Clearinghouse
+CHPolicyImpl.EndOperation	sds14	differs	Counts an operation out and wakes who waits
+CHPolicyImpl.WaitAndStartOperation	sds14,sds12~	differs	Waits until the limits let an operation start
+CHPolicyImpl.EntryWait	sds14,sds12~	glue	Waits for a change of the limits
+CHPolicyImpl.WakeWait	sds14,sds12~	glue	Wakes who waits for the limits
+CHPolicyImpl.WaitForNoOperation	sds14,sds12~	differs	Waits until none of an operation runs
+CHPolicyImpl.NamedOperation	sds14,sds12~	differs	Starts an operation by its name for procedure 0 of program 142
+CHPolicyImpl.CheckValue	sds14,sds12	differs	Reads a value for the server itself, without resetting it
+CHPolicyImpl.CheckStatistic	sds14,sds12~	differs	Reads a value by its kind (count, average, ratio, text) and may reset it
+CHPolicyImpl.Divide	sds14,sds12~	glue	Average in thousandths, rounded, -1 for no divisor
+CHPolicyImpl.NamedValue	sds14,sds12~	differs	Reads a value by its name
+CHPolicyImpl.ChangeValue	sds14,sds12~	differs	Sets a value by its name for procedure 7 of program 142
+CHPolicyImpl.ChangeValueInternal	sds14,sds12~	differs	Refuses a value that is not a control or of another kind (6, 10, 11), else sets it
+CHPolicyImpl.ReadControl	sds14,sds12~	differs	Reads the limits of an operation
+CHPolicyImpl.ReadTotals	sds14,sds12~	differs	Reads the counts of an operation or of one of its users
+CHPolicyImpl.SetLimit	sds14,sds12~	differs	Sets how many of an operation may run
+CHPolicyImpl.SetInstanceLimit	sds14,sds12~	differs	Sets how many one user may run
+CHPolicyImpl.SetAllowed	sds14,sds12~	differs	Allows or stops an operation
+CHPolicyImpl.MakeOpPermanent	sds14,sds12~	differs	Keeps the limits of an operation in the database for the next start
+CHPolicyImpl.MakeVarPermanent	sds14,sds12~	differs	Keeps a value in the database for the next start
+CHPolicyImpl.EnumeratePermanent	sds14	differs	Lists or forgets what was kept
+CHPolicyImpl.FindPermRec	sds14	glue	Finds or makes the record of one lasting setting, numbered from 10000
+CHPolicyImpl.SetIntention	sds14,sds12~	glue	Writes that record into the database
+CHPolicyImpl.RecoverPolicyControl	sds14,sds12~	differs	Sets the kept limits and values again at a start
+CHPolicyImpl.DescribePermFiled	sds14	glue	Layout of a kept record: name, then limit or value
+CHPolicyImpl.Init	sds14,sds12~	glue	Registers the size of its own heap
+CHPolicyImpl.FetchHeapSize	sds14,sds12~	glue	Pages of that heap
+CHNetMgtServerImpl.CHNetMgtServerImpl	sds14	glue	Module start, exports the program in 11.2
+CHNetMgtServerImpl.ExportCHNetMgtProgram	sds14,sds12~	differs	Exports Courier program 142 for Xerox's own network management of the Clearinghouse; not served, docs/audit/GAPS.md lists it. No client of it is known
+CHNetMgtServerImpl.UnexportCHNetMgtProgram	sds14,sds12~	differs	Withdraws program 142
+CHNetMgtServerImpl.CourierDispatcher	sds14	differs	Procedures 0-8 of program 142: start a named operation, read names, limits, users and statistics, set them, keep them; only for a caller with the server's own password or an administrator of its domain
+CHNetMgtServerImpl.Cleanup	sds14,sds12~	glue	Frees the arguments and results of a call
+CHNetMgtServerImpl.GetOps	sds14,sds12~	differs	Names of the operations matching a pattern, for procedure 1 of 142
+CHNetMgtServerImpl.GetVals	sds14,sds12~	differs	Names of the values matching a pattern, for procedure 1 of 142
+CHNetMgtServerImpl.GetOps#2	sds14,sds12~	differs	Limits and counts of the matching operations, for procedures 2 and 3 of 142
+CHNetMgtServerImpl.GetInsts	sds14,sds12~	glue	Counts the instances of an operation
+CHNetMgtServerImpl.Count	sds14,sds12~	glue	Counts the matching operations
+CHNetMgtServerImpl.Copy	sds14,sds12~	differs	Counts of each instance of one operation, for procedure 3 of 142
+CHNetMgtServerImpl.GetStats	sds14	differs	Kind and value of the matching statistics, for procedure 4 of 142
+CHNetMgtServerImpl.PermProc	sds14,sds12~	differs	Lists or forgets the settings that outlast a restart, for procedure 8 of 142
+CHNetMgtServerImpl.MatchAll	sds14,sds12~	glue	Whether the pattern is empty or a star
+CHNetMgtServerImpl.Match	sds14,sds12~	glue	Pattern match of a name, as chs::matches
+CHNetMgtServerImpl.CountNames	sds14,sds12~	glue	Counts all names to size the answers, ten more for safety
+CHNetMgtServerImpl.Ops	sds14,sds12~	glue	One operation counted
+CHNetMgtServerImpl.Vals	sds14,sds12~	glue	One value counted
+CHNetMgtServerImpl.Perms	sds14,sds12~	glue	One lasting setting counted
+CHNetMgtServerImpl.ExportCHNetMgtProc	sds14	differs	Lets another module switch program 142 on or off
+CHNetMgtServerImpl.NoteAuthStuff	sds14,sds12~	glue	Courier layout of credentials and verifier
+CHNetMgtCourierImpl.CHNetMgtCourierImpl	sds14,sds12	glue	Empty module start
+CHNetMgtCourierImpl.GetDescriptionProcs	sds14,sds12~	differs	The layouts of the nine procedures of program 142, which Drongo does not serve
+CHNetMgtCourierImpl.NoteFixedPart	sds14,sds12~	differs	Credentials and verifier in front of every call of program 142
+CHNetMgtCourierImpl.DescribeAuthAndName	sds14,sds12~	differs	Arguments of procedures 1 to 3 of 142: who asks, and a pattern
+CHNetMgtCourierImpl.DescribeInvokeArgs	sds14,sds12~	differs	Arguments of procedure 0 of 142: operation and instance
+CHNetMgtCourierImpl.DescribeGetStatisticsArgs	sds14,sds12~	differs	Arguments of procedure 4 of 142: pattern, and whether to reset
+CHNetMgtCourierImpl.DescribeSetPolicyArgs	sds14,sds12~	differs	Arguments of procedure 5 of 142: operation, allowed, limit
+CHNetMgtCourierImpl.DescribeSetInstPolicyArgs	sds14,sds12~	differs	Arguments of procedure 6 of 142: the same for one instance
+CHNetMgtCourierImpl.DescribeSetValueArgs	sds14,sds12~	differs	Arguments of procedure 7 of 142: name and new value
+CHNetMgtCourierImpl.NoteNewValue	sds14	differs	The new value by kind, a long number for kinds 0, 1 and 6
+CHNetMgtCourierImpl.DescribePermanenceArgs	sds14,sds12~	differs	Arguments of procedure 8 of 142: pattern, list or forget
+CHNetMgtCourierImpl.DescribeNestedStrings	sds14,sds12~	glue	Two word long halves of a list of strings longer than Courier takes at once
+CHNetMgtCourierImpl.DescribeNestedStringsRec	sds14,sds12~	glue	One part of such a list of strings
+CHNetMgtCourierImpl.DescribeNestedControls	sds14,sds12~	glue	The same halving for the operations of procedure 2
+CHNetMgtCourierImpl.DescribeNestedControlsRec	sds14,sds12~	glue	One part of the list of operations
+CHNetMgtCourierImpl.DescribeInstControls	sds14,sds12~	glue	The same halving for the instances of procedure 3
+CHNetMgtCourierImpl.DescribeInstControlsRec	sds14,sds12~	glue	One part of the list of instances
+CHNetMgtCourierImpl.DescribeStatistics	sds14,sds12~	glue	The same halving for the statistics of procedure 4
+CHNetMgtCourierImpl.DescribeStatisticsRec	sds14	glue	One part of the list of statistics
+CHNetMgtCourierImpl.DescribeStatus	sds14,sds12~	differs	Result of procedures 0 and 5 to 7 of 142: one status word
+CHNetMgtCourierImpl.DescribeGetNamesResults	sds14,sds12~	differs	Result of procedure 1 of 142: two lists of names
+CHNetMgtCourierImpl.DescribeGetPolicyResults	sds14,sds12~	differs	Result of procedure 2 of 142: for each operation its limits and counts
+CHNetMgtCourierImpl.DescribeGetInstancesResults	sds14,sds12~	differs	Result of procedure 3 of 142: for each instance its limit and counts
+CHNetMgtCourierImpl.DescribeGetStatisticsResults	sds14,sds12~	differs	Result of procedure 4 of 142: for each value its kind, number or text
+CHNetMgtCourierImpl.DescribePermanenceResults	sds14,sds12~	differs	Result of procedure 8 of 142: a list of names with their settings
+CHMiscPolicyControls.CHMiscPolicyControls	sds14,sds12~	glue	Module start, registers the values
+CHMiscPolicyControls.Uptime	sds14	differs	Hours since the log was started, as a value of program 142; src/exec/chs.rs show_status prints the uptime
+CHMiscPolicyControls.DBPagesUsed	sds14	differs	Used pages of the heap as a value of program 142; show_status prints the pages of chs/config.db
+CHMiscPolicyControls.DBPagesTotal	sds14	differs	Total pages of the heap as a value of program 142; Drongo's database has no fixed size
+CHMiscPolicyControls.MUXHeap	sds14,sds12~	differs	Pages of the Courier heap as a value of program 142
+CHMiscPolicyControls.ObjectDate	sds14,sds12~	differs	Date the program was made, as a value of program 142
+CHMiscPolicyControls.RegisterAll	sds14	differs	Registers those values and the call counts of the client stub under their names for program 142
 ChSvcTop.ChSvcTop	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.BuildCommandsCache	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.EntryEnumProc	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
