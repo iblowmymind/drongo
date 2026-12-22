@@ -220,7 +220,7 @@ fn store(server: &Server, p: &Parameters) -> Result<(), Problem> {
     let r = (|| {
         server.mail.write_backup(&tmp).map_err(|_| Problem::Database)?;
         let data = std::fs::read(&tmp).map_err(|e| from_host(&e))?;
-        let created = tree::now();
+        let created = server.file_time();
         match &mut place {
             Place::Local(_) => {
                 let who = Some([service.organization.clone(), service.domain.clone(), service.object.clone()]);

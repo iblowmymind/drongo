@@ -352,7 +352,7 @@ fn old_arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, 
         // An old server knows no gateway names.
         None => {
             me.write(&mut w);
-            w.long((m.posted + crate::xns::filing::tree::XEROX_EPOCH) as u32)
+            w.long(m.xerox_time(m.posted))
         }
     };
     w.bytes(&id);

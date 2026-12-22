@@ -430,7 +430,7 @@ fn a_returned_reports_fate_says_whether_it_or_only_its_contents_were_lost() {
         w.word(1).word(0).word(0).done()
     };
     let fate_of = |report: Vec<u8>| {
-        let m = crate::mail::Message { id: 1, posted: 0, originator: here.to_string(), contents_type: heading::REPORT, optional: super::super::sequence(&[(report::ITEM, report)]), parts: Vec::new() };
+        let m = crate::mail::Message { clock_offset: 0, id: 1, posted: 0, originator: here.to_string(), contents_type: heading::REPORT, optional: super::super::sequence(&[(report::ITEM, report)]), parts: Vec::new() };
         let new = report::returned(&here, &m, Reason::NoMailbox);
         let item = optional_item(&new.optional, report::ITEM).unwrap();
         // Past the one item, [count, type, length, two words].
@@ -613,7 +613,7 @@ fn what_an_old_mail_service_has_no_form_for_goes_back_to_its_sender() {
 /// poster may have given.
 #[test]
 fn a_report_quotes_no_items_that_are_only_for_mail_services() {
-    let m = crate::mail::Message { id: 1, posted: 0, originator: name("Tom Sawyer").to_string(), contents_type: 4, optional: super::super::sequence(&[7, 8, 12, 14].map(|kind| (kind, vec![0, 0]))), parts: Vec::new() };
+    let m = crate::mail::Message { clock_offset: 0, id: 1, posted: 0, originator: name("Tom Sawyer").to_string(), contents_type: 4, optional: super::super::sequence(&[7, 8, 12, 14].map(|kind| (kind, vec![0, 0]))), parts: Vec::new() };
     let quoted = super::super::quoted_envelope(&name("Mail"), &m);
     let kinds: Vec<u32> = items(&quoted).into_iter().map(|(kind, _)| kind).collect();
     assert_eq!(kinds, [0, 1, 2, 3, 4, 5, 14]);

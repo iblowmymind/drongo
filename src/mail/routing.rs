@@ -258,7 +258,7 @@ mod tests {
         if let Some(p) = priority {
             w.long(PRIORITY).word(1).word(p as u16);
         }
-        Message { id: 1, posted, originator: "x".into(), contents_type: 4, optional: w.done(), parts: Vec::new() }
+        Message { clock_offset: 0, id: 1, posted, originator: "x".into(), contents_type: 4, optional: w.done(), parts: Vec::new() }
     }
 
     #[test]

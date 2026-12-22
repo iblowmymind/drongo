@@ -987,3 +987,21 @@ fn a_post_takes_more_than_two_thousand_recipients() {
     let to = vec!["John Smith"; 2500];
     returned(begin_post(&s, &to, false));
 }
+
+#[test]
+fn mail_is_postmarked_by_the_clock_workstations_take_from_the_server() {
+    // With a Clock Offset of 28 years back, Star listed a message posted a
+    // moment ago with a date 28 years later.
+    let offset = -28 * 365 * 86_400;
+    let s = service("postmark-clock");
+    s.store.set_clock_offset(offset);
+    let sess = session_of(&returned(begin_post(&s, &["John Smith"], false)));
+    returned(post_part(&s, &sess, 1, b"Hello"));
+    returned(end_post(&s, &sess, false));
+    let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();
+    let (kind, postmark) = envelope_items(&s.dir.server, &got[0].message).swap_remove(0);
+    let mut r = Reader::new(&postmark);
+    read_rname(&mut r).unwrap();
+    assert_eq!(kind, POSTMARK);
+    assert!(r.long().unwrap().abs_diff(crate::xns::filing::tree::now(offset)) < 60);
+}

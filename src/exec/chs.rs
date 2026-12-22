@@ -1088,7 +1088,7 @@ fn backup(s: &mut Session) -> Outcome {
         .backup_to(&tmp)
         .map_err(|e| e.to_string())
         .and_then(|()| std::fs::read(&tmp).map_err(|e| e.to_string()))
-        .and_then(|data| f.store_version(&service_name(s), &data, crate::xns::filing::tree::now(), who, 1));
+        .and_then(|data| f.store_version(&service_name(s), &data, s.server.file_time(), who, 1));
     let _ = std::fs::remove_file(&tmp);
     f.finish();
     match r {

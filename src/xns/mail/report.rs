@@ -11,7 +11,6 @@ use crate::mail::routing::{optional_item, Recipient};
 use crate::mail::{heading, Message};
 use crate::prefix::Error;
 use crate::xns::courier::{Malformed, Reader, Writer};
-use crate::xns::filing::tree::XEROX_EPOCH;
 
 /// The report's envelope item, and the one with the sender's transport
 /// options.
@@ -91,14 +90,14 @@ fn non_delivered(w: &mut Writer, v: &[NonDelivered]) {
     }
 }
 
-fn fate(w: &mut Writer, here: &Name, f: &Fate) {
+fn fate(w: &mut Writer, here: &Name, m: &Message, f: &Fate) {
     match f {
         Fate::ContentsTruncated => w.word(0).word(0),
         Fate::NoProblem => w.word(0).word(1),
         Fate::NotDelivered(reason) => {
             w.word(1).word(*reason as u16);
             write_rname(w, here);
-            w.long((crate::store::now_unix() + XEROX_EPOCH) as u32)
+            w.long(m.xerox_time(crate::store::now_unix()))
         }
     };
 }
@@ -168,11 +167,11 @@ fn of_recipients(here: &Name, m: &Message, good: &[Delivered], bad: &[NonDeliver
     let o = options(&m.optional);
     let mut w = Writer::default();
     w.bytes(&quoted_envelope(here, m));
-    fate(&mut w, here, &Fate::NoProblem);
+    fate(&mut w, here, m, &Fate::NoProblem);
     w.word(1).word(good.len() as u16);
     for g in good {
         recipient(&mut w, &g.recipient);
-        w.long((g.at + XEROX_EPOCH) as u32);
+        w.long(m.xerox_time(g.at));
     }
     non_delivered(&mut w, bad);
     Ok(Written { optional: items(&w.done()), parts: contents(m, whole, part)?, returns_to_postmaster: o.alternate || whole, answerable: o.alternate })
@@ -183,7 +182,7 @@ pub fn of_list(here: &Name, m: &Message, list: &BadList, to_sender: bool, part: 
     let o = options(&m.optional);
     let mut w = Writer::default();
     w.bytes(&quoted_envelope(here, m));
-    fate(&mut w, here, if o.contents { &Fate::ContentsTruncated } else { &Fate::NoProblem });
+    fate(&mut w, here, m, if o.contents { &Fate::ContentsTruncated } else { &Fate::NoProblem });
     w.word(0);
     write_rname(&mut w, &list.name);
     non_delivered(&mut w, &list.members);
@@ -195,14 +194,14 @@ pub fn of_list(here: &Name, m: &Message, list: &BadList, to_sender: bool, part: 
 /// fate changed to say so, and without the contents it brought.
 pub fn returned(here: &Name, m: &Message, why: Reason) -> Written {
     let old = optional_item(&m.optional, ITEM).unwrap_or_default();
-    let optional = items(&with_fate(&old, here, why).unwrap_or(old));
+    let optional = items(&with_fate(&old, here, m, why).unwrap_or(old));
     Written { optional, parts: Vec::new(), returns_to_postmaster: false, answerable: false }
 }
 
 /// A report whose fate is now that it was not delivered.  One that already
 /// says so keeps its fate; one that carried contents the sender had asked
 /// for says that they are gone.  None if it can't be read.
-fn with_fate(report: &[u8], here: &Name, why: Reason) -> Option<Vec<u8>> {
+fn with_fate(report: &[u8], here: &Name, m: &Message, why: Reason) -> Option<Vec<u8>> {
     let r = Report::read(report)?;
     let new = match r.fate {
         ReadFate::NotDelivered => return None,
@@ -211,7 +210,7 @@ fn with_fate(report: &[u8], here: &Name, why: Reason) -> Option<Vec<u8>> {
     };
     let mut w = Writer::default();
     w.bytes(r.original);
-    fate(&mut w, here, &new);
+    fate(&mut w, here, m, &new);
     w.bytes(r.kind);
     Some(w.done())
 }

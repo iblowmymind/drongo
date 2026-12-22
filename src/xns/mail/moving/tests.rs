@@ -49,7 +49,7 @@ fn a_mailbox_moved_to_another_mail_service_is_made_there_and_its_mail_follows() 
     a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec())], &[JOHN.into()]).unwrap();
     let was = registration::servers_of(&a.chs, &john());
     for s in [&a, &b] {
-        registration::record(&s.chs, &john(), std::slice::from_ref(&bn)).unwrap();
+        registration::record(&s.mail, &s.chs, &john(), std::slice::from_ref(&bn)).unwrap();
     }
     assert_eq!(create_elsewhere(&a, &bn, &john()), Ok(()));
     assert!(b.mail.has_mailbox(JOHN));
@@ -85,8 +85,8 @@ fn a_mail_service_told_that_a_mailbox_moved_sends_on_what_it_holds() {
     let (a, b, an, bn) = two("told", '6');
     registration::give(&a.mail, &a.chs, &an, &john()).unwrap();
     a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec())], &[JOHN.into()]).unwrap();
-    registration::record(&b.chs, &john(), std::slice::from_ref(&an)).unwrap();
-    registration::record(&a.chs, &john(), std::slice::from_ref(&bn)).unwrap();
+    registration::record(&b.mail, &b.chs, &john(), std::slice::from_ref(&an)).unwrap();
+    registration::record(&a.mail, &a.chs, &john(), std::slice::from_ref(&bn)).unwrap();
     // Added at B, whose Clearinghouse still names A: B tells A.
     registration::give(&b.mail, &b.chs, &bn, &john()).unwrap();
     send_all(&b);
@@ -131,7 +131,7 @@ fn making_a_lost_primary_mailbox_again_keeps_the_secondary_one() {
     let a = server("again", "A:Drongo:Xerox", "00-00-AA-00-0B-0A", None);
     let [here, there] = [a.name(), "There:Drongo:Xerox".into()].map(|n| Name::parse(&n, &Name::default()));
     a.chs.create_object(&john()).unwrap();
-    registration::record(&a.chs, &john(), &[here.clone(), there.clone()]).unwrap();
+    registration::record(&a.mail, &a.chs, &john(), &[here.clone(), there.clone()]).unwrap();
     registration::give(&a.mail, &a.chs, &here, &john()).unwrap();
     assert!(a.mail.has_mailbox(JOHN));
     assert_eq!(registration::servers_of(&a.chs, &john()), [here, there]);

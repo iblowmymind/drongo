@@ -181,7 +181,7 @@ fn envelope_items(server: &Name, m: &crate::mail::Message) -> Vec<(u32, Vec<u8>)
     items.push((POSTMARK, given(POSTMARK).unwrap_or_else(|| {
         let mut w = Writer::default();
         write_rname(&mut w, server);
-        w.long((m.posted + super::filing::tree::XEROX_EPOCH) as u32).done()
+        w.long(m.xerox_time(m.posted)).done()
     })));
     items.push((MESSAGE_ID, given(MESSAGE_ID).unwrap_or_else(|| message_id(server, m.id).iter().flat_map(|w| w.to_be_bytes()).collect())));
     items.push((2, Writer::default().long(m.contents_type).done()));
@@ -204,6 +204,7 @@ impl Service {
     pub fn new(store: Arc<Store>, dir: Arc<Directory>) -> Service {
         // The clients of a service that ran before are gone.
         store.sessions.clear();
+        store.set_clock_offset(dir.clock_offset);
         Service { store, dir }
     }
 

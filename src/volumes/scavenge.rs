@@ -225,7 +225,7 @@ fn part_versions(dir: &Path, side: &mut tree::Sidecar) -> Vec<String> {
     let mut names: std::collections::HashMap<Vec<u8>, Vec<(u16, String)>> = std::collections::HashMap::new();
     for host in hosts {
         let meta = side.get(&host);
-        let name = meta.and_then(|m| m.name.as_deref()).unwrap_or(host.as_bytes()).to_ascii_lowercase();
+        let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| tree::name_of_host(&host)).to_ascii_lowercase();
         let version = meta.and_then(|m| m.version).unwrap_or(1);
         names.entry(name).or_default().push((version, host));
     }

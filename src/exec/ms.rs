@@ -189,7 +189,7 @@ fn add_mailboxes(s: &mut Session) -> Outcome {
         }
         servers.push(secondary);
     }
-    if let Err(e) = registration::record(&srv.chs, &u, &servers) {
+    if let Err(e) = registration::record(&srv.mail, &srv.chs, &u, &servers) {
         return problem(s, &trouble(e));
     }
     for (place, server) in ["primary", "secondary"].iter().zip(&servers) {

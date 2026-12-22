@@ -59,6 +59,11 @@ impl Local {
         self.filing.implicit(&[Some(n)], self.session.unwrap_or(0), false)
     }
 
+    /// The time its files are dated by now.
+    pub fn now(&self) -> u32 {
+        self.filing.now()
+    }
+
     /// Whether a file of `bytes` may be made in `dir`.
     pub fn may_add(&self, dir: &Node, bytes: u64) -> Result<()> {
         self.require(dir, rights::ADD)?;

@@ -199,7 +199,7 @@ fn deleting_the_mailbox_here_makes_the_secondary_one_primary_and_sends_the_mail_
     let other = Name::new("Other Mail", "Drongo", "Xerox");
     srv.chs.create_object(&user).unwrap();
     srv.mail.add_mailbox(&user.to_string()).unwrap();
-    crate::mail::registration::record(&srv.chs, &user, &[here, other.clone()]).unwrap();
+    crate::mail::registration::record(&srv.mail, &srv.chs, &user, &[here, other.clone()]).unwrap();
     srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &[user.to_string().as_str().into()]).unwrap();
     let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\rn\r");
     assert!(out.contains("Warning: Mailbox not empty; forwarding mail to new mailbox."), "{out}");
@@ -271,7 +271,7 @@ fn a_mailbox_on_a_mail_service_of_another_domain_is_deleted_by_its_administrator
     srv.chs.create_domain("Xerox", "Far").unwrap();
     srv.chs.create_object(&user).unwrap();
     srv.chs.set_item(&user, property::USER, &[0]).unwrap();
-    crate::mail::registration::record(&srv.chs, &user, std::slice::from_ref(&theirs)).unwrap();
+    crate::mail::registration::record(&srv.mail, &srv.chs, &user, std::slice::from_ref(&theirs)).unwrap();
     crate::exec::tests::tom_administers(&srv);
     let out = run(&srv, "logon\rTom Sawyer\rfence\renable\rmail\rdelete mailbox\rSmith\ry\r\r");
     assert!(out.contains("Problem: You are not a domain administrator for the primary Mail Service"), "{out}");

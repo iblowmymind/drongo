@@ -355,7 +355,7 @@ impl Service {
         all.push((61_000, Figure::Count(c.lengths.iter().sum())));
         all.extend((61_001..).zip(c.lengths.iter().map(|&n| Figure::Plain(n))));
         all.push((500, Figure::Count(512)));
-        all.push((503, Figure::Count((self.store.opened + crate::xns::filing::tree::XEROX_EPOCH).max(0) as u64)));
+        all.push((503, Figure::Count((self.store.opened + self.dir.clock_offset + crate::xns::filing::tree::XEROX_EPOCH).max(0) as u64)));
         w.word(all.len() as u16);
         for (key, figure) in all {
             let (count, min, max, now) = match figure {

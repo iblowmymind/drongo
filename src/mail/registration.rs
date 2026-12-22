@@ -36,11 +36,6 @@ fn words(w: &mut Writer) -> Vec<u16> {
     w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 
-/// The time now as the Clearinghouse writes it.
-fn xerox_now() -> u32 {
-    (crate::store::now_unix() + crate::xns::filing::tree::XEROX_EPOCH) as u32
-}
-
 /// MailboxesValue: when, and the mail services holding the mailboxes.
 fn mailboxes_item(time: u32, servers: &[Name]) -> Vec<u16> {
     let mut w = Writer::default();
@@ -73,8 +68,8 @@ pub fn same_server(db: &Database, a: &Name, b: &Name) -> bool {
 
 /// Record that a user's mailboxes are on `servers`, primary first
 /// (`MSLookups.SetMailboxes`).
-pub fn record(db: &Database, user: &Name, servers: &[Name]) -> Result<(), Trouble> {
-    db.set_item(user, property::MAILBOXES, &mailboxes_item(xerox_now(), servers)).map(|_| ()).map_err(Trouble::Clearinghouse)
+pub fn record(store: &Store, db: &Database, user: &Name, servers: &[Name]) -> Result<(), Trouble> {
+    db.set_item(user, property::MAILBOXES, &mailboxes_item(store.xerox_now(), servers)).map(|_| ()).map_err(Trouble::Clearinghouse)
 }
 
 /// Give a registered user (by distinguished name) their mailbox on the
@@ -87,7 +82,7 @@ pub fn give(store: &Store, db: &Database, here: &Name, user: &Name) -> Result<()
     if was.first().is_some_and(|s| same_server(db, s, here)) {
         return Ok(());
     }
-    record(db, user, std::slice::from_ref(here))?;
+    record(store, db, user, std::slice::from_ref(here))?;
     moved(store, db, here, user, &was).map_err(Trouble::Store)
 }
 
@@ -109,7 +104,7 @@ pub fn moved(store: &Store, db: &Database, here: &Name, user: &Name, was: &[Name
 /// Tell another Mail Service that a user's mailbox moved.
 pub fn tell(store: &Store, here: &Name, server: &Name, user: &Name) -> super::Result<()> {
     let mut w = Writer::default();
-    w.word(0).long(xerox_now());
+    w.word(0).long(store.xerox_now());
     user.write(&mut w);
     let m = store.create(&here.to_string(), MAILBOX_UPDATE, &[0, 0], &[(0, w.done())])?;
     let to = Recipient { name: server.clone(), id: 0, report: Report::Never };
@@ -157,7 +152,7 @@ pub fn keep(store: &Store, db: &Database, here: &Name, user: &Name, was: &[Name]
         // A mailbox may outlive its user's Clearinghouse entry.
         let _ = db.delete_property(user, property::MAILBOXES);
     } else {
-        record(db, user, keep)?;
+        record(store, db, user, keep)?;
     }
     moved(store, db, here, user, was).map_err(Trouble::Store)
 }

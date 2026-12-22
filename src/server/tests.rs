@@ -137,7 +137,7 @@ fn what_the_server_files_itself_is_dated_by_its_own_clock() {
     let mut place = crate::exec::remote::resolve_for(&srv, None, &path).unwrap();
     place.make_dir("Old", None).unwrap();
     let crate::exec::remote::Place::Local(found) = place else { panic!("a volume of this server") };
-    let old = found.tree.children(&found.dir).into_iter().find(|c| c.name() == b"Old").unwrap();
+    let old = found.files.tree().children(&found.dir).into_iter().find(|c| c.name() == b"Old").unwrap();
     assert!(old.meta.modified_on.unwrap().abs_diff(srv.file_time()) < 60);
     assert!(srv.file_time() < crate::xns::filing::tree::now(-27 * 365 * 86_400));
 }

@@ -132,4 +132,11 @@ fn a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own() {
     let side = tree::parse_sidecar(&std::fs::read_to_string(dir.join(tree::SIDECAR)).unwrap());
     assert_eq!(side.get("Plan copy").and_then(|m| m.version), Some(2));
     assert_eq!(faults(v.scavenge("Vol", false, false, &date).unwrap()), []);
+    // `Re%3A` was copied in on the host: it is Re:, as the other one is.
+    std::fs::write(dir.join("Re%3A"), b"one").unwrap();
+    std::fs::write(dir.join("Zeta"), b"two").unwrap();
+    let side = tree::parse_sidecar("Zeta\tname=re:\tversion=1");
+    std::fs::write(dir.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
+    let faults = faults(v.scavenge("Vol", false, false, &date).unwrap());
+    assert!(faults.contains(&("Memos/Zeta".to_string(), vec![scavenge::Fault::VersionTaken])), "{faults:?}");
 }

@@ -240,3 +240,11 @@ fn a_request_with_a_release_key_is_held_until_released_with_its_password() {
     assert_ne!(s.document(id).unwrap().unwrap().status, Status::Held);
     assert_eq!(s.release(id, "open sesame").unwrap(), Release::NotHeld);
 }
+
+#[test]
+fn a_banner_page_is_dated_by_the_server_s_clock() {
+    let s = spooler("banner-clock");
+    s.set_clock_offset(-28 * 365 * 86_400);
+    let host = crate::time::DateTime::from_unix(crate::store::now_unix());
+    assert!((27..=29).contains(&(host.year - s.local_time().year)));
+}

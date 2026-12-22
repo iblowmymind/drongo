@@ -10,7 +10,7 @@ use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicI64};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
 pub mod backup;
@@ -73,6 +73,16 @@ pub struct Message {
     pub optional: Vec<u8>,
     /// Each body part's type and size.
     pub parts: Vec<(u32, u32)>,
+    /// Seconds the server's clock is ahead of the host's.
+    pub clock_offset: i64,
+}
+
+impl Message {
+    /// A time by the clock workstations take from this server, as an
+    /// envelope or a report gives it.
+    pub fn xerox_time(&self, unix: i64) -> u32 {
+        (unix + self.clock_offset + crate::xns::filing::tree::XEROX_EPOCH) as u32
+    }
 }
 
 /// A message as one mailbox holds it.
@@ -140,6 +150,8 @@ pub struct Store {
     /// The External Mail Gateway's line and counts.
     pub gateway: gateway::Runtime,
     pub log: log::Log,
+    /// Seconds the server's clock is ahead of the host's (Clock Offset).
+    clock_offset: AtomicI64,
     /// The forward queue's sender.
     pub forward: forward::Runtime,
     /// The last messages each mailbox took since the server started, by
@@ -171,9 +183,23 @@ impl Store {
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
         let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
-        let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
+        let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), clock_offset: AtomicI64::new(0), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
         store.collect_unplaced()?;
         Ok(store)
+    }
+
+    /// Set the server's clock against the host's (Clock Offset).
+    pub fn set_clock_offset(&self, seconds: i64) {
+        self.clock_offset.store(seconds, Ordering::Release);
+    }
+
+    fn clock_offset(&self) -> i64 {
+        self.clock_offset.load(Ordering::Acquire)
+    }
+
+    /// The time by the clock workstations take from this server.
+    pub fn xerox_now(&self) -> u32 {
+        crate::xns::filing::tree::now(self.clock_offset())
     }
 
     /// Drop the messages that nothing holds: the server ended between
@@ -265,7 +291,7 @@ impl Store {
             crate::fs::write_atomic(&self.part_file(id, n), b)?;
         }
         self.stats.received(size);
-        Ok(Message { id, posted, originator: originator.to_string(), contents_type, optional: optional.to_vec(), parts: toc })
+        Ok(Message { id, posted, originator: originator.to_string(), contents_type, optional: optional.to_vec(), parts: toc, clock_offset: self.clock_offset() })
     }
 
     /// Put a message where its mail goes.  A mailbox that takes no more
@@ -372,7 +398,7 @@ impl Store {
     pub fn message(&self, id: i64) -> Result<Option<Message>> {
         let c = self.db.lock();
         Ok(c.query_row("SELECT id, posted, originator, contents_type, optional, parts FROM messages WHERE id = ?1", [id], |r| {
-            Ok(Message { id: r.get(0)?, posted: r.get(1)?, originator: r.get(2)?, contents_type: r.get(3)?, optional: r.get(4)?, parts: parse_parts(&r.get::<_, String>(5)?) })
+            Ok(Message { id: r.get(0)?, posted: r.get(1)?, originator: r.get(2)?, contents_type: r.get(3)?, optional: r.get(4)?, parts: parse_parts(&r.get::<_, String>(5)?), clock_offset: self.clock_offset() })
         })
         .optional()?)
     }

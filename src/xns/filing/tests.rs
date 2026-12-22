@@ -354,6 +354,25 @@ fn a_serialized_folder_goes_to_a_filing_four_server_in_version_two() {
     assert_eq!(serial::for_filing_4(&three[..three.len() - 1]), None, "cut short");
 }
 
+/// When a file was backed up (23) is an attribute the service keeps in a
+/// serialized file and also one a client stores as it likes.
+#[test]
+fn an_attribute_kept_and_stored_is_serialized_once() {
+    let (s, _dir) = service("seronce");
+    for v in [4, 5] {
+        let sess = session(&s, v);
+        let d = drawer(&s, v, &sess);
+        let f = store(&s, v, &sess, d, &[attr(NAME, string_value(format!("Backed{v}").as_bytes())), attr(23, long_value(9))], &[7; 10]);
+        let mut w = Writer::default();
+        w.long(f).word(1).bytes(&sess);
+        let Some(bulk) = sent(s.call(v, 15, &w.done())) else { panic!("serialize {v}") };
+        let mut r = Reader::new(&bulk);
+        r.long().unwrap();
+        let kinds: Vec<u32> = read_sequence(&mut r).unwrap().iter().map(|a| a.kind).collect();
+        assert_eq!(kinds.iter().filter(|k| **k == 23).count(), 1, "Filing {v}: {kinds:?}");
+    }
+}
+
 #[test]
 fn a_deserialized_file_keeps_the_modified_and_read_times_it_carries() {
     let (s, _dir) = service("sertimes");
@@ -2226,4 +2245,23 @@ fn filing_subset_is_filing_six_under_its_own_program_and_version() {
 fn a_logon_that_names_no_volume_gets_the_first_one() {
     let tree = Tree::new(Vec::new()).with_volumes(&["One:D:O".to_string(), "Two:D:O".to_string()]);
     assert_eq!((tree.volume_named(""), tree.volume_named("two"), tree.volume_named("Three")), (Some(0), Some(1), None));
+}
+
+#[test]
+fn a_file_is_dated_by_the_clock_workstations_take_from_the_server() {
+    // With a Clock Offset of 28 years back, Star showed a document stored a
+    // moment ago as modified 28 years later.
+    let offset = -28 * 365 * 86_400;
+    let (s, dir) = service("clock-offset");
+    let mut directory = Arc::into_inner(s).unwrap().dir;
+    Arc::get_mut(&mut directory).unwrap().clock_offset = offset;
+    let s = Arc::new(Service::new(Tree::new(vec![Share { server: String::new(), volume: "Drawer".into(), dir }]), directory));
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored"))], b"x");
+    let a = get_attributes(&s, 5, &sess, f, &[CREATED_ON, FILED_ON, MODIFIED_ON]);
+    for kind in [CREATED_ON, FILED_ON, MODIFIED_ON] {
+        let on = value(&a, kind);
+        assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now(offset)) < 60, "attribute {kind}");
+    }
 }

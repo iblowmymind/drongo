@@ -991,6 +991,7 @@ impl Server {
             a.end();
         }
         self.spool.set_clock_offset(self.clock_offset());
+        self.mail.set_clock_offset(self.clock_offset());
         let services = self.services(&st.run);
         if !services.any() {
             return;

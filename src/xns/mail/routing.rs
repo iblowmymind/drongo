@@ -514,7 +514,7 @@ fn sent(m: &crate::mail::Message) -> i64 {
         super::read_rname(r).ok()?;
         r.long().ok()
     });
-    time.map_or(m.posted, |t| crate::xns::netmgt::unix_time(t).min(m.posted))
+    time.map_or(m.posted, |t| (crate::xns::netmgt::unix_time(t) - m.clock_offset).min(m.posted))
 }
 
 /// Who hears what became of a message.

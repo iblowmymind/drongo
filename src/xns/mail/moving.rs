@@ -106,7 +106,7 @@ fn check_all(server: &Server) {
     // Other Mail Services send this one mail about mailboxes, which SDS's
     // look up as any other recipient's.
     if server.chs.lookup(&here).is_ok() && registration::servers_of(&server.chs, &here).is_empty() {
-        let _ = registration::record(&server.chs, &here, std::slice::from_ref(&here));
+        let _ = registration::record(&server.mail, &server.chs, &here, std::slice::from_ref(&here));
     }
     let router = Router { store: &server.mail, db: &server.chs, here: &here, network: Some(&server.client) };
     for m in server.mail.mailboxes().unwrap_or_default() {

@@ -532,7 +532,7 @@ fn file_received(server: &Server, p: &Partner, files: Vec<bsc::Received>) {
         });
         let stored = place(server, p, &p.output).and_then(|mut dir| {
             let r = if how == Interp::Xns {
-                dir.deserialize(None, &data).or_else(|_| dir.store_typed(&name, &data, crate::xns::filing::tree::now(), None, Some(file_type)))
+                dir.deserialize(None, &data).or_else(|_| dir.store_typed(&name, &data, server.file_time(), None, Some(file_type)))
             } else {
                 dir.store_typed(&name, &data, server.file_time(), None, Some(file_type))
             };

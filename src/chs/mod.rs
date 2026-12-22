@@ -121,6 +121,8 @@ pub mod property {
     /// capabilities.  One word: 0 extended, 1 color, 2 both.  No CHEntries
     /// file names it; SDS 12 and 14's Print Service never set it.
     pub const PRINT_SERVICE_EXTENDED_SUPPORT: u32 = 20037;
+    /// Its value for a printer with color.
+    pub const EXTENDED_SUPPORT_COLOR: u16 = 1;
     /// The workarounds a machine needs (`workstation::Workaround`): a
     /// sequence of names.  Drongo's own, far from every number Xerox gave
     /// out, so that clients pass over it as any they don't know.

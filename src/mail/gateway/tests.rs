@@ -15,7 +15,7 @@ fn times_are_read_in_hours_and_minutes_and_midnight_splits_an_interval() {
 
 #[test]
 fn a_message_crosses_the_line_whole_and_a_damaged_frame_is_refused() {
-    let m = Message { id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![0, 1], parts: vec![(0, 3), (5, 2)] };
+    let m = Message { clock_offset: 0, id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![0, 1], parts: vec![(0, 3), (5, 2)] };
     let b = encode(&m, &["Jim:Far:Xerox".into()], &[b"abc".to_vec(), b"hi".to_vec()]);
     let got = decode(&b).unwrap();
     assert_eq!(got, Incoming { originator: m.originator.clone(), contents_type: 4, optional: vec![0, 1], to: vec!["Jim:Far:Xerox".into()], parts: vec![(0, b"abc".to_vec()), (5, b"hi".to_vec())] });
