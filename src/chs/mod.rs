@@ -550,6 +550,9 @@ impl Database {
         c.execute("DELETE FROM objects WHERE organization = ?1 AND domain = ?2", params![org, domain])?;
         c.execute("DELETE FROM domains WHERE organization = ?1 AND name = ?2", params![org, domain])?;
         c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Domain(org.into(), domain.into()).key()])?;
+        // The access lists of its objects' properties go too, or a group
+        // made later under the same name would have the old administrators.
+        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:", org.to_lowercase(), domain.to_lowercase())])?;
         let left: i64 = c.query_row("SELECT COUNT(*) FROM domains WHERE organization = ?1", params![org], |r| r.get(0))?;
         if left == 0 {
             c.execute("DELETE FROM organizations WHERE name = ?1", params![org])?;
@@ -620,14 +623,18 @@ impl Database {
         Ok(self.db.lock().query_row("SELECT organization, domain, name FROM objects WHERE id = ?1", params![id], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?)
     }
 
-    /// The first object (or alias, followed) a pattern names.
+    /// The first object (or alias, followed) a pattern names, with every
+    /// part of its name as the object has it, not as the caller wrote it
+    /// (SDS 14 `CHReaderImpl.ReadNameFromObject`).
     fn find(&self, pattern: &Name, which: Which) -> Result<Found> {
         let p = self.complete(pattern);
         self.check_domain(&p, which)?;
         let hit = self.rows(&p)?.into_iter().find(|(_, n, _)| matches(&p.object, n));
         match hit {
-            Some((_, _, Some(target))) => Ok(Found { id: target, name: self.name_of(target)? }),
-            Some((id, name, None)) => Ok(Found { id, name: Name { object: name, ..p } }),
+            Some((id, _, alias_of)) => {
+                let id = alias_of.unwrap_or(id);
+                Ok(Found { id, name: self.name_of(id)? })
+            }
             None => Err(Error::Argument(ArgumentProblem::NoSuchObject, which)),
         }
     }

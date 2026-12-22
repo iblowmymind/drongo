@@ -415,6 +415,13 @@ fn a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
 }
 
 #[test]
+fn an_answer_spells_all_parts_of_a_name_as_the_object_does() {
+    let dir = directory();
+    let found = dir.db.lookup(&Name::new("tom sawyer", "DUNNOCK", "xerox")).unwrap();
+    assert_eq!(found.to_string(), name("Tom Sawyer").to_string());
+}
+
+#[test]
 fn a_pattern_in_a_domain_or_organization_is_an_illegal_name() {
     let dir = directory();
     let look = |d: &str, o: &str| call_as(&dir, 4, |w| Name::new("Tom Sawyer", d, o).write(w), "", "");

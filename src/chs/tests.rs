@@ -132,6 +132,23 @@ fn an_access_list_admits_members_of_its_groups_and_aliases_of_its_names() {
 }
 
 #[test]
+fn a_domain_made_again_does_not_have_the_group_administrators_of_the_deleted_one() {
+    let d = db();
+    let crew = Scope::Property(n("Crew"), property::MEMBERS);
+    let make = || {
+        d.create_object(&n("Crew")).unwrap();
+        d.add_group(&n("Crew"), property::MEMBERS, &[]).unwrap();
+    };
+    make();
+    d.set_acl(&crew, AccessList::Administrators, &n("Tom Sawyer"), true).unwrap();
+    d.delete_domain("Drongo", "Dev").unwrap();
+    d.create_organization("Drongo").unwrap();
+    d.create_domain("Drongo", "Dev").unwrap();
+    make();
+    assert_eq!(d.acl(&crew, AccessList::Administrators).unwrap(), []);
+}
+
+#[test]
 fn deleting_the_last_domain_takes_its_organization_and_objects() {
     let d = db();
     d.create_object(&n("Tom Sawyer")).unwrap();
