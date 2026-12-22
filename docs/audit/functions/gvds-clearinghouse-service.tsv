@@ -273,74 +273,74 @@ CHAntiEntropyImpl.ShutDown	sds14,sds12~	differs	compared: nightly comparison of 
 CHAntiEntropyImpl.InitRandom	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
 CHAntiEntropyImpl.RandomInRange	sds14	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
 CHAntiEntropyImpl.RandomProbability	sds14,sds12~	differs	compared: nightly comparison of each domain with a randomly chosen near server through program 16; Drongo serves its domains alone (GAPS program 16)
-CHDBImpl.CHDBImpl	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.CharacterToNibble	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.BuildNameHash	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.BuildEndCharHash	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.BuildPropertyNameHash	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.BuildQueryPair	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.Query	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.PotentialHit	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.HasProperty	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.FindProperty	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.CreatePropertiesArray	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.AddAKey	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.ModifyExistingKey	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.RemoveKeys	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.PotentialRemoval	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.MakeEntryNode	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.FreeEntryNode	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.MakeDomain	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.FreeDomain	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.ConfirmDelete	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.CacheAnEntry	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.FindNameInCache	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.FindEntryInCache	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.MakeAHeap	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.AddOrganization	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.AddDomain	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.RemoveOrganization	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.RemoveDomain	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.RemoveD	sds14	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.GetKeysHandle	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.FindItUnderLock	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.DomainExists	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.OrgExists	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.GetDomainNameCasing	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.EnumerateYourDomains	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.IsLocal	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.EnumerateLocalDomainNames	sds14,sds12	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.EnumerateDomainsInternal	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.EnumerateDomainsLocked	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.EachDomain	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDBImpl.EachOrg	sds14,sds12~	differs	compared: name hashes, key pairs and the entry cache of the lookup engine; SQLite's indexes answer the same exact and pattern lookups (XPatterns '*' matches any run, src/chs/mod.rs matches)
-CHDomainAccessImpl.CHDomainAccessImpl	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.Lookup	sds14	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.GotAHit	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.GotACacheHit	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.Enumerate	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.GotOne	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.LookupLKAMData	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.GotOne#2	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.CheckDomain	sds14	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.Update	sds14	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.FreeStreams	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.Insert	sds14	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.GotOne#3	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.SameObject	sds14	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.CheckOkay	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.ActualInsert	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineSize	sds14,sds12~	differs	Adds an inserted object's bytes to the domain's running total; chs/search.rs domain_size sums names, items and members when asked, without SDS's per-object overhead
-CHDomainAccessImpl.MakeAccessKeys	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.PropertyAdder	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineSize#2	sds14,sds12~	differs	Bytes of the object being replaced, taken off the running total by Keep; Drongo keeps no total, so nothing to take off
-CHDomainAccessImpl.Keep	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineNewObjectSize	sds14,sds12~	differs	Bytes of the replacing object, added to the running total by Keep; summed on demand in domain_size instead
-CHDomainAccessImpl.GotOne#4	sds14,sds12	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.PropertyAdder#2	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.DetermineSize#3	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.GetReturnCode	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
-CHDomainAccessImpl.Init	sds14,sds12~	differs	compared: lookup, enumeration and insert under the update intention; same results through src/chs/mod.rs find, rows and value_of. Retry on a concurrent update is SQLite's transaction instead; no mailed update
+CHDBImpl.CHDBImpl	sds14,sds12~	glue	Module start: two heaps and the empty list of organizations
+CHDBImpl.CharacterToNibble	sds14	differs	Folds a character to four bits for the key of its name; SQLite compares whole names
+CHDBImpl.BuildNameHash	sds14,sds12~	differs	Which letters a name has, one bit each, a star giving no bits; chs/mod.rs matches compares the letters themselves
+CHDBImpl.BuildEndCharHash	sds14,sds12~	differs	First and last letter of a name for its key, nothing for a star; same reason as BuildNameHash
+CHDBImpl.BuildPropertyNameHash	sds14	differs	One of 24 bits for a property number; the properties table has the number itself as its key
+CHDBImpl.BuildQueryPair	sds14,sds12~	differs	Joins letters, ends and property into the key to ask for; list_objects asks SQL for the domain and property
+CHDBImpl.Query	sds14,sds12~	match	Entries of a domain that a pattern and property fit: chs/mod.rs rows with matches, list_objects
+CHDBImpl.PotentialHit	sds14,sds12~	match	Checks the real name and property after the key fits, a literal name without regard to case: matches and COLLATE NOCASE
+CHDBImpl.HasProperty	sds14,sds12~	match	Property 0 means any, else it must be there: the two SQL forms in list_objects
+CHDBImpl.FindProperty	sds14	differs	Binary search in an entry's sorted properties; the primary key (object, property) does it in SQLite
+CHDBImpl.CreatePropertiesArray	sds14,sds12~	glue	Memory for an entry's property numbers
+CHDBImpl.AddAKey	sds14,sds12~	match	Puts a property number in its place in the sorted list, so ListProperties goes in order of number: ORDER BY property in properties
+CHDBImpl.ModifyExistingKey	sds14,sds12~	differs	Adds a property's bit to an entry's key; no such keys in SQLite
+CHDBImpl.RemoveKeys	sds14,sds12~	differs	Takes an entry's keys away before new ones are made; foreign keys with ON DELETE CASCADE do that
+CHDBImpl.PotentialRemoval	sds14,sds12~	glue	Agrees to each key RemoveKeys finds, with a debugging check
+CHDBImpl.MakeEntryNode	sds14	differs	A new entry with its name as first written; INSERT INTO objects in create_object keeps that spelling too
+CHDBImpl.FreeEntryNode	sds14,sds12~	glue	Frees an entry's memory
+CHDBImpl.MakeDomain	sds14,sds12~	glue	Heap, key tree and cache of eight for a domain in memory
+CHDBImpl.FreeDomain	sds14,sds12~	glue	Frees what MakeDomain made
+CHDBImpl.ConfirmDelete	sds14,sds12~	glue	Agrees to each key while a domain is freed
+CHDBImpl.CacheAnEntry	sds14	differs	Keeps the last eight entries of a domain by name; no cache in Drongo
+CHDBImpl.FindNameInCache	sds14	differs	Asks that cache for a name before the keys; find goes to the database
+CHDBImpl.FindEntryInCache	sds14,sds12~	differs	Goes back through the eight cached names from the newest; no cache in Drongo
+CHDBImpl.MakeAHeap	sds14,sds12~	glue	Heap for one domain
+CHDBImpl.AddOrganization	sds14,sds12~	match	A new organization, an error if it is there; create_organization says false then
+CHDBImpl.AddDomain	sds14	match	Needs its organization and must be new: create_domain
+CHDBImpl.RemoveOrganization	sds14,sds12~	match	Taken from the list when its last domain goes: end of delete_domain
+CHDBImpl.RemoveDomain	sds14,sds12~	fixed	All a domain held goes with it. Access lists of its groups stayed in Drongo and came back with a new domain of that name; now delete_domain drops them, test a_domain_made_again_does_not_have_the_group_administrators_of_the_deleted_one
+CHDBImpl.RemoveD	sds14	match	Unlinks the domain, an error if it or its organization is not there: first test of delete_domain
+CHDBImpl.GetKeysHandle	sds14,sds12~	glue	Read, write or no lock on a domain's keys
+CHDBImpl.FindItUnderLock	sds14,sds12~	match	A domain by organization and name, case not counting: domain_exists with COLLATE NOCASE
+CHDBImpl.DomainExists	sds14,sds12~	match	Whether the domain is held here: domain_exists
+CHDBImpl.OrgExists	sds14,sds12~	match	Whether the organization is held here: organization_exists
+CHDBImpl.GetDomainNameCasing	sds14,sds12~	match	Domain and organization spelled as made, for a name without an object; ListDomains gives the stored spelling, chs/mod.rs domains
+CHDBImpl.EnumerateYourDomains	sds14,sds12~	match	Domains held here, without the organization CHServers, which Drongo never makes: all_domains
+CHDBImpl.IsLocal	sds14,sds12~	match	Whether a name's domain is held here: domain_exists in check_domain
+CHDBImpl.EnumerateLocalDomainNames	sds14,sds12	differs	The same with CHServers, for replication; Drongo has only all_domains
+CHDBImpl.EnumerateDomainsInternal	sds14,sds12~	match	Sorted by organization, then domain: ORDER BY of all_domains
+CHDBImpl.EnumerateDomainsLocked	sds14,sds12~	glue	Copies the list under the lock before the caller sees it
+CHDBImpl.EachDomain	sds14,sds12~	glue	Copies one domain name to that list
+CHDBImpl.EachOrg	sds14,sds12~	match	Goes through an organization's domains and skips CHServers unless asked; nothing to skip in all_domains
+CHDomainAccessImpl.CHDomainAccessImpl	sds14,sds12~	glue	Module start, calls Init
+CHDomainAccessImpl.Lookup	sds14	differs	One entry of a domain, from the cache or by a query; a deleted entry past its time counts as none. chs/mod.rs find gives the same entry, without cache or deleted entries
+CHDomainAccessImpl.GotAHit	sds14,sds12~	glue	Copies the entry the query found to the caller's variables
+CHDomainAccessImpl.GotACacheHit	sds14,sds12~	differs	Entry served from the cache; every find of Drongo reads the database
+CHDomainAccessImpl.Enumerate	sds14,sds12~	match	Every entry that matches the pattern and has the property: chs/mod.rs rows and list_objects
+CHDomainAccessImpl.GotOne	sds14,sds12~	match	Skips deleted entries unless asked for; Drongo removes rows, so rows lists live ones only
+CHDomainAccessImpl.LookupLKAMData	sds14,sds12~	differs	Like Lookup but leaves the domain locked for GetDomainSize and AddOrDelete; SQLite's own lock does that around each statement
+CHDomainAccessImpl.GotOne#2	sds14,sds12~	glue	Copies the entry's keys and place for LookupLKAMData
+CHDomainAccessImpl.CheckDomain	sds14	differs	A domain not here is looked up in the CHServers domain to tell wrongServer from noSuchDomain; check_domain has only its own domains and says noSuchDomain
+CHDomainAccessImpl.Update	sds14	differs	Copies the object, changes the copy and tries again when another update came between; chs/mod.rs updates run one SQL statement under the database lock
+CHDomainAccessImpl.FreeStreams	sds14,sds12~	glue	Closes the streams of one try of Update
+CHDomainAccessImpl.Insert	sds14	differs	Swaps the new object in if the old is unchanged; UPDATE and INSERT in chs/mod.rs need no such check
+CHDomainAccessImpl.GotOne#3	sds14,sds12~	glue	Notes the entry Insert replaces
+CHDomainAccessImpl.SameObject	sds14	differs	Whether the object is still the one that Update read; no second reader can come between in Drongo
+CHDomainAccessImpl.CheckOkay	sds14,sds12~	differs	Refuses a swap when a newer change has been made, and counts changes; Drongo keeps no change count
+CHDomainAccessImpl.ActualInsert	sds14,sds12~	differs	Checks the new object's form and puts it in the entry; columns with types make that check needless in Drongo
+CHDomainAccessImpl.DetermineSize	sds14,sds12~	differs	Adds an inserted object's bytes to the domain's running total; chs/search.rs domain_size sums names, items and members when asked
+CHDomainAccessImpl.MakeAccessKeys	sds14,sds12~	differs	Lists the entry under each of its properties; Drongo's index is the properties table itself, used by list_objects
+CHDomainAccessImpl.PropertyAdder	sds14,sds12~	differs	One key for one live property, and whether the entry is an alias; alias_of and properties rows say it in Drongo
+CHDomainAccessImpl.DetermineSize#2	sds14,sds12~	differs	Bytes of the object Insert replaces, taken off the running total; Drongo keeps no total
+CHDomainAccessImpl.Keep	sds14,sds12~	differs	Stores an object that came whole from another Clearinghouse; no replication in Drongo
+CHDomainAccessImpl.DetermineNewObjectSize	sds14,sds12~	differs	Bytes of the object Keep stores, for the running total; domain_size counts on demand instead
+CHDomainAccessImpl.GotOne#4	sds14,sds12	glue	Notes the entry Keep replaces
+CHDomainAccessImpl.PropertyAdder#2	sds14,sds12~	differs	Keys for live item properties of a replicated object; Keep is not needed in Drongo
+CHDomainAccessImpl.DetermineSize#3	sds14,sds12~	differs	Bytes of the object Keep replaces; nothing is replaced from outside in Drongo
+CHDomainAccessImpl.GetReturnCode	sds14,sds12~	differs	missing, noSuchObject, noSuchDomain and noSuchOrganization as check_domain and value_of give them; wrongServer (50) never, as Drongo knows no other server's domains
+CHDomainAccessImpl.Init	sds14,sds12~	differs	Registers the switch "Updates are mailed" to other copies; Drongo has no other copies
 CHIntentionImpl.CHIntentionImpl	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
 CHIntentionImpl.DescribeNameAndPassword	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
 CHIntentionImpl.DescribeDomainStatus	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
@@ -372,37 +372,37 @@ CHIntentionImpl.ShutdownSentry	sds14,sds12~	differs	compared: intentions object 
 CHIntentionImpl.Stop	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
 CHIntentionImpl.CondemnDatabase	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
 CHIntentionImpl.DatabaseCondemned	sds14,sds12~	differs	compared: intentions object holding the served domains, server name and password, database version and policy controls, recovered after a crash; Drongo's configuration and SQLite's journal do this
-CHIsMemberClosureImpl.CHIsMemberClosureImpl	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.StrMult	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.MoveResultToFrontOfCache	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.FindInResultCache	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.ClearXName	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.UpdateResultCache	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.NoteAllDownDomain	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.IsAllDown	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.UnNoteAllDownDomain	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.FindInGroupTree	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.MarkChildrenPresentInGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.ValidateGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.InGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.ChildrenInGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.InsertInGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.InsertNamePart	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.ThereAreWildcardsIn	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.IsMemberClosure	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.UpdateGroupTree	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.TypeOfName	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.InsertInNameTree	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.InsertNamePart#2	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.NextFromNameTree	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.GetNonLocalRC	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.NullHitProc	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.ProcessName	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.InsertChildInTreelet	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
-CHIsMemberClosureImpl.ProcessChild	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.Cleanup	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.ProcessChild#2	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
-CHIsMemberClosureImpl.Init	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.CHIsMemberClosureImpl	sds14,sds12~	glue	Module start, calls Init and clears the caches
+CHIsMemberClosureImpl.StrMult	sds14	differs	Hash of a name part for the caches; Drongo compares names in Name::same and keeps no cache
+CHIsMemberClosureImpl.MoveResultToFrontOfCache	sds14,sds12~	differs	Most recent answer first in the cache of answers; is_member asks the database anew each time
+CHIsMemberClosureImpl.FindInResultCache	sds14	differs	Gives an IsMember answer up to an hour old (ten minutes when FALSE); Drongo's is always current
+CHIsMemberClosureImpl.ClearXName	sds14,sds12~	glue	Empties the three strings of a cached name
+CHIsMemberClosureImpl.UpdateResultCache	sds14	differs	Keeps the last answers (12 in 11.2) for the next question; nothing to keep in Drongo
+CHIsMemberClosureImpl.NoteAllDownDomain	sds14,sds12~	differs	Remembers for 20 minutes that no server of a member's domain answers; Drongo asks no other server
+CHIsMemberClosureImpl.IsAllDown	sds14	differs	Skips members of a domain noted down; in_group looks at local groups only, so never needed
+CHIsMemberClosureImpl.UnNoteAllDownDomain	sds14,sds12~	differs	Forgets a noted domain after 20 minutes, see NoteAllDownDomain
+CHIsMemberClosureImpl.FindInGroupTree	sds14	differs	Finds a group in the tree of groups seen earlier; in_group reads the members table instead
+CHIsMemberClosureImpl.MarkChildrenPresentInGroupTree	sds14,sds12~	differs	Notes that a group's subgroups are all in the tree of groups; no such tree in Drongo
+CHIsMemberClosureImpl.ValidateGroupTree	sds14,sds12~	differs	Drops a tree entry when the group's count of members changed; Drongo has no entry to go stale
+CHIsMemberClosureImpl.InGroupTree	sds14,sds12~	differs	Whether a member was a group last time, to look into likely groups first; order does not change the answer of in_group
+CHIsMemberClosureImpl.ChildrenInGroupTree	sds14,sds12~	differs	Whether the subgroups need no second reading; in_group reads each group once per question
+CHIsMemberClosureImpl.InsertInGroupTree	sds14,sds12~	differs	Puts a group found into the tree of groups, never one with a wildcard; in_group keeps nothing after the answer
+CHIsMemberClosureImpl.InsertNamePart	sds14	differs	One part of a name in the tree of groups, organization over domain over object; not kept
+CHIsMemberClosureImpl.ThereAreWildcardsIn	sds14	match	A star in any of the three parts: the test before in_group looks into a member
+CHIsMemberClosureImpl.IsMemberClosure	sds14,sds12~	fixed	The group is found as Lookup finds it, aliases last; is_member took the first match even without the property. Test a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
+CHIsMemberClosureImpl.UpdateGroupTree	sds14	differs	Marks finished groups in the tree of groups when the question is over; no tree in Drongo
+CHIsMemberClosureImpl.TypeOfName	sds14,sds12~	differs	Sorts members into local or remote and known group or not, to choose the order; the result is the same in any order
+CHIsMemberClosureImpl.InsertInNameTree	sds14,sds12~	match	A name is looked into once however often it turns up: the seen list of in_group
+CHIsMemberClosureImpl.InsertNamePart#2	sds14	match	Compares names without regard to case part by part; Name::same in the seen check of in_group
+CHIsMemberClosureImpl.NextFromNameTree	sds14	match	Takes the next name until none is left: queue.pop_front in in_group
+CHIsMemberClosureImpl.GetNonLocalRC	sds14,sds12~	differs	WrongServer for a domain held by another Clearinghouse; Drongo knows only its own domains and answers noSuchDomain from check_domain
+CHIsMemberClosureImpl.NullHitProc	sds14,sds12~	glue	Empty callback of GetNonLocalRC
+CHIsMemberClosureImpl.ProcessName	sds14,sds12~	differs	Groups in a domain of another Clearinghouse are asked there; in_group passes over a group that is not in its own database (GAPS.md)
+CHIsMemberClosureImpl.InsertChildInTreelet	sds14,sds12~	differs	Lists a group's subgroups for the tree of groups, which Drongo does not have
+CHIsMemberClosureImpl.ProcessChild	sds14,sds12~	match	A member pattern that covers the name ends the search as TRUE: covers in in_group; else it is queued unless secondary is all-ones
+CHIsMemberClosureImpl.Cleanup	sds14,sds12~	glue	Frees the heap and identity of one IsMember
+CHIsMemberClosureImpl.ProcessChild#2	sds14,sds12~	match	The same for the members of the first group, before any subgroup: first pass of the queue in in_group
+CHIsMemberClosureImpl.Init	sds14	differs	Sizes of the caches and their statistics for the log; Drongo has neither
 CHLogImpl.CHLogImpl	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
 CHLogImpl.LogLotsOfStuff	sds14	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
 CHLogImpl.AppendToLogStr	sds14,sds12~	differs	compared: formatting of debug log lines in the Clearinghouse typescript; Drongo writes its own Clearinghouse service log
@@ -571,41 +571,41 @@ CHProfileImpl.SetCHSName	sds14,sds12~	differs	compared: service name, descriptio
 CHProfileImpl.SetExpunging	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
 CHProfileImpl.SetDatabaseHealthy	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
 CHProfileImpl.SetDbSizeChanged	sds14,sds12~	differs	compared: service name, description, database size and health flags in the service's option file; Drongo keeps name and description in its services table and has no fixed database size
-CHReader.CHReader	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.AuthenticateAndCheckAccessRights	sds14	fixed	chs/mod.rs acl_or_default, may_change_property, is_in_acl; tests an_empty_access_list_..., a_group_with_administrators_...
-CHReader.ReadNameFromObject	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.ExtractAliasNoChecking	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.ExtractAlias	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.DumpObject	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.NewDumpObject	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.CHReader	sds14,sds12~	glue	Module start: makes a heap and clears the genesis and read-check switches
+CHReader.AuthenticateAndCheckAccessRights	sds14	differs	Caller on the list, then the caller's distinguished name: chs/mod.rs in_acl. An organization administrator keeps the right in a domain with its own list (administers), as the May 88 administration guide says; the code here drops it
+CHReader.ReadNameFromObject	sds14,sds12~	fixed	All three parts of the name come from the object. Drongo gave domain and organization back as the caller wrote them; now chs/mod.rs find uses name_of, test an_answer_spells_all_parts_of_a_name_as_the_object_does
+CHReader.ExtractAliasNoChecking	sds14,sds12~	match	Reads the name an alias stands for: the alias_of column read by chs/mod.rs rows
+CHReader.ExtractAlias	sds14,sds12~	differs	An alias whose object is gone is deleted on the way; chs/mod.rs delete_object takes the aliases with the object, so none is left over
+CHReader.DumpObject	sds14	differs	Whole object for another Clearinghouse's copy (program 16); Drongo keeps one copy of a domain
+CHReader.NewDumpObject	sds14,sds12~	differs	Argument shuffle for DumpObject, part of the same replication calls that Drongo does not serve
 CHReader.GetDomainSize	sds14	fixed	Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
 CHReader.SizeDescribe	sds14,sds12~	match	Describes the reply's one LONG CARDINAL; domain_size writes the item as [2, high, low]
-CHReader.LookupDistinguishedName	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.Cleanup	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.Lookup	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
-CHReader.GotATypeHit	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
-CHReader.GotAnAliasHit	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
-CHReader.LookupValueProperty	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.TheRHS	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.LookupGroupProperty	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.TheRHS#2	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.EachElement	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.NullHitProc	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.LookupDefaultAccessGroup	sds14,sds12~	fixed	chs/mod.rs acl_or_default, may_change_property, is_in_acl; tests an_empty_access_list_..., a_group_with_administrators_...
-CHReader.EnumerateProperties	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.AllocateProperties	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.GetPropertiesCount	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.CopyPartOfPropertiesArray	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
-CHReader.ShiftEnough	sds14,sds12~	fixed	chs/mod.rs check_domain: a level's own problem; test a_pattern_in_a_domain_or_organization_is_an_illegal_name
-CHReader.AdjustReturnCodeForGlueLevel	sds14,sds12~	fixed	chs/mod.rs check_domain: a level's own problem; test a_pattern_in_a_domain_or_organization_is_an_illegal_name
-CHReader.EnumerateGeneric	sds14	fixed	chs/mod.rs check_domain: a level's own problem; test a_pattern_in_a_domain_or_organization_is_an_illegal_name
-CHReader.GotATypeHit#2	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
-CHReader.EnumerateObjects	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.EachEntry	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.EnumerateChecksumAndGts	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.EachEntry#2	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.GetChecksum	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHReader.GotAHit	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.LookupDistinguishedName	sds14	match	First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
+CHReader.Cleanup	sds14,sds12~	glue	Closes the keys reader of LookupDistinguishedName
+CHReader.Lookup	sds14,sds12~	fixed	Objects with the property first, then aliases of one; Drongo left the aliases out. Now chs/mod.rs find_with, test a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
+CHReader.GotATypeHit	sds14,sds12~	match	First object with the property wins, one without leaves missing (0x14): list_objects inside chs/mod.rs find_with
+CHReader.GotAnAliasHit	sds14,sds12~	fixed	Each alias the pattern matches is followed and read in turn; now the second loop of chs/mod.rs find_with, test a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
+CHReader.LookupValueProperty	sds14,sds12~	match	A group where an item was asked is wrongType (0x15): chs/mod.rs retrieve_item
+CHReader.TheRHS	sds14,sds12~	differs	Delivers the item; a password (20101) goes out empty unless a switch is on. Drongo keeps passwords in table keys, so retrieve_item finds no 20101 at all
+CHReader.LookupGroupProperty	sds14	match	An item where a group was asked is wrongType, an empty access list goes on to its default: chs/mod.rs retrieve_members and acl_or_default
+CHReader.TheRHS#2	sds14,sds12~	match	Only a group's elements are delivered, an item sets wrongType: match on Value in chs/mod.rs retrieve_members
+CHReader.EachElement	sds14,sds12~	match	Passes each member on and notes the group is not empty; own.is_empty() in chs/mod.rs acl_or_default asks the same
+CHReader.NullHitProc	sds14,sds12~	glue	Empty enumeration callback, used only to learn whether a domain is here
+CHReader.LookupDefaultAccessGroup	sds14,sds12~	match	Self control to administrators, property to domain, domain to organization, organization reading to everybody: chs/mod.rs acl_or_default, test an_empty_access_list_is_read_as_the_one_it_takes_after
+CHReader.EnumerateProperties	sds14	match	Properties of the first entry matched, alias followed: chs/mod.rs properties, xns/clearinghouse.rs procedure 15
+CHReader.AllocateProperties	sds14,sds12~	glue	Gets memory for the property array of ListProperties
+CHReader.GetPropertiesCount	sds14,sds12~	match	Counts properties other than 0, 1 and 2; the properties table of chs/mod.rs never holds those three, so the count in procedure 15 is the same
+CHReader.CopyPartOfPropertiesArray	sds14,sds12~	match	Copies the list without 0, 1 and 2, in stored order; chs/mod.rs properties sorts by number as CHDB keeps them
+CHReader.ShiftEnough	sds14,sds12~	match	Level 2 or 3 looks the domain or organization up one level higher; chs/mod.rs Scope::Domain and Scope::Organization hold those lists under their own keys
+CHReader.AdjustReturnCodeForGlueLevel	sds14,sds12~	match	One level's object problem becomes the domain's or organization's: chs/mod.rs domains and organizations raise those problems themselves
+CHReader.EnumerateGeneric	sds14	match	Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
+CHReader.GotATypeHit#2	sds14,sds12~	differs	Leaves the CHServers organization out of ListOrganizations; Drongo never makes that organization, so organizations has nothing to leave out
+CHReader.EnumerateObjects	sds14	differs	All object names with zombies for a comparing Clearinghouse (program 16), not served
+CHReader.EachEntry	sds14,sds12~	differs	One name at a time for EnumerateObjects, zombies only when asked; Drongo has no zombies, rows go at once
+CHReader.EnumerateChecksumAndGts	sds14	differs	Names with checksum and global timestamp for anti-entropy between copies, not served
+CHReader.EachEntry#2	sds14,sds12~	differs	Describes one name, checksum and time for EnumerateChecksumAndGts; no copies to compare in Drongo
+CHReader.GetChecksum	sds14	differs	Checksum and timestamp of one object for anti-entropy; Drongo stores neither
+CHReader.GotAHit	sds14	glue	Hands GetChecksum the entry the query found
 CHServerDispatcher.CHServerDispatcher	sds14,sds12~	glue	Module start: counters, the zone, limits and histogram registered
 CHServerDispatcher.RegisterControls	sds14	differs	Three limits on calls at once: all, updates and long lists; Drongo has no such limits, a thread serves each connection
 CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses

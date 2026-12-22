@@ -666,73 +666,73 @@ CHAntiEntropyImpl.16	DistSvcConfig	todo	module n/a: replica reconciliation (chec
 CHAntiEntropyImpl.0	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
 CHAntiEntropyImpl.11	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
 CHAntiEntropyImpl.15	DistSvcConfig	todo	module n/a: replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
-CHDBImpl.16	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.37	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.6	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.9	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.2	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.7	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.1	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.5	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.10	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.20	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.3	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.23	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.11	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.35	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.29	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.22	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.31	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.28	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.36	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.8	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.17	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.34	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.19	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.18	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.21	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.4	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.30	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.32	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.15	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.39	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.40	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.14	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.12	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.13	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.33	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.24	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.25	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.26	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.27	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.38	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDBImpl.0	DistSvcConfig	todo	module n/a: in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
-CHDomainAccessImpl.9	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.2	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.10	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.15	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.1	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.4	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.12	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.8	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.13	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.6	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.11	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.5	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.25	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.19	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.14	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.18	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.16	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.17	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.24	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.7	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.20	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.21	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.22	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.23	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.0	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
-CHDomainAccessImpl.3	DistSvcConfig	todo	module read: lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
+CHDBImpl.16	DistSvcConfig	match	Entries of a domain that a pattern and property fit: chs/mod.rs rows with matches, list_objects
+CHDBImpl.37	DistSvcConfig	match	Checks the real name and property after the key fits, a literal name without regard to case: matches and COLLATE NOCASE
+CHDBImpl.6	DistSvcConfig	differs	Folds a character to four bits for the key of its name; SQLite compares whole names
+CHDBImpl.9	DistSvcConfig	differs	Which letters a name has, one bit each, a star giving no bits; chs/mod.rs matches compares the letters themselves
+CHDBImpl.2	DistSvcConfig	differs	First and last letter of a name for its key, nothing for a star; same reason as BuildNameHash
+CHDBImpl.7	DistSvcConfig	differs	One of 24 bits for a property number; the properties table has the number itself as its key
+CHDBImpl.1	DistSvcConfig	differs	Joins letters, ends and property into the key to ask for; list_objects asks SQL for the domain and property
+CHDBImpl.5	DistSvcConfig	match	Property 0 means any, else it must be there: the two SQL forms in list_objects
+CHDBImpl.10	DistSvcConfig	differs	Binary search in an entry's sorted properties; the primary key (object, property) does it in SQLite
+CHDBImpl.20	DistSvcConfig	differs	Keeps the last eight entries of a domain by name; no cache in Drongo
+CHDBImpl.3	DistSvcConfig	differs	Goes back through the eight cached names from the newest; no cache in Drongo
+CHDBImpl.23	DistSvcConfig	differs	Asks that cache for a name before the keys; find goes to the database
+CHDBImpl.11	DistSvcConfig	glue	Read, write or no lock on a domain's keys
+CHDBImpl.35	DistSvcConfig	match	A domain by organization and name, case not counting: domain_exists with COLLATE NOCASE
+CHDBImpl.29	DistSvcConfig	match	Whether the domain is held here: domain_exists
+CHDBImpl.22	DistSvcConfig	match	Whether the organization is held here: organization_exists
+CHDBImpl.31	DistSvcConfig	match	Domain and organization spelled as made, for a name without an object; ListDomains gives the stored spelling, chs/mod.rs domains
+CHDBImpl.28	DistSvcConfig	differs	Takes an entry's keys away before new ones are made; foreign keys with ON DELETE CASCADE do that
+CHDBImpl.36	DistSvcConfig	glue	Agrees to each key RemoveKeys finds, with a debugging check
+CHDBImpl.8	DistSvcConfig	glue	Memory for an entry's property numbers
+CHDBImpl.17	DistSvcConfig	match	Puts a property number in its place in the sorted list, so ListProperties goes in order of number: ORDER BY property in properties
+CHDBImpl.34	DistSvcConfig	differs	Adds a property's bit to an entry's key; no such keys in SQLite
+CHDBImpl.19	DistSvcConfig	differs	A new entry with its name as first written; INSERT INTO objects in create_object keeps that spelling too
+CHDBImpl.18	DistSvcConfig	glue	Frees an entry's memory
+CHDBImpl.21	DistSvcConfig	match	Domains held here, without the organization CHServers, which Drongo never makes: all_domains
+CHDBImpl.4	DistSvcConfig	match	Sorted by organization, then domain: ORDER BY of all_domains
+CHDBImpl.30	DistSvcConfig	match	Whether a name's domain is held here: domain_exists in check_domain
+CHDBImpl.32	DistSvcConfig	differs	The same with CHServers, for replication; Drongo has only all_domains
+CHDBImpl.15	DistSvcConfig	glue	Copies the list under the lock before the caller sees it
+CHDBImpl.39	DistSvcConfig	glue	Copies one domain name to that list
+CHDBImpl.40	DistSvcConfig	match	Goes through an organization's domains and skips CHServers unless asked; nothing to skip in all_domains
+CHDBImpl.14	DistSvcConfig	glue	Heap, key tree and cache of eight for a domain in memory
+CHDBImpl.12	DistSvcConfig	glue	Heap for one domain
+CHDBImpl.13	DistSvcConfig	glue	Frees what MakeDomain made
+CHDBImpl.33	DistSvcConfig	glue	Agrees to each key while a domain is freed
+CHDBImpl.24	DistSvcConfig	match	A new organization, an error if it is there; create_organization says false then
+CHDBImpl.25	DistSvcConfig	match	Needs its organization and must be new: create_domain
+CHDBImpl.26	DistSvcConfig	match	Taken from the list when its last domain goes: end of delete_domain
+CHDBImpl.27	DistSvcConfig	fixed	All a domain held goes with it. Access lists of its groups stayed in Drongo and came back with a new domain of that name; now delete_domain drops them, test a_domain_made_again_does_not_have_the_group_administrators_of_the_deleted_one
+CHDBImpl.38	DistSvcConfig	match	Unlinks the domain, an error if it or its organization is not there: first test of delete_domain
+CHDBImpl.0	DistSvcConfig	glue	Module start: two heaps and the empty list of organizations
+CHDomainAccessImpl.9	DistSvcConfig	differs	missing, noSuchObject, noSuchDomain and noSuchOrganization as check_domain and value_of give them; wrongServer (50) never, as Drongo knows no other server's domains
+CHDomainAccessImpl.2	DistSvcConfig	differs	One entry of a domain, from the cache or by a query; a deleted entry past its time counts as none. chs/mod.rs find gives the same entry, without cache or deleted entries
+CHDomainAccessImpl.10	DistSvcConfig	glue	Copies the entry the query found to the caller's variables
+CHDomainAccessImpl.15	DistSvcConfig	differs	Entry served from the cache; every find of Drongo reads the database
+CHDomainAccessImpl.1	DistSvcConfig	differs	A domain not here is looked up in the CHServers domain to tell wrongServer from noSuchDomain; check_domain has only its own domains and says noSuchDomain
+CHDomainAccessImpl.4	DistSvcConfig	match	Every entry that matches the pattern and has the property: chs/mod.rs rows and list_objects
+CHDomainAccessImpl.12	DistSvcConfig	match	Skips deleted entries unless asked for; Drongo removes rows, so rows lists live ones only
+CHDomainAccessImpl.8	DistSvcConfig	differs	Like Lookup but leaves the domain locked for GetDomainSize and AddOrDelete; SQLite's own lock does that around each statement
+CHDomainAccessImpl.13	DistSvcConfig	glue	Copies the entry's keys and place for LookupLKAMData
+CHDomainAccessImpl.6	DistSvcConfig	differs	Copies the object, changes the copy and tries again when another update came between; chs/mod.rs updates run one SQL statement under the database lock
+CHDomainAccessImpl.11	DistSvcConfig	glue	Closes the streams of one try of Update
+CHDomainAccessImpl.5	DistSvcConfig	differs	Swaps the new object in if the old is unchanged; UPDATE and INSERT in chs/mod.rs need no such check
+CHDomainAccessImpl.25	DistSvcConfig	glue	Notes the entry Insert replaces
+CHDomainAccessImpl.19	DistSvcConfig	differs	Refuses a swap when a newer change has been made, and counts changes; Drongo keeps no change count
+CHDomainAccessImpl.14	DistSvcConfig	differs	Checks the new object's form and puts it in the entry; columns with types make that check needless in Drongo
+CHDomainAccessImpl.18	DistSvcConfig	differs	Adds an inserted object's bytes to the domain's running total; chs/search.rs domain_size sums names, items and members when asked
+CHDomainAccessImpl.16	DistSvcConfig	differs	Lists the entry under each of its properties; Drongo's index is the properties table itself, used by list_objects
+CHDomainAccessImpl.17	DistSvcConfig	differs	One key for one live property, and whether the entry is an alias; alias_of and properties rows say it in Drongo
+CHDomainAccessImpl.24	DistSvcConfig	differs	Bytes of the object Insert replaces, taken off the running total; Drongo keeps no total
+CHDomainAccessImpl.7	DistSvcConfig	differs	Stores an object that came whole from another Clearinghouse; no replication in Drongo
+CHDomainAccessImpl.20	DistSvcConfig	differs	Bytes of the object Keep stores, for the running total; domain_size counts on demand instead
+CHDomainAccessImpl.21	DistSvcConfig	glue	Notes the entry Keep replaces
+CHDomainAccessImpl.22	DistSvcConfig	differs	Keys for live item properties of a replicated object; Keep is not needed in Drongo
+CHDomainAccessImpl.23	DistSvcConfig	differs	Bytes of the object Keep replaces; nothing is replaced from outside in Drongo
+CHDomainAccessImpl.0	DistSvcConfig	glue	Module start, calls Init
+CHDomainAccessImpl.3	DistSvcConfig	differs	Registers the switch "Updates are mailed" to other copies; Drongo has no other copies
 CHIntentionImpl.12	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
 CHIntentionImpl.8	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
 CHIntentionImpl.1	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
@@ -764,36 +764,36 @@ CHIntentionImpl.23	DistSvcConfig	todo	module n/a: intention log for crash recove
 CHIntentionImpl.10	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
 CHIntentionImpl.25	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
 CHIntentionImpl.0	DistSvcConfig	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIsMemberClosureImpl.1	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.6	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.9	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.12	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.8	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.7	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.16	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.2	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.10	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.14	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.5	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.13	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.3	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.29	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.4	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.15	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.17	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.18	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.19	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.20	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.21	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.22	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.23	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.24	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.25	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.26	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.27	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.28	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.11	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.0	DistSvcConfig	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
+CHIsMemberClosureImpl.1	DistSvcConfig	differs	Hash of a name part for the caches; Drongo compares names in Name::same and keeps no cache
+CHIsMemberClosureImpl.6	DistSvcConfig	differs	Most recent answer first in the cache of answers; is_member asks the database anew each time
+CHIsMemberClosureImpl.9	DistSvcConfig	differs	Gives an IsMember answer up to an hour old (ten minutes when FALSE); Drongo's is always current
+CHIsMemberClosureImpl.12	DistSvcConfig	differs	Keeps the last answers (12 in 11.2) for the next question; nothing to keep in Drongo
+CHIsMemberClosureImpl.8	DistSvcConfig	differs	Remembers for 20 minutes that no server of a member's domain answers; Drongo asks no other server
+CHIsMemberClosureImpl.7	DistSvcConfig	differs	Skips members of a domain noted down; in_group looks at local groups only, so never needed
+CHIsMemberClosureImpl.16	DistSvcConfig	differs	Forgets a noted domain after 20 minutes, see NoteAllDownDomain
+CHIsMemberClosureImpl.2	DistSvcConfig	differs	Finds a group in the tree of groups seen earlier; in_group reads the members table instead
+CHIsMemberClosureImpl.10	DistSvcConfig	differs	Notes that a group's subgroups are all in the tree of groups; no such tree in Drongo
+CHIsMemberClosureImpl.14	DistSvcConfig	differs	Drops a tree entry when the group's count of members changed; Drongo has no entry to go stale
+CHIsMemberClosureImpl.5	DistSvcConfig	differs	Whether a member was a group last time, to look into likely groups first; order does not change the answer of in_group
+CHIsMemberClosureImpl.13	DistSvcConfig	differs	Whether the subgroups need no second reading; in_group reads each group once per question
+CHIsMemberClosureImpl.3	DistSvcConfig	differs	Puts a group found into the tree of groups, never one with a wildcard; in_group keeps nothing after the answer
+CHIsMemberClosureImpl.29	DistSvcConfig	differs	One part of a name in the tree of groups, organization over domain over object; not kept
+CHIsMemberClosureImpl.4	DistSvcConfig	match	A star in any of the three parts: the test before in_group looks into a member
+CHIsMemberClosureImpl.15	DistSvcConfig	fixed	The group is found as Lookup finds it, aliases last; is_member took the first match even without the property. Test a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
+CHIsMemberClosureImpl.17	DistSvcConfig	differs	Marks finished groups in the tree of groups when the question is over; no tree in Drongo
+CHIsMemberClosureImpl.18	DistSvcConfig	differs	Sorts members into local or remote and known group or not, to choose the order; the result is the same in any order
+CHIsMemberClosureImpl.19	DistSvcConfig	match	A name is looked into once however often it turns up: the seen list of in_group
+CHIsMemberClosureImpl.20	DistSvcConfig	match	Compares names without regard to case part by part; Name::same in the seen check of in_group
+CHIsMemberClosureImpl.21	DistSvcConfig	match	Takes the next name until none is left: queue.pop_front in in_group
+CHIsMemberClosureImpl.22	DistSvcConfig	differs	WrongServer for a domain held by another Clearinghouse; Drongo knows only its own domains and answers noSuchDomain from check_domain
+CHIsMemberClosureImpl.23	DistSvcConfig	glue	Empty callback of GetNonLocalRC
+CHIsMemberClosureImpl.24	DistSvcConfig	differs	Groups in a domain of another Clearinghouse are asked there; in_group passes over a group that is not in its own database (GAPS.md)
+CHIsMemberClosureImpl.25	DistSvcConfig	differs	Lists a group's subgroups for the tree of groups, which Drongo does not have
+CHIsMemberClosureImpl.26	DistSvcConfig	match	A member pattern that covers the name ends the search as TRUE: covers in in_group; else it is queued unless secondary is all-ones
+CHIsMemberClosureImpl.27	DistSvcConfig	glue	Frees the heap and identity of one IsMember
+CHIsMemberClosureImpl.28	DistSvcConfig	match	The same for the members of the first group, before any subgroup: first pass of the queue in in_group
+CHIsMemberClosureImpl.11	DistSvcConfig	differs	Sizes of the caches and their statistics for the log; Drongo has neither
+CHIsMemberClosureImpl.0	DistSvcConfig	glue	Module start, calls Init and clears the caches
 CHLogImpl.0	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
 CHLogImpl.3	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
 CHLogImpl.7	DistSvcConfig	todo	module n/a: formats Clearinghouse log lines into ServerLog
@@ -927,41 +927,41 @@ CHObjectHandlerGroups.36	DistSvcConfig	todo	module read: group layout factored b
 CHObjectHandlerGroups.43	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
 CHObjectHandlerGroups.38	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
 CHObjectHandlerGroups.0	DistSvcConfig	todo	module read: group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
-CHReader.6	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.27	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.15	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.23	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.3	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.29	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.21	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.1	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.4	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.2	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.19	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.5	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.14	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.22	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.31	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.24	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.17	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.25	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.26	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.20	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.7	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.8	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.18	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.28	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.10	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.11	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.13	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.30	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.16	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.32	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.9	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.34	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.12	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.33	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.0	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
+CHReader.6	DistSvcConfig	match	First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
+CHReader.27	DistSvcConfig	glue	Closes the keys reader of LookupDistinguishedName
+CHReader.15	DistSvcConfig	match	A group where an item was asked is wrongType (0x15): chs/mod.rs retrieve_item
+CHReader.23	DistSvcConfig	differs	Delivers the item; a password (20101) goes out empty unless a switch is on. Drongo keeps passwords in table keys, so retrieve_item finds no 20101 at all
+CHReader.3	DistSvcConfig	fixed	Objects with the property first, then aliases of one; Drongo left the aliases out. Now chs/mod.rs find_with, test a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
+CHReader.29	DistSvcConfig	match	First object with the property wins, one without leaves missing (0x14): list_objects inside chs/mod.rs find_with
+CHReader.21	DistSvcConfig	fixed	Each alias the pattern matches is followed and read in turn; now the second loop of chs/mod.rs find_with, test a_pattern_that_matches_only_an_alias_of_the_object_with_the_property_reads_it
+CHReader.1	DistSvcConfig	differs	Caller on the list, then the caller's distinguished name: chs/mod.rs in_acl. An organization administrator keeps the right in a domain with its own list (administers), as the May 88 administration guide says; the code here drops it
+CHReader.4	DistSvcConfig	match	Level 2 or 3 looks the domain or organization up one level higher; chs/mod.rs Scope::Domain and Scope::Organization hold those lists under their own keys
+CHReader.2	DistSvcConfig	fixed	All three parts of the name come from the object. Drongo gave domain and organization back as the caller wrote them; now chs/mod.rs find uses name_of, test an_answer_spells_all_parts_of_a_name_as_the_object_does
+CHReader.19	DistSvcConfig	match	Reads the name an alias stands for: the alias_of column read by chs/mod.rs rows
+CHReader.5	DistSvcConfig	differs	An alias whose object is gone is deleted on the way; chs/mod.rs delete_object takes the aliases with the object, so none is left over
+CHReader.14	DistSvcConfig	match	Properties of the first entry matched, alias followed: chs/mod.rs properties, xns/clearinghouse.rs procedure 15
+CHReader.22	DistSvcConfig	glue	Gets memory for the property array of ListProperties
+CHReader.31	DistSvcConfig	match	Counts properties other than 0, 1 and 2; the properties table of chs/mod.rs never holds those three, so the count in procedure 15 is the same
+CHReader.24	DistSvcConfig	match	Copies the list without 0, 1 and 2, in stored order; chs/mod.rs properties sorts by number as CHDB keeps them
+CHReader.17	DistSvcConfig	match	An item where a group was asked is wrongType, an empty access list goes on to its default: chs/mod.rs retrieve_members and acl_or_default
+CHReader.25	DistSvcConfig	match	Only a group's elements are delivered, an item sets wrongType: match on Value in chs/mod.rs retrieve_members
+CHReader.26	DistSvcConfig	match	Passes each member on and notes the group is not empty; own.is_empty() in chs/mod.rs acl_or_default asks the same
+CHReader.20	DistSvcConfig	glue	Empty enumeration callback, used only to learn whether a domain is here
+CHReader.7	DistSvcConfig	match	One level's object problem becomes the domain's or organization's: chs/mod.rs domains and organizations raise those problems themselves
+CHReader.8	DistSvcConfig	match	Self control to administrators, property to domain, domain to organization, organization reading to everybody: chs/mod.rs acl_or_default, test an_empty_access_list_is_read_as_the_one_it_takes_after
+CHReader.18	DistSvcConfig	match	Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
+CHReader.28	DistSvcConfig	differs	Leaves the CHServers organization out of ListOrganizations; Drongo never makes that organization, so organizations has nothing to leave out
+CHReader.10	DistSvcConfig	differs	Whole object for another Clearinghouse's copy (program 16); Drongo keeps one copy of a domain
+CHReader.11	DistSvcConfig	differs	Argument shuffle for DumpObject, part of the same replication calls that Drongo does not serve
+CHReader.13	DistSvcConfig	differs	All object names with zombies for a comparing Clearinghouse (program 16), not served
+CHReader.30	DistSvcConfig	differs	One name at a time for EnumerateObjects, zombies only when asked; Drongo has no zombies, rows go at once
+CHReader.16	DistSvcConfig	differs	Names with checksum and global timestamp for anti-entropy between copies, not served
+CHReader.32	DistSvcConfig	differs	Describes one name, checksum and time for EnumerateChecksumAndGts; no copies to compare in Drongo
+CHReader.9	DistSvcConfig	differs	Checksum and timestamp of one object for anti-entropy; Drongo stores neither
+CHReader.34	DistSvcConfig	glue	Hands GetChecksum the entry the query found
+CHReader.12	DistSvcConfig	fixed	Program 127 procedure 42, unserved before: xns/clearinghouse.rs domain_size, test a_domain_tells_the_bytes_its_objects_take_as_one_long
+CHReader.33	DistSvcConfig	match	Describes the one long that GetDomainSize answers; domain_size writes [2, high, low]
+CHReader.0	DistSvcConfig	glue	Module start: makes a heap and clears the genesis and read-check switches
 CHServerDispatcher.4	DistSvcConfig	match	Turns a result code into Courier's error with the arguments it takes; error()
 CHServerDispatcher.12	DistSvcConfig	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses
 CHServerDispatcher.17	DistSvcConfig	glue	Lets local clients call the dispatcher as a procedure

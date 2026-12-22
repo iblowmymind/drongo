@@ -88,3 +88,7 @@ which folds ASCII, the accented letters of character set 0 (225-226, 228-234, 23
 Cyrillic (set 39). Drongo keeps the bytes of such names but folds ASCII only. Accented text typed at the
 Executive or in the manager is not turned into Xerox character codes, so such a name or password does not
 match the one a workstation sends.
+
+Groups on another Clearinghouse: IsMember and access lists look into subgroups of Drongo's own domains only. The
+reference asks the other server (CHIsMemberClosureImpl.ProcessName), so a member who is only in a group kept
+elsewhere is not admitted here. For the same reason a domain kept elsewhere is noSuchDomain, not wrongServer.
