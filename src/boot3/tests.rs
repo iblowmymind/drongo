@@ -75,7 +75,9 @@ fn eftp_sends_each_packet_after_the_last_is_acknowledged_and_resends_when_it_is_
     assert_eq!(b.poll(EFTP_TURNAROUND_NS - 1), None, "a turnaround before the first packet");
     let first = b.poll(EFTP_TURNAROUND_NS).unwrap();
     assert_eq!((first[3], first[5], first.len() - 13), (EFTP_DATA, 0, 256));
-    let again = b.poll(EFTP_TURNAROUND_NS + EFTP_RETRY_NS).unwrap();
+    let now = EFTP_TURNAROUND_NS + EFTP_RETRY_NS;
+    assert_eq!(b.poll(now).unwrap()[1], BREATH_OF_LIFE, "other machines can start meanwhile");
+    let again = b.poll(now).unwrap();
     assert_eq!(again, first, "unacknowledged, it is sent again");
     let ack = |seq| vec![(1 << 8) | 0o105, PUP, 0o26, EFTP_ACK, 0, seq, 1, 0, EFTP_SOCKET, 0o105, 0, 0o777, 0xffff];
     let t = 2 * EFTP_RETRY_NS;
@@ -86,8 +88,44 @@ fn eftp_sends_each_packet_after_the_last_is_acknowledged_and_resends_when_it_is_
     let end = b.poll(t + EFTP_RETRY_NS).unwrap();
     assert_eq!((end[3], end[5]), (EFTP_END, 2));
     assert!(b.receive(&ack(2), t + EFTP_RETRY_NS + 1));
-    assert!(b.pending.is_empty() && b.eftp.is_none(), "done, no pending EFTP packet");
+    assert!(b.pending.is_empty() && b.eftp.is_empty(), "done, no pending EFTP packet");
     assert_eq!(b.next_event(), EFTP_TURNAROUND_NS + EFTP_RETRY_NS + BOL_PERIOD_NS, "only the periodic Breath of Life remains");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn machines_that_boot_at_the_same_moment_each_get_their_whole_file() {
+    let dir = folder("together");
+    std::fs::write(dir.join("10.boot"), vec![9u8; 1200]).unwrap();
+    std::fs::write(dir.join("11.boot"), vec![8u8; 2000]).unwrap();
+    std::fs::write(dir.join("3005.eb"), vec![7u8; 512 + 4 * 2 * CHUNK]).unwrap();
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0);
+    let ask = |from: u16, ptype, n| {
+        let mut f = request(ptype, MISC_SOCKET, [0, n]);
+        f[0] = (1 << 8) | from;
+        f
+    };
+    b.receive(&ask(0o41, BOOT_FILE_REQUEST, 0o10), 0);
+    b.receive(&ask(0o42, MICROCODE_REQUEST, 5), 1_000_000);
+    b.receive(&ask(0o44, BOOT_FILE_REQUEST, 0o11), 2_000_000);
+    b.receive(&ask(0o43, MICROCODE_REQUEST, 5), 3_000_000);
+    let (mut words, mut ended) = (BTreeMap::<u8, usize>::new(), std::collections::BTreeSet::new());
+    let mut now = 3_000_000;
+    while now < EFTP_RETRY_NS && ended.len() < 4 {
+        now += 500_000;
+        while let Some(f) = b.poll(now) {
+            let to = (f[0] >> 8) as u8;
+            *words.entry(to).or_default() += f.len() - 13;
+            if f[3] == EFTP_END || f[3] == MICROCODE_ANSWER && f.len() == 13 {
+                ended.insert(to);
+            }
+            if matches!(f[3], EFTP_DATA | EFTP_END) {
+                b.receive(&[(1 << 8) | u16::from(to), PUP, 0o26, EFTP_ACK, 0, f[5], 1, 0, EFTP_SOCKET, u16::from(to), 0, 0o777, 0xffff], now);
+            }
+        }
+    }
+    assert_eq!(words, BTreeMap::from([(0o41, 600), (0o42, 4 * CHUNK), (0o43, 4 * CHUNK), (0o44, 1000)]), "nobody waits for a resend");
+    assert!(b.pending.is_empty() && b.eftp.is_empty());
     std::fs::remove_dir_all(dir).unwrap();
 }
 

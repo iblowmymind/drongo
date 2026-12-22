@@ -21,7 +21,7 @@
 use crate::boot_service::requests::{Asker, Outcome};
 use crate::store::FileStore;
 use crate::BootFile;
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// A 3 Mb Ethernet frame in words: [dst,,src host], type, then the packet.
@@ -60,10 +60,24 @@ const WORD_NS: u64 = 5440;
 /// The most data one BootDirectory reply carries.
 const DIRECTORY_BYTES: usize = 532;
 
+/// A frame waiting to go out.
+struct Due {
+    at: u64,
+    frame: Frame,
+    /// The packet its machine's EFTP transfer waits to have acknowledged:
+    /// sent again until it is.
+    eftp: bool,
+}
+
+impl Due {
+    fn to(&self) -> u8 {
+        (self.frame[0] >> 8) as u8
+    }
+}
+
 /// An EFTP transfer under way.
 struct Eftp {
     bfn: u16,
-    dst: u8,
     dst_net: u8,
     src_host: u8,
     socket: [u16; 2],
@@ -87,10 +101,9 @@ pub struct Boot3 {
     /// Seconds the network's clock runs from the host's: boot file dates
     /// in the host's era are moved by it.
     clock_offset: i64,
-    /// Frames to send: when, the frame, and whether it is an EFTP packet
-    /// to resend until acknowledged.
-    pending: VecDeque<(u64, Frame, bool)>,
-    eftp: Option<Eftp>,
+    pending: Vec<Due>,
+    /// One transfer for each machine, so machines can boot together.
+    eftp: BTreeMap<u8, Eftp>,
     bol: Vec<u16>,
     bol_next: u64,
     pub log: Vec<String>,
@@ -170,8 +183,8 @@ impl Boot3 {
             stats: Default::default(),
             on: true,
             clock_offset,
-            pending: VecDeque::new(),
-            eftp: None,
+            pending: Vec::new(),
+            eftp: BTreeMap::new(),
             bol,
             bol_next: BOL_INITIAL_NS,
             log: Vec::new(),
@@ -350,7 +363,7 @@ impl Boot3 {
                 self.log.push(format!("boot directory request from {from:o}: {} packets", packets.len()));
                 for (k, data) in packets.into_iter().enumerate() {
                     let f = self.pup(src_host, dst_net, from, socket, MISC_SOCKET, BOOT_DIRECTORY_REPLY, [frame[4], frame[5]], &data);
-                    self.pending.push_back((now + 2_000_000 + k as u64 * 5_000_000, f, false));
+                    self.pending.push(Due { at: now + 2_000_000 + k as u64 * 5_000_000, frame: f, eftp: false });
                 }
                 true
             }
@@ -361,15 +374,19 @@ impl Boot3 {
                 // Nothing acknowledges it, so sent is all that is known.
                 self.settle(who, bfn, Outcome::Sent);
                 self.log.push(format!("microcode request for {bfn:o} from {from:o}: {} words", words.len()));
-                self.pending.clear();
+                // Its earlier transfers are over; other machines' go on.
+                self.eftp.remove(&from);
+                self.pending.retain(|p| p.to() != from);
                 let body = &words[words.len().min(256)..];
                 let mut t = now + 1_000_000;
                 for (k, c) in body.chunks(CHUNK).enumerate() {
-                    self.pending.push_back((t, self.pup(src_host, dst_net, from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, k as u16], c), false));
+                    let frame = self.pup(src_host, dst_net, from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, k as u16], c);
+                    self.pending.push(Due { at: t, frame, eftp: false });
                     t += (c.len() as u64 + 20) * WORD_NS + 2_000_000;
                 }
                 let n = body.len().div_ceil(CHUNK) as u16;
-                self.pending.push_back((t, self.pup(src_host, dst_net, from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, n], &[]), false));
+                let frame = self.pup(src_host, dst_net, from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, n], &[]);
+                self.pending.push(Due { at: t, frame, eftp: false });
                 true
             }
             BOOT_FILE_REQUEST => {
@@ -377,24 +394,24 @@ impl Boot3 {
                 let Some(words) = self.find(who, bfn) else { return true };
                 // A repeated request restarts a transfer to the same requester.
                 self.log.push(format!("boot file request for {bfn:o} from {from:o}: {} words", words.len()));
-                self.eftp = Some(Eftp { bfn, dst: from, dst_net, src_host, socket, data: words, seq: 0, ending: false, tries: 0 });
-                self.eftp_send(now);
+                self.eftp.insert(from, Eftp { bfn, dst_net, src_host, socket, data: words, seq: 0, ending: false, tries: 0 });
+                self.eftp_send(from, now);
                 true
             }
             EFTP_ACK if frame[7..9] == [0, EFTP_SOCKET] => {
-                let Some(e) = &mut self.eftp else { return true };
-                if from != e.dst || frame[5] != e.seq {
+                let Some(e) = self.eftp.get_mut(&from) else { return true };
+                if frame[5] != e.seq {
                     return true;
                 }
                 if e.ending {
                     self.log.push(format!("boot file sent to {from:o}"));
                     let bfn = e.bfn;
                     self.settle(who, bfn, Outcome::Sent);
-                    self.eftp = None;
-                    self.pending.retain(|p| !p.2);
+                    self.eftp.remove(&from);
+                    self.pending.retain(|p| !(p.eftp && p.to() == from));
                 } else {
                     e.seq += 1;
-                    self.eftp_send(now);
+                    self.eftp_send(from, now);
                 }
                 true
             }
@@ -402,23 +419,24 @@ impl Boot3 {
         }
     }
 
-    /// Queue the EFTP packet the transfer waits to have acknowledged.
-    fn eftp_send(&mut self, now: u64) {
-        let Some(e) = &self.eftp else { return };
+    /// Queue the EFTP packet the transfer to `dst` waits to have
+    /// acknowledged.
+    fn eftp_send(&mut self, dst: u8, now: u64) {
+        let Some(e) = self.eftp.get(&dst) else { return };
         let off = usize::from(e.seq) * EFTP_CHUNK;
         let ending = off >= e.data.len();
         let f = if ending {
-            self.pup(e.src_host, e.dst_net, e.dst, e.socket, EFTP_SOCKET, EFTP_END, [0, e.seq], &[])
+            self.pup(e.src_host, e.dst_net, dst, e.socket, EFTP_SOCKET, EFTP_END, [0, e.seq], &[])
         } else {
             let end = (off + EFTP_CHUNK).min(e.data.len());
-            self.pup(e.src_host, e.dst_net, e.dst, e.socket, EFTP_SOCKET, EFTP_DATA, [0, e.seq], &e.data[off..end])
+            self.pup(e.src_host, e.dst_net, dst, e.socket, EFTP_SOCKET, EFTP_DATA, [0, e.seq], &e.data[off..end])
         };
-        if let Some(e) = self.eftp.as_mut() {
+        if let Some(e) = self.eftp.get_mut(&dst) {
             e.ending = ending;
             e.tries = 0;
         }
-        self.pending.retain(|p| !p.2);
-        self.pending.push_back((now + EFTP_TURNAROUND_NS, f, true));
+        self.pending.retain(|p| !(p.eftp && p.to() == dst));
+        self.pending.push(Due { at: now + EFTP_TURNAROUND_NS, frame: f, eftp: true });
     }
 
     /// The next frame due by `now`.
@@ -428,29 +446,26 @@ impl Boot3 {
         }
         if now >= self.bol_next {
             self.bol_next = now + BOL_PERIOD_NS;
-            if self.eftp.is_none() {
-                let mut f = vec![(0o377 << 8) | u16::from(self.host), BREATH_OF_LIFE];
-                f.extend_from_slice(&self.bol[2.min(self.bol.len())..]);
-                f.resize(256, 0);
-                return Some(f);
-            }
+            let mut f = vec![(0o377 << 8) | u16::from(self.host), BREATH_OF_LIFE];
+            f.extend_from_slice(&self.bol[2.min(self.bol.len())..]);
+            f.resize(256, 0);
+            return Some(f);
         }
-        if !self.pending.front().is_some_and(|p| p.0 <= now) {
-            return None;
-        }
-        let (_, f, eftp) = self.pending.pop_front()?;
-        if let Some(mut e) = eftp.then(|| self.eftp.take()).flatten() {
+        let next = (0..self.pending.len()).min_by_key(|&k| self.pending[k].at).filter(|&k| self.pending[k].at <= now)?;
+        let Due { frame, eftp, .. } = self.pending.remove(next);
+        let dst = (frame[0] >> 8) as u8;
+        if let Some(e) = eftp.then(|| self.eftp.get_mut(&dst)).flatten() {
             // Keep a copy to resend if no acknowledgement comes.
             e.tries += 1;
             if e.tries <= EFTP_TRIES {
-                self.pending.push_back((now + EFTP_RETRY_NS, f.clone(), true));
-                self.eftp = Some(e);
+                self.pending.push(Due { at: now + EFTP_RETRY_NS, frame: frame.clone(), eftp });
             } else {
-                let (who, bfn) = (self.asker(e.dst_net, e.dst), e.bfn);
-                self.settle(who, bfn, Outcome::Failed);
+                let (net, bfn) = (e.dst_net, e.bfn);
+                self.eftp.remove(&dst);
+                self.settle(self.asker(net, dst), bfn, Outcome::Failed);
             }
         }
-        Some(f)
+        Some(frame)
     }
 
     /// When the next frame is due.
@@ -458,7 +473,7 @@ impl Boot3 {
         if !self.on {
             return u64::MAX;
         }
-        self.pending.front().map_or(u64::MAX, |p| p.0).min(self.bol_next)
+        self.pending.iter().map(|p| p.at).min().unwrap_or(u64::MAX).min(self.bol_next)
     }
 }
 
