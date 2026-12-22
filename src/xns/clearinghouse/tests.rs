@@ -298,9 +298,9 @@ fn an_old_port_property_number_answers_the_old_port_record() {
     assert_eq!(r.string().unwrap(), "The VAX");
     assert_eq!([r.string().unwrap(), r.string().unwrap(), r.string().unwrap()], ["", "", ""]);
     let words: Vec<u16> = (0..15).map(|_| r.word().unwrap()).collect();
-    // Terminal emulation (6) on line 2, asynchronous, eight bits, XOn and
+    // Terminal emulation (6) on line 2 and its dialer, asynchronous, eight bits, XOn and
     // XOff, 9600 bps.
-    assert_eq!(words, [6, 0, 2, 0, 0, 0, 0, 0, 3, 0, 1, 12, 0, 0, 0]);
+    assert_eq!(words, [6, 0, 2, 2, 0, 0, 0, 0, 3, 0, 1, 12, 0, 0, 0]);
     assert!(r.long().unwrap() > 0);
     assert!(r.rest().is_empty());
 }

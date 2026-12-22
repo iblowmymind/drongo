@@ -938,7 +938,7 @@ fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
         "name": p.name, "description": p.description, "line": p.line,
         "use": label(USES, p.usage), "dataBits": label(DATA_BITS, p.data_bits), "parity": label(PARITIES, p.parity),
         "stopBits": label(STOP_BITS, p.stop_bits), "speed": label(SPEEDS, p.speed), "fullDuplex": p.full_duplex,
-        "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.autodialer,
+        "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.dialer != crate::ecs::Dialer::None, "autodialerType": p.dialer.label(),
         "access": p.access, "autoIts": p.auto_its, "host": p.host, "nrzi": p.nrzi, "idleFlags": p.idle_flags,
         "statistics": {"sent": stats.sent.load(Relaxed), "received": stats.received.load(Relaxed), "connections": stats.connections.load(Relaxed), "denied": stats.denied.load(Relaxed), "inUse": stats.in_use.load(Relaxed)},
     })
@@ -973,7 +973,8 @@ fn ecs_ports(c: &Call) -> Result<Value, Fault> {
 
 /// A port from JSON: what is not given keeps `base`'s value.
 fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&str) -> String) -> Result<crate::ecs::Port, Fault> {
-    use crate::ecs::{DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
+    use crate::ecs::{Dialer, DATA_BITS, LAST_LOCAL_LINE, PARITIES, SPEEDS, STOP_BITS, USES};
+    let is_new = base.name.is_empty();
     let mut p = base;
     let text = |k: &str| -> Result<Option<&str>, Fault> { v.get(k).map(|x| x.as_str().ok_or_else(|| bad(format!("\"{k}\" must be a string")))).transpose() };
     let flag = |k: &str| -> Result<Option<bool>, Fault> { v.get(k).map(|x| x.as_bool().ok_or_else(|| bad(format!("\"{k}\" must be true or false")))).transpose() };
@@ -997,7 +998,14 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
     p.speed = pick("speed", SPEEDS)?.unwrap_or(p.speed);
     p.full_duplex = flag("fullDuplex")?.unwrap_or(p.full_duplex);
     p.dce = flag("dce")?.unwrap_or(p.dce);
-    p.autodialer = flag("autodialer")?.unwrap_or(p.autodialer);
+    // "autodialer" alone turns one on (RS366 when none was) or off;
+    // "autodialerType" says which.
+    p.dialer = match (flag("autodialer")?, text("autodialerType")?) {
+        (Some(false), _) => Dialer::None,
+        (on, None) if on.is_some() && p.dialer == Dialer::None => Dialer::Rs366,
+        (_, None) => p.dialer,
+        (_, Some(t)) => Dialer::named(t).ok_or_else(|| bad("\"autodialerType\" is one of: none, Racal-Vadic, Hayes, Ven-Tel, RS366, V25bis, and Hayes command set on a pulse or touch-tone dialed line"))?,
+    };
     p.auto_its = flag("autoIts")?.unwrap_or(p.auto_its);
     p.nrzi = flag("nrzi")?.unwrap_or(p.nrzi);
     p.idle_flags = flag("idleFlags")?.unwrap_or(p.idle_flags);
@@ -1018,8 +1026,11 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
     if p.name.is_empty() || p.name.starts_with(':') {
         return Err(bad("\"name\" is required"));
     }
-    if p.line == 0 {
-        return Err(bad("\"line\" (the local port number, from 1) is required"));
+    if p.line == 0 && is_new && !v.contains_key("line") {
+        return Err(bad("\"line\" (the local port number, 0 to 63) is required"));
+    }
+    if p.line > LAST_LOCAL_LINE && crate::ecs::ciu_slot(p.line).is_none() {
+        return Err(bad("\"line\" is a local port number (0 to 63) or a Communication Interface Unit's port"));
     }
     Ok(p)
 }

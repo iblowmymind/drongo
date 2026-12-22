@@ -7,6 +7,7 @@
 //! family's hosts are configured while its emulation is stopped, and its
 //! emulation runs only while the service does.
 
+use super::short;
 use super::super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::{self, Controller, Family, Host, BSC_BUFFERS, BUFFERS, LANGUAGES, PORTS, SIEMENS_ADDRESSES, SIEMENS_BUFFER};
@@ -92,10 +93,6 @@ fn say(s: &mut Session, text: &str) -> Outcome {
 /// "IBM 3270 Host".
 fn kind(f: Family) -> String {
     format!("{} Host", f.name())
-}
-
-fn short(name: &str) -> &str {
-    name.split(':').next().unwrap_or("")
 }
 
 /// The family's message when a host is already in the configuration.
@@ -440,28 +437,6 @@ fn list<const F: u8>(s: &mut Session) -> Outcome {
         s.say(&format!("{}   {}", short(&h.name), h.description))?;
     }
     Ok(())
-}
-
-/// A Siemens controller as Describe RS232C Port gives a Siemens port's
-/// default host (ECSOperatorCommandImpl3 entry 8, which entry 11, the
-/// command, calls; label and value parted by ": "): its address and ports, its
-/// language, the port, the link type and the buffer size, then each
-/// port's group ("for port 2: Marketing:Drongo:Xerox"); a port open to
-/// everyone is not listed.
-pub(super) fn siemens_controller(c: &Controller, h: &Host, n: &crate::chs::Name) -> Vec<String> {
-    let mut lines = vec![
-        format!("Controller Address: {}", c.address),
-        format!("Number of Ports on Controller: {}", c.ports),
-        format!("Language: {}", LANGUAGES[usize::from(c.language).min(LANGUAGES.len() - 1)]),
-        format!("RS232C port: {}", short(&h.port)),
-        format!("Link Type: {}", hosts::link_text(hosts::link_word(h.family, false))),
-        format!("Buffer Size: {}", c.buffer),
-    ];
-    for (i, g) in c.access.iter().enumerate().filter(|(_, g)| !g.is_empty()) {
-        let g = crate::chs::Name::parse(g, &crate::chs::Name::new("", &n.domain, &n.organization));
-        lines.push(format!("for port {i}: {}:{}:{}", g.object, g.domain, g.organization));
-    }
-    lines
 }
 
 /// What the service says when a family's emulation has started: IBM's and

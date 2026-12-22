@@ -606,9 +606,21 @@ impl Server {
                     }
                 }
                 Service::Mail => self.mail.erase()?,
+                // Hosts, ports and Communication Interface Units, each with
+                // its Clearinghouse entry (ECSOperator entry 32).
                 Service::ExternalCommunication => {
+                    for f in crate::ecs::hosts::Family::ALL {
+                        for h in self.ecs.hosts(f)? {
+                            let _ = self.chs.delete_object(&Name::parse(&h.name, &Name::default()));
+                            self.ecs.delete_host(&h.name)?;
+                        }
+                    }
                     for p in self.ecs.ports()? {
                         let _ = self.delete_port(&p.name);
+                    }
+                    for c in self.ecs.cius()? {
+                        let _ = self.chs.delete_object(&Name::parse(&c.name, &Name::default()));
+                        self.ecs.delete_ciu(&c.name)?;
                     }
                 }
                 Service::InternetworkRouting => {
@@ -1085,26 +1097,36 @@ impl Server {
     /// Keep an RS-232-C port's configuration (replacing the port named
     /// `was`) and its Clearinghouse entry: rs232CPort (its description),
     /// the RS232CData record and the server's address.  A renamed port's
-    /// old entry goes.  The outer error is the configuration's, the inner
-    /// one the Clearinghouse's.
+    /// old entry goes, and so does one that is registered no more (for
+    /// dial-in only, or Siemens 9750).  Its default host stays while the
+    /// port keeps its use.  The outer error is the configuration's, the
+    /// inner one the Clearinghouse's.
     pub fn put_port(&self, was: Option<&str>, p: &crate::ecs::Port) -> Result<crate::chs::Result<()>, crate::prefix::Error> {
+        let before = was.map(|w| self.ecs.port(w)).transpose()?.flatten();
         self.ecs.put(was, p)?;
-        if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&p.name)) {
-            let _ = self.chs.delete_object(&Name::parse(w, &Name::default()));
+        if let Some(b) = before {
+            let family = p.family().filter(|_| b.usage == p.usage);
+            self.ecs.move_default_host(&b.name, family.map(|f| (p.name.as_str(), f)))?;
+            if b.registered() && !(p.registered() && b.name.eq_ignore_ascii_case(&p.name)) {
+                let _ = self.chs.delete_object(&Name::parse(&b.name, &Name::default()));
+            }
+        }
+        if !p.registered() {
+            return Ok(Ok(()));
         }
         let n = Name::parse(&p.name, &Name::default());
-        let db = &self.chs;
-        Ok((|| {
-            db.create_organization(&n.organization)?;
-            db.create_domain(&n.organization, &n.domain)?;
-            if db.distinguished(&n).is_none() {
-                db.create_object(&n)?;
-            }
-            db.set_item(&n, crate::chs::property::RS232C_PORT, &crate::chs::string_item(&p.description))?;
-            db.set_item(&n, crate::chs::property::RS232C_DATA, &crate::ecs::data_item(p))?;
-            db.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(self.courier_address()))?;
-            Ok(())
-        })())
+        Ok(self.chs.enter(&n, &self.port_items(p)))
+    }
+
+    /// What a port's Clearinghouse entry says.
+    fn port_items(&self, p: &crate::ecs::Port) -> [(u32, Vec<u16>); 3] {
+        use crate::chs::property::{ADDRESS_LIST, RS232C_DATA, RS232C_PORT};
+        [(RS232C_PORT, crate::chs::string_item(&p.description)), (RS232C_DATA, crate::ecs::data_item(p)), (ADDRESS_LIST, crate::xns::address_item(self.courier_address()))]
+    }
+
+    /// Whether a port's Clearinghouse entry says what it should.
+    pub fn port_entered(&self, p: &crate::ecs::Port) -> bool {
+        self.chs.says(&Name::parse(&p.name, &Name::default()), &self.port_items(p))
     }
 
     /// Keep a Communication Interface Unit and register it in the
@@ -1118,23 +1140,20 @@ impl Server {
         let n = Name::parse(&c.name, &Name::default());
         let host = crate::prefix::profile::parse_processor(&c.processor).unwrap_or([0; 6]);
         let at = crate::xns::idp::Addr { net: self.here().net, host, socket: 0 };
-        let db = &self.chs;
-        Ok((|| {
-            db.create_organization(&n.organization)?;
-            db.create_domain(&n.organization, &n.domain)?;
-            if db.distinguished(&n).is_none() {
-                db.create_object(&n)?;
-            }
-            db.set_item(&n, crate::chs::property::COMMUNICATIONS_INTERFACE_UNIT, &crate::chs::string_item(&c.description))?;
-            db.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(at))?;
-            Ok(())
-        })())
+        let items = [
+            (crate::chs::property::COMMUNICATIONS_INTERFACE_UNIT, crate::chs::string_item(&c.description)),
+            (crate::chs::property::ADDRESS_LIST, crate::xns::address_item(at)),
+        ];
+        Ok(self.chs.enter(&n, &items))
     }
 
-    /// Delete a port and its Clearinghouse entry; the error is the
-    /// Clearinghouse's, when the entry stays.
+    /// Delete a port, its default host and its Clearinghouse entry, if it
+    /// has one; the error is the Clearinghouse's, when the entry stays.
     pub fn delete_port(&self, name: &str) -> crate::chs::Result<()> {
-        let r = self.chs.delete_object(&Name::parse(name, &Name::default())).map(|_| ());
+        let n = Name::parse(name, &Name::default());
+        let entered = self.ecs.port(name).ok().flatten().is_none_or(|p| p.registered()) && self.chs.lookup(&n).is_ok();
+        let r = if entered { self.chs.delete_object(&n).map(|_| ()) } else { Ok(()) };
+        let _ = self.ecs.move_default_host(name, None);
         let _ = self.ecs.delete(name);
         r
     }

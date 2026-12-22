@@ -405,292 +405,292 @@ CIUConfigureImpl.15	ECServiceConfig	todo	module n/a: writes the 873 CIU boot con
 CIUConfigureImpl.7	ECServiceConfig	todo	module n/a: writes the 873 CIU boot configuration files on the volume; Drongo boots no 873 (its CIU ports are TCP lines)
 CIUConfigureImpl.3	ECServiceConfig	todo	module n/a: writes the 873 CIU boot configuration files on the volume; Drongo boots no 873 (its CIU ports are TCP lines)
 CIUConfigureImpl.13	ECServiceConfig	todo	module n/a: writes the 873 CIU boot configuration files on the volume; Drongo boots no 873 (its CIU ports are TCP lines)
-ECSOperatorSupportImpl.0	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.20	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.1	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.2	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.3	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.4	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.9	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.22	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.27	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.7	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.8	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.17	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.28	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.11	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.29	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.6	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.23	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.16	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.34	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.10	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.30	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.12	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.26	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.14	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.24	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.25	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.13	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.31	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.5	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.32	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.18	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.19	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.21	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.15	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl.33	ECServiceConfig	todo	module read: service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
-ECSOperatorSupportImpl2.0	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.8	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.15	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.16	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.13	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.7	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.2	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.17	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.5	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.4	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.6	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.3	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.12	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.10	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.1	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.18	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.14	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.11	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl2.9	ECServiceConfig	todo	module checked: IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
-ECSOperatorSupportImpl3.0	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.1	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.4	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.3	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.6	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.7	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.2	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl3.5	ECServiceConfig	todo	module read: dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
-ECSOperatorSupportImpl4.0	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.8	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.10	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.13	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.12	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.7	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.1	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.11	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.3	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.5	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.4	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.2	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.6	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.9	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.14	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl4.15	ECServiceConfig	todo	module read: Siemens emulation start/stop texts, as Impl2
-ECSOperatorSupportImpl6.0	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.7	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.14	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.15	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.16	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.8	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.3	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.17	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.5	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.6	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.4	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.1	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.11	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.9	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.2	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.18	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.19	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.10	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.13	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorSupportImpl6.12	ECServiceConfig	todo	module checked: later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
-ECSOperatorCommandImpl1.0	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.6	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.14	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.5	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.11	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.2	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.4	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.3	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.1	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.7	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.12	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.13	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.9	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.15	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.8	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl1.10	ECServiceConfig	todo	module checked: Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
-ECSOperatorCommandImpl2.0	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.7	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.9	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.16	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.6	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.28	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.3	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.5	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.4	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.2	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.1	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.10	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.14	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.12	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.11	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.22	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.23	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.24	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.25	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.26	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.27	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.13	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.29	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.15	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.8	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.17	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.18	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.19	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.20	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl2.21	ECServiceConfig	todo	module checked: Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
-ECSOperatorCommandImpl3.0	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.11	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.14	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.15	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.22	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.17	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.18	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.19	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.20	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.21	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.8	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.9	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.10	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.12	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.23	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.13	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.16	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.1	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.2	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.3	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.7	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.4	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.5	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl3.6	ECServiceConfig	todo	module read: Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
-ECSOperatorCommandImpl4.0	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.9	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.2	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.4	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.3	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.1	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.7	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.6	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.5	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.10	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.8	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.11	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.12	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.13	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl4.14	ECServiceConfig	todo	module checked: Show RS232C Port Statistics
-ECSOperatorCommandImpl5.0	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.10	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.6	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.11	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.5	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.14	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.7	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.13	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.2	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.1	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.9	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.12	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.3	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.8	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
-ECSOperatorCommandImpl5.4	ECServiceConfig	todo	module checked: Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
+ECSOperatorSupportImpl.0	ECServiceConfig	glue	module start: names and lists empty
+ECSOperatorSupportImpl.20	ECServiceConfig	differs	finds the service's own entry in the Clearinghouse before the first command, saying so; Drongo's ECS has no entry of its own beside `register_service`
+ECSOperatorSupportImpl.1	ECServiceConfig	glue	puts a record at the end of a list
+ECSOperatorSupportImpl.2	ECServiceConfig	glue	makes an empty list
+ECSOperatorSupportImpl.3	ECServiceConfig	glue	takes the first record off a list
+ECSOperatorSupportImpl.4	ECServiceConfig	glue	frees a list
+ECSOperatorSupportImpl.9	ECServiceConfig	scope	reads which of the ECS's software options are set; licensing is out of scope
+ECSOperatorSupportImpl.22	ECServiceConfig	match	gathers the CIUs at a start: `Ports::cius`
+ECSOperatorSupportImpl.27	ECServiceConfig	differs	two CIUs by one address, or one on another network, are said and left out at a start; a unit in Drongo is a group of lines, not a box: `Ciu`
+ECSOperatorSupportImpl.7	ECServiceConfig	match	a processor number must be on a network that is this server's: `here`
+ECSOperatorSupportImpl.8	ECServiceConfig	differs	whether another CIU has that address already; a unit's address is only shown in `cius::list`
+ECSOperatorSupportImpl.17	ECServiceConfig	match	gathers ports and every family's hosts at a start: `Ports::ports` and `Ports::hosts`
+ECSOperatorSupportImpl.28	ECServiceConfig	scope	leaves out ports whose software option is not set, with "The software option ... has not been set"; out of scope
+ECSOperatorSupportImpl.11	ECServiceConfig	glue	gives the RS232C heads the lines that are in use, with a buffer for each
+ECSOperatorSupportImpl.29	ECServiceConfig	glue	puts one line's description in that array
+ECSOperatorSupportImpl.6	ECServiceConfig	glue	copies a string whose record goes away
+ECSOperatorSupportImpl.23	ECServiceConfig	glue	appends a star to a name for an enumeration
+ECSOperatorSupportImpl.16	ECServiceConfig	glue	describes a name for the Clearinghouse
+ECSOperatorSupportImpl.34	ECServiceConfig	glue	notes that a name was found
+ECSOperatorSupportImpl.10	ECServiceConfig	glue	makes a name from its description
+ECSOperatorSupportImpl.30	ECServiceConfig	glue	copies the found name
+ECSOperatorSupportImpl.12	ECServiceConfig	glue	frees a three-part name
+ECSOperatorSupportImpl.26	ECServiceConfig	glue	copies a string into a record of its own
+ECSOperatorSupportImpl.14	ECServiceConfig	glue	frees such a record with its string
+ECSOperatorSupportImpl.24	ECServiceConfig	glue	frees a string
+ECSOperatorSupportImpl.25	ECServiceConfig	glue	frees a record
+ECSOperatorSupportImpl.13	ECServiceConfig	differs	finds the CIU boot files, "Unable to write CIU boot file named" and boots the units; no CIU is booted here
+ECSOperatorSupportImpl.31	ECServiceConfig	differs	which boot files one board needs by the uses of its ports, "will not be able to boot"; no CIU is booted here
+ECSOperatorSupportImpl.5	ECServiceConfig	match	a CIU's name by its number: `Ports::ciu_of`
+ECSOperatorSupportImpl.32	ECServiceConfig	glue	copies the name found
+ECSOperatorSupportImpl.18	ECServiceConfig	glue	gives a file's segment to the booter
+ECSOperatorSupportImpl.19	ECServiceConfig	differs	takes the service's own entry out of the Clearinghouse; that is `unregister` for every service of Drongo
+ECSOperatorSupportImpl.21	ECServiceConfig	differs	the service's own name and domain, needed for the domain of its ports' names; `Server::qualify` uses the server's
+ECSOperatorSupportImpl.15	ECServiceConfig	match	deletes the CIUs at an expunge, then their boot files: `expunge_service`
+ECSOperatorSupportImpl.33	ECServiceConfig	glue	gathers the CIUs for that
+ECSOperatorSupportImpl2.0	ECServiceConfig	glue	module start, empty
+ECSOperatorSupportImpl2.8	ECServiceConfig	match	finds each IBM port's default host at a start; one that is not there is said and passed over: `Ports::default_host`; in Drongo the port then has none: `default_host`
+ECSOperatorSupportImpl2.15	ECServiceConfig	match	the ports of IBM 3270 that are in use: `family_ports`
+ECSOperatorSupportImpl2.16	ECServiceConfig	glue	forwards a call with its outer arguments
+ECSOperatorSupportImpl2.13	ECServiceConfig	match	looks for the port's own link type among its host's controllers and makes a path of the first; `default_host` gives the host itself: a host's link is its port's, so they cannot differ
+ECSOperatorSupportImpl2.7	ECServiceConfig	differs	"Assuming control of path to ..." for each path, then "IBM 3270 Emulation is started."; Drongo connects when a user asks, so only the second is said: `started_text`
+ECSOperatorSupportImpl2.2	ECServiceConfig	differs	opens one path with the emulator's driver and lets a process watch it; the line is `bridge`'s, opened with the session
+ECSOperatorSupportImpl2.17	ECServiceConfig	differs	gives that driver the controller's address, its ports and the host's telephone number; a TN3270 server knows its own devices
+ECSOperatorSupportImpl2.5	ECServiceConfig	match	the driver's name for a host, Host#<octal>B: `controller_name`
+ECSOperatorSupportImpl2.4	ECServiceConfig	differs	says when the modem connection is there, lost or the BIND failed; no modem stands between: a failure reaches the user of `bridge`
+ECSOperatorSupportImpl2.6	ECServiceConfig	differs	opens a lost path again; the next session does so by itself in `bridge`
+ECSOperatorSupportImpl2.3	ECServiceConfig	match	closes a path and waits for its watcher: `Sessions::stop`
+ECSOperatorSupportImpl2.12	ECServiceConfig	match	stops all of IBM's and says "IBM 3270 Emulation is stopped.": `stopped_text`
+ECSOperatorSupportImpl2.10	ECServiceConfig	scope	deletes the SNA data of an option that was reset; software options are out of scope
+ECSOperatorSupportImpl2.1	ECServiceConfig	match	deletes the IBM hosts with their entries, then the IBM ports with theirs: `expunge_service`
+ECSOperatorSupportImpl2.18	ECServiceConfig	match	gathers the IBM ports of one link for that: `Ports::ports`
+ECSOperatorSupportImpl2.14	ECServiceConfig	match	gathers the IBM hosts of one link for that: `Ports::hosts`
+ECSOperatorSupportImpl2.11	ECServiceConfig	scope	deletes the BSC data of an option that was reset; out of scope
+ECSOperatorSupportImpl2.9	ECServiceConfig	match	deletes both links' at an expunge: `expunge_service`
+ECSOperatorSupportImpl3.0	ECServiceConfig	glue	module start; its catch phrases follow
+ECSOperatorSupportImpl3.1	ECServiceConfig	match	starts the asynchronous lines and says started only when none failed: `start_service`
+ECSOperatorSupportImpl3.4	ECServiceConfig	match	one asynchronous line: terminal emulation given to the gateway, dial-in listened on: `listener`
+ECSOperatorSupportImpl3.3	ECServiceConfig	match	stops them, first the lines, then what they stand on: `stop_listening`
+ECSOperatorSupportImpl3.6	ECServiceConfig	match	takes one line from the gateway: `stop_listening`
+ECSOperatorSupportImpl3.7	ECServiceConfig	glue	waits until one line is quiet
+ECSOperatorSupportImpl3.2	ECServiceConfig	match	deletes the asynchronous ports with their entries at an expunge: `expunge_service`
+ECSOperatorSupportImpl3.5	ECServiceConfig	match	gathers those for terminal emulation and dial-in: `Ports::ports`
+ECSOperatorSupportImpl4.0	ECServiceConfig	glue	module start, empty
+ECSOperatorSupportImpl4.8	ECServiceConfig	match	finds each Siemens port's default host at a start, as entry 8 of SupportImpl2 does for IBM: `Ports::default_host`
+ECSOperatorSupportImpl4.10	ECServiceConfig	match	the ports of Siemens 9750 that are in use: `family_ports`
+ECSOperatorSupportImpl4.13	ECServiceConfig	glue	forwards a call with its outer arguments
+ECSOperatorSupportImpl4.12	ECServiceConfig	match	the first of the host's controllers that names this port: `default_host`; one that names another port cannot be given in Drongo, where the port is the host's
+ECSOperatorSupportImpl4.7	ECServiceConfig	differs	"Assuming control of path to ..." for each Siemens path, then "Siemens 9750 Emulation is started."; only that is said here: `started_text`
+ECSOperatorSupportImpl4.1	ECServiceConfig	differs	opens a Siemens path with its driver and a process to watch it; `bridge` opens it with the session
+ECSOperatorSupportImpl4.11	ECServiceConfig	differs	gives the Siemens driver the controller's addresses and options; nothing polls in Drongo
+ECSOperatorSupportImpl4.3	ECServiceConfig	match	the name for the Siemens host's driver, with the controller's address after #: `controller_name`
+ECSOperatorSupportImpl4.5	ECServiceConfig	differs	says when polling has started, stopped or the configuration is wrong; there is no polled line under `bridge`
+ECSOperatorSupportImpl4.4	ECServiceConfig	differs	opens a lost Siemens path again; the next session does
+ECSOperatorSupportImpl4.2	ECServiceConfig	match	closes a Siemens path and waits for its watcher: `Sessions::stop`
+ECSOperatorSupportImpl4.6	ECServiceConfig	match	stops all of Siemens' and says "Siemens 9750 Emulation is stopped.": `stopped_text`
+ECSOperatorSupportImpl4.9	ECServiceConfig	match	deletes the Siemens hosts with their entries, then the Siemens ports: `expunge_service`; Siemens ports have no entry to delete
+ECSOperatorSupportImpl4.14	ECServiceConfig	match	gathers the Siemens ports for that: `Ports::ports`
+ECSOperatorSupportImpl4.15	ECServiceConfig	match	gathers the Siemens hosts for that: `Ports::hosts`
+ECSOperatorSupportImpl6.0	ECServiceConfig	glue	module start, empty
+ECSOperatorSupportImpl6.7	ECServiceConfig	match	finds the default host of each of one later family's ports at a start: `Ports::default_host`
+ECSOperatorSupportImpl6.14	ECServiceConfig	match	the ports of that family that are in use: `family_ports`
+ECSOperatorSupportImpl6.15	ECServiceConfig	glue	forwards a call with its outer arguments
+ECSOperatorSupportImpl6.16	ECServiceConfig	match	the controller that the family's port reaches, of the port's own link type: `default_host`
+ECSOperatorSupportImpl6.8	ECServiceConfig	differs	"Assuming control of path to ..." and then the Start command's own words, as there is no "is started" text for them: `started_text` has those words
+ECSOperatorSupportImpl6.3	ECServiceConfig	differs	opens a path of the family with the emulator's driver; `bridge` opens it with the session
+ECSOperatorSupportImpl6.17	ECServiceConfig	differs	gives that driver addresses, ports and telephone number; a TN3270 server knows its own devices
+ECSOperatorSupportImpl6.5	ECServiceConfig	match	the driver's name for such a host, with # and the controller's address: `controller_name`
+ECSOperatorSupportImpl6.6	ECServiceConfig	differs	says when the modem connection is there or lost, or the BIND failed; `bridge` tells the user instead
+ECSOperatorSupportImpl6.4	ECServiceConfig	differs	opens a lost path again; the next session does
+ECSOperatorSupportImpl6.1	ECServiceConfig	match	closes one path and waits for its watcher: `Sessions::stop`
+ECSOperatorSupportImpl6.11	ECServiceConfig	match	stops one family and says the Stop command's own words: `stopped_text`; it then marks all four families stopped, a slip Drongo does not have
+ECSOperatorSupportImpl6.9	ECServiceConfig	match	Fujitsu's hosts and ports deleted at an expunge: `expunge_service`
+ECSOperatorSupportImpl6.2	ECServiceConfig	match	one later family's hosts with their entries, then its ports with theirs: `expunge_service`
+ECSOperatorSupportImpl6.18	ECServiceConfig	match	gathers the family's ports for that: `Ports::ports`
+ECSOperatorSupportImpl6.19	ECServiceConfig	match	gathers the family's hosts for that: `Ports::hosts`
+ECSOperatorSupportImpl6.10	ECServiceConfig	match	Hitachi's deleted at an expunge: `expunge_service`
+ECSOperatorSupportImpl6.13	ECServiceConfig	match	NEC's deleted at an expunge: `expunge_service`
+ECSOperatorSupportImpl6.12	ECServiceConfig	match	Univac's deleted at an expunge: `expunge_service`
+ECSOperatorCommandImpl1.0	ECServiceConfig	glue	module start, empty
+ECSOperatorCommandImpl1.6	ECServiceConfig	fixed	Add Communication Interface Unit: name, description, boards, processor number, confirmed or asked again with the answers, then another: `cius::add`; the confirmation was missing. `ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it`
+ECSOperatorCommandImpl1.14	ECServiceConfig	glue	its unwinding: frees the strings
+ECSOperatorCommandImpl1.5	ECServiceConfig	match	the name, asked again while taken: `ask_ciu_name`
+ECSOperatorCommandImpl1.11	ECServiceConfig	glue	notes that a CIU by that name was found
+ECSOperatorCommandImpl1.2	ECServiceConfig	match	the description, None offered when there is none: `ask_rest`
+ECSOperatorCommandImpl1.4	ECServiceConfig	match	one or two boards, the old answer offered: `ask_rest`
+ECSOperatorCommandImpl1.3	ECServiceConfig	match	the processor number, always typed: `ask_processor`; the network is this server's own, as `cius::list` shows
+ECSOperatorCommandImpl1.1	ECServiceConfig	match	"Done.  Communication Interface Unit X has been added.": `cius::save`
+ECSOperatorCommandImpl1.7	ECServiceConfig	match	Change: chosen by name, all but the name asked, a warning when board B goes, then Confirm: `cius::change`
+ECSOperatorCommandImpl1.12	ECServiceConfig	match	gathers the names to choose from: `cius::choose`
+ECSOperatorCommandImpl1.13	ECServiceConfig	glue	copies the CIU chosen
+ECSOperatorCommandImpl1.9	ECServiceConfig	differs	Delete goes at once; Drongo first has the unit's ports deleted, as the Services booklet asks: `cius::delete`
+ECSOperatorCommandImpl1.15	ECServiceConfig	match	gathers those names: `cius::choose`
+ECSOperatorCommandImpl1.8	ECServiceConfig	match	List Communication Interface Units, or None: `cius::list`
+ECSOperatorCommandImpl1.10	ECServiceConfig	match	one unit's line, " name  Net n, Processor p, description": `cius::list`
+ECSOperatorCommandImpl2.0	ECServiceConfig	glue	module start, empty
+ECSOperatorCommandImpl2.7	ECServiceConfig	match	writes a port's two properties and address: `put_port` with `port_items`
+ECSOperatorCommandImpl2.9	ECServiceConfig	fixed	Add RS232C Port: all the questions in this order, No asks again with the answers given, then another: `add_port`. `a_port_not_confirmed_is_asked_about_again_with_the_answers_given`
+ECSOperatorCommandImpl2.16	ECServiceConfig	glue	its unwinding: frees what was typed
+ECSOperatorCommandImpl2.6	ECServiceConfig	match	a name neither another port nor the Clearinghouse has, "Duplicate name.  Try again.": `ask_port_name`
+ECSOperatorCommandImpl2.28	ECServiceConfig	glue	notes that a port by that name was found
+ECSOperatorCommandImpl2.3	ECServiceConfig	match	the uses that can be had here: all but a CIU's Siemens and later families: `ask_port`; the software options it looks at are out of scope
+ECSOperatorCommandImpl2.5	ECServiceConfig	match	for dial-in, whether callers go straight to the ITS: `ask_port`
+ECSOperatorCommandImpl2.4	ECServiceConfig	match	access control and a group, only for terminal emulation: `ask_asynchronous`
+ECSOperatorCommandImpl2.2	ECServiceConfig	match	"Done.  RS232C port X has been added.": `save`
+ECSOperatorCommandImpl2.1	ECServiceConfig	match	takes a port out of the Clearinghouse, saying it tries and what to do when it fails: `delete_port`
+ECSOperatorCommandImpl2.10	ECServiceConfig	fixed	Change RS232C Port: everything asked with the old answers, warnings for its hosts, Confirm: `change_port`. `hosts_reached_through_a_port_are_warned_of_when_it_is_renamed_changed_in_use_or_deleted`
+ECSOperatorCommandImpl2.14	ECServiceConfig	match	by the use, the questions of a synchronous line or not: `ask_port`
+ECSOperatorCommandImpl2.12	ECServiceConfig	match	counts the IBM hosts on the old port: `hosts_through`
+ECSOperatorCommandImpl2.11	ECServiceConfig	match	counts the Siemens hosts on it: `hosts_through`
+ECSOperatorCommandImpl2.22	ECServiceConfig	match	counts the later families' hosts on it: `hosts_through`
+ECSOperatorCommandImpl2.23	ECServiceConfig	match	warns of each IBM host when the port's use changes: `warn_deleted`
+ECSOperatorCommandImpl2.24	ECServiceConfig	match	warns of each Siemens host then: `warn_deleted`
+ECSOperatorCommandImpl2.25	ECServiceConfig	match	warns of each later family's host then: `warn_deleted`
+ECSOperatorCommandImpl2.26	ECServiceConfig	match	says of each IBM host that the port has a new name: `change_port`
+ECSOperatorCommandImpl2.27	ECServiceConfig	match	says so of each Siemens host: `change_port`
+ECSOperatorCommandImpl2.13	ECServiceConfig	match	says so of each later family's host: `change_port`
+ECSOperatorCommandImpl2.29	ECServiceConfig	glue	copies the port chosen
+ECSOperatorCommandImpl2.15	ECServiceConfig	glue	forwards a call with its outer arguments
+ECSOperatorCommandImpl2.8	ECServiceConfig	match	Delete RS232C Port: chosen by name or None, gone at once with its entry: `delete_port`
+ECSOperatorCommandImpl2.17	ECServiceConfig	match	warns of its Siemens hosts first: `warn_deleted`
+ECSOperatorCommandImpl2.18	ECServiceConfig	match	warns of its IBM hosts first: `warn_deleted`
+ECSOperatorCommandImpl2.19	ECServiceConfig	match	warns of the later families' hosts first: `warn_deleted`
+ECSOperatorCommandImpl2.20	ECServiceConfig	match	gathers the ports of the uses that can be had: `choose_port`
+ECSOperatorCommandImpl2.21	ECServiceConfig	glue	notes the chosen port's registration, use and line
+ECSOperatorCommandImpl3.0	ECServiceConfig	glue	module start, empty
+ECSOperatorCommandImpl3.11	ECServiceConfig	match	Describe RS232C Port: chosen from the list, or None: `describe_port`
+ECSOperatorCommandImpl3.14	ECServiceConfig	match	"Line Number: " after the name: `describe_port`
+ECSOperatorCommandImpl3.15	ECServiceConfig	match	"Default Host Name: ", None when it has none: `default_host`
+ECSOperatorCommandImpl3.22	ECServiceConfig	match	gathers the names to choose from: `choose_port`
+ECSOperatorCommandImpl3.17	ECServiceConfig	fixed	a port's lines, by its use: `describe_port`; the order and the synchronous ports' lines were Drongo's own. `a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host`
+ECSOperatorCommandImpl3.18	ECServiceConfig	glue	forwards a call with its outer arguments
+ECSOperatorCommandImpl3.19	ECServiceConfig	glue	copies the port's default IBM host
+ECSOperatorCommandImpl3.20	ECServiceConfig	glue	copies the port's default Siemens host
+ECSOperatorCommandImpl3.21	ECServiceConfig	glue	copies the port's default host of a later family
+ECSOperatorCommandImpl3.8	ECServiceConfig	match	the default host of an IBM port with its controllers: `controllers`
+ECSOperatorCommandImpl3.9	ECServiceConfig	match	the default host of a Siemens port with its controllers: `controllers`
+ECSOperatorCommandImpl3.10	ECServiceConfig	match	the default host of a later family's port with its controllers: `controllers`
+ECSOperatorCommandImpl3.12	ECServiceConfig	fixed	List RS232C Ports: a heading, the local ports, then each CIU's under its name: `list_ports`. `ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it`
+ECSOperatorCommandImpl3.23	ECServiceConfig	glue	its unwinding: frees the CIUs gathered
+ECSOperatorCommandImpl3.13	ECServiceConfig	match	one port's line: number, name, use in short, description or None: `list_ports`
+ECSOperatorCommandImpl3.16	ECServiceConfig	glue	gathers the CIUs with their numbers
+ECSOperatorCommandImpl3.1	ECServiceConfig	match	"Default Host Description: ": `default_host`
+ECSOperatorCommandImpl3.2	ECServiceConfig	match	"Controller Address: n, Number of Ports on Controller: n": `controllers`
+ECSOperatorCommandImpl3.3	ECServiceConfig	match	a controller's language by its number, 26 of them: `controllers` with `LANGUAGES`
+ECSOperatorCommandImpl3.7	ECServiceConfig	match	"RS232C port: " before a host's port: `list`
+ECSOperatorCommandImpl3.4	ECServiceConfig	match	"Link Type: ": `link_text`
+ECSOperatorCommandImpl3.5	ECServiceConfig	match	"Buffer Size: ": `controllers`
+ECSOperatorCommandImpl3.6	ECServiceConfig	match	a full three-part name with a period: `list`
+ECSOperatorCommandImpl4.0	ECServiceConfig	glue	module start, empty
+ECSOperatorCommandImpl4.9	ECServiceConfig	glue	forwards its arguments to entry 2
+ECSOperatorCommandImpl4.2	ECServiceConfig	glue	puts up to three names in a message and lets entry 4 say it
+ECSOperatorCommandImpl4.4	ECServiceConfig	match	says a line on the terminal, to the log or as a broadcast by what is asked: `say`
+ECSOperatorCommandImpl4.3	ECServiceConfig	glue	forwards a message of five names to entry 1
+ECSOperatorCommandImpl4.1	ECServiceConfig	glue	puts up to five names in a message and lets entry 4 say it
+ECSOperatorCommandImpl4.7	ECServiceConfig	match	an asynchronous line's statistics since boot: time, connections, connect times, percent utilized: `line_statistics`
+ECSOperatorCommandImpl4.6	ECServiceConfig	match	an asynchronous line's state and its session: user, length, setting, characters, parity errors: `line_statistics`; a TCP line has no parity errors
+ECSOperatorCommandImpl4.5	ECServiceConfig	match	a BSC port's statistics; those of a host session are what Drongo has: `host_statistics`
+ECSOperatorCommandImpl4.10	ECServiceConfig	match	an SNA port's: `host_statistics`
+ECSOperatorCommandImpl4.8	ECServiceConfig	match	a Siemens port's: `host_statistics`
+ECSOperatorCommandImpl4.11	ECServiceConfig	match	Show RS232C Port Statistics: "Which port", with "All ports" last: `show_statistics`
+ECSOperatorCommandImpl4.12	ECServiceConfig	match	gathers those names: `show_statistics`
+ECSOperatorCommandImpl4.13	ECServiceConfig	match	by the use, which statistics are shown: `show_statistics`
+ECSOperatorCommandImpl4.14	ECServiceConfig	glue	calls entry 13 for one port of the enumeration
+ECSOperatorCommandImpl5.0	ECServiceConfig	glue	module start, empty
+ECSOperatorCommandImpl5.10	ECServiceConfig	match	verifies ports, IBM hosts, then Siemens hosts, then says it is complete: `verify`
+ECSOperatorCommandImpl5.6	ECServiceConfig	match	each port not yet entered, or all of them: `verify`
+ECSOperatorCommandImpl5.11	ECServiceConfig	match	only terminal emulation and IBM ports, those for both ways too: `verify`
+ECSOperatorCommandImpl5.5	ECServiceConfig	match	each IBM host likewise: `verify`
+ECSOperatorCommandImpl5.14	ECServiceConfig	match	the hosts not yet entered: `verify`, which asks the Clearinghouse itself instead of a flag kept
+ECSOperatorCommandImpl5.7	ECServiceConfig	match	each Siemens host likewise: `verify`
+ECSOperatorCommandImpl5.13	ECServiceConfig	match	the Siemens hosts not yet entered: `verify`
+ECSOperatorCommandImpl5.2	ECServiceConfig	glue	grows a list of names, 16 at a time
+ECSOperatorCommandImpl5.1	ECServiceConfig	glue	frees that list
+ECSOperatorCommandImpl5.9	ECServiceConfig	match	writes one port's entry again and says when that failed: `verify`
+ECSOperatorCommandImpl5.12	ECServiceConfig	glue	copies the port found by its name
+ECSOperatorCommandImpl5.3	ECServiceConfig	differs	marks a stored port as not entered; `port_entered` looks the entry up instead
+ECSOperatorCommandImpl5.8	ECServiceConfig	differs	marks it as entered; `port_entered` looks the entry up instead
+ECSOperatorCommandImpl5.4	ECServiceConfig	glue	deletes the stored port and keeps it anew under its new flag
 ECSMessagesImpl.0	ECServiceConfig	todo	module read: keys 2500-2649 = ExternalCommunicationService msg 1-150
 ECSMessagesImpl.1	ECServiceConfig	todo	module read: keys 2500-2649 = ExternalCommunicationService msg 1-150
 ECSMessagesImpl.2	ECServiceConfig	todo	module read: keys 2500-2649 = ExternalCommunicationService msg 1-150
-ECServiceDataImpl.0	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.6	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.3	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.8	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.1	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.9	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.2	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.4	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.7	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
-ECServiceDataImpl.5	ECServiceConfig	todo	module n/a: stable data access (StableData[0-3]); Drongo keeps ecs config.db
+ECServiceDataImpl.0	ECServiceConfig	glue	module start
+ECServiceDataImpl.6	ECServiceConfig	glue	reads the service's own small record at the start, or makes a new one
+ECServiceDataImpl.3	ECServiceConfig	glue	looks for that record in the profile
+ECServiceDataImpl.8	ECServiceConfig	glue	takes its version 4 or 5 apart
+ECServiceDataImpl.1	ECServiceConfig	glue	deletes the old record before it is written again
+ECServiceDataImpl.9	ECServiceConfig	glue	the answer to that deletion's enumeration
+ECServiceDataImpl.2	ECServiceConfig	glue	writes the record as version 5
+ECServiceDataImpl.4	ECServiceConfig	glue	allocates its storage, waiting while there is none
+ECServiceDataImpl.7	ECServiceConfig	glue	replaces the record after a change
+ECServiceDataImpl.5	ECServiceConfig	glue	deletes it when the service is expunged
 ECSOperatorMonitor.0	ECServiceConfig	todo	module n/a: monitor lock (Mesa process plumbing)
-ECSOperator.0	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.29	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.30	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.1	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.17	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.31	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.39	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.8	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.53	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.54	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.38	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.3	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.12	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.37	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.14	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.35	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.7	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.15	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.10	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.40	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.26	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.28	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.43	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.44	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.33	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.49	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.42	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.22	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.24	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.11	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.4	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.6	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.2	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.5	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.51	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.48	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.46	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.21	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.23	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.13	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.16	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.9	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.19	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.18	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.41	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.25	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.50	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.20	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.27	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.34	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.45	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.36	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.47	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.32	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperator.52	ECServiceConfig	todo	module read: registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
-ECSOperatorPrivImpl.0	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.2	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.4	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.6	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.8	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.10	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.12	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.14	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.16	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.18	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.3	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.1	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.5	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.7	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.9	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.11	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.13	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.15	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
-ECSOperatorPrivImpl.17	ECServiceConfig	todo	module checked: later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
+ECSOperator.0	ECServiceConfig	glue	module start: every state stopped, the tables of what is running empty
+ECSOperator.29	ECServiceConfig	differs	gives the service's own name to whoever lists services; Drongo's ECS goes by the server's name and the service's: `Service::name`
+ECSOperator.30	ECServiceConfig	match	tells the Executive its state: started, starting, stopping or stopped: `Server::state`
+ECSOperator.1	ECServiceConfig	match	a line to the terminal that asked, else to the server's log: `Session::say`
+ECSOperator.17	ECServiceConfig	glue	holds the monitor and a heap while Add RS232C Port runs
+ECSOperator.31	ECServiceConfig	match	registers the service and its commands with the names, predicates and procedures: `COMMANDS` of the ports and of the hosts; "Delete Any RS232C Port", which Drongo had besides, is gone; Rename Service is entry 25's
+ECSOperator.39	ECServiceConfig	glue	starts the service at an installation, then entry 8
+ECSOperator.8	ECServiceConfig	differs	the start: reads what is kept, warns of ports without a CIU, two on one line, CIUs without ports, then boots CIUs and starts each emulation; Drongo's ports are checked when they are given (`Ports::line_taken`) and its lines need no boot: `start_service`
+ECSOperator.53	ECServiceConfig	differs	"will be ignored.  It is assigned to the same hardware as", for two active ports on one line at a start; `Ports::line_taken` never lets that be kept
+ECSOperator.54	ECServiceConfig	scope	asks whether data of a software option that was reset should go; software options are out of scope
+ECSOperator.38	ECServiceConfig	glue	starts the service at a boot, then entry 8
+ECSOperator.3	ECServiceConfig	glue	frees the start's lists
+ECSOperator.12	ECServiceConfig	match	whether everything has started or stopped, over all emulations: `Server::state`
+ECSOperator.37	ECServiceConfig	match	Start is offered when stopped, to whom may start services: `Command.when`
+ECSOperator.14	ECServiceConfig	match	Start IBM 3270 Emulation is offered when it is stopped and the service runs: `startable`
+ECSOperator.35	ECServiceConfig	match	Start Siemens 9750 Emulation likewise: `startable`
+ECSOperator.7	ECServiceConfig	differs	List Communication Interface Units asks an enabled user while the service has not quite stopped; Drongo gives the CIU changes only while stopped, for a unit's lines cannot move under a session: `stopped`
+ECSOperator.15	ECServiceConfig	match	List Communication Interface Units is offered to anyone logged on: `COMMANDS`
+ECSOperator.10	ECServiceConfig	match	Add and Change RS232C Port are offered enabled and stopped: `stopped`
+ECSOperator.40	ECServiceConfig	match	Delete RS232C Port is offered likewise: `stopped`
+ECSOperator.26	ECServiceConfig	match	Verify Clearinghouse Entries is offered enabled, whatever the state: `COMMANDS`
+ECSOperator.28	ECServiceConfig	match	List RS232C Ports is offered to anyone logged on: `COMMANDS`
+ECSOperator.43	ECServiceConfig	match	Describe RS232C Port is offered to anyone logged on: `COMMANDS`
+ECSOperator.44	ECServiceConfig	match	Stop IBM 3270 Emulation is offered while started or quiescing: `stoppable`
+ECSOperator.33	ECServiceConfig	match	Stop Siemens 9750 Emulation likewise: `stoppable`
+ECSOperator.49	ECServiceConfig	differs	Stop asks "Disconnect active users"; Drongo's Stop Service ends a service's sessions with it, for every service alike: `stop_service`
+ECSOperator.42	ECServiceConfig	match	Stop is offered while started or stopping: `stop_service`
+ECSOperator.22	ECServiceConfig	match	Show RS232C Port Statistics is offered to anyone logged on: `COMMANDS`
+ECSOperator.24	ECServiceConfig	differs	Rename Service is offered when the service has a name of its own; Drongo's has none
+ECSOperator.11	ECServiceConfig	glue	whether hooks may let a stored CIU change
+ECSOperator.4	ECServiceConfig	glue	whether an IBM host may change: not while its emulation runs
+ECSOperator.6	ECServiceConfig	glue	whether a Siemens host may change: not while its emulation runs
+ECSOperator.2	ECServiceConfig	glue	whether a later family's host may change: not while its emulation runs
+ECSOperator.5	ECServiceConfig	glue	wakes who waits for a CIU to be let go
+ECSOperator.51	ECServiceConfig	match	the stop: each running emulation is stopped, then the lines, then the state: `stop_service`
+ECSOperator.48	ECServiceConfig	glue	empty, given where a procedure must be
+ECSOperator.46	ECServiceConfig	glue	waits for the processes of a start to end
+ECSOperator.21	ECServiceConfig	glue	holds the monitor and a heap while Add Communication Interface Unit runs
+ECSOperator.23	ECServiceConfig	glue	the same around Change Communication Interface Unit
+ECSOperator.13	ECServiceConfig	glue	the same around Delete Communication Interface Unit
+ECSOperator.16	ECServiceConfig	glue	the same around List Communication Interface Units
+ECSOperator.9	ECServiceConfig	glue	hands a changed CIU to its booter
+ECSOperator.19	ECServiceConfig	glue	the same monitor around Delete RS232C Port
+ECSOperator.18	ECServiceConfig	glue	the same around Change RS232C Port
+ECSOperator.41	ECServiceConfig	match	"Should all entries be verified?", then the verification: `verify`
+ECSOperator.25	ECServiceConfig	differs	Rename Service asks for a new name and enters everything again; Drongo's ECS has no name of its own to change, and `verify` enters all
+ECSOperator.50	ECServiceConfig	glue	the same monitor around Show RS232C Port Statistics
+ECSOperator.20	ECServiceConfig	glue	the same around List RS232C Ports
+ECSOperator.27	ECServiceConfig	glue	the same around Describe RS232C Port
+ECSOperator.34	ECServiceConfig	match	Start IBM 3270 Emulation, looked at again under the monitor: `start` of the host commands
+ECSOperator.45	ECServiceConfig	match	Stop IBM 3270 Emulation: "Disconnect active users", quiescing on No: `stop`
+ECSOperator.36	ECServiceConfig	match	Start Siemens 9750 Emulation likewise: `start`
+ECSOperator.47	ECServiceConfig	match	Stop Siemens 9750 Emulation likewise: `stop`
+ECSOperator.32	ECServiceConfig	fixed	Expunge: every family's hosts, the ports and the CIUs go with their entries, then the service's own data; Drongo left the hosts and CIUs behind: `expunge_service`. `an_expunged_external_communication_service_leaves_no_port_host_or_interface_unit_and_none_of_their_entries`
+ECSOperator.52	ECServiceConfig	differs	which ports keep a CIU from being expunged; `expunge_service` takes the ports first, so none is left
+ECSOperatorPrivImpl.0	ECServiceConfig	glue	module start, empty
+ECSOperatorPrivImpl.2	ECServiceConfig	match	Start Fujitsu 6650 Emulation is offered when stopped with the service running: `startable`
+ECSOperatorPrivImpl.4	ECServiceConfig	match	Start Hitachi 560 Emulation likewise: `startable`
+ECSOperatorPrivImpl.6	ECServiceConfig	match	Start NEC 6300 Emulation likewise: `startable`
+ECSOperatorPrivImpl.8	ECServiceConfig	match	Start Univac 50 Emulation likewise: `startable`
+ECSOperatorPrivImpl.10	ECServiceConfig	match	Stop Fujitsu 6650 Emulation is offered while started or quiescing: `stoppable`
+ECSOperatorPrivImpl.12	ECServiceConfig	match	Stop Hitachi 560 Emulation likewise: `stoppable`
+ECSOperatorPrivImpl.14	ECServiceConfig	match	Stop NEC 6300 Emulation likewise: `stoppable`
+ECSOperatorPrivImpl.16	ECServiceConfig	match	Stop Univac 50 Emulation likewise: `stoppable`
+ECSOperatorPrivImpl.18	ECServiceConfig	differs	what the booter of a CIU reports, block by block; no CIU is booted here
+ECSOperatorPrivImpl.3	ECServiceConfig	match	Start Fujitsu 6650 Emulation: `start`
+ECSOperatorPrivImpl.1	ECServiceConfig	match	the start of one later family: its ports and hosts gathered, then its sessions: `set_emulating`
+ECSOperatorPrivImpl.5	ECServiceConfig	match	Start Hitachi 560 Emulation: `start`
+ECSOperatorPrivImpl.7	ECServiceConfig	match	Start NEC 6300 Emulation; it sets Hitachi's state instead of its own, a slip Drongo does not have: `start`
+ECSOperatorPrivImpl.9	ECServiceConfig	match	Start Univac 50 Emulation: `start`
+ECSOperatorPrivImpl.11	ECServiceConfig	match	Stop Fujitsu 6650 Emulation, "Disconnect active users" and quiescing: `stop`
+ECSOperatorPrivImpl.13	ECServiceConfig	match	Stop Hitachi 560 Emulation likewise: `stop`
+ECSOperatorPrivImpl.15	ECServiceConfig	match	Stop NEC 6300 Emulation likewise: `stop`
+ECSOperatorPrivImpl.17	ECServiceConfig	match	Stop Univac 50 Emulation likewise: `stop`
 IBMHostMessagesImpl.0	ECServiceConfig	todo	module read: keys 2710-2793 = msg 260-343
 IBMHostMessagesImpl.1	ECServiceConfig	todo	module read: keys 2710-2793 = msg 260-343
 IBMHostSvcUserInterfaceImpl.0	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
@@ -1837,187 +1837,187 @@ RSTransducerInstance.34	RS232CCommon	todo	module n/a: RS-232-C transducer (line 
 GateStreamParametersImpl.0	RS232CCommon	todo	module n/a: line parameters for the gate drivers
 GateStreamParametersImpl.2	RS232CCommon	todo	module n/a: line parameters for the gate drivers
 GateStreamParametersImpl.1	RS232CCommon	todo	module n/a: line parameters for the gate drivers
-AskPortInfoImpl.0	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.28	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.18	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.14	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.24	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.33	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.19	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.17	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.36	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.2	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.23	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.37	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.39	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.26	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.27	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.42	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.10	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.22	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.31	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.25	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.5	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.11	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.20	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.21	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.16	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.15	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.50	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.48	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.13	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.29	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.30	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.44	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.6	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.32	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.34	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.4	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.35	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.49	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.9	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.38	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.40	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.8	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.41	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.43	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.12	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.51	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.52	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.7	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.1	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.47	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.3	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.53	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.54	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.45	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-AskPortInfoImpl.46	RS232CCommon	todo	module read: the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
-PortCIUStableDataImpl.21	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.25	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.4	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.11	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.68	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.8	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.37	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.5	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.71	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.28	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.7	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.39	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.15	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.67	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.3	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.19	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.1	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.10	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.12	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.60	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.2	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.6	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.45	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.56	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.42	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.69	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.18	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.20	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.59	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.16	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.52	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.55	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.50	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.63	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.54	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.48	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.61	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.34	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.24	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.9	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.41	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.64	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.49	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.66	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.51	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.57	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.33	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.13	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.53	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.70	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.44	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.58	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.31	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.36	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.40	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.32	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.17	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.14	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.30	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.65	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.26	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.62	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.46	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.43	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.35	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.47	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.38	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.27	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.23	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.29	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.22	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-PortCIUStableDataImpl.0	RS232CCommon	todo	module n/a: port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
-ShowPortImpl.0	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.2	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.1	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.3	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.4	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.5	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.6	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.7	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.8	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.9	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.10	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.20	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.11	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.12	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.13	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.14	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.15	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.16	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.17	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.18	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
-ShowPortImpl.19	RS232CCommon	todo	module read: Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
+AskPortInfoImpl.0	RS232CCommon	differs	asks the RS232C driver for its lines to know whether port 0..3 are all there (then nrz/nrzi can be asked); Drongo's own ports all can: `ask_synchronous`
+AskPortInfoImpl.28	RS232CCommon	match	full or half duplex for a new port, no default: `ask_duplex`
+AskPortInfoImpl.18	RS232CCommon	match	the same with what it was offered: `ask_duplex`
+AskPortInfoImpl.14	RS232CCommon	match	the default of that choice, full first: `ask_duplex`
+AskPortInfoImpl.24	RS232CCommon	differs	"Should this line be autostarted" and "Should CIU be booted for this use": asked by no 11.2 command; a port is in use when it is there
+AskPortInfoImpl.33	RS232CCommon	differs	the same two with the old answers, asked by no command either
+AskPortInfoImpl.19	RS232CCommon	differs	"Local echoing" on a CIU's port, asked by no command; echoing stays with the application as `data_item` says
+AskPortInfoImpl.17	RS232CCommon	differs	the same with the old answer, asked by no command
+AskPortInfoImpl.36	RS232CCommon	match	XOn/XOff, then the two characters in octal: `ask_asynchronous`
+AskPortInfoImpl.2	RS232CCommon	match	one character in octal, up to two typed, the old one offered: `ask_octal`; more than 177 is refused in Drongo with "Number out of range"
+AskPortInfoImpl.23	RS232CCommon	match	the same questions with the old answers: `ask_asynchronous`
+AskPortInfoImpl.37	RS232CCommon	match	"Description" up to 100 characters, none offered: `ask_port`
+AskPortInfoImpl.39	RS232CCommon	match	the same with the old one: `ask_port`
+AskPortInfoImpl.26	RS232CCommon	match	"Enter RS-232-C port name" for a new port, 40 characters: `ask_port_name`
+AskPortInfoImpl.27	RS232CCommon	match	the same with the old name: `ask_port_name`
+AskPortInfoImpl.42	RS232CCommon	match	data bits for a new port: `ask_asynchronous`
+AskPortInfoImpl.10	RS232CCommon	match	five to eight in that order: `ask_asynchronous` with `DATA_BITS`
+AskPortInfoImpl.22	RS232CCommon	match	data bits of a changed port, the old number offered by its place: `ask_asynchronous`
+AskPortInfoImpl.31	RS232CCommon	differs	an older autodialer question (yes/no, Racal-Vadic or Ven-Tel) that nothing calls; `ask_dialer` follows entry 25
+AskPortInfoImpl.25	RS232CCommon	fixed	has it an autodialer; on a CIU Racal-Vadic or Ven-Tel, on the server's own port the kinds of entry 5: `ask_dialer`; there was a plain yes/no. `a_port_not_confirmed_is_asked_about_again_with_the_answers_given`
+AskPortInfoImpl.5	RS232CCommon	match	port 0 may have an RS366 besides Ven-Tel, Racal-Vadic, V25bis and the two Hayes kinds: `ask_dialer`
+AskPortInfoImpl.11	RS232CCommon	match	the synchronous line's kinds: RS366 on port 0, asked again when none fits: `ask_dialer`
+AskPortInfoImpl.20	RS232CCommon	differs	that older question for a change, which nothing calls; `ask_dialer` does for both
+AskPortInfoImpl.21	RS232CCommon	match	picks between entries 16 and 15 by the port's capability: `ask_port`
+AskPortInfoImpl.16	RS232CCommon	match	the asynchronous autodialer with the old answer offered: `ask_dialer`
+AskPortInfoImpl.15	RS232CCommon	match	the synchronous one with the old answer offered: `ask_dialer`
+AskPortInfoImpl.50	RS232CCommon	match	nrz or nrzi, only for the server's own port: `ask_synchronous`
+AskPortInfoImpl.48	RS232CCommon	match	the same with the old answer: `ask_synchronous`
+AskPortInfoImpl.13	RS232CCommon	match	which of the two is offered: `ask_synchronous`
+AskPortInfoImpl.29	RS232CCommon	match	the line idles with flags, not asked: `ask_synchronous`
+AskPortInfoImpl.30	RS232CCommon	match	the same when a port is changed: `ask_synchronous`
+AskPortInfoImpl.44	RS232CCommon	match	modem or terminal for a new port: `ask_asynchronous`
+AskPortInfoImpl.6	RS232CCommon	match	asked for a CIU's port only; the server's own are terminals: `ask_asynchronous`
+AskPortInfoImpl.32	RS232CCommon	match	modem or terminal of a changed port, the old kind offered: `ask_asynchronous`
+AskPortInfoImpl.34	RS232CCommon	match	parity for a new port: `ask_asynchronous`
+AskPortInfoImpl.4	RS232CCommon	fixed	even, odd, none in that order: `PARITY_MENU`; Drongo had none first. `a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host`
+AskPortInfoImpl.35	RS232CCommon	match	which of the three is offered: `ask_asynchronous`
+AskPortInfoImpl.49	RS232CCommon	match	stop bits for a new port: `ask_asynchronous`
+AskPortInfoImpl.9	RS232CCommon	match	one or two: `ask_asynchronous` with `STOP_BITS`
+AskPortInfoImpl.38	RS232CCommon	match	stop bits of a changed port, the old number offered: `ask_asynchronous`
+AskPortInfoImpl.40	RS232CCommon	match	line speed for a new port: `ask_speed`
+AskPortInfoImpl.8	RS232CCommon	match	the speeds between a lowest and a highest, numbered from 1: `ask_speed` with `SPEEDS`
+AskPortInfoImpl.41	RS232CCommon	match	the old speed offered by its place in that list: `ask_speed`
+AskPortInfoImpl.43	RS232CCommon	match	where a new port is: `ask_line`
+AskPortInfoImpl.12	RS232CCommon	fixed	a CIU or the processor when there are CIUs, the CIU by name, A1 to B4 by its boards, or a local number: `ask_line`; the kind of server is a Xerox 8000 as in Services 11.2. `ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it`
+AskPortInfoImpl.51	RS232CCommon	match	gathers the CIUs' names and the one the port is on: `ask_line`
+AskPortInfoImpl.52	RS232CCommon	match	four ports for one board, eight for two: `ask_line`
+AskPortInfoImpl.7	RS232CCommon	glue	grows a list of names for a numbered choice, 16 at a time
+AskPortInfoImpl.1	RS232CCommon	glue	frees that list
+AskPortInfoImpl.47	RS232CCommon	match	"Select RS-232-C port to change" over the ports of one use: `choose_port`
+AskPortInfoImpl.3	RS232CCommon	match	the choice itself with what is offered now, raising when there is no port; `choose_port` says None
+AskPortInfoImpl.53	RS232CCommon	match	gathers the ports' names and the current one: `choose_port`
+AskPortInfoImpl.54	RS232CCommon	glue	copies the chosen port for the caller
+AskPortInfoImpl.45	RS232CCommon	match	the same choice under a title given by a host command: `choose_port`
+AskPortInfoImpl.46	RS232CCommon	match	the same with one port offered: `choose_port`
+PortCIUStableDataImpl.21	RS232CCommon	glue	describes the CIU and port records for Courier: how one is written to the server's profile
+PortCIUStableDataImpl.25	RS232CCommon	differs	one CIU by its number; `Ports::ciu_of` answers None for an unknown one where Services raises noSuchCIU
+PortCIUStableDataImpl.4	RS232CCommon	glue	finds a CIU's number of boards in the table kept in memory
+PortCIUStableDataImpl.11	RS232CCommon	glue	walks the profile's CIU records for the one with a number, a name or none in mind; SQLite does
+PortCIUStableDataImpl.68	RS232CCommon	match	the test of that walk: by name (compared without case) or number: `Ports::ciu`
+PortCIUStableDataImpl.8	RS232CCommon	match	a CIU by its name: `Ports::ciu`
+PortCIUStableDataImpl.37	RS232CCommon	differs	the first port record of one line number, raising when there is none; `Ports::by_line` answers None
+PortCIUStableDataImpl.5	RS232CCommon	glue	walks the profile's port records by line, by line and use, or by name
+PortCIUStableDataImpl.71	RS232CCommon	match	the test of that walk: line, then use, or the name without case: `Ports::by_line` and `Ports::port`
+PortCIUStableDataImpl.28	RS232CCommon	differs	a port by its line and its use; Drongo keeps one port to a line, as Add RS232C Port allows, so `Ports::by_line` is enough
+PortCIUStableDataImpl.7	RS232CCommon	match	a port by its name: `Ports::port`
+PortCIUStableDataImpl.39	RS232CCommon	match	every CIU in turn, none when the table is empty: `Ports::cius`
+PortCIUStableDataImpl.15	RS232CCommon	glue	enumerates the profile's records of kind 4253 (CIUs)
+PortCIUStableDataImpl.67	RS232CCommon	glue	decodes one stored CIU record and hands it on
+PortCIUStableDataImpl.3	RS232CCommon	glue	a CIU record as stored: number, name, description, address and boards; Drongo has the table interface_units: `Ciu`
+PortCIUStableDataImpl.19	RS232CCommon	glue	sets the lengths of a decoded CIU's strings and passes it to its reader
+PortCIUStableDataImpl.1	RS232CCommon	glue	frees what decoding a record took
+PortCIUStableDataImpl.10	RS232CCommon	match	every port in turn, none when nothing is kept: `Ports::ports`
+PortCIUStableDataImpl.12	RS232CCommon	glue	enumerates the profile's records of kind 4252 (ports)
+PortCIUStableDataImpl.60	RS232CCommon	glue	decodes one stored port record and hands it on, noting when one was damaged
+PortCIUStableDataImpl.2	RS232CCommon	glue	a port record as stored; Drongo has the table ports: `Port`
+PortCIUStableDataImpl.6	RS232CCommon	glue	sets the lengths of a decoded port's strings and passes it to its reader
+PortCIUStableDataImpl.45	RS232CCommon	match	the usable ports of one use, for the host commands' choice of a port: `family_ports`
+PortCIUStableDataImpl.56	RS232CCommon	match	its test: the use, and not a port put out of use: `Port::family`
+PortCIUStableDataImpl.42	RS232CCommon	match	the ports of one use, whatever their state: `family_ports`
+PortCIUStableDataImpl.69	RS232CCommon	match	its test, the use alone: `Port::family`
+PortCIUStableDataImpl.18	RS232CCommon	glue	enumerates ports for change, each written back if its reader says so
+PortCIUStableDataImpl.20	RS232CCommon	glue	the profile walk under that, kind 4252
+PortCIUStableDataImpl.59	RS232CCommon	glue	decodes a port for change and encodes it again
+PortCIUStableDataImpl.16	RS232CCommon	differs	deletes a CIU after finding its boards; refused when a service has it (locked); Drongo changes them only while stopped: `Ports::delete_ciu`
+PortCIUStableDataImpl.52	RS232CCommon	match	the usable ports of one use for change; the ports of a family are had from `family_ports`
+PortCIUStableDataImpl.55	RS232CCommon	match	its test, the use and that it is in use
+PortCIUStableDataImpl.50	RS232CCommon	match	the ports of one use for change; `family_ports` again
+PortCIUStableDataImpl.63	RS232CCommon	match	its test, by the use alone
+PortCIUStableDataImpl.54	RS232CCommon	glue	asks the lock hook given by the ECS
+PortCIUStableDataImpl.48	RS232CCommon	fixed	keeps a new or changed port: refuses a name in use, a line outside the CIU's boards, a line with an active port (a port of the other kind may share it only when one is inactive): `Ports::put` and `Ports::line_taken`; the one speed limit it adds is of the CIU's hardware. `a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host`
+PortCIUStableDataImpl.61	RS232CCommon	glue	stores its reader's findings while looking for the same name
+PortCIUStableDataImpl.34	RS232CCommon	fixed	a port's number: the server's own below 64, a CIU's 64 on with 16 to a unit: `Ciu::line` and `LAST_LOCAL_LINE`. `ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it`
+PortCIUStableDataImpl.24	RS232CCommon	glue	the four lines on the board of a line, for the speeds check
+PortCIUStableDataImpl.9	RS232CCommon	glue	keeps line, use, state and speed of a stored port in a list in memory
+PortCIUStableDataImpl.41	RS232CCommon	match	deletes a port by its name: `Ports::delete`
+PortCIUStableDataImpl.64	RS232CCommon	glue	its enumeration's answer: delete this record and stop
+PortCIUStableDataImpl.49	RS232CCommon	differs	deletes a port by its line and use, for a caller that has no name; `Ports::delete` takes the name
+PortCIUStableDataImpl.66	RS232CCommon	glue	the same answer for that deletion
+PortCIUStableDataImpl.51	RS232CCommon	match	keeps a new CIU: refuses a name in use, gives it the first free number: `Ports::put_ciu`
+PortCIUStableDataImpl.57	RS232CCommon	glue	stores its reader's findings while looking for the same CIU name
+PortCIUStableDataImpl.33	RS232CCommon	match	the first number from 1 that no CIU has: `Ports::put_ciu`
+PortCIUStableDataImpl.13	RS232CCommon	glue	adds a CIU's number and boards to the table in memory, growing it five at a time
+PortCIUStableDataImpl.53	RS232CCommon	differs	deletes a CIU by its number; `Ports::delete_ciu` takes the name
+PortCIUStableDataImpl.70	RS232CCommon	glue	the answer to that deletion's enumeration
+PortCIUStableDataImpl.44	RS232CCommon	match	deletes a CIU by its name: `Ports::delete_ciu`
+PortCIUStableDataImpl.58	RS232CCommon	glue	the answer to that one's enumeration
+PortCIUStableDataImpl.31	RS232CCommon	match	the CIU and port number of a line, 0 and the line itself for the server's own: `ciu_slot`
+PortCIUStableDataImpl.36	RS232CCommon	glue	frees a port record copied for a caller
+PortCIUStableDataImpl.40	RS232CCommon	glue	frees a CIU record copied for a caller
+PortCIUStableDataImpl.32	RS232CCommon	glue	sets the module up once: its heap, the hooks and the tables in memory
+PortCIUStableDataImpl.17	RS232CCommon	glue	the hook when nobody has given one: free to change
+PortCIUStableDataImpl.14	RS232CCommon	glue	the hook when nobody has given one for a CIU just deleted: raises
+PortCIUStableDataImpl.30	RS232CCommon	glue	fills the table of CIUs from the profile at the start
+PortCIUStableDataImpl.65	RS232CCommon	glue	puts one CIU in that table
+PortCIUStableDataImpl.26	RS232CCommon	differs	fills the list of ports at the start and rewrites damaged records; a damaged row in Drongo's table is an error `Ports::ports` gives
+PortCIUStableDataImpl.62	RS232CCommon	glue	puts one port in that list
+PortCIUStableDataImpl.46	RS232CCommon	glue	gives the module the ECS's lock and CIU hooks
+PortCIUStableDataImpl.43	RS232CCommon	glue	takes them back
+PortCIUStableDataImpl.35	RS232CCommon	match	whether a line is an IBM 3270 port: `Port::family`
+PortCIUStableDataImpl.47	RS232CCommon	match	whether a line is a Siemens port: `Port::family`
+PortCIUStableDataImpl.38	RS232CCommon	match	whether a line is one of the Japanese families' ports: `Port::family`
+PortCIUStableDataImpl.27	RS232CCommon	match	the lines of a CIU, from 64 + 16 for each before it: `Ciu::line`
+PortCIUStableDataImpl.23	RS232CCommon	glue	takes a deleted CIU out of the table in memory
+PortCIUStableDataImpl.29	RS232CCommon	glue	takes a deleted port out of the list in memory
+PortCIUStableDataImpl.22	RS232CCommon	differs	which lines may still be given: by kind of place; the prompts say so when a line is taken: `Ports::line_taken`
+PortCIUStableDataImpl.0	RS232CCommon	glue	module start
+ShowPortImpl.0	RS232CCommon	glue	module start, empty
+ShowPortImpl.2	RS232CCommon	match	"Name: ", None when it has none: `header`; a port in Drongo always has a name
+ShowPortImpl.1	RS232CCommon	match	the end of an item: a comma or a period with a new line: `line`
+ShowPortImpl.3	RS232CCommon	match	"Description: ": `description`
+ShowPortImpl.4	RS232CCommon	match	"Local port: " with the line or "CIU port: " with A1 to B4: `place`
+ShowPortImpl.5	RS232CCommon	fixed	"Access control: " with the group, or World: `access`, which said none before. `an_unused_line_has_no_session_statistics_and_all_ports_shows_each`
+ShowPortImpl.6	RS232CCommon	differs	"Autostarted: " and "CIU booted: "; no command of Services 11.2 shows it, nor does Drongo
+ShowPortImpl.7	RS232CCommon	match	"Data bits/character: ": `data_bits`
+ShowPortImpl.8	RS232CCommon	match	"Autodialer: " by its kind: `autodialer`
+ShowPortImpl.9	RS232CCommon	match	"Port type: ": `port_type`
+ShowPortImpl.10	RS232CCommon	match	"Port duplex: ": `duplex`
+ShowPortImpl.20	RS232CCommon	match	"Echoing: ", always application for what these commands make: `list_all_ports`
+ShowPortImpl.11	RS232CCommon	match	"Flow control: " none, or XOff/XOn with both characters in octal: `flow_control`
+ShowPortImpl.12	RS232CCommon	match	"Line speed: ": `speed`
+ShowPortImpl.13	RS232CCommon	match	"Port use: " with the use's name: `port_use`
+ShowPortImpl.14	RS232CCommon	match	"Parity: "; one and zero cannot be given: `parity`
+ShowPortImpl.15	RS232CCommon	match	"Preemption: " allowed or forbidden: `preemption`
+ShowPortImpl.16	RS232CCommon	match	"Stop bits: ": `stop_bits`
+ShowPortImpl.17	RS232CCommon	match	"Synchronous capability: ": `synchronous`
+ShowPortImpl.18	RS232CCommon	match	"Encoding: " nrz or nrzi: `encoding`
+ShowPortImpl.19	RS232CCommon	differs	"Idle type: "; every line idles with flags and no command shows it
 AskPortInfoMessagesImpl.0	RS232CCommon	todo	module read: registers CommunicationServicesArea keys 0x22c4 on, each from a table entry, not in file order (0x2353-0x2355 = msg 146/144/145); keys mapped by use
 AskPortInfoMessagesImpl.1	RS232CCommon	todo	module read: registers CommunicationServicesArea keys 0x22c4 on, each from a table entry, not in file order (0x2353-0x2355 = msg 146/144/145); keys mapped by use
 ShowPortMessagesImpl.0	RS232CCommon	todo	module read: registers the ShowPort keys of CommunicationServicesArea
 ShowPortMessagesImpl.1	RS232CCommon	todo	module read: registers the ShowPort keys of CommunicationServicesArea
-DeletePorts.0	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.5	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.1	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.8	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.2	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.4	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.6	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.9	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.7	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-DeletePorts.3	RS232CCommon	todo	module read: Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
-UpdateCHImpl.0	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.15	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.10	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.8	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.6	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.12	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.11	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.13	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.9	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.14	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.4	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.1	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.2	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.3	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.7	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-UpdateCHImpl.5	RS232CCommon	todo	module read: Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
-CHKludgeImpl.0	RS232CCommon	todo	module n/a: builds a description string for UpdateCHExtras (helper)
-CHKludgeImpl.1	RS232CCommon	todo	module n/a: builds a description string for UpdateCHExtras (helper)
-CHKludgeImpl.2	RS232CCommon	todo	module n/a: builds a description string for UpdateCHExtras (helper)
+DeletePorts.0	RS232CCommon	glue	module start: makes its heap
+DeletePorts.5	RS232CCommon	match	adds List All RS232C Ports to the ECS's commands: `list_all_ports`
+DeletePorts.1	RS232CCommon	match	each port in turn, or None: `list_all_ports`
+DeletePorts.8	RS232CCommon	glue	hands one port of the enumeration to entry 3
+DeletePorts.2	RS232CCommon	match	offered to anyone logged on: `list_all_ports` is given with LoggedOn access
+DeletePorts.4	RS232CCommon	glue	looks whether the running boot file's services hold their own copy of the RS232C modules before it starts
+DeletePorts.6	RS232CCommon	glue	compares a loaded module's name with RS232CCommon.bcd
+DeletePorts.9	RS232CCommon	glue	compares a loaded file's name with CommunicationServicesArea.messages
+DeletePorts.7	RS232CCommon	glue	puts those two answers together for one service
+DeletePorts.3	RS232CCommon	match	one port's lines, in this order and with these ends: `list_all_ports`
+UpdateCHImpl.0	RS232CCommon	glue	module start, sets its monitor
+UpdateCHImpl.15	RS232CCommon	glue	passes a caller's arguments on to entry 10
+UpdateCHImpl.10	RS232CCommon	match	writes an entry's properties: the main one with the description, the data and the server's address, each changed or added; an entry of another kind by that name is a duplicate: `Database::enter`
+UpdateCHImpl.8	RS232CCommon	differs	who may write: a logged-on user's credentials, else the service's own; Drongo writes its own Clearinghouse as the server
+UpdateCHImpl.6	RS232CCommon	glue	which Authentication problems let the service's own credentials be tried
+UpdateCHImpl.12	RS232CCommon	glue	the text property of an entry, described for Courier
+UpdateCHImpl.11	RS232CCommon	match	the data property, left out when a host has none: `items`
+UpdateCHImpl.13	RS232CCommon	differs	has those credentials made again when they have run out; not needed in one's own Clearinghouse
+UpdateCHImpl.9	RS232CCommon	match	the server's address as the third property: `items`
+UpdateCHImpl.14	RS232CCommon	match	deletes an entry and says so when it could not: `delete_port`
+UpdateCHImpl.4	RS232CCommon	match	changes an item, or adds it when the entry lacks it: `Database::enter`
+UpdateCHImpl.1	RS232CCommon	glue	frees a string
+UpdateCHImpl.2	RS232CCommon	differs	"Name could not be updated in Clearinghouse: Authentication server reports ..." with its 13 reasons; `not_updated` has only the Clearinghouse to complain
+UpdateCHImpl.3	RS232CCommon	match	the same for the Clearinghouse's reasons: `not_updated` with `problem`
+UpdateCHImpl.7	RS232CCommon	differs	a name found wrong by the Name Validation Procedure (illegal, taken, unknown); `ask_port_name` says a taken name is a duplicate, the rest cannot be typed
+UpdateCHImpl.5	RS232CCommon	differs	"unknown error" of the Authentication service, which writing one's own Clearinghouse cannot give
+CHKludgeImpl.0	RS232CCommon	glue	module start, empty
+CHKludgeImpl.1	RS232CCommon	glue	describes one name in two words for Courier
+CHKludgeImpl.2	RS232CCommon	glue	describes a name's three parts in thirteen words for Courier
 RS232CDriverA.0	RS232CCommon	todo	module n/a: RS-232-C channel driver
 RS232CDriverA.6	RS232CCommon	todo	module n/a: RS-232-C channel driver
 RS232CDriverA.4	RS232CCommon	todo	module n/a: RS-232-C channel driver

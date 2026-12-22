@@ -131,15 +131,8 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
         names.push(authentication::mail_well_known());
     }
     for n in &names {
-        db.create_organization(&n.organization)?;
-        db.create_domain(&n.organization, &n.domain)?;
-        if db.distinguished(n).is_none() {
-            db.create_object(n)?;
-        }
-        db.set_item(n, property::ADDRESS_LIST, &address_item(address))?;
         // AuthenticationLevelValue: simple and strong supported.
-        db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 1])?;
-        db.set_item(n, property::AUTHENTICATION_SERVICE, &chs::string_item(description))?;
+        db.enter(n, &[(property::ADDRESS_LIST, address_item(address)), (property::AUTHENTICATION_LEVEL, vec![1, 1]), (property::AUTHENTICATION_SERVICE, chs::string_item(description))])?;
     }
     db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
     db.set_item(server, property::SERVER, &chs::string_item(if server_description.is_empty() { description } else { server_description }))?;
@@ -166,11 +159,7 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
 /// authentication levels, the service's property and a strong key.  The
 /// description its entry has stays; a new one is described by its name.
 pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: u32) -> chs::Result<()> {
-    db.create_organization(&volume.organization)?;
-    db.create_domain(&volume.organization, &volume.domain)?;
-    if db.distinguished(volume).is_none() {
-        db.create_object(volume)?;
-    }
+    db.enter(volume, &[])?;
     let description = service_description(db, volume, prop).unwrap_or_else(|| volume.object.clone());
     enter_service(db, volume, address, prop, &description)
 }

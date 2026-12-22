@@ -30,7 +30,7 @@ fn server(tag: &str) -> Arc<Server> {
 
 /// An SDLC/SNA port on local line 3, as the booklet's Form 6 screen
 /// adds it: autodialer, nrz, half duplex, 4800 bps.
-const SNA_PORT: &str = "add rs232c port\rSna\rSNA line\r4\r1\r3\ry\r1\r2\r2\r11\ry\rn\r";
+const SNA_PORT: &str = "add rs232c port\rSna\r3\r4\rSNA line\ry\r1\r2\r6\ry\rn\r";
 
 #[test]
 fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_registered() {
@@ -39,9 +39,10 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
     let out = run(&srv, &format!("external communication service\r{SNA_PORT}"));
     assert!(out.contains("        4    IBM 3270 SNA Emulation\n        5    IBM 3270 BSC Emulation\n        6    Siemens 9750 MSV1 Emulation\n"), "{out}");
     assert!(out.contains("        The equipment connected to this port encodes data using\n        1    nrz\n        2    nrzi\n"), "{out}");
-    assert!(out.contains("Done.  RS232C port Sna:Drongo:Xerox has been added."), "{out}");
+    assert!(!out.contains("idles using") && !out.contains("Autodialer type is"), "a line idles with flags and dials by RS366: {out}");
+    assert!(out.contains("Clearinghouse update complete\nDone.  RS232C port Sna has been added."), "{out}");
     let p = srv.ecs.port("Sna:Drongo:Xerox").unwrap().unwrap();
-    assert_eq!((p.usage, p.autodialer, p.nrzi, p.idle_flags, p.full_duplex, p.speed), (3, true, false, true, false, 10));
+    assert_eq!((p.usage, p.dialer, p.nrzi, p.idle_flags, p.full_duplex, p.speed), (3, crate::ecs::Dialer::Rs366, false, true, false, 10));
 
     // Development, through Sna, dialed at 5551212, one controller: XID
     // 054FD, address 193, buffers 265, 4 ports, no access control,
@@ -83,7 +84,7 @@ fn a_bsc_host_asks_no_dial_up_and_takes_controller_addresses_up_to_31() {
     let srv = server("bsc");
     srv.stop_service(Service::ExternalCommunication).unwrap();
     // A BSC port: full duplex, 9600; no encoding or dialer questions.
-    let out = run(&srv, "external communication service\radd rs232c port\rPort1\rlocal port supporting 3270 BSC to host\r5\r1\r2\r1\r13\ry\rn\r");
+    let out = run(&srv, "external communication service\radd rs232c port\rPort1\r2\r5\rlocal port supporting 3270 BSC to host\r1\r8\ry\rn\r");
     assert!(!out.contains("encodes data using") && !out.contains("autodialer"), "{out}");
     let typed = "external communication service\radd ibm 3270 host\rEngineering\rIBM Host entry for 3270 BSC use\r1\r32\r1\r2\r8\ry\rn\rMarketing\rMarketing\rResearch:R&D\r\r\r\r\r\r9\ry\rn\r\ry\rn\rlist ibm 3270 hosts\r";
     let out = run(&srv, typed);
@@ -129,7 +130,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     // asynchronous line's.
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r1\r");
     assert!(out.contains("        Which port\n        1    Sna\n        2    All ports\n"), "{out}");
-    assert!(out.contains("Name: Sna:Drongo:Xerox\nController: Total time: 0 minutes. Current number of users: 1. Percent utilized: 12%\nErrors: 0, Percent transmission errors 0%.\nDevice 1: Display. User: WS. Current state: in use\nTotal session time: 0 minutes. Number of busy rejects: 1\n"), "{out}");
+    assert!(out.contains("Name: Sna, Description: SNA line.\nController: Total time: 0 minutes. Current number of users: 1. Percent utilized: 12%\nErrors: 0, Percent transmission errors 0%.\nDevice 1: Display. User: WS. Current state: in use\nTotal session time: 0 minutes. Number of busy rejects: 1\n"), "{out}");
     assert!(!out.contains("Total characters sent"), "{out}");
     c.write_all(&[0xF5, 0xC3, 0xFF, 0xEF]).unwrap();
     assert_eq!(t.output.recv_timeout(Duration::from_secs(3)).unwrap(), [0x27, 0xF5, 0xC3]);
@@ -173,7 +174,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     let srv = server("families");
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\rNEC\r9\r1\r4\r1\r13\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\r5\r2\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\r");
+    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\r4\r9\rNEC\r1\r8\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\r5\r2\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\r");
     for want in [
         "Language supported by this Emulated 6300 Controller\n",
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
@@ -190,7 +191,7 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
 
 /// A Siemens 9750 MSV1 port on local line 4, a BSC line: full duplex,
 /// 9600 bps.
-const MSV_PORT: &str = "add rs232c port\rMsv\rMSV1 line\r6\r1\r4\r1\r13\ry\rn\r";
+const MSV_PORT: &str = "add rs232c port\rMsv\r4\r6\rMSV1 line\r1\r8\ry\rn\r";
 
 #[test]
 fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers() {
@@ -207,7 +208,8 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
         "        Size of buffers to Siemens 9750 Host\n        1    256\n        Enter choice number: 1\n",
         "Clearinghouse update complete\nDone.  Munich (Siemens 9750 Host) added.\n",
         "Munich   BS2000\n",
-        "Hosts: Munich\nController Address: 5\nNumber of Ports on Controller: 3\nLanguage: English (US)\nRS232C port: Msv\nLink Type: Siemens 8171 Emulation Protocol\nBuffer Size: 256\nfor port 0: Marketing:Drongo:Xerox\nController Address: 6\n",
+        "Name: Msv,  Line Number: 4.\nLine speed: 9600 bps,  Local port: 4.\nDescription: MSV1 line.\nPort duplex: full duplex,  Synchronous capability: byte synchronous.\nPort use: Siemens9750.\n",
+        "Default Host Name: Munich.\nDefault Host Description: BS2000.\nController Address: 5,  Number of Ports on Controller: 3.\nLanguage: English (US),   RS232C port: Msv.\nLink Type: Siemens 8171 Emulation Protocol,       Buffer Size: 256.\nAccess control: .\n    for port 0:   Marketing:Drongo:Xerox.\n    for port 1:   World.\n    for port 2:   World.\nController Address: 6,",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
@@ -290,7 +292,7 @@ fn the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions(
     srv.stop_service(Service::ExternalCommunication).unwrap();
     // A Univac 50 port on local line 4 (full duplex, 9600), then a host:
     // address 3, buffers 512, 2 ports.
-    let typed = "external communication service\radd rs232c port\rUniLine\rUnivac\r10\r1\r4\r1\r13\ry\rn\radd univac 50 host\rSperry\rUnivac host\r1\r3\r3\r2\rn\r9\ry\rn\ry\rn\r";
+    let typed = "external communication service\radd rs232c port\rUniLine\r4\r10\rUnivac\r1\r8\ry\rn\radd univac 50 host\rSperry\rUnivac host\r1\r3\r3\r2\rn\r9\ry\rn\ry\rn\r";
     let out = run(&srv, typed);
     for want in [
         "Enter the Emulated 50 Controller's address (0-31)",
@@ -339,7 +341,7 @@ fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_n
     srv.stop_service(Service::ExternalCommunication).unwrap();
     // A Hitachi 560 port (a BSC line) and host: address 5, buffers 128,
     // 2 ports, Marketing on both, English (US).
-    let typed = "external communication service\radd rs232c port\rHitLine\rHitachi\r8\r1\r4\r1\r13\ry\rn\radd hitachi 560 host\rOsaka\rHitachi host\r1\r5\r1\r2\ry\ry\rMarketing\r9\ry\rn\ry\rn\r";
+    let typed = "external communication service\radd rs232c port\rHitLine\r4\r8\rHitachi\r1\r8\ry\rn\radd hitachi 560 host\rOsaka\rHitachi host\r1\r5\r1\r2\ry\ry\rMarketing\r9\ry\rn\ry\rn\r";
     let out = run(&srv, typed);
     assert!(out.contains("Clearinghouse update complete\nDone.  Osaka (Hitachi 560 Host) added."), "{out}");
     let osaka = Name::new("Osaka", "Drongo", "Xerox");

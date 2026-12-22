@@ -874,6 +874,25 @@ impl Database {
         }
     }
 
+    /// Enter an object with these items, its organization and domain too if
+    /// they are not known here; one there already has the items set.
+    pub fn enter(&self, name: &Name, items: &[(u32, Vec<u16>)]) -> Result<()> {
+        self.create_organization(&name.organization)?;
+        self.create_domain(&name.organization, &name.domain)?;
+        if self.distinguished(name).is_none() {
+            self.create_object(name)?;
+        }
+        for (property, item) in items {
+            self.set_item(name, *property, item)?;
+        }
+        Ok(())
+    }
+
+    /// Whether an object is there with these items as they are.
+    pub fn says(&self, name: &Name, items: &[(u32, Vec<u16>)]) -> bool {
+        items.iter().all(|(property, item)| self.retrieve_item(name, *property).is_ok_and(|(_, i)| i == *item))
+    }
+
     /// Add an item, or change it if the object has it already.
     pub fn set_item(&self, name: &Name, prop: u32, item: &[u16]) -> Result<Name> {
         match self.add_item(name, prop, item) {

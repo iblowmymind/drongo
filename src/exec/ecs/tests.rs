@@ -29,21 +29,23 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     let host = l.local_addr().unwrap().to_string();
 
     let out = run(&srv, "external communication service\radd rs232c port\r");
-    assert!(out.contains("Can't change configuration data file while External Communication Service is running."), "{out}");
+    assert!(!out.contains("Enter RS-232-C port name"), "{out}");
 
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    // Name, description, use 1, connected to 1, line 2, 8 bits, no parity,
-    // one stop bit, 9600, full duplex, XOn/XOff (defaults), DTE, no
-    // dialer, no access control, host; confirm; no more.
-    let typed = format!("external communication service\radd rs232c port\rVax\rThe VAX\r1\r1\r2\r4\r1\r1\r13\r1\ry\r\r\r2\rn\rn\r{host}\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\r");
+    // Name, line 2, use 1, description, 8 bits, one stop bit, no parity, no
+    // dialer, XOn/XOff, full duplex, 9600, no access control, host;
+    // confirm; no more.
+    let typed = format!("external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\ry\r21\r23\r1\r12\rn\r{host}\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\r");
     let out = run(&srv, &typed);
     assert!(out.contains("        Type of use for which port is intended\n        1    Asynchronous Terminal Emulation\n"), "{out}");
-    assert!(out.contains("Done.  RS232C port Vax:Drongo:Xerox has been added."), "{out}");
-    assert!(out.contains("Local Ports\nport   name   owning service type   description\n 2,  Vax:Drongo:Xerox,  Asyn OUT,  The VAX"), "{out}");
-    assert!(out.contains("Line speed: 9600 bps\n") && out.contains("Flow control: XOff/XOn, XOn: 21, XOff: 23\n"), "{out}");
+    assert!(out.contains("Clearinghouse update complete\nDone.  RS232C port Vax has been added.\n"), "{out}");
+    assert!(out.contains("port   name   owning service type   description\nLocal Ports\n 2,  Vax,  Asyn OUT,  The VAX\n"), "{out}");
+    let described = "Name: Vax,  Line Number: 2.\nLine speed: 9600 bps,  Local port: 2.\nDescription: The VAX.\nPort duplex: full duplex,  Synchronous capability: asynchronous.\nPort use: Asynchronous Terminal Emulation.\n\
+                     Data bits/character: eight,  Stop bits: one,  Parity: none.\nAutodialer: none.\nAccess control: World.\nPort type: terminal (DTE).\nFlow control: XOff/XOn, XOn: 21B, XOff: 23B.\n";
+    assert!(out.contains(described), "{out}");
     let vax = Name::new("Vax", "Drongo", "Xerox");
     let data = srv.chs.retrieve_item(&vax, property::RS232C_DATA).unwrap();
-    assert_eq!(data.1[3], 2, "the line number in rs232CData");
+    assert_eq!(data.1[3..5], [2, 2], "the line and its dialer's number in rs232CData");
     assert_eq!(data.1[9..12], [1, 0o21, 0o23], "flow control: its type first, then XOn and XOff");
 
     // The line is had only while the service runs, and once at a time.
@@ -66,7 +68,7 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     // the session, then the use since boot; "All ports" is offered last.
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r1\r");
     assert!(out.contains("        Which port\n        1    Vax\n        2    All ports\n"), "{out}");
-    assert!(out.contains("Current state: in use\nUser: WS. Session Length: 0 minutes\nTotal characters sent: 1. Total characters received: 11.\nParity errors: 0. Percentage of characters with parity error: 0%.\nSince boot: Total time: "), "{out}");
+    assert!(out.contains("Name: Vax, Description: The VAX.\nCurrent state: in use\nUser: WS. Session Length: 0 minutes\nLine speed: 9600 bps, Data bits/character: eight, Stop bits: one, Parity: none.\nTotal characters sent: 1. Total characters received: 11.\nParity errors: 0. Percentage of characters with parity error: 0%.\nSince boot: Total time: "), "{out}");
     assert!(out.contains(" minutes. Number of connections: 1. Percent utilized: ") && out.contains("Connect time: Total: 0 minutes. Minimum: 0 minutes. Maximum: 0 minutes.\n"), "{out}");
     assert!(!out.contains("denied requests") && !out.contains("Dialing failures"), "{out}");
     let _ = std::fs::remove_dir_all(&d);
@@ -76,24 +78,99 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
 fn ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it() {
     let srv = server("ciu");
     srv.stop_service(Service::ExternalCommunication).ok();
-    let out = run(&srv, "external communication service\radd communication interface unit\rLab873\rLab CIU\r2\r00-00-AA-00-01-23\ry\rn\rlist communication interface units\r");
-    assert!(out.contains("Done.  Communication Interface Unit Lab873:Drongo:Xerox has been added."), "{out}");
-    assert!(out.contains(" Lab873:Drongo:Xerox  Net 0-001, Processor 2-852-127-011, Lab CIU"), "{out}");
-    // A port on its board B, second port.
-    let typed = "external communication service\radd rs232c port\rLabPort\rOn the CIU\r1\r2\r1\r6\r4\r1\r1\r13\r1\rn\r2\rn\rn\rn\rlocalhost:23\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\rdelete communication interface unit\r1\r";
+    // No to the confirmation offers the answers again.
+    let out = run(&srv, "external communication service\radd communication interface unit\rLab873\rLab CIU\r2\r00-00-AA-00-01-23\rn\r\r\r\r00-00-AA-00-01-23\ry\rn\rlist communication interface units\rlist rs232c ports\r");
+    assert!(out.contains("Done.  Communication Interface Unit Lab873 has been added."), "{out}");
+    assert!(out.contains(" Lab873  Net 0-001, Processor 2-852-127-011, Lab CIU\n"), "{out}");
+    assert!(out.contains("Local Ports\nNone\nPorts on CIU: Lab873\nNone\n"), "{out}");
+    // A port on its board B, second port: a modem for dial-in and terminal
+    // emulation, always full duplex and no faster than 9600 bps.
+    let typed = "external communication service\radd rs232c port\rLabPort\r1\r1\r6\r3\rn\rOn the CIU\r1\r4\r1\r3\ry\r2\rn\r12\rn\rlocalhost:23\r\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\rdelete communication interface unit\r1\r";
     let out = run(&srv, typed);
+    assert!(out.contains("        Port is connected to\n        1    a Xerox 873 Communication Interface unit\n        2    a Xerox 8000 Processor\n"), "{out}");
     assert!(out.contains("        Select port number\n        1    A1\n        2    A2\n        3    A3\n        4    A4\n        5    B1\n        6    B2\n        7    B3\n        8    B4\n"), "{out}");
-    assert!(out.contains("Ports on CIU: Lab873:Drongo:Xerox\nport   name   owning service type   description\n B2,  LabPort:Drongo:Xerox,  Asyn OUT,  On the CIU"), "{out}");
-    assert!(out.contains("CIU port: Lab873:Drongo:Xerox B2"), "{out}");
-    assert!(out.contains("Delete all RS232C ports assigned to Lab873:Drongo:Xerox before deleting Communication Interface Unit."), "{out}");
+    assert!(out.contains("        4    IBM 3270 SNA Emulation\n        Enter choice number:"), "only SNA is reached through a CIU: {out}");
+    assert!(out.contains("        1    Racal-Vadic\n        2    Ven-Tel\n        Enter choice number:"), "{out}");
+    assert!(!out.contains("The equipment connected to this port is\n") && !out.contains("19200 bps"), "{out}");
+    assert!(out.contains("Ports on CIU: Lab873\n B2,  LabPort,  Asyn IN/OUT,  On the CIU\n"), "{out}");
+    assert!(out.contains("Line speed: 9600 bps,  CIU port: B2.\n") && out.contains("Port type: modem (DCE).\n") && !out.contains("Flow control:"), "{out}");
+    assert!(out.contains("Delete all RS232C ports assigned to Lab873 before deleting Communication Interface Unit."), "{out}");
     let p = srv.ecs.port("LabPort:Drongo:Xerox").unwrap().unwrap();
-    assert_eq!(crate::ecs::ciu_slot(p.line), Some((0, 5)));
+    assert_eq!((p.line, crate::ecs::ciu_slot(p.line)), (69, Some((0, 5))));
     let data = srv.chs.retrieve_item(&Name::new("LabPort", "Drongo", "Xerox"), property::RS232C_DATA).unwrap().1;
-    assert_eq!(data[0], 1, "registered as a CIU port");
-    let out = run(&srv, "external communication service\rlist all rs232c ports\rdelete any rs232c port\r1\ry\rdelete communication interface unit\r1\ry\r");
-    assert!(out.contains(" B2,  LabPort:Drongo:Xerox,  Asyn OUT,  On the CIU"), "{out}");
-    assert!(out.contains("Done.  RS232C port LabPort:Drongo:Xerox has been deleted."), "{out}");
-    assert!(out.contains("Done.  Communication Interface Unit Lab873:Drongo:Xerox has been deleted."), "{out}");
+    assert_eq!(data[..7], [1, 2, 1, 69, 69, 0, 3], "a CIU port of the ITS's with preemption allowed and a Ven-Tel");
+    let out = run(&srv, "external communication service\rlist all rs232c ports\rdelete rs232c port\r1\rdelete communication interface unit\r1\r");
+    assert!(out.contains("Name: LabPort, Description: On the CIU.\nCIU port: B2, Port use: Asynchronous Dial-in, Preemption: allowed.\nLine speed: 9600 bps, Synchronous capability: asynchronous.\nData bits/character: eight, Parity: none, Stop bits: one.\nAccess control: World.\nPort type: modem (DCE), Port duplex: full duplex, Echoing: application.\nAutodialer: Ven-Tel.\nFlow control: none.\n"), "{out}");
+    assert!(out.contains("Attempting to Delete RS232C Port entry for LabPort:Drongo:Xerox from Clearinghouse.\nDone.  RS232C port LabPort has been deleted.\n"), "{out}");
+    assert!(out.contains("Done.  Communication Interface Unit Lab873 has been deleted."), "{out}");
+}
+
+const ECS: &str = "external communication service\r";
+
+#[test]
+fn a_port_not_confirmed_is_asked_about_again_with_the_answers_given() {
+    let srv = server("again");
+    srv.stop_service(Service::ExternalCommunication).ok();
+    let out = run(&srv, &format!("{ECS}add rs232c port\rVax\r2\r1\rThe VAX\r3\r2\r1\ry\r3\rn\r2\r8\rn\rhost:23\rn\r\r\r\r\r\r\r\r\r\r\r\r\rn\r\ry\rn\r"));
+    assert_eq!(out.matches("Enter RS-232-C port name").count(), 2, "{out}");
+    assert!(out.contains("        Select parity\n        1    even\n        2    odd\n        3    none\n"), "{out}");
+    assert!(out.contains("        Select line speed\n        1    75 bps\n") && out.contains("        13   19200 bps\n        Enter"), "{out}");
+    assert!(!out.contains("RS366"), "only port 0 has an RS366: {out}");
+    let p = srv.ecs.port("Vax:Drongo:Xerox").unwrap().unwrap();
+    assert_eq!((p.data_bits, p.stop_bits, p.parity, p.dialer, p.full_duplex, p.speed, p.flow), (2, 1, 2, crate::ecs::Dialer::V25bis, false, 8, None));
+    // Change's No only ends the command.
+    let out = run(&srv, &format!("{ECS}change rs232c port\r1\rUnix\r\r\r\r\r\r\r\r\r\r\r\rn\r\rn\r"));
+    assert_eq!(out.matches("Enter RS-232-C port name").count(), 1, "{out}");
+    assert!(srv.ecs.port("Unix:Drongo:Xerox").unwrap().is_none());
+}
+
+#[test]
+fn a_port_for_dial_in_only_or_siemens_has_no_clearinghouse_entry_and_loses_the_one_it_had() {
+    let srv = server("unentered");
+    srv.stop_service(Service::ExternalCommunication).ok();
+    let entered = |n: &str| srv.chs.lookup(&Name::new(n, "Drongo", "Xerox")).is_ok();
+    let out = run(&srv, &format!("{ECS}add rs232c port\rMsv\r4\r6\rMSV1\r1\r8\ry\ry\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\rn\r1\r12\rn\r\ry\rn\r"));
+    assert!(out.contains("Done.  RS232C port Msv has been added.") && !entered("Msv") && entered("Vax"), "{out}");
+    let out = run(&srv, &format!("{ECS}change rs232c port\r1\r\r\r2\ry\r\r\r\r\r\r\r\r\r\ry\r"));
+    assert!(out.contains("Done.  RS232C port Vax has been changed.") && !out.contains("Clearinghouse update complete"), "{out}");
+    assert!(!entered("Vax"));
+    // Deleting it finds nothing to complain about in the Clearinghouse.
+    let out = run(&srv, &format!("{ECS}delete rs232c port\r1\r"));
+    assert!(!out.contains("MUST") && out.contains("Done.  RS232C port Vax has been deleted."), "{out}");
+}
+
+#[test]
+fn hosts_reached_through_a_port_are_warned_of_when_it_is_renamed_changed_in_use_or_deleted() {
+    let srv = server("warned");
+    srv.stop_service(Service::ExternalCommunication).ok();
+    run(&srv, &format!("{ECS}add rs232c port\rPort1\r2\r5\rBSC\r1\r8\ry\rn\radd ibm 3270 host\rBlue\rIBM\r1\r3\r2\r1\rn\r9\ry\rn\r\ry\rn\rassign ibm 3270 default host\r1\r1\r"));
+    let out = run(&srv, &format!("{ECS}change rs232c port\r1\rPort2\r\r\r\r\r\ry\r"));
+    assert!(out.contains("WARNING: IBM 3270 Host, Blue should be changed since it uses the RS232C port Port1 for access and that name just changed to Port2."), "{out}");
+    let default = |port: &str| srv.ecs.default_host(port, crate::ecs::hosts::Family::Ibm3270).unwrap();
+    assert_eq!((default("Port1:Drongo:Xerox"), default("Port2:Drongo:Xerox").as_deref()), (None, Some("Blue:Drongo:Xerox")), "the default host stays the port's");
+    // Named back, then used for another family, which has no default host.
+    run(&srv, &format!("{ECS}change rs232c port\r1\rPort1\r\r\r\r\r\ry\r"));
+    let out = run(&srv, &format!("{ECS}change rs232c port\r1\r\r\r7\r\r\r\ry\rdescribe rs232c port\r1\rdelete rs232c port\r1\r"));
+    assert_eq!(out.matches("WARNING: IBM 3270 Host, Blue should be deleted since it uses this RS232C port for access.").count(), 2, "{out}");
+    assert!(out.contains("Port use: Fujitsu6650.\nDefault Host Name: None.\n"), "{out}");
+    assert_eq!(default("Port1:Drongo:Xerox"), None);
+}
+
+#[test]
+fn verify_leaves_the_entries_that_say_what_they_should_unless_all_are_asked_for() {
+    let srv = server("verify");
+    srv.stop_service(Service::ExternalCommunication).ok();
+    run(&srv, &format!("{ECS}add rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\rn\r1\r12\rn\r\ry\ry\rDial\r3\r2\rn\rCallers\r4\r1\r3\rn\rn\r1\r12\r\ry\rn\r"));
+    let verify = |answer: &str| run(&srv, &format!("{ECS}verify clearinghouse entries\r{answer}\r"));
+    let vax = Name::new("Vax", "Drongo", "Xerox");
+    let out = verify("n");
+    assert!(!out.contains("Attempting") && out.contains("Clearinghouse entry verification complete."), "{out}");
+    srv.chs.delete_object(&vax).unwrap();
+    let out = verify("n");
+    assert!(out.contains("Attempting to update entry for RS232C port, Vax:Drongo:Xerox."), "{out}");
+    assert!(srv.chs.lookup(&vax).is_ok());
+    let out = verify("y");
+    assert!(out.contains("RS232C port, Vax:") && !out.contains("RS232C port, Dial:"), "dial-in ports have no entry: {out}");
 }
 
 fn server(tag: &str) -> Arc<Server> {
@@ -109,8 +186,36 @@ fn server(tag: &str) -> Arc<Server> {
 fn an_unused_line_has_no_session_statistics_and_all_ports_shows_each() {
     let srv = server("stats");
     srv.stop_service(Service::ExternalCommunication).ok();
-    run(&srv, "external communication service\radd rs232c port\rVax\rThe VAX\r1\r1\r2\r4\r1\r1\r13\r1\ry\r\r\r2\rn\rn\rlocalhost:23\ry\rn\r");
+    run(&srv, "external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\rn\r1\r12\rn\rlocalhost:23\ry\rn\r");
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r2\r");
-    assert!(out.contains("Name: Vax:Drongo:Xerox\nCurrent state: idle\nNo session statistics available.\nSince boot: Total time: "), "{out}");
+    assert!(out.contains("Name: Vax, Description: The VAX.\nCurrent state: idle\nNo session statistics available.\nSince boot: Total time: "), "{out}");
     assert!(out.contains("Total characters sent: 0. Total characters received: 0.\nParity errors: 0. Percentage of characters with parity error: 0%.\n"), "{out}");
+}
+
+/// ECSOperator entry 32 deletes the ports, every family's hosts and the
+/// Communication Interface Units, with their entries.
+#[test]
+fn an_expunged_external_communication_service_leaves_no_port_host_or_interface_unit_and_none_of_their_entries() {
+    use crate::ecs::hosts::{Family, Host};
+    let d = std::env::temp_dir().join(format!("drongo-ecsx-expunge-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
+    let port = crate::ecs::Port { name: "Vax:Drongo:Xerox".into(), line: 2, ..Default::default() };
+    srv.put_port(None, &port).unwrap().unwrap();
+    let unit = crate::ecs::Ciu { name: "Unit:Drongo:Xerox".into(), boards: 1, ..Default::default() };
+    srv.put_ciu(None, &unit).unwrap().unwrap();
+    let host = Host { name: "Mainframe:Drongo:Xerox".into(), family: Family::Ibm3270, port: port.name.clone(), description: String::new(), phone: String::new(), controllers: Vec::new(), address: String::new() };
+    srv.ecs.put_host(None, &host).unwrap();
+    crate::ecs::hosts::register(&srv.chs, &host, true, srv.courier_address()).unwrap();
+    let names = ["Vax", "Unit", "Mainframe"].map(|n| Name::new(n, "Drongo", "Xerox"));
+    assert!(names.iter().all(|n| srv.chs.lookup(n).is_ok()));
+
+    srv.expunge_service(Service::ExternalCommunication, false).unwrap();
+    assert!(srv.ecs.ports().unwrap().is_empty() && srv.ecs.cius().unwrap().is_empty());
+    assert!(srv.ecs.hosts(Family::Ibm3270).unwrap().is_empty());
+    assert!(names.iter().all(|n| srv.chs.lookup(n).is_err()));
+    let _ = std::fs::remove_dir_all(&d);
 }

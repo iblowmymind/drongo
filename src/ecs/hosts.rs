@@ -387,6 +387,19 @@ impl Ports {
         Ok(())
     }
 
+    /// A port's default host goes, or goes on under the port's new name.
+    pub fn move_default_host(&self, port: &str, to: Option<(&str, Family)>) -> Result<()> {
+        let c = self.db.lock();
+        if let Some((new, family)) = to {
+            c.execute("UPDATE default_hosts SET port = ?1 WHERE port = ?2 AND family = ?3", params![new, port, family.index()])?;
+            c.execute("DELETE FROM default_hosts WHERE port = ?1 AND family <> ?2", params![new, family.index()])?;
+        }
+        if to.is_none_or(|(new, _)| !new.eq_ignore_ascii_case(port)) {
+            c.execute("DELETE FROM default_hosts WHERE port = ?1", params![port])?;
+        }
+        Ok(())
+    }
+
     /// Whether a host is some port's default.
     pub fn is_default_host(&self, host: &str) -> Result<bool> {
         Ok(self.db.lock().prepare("SELECT 1 FROM default_hosts WHERE host = ?1")?.exists(params![host])?)
@@ -633,21 +646,20 @@ pub fn data_item(h: &Host, bsc: bool) -> Vec<u16> {
     w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 
-/// Register a host in the Clearinghouse, under its family's property
-/// with its description, its controllers (`data_item`) and this server's
+/// What a host's Clearinghouse entry says: its description under its
+/// family's property, its controllers (`data_item`) and this server's
 /// address (where its sessions are had).
+pub fn items(h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> [(u32, Vec<u16>); 3] {
+    [
+        (h.family.property(), crate::chs::string_item(&h.description)),
+        (h.family.data_property(), data_item(h, bsc)),
+        (crate::chs::property::ADDRESS_LIST, crate::xns::address_item(at)),
+    ]
+}
+
+/// Register a host in the Clearinghouse.
 pub fn register(chs: &crate::chs::Database, h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> crate::chs::Result<()> {
-    let property = h.family.property();
-    let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
-    chs.create_organization(&n.organization)?;
-    chs.create_domain(&n.organization, &n.domain)?;
-    if chs.distinguished(&n).is_none() {
-        chs.create_object(&n)?;
-    }
-    chs.set_item(&n, property, &crate::chs::string_item(&h.description))?;
-    chs.set_item(&n, h.family.data_property(), &data_item(h, bsc))?;
-    chs.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(at))?;
-    Ok(())
+    chs.enter(&crate::chs::Name::parse(&h.name, &crate::chs::Name::default()), &items(h, bsc, at))
 }
 
 /// Whether a name is free for a host: unknown to the Clearinghouse, or

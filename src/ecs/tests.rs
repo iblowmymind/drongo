@@ -13,7 +13,7 @@ pub(crate) fn port(name: &str, line: u16, host: &str) -> Port {
         full_duplex: true,
         flow: Some((0o21, 0o23)),
         dce: false,
-        autodialer: false,
+        dialer: Dialer::None,
         access: String::new(),
         auto_its: false,
         host: host.into(),

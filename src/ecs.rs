@@ -42,6 +42,59 @@ pub const SPEEDS: &[&str] = &[
     "56000 bps", "57600 bps",
 ];
 
+/// The most a server's own ports are numbered: 0 to 63 ("Enter local port
+/// number"), the CIUs' coming after them.
+pub const LAST_LOCAL_LINE: u16 = 63;
+
+/// A port's autodialer, by the number the Clearinghouse and the
+/// configuration file know it by (Services 11.2 ShowPortImpl entry 8).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Dialer {
+    #[default]
+    None = 0,
+    RacalVadic = 1,
+    Hayes = 2,
+    VenTel = 3,
+    Rs366 = 4,
+    V25bis = 5,
+    HayesPulse = 6,
+    HayesTouchTone = 7,
+}
+
+impl Dialer {
+    const ALL: [Dialer; 8] = [Dialer::None, Dialer::RacalVadic, Dialer::Hayes, Dialer::VenTel, Dialer::Rs366, Dialer::V25bis, Dialer::HayesPulse, Dialer::HayesTouchTone];
+
+    pub fn at(n: u8) -> Option<Dialer> {
+        Dialer::ALL.get(usize::from(n)).copied()
+    }
+
+    pub fn named(label: &str) -> Option<Dialer> {
+        Dialer::ALL.into_iter().find(|d| d.label().eq_ignore_ascii_case(label))
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Dialer::None => "none",
+            Dialer::RacalVadic => "Racal-Vadic",
+            Dialer::Hayes => "Hayes",
+            Dialer::VenTel => "Ven-Tel",
+            Dialer::Rs366 => "RS366",
+            Dialer::V25bis => "V25bis",
+            Dialer::HayesPulse => "Hayes command set on a pulse dialed line",
+            Dialer::HayesTouchTone => "Hayes command set on a touch-tone dialed line",
+        }
+    }
+
+    /// What the Clearinghouse keeps: both ways a Hayes dials are "Hayes"
+    /// there (ECSOperatorCommandImpl2 entry 7).
+    fn registered(self) -> Dialer {
+        match self {
+            Dialer::HayesPulse | Dialer::HayesTouchTone => Dialer::Hayes,
+            d => d,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Port {
     /// Its Clearinghouse name, "object:domain:organization".
@@ -60,7 +113,7 @@ pub struct Port {
     pub flow: Option<(u8, u8)>,
     /// The port behaves as a modem (DCE) rather than a terminal (DTE).
     pub dce: bool,
-    pub autodialer: bool,
+    pub dialer: Dialer,
     /// The group allowed to use the port; everyone if empty.
     pub access: String,
     /// Dial-in users go straight to the local ITS.
@@ -93,7 +146,7 @@ impl Default for Port {
             full_duplex: true,
             flow: None,
             dce: false,
-            autodialer: false,
+            dialer: Dialer::None,
             access: String::new(),
             auto_its: false,
             host: String::new(),
@@ -113,6 +166,30 @@ impl Port {
     /// Asynchronous dial-in callers come in through it.
     pub fn dial_in(&self) -> bool {
         matches!(self.usage, 1 | 2)
+    }
+
+    /// The port has a Clearinghouse entry: those only for dial-in and the
+    /// Siemens 9750 ones have none (ECSOperatorCommandImpl2 entries 9
+    /// and 10).
+    pub fn registered(&self) -> bool {
+        self.usage != 1 && self.family() != Some(hosts::Family::Siemens9750)
+    }
+
+    /// Whom the port belongs to (CHEntries `PortClientType`): the
+    /// Interactive Terminal Service for any dial-in, terminal emulation,
+    /// or the host family's own number.
+    fn owner(&self) -> u16 {
+        use hosts::Family;
+        match self.family() {
+            None if self.dial_in() => 2,
+            None => 6,
+            Some(Family::Ibm3270) => 5,
+            Some(Family::Siemens9750) => 11,
+            Some(Family::Fujitsu6650) => 13,
+            Some(Family::Hitachi560) => 14,
+            Some(Family::Nec6300) => 15,
+            Some(Family::Univac50) => 16,
+        }
     }
 
     /// The host family whose emulation it carries, if any.
@@ -136,21 +213,15 @@ impl Port {
 }
 
 /// The port's RS232CData record (CHEntries rs232CData, 20001), as the
-/// Clearinghouse keeps it for workstations.
+/// Clearinghouse keeps it for workstations and Services 11.2 fills it
+/// (ECSOperatorCommandImpl2 entry 7): preemption is allowed on a port for
+/// both terminal emulation and dial-in, the dialer has the line's number,
+/// characters are always echoed by the application, and no list of valid
+/// line speeds is given.
 pub fn data_item(p: &Port) -> Vec<u16> {
     let mut w = crate::xns::courier::Writer::default();
-    // Dial-in ports belong to the ITS (2), host emulation ports to the
-    // hosts (ibm3270Host, 5), the rest to terminal emulation (6).
-    let owner = match p.usage {
-        1 => 2,
-        _ if p.family().is_some() => 5,
-        _ => 6,
-    };
-    w.bool(ciu_slot(p.line).is_some()).word(owner).bool(false).word(p.line).word(0);
-    w.word(u16::from(!p.full_duplex)).word(if p.autodialer { 4 } else { 0 }).word(u16::from(p.data_bits));
-    // Where characters are echoed: 0 application, 1 the Communication
-    // Interface Unit, 2 terminal (ClearinghouseService's Echoing Location).
-    w.word(if p.full_duplex { 0 } else { 2 });
+    w.bool(ciu_slot(p.line).is_some()).word(p.owner()).bool(p.emulation() && p.dial_in()).word(p.line).word(p.line);
+    w.word(u16::from(!p.full_duplex)).word(p.dialer.registered() as u16).word(u16::from(p.data_bits)).word(0);
     // FlowControl: its type (none, xOnXOff), then the two characters
     // (GVX CHEntries `DescribeFlowControl`; PARC's CHEntries0.cr has the
     // three words as padding and a CARDINAL "for now").
@@ -158,7 +229,7 @@ pub fn data_item(p: &Port) -> Vec<u16> {
     w.word(u16::from(p.flow.is_some())).word(u16::from(on)).word(u16::from(off));
     w.word(u16::from(p.speed)).word(u16::from(p.parity)).word(u16::from(p.stop_bits)).bool(p.dce);
     crate::chs::Name::parse(&p.access, &crate::chs::Name::default()).write(&mut w);
-    w.word(1).word(u16::from(p.speed));
+    w.word(0);
     w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 
@@ -245,14 +316,15 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS ports (
     data_bits INTEGER NOT NULL, parity INTEGER NOT NULL, stop_bits INTEGER NOT NULL, speed INTEGER NOT NULL,
     full_duplex INTEGER NOT NULL, xon INTEGER, xoff INTEGER, dce INTEGER NOT NULL, autodialer INTEGER NOT NULL,
     access TEXT NOT NULL, auto_its INTEGER NOT NULL, host TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS cius (
+CREATE TABLE IF NOT EXISTS interface_units (
     name TEXT PRIMARY KEY COLLATE NOCASE, description TEXT NOT NULL, number INTEGER NOT NULL UNIQUE,
-    boards INTEGER NOT NULL, processor TEXT NOT NULL, inactive INTEGER NOT NULL);";
+    boards INTEGER NOT NULL, processor TEXT NOT NULL);";
 
 /// The first line number of the 873 Communication Interface Units'
 /// ports: CIU `n`'s port `slot` (A1 0 .. B4 7) is line FIRST_CIU_LINE +
-/// 8n + slot, apart from the server's own lines.
-pub const FIRST_CIU_LINE: u16 = 256;
+/// 16n + slot, after the server's own lines (PortCIUStableDataImpl entry
+/// 34).
+pub const FIRST_CIU_LINE: u16 = LAST_LOCAL_LINE + 1;
 /// The most CIUs one service keeps.
 pub const MAX_CIUS: u16 = 64;
 /// An 873's port names, board A then board B.
@@ -271,21 +343,20 @@ pub struct Ciu {
     pub boards: u8,
     /// Its processor number, as typed.
     pub processor: String,
-    /// It and its ports are marked inactive.
-    pub inactive: bool,
 }
 
 impl Ciu {
     /// The line of port `slot` (0 A1 .. 7 B4).
     pub fn line(&self, slot: u8) -> u16 {
-        FIRST_CIU_LINE + self.number * 8 + u16::from(slot)
+        FIRST_CIU_LINE + self.number * 16 + u16::from(slot)
     }
 }
 
 /// Which CIU number and port a line is, if it is a CIU's.
 pub fn ciu_slot(line: u16) -> Option<(u16, u8)> {
     let n = line.checked_sub(FIRST_CIU_LINE)?;
-    (n / 8 < MAX_CIUS).then_some((n / 8, (n % 8) as u8))
+    let slot = u8::try_from(n % 16).ok().filter(|s| *s < 8)?;
+    (n / 16 < MAX_CIUS).then_some((n / 16, slot))
 }
 
 impl Ports {
@@ -325,7 +396,7 @@ impl Ports {
                 full_duplex: r.get(8)?,
                 flow,
                 dce: r.get(11)?,
-                autodialer: r.get(12)?,
+                dialer: Dialer::at(r.get(12)?).unwrap_or_default(),
                 access: r.get(13)?,
                 auto_its: r.get(14)?,
                 dial_in: r.get(16)?,
@@ -355,7 +426,7 @@ impl Ports {
         c.execute(
             "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
-            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.autodialer, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags],
+            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.dialer as u8, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags],
         )?;
         Ok(())
     }
@@ -386,8 +457,8 @@ impl Ports {
 
     pub fn cius(&self) -> Result<Vec<Ciu>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, description, number, boards, processor, inactive FROM cius ORDER BY number")?;
-        let rows = q.query_map([], |r| Ok(Ciu { name: r.get(0)?, description: r.get(1)?, number: r.get(2)?, boards: r.get(3)?, processor: r.get(4)?, inactive: r.get(5)? }))?;
+        let mut q = c.prepare("SELECT name, description, number, boards, processor FROM interface_units ORDER BY number")?;
+        let rows = q.query_map([], |r| Ok(Ciu { name: r.get(0)?, description: r.get(1)?, number: r.get(2)?, boards: r.get(3)?, processor: r.get(4)? }))?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 
@@ -418,17 +489,17 @@ impl Ports {
         };
         let c = self.db.lock();
         if let Some(w) = was {
-            c.execute("DELETE FROM cius WHERE name = ?1", params![w])?;
+            c.execute("DELETE FROM interface_units WHERE name = ?1", params![w])?;
         }
         c.execute(
-            "INSERT INTO cius (name, description, number, boards, processor, inactive) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![ciu.name, ciu.description, ciu.number, ciu.boards, ciu.processor, ciu.inactive],
+            "INSERT INTO interface_units (name, description, number, boards, processor) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![ciu.name, ciu.description, ciu.number, ciu.boards, ciu.processor],
         )?;
         Ok(ciu)
     }
 
     pub fn delete_ciu(&self, name: &str) -> Result<bool> {
-        Ok(self.db.lock().execute("DELETE FROM cius WHERE name = ?1", params![name])? > 0)
+        Ok(self.db.lock().execute("DELETE FROM interface_units WHERE name = ?1", params![name])? > 0)
     }
 
     pub fn statistics(&self, line: u16) -> Arc<Statistics> {
