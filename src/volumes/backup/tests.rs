@@ -150,11 +150,11 @@ fn increments_a_cycle_older_than_the_latest_complete_one_are_obsolete() {
     d.v.create("B:D:O").unwrap();
     d.v.add_drawer("B:D:O", "FSBackup", "", 0).unwrap();
     let to = Destination::Drawer { volume: "B:D:O".into(), drawer: "FSBackup".into() };
+    let now = crate::store::now_unix();
     for _ in 0..3 {
         d.v.back_up(&Target::volume(V), &to, None, 7, &Progress::default()).1.unwrap();
     }
     // Increment 1 is 10 days old, 2 is 7: both a cycle before 3.
-    let now = crate::store::now_unix();
     for (n, days) in [(1, 10), (2, 7)] {
         d.v.db.lock().execute("UPDATE backup_log SET started = ?2 WHERE number = ?1", params![n, now - days * 86_400]).unwrap();
     }
