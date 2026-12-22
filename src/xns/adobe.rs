@@ -28,9 +28,10 @@
 //! Field lists in arguments are taken in Courier's standard layout too, as
 //! PARC's stub sends them.  Version 2's errors are Adobe2.cr's
 //! `Error [why: Problem]` (99); version 1's are one error to a problem,
-//! with the problem's number.  XDE 5.0's service takes no change to a
-//! system over the network: version 1 has only the procedures
-//! `in_version_1` names.
+//! with the problem's number.  XDE 5.0's service changes no system's
+//! description over the network: eleven of its procedures are empty (1,
+//! 5, 10 to 13, 15, 17, 19, 20, 22).  Drongo answers those of them that
+//! leave the description alone (`in_version_1`) and refuses the rest.
 
 use super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use crate::adobe::{dependency, expand, read_field, read_fields, runs, with_nil, write_field, Field, Info, Item, Kind, Possibility, Store, System, Value, MAX_FIELDS, MAX_ITEMS, MAX_USER_FILE, NIL};

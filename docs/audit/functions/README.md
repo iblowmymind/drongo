@@ -53,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**16632 of 16632 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 13900 are glue and 743 out of scope.**
+**16956 of 16956 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 14133 are glue and 745 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -92,4 +92,5 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 0 | 0 | 0 | 0 | 40 | 149 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
-| Total | 31275 | 0 | 0 | 9794 | 892 | 5946 | 13900 | 743 |
+| [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
+| Total | 31834 | 0 | 0 | 10057 | 935 | 5964 | 14133 | 745 |

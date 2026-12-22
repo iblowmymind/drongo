@@ -1,0 +1,560 @@
+# function	copies	status	note
+AdobeServerControlA.0	AdobeService	glue	start: the service's state "ready to be started", its texts and its record of procedures
+AdobeServerControlA.14	AdobeService	match	the 22 commands with their procedures and the condition each needs (the table of `cmd` rows in src/exec/adobe.rs); test anyone_sees_the_systems_and_the_rest_waits_for_enable
+AdobeServerControlA.7	AdobeService	match	starts the service: "Starting Adobe Service...", its registration, the systems opened and the Courier program exported (`Keeper::on_start`; program 75 is served while the service runs)
+AdobeServerControlA.20	AdobeService	match	stops it: calls no longer taken, and the heap freed on Expunge
+AdobeServerControlA.13	AdobeService	glue	shutdown entry that nothing may call
+AdobeServerControlA.22	AdobeService	glue	second entry that nothing may call
+AdobeServerControlA.11	AdobeService	match	tells the service's name, its own once it has one and "Adobe Service" before (`Keeper::name`)
+AdobeServerControlA.10	AdobeService	match	tells the state in words: up and running, on the way up, ready to be started, shutting down (the common states of a service in Drongo)
+AdobeServerControlA.9	AdobeService	match	condition of Destroy AR System: enabled and the service stopped (`stopped`)
+AdobeServerControlA.26	AdobeService	match	condition of Restore AR System: enabled and the service running
+AdobeServerControlA.5	AdobeService	fixed	condition of List Systems, the three Show commands and Examine UpdateList: the service runs, whoever asks (`Access::Anyone`); Drongo wanted a logged on user; test anyone_sees_the_systems_and_the_rest_waits_for_enable
+AdobeServerControlA.41	AdobeService	glue	logged on and running; no command has this condition
+AdobeServerControlA.1	AdobeService	fixed	condition of most commands: enabled and the service running (`started`); Drongo let Backup Systems go while it was stopped; test anyone_sees_the_systems_and_the_rest_waits_for_enable
+AdobeServerControlA.30	AdobeService	match	condition of Put Default User File: enabled and the service stopped
+AdobeServerControlA.15	AdobeService	match	condition of Find DataBase/Service: logged on, in any state (`Access::LoggedOn` with `always`)
+AdobeServerControlA.16	AdobeService	glue	Change Location of ARs, run under the common catch of errors
+AdobeServerControlA.65	AdobeService	match	its body: system by number, "Enter New Host (host:domain:organization)" and "Enter New Directory" eight blanks in, each with its own complaint when empty (`change_location` with `ask_indented`)
+AdobeServerControlA.58	AdobeService	glue	ends the host line at a return
+AdobeServerControlA.19	AdobeService	glue	Find DataBase/Service under the common catch
+AdobeServerControlA.52	AdobeService	match	its body: a full name, then every name on the other side of its registration, or " DataBase/Service does not exist" (`find`)
+AdobeServerControlA.53	AdobeService	match	says one name found at the left margin (the loop in `find`)
+AdobeServerControlA.37	AdobeService	glue	Make Accelerator File under the common catch
+AdobeServerControlA.55	AdobeService	glue	ends a line at a return, for Make Accelerator File
+AdobeServerControlA.56	AdobeService	match	its body: system, field by number, and no accelerator for an unbounded string (`make_accelerator`)
+AdobeServerControlA.25	AdobeService	match	Put Submit Number: system, number, Confirm (`put_submit`)
+AdobeServerControlA.6	AdobeService	glue	the operator's identity for the Clearinghouse
+AdobeServerControlA.27	AdobeService	glue	Examine UpdateList under the common catch
+AdobeServerControlA.60	AdobeService	match	its body: "Update List contains: " with the runs, or "Update List is empty" (`examine_updates`)
+AdobeServerControlA.21	AdobeService	glue	Put System Description under the common catch
+AdobeServerControlA.62	AdobeService	fixed	its body: the file, "Parse Only", "Parsing Description... ok.", "Storing Description ... ", "Done." (`put_description`); Drongo wrote OK. and left Done. out after Parse Only; test a_system_is_put_listed_shown_and_registered_with_the_services_words
+AdobeServerControlA.31	AdobeService	match	stores a new system: folder, times 00:00:00, next submit number 1, description, empty list; "this system already exists" if it does (`Store::put`)
+AdobeServerControlA.32	AdobeService	fixed	asks for the description file, which may be local or on a File Service, a folder is "Invalid description file specified." (`description_file`); Drongo took local files only; test a_system_is_put_listed_shown_and_registered_with_the_services_words
+AdobeServerControlA.17	AdobeService	glue	Set Start Time under the common catch
+AdobeServerControlA.57	AdobeService	glue	ends a line at a return, for Set Start Time
+AdobeServerControlA.54	AdobeService	match	its body: "Enter Start Time: " and the attribute written (`set_time`)
+AdobeServerControlA.36	AdobeService	glue	Set Stop Time under the common catch
+AdobeServerControlA.50	AdobeService	glue	ends a line at a return, for Set Stop Time
+AdobeServerControlA.49	AdobeService	match	its body: "Enter Stop Time: " and the second attribute written (`set_time`)
+AdobeServerControlA.35	AdobeService	fixed	List Systems: each name eight blanks in (`list`); Drongo wrote them at the margin; test a_system_is_put_listed_shown_and_registered_with_the_services_words
+AdobeServerControlA.24	AdobeService	match	Show Client Activity: "Client Count: n" (`client_activity`)
+AdobeServerControlA.29	AdobeService	match	Show Accelerator Activity: readers and the state of the lock in its four words (`accelerator_activity`, `Activity::status`)
+AdobeServerControlA.39	AdobeService	match	Show System Parameters: a title line and six lines, eight blanks in (`parameters`)
+AdobeServerControlA.33	AdobeService	glue	Update All ARs under the common catch
+AdobeServerControlA.59	AdobeService	match	its body: one run from 1 to the last AR put on the list (`update_all`)
+AdobeServerControlA.12	AdobeService	glue	Update Specified ARs under the common catch
+AdobeServerControlA.61	AdobeService	match	its body: first and last number of a range (`update_specified`, which takes at most a million at a time)
+AdobeServerControlA.48	AdobeService	glue	Access List's entry under the common catch; the command is not in the table
+AdobeServerControlA.51	AdobeService	scope	shows a user profile section of who may use a system; no command reaches it in this release
+AdobeServerControlA.64	AdobeService	scope	names the two items of that profile section
+AdobeServerControlA.3	AdobeService	match	"Adobe systems", numbered lines, "Enter System number", asked again until it is one of them (`which` with `ask_number`)
+AdobeServerControlA.18	AdobeService	match	the same for a system's fields with "Enter number" (`number`)
+AdobeServerControlA.47	AdobeService	glue	lists the fields of a system by name; nothing calls it
+AdobeServerControlA.2	AdobeService	match	the common catch: runs a command and says filing, authentication and Clearinghouse errors in words (each command says what `Unreached::message` or `clearinghouse_problem` gives)
+AdobeServerControlA.40	AdobeService	glue	ends a line at a return
+AdobeServerControlA.4	AdobeService	match	writes a text eight blanks in without ending the line (`INDENT` with `term.put`)
+AdobeServerControlA.23	AdobeService	glue	object to its stream's record
+AdobeServerControlA.42	AdobeService	glue	record to its object
+AdobeServerControlA.45	AdobeService	glue	next character of a description file
+AdobeServerControlA.46	AdobeService	match	puts a line in the service log (`Server::log`)
+AdobeServerControlA.43	AdobeService	glue	says a string at the left margin
+AdobeServerControlA.28	AdobeService	glue	returns its caller's record
+AdobeServerControlA.38	AdobeService	match	registers the service with property 10013 and keeps the name and description it got (`Keeper::on_start` stores them with `Keeper::give`)
+AdobeServerControlA.8	AdobeService	match	a clock time typed as 9:30, 09:30 or with seconds, else "Invalid Time Entered!" (`parse_clock`)
+AdobeServerControlA.63	AdobeService	match	says "Invalid Time Entered!" (`set_time`)
+AdobeServerControlA.44	AdobeService	glue	constant list of file attributes
+AdobeServerControlA.34	AdobeService	match	adds the service to the Executive's list with command word "Adobe" and to Network Management's with property 10013
+AdobeServerControlB.0	AdobeService	glue	takes the server's globals and the word "Problems..."
+AdobeServerControlB.8	AdobeService	glue	Destroy AR System under the common catch
+AdobeServerControlB.16	AdobeService	match	its body: name, "Save/Backup anything relating to this AR System", four questions, "Go ahead with Destroy", "Are you sure" and the two texts of a no (`destroy`)
+AdobeServerControlB.22	AdobeService	glue	its step: opens the folder whose name is the one asked for
+AdobeServerControlB.11	AdobeService	glue	Get Default User File under the common catch
+AdobeServerControlB.24	AdobeService	match	its body: the system's name without blanks and ".user", refused if it is on the working directory already (`get_user_file`)
+AdobeServerControlB.13	AdobeService	glue	Put Default User File under the common catch
+AdobeServerControlB.26	AdobeService	fixed	its body: the file, the systems listed, "Adobe System", Confirm, "Done." (`put_user_file`); Drongo asked for the system first; test a_system_is_put_listed_shown_and_registered_with_the_services_words
+AdobeServerControlB.21	AdobeService	match	says each system's name eight blanks in, for Put Default User File (`list`)
+AdobeServerControlB.15	AdobeService	glue	Register System under the common catch
+AdobeServerControlB.23	AdobeService	fixed	its body: full name, "Registering name", Confirm, the entry, "Done." or "RegisterDatabase not successful." (`register_system`); Drongo registered only a system it has; test a_system_is_put_listed_shown_and_registered_with_the_services_words
+AdobeServerControlB.14	AdobeService	glue	Restore AR System under the common catch
+AdobeServerControlB.25	AdobeService	differs	its body, dialogue as in `restore`: name, "Restore From" with its three lines of help, four questions. The real one makes the system even without its description and then fails to open it; `restore_from` says "Error - File not found!" and makes none
+AdobeServerControlB.9	AdobeService	glue	Backup Systems under the common catch
+AdobeServerControlB.20	AdobeService	glue	its step: opens the folder of the system with that name
+AdobeServerControlB.18	AdobeService	differs	its body, dialogue as in `backup`: path, Confirm, four "Storing" lines with "Done." or "Problems...". The files are in Drongo's own form (`Part::data`) and the description also carries the next submit number, which the real backup lost
+AdobeServerControlB.10	AdobeService	glue	UnRegister System under the common catch
+AdobeServerControlB.17	AdobeService	match	its body: full name, "Unregistering name", Confirm, "Done." or "Unsuccessful in unregistering database." (`unregister_system`)
+AdobeServerControlB.12	AdobeService	glue	a question answered by Y; nothing calls it
+AdobeServerControlB.19	AdobeService	glue	ends that answer at a return
+AdobeServerControlB.3	AdobeService	glue	creates a file with a name and type
+AdobeServerControlB.4	AdobeService	match	asks "Backup Path", refuses bad syntax, and makes the folder or says "directory cannot be created" (`backup_place`)
+AdobeServerControlB.5	AdobeService	match	asks "Enter user file" and takes local files only, "file must be local." (`put_user_file` with `working_file`)
+AdobeServerControlB.1	AdobeService	glue	the operator's identity for filing
+AdobeServerControlB.6	AdobeService	glue	ends a line at a return, for the backup questions
+AdobeServerControlB.2	AdobeService	match	writes "Storing ..." eight blanks in without ending the line (`backup`)
+AdobeServerControlB.7	AdobeService	glue	constant list of file attributes for the folder's listing
+AdobeServerControlC.0	AdobeService	glue	takes the server's globals for Change FieldList
+AdobeServerControlC.1	AdobeService	fixed	marks a system steady again once Change FieldList is over (`Drop` of `Changing`); Drongo had no such mark; test a_system_whose_field_list_is_changing_is_not_described_looked_up_or_stored_in
+AdobeServerControlC.3	AdobeService	fixed	marks a system as changing, when clients are refused with problem 13 (`Store::change`); test a_system_whose_field_list_is_changing_is_not_described_looked_up_or_stored_in
+AdobeServerControlC.7	AdobeService	glue	returns its caller's record
+AdobeServerControlC.8	AdobeService	match	Change FieldList: system, "Type of change?", "Which field?" unless one is added, the change, then the new version stored (`change_fieldlist`)
+AdobeServerControlC.6	AdobeService	match	the next free ordinal for a new item: one above the highest of all enumerated fields, NIL passed over (`next_key`)
+AdobeServerControlC.5	AdobeService	match	"1. Modify", "2. Add", "3. Remove" and "Enter number", 1 offered (`change_fieldlist` with `number`)
+AdobeServerControlC.4	AdobeService	match	the fields by number for "Which field?" (`change_fieldlist` with `number`)
+AdobeServerControlC.2	AdobeService	match	writes the changed field list as the description file, one version up (`Store::set_fields`)
+AdobeCourierServerImplA.0	AdobeService	glue	start: the 23 procedures' handlers in order and the lock of the count of calls
+AdobeCourierServerImplA.4	AdobeService	match	procedure 0, GetNextSubmitNumber: name in, number out (arm 0 of `procedure`)
+AdobeCourierServerImplA.38	AdobeService	match	its body: reads the name, takes the number, sends it (`Store::take_submit`)
+AdobeCourierServerImplA.8	AdobeService	differs	procedure 1, PutSubmitNumber, is empty in XDE 5.0's service; `procedure` sets the number, as version 2 says
+AdobeCourierServerImplA.9	AdobeService	match	procedure 2, ReadLastARNumber (arm 2 of `procedure`)
+AdobeCourierServerImplA.32	AdobeService	match	its body: the last AR there is (`System::last_ar`)
+AdobeCourierServerImplA.16	AdobeService	match	procedure 3, SubmitFailed (arm 3 of `procedure`)
+AdobeCourierServerImplA.35	AdobeService	match	its body: the number given back, an empty result (`Store::submit_failed`)
+AdobeCourierServerImplA.20	AdobeService	match	procedure 9, GetLocationOfARs (arm 9 of `procedure`)
+AdobeCourierServerImplA.31	AdobeService	fixed	its body: refused while the field list changes, then the file ID and the File Service's name (`steady`, `Store::locate`); test a_system_whose_field_list_is_changing_is_not_described_looked_up_or_stored_in
+AdobeCourierServerImplA.11	AdobeService	differs	procedure 10, ChangeLocationOfARs, is empty here; Drongo refuses it in version 1 and does it in version 2
+AdobeCourierServerImplA.7	AdobeService	differs	procedure 11, ChangeFieldList, is empty here; refused in version 1, done in version 2 (`apply`)
+AdobeCourierServerImplA.13	AdobeService	differs	procedure 19, PutStartOrStopTime, is empty here; refused in version 1, done in version 2 (`Store::set_time`)
+AdobeCourierServerImplA.14	AdobeService	differs	procedure 20, GetStartOrStopTime, is empty here; refused in version 1, answered in version 2
+AdobeCourierServerImplA.28	AdobeService	glue	the first part of a name up to the colon; nothing here calls it
+AdobeCourierServerImplA.26	AdobeService	differs	procedure 13, PutSystemDescription, is empty here; refused in version 1, done in version 2 (`Store::put`)
+AdobeCourierServerImplA.17	AdobeService	match	procedure 14, GetSystemDescription (arm 14 of `procedure`)
+AdobeCourierServerImplA.36	AdobeService	glue	its step: puts the description's words on the stream
+AdobeCourierServerImplA.37	AdobeService	fixed	its body: refused while the field list changes, else the description file as it lies, which is in the service's own layout (`write_fields_service`); Drongo sent PARC's reading of it; test a_description_put_in_either_layout_reads_back_as_parcs_client_reads_it
+AdobeCourierServerImplA.5	AdobeService	differs	procedure 15, PutSystemDefaultUserFile, is empty here; refused in version 1, done in version 2 (`Finish::outcome`)
+AdobeCourierServerImplA.12	AdobeService	fixed	procedure 16, GetSystemDefaultUserFile (arm 16 of `procedure`); Drongo had no version 1; test xde_5s_tools_are_answered_at_version_1_in_their_own_layouts
+AdobeCourierServerImplA.34	AdobeService	match	its body: the file straight on the connection as the results, then an empty result
+AdobeCourierServerImplA.23	AdobeService	differs	procedure 17, GetResidentSystems, is empty here; Drongo answers with the names (`dispatch`)
+AdobeCourierServerImplA.15	AdobeService	match	procedure 18, VerifyVersion (arm 18 of `procedure`)
+AdobeCourierServerImplA.33	AdobeService	fixed	its body: whether the client's version is the system's; the answer's description lays the word out twice; test xde_5s_tools_are_answered_at_version_1_in_their_own_layouts
+AdobeCourierServerImplA.24	AdobeService	differs	procedure 12, GetVersion, is empty here; Drongo answers it with the system's version
+AdobeCourierServerImplA.1	AdobeService	match	runs a procedure's body and turns what it raises into the program's error: a filing or Courier failure by kind, an unknown system 1, anything of the Clearinghouse 14 (`fail` with `problem`)
+AdobeCourierServerImplA.2	AdobeService	fixed	raises error n without arguments, one for each problem (`Service::call` turns 99 into them for version 1); test xde_5s_tools_are_answered_at_version_1_in_their_own_layouts
+AdobeCourierServerImplA.10	AdobeService	match	the dispatcher: a number over 22 is no such procedure, the call counted from start to end (`Service::call` with `Store::client`)
+AdobeCourierServerImplA.21	AdobeService	fixed	exports program 75, versions 1 to 1, as a transaction (`VERSIONS`); Drongo exported version 2 only; test xde_5s_tools_are_answered_at_version_1_in_their_own_layouts
+AdobeCourierServerImplA.22	AdobeService	match	takes the program back when the service stops
+AdobeCourierServerImplA.30	AdobeService	match	starting: the systems opened, then the program exported
+AdobeCourierServerImplA.27	AdobeService	match	stopping: the program taken back, running calls waited for, update lists and folder closed
+AdobeCourierServerImplA.6	AdobeService	match	one more client (`Store::client`, shown by Show Client Activity)
+AdobeCourierServerImplA.3	AdobeService	match	one client less (`Store::client`)
+AdobeCourierServerImplA.25	AdobeService	glue	waits until no call is running and no field list changes
+AdobeCourierServerImplA.18	AdobeService	glue	whether any system is being changed
+AdobeCourierServerImplA.19	AdobeService	glue	empty procedure at the end of a stop
+AdobeCourierServerImplA.29	AdobeService	glue	whether a system exists; nothing here calls it
+AdobeCourierServerImplB.0	AdobeService	glue	takes the server's globals and the lock of the accelerators
+AdobeCourierServerImplB.3	AdobeService	match	waits for a system's accelerators to read or to write them (`Store::with_accelerators`)
+AdobeCourierServerImplB.11	AdobeService	match	the lock's four states: readers in, writer waiting, writer in, open; a waiting writer keeps new readers out (Drongo's database orders the two, `Activity::status` tells the state)
+AdobeCourierServerImplB.1	AdobeService	match	leaves the lock and wakes the others (the end of `with_accelerators`)
+AdobeCourierServerImplB.34	AdobeService	match	procedure 4, LookupARs (`lookup`)
+AdobeCourierServerImplB.35	AdobeService	match	its body: version 11 and changing 13 refused, then the search by the value's type (`at_version`, `steady`, `lookup`)
+AdobeCourierServerImplB.31	AdobeService	match	procedure 6, AboutToStore (arm 6 of `procedure`)
+AdobeCourierServerImplB.37	AdobeService	match	its body: version and changing refused, the AR put on the update list for later (`Store::about_to_store`)
+AdobeCourierServerImplB.28	AdobeService	match	procedure 8, CompletedUpdate (arm 8 of `procedure`)
+AdobeCourierServerImplB.39	AdobeService	match	its body: off the update list whatever the version (`Store::completed`)
+AdobeCourierServerImplB.26	AdobeService	match	procedure 21, GetAcceleratorInfo (`accelerator_info`)
+AdobeCourierServerImplB.36	AdobeService	fixed	its body: for each AR of the runs each field's value as a string, no AR number before them; an unbounded field is refused (`accelerator_info`); Drongo sent the numbers too; test stored_ars_update_accelerators_that_lookups_and_reports_read
+AdobeCourierServerImplB.32	AdobeService	match	procedure 7, UpdateAcceleratorField (arm 7 of `procedure`)
+AdobeCourierServerImplB.38	AdobeService	match	its body: version and changing refused, then the value written
+AdobeCourierServerImplB.17	AdobeService	match	writes one accelerator value by its type under the lock (`Store::set_value` in `with_accelerators`); an unbounded one is refused
+AdobeCourierServerImplB.8	AdobeService	match	writes an enumerated ordinal, a word for each AR
+AdobeCourierServerImplB.2	AdobeService	match	writes a number, a time or an AR number, two words for each AR
+AdobeCourierServerImplB.7	AdobeService	match	writes a bounded string at its place, cut to MaxLength and filled with zeroes (`procedure` cuts it with `take`)
+AdobeCourierServerImplB.19	AdobeService	fixed	a search by AR number: only the numbers up to the last AR and in the bound set, by arithmetic; contains and its opposite are refused (`Relation::holds`); Drongo looked only at ARs with a stored value; test relations_a_field_type_does_not_have_and_unbounded_fields_are_refused
+AdobeCourierServerImplB.12	AdobeService	fixed	a search by time over every AR to the last, one without a time counting as 0 (`Value::missing`); Drongo passed those over; test stored_ars_update_accelerators_that_lookups_and_reports_read
+AdobeCourierServerImplB.13	AdobeService	match	a search by number, one without a number counting as the missing value (`Value::missing`)
+AdobeCourierServerImplB.22	AdobeService	match	a search by bounded string, caseless, with contains and does not contain; an AR without one has the empty string (`Relation::holds`)
+AdobeCourierServerImplB.21	AdobeService	match	a search by enumerated ordinal, equal or not only; an AR without one has NIL (`Relation::holds` with `NIL`)
+AdobeCourierServerImplB.24	AdobeService	match	an enumerated value as its item's name, nothing for one no set has (`Value::text`)
+AdobeCourierServerImplB.10	AdobeService	match	a number or AR number as digits (`Value::text`)
+AdobeCourierServerImplB.16	AdobeService	match	a time from the accelerator, 0 for none; its text comes from `Value::text`
+AdobeCourierServerImplB.25	AdobeService	match	a bounded string up to its first zero, straight to the stream
+AdobeCourierServerImplB.27	AdobeService	differs	procedure 5, UpdateAccelerators, is empty here; Drongo puts the ARs on the update list (`Store::queue`)
+AdobeCourierServerImplB.33	AdobeService	match	puts a run of ARs on the list under the lock, for the operator's two update commands (`Store::queue`)
+AdobeCourierServerImplB.29	AdobeService	differs	procedure 22, MakeAcceleratorFileForField, is empty here; Drongo clears the field's values and lists every AR
+AdobeCourierServerImplB.30	AdobeService	match	makes a field's accelerator from the ARs 1 to the last with "Making Accelerator file for", ": 1" and every twentieth (`make_field` with `Progress`)
+AdobeCourierServerImplB.6	AdobeService	match	first and last AR of a bound set (`expand` gives its ARs in order)
+AdobeCourierServerImplB.15	AdobeService	glue	a string out of the mapped accelerator page
+AdobeCourierServerImplB.14	AdobeService	match	whether a string has another in it, wherever, caseless (`Relation::holds`)
+AdobeCourierServerImplB.23	AdobeService	match	the opposite of that, with its own loop (`Relation::holds`)
+AdobeCourierServerImplB.4	AdobeService	match	the next AR of a set of runs (`expand`)
+AdobeCourierServerImplB.5	AdobeService	match	adds an AR to the result, making its run longer or beginning a new one (`runs`)
+AdobeCourierServerImplB.18	AdobeService	glue	makes room for more runs
+AdobeCourierServerImplB.9	AdobeService	glue	page of a value and a longer file if it needs one
+AdobeCourierServerImplB.20	AdobeService	match	the fields of a report by name with their accelerators (`accelerator_info`)
+AdobeCourierUtilities.0	AdobeService	glue	empty start of the descriptions
+AdobeCourierUtilities.15	AdobeService	match	describes a number in two words, the high one first (`Writer::long`)
+AdobeCourierUtilities.10	AdobeService	match	describes the answer of VerifyVersion as a "deadspace" word and a boolean, so it goes twice (`procedure` arm 18)
+AdobeCourierUtilities.11	AdobeService	match	describes name and number (PutSubmitNumber)
+AdobeCourierUtilities.1	AdobeService	match	describes a number on its own (GetVersion)
+AdobeCourierUtilities.17	AdobeService	match	describes a system's name on its own (`Reader::string`)
+AdobeCourierUtilities.28	AdobeService	match	describes name, AR number and version (AboutToStore's and SubmitFailed's order in `procedure`)
+AdobeCourierUtilities.4	AdobeService	match	describes a location: five words of file ID, then the File Service's name in three strings (`name_parts`)
+AdobeCourierUtilities.6	AdobeService	match	describes a File Service's name for ChangeLocationOfARs
+AdobeCourierUtilities.21	AdobeService	match	describes name and version (VerifyVersion's arguments)
+AdobeCourierUtilities.13	AdobeService	match	describes name and new location
+AdobeCourierUtilities.12	AdobeService	match	describes name and number for SubmitFailed (arm 3 of `procedure`)
+AdobeCourierUtilities.32	AdobeService	match	describes name and version where the version is a record of its own
+AdobeCourierUtilities.14	AdobeService	match	describes the list of resident systems (`dispatch`, procedure 17)
+AdobeCourierUtilities.20	AdobeService	fixed	describes a system: name, host, directory, references, version, fields, times (`write_fields_service` and `read_fields_as`); Drongo had PARC's hand-edited layout only; test a_description_put_in_either_layout_reads_back_as_parcs_client_reads_it
+AdobeCourierUtilities.42	AdobeService	match	its field list: the count, then each field (`write_fields_service`)
+AdobeCourierUtilities.2	AdobeService	fixed	describes a field, the count of an enumerated field's sets standing before the last tool's flag (`write_field_service`, `read_field_service`); test a_description_put_in_either_layout_reads_back_as_parcs_client_reads_it
+AdobeCourierUtilities.44	AdobeService	fixed	describes the sets of values: each one's key and items, the next one's count in between (`write_field_service`); test a_description_put_in_either_layout_reads_back_as_parcs_client_reads_it
+AdobeCourierUtilities.40	AdobeService	match	describes the items of a set, each a name and a key
+AdobeCourierUtilities.9	AdobeService	match	describes a tool's default and flags: string, then required (`Info`)
+AdobeCourierUtilities.8	AdobeService	match	describes a tool's default as part of a field, with the co and width words of `Info`
+AdobeCourierUtilities.22	AdobeService	match	describes UpdateAcceleratorField: name, AR, version, field, value (arm 7 of `procedure`)
+AdobeCourierUtilities.3	AdobeService	fixed	describes a value by its type; a time and a number are no long numbers but two words as they lie, the low one first (`low_first`); test xde_5s_tools_are_answered_at_version_1_in_their_own_layouts
+AdobeCourierUtilities.23	AdobeService	match	describes LookupARs: name, version, field, relation and value, bound set (`lookup`)
+AdobeCourierUtilities.37	AdobeService	match	its bound set: start and length of each run (`read_runs`)
+AdobeCourierUtilities.25	AdobeService	match	describes GetAcceleratorInfo: name, version, runs, field names (`accelerator_info`)
+AdobeCourierUtilities.36	AdobeService	match	its runs, the count in the record before them
+AdobeCourierUtilities.39	AdobeService	match	its list of field names
+AdobeCourierUtilities.7	AdobeService	match	describes a relation and a value
+AdobeCourierUtilities.29	AdobeService	fixed	describes a set of ARs, an empty one as one run of nothing (`write_runs`); Drongo sent no run; test xde_5s_tools_are_answered_at_version_1_in_their_own_layouts
+AdobeCourierUtilities.35	AdobeService	fixed	its runs: start, then the length's low word twice and its high word (`write_runs`); Drongo had the high word first; test stored_ars_update_accelerators_that_lookups_and_reports_read
+AdobeCourierUtilities.26	AdobeService	match	describes UpdateAccelerators: name and a set of ARs (arm 5 of `procedure`)
+AdobeCourierUtilities.43	AdobeService	match	the runs of that set, the length in the record before them
+AdobeCourierUtilities.33	AdobeService	match	describes name, AR number and version for AboutToStore and CompletedUpdate
+AdobeCourierUtilities.5	AdobeService	glue	describes a File Service name through the common strings
+AdobeCourierUtilities.24	AdobeService	match	describes PutStartOrStopTime: name, which, the time (arm 19 of `procedure`)
+AdobeCourierUtilities.31	AdobeService	match	describes GetStartOrStopTime: name and which (arm 20 of `procedure`)
+AdobeCourierUtilities.16	AdobeService	match	describes MakeAcceleratorFileForField: name, field, field list (arm 22 of `procedure`)
+AdobeCourierUtilities.38	AdobeService	match	its field list, laid out as in a description
+AdobeCourierUtilities.18	AdobeService	match	describes ChangeLocationOfARs with host and directory as strings (arm 10 of `procedure`)
+AdobeCourierUtilities.19	AdobeService	match	describes ChangeFieldList: name, version, the changes (arm 11 of `procedure`)
+AdobeCourierUtilities.41	AdobeService	match	the changes: the old name, what is done to it, and the new field for a modify or an add (`read_changes`)
+AdobeCourierUtilities.30	AdobeService	match	takes a file sent on the connection, stopping at its end mark, 512 bytes at a time
+AdobeCourierUtilities.27	AdobeService	match	sends a file on the connection with the end mark after it
+AdobeCourierUtilities.34	AdobeService	match	turns a Courier failure into a problem number: 6 to 10 and 14 (Drongo's service makes no calls of its own here)
+AdobeServerInternalsA.0	AdobeService	glue	start: the names of the files in a system's folder
+AdobeServerInternalsA.25	AdobeService	glue	calls the change of location with the server's globals
+AdobeServerInternalsA.15	AdobeService	differs	Change Location of ARs: new host and directory in the description, one version up (`Store::set_location`). The real one also opens the directory and keeps its file ID, so it fails when that server is away; Drongo looks the ID up when a client asks (`Store::locate`)
+AdobeServerInternalsA.24	AdobeService	glue	frees a field list
+AdobeServerInternalsA.47	AdobeService	glue	frees a string
+AdobeServerInternalsA.34	AdobeService	match	the kept file ID of the directory with the ARs, attribute 32 (`Store::locate` finds it anew)
+AdobeServerInternalsA.35	AdobeService	match	gives out the next submit number and keeps the one after it, under one lock (`Store::take_submit`); test submit_numbers_versions_and_locations_answer_as_adobe2_says
+AdobeServerInternalsA.29	AdobeService	glue	empty procedure
+AdobeServerInternalsA.26	AdobeService	match	a system's start or stop time as text, attributes 33 and 34 (`show_clock` of `System`)
+AdobeServerInternalsA.38	AdobeService	match	sends the default user file to the client, or gives the transfer up and answers problem 5 when there is none (`FILE_NOT_FOUND`); test the_default_user_file_goes_out_without_a_sink_descriptor
+AdobeServerInternalsA.28	AdobeService	match	a system's version, attribute 30 (`System` has it)
+AdobeServerInternalsA.18	AdobeService	match	keeps the file ID of the directory, attribute 32; Drongo has nothing to keep
+AdobeServerInternalsA.17	AdobeService	match	writes a system's version, attribute 30 (`Store::bump`)
+AdobeServerInternalsA.42	AdobeService	match	writes a start or stop time (`Store::set_time`)
+AdobeServerInternalsA.43	AdobeService	match	writes the next submit number, attribute 31 (`Store::set_next_submit`)
+AdobeServerInternalsA.33	AdobeService	match	takes a client's default user file, making the file the first time (`Store::set_default_user`)
+AdobeServerInternalsA.45	AdobeService	match	the last AR there is, one below the next submit number (`System::last_ar`)
+AdobeServerInternalsA.27	AdobeService	glue	a system's field list by the system's name
+AdobeServerInternalsA.8	AdobeService	match	reads the description file into a field list (`System::description`; Drongo keeps the fields in the row)
+AdobeServerInternalsA.30	AdobeService	fixed	Submit failed: a number that was the last one given out is given out again, and the AR leaves the update list (`Store::submit_failed`); Drongo lost the number; test a_system_keeps_its_parameters_accelerators_and_update_list
+AdobeServerInternalsA.31	AdobeService	match	whether a client's version is the system's (`at_version`)
+AdobeServerInternalsA.50	AdobeService	match	opens the service's folder and every system in it at start (`Store::open`)
+AdobeServerInternalsA.44	AdobeService	glue	closes the filing session at stop
+AdobeServerInternalsA.21	AdobeService	glue	the five file names as strings
+AdobeServerInternalsA.14	AdobeService	glue	empty procedure at stop
+AdobeServerInternalsA.20	AdobeService	glue	opens or makes the folder AdobeFolder
+AdobeServerInternalsA.54	AdobeService	glue	returns nothing found
+AdobeServerInternalsA.53	AdobeService	glue	returns its caller's record
+AdobeServerInternalsA.19	AdobeService	match	makes the table of systems from the folder's children (`Store::systems`)
+AdobeServerInternalsA.56	AdobeService	glue	its step: one system opened with its update list
+AdobeServerInternalsA.22	AdobeService	glue	fills a system's record: folder, accelerators' folder, description, lock
+AdobeServerInternalsA.55	AdobeService	glue	its step: one accelerator file opened with its field's name
+AdobeServerInternalsA.16	AdobeService	glue	lists a folder's children
+AdobeServerInternalsA.9	AdobeService	glue	which attributes that listing wants
+AdobeServerInternalsA.5	AdobeService	glue	opens a child of a folder by name
+AdobeServerInternalsA.36	AdobeService	glue	a system's folder by its name
+AdobeServerInternalsA.37	AdobeService	glue	makes the folders of a new system
+AdobeServerInternalsA.52	AdobeService	glue	a system's accelerator folder by its name
+AdobeServerInternalsA.39	AdobeService	match	the accelerator file of a field, or an error for a field that has none (`Field::accelerated`)
+AdobeServerInternalsA.40	AdobeService	glue	opens an accelerator file by the field's name
+AdobeServerInternalsA.41	AdobeService	glue	creates an accelerator file
+AdobeServerInternalsA.13	AdobeService	fixed	a system's folder is named by the first part of its name, so domain and organization do not count (`first_part`); Drongo kept the whole name; test a_system_keeps_its_parameters_accelerators_and_update_list
+AdobeServerInternalsA.12	AdobeService	glue	the file name of an accelerator is its field's name
+AdobeServerInternalsA.1	AdobeService	glue	a system's description file by its name
+AdobeServerInternalsA.7	AdobeService	glue	opens the description file through the folder
+AdobeServerInternalsA.32	AdobeService	glue	opens a system's description under its fixed name
+AdobeServerInternalsA.23	AdobeService	glue	opens a system's accelerator folder under its fixed name
+AdobeServerInternalsA.48	AdobeService	glue	a file's contents as a stream in memory
+AdobeServerInternalsA.49	AdobeService	glue	closes that stream
+AdobeServerInternalsA.11	AdobeService	glue	opens a child with full access
+AdobeServerInternalsA.4	AdobeService	glue	closes a handle if there is one
+AdobeServerInternalsA.2	AdobeService	glue	creates a child of a folder
+AdobeServerInternalsA.46	AdobeService	glue	changes the access list of a file
+AdobeServerInternalsA.51	AdobeService	glue	repacks a list of attributes
+AdobeServerInternalsA.10	AdobeService	glue	counts a folder's children
+AdobeServerInternalsA.3	AdobeService	match	finds a system by name, caseless, or raises "unknown system" (`Store::system`, problem 1)
+AdobeServerInternalsA.6	AdobeService	match	compares a typed name with a kept one without regard to case (the key of `Store::system` is COLLATE NOCASE)
+AdobeServerInternalsB.0	AdobeService	glue	takes the server's globals for the field list's changes
+AdobeServerInternalsB.29	AdobeService	match	Remove: not the ARId field, not one that another depends on, then the question, the ARs edited, the accelerator gone (`remove_field`)
+AdobeServerInternalsB.32	AdobeService	match	Add: type, name (not one in use), attributes, "Is this right?", "added." or "not added." (`add_field`)
+AdobeServerInternalsB.30	AdobeService	match	Modify: name and attributes with the old ones offered, "Is this right?", the ARs edited when name or values changed (`modify_field`)
+AdobeServerInternalsB.5	AdobeService	match	edits every AR from 1 to the last: reads it by the old field list and stores it by the new, "Editing ARs: 1..20", with its four texts for a File Service that refuses (`edit_ars`, `Progress`)
+AdobeServerInternalsB.33	AdobeService	glue	closes the File Service session and both converters
+AdobeServerInternalsB.1	AdobeService	match	copies the values of a run of fields from the old order to the new (`edit_ars` works on names, so the order stays the file's)
+AdobeServerInternalsB.24	AdobeService	fixed	an enumerated value that the new field list no longer has is emptied in the AR (`modify_field`); Drongo left the word there; test a_value_deleted_from_an_enumerated_field_is_taken_out_of_the_ars
+AdobeServerInternalsB.17	AdobeService	match	an item's ordinal by its name, NIL when it is not there (`Kind::items` searched by name)
+AdobeServerInternalsB.14	AdobeService	match	whether two enumerated fields have the same sets of values (`modify_field` collects what is gone)
+AdobeServerInternalsB.15	AdobeService	match	after a Remove the fields behind it move up, so every dependency on one of them is one less (`apply`); test field_list_changes_rename_add_and_remove_fields_at_the_right_version
+AdobeServerInternalsB.2	AdobeService	match	whether a word is in a set of items
+AdobeServerInternalsB.13	AdobeService	glue	empty procedure where the edit of the ARs was to be undone
+AdobeServerInternalsB.22	AdobeService	match	"Field Type?" with five kinds, ARId not among them (`KINDS`)
+AdobeServerInternalsB.11	AdobeService	match	"Field Name" with the old name offered (`ask_field`)
+AdobeServerInternalsB.8	AdobeService	match	asks by type: MaxLength 1 to 512, or the dependency and the sets of an enumerated field (`ask_field`)
+AdobeServerInternalsB.9	AdobeService	match	"SystemMust Default for" each of the six tools (`ask_field` over `Tool::ALL`)
+AdobeServerInternalsB.3	AdobeService	fixed	a set's items numbered, eight blanks in, the missing value left out (`change_set`); Drongo wrote them without numbers; test a_value_deleted_from_an_enumerated_field_is_taken_out_of_the_ars
+AdobeServerInternalsB.12	AdobeService	match	the enumerated fields by number, "Enter number (0 if NIL DependsOn)", and the two complaints (`ask_dependency`)
+AdobeServerInternalsB.7	AdobeService	match	the sets of a new field: one independent, or one for each item of the field depended on (`ask_sets`)
+AdobeServerInternalsB.16	AdobeService	fixed	the sets of a field being modified, each shown and changed on its own, or asked anew when the dependency changed (`ask_field`); Drongo could only add to them; test a_value_deleted_from_an_enumerated_field_is_taken_out_of_the_ars
+AdobeServerInternalsB.6	AdobeService	match	"EnumeratedItem" until an empty line, ordinals counted up (`ask_items`)
+AdobeServerInternalsB.4	AdobeService	fixed	"Indicate change." with Add, Delete, Done (`change_set`); Drongo had no Delete; test a_value_deleted_from_an_enumerated_field_is_taken_out_of_the_ars
+AdobeServerInternalsB.26	AdobeService	match	the six tools' names in their order (`Tool::name`)
+AdobeServerInternalsB.21	AdobeService	match	drops a removed field's accelerator (`Store::rename_values` without a new name)
+AdobeServerInternalsB.18	AdobeService	glue	deletes that file
+AdobeServerInternalsB.19	AdobeService	match	makes an accelerator for a new field with room for its kind (Drongo's values are rows of one table)
+AdobeServerInternalsB.20	AdobeService	match	a renamed field keeps its accelerator under the new name (`Store::rename_values`)
+AdobeServerInternalsB.31	AdobeService	glue	a file's size in pages
+AdobeServerInternalsB.27	AdobeService	match	finds a field by name (`System::field`), small and capital letters apart in the real one
+AdobeServerInternalsB.28	AdobeService	glue	whether a field is enumerated
+AdobeServerInternalsB.10	AdobeService	match	the first field that depends on a given one (`remove_field`)
+AdobeServerInternalsB.23	AdobeService	glue	whether a field is the ARId field
+AdobeServerInternalsB.25	AdobeService	match	refuses to delete an item that another field has values for, "Cannot delete this enumerated because" (`change_set`)
+ARFileAccessImpl.0	AdobeService	glue	empty start
+ARFileAccessImpl.14	AdobeService	match	makes the access record for a File Service and directory: name completed, buffer, settings (`System::location` given to `resolve_for`)
+ARFileAccessImpl.16	AdobeService	glue	closes the session, frees the name and credentials
+ARFileAccessImpl.15	AdobeService	match	gives the access record the credentials to log on with (`resolve_for` logs on as the server when no user asks)
+ARFileAccessImpl.13	AdobeService	match	opens the AR's file by its name in the open directory (`Place::highest` and the list of `ar_numbers`)
+ARFileAccessImpl.17	AdobeService	match	reads an AR into a stream (`Place::read` in `refresh`)
+ARFileAccessImpl.22	AdobeService	match	its body: a retrieve of the open file through the buffer; the Adobe client copies ARs itself, only the service's updater reads this way
+ARFileAccessImpl.19	AdobeService	glue	copies the network stream to the caller's
+ARFileAccessImpl.18	AdobeService	match	stores an AR from a stream (`Place::store_version` in `edit_ars`)
+ARFileAccessImpl.20	AdobeService	glue	copies the caller's stream to the network's
+ARFileAccessImpl.21	AdobeService	match	its body: a store in the directory under the AR's name with its type, as text
+ARFileAccessImpl.6	AdobeService	match	checks the record, opens the session when there is none, or raises "busy" when it was stopped (`Place` stays open for a whole run of `refresh`)
+ARFileAccessImpl.12	AdobeService	match	sorts filing errors into the kinds the commands can tell: access, full, not found, unreachable (texts in `edit_ars`)
+ARFileAccessImpl.7	AdobeService	match	logs on and opens the directory (`resolve_for`); a failure is "Unable to reach File service containing ARs"
+ARFileAccessImpl.9	AdobeService	glue	logs off (`Place::finish`)
+ARFileAccessImpl.3	AdobeService	match	the file's name is the number with zeroes to five digits and ".AR" (`ar_file`)
+ARFileAccessImpl.1	AdobeService	glue	checks the record's seal
+ARFileAccessImpl.2	AdobeService	glue	block by block copy between two streams
+ARFileAccessImpl.8	AdobeService	glue	maps the copy buffer the first time
+ARFileAccessImpl.4	AdobeService	glue	closes a file handle
+ARFileAccessImpl.10	AdobeService	match	keeps the session alive with a Continue and says whether it still stands; Drongo opens a new one for each run
+ARFileAccessImpl.11	AdobeService	glue	reads the "stopped" mark under a lock
+ARFileAccessImpl.5	AdobeService	glue	gives the open directory
+MyCmFilesA.0	AdobeService	glue	start of the reader of section files: lock, no index yet
+MyCmFilesA.7	AdobeService	glue	object to record
+MyCmFilesA.10	AdobeService	glue	record to object
+MyCmFilesA.2	AdobeService	glue	the same with a check of the seal
+MyCmFilesA.24	AdobeService	glue	frees a string
+MyCmFilesA.12	AdobeService	glue	closes a section file
+MyCmFilesA.19	AdobeService	glue	the value of one line of one section of a local file; nothing here calls it
+MyCmFilesA.11	AdobeService	glue	opens a local file of the XDE file system
+MyCmFilesA.27	AdobeService	match	opens a description file by folder and name (`description_file`)
+MyCmFilesA.9	AdobeService	match	a line's next piece up to a colon or a return, blanks before it left out (`attribute`)
+MyCmFilesA.8	AdobeService	match	whether a line is a given section's title in brackets
+MyCmFilesA.22	AdobeService	match	finds the next section: a line that begins with a bracket, the title up to the closing one (`sections`)
+MyCmFilesA.30	AdobeService	glue	its step: every character up to the bracket
+MyCmFilesA.13	AdobeService	glue	finds a section by its title, by an index for User.cm; nothing here calls it but the unused reader
+MyCmFilesA.1	AdobeService	match	goes back to the start of a title met while looking for a line, so the section ends there (`Section::next_if` never leaves its section)
+MyCmFilesA.18	AdobeService	match	the next line of a section as name and value, blanks at the end of the value cut (`attribute`)
+MyCmFilesA.21	AdobeService	glue	finds a line by name within a section; nothing here calls it
+MyCmFilesA.25	AdobeService	match	the next line of the system's section whose name is known, any order, unknown ones left with a warning (`parse_description` gathers them all)
+MyCmFilesA.26	AdobeService	glue	opens User.cm
+MyCmFilesA.23	AdobeService	glue	reads a value from User.cm
+MyCmFilesA.6	AdobeService	glue	next character through the object
+MyCmFilesA.3	AdobeService	match	goes on to the end of the line
+MyCmFilesA.17	AdobeService	match	a line that begins with two hyphens is a comment (`sections`)
+MyCmFilesA.15	AdobeService	glue	whether a file is User.cm
+MyCmFilesA.5	AdobeService	match	the next line that is no comment (`sections`)
+MyCmFilesA.4	AdobeService	match	the name of the next line, a line without a colon passed over (`attribute` gives none)
+MyCmFilesA.28	AdobeService	glue	its test for a quote
+MyCmFilesA.14	AdobeService	glue	builds the index of User.cm's sections
+MyCmFilesA.29	AdobeService	glue	its step: next character of User.cm
+MyCmFilesA.20	AdobeService	glue	one user of the index less
+MyCmFilesA.16	AdobeService	glue	frees the index when User.cm changes
+ParseSystemDescriptionImpl.0	AdobeService	glue	start: counts of fields at zero and the text about a second ARId field
+ParseSystemDescriptionImpl.22	AdobeService	glue	parses a local file; the Executive's command comes with a handle
+ParseSystemDescriptionImpl.20	AdobeService	glue	returns nothing for a file it cannot open
+ParseSystemDescriptionImpl.8	AdobeService	glue	frees a description
+ParseSystemDescriptionImpl.11	AdobeService	glue	frees its fields
+ParseSystemDescriptionImpl.7	AdobeService	glue	frees a field's six defaults
+ParseSystemDescriptionImpl.13	AdobeService	glue	frees what an enumerated field has
+ParseSystemDescriptionImpl.5	AdobeService	glue	frees the sets of an enumerated field
+ParseSystemDescriptionImpl.9	AdobeService	glue	frees the items of a set
+ParseSystemDescriptionImpl.10	AdobeService	fixed	parses the system's section, then the fields', and wants an ARId field at the end (`parse_description`, `Fault::NoArId`); test a_bad_description_gets_the_parser_message_for_its_fault
+ParseSystemDescriptionImpl.14	AdobeService	fixed	the system's section: SystemName, Host, Directory, Version, NumberOfFields in any order, whatever the section is called, the first part of the name kept (`parse_description` with `first_part`); test a_description_is_read_in_order_with_types_shortened_and_the_rest_of_a_section_passed_over
+ParseSystemDescriptionImpl.12	AdobeService	fixed	each further section is a field; a name met before adds a set to that field; the count must be NumberOfFields (`Fault::FieldCount`); test a_bad_description_gets_the_parser_message_for_its_fault
+ParseSystemDescriptionImpl.1	AdobeService	match	the next line of a field's section as name and value (`Section::next_if`)
+ParseSystemDescriptionImpl.4	AdobeService	fixed	"Type" comes first, shortened as one likes; only an enumerated field may have two sections (`Fault::Duplicated`); test a_bad_description_gets_the_parser_message_for_its_fault
+ParseSystemDescriptionImpl.6	AdobeService	fixed	what each type wants next: MaxLength, or DependsOn and items; a second ARId field is an error (`field_section`, `Fault::SecondArId`); test a_bad_description_gets_the_parser_message_for_its_fault
+ParseSystemDescriptionImpl.16	AdobeService	fixed	the Default lines, tool and default, at the end of a section; an unknown tool counts as QueryList (`Tool::parse`); test a_description_is_read_in_order_with_types_shortened_and_the_rest_of_a_section_passed_over
+ParseSystemDescriptionImpl.17	AdobeService	match	the EnumeratedItem lines, at least one, each with name and key, "Nil" added at the end (`field_section`; `with_nil` puts it in when sent)
+ParseSystemDescriptionImpl.15	AdobeService	glue	one more set for an enumerated field
+ParseSystemDescriptionImpl.3	AdobeService	glue	room for more items
+ParseSystemDescriptionImpl.2	AdobeService	match	a value in brackets of names and quoted words, "[name: x, key: 3]", names shortened as one likes (`record`, `of`)
+ParseSystemDescriptionImpl.23	AdobeService	glue	its step: every character within the brackets
+ParseSystemDescriptionImpl.18	AdobeService	match	DependsOn's field and item, both needed (`field_section`)
+ParseSystemDescriptionImpl.19	AdobeService	differs	finds that field and item among the fields read so far, NIL for none. A field not there is taken as independent and only a missing item is an error; `parse_description` also takes a field described later, and refuses a name that no field has
+ParseSystemDescriptionImpl.21	AdobeService	fixed	the texts of the nine faults, with section and place (`Fault`'s Display); test a_bad_description_gets_the_parser_message_for_its_fault
+AdobeQueueImpl.0	AdobeService	glue	sets the module's flags and the dash printed between two numbers
+AdobeQueueImpl.27	AdobeService	match	puts one AR on the update list as "about to be stored" (`Store::about_to_store`)
+AdobeQueueImpl.8	AdobeService	match	adds an entry of 8 words to a free place of the list, ready five minutes on when a client announced it and at once when the operator asked (`Store::want` with `LOST_UPDATE`)
+AdobeQueueImpl.16	AdobeService	glue	gives back the pages of the backing file that the emptied list no longer needs
+AdobeQueueImpl.19	AdobeService	fixed	is the time of day between start and stop, also across midnight (`System::updates_at`); Drongo never looked at the two times; test between_its_start_and_stop_times_a_system_is_updated_round_and_round
+AdobeQueueImpl.32	AdobeService	match	takes an AR off the list of its system once stored or updated (`Store::updated`)
+AdobeQueueImpl.24	AdobeService	match	narrows a run by the number taken from it and frees the entry when none is left; Drongo keeps a row for each AR, so `Store::updated` deletes one
+AdobeQueueImpl.17	AdobeService	match	finds the entry whose first number is the AR asked for (key of the table ar_updates)
+AdobeQueueImpl.4	AdobeService	match	finds the next entry in a state, turning an announced one ready when its five minutes are over (`Store::ready_updates` compares the time)
+AdobeQueueImpl.25	AdobeService	match	the next AR for a system's updater, or none (called by `update` in src/exec/adobe.rs)
+AdobeQueueImpl.15	AdobeService	match	the update list goes first; only when nothing is ready does the round go on (`update` in src/exec/adobe.rs asks `ready_updates` before `next_in_round`)
+AdobeQueueImpl.1	AdobeService	glue	system to its list
+AdobeQueueImpl.30	AdobeService	match	start and stop times of a system, taken under its lock (`System` carries both)
+AdobeQueueImpl.6	AdobeService	match	reads start time (0) and stop time (1) from the system's attributes (columns start_time and stop_time)
+AdobeQueueImpl.9	AdobeService	match	how many entries the backing file says are in use, attribute 30; Drongo counts rows
+AdobeQueueImpl.10	AdobeService	match	how many pages of the list are in use, attribute 31; Drongo's table needs no pages
+AdobeQueueImpl.5	AdobeService	match	the last AR the round did, attribute 32 (column last_updated)
+AdobeQueueImpl.14	AdobeService	glue	clears a page of 32 entries
+AdobeQueueImpl.11	AdobeService	glue	makes the backing file with its attributes when a system is put
+AdobeQueueImpl.12	AdobeService	glue	allocates the list's record and its page in memory
+AdobeQueueImpl.29	AdobeService	match	makes a new system's empty update list and its file (a new system has no rows in ar_updates)
+AdobeQueueImpl.18	AdobeService	fixed	the round: the AR after the last done, and 1 again after the last there is (`Store::next_in_round`); Drongo had no round; test between_its_start_and_stop_times_a_system_is_updated_round_and_round goes through it past the end
+AdobeQueueImpl.3	AdobeService	glue	writes the count of pages into attribute 30
+AdobeQueueImpl.2	AdobeService	glue	writes the count of entries into attribute 31
+AdobeQueueImpl.7	AdobeService	match	writes the last AR done into attribute 32 (`Store::set_last_updated`)
+AdobeQueueImpl.26	AdobeService	glue	marks a system's updater idle or busy
+AdobeQueueImpl.23	AdobeService	glue	sets that mark under the list's lock
+AdobeQueueImpl.31	AdobeService	match	opens each system's list again when the service starts; Drongo's list is in the database and outlives a restart
+AdobeQueueImpl.28	AdobeService	glue	closes a system's list when the service stops
+AdobeQueueImpl.21	AdobeService	glue	stops the updater and waits before the file is closed
+AdobeQueueImpl.13	AdobeService	glue	waits until an updater says it is idle
+AdobeQueueImpl.35	AdobeService	glue	tells an updater that the service is stopping
+AdobeQueueImpl.20	AdobeService	match	now plus five minutes, worked out field by field with month ends (`LOST_UPDATE` seconds added)
+AdobeQueueImpl.33	AdobeService	match	puts the operator's run of ARs on the list, ready at once (`Store::queue`)
+AdobeQueueImpl.34	AdobeService	glue	system to its list for Examine Update List
+AdobeQueueImpl.22	AdobeService	match	the list as text, single numbers and runs with a dash between (`show_runs`, said by `examine_updates`)
+AdobeUpdaterImpl.0	AdobeService	glue	takes the server's globals
+AdobeUpdaterImpl.3	AdobeService	match	updates one AR: reads its file and sets the accelerators of all but unbounded fields, then takes it off the list (`refresh` with `values_of`); the field list is read again when its version moved, as `refresh` gets the system anew each time
+AdobeUpdaterImpl.1	AdobeService	glue	frees the old field list
+AdobeUpdaterImpl.2	AdobeService	glue	makes a record of empty values by the fields' types
+AdobeUpdaterImpl.4	AdobeService	glue	frees the strings in that record
+AdobeUpdaterImpl.5	AdobeService	match	the form in which each type goes into its accelerator (`Value::sql`)
+AdobeUpdaterImpl.10	AdobeService	glue	its step: length of a bounded string
+AdobeUpdaterImpl.8	AdobeService	glue	says that a system's updater has nothing to do
+AdobeUpdaterImpl.9	AdobeService	glue	wakes a system's updater; Drongo's looks each time the server's timer runs
+AdobeUpdaterImpl.7	AdobeService	match	a system's updater process: next AR, update, again (`update` in src/exec/adobe.rs, at most `UPDATES_PER_TICK` a time so that other work goes on)
+AdobeUpdaterImpl.11	AdobeService	glue	its wait: between two rounds until woken or a minute is over
+AdobeUpdaterImpl.6	AdobeService	glue	the system's name as a string
+AdobeSetUpdateImpl.0	AdobeService	glue	takes the heap
+AdobeSetUpdateImpl.8	AdobeService	glue	makes a stream object from the default one
+AdobeSetUpdateImpl.5	AdobeService	glue	a table of field names with an empty value for each
+AdobeSetUpdateImpl.22	AdobeService	glue	makes the two-way AR text converter for a field list; `parse_ar` and `write_ar` are plain functions
+AdobeSetUpdateImpl.16	AdobeService	glue	deletes the converter
+AdobeSetUpdateImpl.6	AdobeService	glue	frees names, values and buffers
+AdobeSetUpdateImpl.20	AdobeService	glue	empties the values so the converter can be used for the next AR
+AdobeSetUpdateImpl.11	AdobeService	glue	stream put: hands a block to the parser
+AdobeSetUpdateImpl.9	AdobeService	glue	stream get: hands a block to the writer and signals the end of the file
+AdobeSetUpdateImpl.3	AdobeService	fixed	the separators: colon and blank after a name, two carriage returns after a value (`write_ar`); Drongo wrote one; test an_ar_file_reads_and_writes_as_field_value_lines_with_quotes
+AdobeSetUpdateImpl.19	AdobeService	fixed	the next character of a name or value, an apostrophe put before an apostrophe, a colon and a carriage return (`write_ar`); Drongo left the colon as it was; test an_ar_file_reads_and_writes_as_field_value_lines_with_quotes
+AdobeSetUpdateImpl.12	AdobeService	match	writes all fields in the order of the field list, name then value, picking up where the last block ended (`write_ar` writes the whole file)
+AdobeSetUpdateImpl.1	AdobeService	glue	appends a character
+AdobeSetUpdateImpl.14	AdobeService	match	sorts apostrophe, return and colon from the rest (the match in `parse_ar`)
+AdobeSetUpdateImpl.15	AdobeService	match	goes on inside a separator that a block boundary cut in two (`parse_ar` has the whole file)
+AdobeSetUpdateImpl.10	AdobeService	differs	the parser: name to the colon, value to a bare return, apostrophe quotes the next character. It raises an error at anything else; `parse_ar` goes on, so an AR edited by hand still has its other values
+AdobeSetUpdateImpl.2	AdobeService	match	finds a field by name without regard to case and refuses a name the system lacks; `values_of` picks by the system's fields and passes an unknown name over
+AdobeSetUpdateImpl.21	AdobeService	glue	asks for the values under the converter's lock
+AdobeSetUpdateImpl.7	AdobeService	match	turns the texts into values by type: a number, a time, a string cut to its longest, the ordinal of an enumerated item (`Value::parse`); test field_values_come_from_ar_text_by_the_fields_type
+AdobeSetUpdateImpl.18	AdobeService	match	the item of an enumerated field, from the set of the field it depends on where it has one (`Kind::items`)
+AdobeSetUpdateImpl.17	AdobeService	match	the value of the field that another depends on
+AdobeSetUpdateImpl.13	AdobeService	match	the set that belongs to an ordinal of that field (`Possibility`)
+AdobeSetUpdateImpl.4	AdobeService	match	an item's ordinal by its name, caseless; one not in the set gives the missing value (`Value::parse`)
+AdobeSetUpdateImpl.23	AdobeService	glue	copies a value out
+AdobeSetUpdateImpl.24	AdobeService	glue	sets a value before writing
+AccessCHImpl.0	AdobeService	glue	start: property lists as constants
+AccessCHImpl.10	AdobeService	match	registers the service itself at start with property 10013 and an empty group (`Keeper::on_start`)
+AccessCHImpl.11	AdobeService	match	takes the service's own entry away on Expunge (`Server::expunge_service`)
+AccessCHImpl.14	AdobeService	match	registers a system: its entry, then members both ways (`Keeper::register`, the same code as the Librarian's databases)
+AccessCHImpl.17	AdobeService	glue	ends the Clearinghouse conversation when registering a system fails
+AccessCHImpl.6	AdobeService	match	makes the system's object, then property and group; an object that is there is an error (`create_object` in `Keeper::register`)
+AccessCHImpl.15	AdobeService	match	takes the object out again when the rest fails (`delete_object` in `Keeper::register`)
+AccessCHImpl.9	AdobeService	match	gives the entry an empty group, property 3 (`add_to_group` makes it with its first member)
+AccessCHImpl.5	AdobeService	match	gives the entry its property with a description (`string_item` under the property of `Keeper::database`)
+AccessCHImpl.13	AdobeService	match	takes the membership away both ways and the entry only when no other service is left in it (`Keeper::unregister`)
+AccessCHImpl.16	AdobeService	glue	its step: one member left is enough to keep the entry
+AccessCHImpl.12	AdobeService	glue	takes one member out of a service's group; no Adobe command calls it
+AccessCHImpl.2	AdobeService	glue	logs the operator on for the Clearinghouse calls
+AccessCHImpl.4	AdobeService	match	failures of the service's own registration by kind (`selfreg::register` says them)
+AccessCHImpl.7	AdobeService	match	failures of taking the service's registration away by kind; Expunge goes on whatever they are
+AccessCHImpl.1	AdobeService	match	sorts result codes; what the group has already is no failure (`NoChange` in `add_to_group`)
+AccessCHImpl.3	AdobeService	match	says why the operator could not be authenticated; in Drongo Enable has checked it already
+AccessCHImpl.8	AdobeService	match	says a Clearinghouse failure in its usual words before giving up (`clearinghouse_problem`)
+AccessCHUserImpl.0	AdobeService	glue	empty start of the client's half
+AccessCHUserImpl.2	AdobeService	differs	13 texts of a failure to register or unregister; the Adobe commands here say only "RegisterDatabase not successful." and "Unsuccessful in unregistering database.", as the server's own two commands do on every error they catch
+AccessCHUserImpl.3	AdobeService	match	the services that keep a system, from its group (`Keeper::members`)
+AccessCHUserImpl.6	AdobeService	glue	its step for each member; the caller may stop it
+AccessCHUserImpl.4	AdobeService	match	the systems of all services by a pattern; the server's commands do not call it, clients look names up in the Clearinghouse themselves
+AccessCHUserImpl.5	AdobeService	glue	its step for each name found
+AccessCHUserImpl.1	AdobeService	match	sorts Clearinghouse result codes into the 13 kinds
+BackupImpl.0	AdobeService	glue	takes the heap
+BackupImpl.8	AdobeService	match	copies a file into a backup's folder as its next version (`Place::store_version` from `Part::save`)
+BackupImpl.13	AdobeService	fixed	opens the folder, making it if it is not there, copies the file and trims old versions (`backup_place` and `Part::save`); Drongo said that the directory was not found; test a_system_backed_up_and_destroyed_is_restored_whole
+BackupImpl.12	AdobeService	match	copies a file of a backup back under a name in the service's folder (`restore_from`)
+BackupImpl.17	AdobeService	match	opens the folder, the file in it, and copies it; a missing one is "Error - File not found!" (`restore_from`)
+BackupImpl.10	AdobeService	match	stores what a client's file holds under a name in a folder (Put Default User File, `put_user_file`)
+BackupImpl.15	AdobeService	match	opens or creates that file and replaces its contents only when all came through (`Store::set_default_user` writes the row at once)
+BackupImpl.16	AdobeService	glue	closes the two handles
+BackupImpl.7	AdobeService	glue	copies stream to stream
+BackupImpl.2	AdobeService	match	splits the path and runs the copy, with a text for what went wrong (`backup` says it after "Problems...")
+BackupImpl.11	AdobeService	glue	logs on at the File Service (`super::remote::resolve` does it)
+BackupImpl.9	AdobeService	glue	logs off
+BackupImpl.6	AdobeService	glue	opens the file drawer
+BackupImpl.5	AdobeService	differs	makes every folder of the path that is missing; `backup_place` makes the last one only, the ones above it must be there
+BackupImpl.14	AdobeService	glue	its clean-up of names
+BackupImpl.3	AdobeService	glue	takes the next part of a path up to a slash
+BackupImpl.1	AdobeService	glue	closes a file handle if there is one
+BackupImpl.4	AdobeService	match	lists the versions of the backup file to delete all but the newest (`Place::store_version` keeps one)
+BackupImpl.18	AdobeService	match	deletes one version once enough newer ones were seen (the keep count 1 in `Part::save`)
+TokensA.0	AdobeService	glue	start of the token reader: lock, no spare string
+TokensA.3	AdobeService	glue	takes a string buffer
+TokensA.1	AdobeService	glue	gives a string buffer back
+TokensA.19	AdobeService	glue	reads TRUE or FALSE; no description has one
+TokensA.31	AdobeService	glue	its step: compares the next letter
+TokensA.6	AdobeService	glue	reads a 16-bit number in a base
+TokensA.2	AdobeService	match	a decimal number, which an attribute that is none fails (`Fault` "bad attribute value" from `parse_description`)
+TokensA.23	AdobeService	glue	an octal number; not used here
+TokensA.5	AdobeService	match	a 32-bit number in a base (Version and NumberOfFields)
+TokensA.26	AdobeService	match	a 32-bit decimal number (`parse` of Version in `parse_description`)
+TokensA.27	AdobeService	glue	a 32-bit octal number; not used here
+TokensA.28	AdobeService	glue	a file name token; not used here
+TokensA.25	AdobeService	glue	a switch or time token with its unit; not used here
+TokensA.32	AdobeService	glue	its step: ends at a separator
+TokensA.9	AdobeService	glue	skips characters of a class
+TokensA.4	AdobeService	match	a token of characters of one class, blanks before it left out (`attribute` trims)
+TokensA.13	AdobeService	match	a token that may stand in quotes or brackets (`unquote`)
+TokensA.33	AdobeService	glue	its step: up to the closing character
+TokensA.15	AdobeService	match	class of letters, for the names within brackets (`record`)
+TokensA.21	AdobeService	match	class of letters and digits, for a bare word within brackets (`record`)
+TokensA.20	AdobeService	glue	class of one separator
+TokensA.18	AdobeService	glue	class of file name characters
+TokensA.22	AdobeService	match	all but the end of the line (`Section` holds lines)
+TokensA.29	AdobeService	glue	class of digits
+TokensA.24	AdobeService	glue	class of switch characters
+TokensA.8	AdobeService	glue	class of number characters
+TokensA.16	AdobeService	glue	class of all but blanks
+TokensA.7	AdobeService	glue	class of blanks, tabs and returns
+TokensA.10	AdobeService	match	pairs of brackets: round, square, curly, pointed (`record` takes the square ones a description has)
+TokensA.11	AdobeService	match	single and double quotes close with themselves (`unquote`)
+TokensA.14	AdobeService	glue	frees a reader
+TokensA.12	AdobeService	glue	a reader over a string
+TokensA.30	AdobeService	glue	frees a token
+TokensA.17	AdobeService	glue	next character of a string
+TokensB.0	AdobeService	glue	empty start
+TokensB.2	AdobeService	glue	a network address token; not used here
+TokensB.5	AdobeService	glue	a socket address token; not used here
+TokensB.3	AdobeService	glue	a host number token; not used here
+TokensB.4	AdobeService	glue	a socket number token; not used here
+TokensB.1	AdobeService	glue	class of address characters
+StringLookUpsA.0	AdobeService	glue	empty start
+StringLookUpsA.4	AdobeService	fixed	finds a word in a list, a clear beginning of one counting as the word (types in `field_section`, tools in `Tool::parse`); Drongo wanted whole words; test a_description_is_read_in_order_with_types_shortened_and_the_rest_of_a_section_passed_over
+StringLookUpsA.5	AdobeService	glue	the same over a list a procedure gives, with its own buffer; not called here
+StringLookUpsA.2	AdobeService	glue	the loop of that search; not called here
+StringLookUpsA.3	AdobeService	glue	how many characters two strings begin with alike; not called here
+StringLookUpsA.1	AdobeService	match	compares character by character, small and capital letters alike when asked (`eq_ignore_ascii_case`)
+StringLookUpsA.6	AdobeService	glue	whether a string begins with another; not called here

@@ -268,9 +268,11 @@ def scan(ref):
     found = {}
     for d in sorted(os.listdir(os.path.join(ref, 'decomp'))):
         info = os.path.join(ref, 'decomp', d, 'info.txt')
-        if not d.startswith('svc11-') or not os.path.exists(info):
+        # The Adobe Service's code is on XDE's project management floppies.
+        adobe = d == 'xde5-AdobeService'
+        if not (d.startswith('svc11-') or adobe) or not os.path.exists(info):
             continue
-        config = d[6:]
+        config = d.split('-', 1)[1]
         place = {}
         for line in open(info):
             m = re.match(r'\s+gfi\s+\d+ (\S+)(?: in (\S+))?\s+file .*entries (\d+)', line)
@@ -284,13 +286,13 @@ def scan(ref):
                 module = m[1]
             m = re.match(r'entry (\d+):', line)
             if m and module:
-                area = place.get(module, 'Server').lower().replace(' ', '-')
+                area = 'xde5-adobe' if adobe else 'services11-' + place.get(module, 'Server').lower().replace(' ', '-')
                 found.setdefault(area, {}).setdefault(f'{module}.{m[1]}', set()).add(config)
     for area, fns in sorted(found.items()):
         def seed(fn):
             s, note = old.get(fn.split('.')[0], ('', ''))
             return ('todo', f'module {s}: {note}' if s else '')
-        keep('services11-' + area, [(n, ','.join(sorted(c))) for n, c in fns.items()], seed)
+        keep(area, [(n, ','.join(sorted(c))) for n, c in fns.items()], seed)
 
 
 def grouped(rows):

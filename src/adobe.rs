@@ -388,10 +388,12 @@ fn attribute(line: &str) -> Option<(String, &str)> {
     (!k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric())).then_some((k, v.trim()))
 }
 
-/// A value: quoted (`"Personnel Records"`) or bare to the end.
+/// A value: in single or double quotes (`"Personnel Records"`) or bare to
+/// the end.
 fn unquote(v: &str) -> &str {
     let v = v.trim();
-    v.strip_prefix('"').and_then(|v| v.strip_suffix('"')).unwrap_or(v)
+    let within = |q: char| v.strip_prefix(q).and_then(|v| v.strip_suffix(q));
+    within('"').or_else(|| within('\'')).unwrap_or(v)
 }
 
 /// A bracketed record value, `[field: Section, item: "Other"]`, as its
@@ -401,14 +403,15 @@ fn record(v: &str) -> Option<Vec<(String, String)>> {
     let inner = v.strip_prefix('[')?.strip_suffix(']')?;
     let mut parts = Vec::new();
     let mut cur = String::new();
-    let mut quoted = false;
+    let mut quoted = None;
     for c in inner.chars() {
         match c {
-            '"' => {
-                quoted = !quoted;
+            // A quotation begins a value; a mark within a bare one is part of it.
+            '"' | '\'' if quoted.map_or_else(|| cur.trim_end().ends_with(':'), |q| q == c) => {
+                quoted = if quoted.is_none() { Some(c) } else { None };
                 cur.push(c);
             }
-            ',' if !quoted => parts.push(std::mem::take(&mut cur)),
+            ',' if quoted.is_none() => parts.push(std::mem::take(&mut cur)),
             _ => cur.push(c),
         }
     }
@@ -492,9 +495,9 @@ fn sections(text: &str) -> Vec<Section<'_>> {
     found.into_iter().map(|(name, attributes)| Section { name, attributes: attributes.into_iter().peekable() }).collect()
 }
 
-/// The one of a record's values named `key`.
+/// The one of a record's values named `key`, or by a beginning of it.
 fn of<'r>(record: &'r [(String, String)], key: &str) -> Option<&'r str> {
-    record.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    record.iter().find(|(k, _)| !k.is_empty() && key.starts_with(k.as_str())).map(|(_, v)| v.as_str())
 }
 
 /// The first part of a system's name: the service keeps its systems

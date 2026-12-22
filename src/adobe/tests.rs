@@ -129,6 +129,10 @@ fn a_description_is_read_in_order_with_types_shortened_and_the_rest_of_a_section
     let d = parse_description(&PERSONNEL.replace("[SystemParams]", "[Anything]").replace("Type: DateTime", "Type: date").replace("Type: Numeric", "no attribute\nType: Num\nColour: Blue\nDefault: [tool: edit, default: 1]")).unwrap();
     assert_eq!((&d.fields[4].kind, &d.fields[5].kind), (&Kind::Numeric, &Kind::DateTime));
     assert_eq!(d.fields[4].tools[0], Info::default(), "a default after what is passed over");
+    // Values stand in either quotes, and a record's names may be shortened.
+    let r = record(r#"[f: 'Section, new', it: "Bob's"]"#).unwrap();
+    assert_eq!((of(&r, "field"), of(&r, "item"), unquote("'FS'")), (Some("Section, new"), Some("Bob's"), "FS"));
+    assert_eq!(of(&record("[name: Bob's, key: 3]").unwrap(), "key"), Some("3"));
     assert_eq!(Tool::parse("sub"), Tool::Submit);
     assert_eq!(Tool::parse("querylist"), Tool::QueryList);
     // The size of a new field's place is none, two before the first column.

@@ -99,7 +99,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Inbasket (18) | 1, 2 | 0 ChangeMessageStatus … 10 GetSize (2); 0 ChangeStatus … 8 Retrieve (1) | all; GetSize answers as 9 (Services 11.2, SDS 14, GlobalView) and 10 (Inbasket2.cr); no MakePermanent (see Mail Service) | GVDS Common Software `InbasketServerImpl`, `InbasketOld*` (1) | done, see Mail Service |
 | GAP (3) | 2, 3 | Reset, Create, Delete | 0, 2, 3 | `gapbase/p3.v3` | done; compared with `p3.v3` (see Remote System Administration) |
 | Librarian (20) | 1, 2 | 0 … 12 (13) | all 13 | none (Services 11.2 LibrarianService) | done, see Librarian |
-| Adobe (75) | 2 | 0 GetNextSubmitNumber … 22 MakeAcceleratorFileForField (23) | all 23 | none (XDE 5.0 AdobeService.bcd; PARC Adobe2.cr and AdobeP75V2ClientImpl) | done, see Adobe |
+| Adobe (75) | 1, 2 | 0 GetNextSubmitNumber … 22 MakeAcceleratorFileForField (23) | all 23 in version 2; version 1 without the six that change or time a system | XDE 5.0 AdobeCourierServerImplA and B, AdobeCourierUtilities (version 1); PARC Adobe2.cr and AdobeP75V2ClientImpl (version 2) | checked, see Adobe |
 | Network Management (30) | 0 | 1 … 32 (22 served by Services) | 1 (boot and current time), 2 (build time), 3 (memory), 4 (version), 5 (programs), 6-8 (drives, volumes, boot files, as a diskless server), 18 (console message), 21-24 (Executive sessions, services, service state, logged-on user) | none (Services 11.2 `NetMgtServiceImplA`-`E`) | done for every procedure a client in the sources calls; 10-17, 31, 32 not served (see Network Management) |
 | Time (15) | 2 | broadcast request | served | — | done |
 | Echo (IDP type 2, socket 2) | — | echo request → reply | served, counted for Show Ethernet Statistics | Services 11.2 Pilot `EchoServerImpl` (read 2026-12-20) | checked; Pilot also takes packet type 5 there as a debugger request (SwatRequest; not built); any other packet type or operation on the echo socket goes back as an Error Protocol protocolViolation (6) from the echo socket, as Pilot's `EchoServerImpl.1` hands it to `RouterImpl.2` (an_xns_echo_request_comes_back_as_a_reply_with_its_data) |
@@ -194,7 +194,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Backup Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Backup File System | yes |  |  | done (Services 11.0 guide 610E09060's prompts; increments to a .tar.gz archive or a rigid backup volume) |
 | Backup Server Monitor | yes | yes |  | done |
-| Backup Systems |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Backup Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 9 and 18; the files are in Drongo's own form) |
 | Cancel All Jobs |  |  | yes | done (GVDS PS Executive, see Print Service) |
 | Cancel Document | yes |  |  | done |
 | Change Circuit | yes |  |  | done |
@@ -202,7 +202,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Change Default | yes |  |  | done |
 | Change Domain Access | yes |  |  | done (as SDS 14 `ChSvcGroups`: a name or pattern, registered or not; revoking oneself refused; a warning when the last administrator goes) |
-| Change FieldList |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Change FieldList |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlC 8, AdobeServerInternalsB) |
 | Change File Drawer | yes |  |  | done |
 | Change Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Change Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
@@ -212,7 +212,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Interpress Parameters |  |  | yes | done (GVDS PS Executive, see Print Service) |
 | Change Job Priority |  |  | yes | done (GVDS PS Executive, see Print Service) |
-| Change Location of ARs |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Change Location of ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 65; the directory is looked up when a client asks, not when it is typed) |
 | Change NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Organization Access | yes |  |  | done |
 | Change Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
@@ -281,7 +281,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Volume |  |  |  | done |
 | Delete X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Describe RS232C Port | yes | yes |  | done |
-| Destroy AR System |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Destroy AR System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 16) |
 | Destroy Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Disable | yes | yes |  | done |
 | Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
@@ -290,13 +290,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Eject Floppy |  |  |  | n/a (Drongo has no floppy drive) |
 | Enable | yes | yes | yes | done |
 | Enable Manual Registration | yes |  |  | done |
-| Examine UpdateList |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Examine UpdateList |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 60) |
 | Expunge Mail Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did). Checked against NSExecDImpl entry 32: the question is "<acronym>: Confirm" with no question mark and Y offered (Drongo asked "Confirm?" with nothing offered); "Expunging <1>." and "<1> expunged." as Drongo |
-| Find DataBase/Service |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Find DataBase/Service |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 52) |
 | Floppy | yes | yes |  | n/a (Drongo has no floppy drive) |
 | Force Backup | yes |  |  | done |
-| Get Default User File |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Get Default User File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 24) |
 | Insert Floppy |  |  |  | n/a (Drongo has no floppy drive) |
 | Install Font |  |  |  | done |
 | Install From Floppy | yes |  |  | n/a (Drongo has no floppy drive; fonts are installed from files) |
@@ -359,7 +359,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Siemens 9750 Hosts |  | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the labelled per-controller layout is Describe RS232C Port's for a Siemens port's default host) |
 | List Software Options |  | yes |  | out of scope (owner: no software options) |
 | List Stations |  |  |  | done |
-| List Systems |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| List Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 35) |
 | List Test Patterns |  |  |  | done |
 | List Traces |  |  | yes | checked, done (SDS 14 scsx ListTraces) |
 | List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
@@ -370,21 +370,21 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Logoff | yes | yes | yes | done |
 | Logon | yes | yes | yes | done |
-| Make Accelerator File |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Make Accelerator File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 56, AdobeCourierServerImplB 30) |
 | Offline Volume | yes |  |  | done |
 | Online Volume | yes |  |  | done |
 | Open Volume | yes | yes |  | done |
 | Print Test Pattern | yes |  |  | done |
 | Proceed | yes | yes |  | done |
-| Put Default User File |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Put Submit Number |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Put System Description |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Put Default User File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 26) |
+| Put Submit Number |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 25) |
+| Put System Description |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 62, ParseSystemDescriptionImpl) |
 | Query Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Quit Connection |  | yes | yes | checked (ServerCmdsImpl entry 17: "Executive disconnected." before the connection ends; Drongo said nothing) |
 | Recover Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Register Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Register Server |  | yes | yes | fixed (NSExecAImpl entries 33, 75: the name and description first; a new name and description are asked for and tried while the name is taken) |
-| Register System |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Register System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 23) |
 | Remove Monitored Server |  | yes |  | done |
 | Remove User Notification |  | yes |  | done |
 | Rename |  |  |  | done (ITS context, Maintenance Guide 1988 wording) |
@@ -395,7 +395,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Reset Context |  | yes |  | done |
 | Reset Statistics |  |  |  | done |
 | Restore | yes |  |  | done (CHS: from the Clearinghouse drawer) |
-| Restore AR System |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Restore AR System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 25; it needs the description) |
 | Restore Container | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
 | Restore File System | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
 | Restore Mail Service |  |  |  | done |
@@ -427,19 +427,19 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Remote Log Handling | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Set Resources |  |  |  | done (Drongo, ITS context: the non-normal startup questions of Run Service) |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
-| Set Start Time |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Set Stop Time |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Set Start Time |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 54) |
+| Set Stop Time |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 49) |
 | Set Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Set Tracing | yes |  |  | done (ITS context) |
 | Set Writers |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Show Accelerator Activity |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Show Accelerator Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 29) |
 | Show Active Log | yes |  |  | done (Communications Monitoring Service, Drongo's words) |
 | Show Activity | yes |  |  | done |
 | Show Backstop Log |  | yes |  | done |
 | Show Backup Index | yes |  |  | done (of a volume's log, or one archive's contents) |
 | Show Backup Parameters | yes |  |  | done (Mail and File Service) |
 | Show Boot Service |  |  |  | done (and every other kind of service the Clearinghouse lists; SDS 14 `ChSvcShow`) |
-| Show Client Activity |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Show Client Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 24) |
 | Show Connection Statistics | yes |  |  | done |
 | Show Default | yes |  |  | done |
 | Show Delays | yes |  |  | done |
@@ -476,7 +476,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |
 | Show Statistics | yes |  | yes | done |
 | Show Status | yes |  |  | done |
-| Show System Parameters |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| Show System Parameters |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 39) |
 | Show Time | yes | yes | yes | done |
 | Show Usage | yes |  |  | done |
 | Show User | yes |  |  | done |
@@ -520,9 +520,9 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Unload Service |  |  |  | done |
 | Unregister Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Unregister Server |  |  | yes | checked, done (SDS 14 scsx UnregServer, scsxmessages set 10; Drongo keeps the profile name, SDS empties it) |
-| UnRegister System |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Update All ARs |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Update Specified ARs |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
+| UnRegister System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 17) |
+| Update All ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 59) |
+| Update Specified ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 61) |
 | Verify Clearinghouse Entries |  | yes |  | done |
 | Verify Monitored Server |  | yes |  | done |
 | Wakeup Printer |  |  |  | done |
@@ -1008,11 +1008,15 @@ Every Services 11.2 server runs `NetMgtServiceConfig` (ServicesBaseConfig, insid
 - Protocol: done. LibCourierServImpl exports Courier program 20, versions 1 and 2 (entry 24: `LIB 20, LI0, LI1, LI2` before Courier.ExportRemoteProgram); its dispatcher (entry 15) sends procedures 0 Create, 1 Destroy, 3 Lock (check out) and 4 Unlock (check in) to entry 3, 2 and 6 to entry 4 (48, 47), 5 and 7 to entry 6 (40, 36), 8 to entry 17, 9 to 12, 10 to 19, 11 to 13 and 12 to 18. The layouts are LibCourierSvcImpl's descriptions (noteSize, then noteParameters/noteString/noteArrayDescriptor/noteChoice at word offsets): a session is three words and a verifier (entries 5, 8); Logon takes [XString database, credentials, verifier] (7) and returns a session; the libject calls take [session, XString] (6), Read/ReadAndLock add a SEQUENCE 160 OF CARDINAL of atoms (11) and return [property list, BOOLEAN, verifier] (12: the BOOLEAN is LibServImpl 48's second result, always TRUE after ReadAndLock), Write/WriteAndUnlock add a property list (13); a property list is a word and a SEQUENCE 160 OF Property (2), a Property an atom and a CHOICE (4: variant sizes 1,3,4,3,4,3,3,4,1,1 words, tags 1 LONG CARDINAL, 2 SEQUENCE 1500 OF UNSPECIFIED, 3 STRING, 4 SEQUENCE 250 OF STRING, 5 LONG INTEGER, 6 XString, 7 SEQUENCE 250 OF XString, 0/8/9 empty); 10 takes a STRING and returns a CARDINAL with a verifier (16, 9) and 11 the reverse (17, 10): LibServUtils 14/15 look names up in, and add them to, the atom table that LibServUtils starts with ChangeTime and CheckOutUser; 12 takes [session, XString after, XString pattern, CARDINAL condition, XString user] and returns [XString, verifier] (14, 15): LibServImpl 0x568 walks the hash table after a key, and with a condition keeps only locked libjects whose CheckOutUser (a STRING or XString property) is the user. Every result but Logoff's ends with a verifier (Auth's verifier description). What the workers do: Create leaves the libject checked out by whoever made it, with ChangeTime and CheckOutUser, or raises 13; Lock raises 12 if it is checked out; Unlock 14 if it is not and 15 if someone else has it, and sets ChangeTime; Write needs the caller's own checkout (14, 15), refuses ChangeTime and CheckOutUser (18), merges by atom and lets an empty value take a property away; Read gives the atoms asked for in their order, empty where there is none, and ReadAndLock reads before it checks out, so CheckOutUser is the last user's. Logon raises 4, 2, 3 or 0, in the order database, strong credentials, authentication, groups, where a user may stand in place of a group. A session unused for five minutes gives way when all are in use (5 when none does). Version 1 has error numbers of its own (LibBCImpl entry 1) and no XString properties (18). Differences: Enumerate goes by name where Services goes by its hash table; atoms are numbered in order, not by hash; a session is not tied to the caller's network address; the tables have no fixed size. Drongo's names for the procedures are its own (no symbols). Unchecked against a real LibrarianTool.
 ### Adobe
 
-- Code: XDE 5.0 AdobeService.bcd (the "Project Management" floppies; 20 modules, no symbols), disassembled; its strings give every command name (AdobeServerControl's table: Backup Systems … Update Specified ARs, "Examine UpdateList" in one word as registered, where the guide writes "Examine Update List") and the texts Drongo prints. PARC's Cedar Adobe gives the protocol: Adobe2.cr (program 75 version 2, 23 procedures, Bill Jackson 1990, "derived from Adobe of Mesa 14.0") and AdobeP75V2ClientImpl, whose hand edits are the XDE service's departures from Courier's standard representation. AccessCHImpl tests the adobeService (10013) and librarianService (10014) properties, so the two services share their Clearinghouse handling. The Administrator's Guide (610E00220 chapter 2) gives what each command does, its questions and its examples; the Cedar AdobeDoc shows a Services 11.0 server prompting "Adobe>" and "Enter Fully-qualified DataBase or Service Name".
-- Commands: all 22, with the availability the guide gives (Destroy AR System and Put Default User File only while the service is stopped; Find DataBase/Service at any time; the rest while started). System choice "Adobe systems", eight-space numbered list, "Enter System number (1..n)" ("invalid system number was entered"). Put System Description reads the description file from the working directory ("Enter description file", "Parse Only?", "Parsing Description... OK.", "Storing Description ... ok.", "Done.", "Adobe system already exists."). Show System Parameters, Examine UpdateList ("Update List is empty", "Update List contains: 4-24,50"), Show Accelerator Activity (readerIn, writerWaiting, writerIn, open), Show Client Activity, Set Start/Stop Time (hh:mm or hh:mm:ss, "Invalid Time Entered!"), Put Submit Number (1..2147483647, Confirm), Change Location of ARs (a new version), Register/UnRegister System ("Enter Fully-qualified DataBase Name", "Registering <name>", Confirm, "Done.", "RegisterDatabase not successful.", "Unsuccessful in unregistering database."), Find DataBase/Service (a system's service, or a service's systems), Get/Put Default User File (working directory `<system>.user`; "already exists on working directory.", "Default User file does not exist.", "file must be local."), Make Accelerator File ("Fields of <system>", "No accelerator file for this field because it is an unbounded string", "Making Accelerator file for <field>: 1.. 20 .."), Update All ARs, Update Specified ARs ("Enter a range of AR numbers.", first and last), Change FieldList (Modify, Add, Remove; field types DateTime, Numeric, Bounded String, Enumerated, Unbounded String; "MaxLength (1..512)", "DependsOn?" with field numbers and "Enter number (0 if NIL DependsOn)", "Independent EnumeratedItems"/"EnumeratedItems dependent on <item>", "EnumeratedItem", "SystemMust Default for <tool>" for Edit, Submit, Report, Query, Sort and QueryList, "Is this right?", "Editing ARs: 1.. 20 ..", "<field> added./modified./removed.", "Can't delete arId field", "Can't delete field because it is depended on by <field>", "Field with that name already exists!"), Backup Systems ("Backup path", "Backup path is set to:", Confirm, "Storing System Description... Done", "Storing .user file...", "Storing ...Updater Backing...", "Storing ...Accelerator Files..."), Destroy AR System ("Name of system to delete", "No AR system by that name!", "Save/Backup anything relating to this AR System", the four "Save …" questions, "Go ahead with Destroy?", "Destroy request canceled."), Restore AR System ("Name of AR System to restore", "Restore From:" with the location hint, the four "Restore …" questions, "this system already exists").
-- System descriptions: the guide's syntax ([SystemParams] SystemName, Host, Directory, Version, NumberOfFields; a section per field with Type ARId/DateTime/Numeric/BoundedString/Enumerated/UnboundedString, MaxLength, DependsOn [field, item], EnumeratedItem [name, key], Default [tool, default]; a dependent enumerated field has a section per item of the field it depends on) and ParseSystemDescriptionImpl's error texts ("Error - Empty Description!", "Error - <section> has an empty description!", "Error - <section> is duplicated!", "Error - Dependent item not found for section <section>", "Error - Not as many fields as described!", "Error - Missing or bad attribute  <section>", "Error - Missing or bad attribute value for <section>", "Error - No ARId field specified!", "Error - More than one ARId field specified!", "Error - File not found!"). A Default makes that tool's default SystemMust. The guide's Personnel Records example is a test.
-- Protocol: done. Results go out in the layout the PARC client reads (see `src/xns/adobe.rs`): field lists with a `required` word per tool whose last one, for an enumerated field, is its possibility count, and each possibility's item count after the last item name of the one before; sets of ARs with their length two or three times and each run's 16-bit length twice and a zero; GetLocationOfARs a five-word file ID (this server's File Service directory's ID when the ARs are on it, else zeros) and the host's name organization first; GetSystemDefaultUserFile and GetAcceleratorInfo answer with bulk data at once, reading no descriptor (CrRPCBuggy: "AdobeCourierServerImplA.GetSystemDefaultUserFile ... doesn't deserialize the bulk data transfer tag"); AboutToStore and UpdateAcceleratorField give the AR before the version, CompletedUpdate two more words, LookupARs the relation twice, the value's type and the bound set's length inside the value (a numeric value low word first). Field lists in arguments are taken in that layout or the standard one. Every error is Adobe2.cr's Error [why: Problem] (99): unknownSystem, obsoleteVersion when a StaticTarget's version is not the system's, systemAlreadyExists, fileNotFound, parameterInconsistency, others. The updater: an AR announced by AboutToStore and not completed in five minutes goes on the update list (the guide, 2.4.2); Update All/Specified ARs and UpdateAccelerators add to it; each day between the start and stop times every AR is listed once; the server's 15-second timer reads up to 50 listed ARs (`nnnnn.AR`, ARAccessImpl's `Field: value` lines ending in CR, `'` quoting the next character) from the system's host and directory and sets their accelerators; a listed AR with no file is dropped.
-- Not read from the code: which Problem each failure raises in the XDE service (Drongo's choice above), whether it raises the separate errors 0-17 instead of Error 99 (the PARC client takes both), the GetAcceleratorInfo bulk layout (PARC's client never read it: "Report doesn't use the Adobe accelerators because of some problems with bulk data transfers"; Drongo sends each AR's number then the asked fields' values as strings, the numFields+1 strings per AR of its commented-out reader), what In and NotIn compare (Drongo: containment), and the AR file's character after each line's CR, which PARC's reader skips (Drongo writes none and skips a line feed). Drongo keeps a system, its accelerators and its update list in `adobe/config.db`, not the service's AdobeFolder files (Accelerators.dir, Description.file, DefaultUser.file, UpdaterBackingFile); backups are those four files by name, the description written in the guide's syntax. Unchecked against a real XDE Adobe tool.
+- Code: XDE 5.0 AdobeService.bcd (the "Project Management" floppies; 20 modules, 559 procedures, no symbols), every one of them compared with Drongo in [xde5-adobe.tsv](audit/functions/xde5-adobe.tsv). PARC's Cedar Adobe gives version 2 of the protocol: Adobe2.cr (Bill Jackson 1990, "derived from Adobe of Mesa 14.0") and AdobeP75V2ClientImpl. The Clearinghouse half (AccessCHImpl) is the Librarian's too.
+- Commands: all 22, with the service's own conditions, not the guide's: List Systems, Examine UpdateList and the three Show commands for anyone while the service runs, Find DataBase/Service for who is logged on in any state, Destroy AR System and Put Default User File for an enabled user while it is stopped, the rest for an enabled user while it runs. Choices are numbered lists eight blanks in and are asked again until one is given.
+- A system goes by the first part of its name (AdobeServerInternalsA 13), so its domain and organization matter only to the Clearinghouse. Put System Description takes a local file or one on a File Service.
+- System descriptions are read as ParseSystemDescriptionImpl reads them: the first section is the system's whatever it is called; a field's section wants Type, then MaxLength or DependsOn and EnumeratedItem, then Default lines, and what follows is passed over; types, tools and the names in a record may be shortened. Its nine faults have its texts. Differences: attribute names in any case, a field may depend on a later one, a DependsOn that names no field is an error, MaxLength at most 512.
+- Protocol, version 1: the layouts are AdobeCourierUtilities' (see `src/xns/adobe.rs`), an error for each problem with its number and no arguments, the default user file and VerifyVersion's doubled word as XDE's client reads them. XDE 5.0's service has empty procedures for 1, 5, 10 to 13, 15, 17, 19, 20 and 22; Drongo answers 1, 5, 12, 17 and 22 and refuses the others. Version 2: every error is Error [why: Problem] (99). Problem 13 while a field list is being changed, 11 for another version, 10 for a field or relation that can't be, 5 without a default user file, 1 for an unknown system.
+- LookupARs goes over every AR to the last one given out; one without a value counts as 0, the empty string or none. GetAcceleratorInfo sends each AR's values as strings with no number before them.
+- The updater: an AR a client announced is read five minutes later unless the client says it is stored; the operator's ARs are read at once. When none is ready and it is between the start and stop times, the round goes on over every AR again and again (AdobeQueueImpl 15 and 18). The server's timer reads up to 50 ARs a time.
+- AR files: `Field: value`, two CRs after a value, `'` before a quote mark, a colon or a CR within one (AdobeSetUpdateImpl 3 and 19). A file not written so is read as far as it goes, where the service gives up.
+- Drongo keeps a system, its accelerators and its update list in `adobe/config.db`, not in the files of AdobeFolder; a backup has files of those names in Drongo's own form, the next submit number among them. Unchecked against a real XDE Adobe tool.
 
 ### Server, Executive and clients
 
