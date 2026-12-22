@@ -33,7 +33,9 @@ const MAX_ENTRIES: usize = 20_000;
 const MAX_DEPTH: usize = 64;
 
 /// Copy a file, or a folder and everything under it (a folder that is
-/// not there copies as an empty one).
+/// not there copies as an empty one).  What cannot be read, or is past the
+/// limits, is an error, and what had been copied to a new place goes: a copy
+/// is whole or fails.
 pub fn copy_tree(from: &Path, to: &Path) -> io::Result<Copied> {
     fn go(from: &Path, to: &Path, depth: usize, c: &mut Copied) -> io::Result<()> {
         if from.is_file() {
@@ -41,17 +43,48 @@ pub fn copy_tree(from: &Path, to: &Path) -> io::Result<Copied> {
             c.files += 1;
             return Ok(());
         }
+        let entries = match std::fs::read_dir(from) {
+            Ok(entries) => entries,
+            Err(e) if depth == 0 && e.kind() == io::ErrorKind::NotFound => return std::fs::create_dir_all(to),
+            Err(e) => return Err(e),
+        };
         std::fs::create_dir_all(to)?;
-        if depth >= MAX_DEPTH {
-            return Ok(());
-        }
-        let Ok(entries) = std::fs::read_dir(from) else { return Ok(()) };
-        for e in entries.flatten().take(MAX_ENTRIES) {
+        for (n, e) in entries.enumerate() {
+            if depth >= MAX_DEPTH || n >= MAX_ENTRIES {
+                return Err(io::Error::other(format!("{} is too large to copy", from.display())));
+            }
+            let e = e?;
             go(&e.path(), &to.join(e.file_name()), depth + 1, c)?;
         }
         Ok(())
     }
+    let new = !to.exists();
     let mut c = Copied::default();
-    go(from, to, 0, &mut c)?;
+    go(from, to, 0, &mut c).inspect_err(|_| {
+        if new {
+            let _ = if to.is_dir() { std::fs::remove_dir_all(to) } else { std::fs::remove_file(to) };
+        }
+    })?;
     Ok(c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_copy_that_would_leave_something_out_fails() {
+        let d = std::env::temp_dir().join(format!("drongo-copy-whole-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let deep = (0..MAX_DEPTH - 1).fold(d.join("from"), |p, _| p.join("f"));
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(deep.join("memo"), b"text").unwrap();
+        assert_eq!(copy_tree(&d.join("from"), &d.join("to")).unwrap(), Copied { files: 1, bytes: 4 });
+        std::fs::create_dir(deep.join("f")).unwrap();
+        std::fs::write(deep.join("f/memo"), b"text").unwrap();
+        assert!(copy_tree(&d.join("from"), &d.join("again")).is_err());
+        assert!(!d.join("again").exists(), "half a copy is not left behind");
+        assert_eq!(copy_tree(&d.join("none"), &d.join("empty")).unwrap(), Copied::default());
+        assert!(d.join("empty").is_dir());
+    }
 }

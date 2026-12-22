@@ -300,8 +300,13 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
         r.files += 1;
         if e.path().is_dir() {
             walk(&e.path(), &child, page_level, depth + 1, r);
-        } else if page_level && std::fs::read(e.path()).is_err() {
+        } else if page_level && !readable(&e.path()) {
             r.problems.push(Problem { name: child, kind: "unspecified", faults: vec![Fault::UnreadablePages] });
         }
     }
+}
+
+/// Whether every byte of a file can be read.
+fn readable(path: &Path) -> bool {
+    std::fs::File::open(path).and_then(|mut f| std::io::copy(&mut f, &mut std::io::sink())).is_ok()
 }
