@@ -923,6 +923,7 @@ impl Server {
                 let _ = t.join();
             }
         }
+        self.spool.set_clock_offset(self.clock_offset());
         let services = self.services(&st.run);
         if !services.any() {
             return;

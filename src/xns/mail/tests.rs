@@ -511,3 +511,14 @@ fn a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder() {
     returned(s.call_transport(5, 3, &w.done()));
     returned(logon(&s));
 }
+
+#[test]
+fn mail_is_postmarked_by_the_clock_workstations_take_from_the_server() {
+    // With a Clock Offset of 28 years back, Star listed a message posted a
+    // moment ago with a date 28 years later.
+    let offset = -28 * 365 * 86_400;
+    let mut s = Arc::into_inner(service("postmark-clock")).unwrap();
+    Arc::get_mut(&mut s.dir).unwrap().clock_offset = offset;
+    let m = crate::mail::Message { id: 1, posted: crate::store::now_unix(), originator: "Tom Sawyer".into(), contents_type: 0, optional: Vec::new(), parts: Vec::new() };
+    assert!(s.postmark(&m).abs_diff(crate::xns::filing::tree::now(offset)) < 60);
+}

@@ -312,6 +312,12 @@ impl Service {
         }
     }
 
+    /// When a message was posted, by the clock workstations take from
+    /// this server.
+    fn postmark(&self, m: &crate::mail::Message) -> u32 {
+        (m.posted + self.dir.clock_offset + super::filing::tree::XEROX_EPOCH) as u32
+    }
+
     /// The envelope the service gives a delivered message.
     fn envelope(&self, d: &Delivery) -> Vec<u8> {
         let m = &d.message;
@@ -319,7 +325,7 @@ impl Service {
         let server = self.dir.server.clone();
         let mut w = Writer::default();
         write_rname(&mut w, &server);
-        w.long((m.posted + super::filing::tree::XEROX_EPOCH) as u32);
+        w.long(self.postmark(m));
         items.push((0, w.done()));
         let mut w = Writer::default();
         for x in message_id(m.id) {

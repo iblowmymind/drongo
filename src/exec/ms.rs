@@ -53,10 +53,9 @@ fn user(s: &mut Session) -> Result<Option<Name>, Stop> {
 }
 
 /// MailboxesValue: when, and the mail services holding the mailbox.
-fn mailboxes_item(server: &Name) -> Vec<u16> {
-    let t = (crate::store::now_unix() + crate::xns::filing::tree::XEROX_EPOCH) as u32;
+fn mailboxes_item(server: &Name, now: u32) -> Vec<u16> {
     let mut w = Writer::default();
-    w.long(t).word(1);
+    w.long(now).word(1);
     server.write(&mut w);
     w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
@@ -68,7 +67,7 @@ fn mailboxes_item(server: &Name) -> Vec<u16> {
 pub(crate) fn give_mailbox(server: &Server, user: &Name) -> Result<(), String> {
     let here = Name::parse(&server.name(), &Name::default());
     server.mail.add_mailbox(&user.to_string()).map_err(|e| e.to_string())?;
-    server.chs.set_item(user, property::MAILBOXES, &mailboxes_item(&here)).map(|_| ()).map_err(|e| super::chs::problem(&e))
+    server.chs.set_item(user, property::MAILBOXES, &mailboxes_item(&here, server.file_time())).map(|_| ()).map_err(|e| super::chs::problem(&e))
 }
 
 /// Take a user's mailbox away as Delete Mailbox does: the property and the

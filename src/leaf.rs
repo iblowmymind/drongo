@@ -74,6 +74,8 @@ struct OpenFile {
 pub struct Leaf {
     store: Arc<FileStore>,
     server: Option<String>,
+    /// How far the server's clock is from the host's, in seconds.
+    clock_offset: i64,
     conns: Mutex<HashMap<(u8, u8, u32), Conn>>,
 }
 
@@ -238,7 +240,7 @@ impl OpenFile {
             .set_len(self.data.len() as u64)
     }
 
-    fn write_at(&mut self, addr: i32, bytes: &[u8], eof: bool) -> Result<usize, u16> {
+    fn write_at(&mut self, addr: i32, bytes: &[u8], eof: bool, now: i64) -> Result<usize, u16> {
         if !self.writable {
             return Err(ERR_ACCESS_DENIED);
         }
@@ -273,7 +275,7 @@ impl OpenFile {
         // Keep the leader page's write date roughly current.  Leaf servers use
         // the Alto/Pup epoch (seconds since 1901); the leader stores the high
         // and low halves as consecutive big-endian words.
-        let t = (now_unix() + 2_177_452_800) as u32;
+        let t = (now + 2_177_452_800) as u32;
         self.leader[4..8].copy_from_slice(&t.to_be_bytes());
         self.entry.size = self.data.len() as u64;
         self.persist_range(start, end)
@@ -283,12 +285,18 @@ impl OpenFile {
 }
 
 impl Leaf {
-    pub fn new(store: Arc<FileStore>, server: Option<String>) -> Leaf {
+    pub fn new(store: Arc<FileStore>, server: Option<String>, clock_offset: i64) -> Leaf {
         Leaf {
             store,
             server,
+            clock_offset,
             conns: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// The time by the server's clock.
+    fn now(&self) -> i64 {
+        now_unix() + self.clock_offset
     }
 
     fn open_file(&self, conn: &mut Conn, body: &[u8], request_op: u16) -> Vec<u8> {
@@ -326,7 +334,7 @@ impl Leaf {
                         ERR_ACCESS_DENIED
                     });
                 };
-                let date = ftp_date(now_unix());
+                let date = ftp_date(self.now());
                 self.store
                     .store(target, &[], &date)
                     .map_err(|_| ERR_ACCESS_DENIED)?
@@ -407,7 +415,7 @@ impl Leaf {
         let Some(file) = conn.handles.get_mut(&handle) else {
             return vec![error_answer(request_op, handle, ERR_BAD_HANDLE)];
         };
-        match file.write_at(addr, &body[10..10 + requested], eof) {
+        match file.write_at(addr, &body[10..10 + requested], eof, self.now()) {
             Ok(_) => {
                 let mut out = Vec::with_capacity(12);
                 put16(&mut out, op_word(OP_WRITE, true, 12));
@@ -660,7 +668,7 @@ mod tests {
             volume: "LISP".into(),
             dir: base.clone(),
         }]));
-        let leaf = Leaf::new(store, Some("phylum".into()));
+        let leaf = Leaf::new(store, Some("phylum".into()), 0);
         let mut conn = Conn::default();
 
         let open_req = open_request_mode("<LISP>FILEBROWSER.LCOM", 0o100000 + 0o400 + 0o3000);
@@ -718,7 +726,7 @@ mod tests {
         std::fs::create_dir_all(&base).unwrap();
         std::fs::write(base.join("A.TXT"), b"abc").unwrap();
         let share = super::super::store::Share { server: "phylum".into(), volume: "LISP".into(), dir: base.clone() };
-        let leaf = Leaf::new(Arc::new(FileStore::new(vec![share])), Some("phylum".into()));
+        let leaf = Leaf::new(Arc::new(FileStore::new(vec![share])), Some("phylum".into()), 0);
         let (tx, sent) = std::sync::mpsc::channel();
         let (net, _) = super::super::start_pup_services(super::super::Output::Ethernet3(tx), 0, Default::default(), 0, 0, true, &std::collections::BTreeSet::new());
         let me = PupAddr { net: 0, host: 0o100, socket: 0o4321 };
@@ -753,7 +761,7 @@ mod tests {
             volume: "LISP".into(),
             dir: base.clone(),
         }]));
-        let leaf = Leaf::new(store, Some("phylum".into()));
+        let leaf = Leaf::new(store, Some("phylum".into()), 0);
         let mut conn = Conn::default();
         let output_mode = 0o40000 + 0o20000 + 0o4000 + 0o600 + 0o3000;
         let open_req = open_request_mode("<LISP>FILEBROWSER.LCOM", output_mode);
@@ -821,5 +829,11 @@ mod tests {
             l[512] as usize,
             "<LISP>Lyric>LIBRARY>FILEBROWSER.LCOM!1".len()
         );
+    }
+
+    #[test]
+    fn a_leaf_write_is_dated_by_the_server_s_clock() {
+        let leaf = Leaf::new(Arc::new(FileStore::new(Vec::new())), None, -28 * 365 * 86_400);
+        assert!((now_unix() - 28 * 365 * 86_400 - leaf.now()).abs() < 60);
     }
 }

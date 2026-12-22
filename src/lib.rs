@@ -713,7 +713,7 @@ fn start_pup_services(
             });
             let net2 = net.clone();
             bsp::listen(&net, h, 3, Arc::new(move |c| ftp.serve(c, &|l| net2.log(l))));
-            leaf::listen(&net, h, Arc::new(leaf::Leaf::new(store.clone(), server.clone())));
+            leaf::listen(&net, h, Arc::new(leaf::Leaf::new(store.clone(), server.clone(), clock_offset)));
             ftp::lookup_file(&net, h, store.clone(), server);
         }
     }

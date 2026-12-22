@@ -98,7 +98,7 @@ impl Service {
         w.word(5);
         let mut v = Writer::default();
         server.write(&mut v);
-        v.long((m.posted + crate::xns::filing::tree::XEROX_EPOCH) as u32);
+        v.long(self.postmark(m));
         old_item(&mut w, 0, &v.done());
         let mut v = Writer::default();
         for x in message_id(m.id) {

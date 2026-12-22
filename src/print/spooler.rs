@@ -13,6 +13,7 @@ use crate::prefix::{Db, Error};
 use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicI64, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use crate::xns::client::{printing, Endpoint};
 use crate::xns::idp::Addr;
@@ -332,6 +333,8 @@ pub struct Spooler {
     client: Mutex<Weak<Endpoint>>,
     /// Forwarding problems, for the server log (Executives show it).
     log: Mutex<Option<Logger>>,
+    /// How far the server's clock is from the host's, in seconds.
+    clock_offset: AtomicI64,
 }
 
 type Logger = Box<dyn Fn(&str) + Send + Sync>;
@@ -431,7 +434,7 @@ impl Spooler {
                 }
             }
         }
-        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None) });
+        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), clock_offset: AtomicI64::new(0) });
         // A document found in progress at restart is tried once more; one
         // found in progress again is aborted.
         let found: Vec<(i64, String, bool)> = {
@@ -841,6 +844,16 @@ impl Spooler {
         *self.log.lock().unwrap_or_else(|p| p.into_inner()) = Some(log);
     }
 
+    /// Set the server's clock against the host's (Clock Offset).
+    pub fn set_clock_offset(&self, seconds: i64) {
+        self.clock_offset.store(seconds, Relaxed);
+    }
+
+    /// The local time by the server's clock, for banner pages.
+    fn local_time(&self) -> crate::time::DateTime {
+        crate::time::DateTime::from_unix(crate::store::now_unix() + self.clock_offset.load(Relaxed) + crate::time::host_utc_offset())
+    }
+
     /// The printer's Target Print Service, if it is a Formatting Print
     /// Service.
     pub fn target(&self, printer: &str) -> Result<Option<Target>> {
@@ -1011,7 +1024,7 @@ impl Spooler {
             Err(e) => self.set_status(d.id, Status::Rejected, &e, 0),
             Ok(r) => {
                 let chosen = d.options.pages.map_or(0..r.pages.len(), |range| selected(range, r.pages.len()));
-                let when = crate::time::DateTime::from_unix(crate::store::now_unix() + crate::time::host_utc_offset());
+                let when = self.local_time();
                 let banner = match p.banner {
                     _ if d.sender == "Test Pattern" => None,
                     Banner::Suppressed => None,
