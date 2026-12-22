@@ -569,6 +569,21 @@ fn a_right_only_a_group_of_an_unknown_organization_could_give_is_indeterminate()
     assert_eq!(aborted(change_attributes(&s, 5, &sess, d, &[attr(CREATED_ON, long_value(1))])), (6, vec![0, 0]));
 }
 
+/// SDS IsMemberOfGroup: an entry that is another name of the user gives
+/// them its rights; an alias of somebody else gives none.
+#[test]
+fn an_access_list_naming_a_user_by_an_alias_gives_them_its_rights() {
+    use crate::volumes::rights;
+    let s = service_with_policy("alias", &[("JS:Dunnock:Xerox", rights::READ | rights::ADD), ("Boss:Dunnock:Xerox", rights::ALL)], 0);
+    for (alias, of) in [("JS", "John Smith"), ("Boss", "Ann Admin")] {
+        s.dir.db.create_alias(&Name::new(alias, "Dunnock", "Xerox"), &Name::new(of, "Dunnock", "Xerox")).unwrap();
+    }
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"New"))], b"n");
+    assert_eq!(aborted(change_attributes(&s, 5, &sess, d, &[attr(CREATED_ON, long_value(1))])), (6, vec![0, 0]));
+}
+
 #[test]
 fn a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded() {
     use crate::volumes::rights;
@@ -750,6 +765,33 @@ fn a_file_access_list_decides_and_one_without_takes_its_directorys_default() {
     write_sequence(&mut w, &[]);
     w.word(1).bytes(&sess);
     assert_eq!(aborted(s.call(5, 14, &w.done())), (6, vec![0, 0]), "its own list grants John read only");
+}
+
+/// SDS CheckXNSAccessRights: a folder with no default list gives its files
+/// its own access list. Drongo went on to the folder above, so files in a
+/// folder closed to others stayed open to them.
+#[test]
+fn a_folder_without_a_default_access_list_gives_its_files_its_own_list() {
+    use crate::volumes::rights;
+    let s = service_with_policy("folderacl", &[("*:Dunnock:Xerox", rights::ALL)], 0);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let directory = |parent: u32, name: &[u8], more: &[Attribute]| {
+        let mut w = Writer::default();
+        w.long(parent);
+        write_sequence(&mut w, &[&[attr(NAME, string_value(name)), attr(IS_DIRECTORY, bool_value(true))], more].concat());
+        w.word(0).bytes(&sess);
+        handle(s.call(5, 4, &w.done()))
+    };
+    let folder = directory(d, b"Closed", &[]);
+    let inner = directory(folder, b"Inner", &[]);
+    let f = store(&s, 5, &sess, inner, &[attr(NAME, string_value(b"Plans"))], b"p");
+    let own = |defaulted| access_list(&[("John Smith:Dunnock:Xerox", rights::READ), ("Ann Admin:Dunnock:Xerox", rights::ALL)], defaulted);
+    returned(change_attributes(&s, 5, &sess, folder, &[attr(ACCESS_LIST, own(false))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[ACCESS_LIST]), ACCESS_LIST), own(true));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, folder, &[DEFAULT_ACCESS_LIST]), DEFAULT_ACCESS_LIST), own(true));
+    // AccessError [accessRightsInsufficient].
+    assert_eq!(aborted(change_attributes(&s, 5, &sess, f, &[attr(TYPE, long_value(9))])), (6, vec![0, 0]));
 }
 
 /// Filing 4 gives an access entry's rights as one set word and sizes in

@@ -815,8 +815,10 @@ impl Service {
         self.tree().drawer(n).is_some_and(|(s, _)| s.volume.eq_ignore_ascii_case(crate::volumes::DESKTOPS))
     }
 
-    /// The default access list a directory gives what is made in it: its
-    /// own, else its parent's, up to the drawer's.
+    /// The access list a directory gives what is made in it: its default
+    /// list, else its own access list, else what its parent gives, up to
+    /// the drawer's (SDS CheckXNSAccessRights and GetExplicitAccessList,
+    /// Services 11.2 FileOpsCImpl 2).
     fn default_entries(&self, dir: &Node) -> attributes::Entries {
         let mut at = dir.clone();
         loop {
@@ -828,7 +830,7 @@ impl Service {
                 return vec![(["*".into(), "*".into(), "*".into()], DESKTOP_RIGHTS)];
             }
             if rel.as_os_str().is_empty() {
-                return self.explicit(&at, ACCESS_LIST).unwrap_or_else(|| self.drawer_entries(*share));
+                return self.drawer_entries(*share);
             }
             match self.tree().parent(&at) {
                 Some(p) => at = p,
@@ -840,6 +842,9 @@ impl Service {
     /// A file's access list: its own when given, else its parent's
     /// default (SDS CheckXNSAccessRights); whether it is defaulted.
     fn access_entries(&self, n: &Node) -> (attributes::Entries, bool) {
+            if let Some(e) = self.explicit(&at, ACCESS_LIST) {
+                return e;
+            }
         if let Some(e) = self.explicit(n, ACCESS_LIST) {
             return (e, false);
         }

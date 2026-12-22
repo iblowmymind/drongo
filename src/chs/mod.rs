@@ -977,9 +977,13 @@ impl Database {
         if named == all {
             return has;
         }
-        for (m, r) in entries.iter().filter(|(m, _)| !m.object.contains('*') && !covers(m, who)) {
-            match self.is_member(m, property::MEMBERS, property::MEMBERS, who) {
+        let who = self.complete(who);
+        for (m, r) in entries.iter().filter(|(m, _)| !m.object.contains('*') && !covers(m, &who)) {
+            match self.is_member(m, property::MEMBERS, property::MEMBERS, &who) {
                 Ok((true, _)) => has.rights |= r,
+                // An alias of the user: the answer names them (SDS
+                // IsMemberOfGroup, "is an alias of").
+                Ok((false, name)) | Err(Error::Property(_, name)) if name.same(&who) => has.rights |= r,
                 Ok((false, _)) | Err(Error::Property(..)) => {}
                 Err(Error::Argument(problem, _)) if problem != ArgumentProblem::NoSuchOrganization => {}
                 Err(_) => has.doubtful |= r,
