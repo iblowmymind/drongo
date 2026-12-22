@@ -1,105 +1,105 @@
 # function	copies	status	note
-_start	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	todo	
-TerminationSignalHandler	58adm	todo	
-__cg89_used	58adm	todo	
-main	58adm	todo	
-setDSwitch	58adm,sds12:58adm~	todo	
-CR_expand	58adm	todo	was read: 
-do_command	58adm	todo	
-fill_array	58adm	todo	
-flash_qm	58adm	match	(9ef9afe)
-get_58adm_permlist	58adm	todo	
-get_version	58adm	match	versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)
-get_asyncState	58adm	todo	
-init_mode_x	58adm	todo	
-initialize	58adm,sds12:58adm~	todo	
-list_all_commands	58adm	match	help listing (9ef9afe)
-list_selected_commands	58adm	match	"No such command available"
-SPACE_expand	58adm	match	(9ef9afe)
-split_up	58adm	todo	
-start_58adm	58adm,sds12:58adm~	todo	
-Cleanup_58adm	58adm	todo	
+_start	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	glue	C start-up
+TerminationSignalHandler	58adm	differs	SIGTERM or SIGHUP: logs the user off and says "Executive terminated."; Drongo's `run` logs the user off when the line hangs up and says nothing to a line that is gone
+__cg89_used	58adm	glue	Compiler's mark
+main	58adm	match	58adm by its letter: none shows the banner and checks its seal, -x runs the key loop, -q ends with "Executive disconnected.", -p tells the version, -s gives a shell. `run` has the loop: letters, blank completes, ? lists, ^C "Command Cancelled"; no shell in Drongo
+setDSwitch	58adm,sds12:58adm~	glue	Sets the terminal so that each key comes at once; Drongo's `key` reads the line's bytes
+CR_expand	58adm	match	RETURN runs the command if one fits or all shared letters are typed, else completes and flashes; `resolve` takes any unambiguous beginning of each word, as 11.2 does. After Start or Stop Services the state is read again, which `available` does for each line
+do_command	58adm	differs	Runs the script of the command's line through VCS and, for "a%Module%", enters that module's table with its prompt; in Drongo `command` calls the function and `context` is set by the service's name
+fill_array	58adm	differs	Reads the lines `grep` found in the command table into memory, leaving out CallCmd; Drongo filters its tables in `available`
+flash_qm	58adm	differs	"?" shown and taken back three times, no key taken meanwhile; `flash` shows it four times and any key ends it, as 11.2
+get_58adm_permlist	58adm	differs	Finds the version line "# !!P_LIST:" in the permission list 58adm's seal names; Drongo has no permission lists and shows its own version
+get_version	58adm	differs	The release out of the permission list's "#rel=", as major.minor for the banner; Drongo shows its own version
+get_asyncState	58adm	match	Whether services are started: the command table's "daemon_file" exists. `when` of a command and `contexts` ask the server itself
+init_mode_x	58adm	match	State, prompt and command tables for -x, the prompt shown at once, "no valid command table" without one; `prompt` and `context` in Drongo, whose tables are always there
+initialize	58adm,sds12:58adm~	glue	Paths of the temporary file, work folder and message files from the environment
+list_all_commands	58adm	match	"?" on an empty line: every first word once, in order, a comma and blank between, those marked "!" left out: `help` with `help_line`
+list_selected_commands	58adm	match	"?" after some letters: the commands that begin so, one a line, "No such command available" for none; `help` lists what fits and says 11.2's "No such command is available"
+SPACE_expand	58adm	match	A blank completes to the letters all fitting commands share and flashes when that adds nothing: `completion`
+split_up	58adm	differs	Splits a table's line at tab and last ";" into the words, the script and the next table; Drongo's `Command` has words and function as fields
+start_58adm	58adm,sds12:58adm~	differs	The banner: "*** XNS Services On Unix *** (Executive)", version, two copyrights, "Server Name:"; Drongo's Executive keeps the Services terminal's opening (COVERAGE.md)
+Cleanup_58adm	58adm	match	At the end: runs 58del on user name, password and default domain and organization, takes the registration back. Drongo's user and defaults are fields of the `Session` that ends
 CharTranslation_Iso_To_Xerox	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO	differs	The same code as in fsadm5: Typed ISO letters become Xerox codes by the table iso_xerox.tbl; Drongo does not turn them yet (GAPS.md, accented letters)
 CharTranslation_Xerox_To_Iso	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO	differs	The same code as in fsadm5: Xerox codes become ISO letters for the terminal by xerox_iso.tbl; Drongo does not turn them yet (GAPS.md, accented letters)
-XNSMatch	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO,setty~,sds12:58adm~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~	todo	
-fprofile	58adm,rprofile~	todo	
-edit_value	58adm,rprofile	todo	
-make_valid_w_APROG	58adm,rprofile,sds12:58adm~,sds12:rprofile~	todo	
+XNSMatch	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,XCToISO,setty~,sds12:58adm~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~	match	In 58adm, the same as in fsadm5: "*" any run, "#" one character, "'" the next as it is, letter case aside; `Pattern` reads the same marks
+fprofile	58adm,rprofile~	differs	Reads, writes and deletes entries of .Profile and .StableData by section and name, through a copy in tmp; Drongo keeps settings in config.db
+edit_value	58adm,rprofile	differs	Trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo (in 58adm, rprofile)
+make_valid_w_APROG	58adm,rprofile,sds12:58adm~,sds12:rprofile~	differs	As make_valid, for a file whose application is named by the caller; the seal of SDS's own program files, Drongo has none
 get_tty	58adm,58get,58set,58del,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,setty	glue	buffers, printing and prompts in C
-termset	58adm,58get~,58set~,58del~,GetChoiceSH~,GetYesNoSH~,GetNSNameSH~,GetTextSH~,GetDecimalSH~,sread~,sds12:58adm~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-trace_open	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-trace_close	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-trace_argv	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-copy_file	58adm,rprofile	match	Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)
-make_n_veri	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-put_n_veri	58adm,rprofile,fixval,sds12:58adm~,sds12:rprofile~,sds12:fixval~	todo	
-check_valid	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-get_mtime	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-set_mtime	58adm,rprofile,fixval	todo	
-get_cksum	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-is_exe	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-modify_filename	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-replace_relatives	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-expand_filename	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-check_exist	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-replace_relatives#2	58adm,rprofile,fixval,VCSU,VCSR,VCSV	todo	
-get_entry	58adm,fixval	todo	
-edit_value#2	58adm	todo	
-get_o_veri	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-gethome	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
+termset	58adm,58get~,58set~,58del~,GetChoiceSH~,GetYesNoSH~,GetNSNameSH~,GetTextSH~,GetDecimalSH~,sread~,sds12:58adm~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	In 58adm, the same as in p10.v5: buffers, printing and prompts in C
+trace_open	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Opens the trace of the seal checks if the trace file is there; Drongo has the server log
+trace_close	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	Closes the trace of the seal checks; Drongo has the server log
+trace_argv	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	Writes a program's arguments to the trace of the seal checks; Drongo has the server log
+copy_file	58adm,rprofile	differs	Copies a profile byte by byte into its working copy, a line end put to a last line without one; Drongo's settings are rows in config.db
+make_n_veri	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	Makes the 64-byte seal "#VCS/application/type/..." from path, checksum, change time and host ID; the seal of SDS's own program files, Drongo has none
+put_n_veri	58adm,rprofile,fixval,sds12:58adm~,sds12:rprofile~,sds12:fixval~	differs	Writes the 64-byte seal at the end of the file and sets its change time back; the seal of SDS's own program files, Drongo has none
+check_valid	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Compares a file's seal with one newly made; a moved, changed or copied file fails; the seal of SDS's own program files, Drongo has none
+get_mtime	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	A file's change time for the seal, -1 if there is no file; the seal of SDS's own program files, Drongo has none
+set_mtime	58adm,rprofile,fixval	differs	Sets a file's change time back after sealing it; the seal of SDS's own program files, Drongo has none
+get_cksum	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	Checksum of a file up to its seal, byte by byte times 65537 modulo 65357, comments of scripts left out; the seal of SDS's own program files, Drongo has none
+is_exe	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	Whether a file is a program, a shell script or neither, by its first bytes, for the checksum; the seal of SDS's own program files, Drongo has none
+modify_filename	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Puts a second name in the first one's folder and cleans the path; the seal of SDS's own program files, Drongo has none
+replace_relatives	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	Takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none
+expand_filename	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	A program's full path by PATH, as the shell finds it; the seal of SDS's own program files, Drongo has none
+check_exist	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	Whether a full path is a file and not a folder; the seal of SDS's own program files, Drongo has none
+replace_relatives#2	58adm,rprofile,fixval,VCSU,VCSR,VCSV	differs	The second one of the name, which also takes a path that starts in the current folder: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none
+get_entry	58adm,fixval	differs	Finds "name:" under "[section]" in a profile file; no text profiles in Drongo
+edit_value#2	58adm	differs	The second one of the name, linked with the profile reader: trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo
+get_o_veri	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Finds the last 64-byte "#VCS/" seal of the named application at a file's end; the seal of SDS's own program files, Drongo has none
+gethome	58adm,rprofile,fixval,VCSU,VCSR,VCSV,sds12:58adm~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	The host ID the driver knows (xr_host), which ties a seal to the machine; the seal of SDS's own program files, Drongo has none
 get_home_address	58adm,rprofile,fixval,VCSU,VCSR,VCSV	match	The same code as in fsadm5: Asks the driver for one of its variables, the buffer grown to fit; `here`
-vcs	58adm	todo	
-vcsr	58adm	todo	
-vcsu	58adm	todo	
-vcsv	58adm	todo	
+vcs	58adm	differs	Runs an SDS program through VCS, signals held meanwhile, its exit code told apart from VCS's own; Drongo's commands are in the program itself
+vcsr	58adm	differs	Runs VCSR to register the application and keeps the handle it gives in VCS_HANDLE; no such registering in Drongo
+vcsu	58adm	differs	Runs VCSU to take the application's registration back when it ends; no such registering in Drongo
+vcsv	58adm	differs	Runs VCSV on a file and checks the hashed key it leaves, a time in minutes in it; no such checking in Drongo
 openmsgfile	58adm,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,CatPrints,ShowTime	glue	C, UNIX or error test helper with no behaviour of its own
 _fini	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _init	58adm,58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,aread,Convert,XCToISO,CatPrints,ShowTime,setty	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-__cg89_used@58get	58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,Convert,XCToISO,CatPrints,ShowTime,setty	todo	
-ignore_case_strncmp	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	todo	
-password_filter	58get,58set,58del	todo	
-xns_set	58get,58set,58del	todo	
-bs5800_set	58get,58set,58del	todo	
-xns_get	58get,58set,58del	todo	
-bs5800_get	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	todo	
-xns_del	58get,58set,58del	todo	
-bs5800_del	58get,58set,58del	todo	
-main@58get	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	todo	
+__cg89_used@58get	58get,58set,58del,rprofile,fixval,VCSU,VCSR,VCSV,vcs_cleanup,GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sread,Convert,XCToISO,CatPrints,ShowTime,setty	glue	Compiler's mark in the value programs
+ignore_case_strncmp	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	glue	58get's own strncasecmp
+password_filter	58get,58set,58del	match	58get without names lists every variable, a word after "password ==> " as stars; Drongo shows no password anywhere, `Echo` has stars while one is typed
+xns_set	58get,58set,58del	differs	xnsset NAME VALUE ...: values kept in the XNS driver for the whole machine, where the scripts find user and defaults; Drongo keeps them in the `Session`
+bs5800_set	58get,58set,58del	differs	58set NAME VALUE ...: the same under the terminal's name, so each terminal has its own; one `Session` for each terminal in Drongo
+xns_get	58get,58set,58del	differs	xnsget: named values, or all with "NAME ==> VALUE", "has not been set." for none; scripts read them, Drongo's commands ask `user` of the `Session`
+bs5800_get	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	differs	58get: this terminal's named values or all of them; Drongo's commands ask `user` of the `Session`
+xns_del	58get,58set,58del	differs	xnsdel: values deleted, "has not been set." for one that is not there; Logoff sets `Logon::Off` in Drongo
+bs5800_del	58get,58set,58del	differs	58del: this terminal's values deleted; Logoff sets `Logon::Off` in Drongo
+main@58get	58get,58set,58del,sds12:58get~,sds12:58set~,sds12:58del~	glue	Does what its own file name says: xnsset, xnsget, xnsdel, 58set, 58get or 58del
 cour_addr_req	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_bdt_finish	58get,58set,58del,setty~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_bdt_fork	58get,58set,58del,setty~,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_fork	58get,58set,58del,setty~,sds12:58get~,sds12:58set~,sds12:58del~	glue	Courier library: a child for a bulk transfer
 cour_begin_passthru	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_begin_passthru_when_idle	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_client_request	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_close_conn	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_del_value	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_end_passthru	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_enter_service	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_enter_service	58get,58set,58del,setty	glue	Courier library: takes the connection the daemon hands over
 cour_establish_conn	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_establish_service	58get,58set,58del,setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_service	58get,58set,58del,setty	glue	In 58get, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_get_ret	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_get_value	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_handoff_fork	58get,58set,58del,setty~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_handoff_fork	58get,58set,58del,setty~	glue	Courier library: hands a connection to a child
 cour_special_handoff_fork	58get,58set,58del,setty~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_iestablish_service	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	
+cour_iestablish_service	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	In 58get, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_open_fd	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_poll_service	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_quit_service	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_raise_system_error	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_register_helper	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_register_helper	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	In 58get, the same as in p3.v3: Tells the Courier driver of a helper process
 cour_rem_addr_req	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_reset_uid	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_retrieve_item	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_send_call	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_call_get_ret	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	In 58get, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_send_call_get_ret	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	In 58get, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_send_noproc_return	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_send_return	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_server_countdown	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_server_countdown	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	In 58get, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_set_value	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_timer	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_unblock_stream	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	Clears an error on a UNIX stream
 open_til_equal	58get,58set,58del,setty,sds12:58get~,sds12:58set~,sds12:58del~	glue	XNS Courier library over the SunOS SPP driver
-read_msg	58get,58set,58del	todo	
+read_msg	58get,58set,58del	glue	58get's reading of one message from the driver, 1024 bytes at most
 write_msg	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver
 RejectErrorToString	58get,58set,58del,setty	glue	buffers, printing and prompts in C
 cour_raise	58get,58set,58del,setty	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
@@ -120,197 +120,197 @@ internalize_long_enumeration	58get,58set,58del,setty	todo
 clear_SequenceOfUnspecified	58get,58set,58del,setty	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_SequenceOfUnspecified	58get,58set,58del,setty	glue	Courier run-time: one basic value, the standard representation
 internalize_SequenceOfUnspecified	58get,58set,58del,setty	glue	Courier run-time: one basic value, the standard representation
-main@rprofile	rprofile,sds12:rprofile~	todo	
-main@fixval	fixval	todo	
-Clean	fixval,sds12:fixval~	todo	
-EndSession	fixval,sds12:fixval~	todo	
-Get_custom_name	fixval	todo	
-Link_Contexts	fixval	todo	
-get_and_check_permfile_veri	fixval,sds12:fixval	todo	
-check_plist_of_permfile	fixval	todo	
-Look	fixval,sds12:fixval~	todo	
-Make_Valid	fixval,sds12:fixval~	todo	
-Push	fixval,sds12:fixval~	todo	
-Substitute	fixval,sds12:fixval~	todo	
-get_aprogdir	fixval,VCSU,VCSR,VCSV	todo	
-get_files	fixval	todo	
-get_init_scripts	fixval	todo	
-get_tabsdir	fixval	todo	
-get_aprogname	fixval,VCSU,VCSR,VCSV	todo	
-edit_value@fixval	fixval	todo	
-main@VCSU	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-Do_Exec	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-Do_Link	VCSU,VCSR,VCSV	todo	
-Do_Register	VCSU,VCSR,VCSV	todo	
-Do_Unregister	VCSU,VCSR,VCSV	todo	
-Do_Validation_Check	VCSU,VCSR,VCSV	todo	
-Can_Be_Used	VCSU,VCSR,VCSV	todo	
-Check_Ex_Tim	VCSU,VCSR,VCSV,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-End_Session	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-Get_VCS_Handle	VCSU,VCSR,VCSV	todo	
-Get_Free_Entry	VCSU,VCSR,VCSV	todo	
-Get_Name_And_Path	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-Get_Number_Of_PermFiles	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-Get_PermFile_Info	VCSU,VCSR,VCSV	todo	
-Get_PermList	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-Is_Entry	VCSU,VCSR,VCSV	todo	
-Make_Creds	VCSU,VCSR,VCSV	todo	
-Make_PET	VCSU,VCSR,VCSV	todo	
-Update_CallChain	VCSU,VCSR,VCSV	todo	
-Write_Hashed_Key	VCSU,VCSR,VCSV	todo	
-get_and_check_permfile_veri@VCSU	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-check_plist_of_permfile@VCSU	VCSU,VCSR,VCSV	todo	
-_check_key	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	todo	
-main@vcs_cleanup	vcs_cleanup	todo	
-Destroy_PET	vcs_cleanup	todo	
-Destroy_PIT	vcs_cleanup	todo	
-Get_PIT	vcs_cleanup	todo	
-Kill_Processes	vcs_cleanup	todo	
-isNumber	GetChoiceSH,GetTextSH~	todo	
-set_TextInput_msg_path	GetChoiceSH,GetYesNoSH~,GetNSNameSH~,GetTextSH~,GetDecimalSH~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-main@GetChoiceSH	GetChoiceSH	todo	
+main@rprofile	rprofile,sds12:rprofile~	differs	rprofile: reads (R, r), writes (W, w), clears (c, s, E) entries of .StableData and .Profile for scripts; Drongo keeps settings in config.db
+main@fixval	fixval	differs	fixval: puts a new seal on a permission list, on every program, table and script it names, and with -l links the contexts; Drongo has no seals
+Clean	fixval,sds12:fixval~	differs	fixval frees its list of seals; Drongo has no permission lists
+EndSession	fixval,sds12:fixval~	differs	fixval frees its list of seals and ends; Drongo has no permission lists
+Get_custom_name	fixval	differs	fixval finds a file in /tmp whose name has the given text in it, the list a customer's changes are in; Drongo has no permission lists
+Link_Contexts	fixval	differs	fixval checks the seals of a command folder's tables and joins them; Drongo's commands are in the program
+get_and_check_permfile_veri	fixval,sds12:fixval	differs	Checks a permission list's own seal and gives it back; Drongo has no permission lists (in fixval, fixval)
+check_plist_of_permfile	fixval	differs	Reads the application's name from "# !!P_LIST:" of a permission list; Drongo has no permission lists (in fixval)
+Look	fixval,sds12:fixval~	differs	fixval looks for a permission list in its list by name; Drongo has no permission lists
+Make_Valid	fixval,sds12:fixval~	differs	fixval's way to put a new seal into a file: old one read, new one made and written (-1 to -3 for which step failed); the seal of SDS's own program files, Drongo has none
+Push	fixval,sds12:fixval~	differs	fixval remembers a permission list with its seal; Drongo has no permission lists
+Substitute	fixval,sds12:fixval~	differs	fixval puts a profile's value in place of %name% in a line; no text profiles in Drongo
+get_aprogdir	fixval,VCSU,VCSR,VCSV	differs	The "aprogdir" line of a permission list, the application's folder; Drongo has no permission lists
+get_files	fixval	differs	The next file line of a permission list with its mode and owner; Drongo has no permission lists
+get_init_scripts	fixval	differs	The next start script a permission list names; Drongo has no permission lists
+get_tabsdir	fixval	differs	The "tabsdir" line of a permission list, where the command tables are; Drongo has no permission lists
+get_aprogname	fixval,VCSU,VCSR,VCSV	differs	The "aprogname" line of a permission list, the application's name; Drongo has no permission lists
+edit_value@fixval	fixval	differs	Trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo (in fixval)
+main@VCSU	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	One program under four names: registers, runs, unregisters or checks, by the name it is called by; Drongo has no permission lists
+Do_Exec	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	VCS: finds the caller's registration, checks that the program may be used and runs it; the seal of SDS's own program files, Drongo has none
+Do_Link	VCSU,VCSR,VCSV	differs	VCS without arguments: links itself as VCSR, VCSU and VCSV beside it; Drongo is one program
+Do_Register	VCSU,VCSR,VCSV	differs	VCSR: finds the application's permission list, checks its seal and end date, and enters it in the shared table of 50; Drongo has no permission lists
+Do_Unregister	VCSU,VCSR,VCSV	differs	VCSU: takes the caller's entry out of the shared table and removes its permission table; Drongo has no permission lists
+Do_Validation_Check	VCSU,VCSR,VCSV	differs	VCSV: checks the file named in VCS_FILE for the registered application and leaves a hashed key; Drongo has no permission lists
+Can_Be_Used	VCSU,VCSR,VCSV	differs	Whether a program's seal fits its application, or a permission list still in date that names it; Drongo has no permission lists
+Check_Ex_Tim	VCSU,VCSR,VCSV,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	The end date of a permission list: "FREE" never ends, "--" is refused, else a UNIX time; nothing in Drongo runs out
+End_Session	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Ends VCS with its code, 1000 taken off a program's own; the seal of SDS's own program files, Drongo has none
+Get_VCS_Handle	VCSU,VCSR,VCSV	differs	The caller's place in the shared table, by VCS_HANDLE and its line of process numbers; Drongo has no permission lists
+Get_Free_Entry	VCSU,VCSR,VCSV	differs	The first free of the 50 places in the shared table, -1 when full; Drongo has no permission lists
+Get_Name_And_Path	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Splits a program's full path into folder and name for VCS; Drongo is one program
+Get_Number_Of_PermFiles	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Counts the files of a permission folder whose name ends in a dot and one letter; Drongo has no permission lists
+Get_PermFile_Info	VCSU,VCSR,VCSV	differs	Reads P_LIST_, EX_TIM_, PF_REL_, SW_REL_ and P_NAME_ of a permission list; Drongo has no permission lists
+Get_PermList	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Finds the permission list of an application in /etc/perms and checks it; Drongo has no permission lists
+Is_Entry	VCSU,VCSR,VCSV	differs	Whether a process is among the 50 places of the shared table; Drongo has no permission lists
+Make_Creds	VCSU,VCSR,VCSV	differs	The hashed key of an application for this minute, from its seal; the seal of SDS's own program files, Drongo has none
+Make_PET	VCSU,VCSR,VCSV	differs	Puts the data of all permission lists of a folder into shared memory; Drongo has no permission lists
+Update_CallChain	VCSU,VCSR,VCSV	differs	Adds a process to the line of callers of a registration or cuts the line there; Drongo has no permission lists
+Write_Hashed_Key	VCSU,VCSR,VCSV	differs	Leaves the hashed key of a checked file for this minute in a file named after the caller; the seal of SDS's own program files, Drongo has none
+get_and_check_permfile_veri@VCSU	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Checks a permission list's own seal and gives it back; Drongo has no permission lists (in VCSU, VCSR, VCSV)
+check_plist_of_permfile@VCSU	VCSU,VCSR,VCSV	differs	Reads the application's name from "# !!P_LIST:" of a permission list; Drongo has no permission lists (in VCSU, VCSR, VCSV)
+_check_key	VCSU,VCSR,VCSV,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~	differs	Ends with 0, a check of the key taken out
+main@vcs_cleanup	vcs_cleanup	differs	Goes through the 50 shared entries, stops what a dead owner left running and frees its table; nothing shared is left behind by Drongo
+Destroy_PET	vcs_cleanup	differs	vcs_cleanup removes one registration's permission table; Drongo leaves no shared memory behind
+Destroy_PIT	vcs_cleanup	differs	vcs_cleanup removes the shared table itself; Drongo leaves no shared memory behind
+Get_PIT	vcs_cleanup	differs	vcs_cleanup finds the shared table, "A PIT does not exist." when there is none; Drongo leaves no shared memory behind
+Kill_Processes	vcs_cleanup	differs	vcs_cleanup kills what is left of a dead registration's line of processes; Drongo's connections are threads of one process
+isNumber	GetChoiceSH,GetTextSH~	glue	All digits
+set_TextInput_msg_path	GetChoiceSH,GetYesNoSH~,GetNSNameSH~,GetTextSH~,GetDecimalSH~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	Path of the message file by language
+main@GetChoiceSH	GetChoiceSH	glue	Reads the script's arguments for GetChoice, prints the number chosen, exit code 0 to 3
 GetChoice	GetChoiceSH,sds12:GetChoiceSH~	match	The same code as in fsadm5: The list, then "Enter choice number:" with a default typed in, a number from 1 to the last; a list with nothing in it is an error, 2: `choose_default`
 GetDecimal	GetChoiceSH,GetDecimalSH	match	The same code as in fsadm5: Digits and, below zero, a minus; the first key replaces the default, out of range is told and asked again, nothing typed refused unless allowed: `ask_number` and `ask_optional_number`
 make01YN	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	match	The same code as in fsadm5: The letter offered for a default: none, N or Y; `confirm_default` types Y or N in
-makeYN01	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+makeYN01	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: Y is 1, N is 0, nothing -1, any other letter 2; `yes_or_no` reads the first letter the same way
 isYNdefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	match	The same code as in fsadm5: A default is none, 0 or 1, else the question fails (1); Rust's `bool` has no other value
 isValidChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	The same code as in fsadm5: Whether a key may be typed: one of a given set, or any from blank to "~"; `Keys::takes` holds the sets
-DelChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+DelChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: Backspace, blank, backspace, nothing at the start of the line: `edit`
 MesMore	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	differs	The same code as in fsadm5: Puts "(more)" from the message file; Drongo pages a listing as the 11.2 terminal does
-MesParReq	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesSiChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesMustSp	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesEntCom	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesMinLen	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesMaxLen	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesDecRan	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesInvCho	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesOutRan	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-MesStrLong	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-nop	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-ErrorInd	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~	todo	
-reverse	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-itoa	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+MesParReq	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: "Parameter required", the question then put again; Drongo has 11.2's spelling, `REQUIRED`
+MesSiChar	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	In GetChoiceSH, the same as in fsadm5: "Type single character", for a second letter at a yes or no question; Drongo reads the first letter, as 11.2 does
+MesMustSp	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: "Must specify name, domain and organization": `ask_name` says it for the same fault
+MesEntCom	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	In GetChoiceSH, the same as in fsadm5: "Enter complete name", for a part left out that has no default; `ask_name` has a default for each and says "Must specify name, domain and organization" otherwise
+MesMinLen	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: "Minimum number of characters is" and the number; `TOO_SHORT` is 11.2's same line for 1
+MesMaxLen	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	In GetChoiceSH, the same as in fsadm5: "Maximum number of characters is" and the number; `ask_name` says which part is too long, as 11.2 does
+MesDecRan	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: "Enter a number between a and b"; `choose` says it for a list, and `ask_number` 11.2's "Number out of range"
+MesInvCho	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: "Invalid choices", said by `parse_choices` for what is no number
+MesOutRan	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: "Number out of range", said by `parse_choices` and `ask_number`
+MesStrLong	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	In GetChoiceSH, the same as in fsadm5: "The translated string is too long": accents typed in ISO grow on the way to Xerox codes; Drongo does not turn them yet (GAPS.md)
+nop	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	In GetChoiceSH, the same as in fsadm5: C, UNIX or error test helper with no behaviour of its own
+ErrorInd	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~	match	In GetChoiceSH, the same as in fsadm5: A "?" shown and taken off again three times; `edit` shows it once, as 11.2 does
+reverse	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	In GetChoiceSH, the same as in fsadm5: C, UNIX or error test helper with no behaviour of its own
+itoa	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	In GetChoiceSH, the same as in fsadm5: C, UNIX or error test helper with no behaviour of its own
 getLength	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	glue	C, UNIX or error test helper with no behaviour of its own
-displayChoices	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+displayChoices	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: The title, then each choice with its number in four columns and at most 55 letters, "(more)" after each 23; `choice_list` keeps 11.2's five columns and cuts nothing
 MoreText	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	differs	The same code as in fsadm5: Waits for a key after "(more)", CTRL-C stopping the list; a list of choices in Drongo comes whole
 TranslatePrompt	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH	differs	The same code as in fsadm5: Puts four prompts in the server's language from the message file; Drongo speaks English only
-examDefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+examDefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	In GetChoiceSH, the same as in fsadm5: Writes a default selection as "1-3, 5"; no question of Drongo's offers several choices at once
 removeBlanks	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~	match	The same code as in fsadm5: Takes the blanks out of a typed selection; `parse_choices` passes over them
 isEmpty	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty	match	The same code as in fsadm5: Whether a selection has only blanks and commas; `parse_choices` gives none for it
-isNSNdefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-is3PartName	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-isDefFields	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-mkStr	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
+isNSNdefault	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: A name offered as default: up to three parts of 40, 20 and 20 letters, none of them empty; Drongo offers only names it has read from the Clearinghouse
+is3PartName	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	fixed	In GetChoiceSH, the same as in fsadm5: A typed name has up to three parts of 40, 20 and 20 letters, a fourth is refused. Drongo's `parse` dropped the fourth and took the rest (test a_name_that_cannot_be_is_told_why_and_a_new_one_has_no_special_characters)
+isDefFields	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	In GetChoiceSH, the same as in fsadm5: A default read from its end: organization, then domain, then name; Drongo's defaults are the server's own domain and organization
+mkStr	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	In GetChoiceSH, the same as in fsadm5: C, UNIX or error test helper with no behaviour of its own
 isFullQual	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	The same code as in fsadm5: Empty parts are taken from the defaults, and whether all three are there then: `parse` and the last check in `ask_name`
-TIisprint	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-main@GetYesNoSH	GetYesNoSH	todo	
-GetYesNo	GetYesNoSH,sds12:GetYesNoSH~	todo	
-main@GetNSNameSH	GetNSNameSH	todo	
+TIisprint	GetChoiceSH,GetYesNoSH,GetNSNameSH,GetTextSH,GetDecimalSH,setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	match	In GetChoiceSH, the same as in fsadm5: Blank to ~ and A1 to FF may be typed (read from the machine code, the decompiler has it wrong); `Keys::Any` takes every key that is no control key
+main@GetYesNoSH	GetYesNoSH	glue	Reads the script's arguments for GetYesNo, prints y or n
+GetYesNo	GetYesNoSH,sds12:GetYesNoSH~	match	In GetYesNoSH, the same as in fsadm5: "(Y/N):" with a default typed in, one letter, RETURN needed unless told otherwise, nothing typed refused; `yes_or_no` always wants RETURN
+main@GetNSNameSH	GetNSNameSH	glue	Reads the script's arguments for GetNSName, prints the name
 GetNSName	GetNSNameSH,sds12:GetNSNameSH~	todo	
 GetText	GetNSNameSH,GetTextSH~	match	The same code as in fsadm5: A text of a least and most length, a password as stars, the first key replacing the default; `edit` does, with `ask_needed` for the least length
-main@GetTextSH	GetTextSH	todo	
-isNumber@GetDecimalSH	GetDecimalSH,sds12:GetDecimalSH~	todo	
-main@GetDecimalSH	GetDecimalSH	todo	
-main@sread	sread	todo	
-print_usage	sread,sds12:sread~	todo	
-Catch_alarm	aread	todo	
-__cg89_used@aread	aread	todo	
-main@aread	aread	todo	
-main@Convert	Convert	todo	
-main@XCToISO	XCToISO,sds12:XCToISO~	todo	
-main@CatPrints	CatPrints	todo	
-main@ShowTime	ShowTime	todo	
+main@GetTextSH	GetTextSH	glue	Reads -m, -M, -a, -d and -p for GetText, prints the text
+isNumber@GetDecimalSH	GetDecimalSH,sds12:GetDecimalSH~	glue	All digits, a minus allowed at the front
+main@GetDecimalSH	GetDecimalSH	glue	Reads least, most, default and prompt for GetDecimal, prints the number
+main@sread	sread	differs	sread: reads a line for a script, letters, digits and blanks only, with a default typed in, one key (-o) or words set one blank apart (-m); `edit` with `Keys` does the asking in Drongo
+print_usage	sread,sds12:sread~	glue	sread's description of itself
+Catch_alarm	aread	differs	aread's time is up: says so and gives the default; Drongo has no question that answers itself
+__cg89_used@aread	aread	glue	Compiler's mark in aread
+main@aread	aread	differs	aread: a line of 3 letters, or a default after some seconds without one; Drongo has no question that answers itself
+main@Convert	Convert	match	Convert: a hexadecimal number as decimal in groups of three from the right, "0-" before a number of three digits. `number` writes 0-105 the same, and 0-035 for a shorter one, as the Services do
+main@XCToISO	XCToISO,sds12:XCToISO~	differs	XCToISO: turns a name's Xerox codes to ISO for a script; accented letters are not turned yet in Drongo (GAPS.md)
+main@CatPrints	CatPrints	glue	CatPrints: prints message N of set M for a script
+main@ShowTime	ShowTime	match	ShowTime: now as day, time and zone, which the Show Time script prints; `date` writes 11.2's form
 ConvertTime	ShowTime	match	The same code as in fsadm5: A UNIX time as local fields; `from_unix` with `host_utc_offset`
 ComputeGMTOffset	ShowTime	differs	The same code as in fsadm5: Takes the hours and minutes of local time and GMT apart, which gives 23 hours for a zone one hour off just around midnight; `show_time` uses the real offset
 XNSFormatTime	ShowTime	match	The same code as in fsadm5: "05-Dec-84 13:23:11", with the zone's offset or the time alone when asked; `date` writes 11.2's day without the zero
-encrypt_passwd	setty	todo	
-lrot28	setty	todo	
-des_encrypt	setty	todo	
-packbtol	setty	todo	
-sprdltob	setty	todo	
-main@setty	setty	todo	
-setquit	setty	todo	
-quithandler	setty	todo	
-intrhandler	setty	todo	
-DoCommands	setty	todo	
-finicmd	setty	todo	
-GetNewCommands	setty	todo	
-GetConfirm	setty	todo	
-SetConfirm	setty	todo	
-GetLogin	setty	todo	
-loadcmdtbl	setty	todo	
-GetEnabled	setty	todo	
-SetState	setty	todo	
-ResetState	setty	todo	
-LastSpecial	setty	todo	
-FreeTI	setty	todo	
-TrimPrompt	setty	todo	
-CommandInput	setty	todo	
-rchandler	setty	todo	
-RaiseSignal	setty	todo	
-FreeResult	setty	todo	
-FreeResultsBlock	setty	todo	
-FreeResults	setty	todo	
-FreeItem	setty	todo	
-FreeItemsBlock	setty	todo	
-FreeItems	setty	todo	
-AdjustItems	setty	todo	
-strrpl	setty	todo	
-alrmhandler	setty	todo	
-msghandler	setty	todo	
-outmsgbuf	setty	todo	
-TransXrxIso_String	setty	todo	
-TransIsoXrx_C_String	setty	todo	
-TransIsoXrx_K_String	setty	todo	
-TransIsoXrx_String	setty	todo	
-TransXrxIso_Strings	setty	todo	
-TransIsoXrx_Strings	setty	todo	
-TransXrxIso_XName	setty	todo	
-TransIsoXrx_K_XName	setty	todo	
-TransIsoXrx_XName	setty	todo	
-TransXrxIso_XNames	setty	todo	
-TransIsoXrx_XNames	setty	todo	
-TransXrxIso_Items	setty	todo	
-TransIsoXrx_Result	setty	todo	
-TransIsoXrx_Results	setty	todo	
-DisplayVersion	setty	todo	
-NameLookup	setty	todo	
-MakeSimpleCredsAndVerifier	setty	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-hashpass	setty	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-AuthCredCheck	setty	todo	
-GetDistinguishName	setty	todo	
-CHGetMembers	setty	todo	
-NSDeviceConnect	setty	todo	
-NSDeviceCreate	setty	todo	
-NSDeviceRegisterService	setty	todo	
-NSDeviceGetCommands	setty	todo	
-NSDeviceDestroy	setty	todo	
-NSDeviceExecuteCommand	setty	todo	
-NSDeviceReturnSpecialResult	setty	todo	
-NSDeviceSpecialItemChanged	setty	todo	
-NSDeviceReturnResults	setty	todo	
-NSDeviceGetVisibilities	setty	todo	
-NSDeviceVerify	setty	todo	
-NSDeviceCancelCommand	setty	todo	
-SetRC	setty	todo	
-getlocalxnsaddr	setty	todo	
-appendquitcmd	setty	todo	
-appendquitvcmd	setty	todo	
-NSDevice2_Connect	setty	todo	
-NSDevice2_Create	setty	todo	
-NSDevice2_RegisterService	setty	todo	
-NSDevice2_GetCommands	setty	todo	
-NSDevice2_Destroy	setty	todo	
-NSDevice2_ExecuteCommand	setty	todo	
-NSDevice2_ReturnSpecialResult	setty	todo	
-NSDevice2_SpecialItemChanged	setty	todo	
-NSDevice2_ReturnResults	setty	todo	
-NSDevice2_GetVisibilities	setty	todo	
-NSDevice2_Verify	setty	todo	
-NSDevice2_SendMessage	setty	todo	
-NSDevice2_CancelCommand	setty	todo	
-NSDevice2_SendTextMessage	setty	todo	
+encrypt_passwd	setty	differs	setty's password for Create: a STRING filled to blocks, CBCC under the key GlobalView uses (its schedule recomputed and equal); `password` in salient.rs chains otherwise and so refuses more than 14 characters, passed to Network services, on claude/project-thread-rp95y2
+lrot28	setty	glue	DES key schedule: a turn of 28 bits, for the message key of hashpass's neighbour; a library's arithmetic
+des_encrypt	setty	match	One DES block, under setty's own ready made key schedule; `ecb_encrypt` in chs/crypto.rs is the same cipher
+packbtol	setty	glue	Four bytes as a number, on a machine that holds them so already
+sprdltob	setty	glue	A number as four bytes, high first
+main@setty	setty	match	Connects, asks a nameless server its name, logs on, takes the only service or asks which, then takes commands until Quit; the calls come in the order GlobalView makes them, which `serve` in salient.rs answers, on claude/project-thread-rp95y2
+setquit	setty	differs	The word for leaving, from a file or "Quit"; Drongo's Executive has 11.2's Quit Connection
+quithandler	setty	differs	CTRL-D cancels a command under way or asks "Quit?" for ten seconds; on Drongo's terminal closing the line does it
+intrhandler	setty	match	CTRL-C ends what is typed and not what already runs; `Stop::Cancel` ends a question the same way
+DoCommands	setty	match	One command: ExecuteCommand, a confirmation when asked, then the items or ReturnResults at once; `Ask::Execute` and `Ask::Results`, on claude/project-thread-rp95y2
+finicmd	setty	match	After a command GetVisibilities, and all commands again when the outcome is 3; Drongo's commands never change within a service, so it answers 0, on claude/project-thread-rp95y2
+GetNewCommands	setty	match	GetCommands again, the old lists dropped; `Ask::Commands` may be asked at any time, on claude/project-thread-rp95y2
+GetConfirm	setty	match	Outcome 25 asks the text given or "Confirm", 26 also "Are you sure?"; `Rc::Confirm` is 25 and 26 is never sent, on claude/project-thread-rp95y2
+SetConfirm	setty	match	Keeps the question an answer with outcome 0, 25 or 26 carries; `results` sends it as the confirm text, on claude/project-thread-rp95y2
+GetLogin	setty	match	Takes the name and password of the terminal, else asks "Enter user name" and "Enter password"; `Ask::Logon` takes a full name and its password, on claude/project-thread-rp95y2
+loadcmdtbl	setty	match	Puts service and server commands with their numbers and states in a list to search; `Offered` holds name and state in that order, on claude/project-thread-rp95y2
+GetEnabled	setty	match	Enabled when Disable can be given and Enable not, Enable being the server's command 0 and Disable 1; `commands` in exec/salient.rs puts them there, on claude/project-thread-rp95y2
+SetState	setty	glue	Remembers what setty is doing, for its signal handlers
+ResetState	setty	glue	Goes back to what setty was doing before, for its signal handlers
+LastSpecial	setty	match	Whether an item is the last special one, whose result goes by ReturnSpecialResult and any other by SpecialItemChanged; `Ask::Special` and `Ask::Changed`, on claude/project-thread-rp95y2
+FreeTI	setty	glue	Frees what was typed for one item
+TrimPrompt	setty	match	Takes blanks and colons off the end of an item's label; `label` in exec/salient.rs does so before sending, on claude/project-thread-rp95y2
+CommandInput	setty	match	Asks each item by its kind, Verify after each and once for all, the special ones sent as they come, then ReturnResults; the kinds 0, 2 to 5, 10 to 12 and 14 `write_item` sends are among them, on claude/project-thread-rp95y2
+rchandler	setty	match	An outcome's meaning: 3, 15, 16, 23 are told, 5, 10, 12, 18, 20, 21, 24 let the item be asked again, others end setty; `Rc` has 0, 2, 4, 5, 6, 8, 9, 12 and 25, on claude/project-thread-rp95y2
+RaiseSignal	setty	glue	Sends setty its own signal
+FreeResult	setty	glue	Frees one item's result
+FreeResultsBlock	setty	glue	Frees the memory of a list of results
+FreeResults	setty	glue	Frees a list of results with what is in it
+FreeItem	setty	glue	Frees one item
+FreeItemsBlock	setty	glue	Frees the memory of a list of items
+FreeItems	setty	glue	Frees a list of items with what is in it
+AdjustItems	setty	match	The items that come back take the place of all after the one answered; so `Desk::question` sends only the next item, on claude/project-thread-rp95y2
+strrpl	setty	match	CR as LF in a server's message; `message` in salient.rs sends CR for each line end, on claude/project-thread-rp95y2
+alrmhandler	setty	glue	Leaves the wait for a message after 25 seconds
+msghandler	setty	match	Shows a message by its place: 3 and unknown ones at once, 5 a dot, 6 "Done.", 7 once the command ends; `Pane` sends 3 and 7, but to program 1421, while setty listens on 2552 (passed to Network services), on claude/project-thread-rp95y2
+outmsgbuf	setty	match	Tabs to blanks, "(more)" after 23 lines; the terminal's paging is `Pager::more`, forms have none
+TransXrxIso_String	setty	differs	A Xerox string as ISO for the terminal; Drongo's terminal shows UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_C_String	setty	differs	A typed password as Xerox codes, the typed one wiped; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_K_String	setty	differs	A string as Xerox codes, the first one kept; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_String	setty	differs	A typed string as Xerox codes in its place; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransXrxIso_Strings	setty	differs	Each of a list of Xerox strings as ISO; Drongo's terminal shows UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_Strings	setty	differs	Each of a list of ISO strings as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransXrxIso_XName	setty	differs	The three parts of a name as ISO; Drongo's terminal shows UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_K_XName	setty	differs	The three parts of a name as Xerox codes, the first name kept; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_XName	setty	differs	The three parts of a typed name as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransXrxIso_XNames	setty	differs	Each of a list of names as ISO; Drongo's terminal shows UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_XNames	setty	differs	Each of a list of names as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransXrxIso_Items	setty	differs	Labels, defaults, choices and names of items as ISO; Drongo's terminal shows UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_Result	setty	differs	The text, name or path of a result as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+TransIsoXrx_Results	setty	differs	Each of a list of results as Xerox codes; Drongo's terminal takes UTF-8 (GAPS.md, accented letters)
+DisplayVersion	setty	differs	"SEtty Network Services Executive" with version and date, Xerox's copyright; Drongo shows its own banner
+NameLookup	setty	match	Checks the simple credentials, then takes the distinguished name for Create; `Server::logon` does both for any name given, on claude/project-thread-rp95y2
+MakeSimpleCredsAndVerifier	setty	match	Simple credentials: type 0, the three-part name as words, the password hash as a verifier of one word; `check` in authentication.rs takes them
+hashpass	setty	match	Small letters, 16 bits more for each, modulo 65357; `hash` in authentication.rs gives the same
+AuthCredCheck	setty	match	CheckSimpleCredentials at one Authentication Service after another, a nameless user refused; Drongo's authentication.rs answers it
+GetDistinguishName	setty	match	LookupObject for the name, then RetrieveMembers for a group's; Drongo's clearinghouse.rs answers both
+CHGetMembers	setty	match	Reads a stream of names to its end, up to 250 segments; `stream` for ObjectNames
+NSDeviceConnect	setty	differs	Connect with 1 as the caller's kind and the machine's address, name or "ADDRESS:XNS:"; SE Core then sends messages to program 2552, Drongo to 1421 whatever the kind (passed to Network services), on claude/project-thread-rp95y2
+NSDeviceCreate	setty	match	Create with the user, the sealed password, the server's name and description, outcome and text back; procedure 1 in `serve`, on claude/project-thread-rp95y2
+NSDeviceRegisterService	setty	match	RegisterService with the service's number from 1, its name and description; procedure 2 in `serve`, on claude/project-thread-rp95y2
+NSDeviceGetCommands	setty	match	GetCommands, with Quit added to the server's; procedure 3 in `serve`, on claude/project-thread-rp95y2
+NSDeviceDestroy	setty	match	Destroy and forget the handle; procedure 4 in `serve`, on claude/project-thread-rp95y2
+NSDeviceExecuteCommand	setty	match	ExecuteCommand with help, server's or not, and the number; nothing comes back as all items there; procedure 5 in `serve`, on claude/project-thread-rp95y2
+NSDeviceReturnSpecialResult	setty	match	ReturnSpecialResult with one result; more items, whether all, a question; procedure 6 in `serve`, on claude/project-thread-rp95y2
+NSDeviceSpecialItemChanged	setty	match	SpecialItemChanged with the results so far and the changed one; procedure 7 in `serve`, on claude/project-thread-rp95y2
+NSDeviceReturnResults	setty	match	ReturnResults with apply always false, and one outcome; procedure 8 in `serve` reads the results only, on claude/project-thread-rp95y2
+NSDeviceGetVisibilities	setty	match	GetVisibilities with the handle alone, taken at outcome 0 and 3; procedure 9 in `serve` needs no more, on claude/project-thread-rp95y2
+NSDeviceVerify	setty	match	Verify with the results, the wrong item, why and where back; procedure 10 in `serve`, on claude/project-thread-rp95y2
+NSDeviceCancelCommand	setty	match	CancelCommand with the handle, one outcome; procedure 12 in `serve`, on claude/project-thread-rp95y2
+SetRC	setty	match	Turns a Courier failure into setty's outcome 29 to 34, a rejection with its reason; Drongo rejects with the standard reasons
+getlocalxnsaddr	setty	glue	This machine's XNS address from the echo driver
+appendquitcmd	setty	glue	Adds Quit to the list of server commands
+appendquitvcmd	setty	glue	Adds a "can be given" for Quit
+NSDevice2_Connect	setty	match	Calls program 1420 version 2 procedure 0 with the caller's kind and address; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_Create	setty	match	Calls program 1420 version 2 procedure 1 with user, sealed password, server and description; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_RegisterService	setty	match	Calls program 1420 version 2 procedure 2 with the service's number, name and description; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_GetCommands	setty	match	Calls program 1420 version 2 procedure 3 with the handle; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_Destroy	setty	match	Calls program 1420 version 2 procedure 4 with the handle; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_ExecuteCommand	setty	match	Calls program 1420 version 2 procedure 5 with help, server's and the command's number; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_ReturnSpecialResult	setty	match	Calls program 1420 version 2 procedure 6 with one result; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_SpecialItemChanged	setty	match	Calls program 1420 version 2 procedure 7 with the results and the changed one; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_ReturnResults	setty	match	Calls program 1420 version 2 procedure 8 with the results and apply; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_GetVisibilities	setty	match	Calls program 1420 version 2 procedure 9 with the handle alone; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_Verify	setty	match	Calls program 1420 version 2 procedure 10 with the results; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_SendMessage	setty	match	The stub for procedure 11, a message to the server, which nothing calls; SE Core refuses the number and so does `serve`, on claude/project-thread-rp95y2
+NSDevice2_CancelCommand	setty	match	Calls program 1420 version 2 procedure 12 with the handle; `serve` answers it by the same number and order, on claude/project-thread-rp95y2
+NSDevice2_SendTextMessage	setty	match	The stub for procedure 13, a text with a title, which nothing calls; SE Core refuses the number and so does `serve`, on claude/project-thread-rp95y2
 clear_NSDevice2_Strings	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_XName	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_ConnectResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -335,88 +335,88 @@ clear_NSDevice2_VariantType	setty	glue	generated by the Courier compiler: frees 
 clear_NSDevice2_Item	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_Items	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_NSDevice2_XNames	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_NSDevice2_Strings	setty	todo	
-externalize_NSDevice2_XName	setty	todo	
-externalize_NSDevice2_ConnectResults	setty	todo	
-externalize_NSDevice2_NetworkNumber	setty	todo	
-externalize_NSDevice2_HostNumber	setty	todo	
-externalize_NSDevice2_NetworkAddress	setty	todo	
-externalize_NSDevice2_CreateResults	setty	todo	
-externalize_NSDevice2_RegisterServiceResults	setty	todo	
-externalize_NSDevice2_GetCommandsResults	setty	todo	
-externalize_NSDevice2_DestroyResults	setty	todo	
-externalize_NSDevice2_ExecuteCommandResults	setty	todo	
-externalize_NSDevice2_ReturnSpecialResultResults	setty	todo	
-externalize_NSDevice2_HostNumberPlusPad	setty	todo	
-externalize_NSDevice2_IPNumber	setty	todo	
-externalize_NSDevice2_VariantResultIO	setty	todo	
-externalize_NSDevice2_Result	setty	todo	
-externalize_NSDevice2_SpecialItemChangedResults	setty	todo	
-externalize_NSDevice2_Results	setty	todo	
-externalize_NSDevice2_ReturnResultsResults	setty	todo	
-externalize_NSDevice2_GetVisibilitiesResults	setty	todo	
-externalize_NSDevice2_VerifyResults	setty	todo	
-externalize_NSDevice2_SendMessageResults	setty	todo	
-externalize_NSDevice2_CancelCommandResults	setty	todo	
-externalize_NSDevice2_SendTextMessageResults	setty	todo	
-externalize_NSDevice2_IntData	setty	todo	
-externalize_NSDevice2_TextData	setty	todo	
-externalize_NSDevice2_ChoiceData	setty	todo	
-externalize_NSDevice2_ChoicesData	setty	todo	
-externalize_NSDevice2_YesNoData	setty	todo	
-externalize_NSDevice2_TimedYNData	setty	todo	
-externalize_NSDevice2_TimeData	setty	todo	
-externalize_NSDevice2_XNameData	setty	todo	
-externalize_NSDevice2_NetData	setty	todo	
-externalize_NSDevice2_HostData	setty	todo	
-externalize_NSDevice2_IPData	setty	todo	
-externalize_NSDevice2_PathData	setty	todo	
-externalize_NSDevice2_RealData	setty	todo	
-externalize_NSDevice2_VariantType	setty	todo	
-externalize_NSDevice2_Item	setty	todo	
-externalize_NSDevice2_Items	setty	todo	
-externalize_NSDevice2_XNames	setty	todo	
-internalize_NSDevice2_Strings	setty	todo	
-internalize_NSDevice2_XName	setty	todo	
-internalize_NSDevice2_ConnectResults	setty	todo	
-internalize_NSDevice2_NetworkNumber	setty	todo	
-internalize_NSDevice2_HostNumber	setty	todo	
-internalize_NSDevice2_NetworkAddress	setty	todo	
-internalize_NSDevice2_CreateResults	setty	todo	
-internalize_NSDevice2_RegisterServiceResults	setty	todo	
-internalize_NSDevice2_GetCommandsResults	setty	todo	
-internalize_NSDevice2_DestroyResults	setty	todo	
-internalize_NSDevice2_ExecuteCommandResults	setty	todo	
-internalize_NSDevice2_ReturnSpecialResultResults	setty	todo	
-internalize_NSDevice2_HostNumberPlusPad	setty	todo	
-internalize_NSDevice2_IPNumber	setty	todo	
-internalize_NSDevice2_VariantResultIO	setty	todo	
-internalize_NSDevice2_Result	setty	todo	
-internalize_NSDevice2_SpecialItemChangedResults	setty	todo	
-internalize_NSDevice2_Results	setty	todo	
-internalize_NSDevice2_ReturnResultsResults	setty	todo	
-internalize_NSDevice2_GetVisibilitiesResults	setty	todo	
-internalize_NSDevice2_VerifyResults	setty	todo	
-internalize_NSDevice2_SendMessageResults	setty	todo	
-internalize_NSDevice2_CancelCommandResults	setty	todo	
-internalize_NSDevice2_SendTextMessageResults	setty	todo	
-internalize_NSDevice2_IntData	setty	todo	
-internalize_NSDevice2_TextData	setty	todo	
-internalize_NSDevice2_ChoiceData	setty	todo	
-internalize_NSDevice2_ChoicesData	setty	todo	
-internalize_NSDevice2_YesNoData	setty	todo	
-internalize_NSDevice2_TimedYNData	setty	todo	
-internalize_NSDevice2_TimeData	setty	todo	
-internalize_NSDevice2_XNameData	setty	todo	
-internalize_NSDevice2_NetData	setty	todo	
-internalize_NSDevice2_HostData	setty	todo	
-internalize_NSDevice2_IPData	setty	todo	
-internalize_NSDevice2_PathData	setty	todo	
-internalize_NSDevice2_RealData	setty	todo	
-internalize_NSDevice2_VariantType	setty	todo	
-internalize_NSDevice2_Item	setty	todo	
-internalize_NSDevice2_Items	setty	todo	
-internalize_NSDevice2_XNames	setty	todo	
+externalize_NSDevice2_Strings	setty	match	Writes Strings of program 1420 version 2: the counted strings `strings` writes, on claude/project-thread-rp95y2
+externalize_NSDevice2_XName	setty	match	Writes XName of program 1420 version 2: `Name::write` in chs, on claude/project-thread-rp95y2
+externalize_NSDevice2_ConnectResults	setty	match	Writes ConnectResults of program 1420 version 2: procedure 0 in `serve` writes handle, services, names, server, outcome in this order, on claude/project-thread-rp95y2
+externalize_NSDevice2_NetworkNumber	setty	match	Writes NetworkNumber of program 1420 version 2: two words, as `Kind::Network` is written, on claude/project-thread-rp95y2
+externalize_NSDevice2_HostNumber	setty	match	Writes HostNumber of program 1420 version 2: three words, as in an address, on claude/project-thread-rp95y2
+externalize_NSDevice2_NetworkAddress	setty	match	Writes NetworkAddress of program 1420 version 2: the address behind Connect's first number, which Drongo does not use: it answers the machine that calls, on claude/project-thread-rp95y2
+externalize_NSDevice2_CreateResults	setty	match	Writes CreateResults of program 1420 version 2: `results` for `For::Logon`: outcome, text, on claude/project-thread-rp95y2
+externalize_NSDevice2_RegisterServiceResults	setty	match	Writes RegisterServiceResults of program 1420 version 2: `results` for `For::Logon` too: outcome, text, on claude/project-thread-rp95y2
+externalize_NSDevice2_GetCommandsResults	setty	match	Writes GetCommandsResults of program 1420 version 2: `results` for `For::Commands`: names and states of the server, then the service, the outcome, on claude/project-thread-rp95y2
+externalize_NSDevice2_DestroyResults	setty	match	Writes DestroyResults of program 1420 version 2: one outcome, procedure 4, on claude/project-thread-rp95y2
+externalize_NSDevice2_ExecuteCommandResults	setty	match	Writes ExecuteCommandResults of program 1420 version 2: `results` for `For::Execute`: items, whether all, a question, how many, the outcome, on claude/project-thread-rp95y2
+externalize_NSDevice2_ReturnSpecialResultResults	setty	match	Writes ReturnSpecialResultResults of program 1420 version 2: `results` for `For::Special`: items, whether all, a question, the outcome, on claude/project-thread-rp95y2
+externalize_NSDevice2_HostNumberPlusPad	setty	match	Writes HostNumberPlusPad of program 1420 version 2: the three words and the empty one `Kind::Host` is written with, on claude/project-thread-rp95y2
+externalize_NSDevice2_IPNumber	setty	match	Writes IPNumber of program 1420 version 2: two words of an IP item, which Drongo never sends, on claude/project-thread-rp95y2
+externalize_NSDevice2_VariantResultIO	setty	match	Writes VariantResultIO of program 1420 version 2: the kinds `read_filled` reads: 0 to 12, and 13 for an IP number, which only an IP item gives, on claude/project-thread-rp95y2
+externalize_NSDevice2_Result	setty	match	Writes Result of program 1420 version 2: `read_filled`: the item's number, then its value, on claude/project-thread-rp95y2
+externalize_NSDevice2_SpecialItemChangedResults	setty	match	Writes SpecialItemChangedResults of program 1420 version 2: `results` for `For::Special`, the same as after a special result, on claude/project-thread-rp95y2
+externalize_NSDevice2_Results	setty	match	Writes Results of program 1420 version 2: the counted results `read_all` reads, on claude/project-thread-rp95y2
+externalize_NSDevice2_ReturnResultsResults	setty	match	Writes ReturnResultsResults of program 1420 version 2: one outcome, procedure 8, on claude/project-thread-rp95y2
+externalize_NSDevice2_GetVisibilitiesResults	setty	match	Writes GetVisibilitiesResults of program 1420 version 2: `results` for `For::Visibilities`: both lists of states, the outcome, on claude/project-thread-rp95y2
+externalize_NSDevice2_VerifyResults	setty	match	Writes VerifyResults of program 1420 version 2: `results` for `For::Verify`: item, why, a number, the outcome, on claude/project-thread-rp95y2
+externalize_NSDevice2_SendMessageResults	setty	match	Writes SendMessageResults of program 1420 version 2: one outcome of procedure 11, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
+externalize_NSDevice2_CancelCommandResults	setty	match	Writes CancelCommandResults of program 1420 version 2: one outcome, procedure 12, on claude/project-thread-rp95y2
+externalize_NSDevice2_SendTextMessageResults	setty	match	Writes SendTextMessageResults of program 1420 version 2: one outcome of procedure 13, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
+externalize_NSDevice2_IntData	setty	match	Writes IntData of program 1420 version 2: kind 0 in `write_item`: least, most, may be empty, default, on claude/project-thread-rp95y2
+externalize_NSDevice2_TextData	setty	match	Writes TextData of program 1420 version 2: kind 2 in `write_item`: least, most, hidden, default, hint, on claude/project-thread-rp95y2
+externalize_NSDevice2_ChoiceData	setty	match	Writes ChoiceData of program 1420 version 2: kind 3 in `write_item`: choices, how shown, may be empty, default, on claude/project-thread-rp95y2
+externalize_NSDevice2_ChoicesData	setty	match	Writes ChoicesData of program 1420 version 2: kind 4 in `write_item`: choices, how shown, may be empty, which are on, on claude/project-thread-rp95y2
+externalize_NSDevice2_YesNoData	setty	match	Writes YesNoData of program 1420 version 2: kind 5 in `write_item`: 0, 1 or 2 for none, on claude/project-thread-rp95y2
+externalize_NSDevice2_TimedYNData	setty	match	Writes TimedYNData of program 1420 version 2: kind 6, an answer within some seconds, which Drongo never sends, on claude/project-thread-rp95y2
+externalize_NSDevice2_TimeData	setty	match	Writes TimeData of program 1420 version 2: kinds 7 to 9, a date or time, which Drongo never sends, on claude/project-thread-rp95y2
+externalize_NSDevice2_XNameData	setty	match	Writes XNameData of program 1420 version 2: kind 10 in `write_item`: default, context, may be empty, on claude/project-thread-rp95y2
+externalize_NSDevice2_NetData	setty	match	Writes NetData of program 1420 version 2: kind 11 in `write_item`: the network number, on claude/project-thread-rp95y2
+externalize_NSDevice2_HostData	setty	match	Writes HostData of program 1420 version 2: kind 12 in `write_item`: the processor number and an empty word, on claude/project-thread-rp95y2
+externalize_NSDevice2_IPData	setty	match	Writes IPData of program 1420 version 2: kind 15, an IP number, which Drongo never sends, on claude/project-thread-rp95y2
+externalize_NSDevice2_PathData	setty	match	Writes PathData of program 1420 version 2: kind 13, a path with its server, which Drongo never sends, on claude/project-thread-rp95y2
+externalize_NSDevice2_RealData	setty	match	Writes RealData of program 1420 version 2: kind 1, a real number as text, which Drongo never sends, on claude/project-thread-rp95y2
+externalize_NSDevice2_VariantType	setty	match	Writes VariantType of program 1420 version 2: the kind and what belongs to it, as `write_item` writes them, on claude/project-thread-rp95y2
+externalize_NSDevice2_Item	setty	match	Writes Item of program 1420 version 2: `write_item`: label, two states, number, kind, on claude/project-thread-rp95y2
+externalize_NSDevice2_Items	setty	match	Writes Items of program 1420 version 2: the counted items `results` writes, on claude/project-thread-rp95y2
+externalize_NSDevice2_XNames	setty	match	Writes XNames of program 1420 version 2: the counted names procedure 0 in `serve` writes, on claude/project-thread-rp95y2
+internalize_NSDevice2_Strings	setty	match	Reads Strings of program 1420 version 2: the counted strings `strings` writes, on claude/project-thread-rp95y2
+internalize_NSDevice2_XName	setty	match	Reads XName of program 1420 version 2: `Name::write` in chs, on claude/project-thread-rp95y2
+internalize_NSDevice2_ConnectResults	setty	match	Reads ConnectResults of program 1420 version 2: procedure 0 in `serve` writes handle, services, names, server, outcome in this order, on claude/project-thread-rp95y2
+internalize_NSDevice2_NetworkNumber	setty	match	Reads NetworkNumber of program 1420 version 2: two words, as `Kind::Network` is written, on claude/project-thread-rp95y2
+internalize_NSDevice2_HostNumber	setty	match	Reads HostNumber of program 1420 version 2: three words, as in an address, on claude/project-thread-rp95y2
+internalize_NSDevice2_NetworkAddress	setty	match	Reads NetworkAddress of program 1420 version 2: the address behind Connect's first number, which Drongo does not use: it answers the machine that calls, on claude/project-thread-rp95y2
+internalize_NSDevice2_CreateResults	setty	match	Reads CreateResults of program 1420 version 2: `results` for `For::Logon`: outcome, text, on claude/project-thread-rp95y2
+internalize_NSDevice2_RegisterServiceResults	setty	match	Reads RegisterServiceResults of program 1420 version 2: `results` for `For::Logon` too: outcome, text, on claude/project-thread-rp95y2
+internalize_NSDevice2_GetCommandsResults	setty	match	Reads GetCommandsResults of program 1420 version 2: `results` for `For::Commands`: names and states of the server, then the service, the outcome, on claude/project-thread-rp95y2
+internalize_NSDevice2_DestroyResults	setty	match	Reads DestroyResults of program 1420 version 2: one outcome, procedure 4, on claude/project-thread-rp95y2
+internalize_NSDevice2_ExecuteCommandResults	setty	match	Reads ExecuteCommandResults of program 1420 version 2: `results` for `For::Execute`: items, whether all, a question, how many, the outcome, on claude/project-thread-rp95y2
+internalize_NSDevice2_ReturnSpecialResultResults	setty	match	Reads ReturnSpecialResultResults of program 1420 version 2: `results` for `For::Special`: items, whether all, a question, the outcome, on claude/project-thread-rp95y2
+internalize_NSDevice2_HostNumberPlusPad	setty	match	Reads HostNumberPlusPad of program 1420 version 2: the three words and the empty one `Kind::Host` is written with, on claude/project-thread-rp95y2
+internalize_NSDevice2_IPNumber	setty	match	Reads IPNumber of program 1420 version 2: two words of an IP item, which Drongo never sends, on claude/project-thread-rp95y2
+internalize_NSDevice2_VariantResultIO	setty	match	Reads VariantResultIO of program 1420 version 2: the kinds `read_filled` reads: 0 to 12, and 13 for an IP number, which only an IP item gives, on claude/project-thread-rp95y2
+internalize_NSDevice2_Result	setty	match	Reads Result of program 1420 version 2: `read_filled`: the item's number, then its value, on claude/project-thread-rp95y2
+internalize_NSDevice2_SpecialItemChangedResults	setty	match	Reads SpecialItemChangedResults of program 1420 version 2: `results` for `For::Special`, the same as after a special result, on claude/project-thread-rp95y2
+internalize_NSDevice2_Results	setty	match	Reads Results of program 1420 version 2: the counted results `read_all` reads, on claude/project-thread-rp95y2
+internalize_NSDevice2_ReturnResultsResults	setty	match	Reads ReturnResultsResults of program 1420 version 2: one outcome, procedure 8, on claude/project-thread-rp95y2
+internalize_NSDevice2_GetVisibilitiesResults	setty	match	Reads GetVisibilitiesResults of program 1420 version 2: `results` for `For::Visibilities`: both lists of states, the outcome, on claude/project-thread-rp95y2
+internalize_NSDevice2_VerifyResults	setty	match	Reads VerifyResults of program 1420 version 2: `results` for `For::Verify`: item, why, a number, the outcome, on claude/project-thread-rp95y2
+internalize_NSDevice2_SendMessageResults	setty	match	Reads SendMessageResults of program 1420 version 2: one outcome of procedure 11, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
+internalize_NSDevice2_CancelCommandResults	setty	match	Reads CancelCommandResults of program 1420 version 2: one outcome, procedure 12, on claude/project-thread-rp95y2
+internalize_NSDevice2_SendTextMessageResults	setty	match	Reads SendTextMessageResults of program 1420 version 2: one outcome of procedure 13, which no caller uses and SE Core refuses, as `serve` does, on claude/project-thread-rp95y2
+internalize_NSDevice2_IntData	setty	match	Reads IntData of program 1420 version 2: kind 0 in `write_item`: least, most, may be empty, default, on claude/project-thread-rp95y2
+internalize_NSDevice2_TextData	setty	match	Reads TextData of program 1420 version 2: kind 2 in `write_item`: least, most, hidden, default, hint, on claude/project-thread-rp95y2
+internalize_NSDevice2_ChoiceData	setty	match	Reads ChoiceData of program 1420 version 2: kind 3 in `write_item`: choices, how shown, may be empty, default, on claude/project-thread-rp95y2
+internalize_NSDevice2_ChoicesData	setty	match	Reads ChoicesData of program 1420 version 2: kind 4 in `write_item`: choices, how shown, may be empty, which are on, on claude/project-thread-rp95y2
+internalize_NSDevice2_YesNoData	setty	match	Reads YesNoData of program 1420 version 2: kind 5 in `write_item`: 0, 1 or 2 for none, on claude/project-thread-rp95y2
+internalize_NSDevice2_TimedYNData	setty	match	Reads TimedYNData of program 1420 version 2: kind 6, an answer within some seconds, which Drongo never sends, on claude/project-thread-rp95y2
+internalize_NSDevice2_TimeData	setty	match	Reads TimeData of program 1420 version 2: kinds 7 to 9, a date or time, which Drongo never sends, on claude/project-thread-rp95y2
+internalize_NSDevice2_XNameData	setty	match	Reads XNameData of program 1420 version 2: kind 10 in `write_item`: default, context, may be empty, on claude/project-thread-rp95y2
+internalize_NSDevice2_NetData	setty	match	Reads NetData of program 1420 version 2: kind 11 in `write_item`: the network number, on claude/project-thread-rp95y2
+internalize_NSDevice2_HostData	setty	match	Reads HostData of program 1420 version 2: kind 12 in `write_item`: the processor number and an empty word, on claude/project-thread-rp95y2
+internalize_NSDevice2_IPData	setty	match	Reads IPData of program 1420 version 2: kind 15, an IP number, which Drongo never sends, on claude/project-thread-rp95y2
+internalize_NSDevice2_PathData	setty	match	Reads PathData of program 1420 version 2: kind 13, a path with its server, which Drongo never sends, on claude/project-thread-rp95y2
+internalize_NSDevice2_RealData	setty	match	Reads RealData of program 1420 version 2: kind 1, a real number as text, which Drongo never sends, on claude/project-thread-rp95y2
+internalize_NSDevice2_VariantType	setty	match	Reads VariantType of program 1420 version 2: the kind and what belongs to it, as `write_item` writes them, on claude/project-thread-rp95y2
+internalize_NSDevice2_Item	setty	match	Reads Item of program 1420 version 2: `write_item`: label, two states, number, kind, on claude/project-thread-rp95y2
+internalize_NSDevice2_Items	setty	match	Reads Items of program 1420 version 2: the counted items `results` writes, on claude/project-thread-rp95y2
+internalize_NSDevice2_XNames	setty	match	Reads XNames of program 1420 version 2: the counted names procedure 0 in `serve` writes, on claude/project-thread-rp95y2
 sizeof_NSDevice2_Strings	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_NSDevice2_XName	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_NSDevice2_ConnectResults	setty	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -441,77 +441,77 @@ sizeof_NSDevice2_VariantType	setty	glue	generated by the Courier compiler: frees
 sizeof_NSDevice2_Item	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_NSDevice2_Items	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_NSDevice2_XNames	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-SendMsgRegister	setty	todo	
-createmsgq	setty	todo	
-deletemsgq	setty	todo	
-xnsaddr	setty	todo	
-getsvraddr	setty	todo	
-GetAddr	setty	todo	
-DigitsToString	setty	todo	
-NumberToDigits	setty	todo	
-ShiftLeftField	setty	todo	
-DigitsToNumber	setty	todo	
-StringToDigits	setty	todo	
-GetDecimal@setty	setty	todo	
-Time_out	setty	todo	
-GetTimedYN	setty	todo	
-make01YN@setty	setty	todo	
-isYNdefault@setty	setty	todo	
-MesMore@setty	setty	todo	
-MesParReq@setty	setty	todo	
-MesSiChar@setty	setty	todo	
-MesMustSp@setty	setty	todo	
-MesEntCom@setty	setty	todo	
-MesMinLen@setty	setty	todo	
-MesMaxLen@setty	setty	todo	
-MesDecRan@setty	setty	todo	
-MesRealRan	setty	todo	
-MesInvPath	setty	todo	
-MesInvNetAddr	setty	todo	
-MesInvHostAddr	setty	todo	
-MesInvIPAddr	setty	todo	
-MesInvDate	setty	todo	
-MesInvTime	setty	todo	
-MesInvDateTime	setty	todo	
-MesInvCho@setty	setty	todo	
-MesOutRan@setty	setty	todo	
-MesStrLong@setty	setty	todo	
-getLength@setty	setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-displayChoices@setty	setty	todo	
-MoreText@setty	setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	todo	
-GetIP	setty	todo	
-IPToString	setty	todo	
-StringToIP	setty	todo	
-GetYesNo@setty	setty	todo	
-StringToXName	setty	todo	
-strcnt	setty	todo	
-isXNameDefault	setty	todo	
-FreeData	setty	todo	
-GetChoice@setty	setty	todo	
-GetNSName@setty	setty	todo	
-GetChoices	setty	todo	
-GetPath	setty	todo	
-MessageGet	setty	todo	
-addtotable	setty	todo	
-MessageOpen	setty	todo	
-MessageClose	setty	todo	
-GetCommand	setty	todo	
-GetOccurence	setty	todo	
-strdiff	setty	todo	
-strshort	setty	todo	
-list_selected_commands@setty	setty	match	"No such command available"
-list_all_commands@setty	setty	match	help listing (9ef9afe)
-GetReal	setty	todo	
-termset@setty	setty	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-GetDateTime	setty	todo	
-LoadMonthTable	setty	todo	
-DateTimeToString	setty	todo	
-StringToDateTime	setty	todo	
-StringToDT	setty	todo	
-GetText@setty	setty	todo	
-CharTranslation_Iso_To_Xerox@setty	setty	todo	
-CharTranslation_Xerox_To_Iso@setty	setty	todo	
-read_msg@setty	setty	todo	
+SendMsgRegister	setty	differs	Files this setty with handle, server address and message queue for p2552.v1, sixteen at most; Drongo sends straight to the workstation
+createmsgq	setty	glue	A UNIX message queue under the first free key from 100
+deletemsgq	setty	glue	Removes a UNIX message queue
+xnsaddr	setty	match	An address as hexadecimal, by which a message's sender is known; `Executives::ask` knows a workstation by its processor number the same way, on claude/project-thread-rp95y2
+getsvraddr	setty	glue	The server's address out of "ADDRESS:XNS:" or a stored name
+GetAddr	setty	differs	A network or host number, in tens with a dash each three, C or H behind for octal and hexadecimal, "*" for all; `parse_number` and `parse_processor` read what 11.2's terminal takes
+DigitsToString	setty	match	Digits with a dash each three, zeros in front left out; `number` in exec/format.rs writes so
+NumberToDigits	setty	match	A long number's decimal digits; `number` and `processor` in exec/format.rs give the same digits
+ShiftLeftField	setty	glue	A shift over several words, for the decimal digits
+DigitsToNumber	setty	match	Digits of any base into two or three words, an overflow told; `parse_number` refuses what does not fit
+StringToDigits	setty	match	Reads digits from the right, dashes only at each third place, a letter behind for the base; `parse_number` passes over dashes as 11.2 does
+GetDecimal@setty	setty	match	A number between two, the range shown behind the prompt, the first key replacing the default; `ask_number` as 11.2, which shows no range
+Time_out	setty	glue	Closes the terminal when time for an answer is up
+GetTimedYN	setty	differs	Yes or No within some seconds; no question of Drongo's runs out
+make01YN@setty	setty	match	The letter shown for a default of 0, 1 or none; `confirm_default` types Y or N in
+isYNdefault@setty	setty	match	Takes 0, 1, 2 and -1 as a default, 2 and -1 for none; Drongo's `Kind::YesNo` sends 2 for none, on claude/project-thread-rp95y2
+MesMore@setty	setty	differs	"(more)" by setty's own messages; Drongo's says "(More)" as 11.2
+MesParReq@setty	setty	differs	"Parameter required" when nothing is typed; Drongo's question flashes "?" as 11.2
+MesSiChar@setty	setty	differs	Asks for a single character when more are typed; Drongo's question takes one key
+MesMustSp@setty	setty	differs	Asks for a name's missing parts; Drongo fills them with the defaults
+MesEntCom@setty	setty	differs	Asks for a full name when no default helps; Drongo always has its own domain and organization
+MesMinLen@setty	setty	differs	"at least N characters"; Drongo's questions refuse a short text by the command's own words
+MesMaxLen@setty	setty	differs	"at most N characters"; Drongo's questions take no more keys than fit
+MesDecRan@setty	setty	differs	A number out of its range, with both ends; `ask_number` asks again as 11.2
+MesRealRan	setty	differs	A real number out of its range; Drongo asks for no real numbers
+MesInvPath	setty	differs	"Invalid path" for setty's path item; Drongo's forms send no path item
+MesInvNetAddr	setty	differs	"Invalid address" and the forms a network number may have; Drongo's Executive has 11.2's words
+MesInvHostAddr	setty	differs	"Invalid address" and the forms a host number may have; Drongo's Executive has 11.2's words
+MesInvIPAddr	setty	differs	"Invalid address" and the form of an IP number; Drongo's forms send no IP item
+MesInvDate	setty	differs	"Invalid Date" and "DD-MMM-YY"; Drongo's forms send no date item
+MesInvTime	setty	differs	"Invalid Time" and "HH:MM:SS"; Drongo's forms send no time item
+MesInvDateTime	setty	differs	"Invalid Date and Time" and both forms; Drongo's forms send no such item
+MesInvCho@setty	setty	differs	An invalid choice; `parse_choices` lets the command ask again as 11.2
+MesOutRan@setty	setty	differs	A choice number beyond the list; `parse_choices` lets the command ask again as 11.2
+MesStrLong@setty	setty	differs	A name's part too long; Drongo tells it with the Clearinghouse's own words
+getLength@setty	setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	glue	The length of a string that may be missing
+displayChoices@setty	setty	match	The title and the numbered list, "(more)" when it is long; `choose` shows a list the same way
+MoreText@setty	setty,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~	differs	Waits for a key after "(more)", CTRL-C ending the list; `Pager::more` says "(More)" as 11.2
+GetIP	setty	differs	Reads an IP number in four parts for an IP item; Drongo's forms send none
+IPToString	setty	differs	Four parts with dots for an IP item; Drongo's forms send none
+StringToIP	setty	differs	Four parts to 255 each for an IP item; Drongo's forms send none
+GetYesNo@setty	setty	match	Prompt, "(Y/N)" by the message file and the default typed in, capital or small; `confirm_default` asks as 11.2
+StringToXName	setty	match	A full name to its three parts, 40, 20 and 20 long; `Name::parse`
+strcnt	setty	glue	How often a character is in a string
+isXNameDefault	setty	match	Whether a default has two colons and parts of 40, 20 and 20 at most; `Name` keeps the same limits
+FreeData	setty	glue	Frees memory and forgets it
+GetChoice@setty	setty	match	The list, then "Enter choice number" with the default typed in, 512 for none; `Kind::Choice` sends 512, on claude/project-thread-rp95y2
+GetNSName@setty	setty	match	A name completed from the context's parts, asked again when it is not whole; `Kind::Name` sends default and context, on claude/project-thread-rp95y2
+GetChoices	setty	match	The list, then "Enter one or more choices" with the defaults; `Kind::Choices` can be sent, `asked` asks one at a time, on claude/project-thread-rp95y2
+GetPath	setty	differs	"(server)path" for a path item, the server completed; Drongo's forms send no path item
+MessageGet	setty	glue	Looks a text up in setty's message file by section and number
+addtotable	setty	glue	Remembers an opened message file
+MessageOpen	setty	glue	Finds setty's message file along SETTYMSG
+MessageClose	setty	glue	Forgets a message file
+GetCommand	setty	match	The command line: space completes a word, return takes one command, "?" lists, "!" as the mark when enabled; `CommandLine` and `edit`
+GetOccurence	setty	match	What all commands that begin as typed share, up to a word; `completion`
+strdiff	setty	match	How far two command names agree; `completion` compares by words
+strshort	setty	match	Cuts the shared part back to whole words; `completion` gives whole words
+list_selected_commands@setty	setty	match	setty's "?" after some letters: what begins so, one a line; `help` for Drongo's own terminal
+list_all_commands@setty	setty	match	setty's "?" on an empty line: its commands' first words once each; `help` with `help_line` does the same for Drongo's own terminal
+GetReal	setty	differs	A real number between two, by the message file's decimal point; Drongo asks for no real numbers
+termset@setty	setty	glue	Terminal modes, setty's version
+GetDateTime	setty	differs	A date, a time or both, "" for none allowed (0 as 1968); Drongo's forms send no such item, `ask_date` is the terminal's
+LoadMonthTable	setty	glue	The months' names from the message file
+DateTimeToString	setty	match	"DD-MMM-YY HH:MM:SS" of a Xerox time less 2,177,452,800 seconds, in local time; `date` in exec/format.rs writes the same form
+StringToDateTime	setty	match	Reads it back in local time, a date that does not exist refused; the terminal's `ask_date` refuses one too
+StringToDT	setty	match	Takes day, month name and year apart, any letter case; `ask_date` reads the month by name
+GetText@setty	setty	match	A text of a least and most length, stars for a password, the first key replacing the default; `edit` with `Echo`
+CharTranslation_Iso_To_Xerox@setty	setty	differs	setty's own copy of the table from ISO to Xerox codes; Drongo does not turn accented letters yet (GAPS.md)
+CharTranslation_Xerox_To_Iso@setty	setty	differs	setty's own copy of the table from Xerox codes to ISO; Drongo does not turn accented letters yet (GAPS.md)
+read_msg@setty	setty	glue	Reads the character table files for setty
 clear_Clearinghouse0_Name	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Clearinghouse0_Name	setty	match	The same code as in p10.v5: Writes Name of Clearinghouse 0: a string, a string, a string. Drongo: Name::read and Name::write in chs.
 externalize_Clearinghouse0_T_r2_0_1	setty	match	The same code as in p10.v5: Writes T_r2_0_1 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
@@ -861,19 +861,19 @@ sizeof_Authentication2_GetStrongCredentialsResults	setty	glue	generated by the C
 sizeof_Authentication2_Credentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_CredentialsPackage	setty	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication2_StrongCredentials	setty	glue	generated by the Courier compiler: frees or measures a value in memory
-main@sds12:58adm	sds12:58adm	todo	
-CR_expand@sds12:58adm	sds12:58adm	todo	was read: 
-do_command@sds12:58adm	sds12:58adm	todo	
-fill_array@sds12:58adm	sds12:58adm	todo	
-flash_qm@sds12:58adm	sds12:58adm	match	(9ef9afe)
-get_58adm_permlist@sds12:58adm	sds12:58adm	todo	
-get_version@sds12:58adm	sds12:58adm	match	versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)
-get_asyncState@sds12:58adm	sds12:58adm	todo	
-init_mode_x@sds12:58adm	sds12:58adm	todo	
-list_all_commands@sds12:58adm	sds12:58adm	match	help listing (9ef9afe)
-list_selected_commands@sds12:58adm	sds12:58adm	match	"No such command available"
-SPACE_expand@sds12:58adm	sds12:58adm	match	(9ef9afe)
-split_up@sds12:58adm	sds12:58adm	todo	
+main@sds12:58adm	sds12:58adm	match	SDS 12's Executive: modes and key loop as SDS 14's; Drongo's `run` starts logged off
+CR_expand@sds12:58adm	sds12:58adm	match	SDS 12's RETURN: runs the one command that fits, else completes and flashes; the state is not read again after Start Services, which `available` does for each line anyway
+do_command@sds12:58adm	sds12:58adm	differs	SDS 12's own: seals a temporary script with the command in it and runs it through VCS, then enters the next table; Drongo's `command` calls the command's own function
+fill_array@sds12:58adm	sds12:58adm	differs	SDS 12's own: the lines of the command table that `grep` found, 1280 letters each and room for ten more at a time; Drongo filters `ALL` in `available`
+flash_qm@sds12:58adm	sds12:58adm	differs	SDS 12's: "?" three times and no key taken; `flash` ends at a key, as 11.2
+get_58adm_permlist@sds12:58adm	sds12:58adm	differs	SDS 12's own: the permission list's name out of 58adm's seal, then its version line; Drongo has no permission lists
+get_version@sds12:58adm	sds12:58adm	differs	SDS 12's: major.minor out of "#rel="; Drongo shows its own version
+get_asyncState@sds12:58adm	sds12:58adm	match	SDS 12's own: "daemon_file" in the command table names a file under bs5800/bin; there means started. `when` of a command asks the server itself
+init_mode_x@sds12:58adm	sds12:58adm	match	SDS 12's own: state, prompt and tables from the arguments of -x; `context` and `prompt` hold them in Drongo
+list_all_commands@sds12:58adm	sds12:58adm	match	SDS 12's, the same list of first words; `help_line`
+list_selected_commands@sds12:58adm	sds12:58adm	match	SDS 12's, the same list of what begins as typed; `help`
+SPACE_expand@sds12:58adm	sds12:58adm	match	SDS 12's, the same: completes the shared letters; `completion`
+split_up@sds12:58adm	sds12:58adm	differs	SDS 12's own: a table line into words, script and next table; a `Command` in Drongo has them as fields
 catgets	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:CatPrints,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 catgetmsg	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:CatPrints,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 catopen	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:CatPrints,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -894,40 +894,40 @@ dgettext	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:
 sbrk	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 CharTranslation_Iso_To_Xerox@sds12:58adm	sds12:58adm	todo	
 CharTranslation_Xerox_To_Iso@sds12:58adm	sds12:58adm	todo	
-fprofile@sds12:58adm	sds12:58adm,sds12:rprofile~	todo	
-edit_value@sds12:58adm	sds12:58adm,sds12:rprofile	todo	
-get_entry@sds12:58adm	sds12:58adm,sds12:fixval	todo	
-edit_value#2@sds12:58adm	sds12:58adm	todo	
+fprofile@sds12:58adm	sds12:58adm,sds12:rprofile~	differs	SDS 12's own build, the same job: reads, writes and deletes entries of .Profile and .StableData by section and name, through a copy in tmp; Drongo keeps settings in config.db
+edit_value@sds12:58adm	sds12:58adm,sds12:rprofile	differs	SDS 12's own build, the same job: trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo (in 58adm, rprofile, SDS 12)
+get_entry@sds12:58adm	sds12:58adm,sds12:fixval	differs	SDS 12's own build, the same job: finds "name:" under "[section]" in a profile file; no text profiles in Drongo
+edit_value#2@sds12:58adm	sds12:58adm	differs	SDS 12's own build, the same job: the second one of the name, linked with the profile reader: trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo
 get_tty@sds12:58adm	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:sread	todo	was n/a: debug and console printing
-trace_argv@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-copy_file@sds12:58adm	sds12:58adm,sds12:rprofile	match	Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)
-make_n_veri@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-get_cksum@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
+trace_argv@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: writes a program's arguments to the trace of the seal checks; Drongo has the server log
+copy_file@sds12:58adm	sds12:58adm,sds12:rprofile	differs	SDS 12's, the same copy of a profile; Drongo's settings are rows in config.db
+make_n_veri@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: makes the 64-byte seal "#VCS/application/type/..." from path, checksum, change time and host ID; the seal of SDS's own program files, Drongo has none
+get_cksum@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: checksum of a file up to its seal, byte by byte times 65537 modulo 65357, comments of scripts left out; the seal of SDS's own program files, Drongo has none
 get_home_address@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-is_exe@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-check_exist@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-replace_relatives@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-replace_relatives#2@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-set_mtime@sds12:58adm	sds12:58adm,sds12:fixval	todo	
-vcsr@sds12:58adm	sds12:58adm	todo	
-vcsu@sds12:58adm	sds12:58adm	todo	
-vcs@sds12:58adm	sds12:58adm	todo	
-vcsv@sds12:58adm	sds12:58adm	todo	
-_assert	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+is_exe@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: whether a file is a program, a shell script or neither, by its first bytes, for the checksum; the seal of SDS's own program files, Drongo has none
+check_exist@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: whether a full path is a file and not a folder; the seal of SDS's own program files, Drongo has none
+replace_relatives@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none
+replace_relatives#2@sds12:58adm	sds12:58adm,sds12:rprofile,sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: the second one of the name, which also takes a path that starts in the current folder: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none
+set_mtime@sds12:58adm	sds12:58adm,sds12:fixval	differs	SDS 12's own build, the same job: sets a file's change time back after sealing it; the seal of SDS's own program files, Drongo has none (in 58adm, fixval, SDS 12)
+vcsr@sds12:58adm	sds12:58adm	differs	SDS 12's own build, the same job: runs VCSR to register the application and keeps the handle it gives in VCS_HANDLE; no such registering in Drongo
+vcsu@sds12:58adm	sds12:58adm	differs	SDS 12's own build, the same job: runs VCSU to take the application's registration back when it ends; no such registering in Drongo
+vcs@sds12:58adm	sds12:58adm	differs	SDS 12's own build, the same job: runs an SDS program through VCS, signals held meanwhile, its exit code told apart from VCS's own; Drongo's commands are in the program itself
+vcsv@sds12:58adm	sds12:58adm	differs	SDS 12's own build, the same job: runs VCSV on a file and checks the hashed key it leaves, a time in minutes in it; no such checking in Drongo
+_assert	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 setuid	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 signal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 sleep	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fopen	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 freopen	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fprintf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_cleanup	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_cleanup	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 fclose	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fflush	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_flsbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_xflsbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_wrtchk	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_findbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_bufsync	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_flsbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_xflsbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_wrtchk	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_findbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_bufsync	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 printf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 sprintf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 chdir	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -937,10 +937,10 @@ lseek	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:Get
 open	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 stat	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 unlink	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_kill	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-kill.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_lseek	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-lseek.o	sds12:58adm	todo	
+_kill	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+kill.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_lseek	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+lseek.o	sds12:58adm	glue	SunOS run-time: C library
 utime	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcpy	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcmp	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -988,7 +988,7 @@ getlocale_numeric	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSName
 openlocale	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localeconv	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localdtconv	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-init_statics	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+init_statics	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 strcat	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strchr	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcspn	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1010,8 +1010,8 @@ setnetgrent	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS
 endnetgrent	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 getnetgrent	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 innetgr	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_yp_dobind	sds12:58adm	todo	
-_yp_dobind_soft	sds12:58adm	todo	
+_yp_dobind	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
+_yp_dobind_soft	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
 yp_bind	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_softbind	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_unbind	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1019,9 +1019,9 @@ yp_get_default_domain	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked in
 usingypmap	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_ismapthere	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_first	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-v1prot_dofirst	sds12:58adm	todo	
+v1prot_dofirst	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
 yp_next	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-v1prot_donext	sds12:58adm	todo	
+v1prot_donext	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
 yp_match	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_datum	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_ypdomain_wrap_string	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1035,19 +1035,19 @@ xdr_yp_binding	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the 
 xdr_ypbind_resp	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_ypowner_wrap_string	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_ypmap_parms	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_xdr_yprequest	sds12:58adm	todo	
-_xdr_ypresponse	sds12:58adm	todo	
-_xdr_ypbind_oldsetdom	sds12:58adm	todo	
-_doprnt	sds12:58adm,sds12:XCToISO~	todo	
-_mkarglst	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_getarg	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
+_xdr_yprequest	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
+_xdr_ypresponse	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
+_xdr_ypbind_oldsetdom	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
+_doprnt	sds12:58adm,sds12:XCToISO~	glue	SunOS run-time: C library
+_mkarglst	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_getarg	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
 fdopen	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fgetc	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fgets	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_findiop	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_f_morefiles	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_findiop	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_f_morefiles	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 f_prealloc	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fwalk	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_fwalk	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 fputc	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fputs	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fread	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1090,28 +1090,28 @@ socket	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 S
 wait4	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 write	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 vfork	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_exit	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-exit.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_exit	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+exit.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 fork	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 geteuid	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 mmap	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 pipe	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_sigtramp	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_sigvec	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-sigvec.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_sigtramp	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_sigvec	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+sigvec.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 syscall	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_filbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_filbuf	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 vsprintf	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 execve	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 getpgrp	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 utimes	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_getpgrp	sds12:58adm	todo	
-getpgrp.o	sds12:58adm	todo	
+_getpgrp	sds12:58adm	glue	SunOS run-time: C library
+getpgrp.o	sds12:58adm	glue	SunOS run-time: C library
 bcmp	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 bcopy	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 bzero	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_perror	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-perror.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
+_perror	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+perror.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	SunOS run-time: C library
 alarm	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 atoi	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 ctime	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1121,60 +1121,60 @@ memchr	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:Ge
 strspn	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 econvert	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fconvert	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_gcvt	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
+_gcvt	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
 gconvert	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 gcvt	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_round	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 binary_to_decimal_integer	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 binary_to_decimal_fraction	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_unpacked_to_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_unpacked_to_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 double_to_decimal	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 quadruple_to_decimal	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fp_normalize	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-unpack_dble.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_fp_set_exception	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_class_double	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_fp_leftshift	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_unpack_double	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_class_quadruple	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_unpack_quadruple	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_fourdigitsquick	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-base_S.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_multiply_base_two_vector	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_multiply_base_ten_vector	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_umac	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-base_il.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_carry_in_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_carry_propagate_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_carry_propagate_ten	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_prodc_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-sprintf_sup.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_prod_b65536	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_prod_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_lshift_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_prod_10000_b65536	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_prod_65536_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_carry_out_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_left_shift_base_ten	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_left_shift_base_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_right_shift_base_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_multiply_base_ten	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_multiply_base_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_multiply_base_ten_by_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_unpacked_to_big_float	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_mul_65536short	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_big_binary_to_big_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_copy_big_float_digits	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-times_power.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_free_big_float	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_base_conversion_abort	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_big_float_times_power	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_fp_normalize	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+unpack_dble.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_fp_set_exception	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_class_double	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_fp_leftshift	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_unpack_double	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_class_quadruple	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_unpack_quadruple	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_fourdigitsquick	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+base_S.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_multiply_base_two_vector	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_multiply_base_ten_vector	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_umac	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+base_il.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_carry_in_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_carry_propagate_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_carry_propagate_ten	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_prodc_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+sprintf_sup.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_prod_b65536	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_prod_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_lshift_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_prod_10000_b65536	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_prod_65536_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_carry_out_b10000	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_left_shift_base_ten	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_left_shift_base_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_right_shift_base_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_multiply_base_ten	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_multiply_base_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_multiply_base_ten_by_two	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_unpacked_to_big_float	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_mul_65536short	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_big_binary_to_big_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_copy_big_float_digits	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+times_power.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_free_big_float	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_base_conversion_abort	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_big_float_times_power	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 qeconvert	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 qfconvert	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 qgconvert	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 clntudp_bufcreate	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 clntudp_create	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_rpc_dtablesize	sds12:58adm	todo	
+_rpc_dtablesize	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
 pmap_getport	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_pmap	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_opaque_auth	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1183,7 +1183,7 @@ xdr_accepted_reply	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into 
 xdr_rejected_reply	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_replymsg	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_callhdr	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_seterr_reply	sds12:58adm	todo	
+_seterr_reply	sds12:58adm	glue	SunOS run-time: yellow pages and RPC
 xdr_free	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_void	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_int	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1204,7 +1204,7 @@ xdr_string	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 
 xdr_wrapstring	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdrmem_create	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 ypprot_err	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_doscan	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
+_doscan	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
 ungetc	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 recvfrom	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 select	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1227,36 +1227,36 @@ decimal_to_single	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNa
 decimal_to_double	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_to_extended	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_to_quadruple	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fp_rightshift	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_pack_single	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_pack_double	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_pack_extended	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_pack_quadruple	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_class_single	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_class_extended	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_unpack_single	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_unpack_extended	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_display_unpacked	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	todo	
-_integerstring_to_big_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-base_sup.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_fractionstring_to_big_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_mul_10000short	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
-_big_decimal_to_big_binary	sds12:58adm,sds12:XCToISO	todo	
-_big_binary_to_unpacked	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO,sds12:ShowTime~	todo	
-big_power.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	todo	
+_fp_rightshift	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_pack_single	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_pack_double	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_pack_extended	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_pack_quadruple	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_class_single	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_class_extended	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_unpack_single	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_unpack_extended	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_display_unpacked	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO~,sds12:ShowTime~	glue	SunOS run-time: C library
+_integerstring_to_big_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+base_sup.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_fractionstring_to_big_decimal	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_mul_10000short	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+_big_decimal_to_big_binary	sds12:58adm,sds12:XCToISO	glue	SunOS run-time: C library
+_big_binary_to_unpacked	sds12:58adm,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:XCToISO,sds12:ShowTime~	glue	SunOS run-time: C library
+big_power.o	sds12:58adm,sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 bindresvport	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-small_power.o	sds12:58adm	todo	
+small_power.o	sds12:58adm	glue	SunOS run-time: C library
 authnone_create	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 access	sds12:58adm	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 etext	sds12:58adm,sds12:58get~,sds12:58set~,sds12:58del~,sds12:rprofile~,sds12:fixval~,sds12:VCSU~,sds12:VCSR~,sds12:VCSV~,sds12:GetChoiceSH~,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:sread~,sds12:aread~,sds12:Convert~,sds12:XCToISO~,sds12:CatPrints~,sds12:ShowTime~	glue	the garbage collector of the C run-time
-password_filter@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-xns_set@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-bs5800_set@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-xns_get@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-xns_del@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
-bs5800_del@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	
+password_filter@sds12:58get	sds12:58get,sds12:58set,sds12:58del	match	SDS 12's build, the same stars for the word after "password ==> "; Drongo shows no password
+xns_set@sds12:58get	sds12:58get,sds12:58set,sds12:58del	differs	SDS 12's xnsset, the same: machine-wide values in the driver; Drongo's are in the `Session`
+bs5800_set@sds12:58get	sds12:58get,sds12:58set,sds12:58del	differs	SDS 12's 58set, the same: values under the terminal's name; Drongo's are in the `Session`
+xns_get@sds12:58get	sds12:58get,sds12:58set,sds12:58del	differs	SDS 12's xnsget, the same: named values or all; Drongo's commands ask the `Session`
+xns_del@sds12:58get	sds12:58get,sds12:58set,sds12:58del	differs	SDS 12's xnsdel, the same: deletes machine-wide values; Drongo's go with the `Session`
+bs5800_del@sds12:58get	sds12:58get,sds12:58set,sds12:58del	differs	SDS 12's 58del, the same: deletes the terminal's values; Drongo's go with the `Session`
 get_tty@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: debug and console printing
-termset@sds12:58get	sds12:58get,sds12:58set,sds12:58del	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+termset@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	In sds12:58get, the same as in sds12:p10.v4~: buffers, printing and prompts in C
 cour_bdt_finish@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Ends a bulk data transfer as SDS 14 does; GAP has none
 cour_client_request@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	Asks the Courier driver for a stored value
 cour_del_value@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
@@ -1280,35 +1280,35 @@ clear_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	glue	generated
 externalize_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	match	The same code as in SDS 12's p3.v3: A count and the words: `Writer::words`
 internalize_Sequence_of_Unspecified	sds12:58get,sds12:58set,sds12:58del	match	The same code as in p3.v3: A count and the words: `Reader::words`
 toascii@sds12:58get	sds12:58get,sds12:58set,sds12:58del	glue	C library and string helpers
-set_mtime@sds12:rprofile	sds12:rprofile	todo	
-main@sds12:fixval	sds12:fixval	todo	
-Get_custom_name@sds12:fixval	sds12:fixval	todo	
-Link_Contexts@sds12:fixval	sds12:fixval	todo	
-check_plist_of_permfile@sds12:fixval	sds12:fixval	todo	
-get_aprogdir@sds12:fixval	sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-get_aprogname@sds12:fixval	sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-edit_value@sds12:fixval	sds12:fixval	todo	
-get_files@sds12:fixval	sds12:fixval	todo	
-get_init_scripts@sds12:fixval	sds12:fixval	todo	
-get_tabsdir@sds12:fixval	sds12:fixval	todo	
+set_mtime@sds12:rprofile	sds12:rprofile	differs	SDS 12's own build, the same job: sets a file's change time back after sealing it; the seal of SDS's own program files, Drongo has none (in rprofile, SDS 12)
+main@sds12:fixval	sds12:fixval	differs	SDS 12's fixval, the same: new seals for a permission list and all it names; Drongo has no seals
+Get_custom_name@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: fixval finds a file in /tmp whose name has the given text in it, the list a customer's changes are in; Drongo has no permission lists
+Link_Contexts@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: fixval checks the seals of a command folder's tables and joins them; Drongo's commands are in the program
+check_plist_of_permfile@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: reads the application's name from "# !!P_LIST:" of a permission list; Drongo has no permission lists (in fixval, SDS 12)
+get_aprogdir@sds12:fixval	sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: the "aprogdir" line of a permission list, the application's folder; Drongo has no permission lists
+get_aprogname@sds12:fixval	sds12:fixval,sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: the "aprogname" line of a permission list, the application's name; Drongo has no permission lists
+edit_value@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo (in fixval, SDS 12)
+get_files@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: the next file line of a permission list with its mode and owner; Drongo has no permission lists
+get_init_scripts@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: the next start script a permission list names; Drongo has no permission lists
+get_tabsdir@sds12:fixval	sds12:fixval	differs	SDS 12's own build, the same job: the "tabsdir" line of a permission list, where the command tables are; Drongo has no permission lists
 toascii@sds12:fixval	sds12:fixval	glue	C library and string helpers
-Do_Link@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Do_Register@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Do_Unregister@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Do_Validation_Check@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Can_Be_Used@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Get_VCS_Handle@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Get_Free_Entry@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Get_PermFile_Info@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Is_Entry@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Make_Creds@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Make_PET@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Update_CallChain@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-Write_Hashed_Key@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
-check_plist_of_permfile@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	todo	
+Do_Link@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: vCS without arguments: links itself as VCSR, VCSU and VCSV beside it; Drongo is one program
+Do_Register@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: vCSR: finds the application's permission list, checks its seal and end date, and enters it in the shared table of 50; Drongo has no permission lists
+Do_Unregister@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: vCSU: takes the caller's entry out of the shared table and removes its permission table; Drongo has no permission lists
+Do_Validation_Check@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: vCSV: checks the file named in VCS_FILE for the registered application and leaves a hashed key; Drongo has no permission lists
+Can_Be_Used@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: whether a program's seal fits its application, or a permission list still in date that names it; Drongo has no permission lists
+Get_VCS_Handle@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: the caller's place in the shared table, by VCS_HANDLE and its line of process numbers; Drongo has no permission lists
+Get_Free_Entry@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: the first free of the 50 places in the shared table, -1 when full; Drongo has no permission lists
+Get_PermFile_Info@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: reads P_LIST_, EX_TIM_, PF_REL_, SW_REL_ and P_NAME_ of a permission list; Drongo has no permission lists
+Is_Entry@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: whether a process is among the 50 places of the shared table; Drongo has no permission lists
+Make_Creds@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: the hashed key of an application for this minute, from its seal; the seal of SDS's own program files, Drongo has none
+Make_PET@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: puts the data of all permission lists of a folder into shared memory; Drongo has no permission lists
+Update_CallChain@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: adds a process to the line of callers of a registration or cuts the line there; Drongo has no permission lists
+Write_Hashed_Key@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: leaves the hashed key of a checked file for this minute in a file named after the caller; the seal of SDS's own program files, Drongo has none
+check_plist_of_permfile@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	differs	SDS 12's own build, the same job: reads the application's name from "# !!P_LIST:" of a permission list; Drongo has no permission lists (in VCSU, VCSR, VCSV, SDS 12)
 toascii@sds12:VCSU	sds12:VCSU,sds12:VCSR,sds12:VCSV	glue	C library and string helpers
 isNumber@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetTextSH	todo	
-main@sds12:GetChoiceSH	sds12:GetChoiceSH	todo	
+main@sds12:GetChoiceSH	sds12:GetChoiceSH	glue	SDS 12's: arguments for GetChoice
 GetDecimal@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetDecimalSH	todo	
 MesMore@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
 ErrorInd@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
@@ -1317,38 +1317,38 @@ removeBlanks@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNam
 isEmpty@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
 CharTranslation_Iso_To_Xerox@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	todo	
 CharTranslation_Xerox_To_Iso@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	todo	
-lseek.o@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	todo	
+lseek.o@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH,sds12:XCToISO	glue	SunOS run-time: C library
 strncpy@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-toupper	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	todo	
-_doprnt@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:ShowTime~	todo	
+toupper	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	SunOS run-time: C library
+_doprnt@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:ShowTime~	glue	SunOS run-time: C library
 writev@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH,sds12:GetNSNameSH,sds12:GetTextSH,sds12:GetDecimalSH	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 file_to_decimal@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:ShowTime~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_big_decimal_to_big_binary@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:ShowTime~	todo	
-small_power.o@sds12:GetChoiceSH	sds12:GetChoiceSH	todo	
-main@sds12:GetYesNoSH	sds12:GetYesNoSH	todo	
-small_power.o@sds12:GetYesNoSH	sds12:GetYesNoSH	todo	
-main@sds12:GetNSNameSH	sds12:GetNSNameSH	todo	
+_big_decimal_to_big_binary@sds12:GetChoiceSH	sds12:GetChoiceSH,sds12:GetYesNoSH~,sds12:GetNSNameSH~,sds12:GetTextSH~,sds12:GetDecimalSH~,sds12:ShowTime~	glue	SunOS run-time: C library
+small_power.o@sds12:GetChoiceSH	sds12:GetChoiceSH	glue	SunOS run-time: C library
+main@sds12:GetYesNoSH	sds12:GetYesNoSH	glue	SDS 12's: arguments for GetYesNo
+small_power.o@sds12:GetYesNoSH	sds12:GetYesNoSH	glue	SunOS run-time: C library
+main@sds12:GetNSNameSH	sds12:GetNSNameSH	glue	SDS 12's: arguments for GetNSName
 GetText@sds12:GetNSNameSH	sds12:GetNSNameSH,sds12:GetTextSH~	todo	
-small_power.o@sds12:GetNSNameSH	sds12:GetNSNameSH	todo	
-main@sds12:GetTextSH	sds12:GetTextSH	todo	
-small_power.o@sds12:GetTextSH	sds12:GetTextSH	todo	
-main@sds12:GetDecimalSH	sds12:GetDecimalSH	todo	
-small_power.o@sds12:GetDecimalSH	sds12:GetDecimalSH	todo	
-main@sds12:sread	sds12:sread	todo	
+small_power.o@sds12:GetNSNameSH	sds12:GetNSNameSH	glue	SunOS run-time: C library
+main@sds12:GetTextSH	sds12:GetTextSH	glue	SDS 12's: arguments for GetText
+small_power.o@sds12:GetTextSH	sds12:GetTextSH	glue	SunOS run-time: C library
+main@sds12:GetDecimalSH	sds12:GetDecimalSH	glue	SDS 12's: arguments for GetDecimal
+small_power.o@sds12:GetDecimalSH	sds12:GetDecimalSH	glue	SunOS run-time: C library
+main@sds12:sread	sds12:sread	differs	SDS 12's sread, the same: a line for a script with -n, -m, -o and -d; `edit` with `Keys` in Drongo
 termset@sds12:sread	sds12:sread	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-Catch_alarm@sds12:aread	sds12:aread	todo	
-main@sds12:aread	sds12:aread	todo	
-main@sds12:Convert	sds12:Convert	todo	
-perror.o@sds12:XCToISO	sds12:XCToISO,sds12:ShowTime	todo	
-small_power.o@sds12:XCToISO	sds12:XCToISO,sds12:ShowTime	todo	
+Catch_alarm@sds12:aread	sds12:aread	differs	SDS 12's aread, the same: its time is up, the default is given; no such question in Drongo
+main@sds12:aread	sds12:aread	differs	SDS 12's aread, the same: a short answer within some seconds; no such question in Drongo
+main@sds12:Convert	sds12:Convert	match	SDS 12's Convert, the same groups of three and "0-"; `number` writes them
+perror.o@sds12:XCToISO	sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
+small_power.o@sds12:XCToISO	sds12:XCToISO,sds12:ShowTime	glue	SunOS run-time: C library
 writev@sds12:XCToISO	sds12:XCToISO	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-main@sds12:CatPrints	sds12:CatPrints	todo	
+main@sds12:CatPrints	sds12:CatPrints	glue	SDS 12's CatPrints: prints a message for a script
 sbrk@sds12:CatPrints	sds12:CatPrints	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-main@sds12:ShowTime	sds12:ShowTime	todo	
+main@sds12:ShowTime	sds12:ShowTime	match	SDS 12's ShowTime, the same time and zone; `date` writes 11.2's form
 ConvertTime@sds12:ShowTime	sds12:ShowTime	todo	
 XNSFormatTime@sds12:ShowTime	sds12:ShowTime	todo	
-lseek.o@sds12:ShowTime	sds12:ShowTime	todo	
-abs	sds12:ShowTime	todo	
+lseek.o@sds12:ShowTime	sds12:ShowTime	glue	SunOS run-time: C library
+abs	sds12:ShowTime	glue	SunOS run-time: C library
 strncpy@sds12:ShowTime	sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 access@sds12:ShowTime	sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 writev@sds12:ShowTime	sds12:ShowTime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)

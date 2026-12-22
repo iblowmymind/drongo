@@ -921,7 +921,7 @@ t_close	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (link
 t_open	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 _t_checkfd	sds12:xnsstart,sds12:xnshelper	todo	
 data.o	sds12:xnsstart,sds12:xnshelper	todo	
-errlst.o	sds12:xnsstart,sds12:xnshelper	todo	
+errlst.o	sds12:xnsstart,sds12:xnshelper	glue	SunOS run-time: C library
 utility.o	sds12:xnsstart,sds12:xnshelper	todo	
 _t_aligned_copy	sds12:xnsstart,sds12:xnshelper	todo	
 _t_max	sds12:xnsstart,sds12:xnshelper	todo	
@@ -1085,28 +1085,28 @@ sleep	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 1
 fopen	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 freopen	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fprintf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_cleanup	sds12:xnshelper	todo	
+_cleanup	sds12:xnshelper	glue	SunOS run-time: C library
 fclose	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fflush	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_flsbuf	sds12:xnshelper	todo	
-_xflsbuf	sds12:xnshelper	todo	
-_wrtchk	sds12:xnshelper	todo	
-_findbuf	sds12:xnshelper	todo	
-_bufsync	sds12:xnshelper	todo	
+_flsbuf	sds12:xnshelper	glue	SunOS run-time: C library
+_xflsbuf	sds12:xnshelper	glue	SunOS run-time: C library
+_wrtchk	sds12:xnshelper	glue	SunOS run-time: C library
+_findbuf	sds12:xnshelper	glue	SunOS run-time: C library
+_bufsync	sds12:xnshelper	glue	SunOS run-time: C library
 setbuf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 sprintf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 kill	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 lseek	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 open	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 setpgrp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_kill	sds12:xnshelper	todo	
-kill.o	sds12:xnshelper	todo	
-_lseek	sds12:xnshelper	todo	
-lseek.o	sds12:xnshelper	todo	
-_setjmp	sds12:xnshelper	todo	
+_kill	sds12:xnshelper	glue	SunOS run-time: C library
+kill.o	sds12:xnshelper	glue	SunOS run-time: C library
+_lseek	sds12:xnshelper	glue	SunOS run-time: C library
+lseek.o	sds12:xnshelper	glue	SunOS run-time: C library
+_setjmp	sds12:xnshelper	glue	SunOS run-time: C library
 setjmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-setjmp.o	sds12:xnshelper	todo	
-_longjmp	sds12:xnshelper	todo	
+setjmp.o	sds12:xnshelper	glue	SunOS run-time: C library
+_longjmp	sds12:xnshelper	glue	SunOS run-time: C library
 longjmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1137,8 +1137,8 @@ gethostbyname	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into t
 sethostent	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 endhostent	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 gethostent	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_yp_dobind	sds12:xnshelper	todo	
-_yp_dobind_soft	sds12:xnshelper	todo	
+_yp_dobind	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
+_yp_dobind_soft	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
 yp_bind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_softbind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_unbind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1146,9 +1146,9 @@ yp_get_default_domain	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linke
 usingypmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_ismapthere	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 yp_first	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-v1prot_dofirst	sds12:xnshelper	todo	
+v1prot_dofirst	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
 yp_next	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-v1prot_donext	sds12:xnshelper	todo	
+v1prot_donext	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
 yp_match	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_datum	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_ypdomain_wrap_string	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1162,17 +1162,17 @@ xdr_yp_binding	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into 
 xdr_ypbind_resp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_ypowner_wrap_string	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_ypmap_parms	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_xdr_yprequest	sds12:xnshelper	todo	
-_xdr_ypresponse	sds12:xnshelper	todo	
-_xdr_ypbind_oldsetdom	sds12:xnshelper	todo	
-_doprnt	sds12:xnshelper	todo	
-_mkarglst	sds12:xnshelper	todo	
-_getarg	sds12:xnshelper	todo	
+_xdr_yprequest	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
+_xdr_ypresponse	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
+_xdr_ypbind_oldsetdom	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
+_doprnt	sds12:xnshelper	glue	SunOS run-time: C library
+_mkarglst	sds12:xnshelper	glue	SunOS run-time: C library
+_getarg	sds12:xnshelper	glue	SunOS run-time: C library
 fgets	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_findiop	sds12:xnshelper	todo	
-_f_morefiles	sds12:xnshelper	todo	
+_findiop	sds12:xnshelper	glue	SunOS run-time: C library
+_f_morefiles	sds12:xnshelper	glue	SunOS run-time: C library
 f_prealloc	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fwalk	sds12:xnshelper	todo	
+_fwalk	sds12:xnshelper	glue	SunOS run-time: C library
 rewind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 execl	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 setsid	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1207,24 +1207,24 @@ sigsetmask	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the 
 socket	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 wait4	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 write	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_exit	sds12:xnshelper	todo	
-exit.o	sds12:xnshelper	todo	
+_exit	sds12:xnshelper	glue	SunOS run-time: C library
+exit.o	sds12:xnshelper	glue	SunOS run-time: C library
 fork	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 geteuid	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 mmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 sbrk	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_sigtramp	sds12:xnshelper	todo	
-_sigvec	sds12:xnshelper	todo	
-sigvec.o	sds12:xnshelper	todo	
+_sigtramp	sds12:xnshelper	glue	SunOS run-time: C library
+_sigvec	sds12:xnshelper	glue	SunOS run-time: C library
+sigvec.o	sds12:xnshelper	glue	SunOS run-time: C library
 syscall	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_filbuf	sds12:xnshelper	todo	
+_filbuf	sds12:xnshelper	glue	SunOS run-time: C library
 execve	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 bcmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 bcopy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 bzero	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strncpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_perror	sds12:xnshelper	todo	
-perror.o	sds12:xnshelper	todo	
+_perror	sds12:xnshelper	glue	SunOS run-time: C library
+perror.o	sds12:xnshelper	glue	SunOS run-time: C library
 atoi	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 memccpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 memchr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1234,7 +1234,7 @@ getlocale_numeric	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked in
 openlocale	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localeconv	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localdtconv	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-init_statics	sds12:xnshelper	todo	
+init_statics	sds12:xnshelper	glue	SunOS run-time: C library
 strcasecmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strncasecmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 stricmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1249,54 +1249,54 @@ closelog	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SD
 setlogmask	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 econvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_gcvt	sds12:xnshelper	todo	
+_gcvt	sds12:xnshelper	glue	SunOS run-time: C library
 gconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 gcvt	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_round	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 binary_to_decimal_integer	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 binary_to_decimal_fraction	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_unpacked_to_decimal	sds12:xnshelper	todo	
+_unpacked_to_decimal	sds12:xnshelper	glue	SunOS run-time: C library
 double_to_decimal	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 quadruple_to_decimal	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fp_normalize	sds12:xnshelper	todo	
-unpack_dble.o	sds12:xnshelper	todo	
-_fp_set_exception	sds12:xnshelper	todo	
-_class_double	sds12:xnshelper	todo	
-_fp_leftshift	sds12:xnshelper	todo	
-_unpack_double	sds12:xnshelper	todo	
-_class_quadruple	sds12:xnshelper	todo	
-_unpack_quadruple	sds12:xnshelper	todo	
-_fourdigitsquick	sds12:xnshelper	todo	
-base_S.o	sds12:xnshelper	todo	
-_multiply_base_two_vector	sds12:xnshelper	todo	
-_multiply_base_ten_vector	sds12:xnshelper	todo	
-_umac	sds12:xnshelper	todo	
-base_il.o	sds12:xnshelper	todo	
-_carry_in_b10000	sds12:xnshelper	todo	
-_carry_propagate_two	sds12:xnshelper	todo	
-_carry_propagate_ten	sds12:xnshelper	todo	
-_prodc_b10000	sds12:xnshelper	todo	
-sprintf_sup.o	sds12:xnshelper	todo	
-_prod_b65536	sds12:xnshelper	todo	
-_prod_b10000	sds12:xnshelper	todo	
-_lshift_b10000	sds12:xnshelper	todo	
-_prod_10000_b65536	sds12:xnshelper	todo	
-_prod_65536_b10000	sds12:xnshelper	todo	
-_carry_out_b10000	sds12:xnshelper	todo	
-_left_shift_base_ten	sds12:xnshelper	todo	
-_left_shift_base_two	sds12:xnshelper	todo	
-_right_shift_base_two	sds12:xnshelper	todo	
-_multiply_base_ten	sds12:xnshelper	todo	
-_multiply_base_two	sds12:xnshelper	todo	
-_multiply_base_ten_by_two	sds12:xnshelper	todo	
-_unpacked_to_big_float	sds12:xnshelper	todo	
-_mul_65536short	sds12:xnshelper	todo	
-_big_binary_to_big_decimal	sds12:xnshelper	todo	
-_copy_big_float_digits	sds12:xnshelper	todo	
-times_power.o	sds12:xnshelper	todo	
-_free_big_float	sds12:xnshelper	todo	
-_base_conversion_abort	sds12:xnshelper	todo	
-_big_float_times_power	sds12:xnshelper	todo	
+_fp_normalize	sds12:xnshelper	glue	SunOS run-time: C library
+unpack_dble.o	sds12:xnshelper	glue	SunOS run-time: C library
+_fp_set_exception	sds12:xnshelper	glue	SunOS run-time: C library
+_class_double	sds12:xnshelper	glue	SunOS run-time: C library
+_fp_leftshift	sds12:xnshelper	glue	SunOS run-time: C library
+_unpack_double	sds12:xnshelper	glue	SunOS run-time: C library
+_class_quadruple	sds12:xnshelper	glue	SunOS run-time: C library
+_unpack_quadruple	sds12:xnshelper	glue	SunOS run-time: C library
+_fourdigitsquick	sds12:xnshelper	glue	SunOS run-time: C library
+base_S.o	sds12:xnshelper	glue	SunOS run-time: C library
+_multiply_base_two_vector	sds12:xnshelper	glue	SunOS run-time: C library
+_multiply_base_ten_vector	sds12:xnshelper	glue	SunOS run-time: C library
+_umac	sds12:xnshelper	glue	SunOS run-time: C library
+base_il.o	sds12:xnshelper	glue	SunOS run-time: C library
+_carry_in_b10000	sds12:xnshelper	glue	SunOS run-time: C library
+_carry_propagate_two	sds12:xnshelper	glue	SunOS run-time: C library
+_carry_propagate_ten	sds12:xnshelper	glue	SunOS run-time: C library
+_prodc_b10000	sds12:xnshelper	glue	SunOS run-time: C library
+sprintf_sup.o	sds12:xnshelper	glue	SunOS run-time: C library
+_prod_b65536	sds12:xnshelper	glue	SunOS run-time: C library
+_prod_b10000	sds12:xnshelper	glue	SunOS run-time: C library
+_lshift_b10000	sds12:xnshelper	glue	SunOS run-time: C library
+_prod_10000_b65536	sds12:xnshelper	glue	SunOS run-time: C library
+_prod_65536_b10000	sds12:xnshelper	glue	SunOS run-time: C library
+_carry_out_b10000	sds12:xnshelper	glue	SunOS run-time: C library
+_left_shift_base_ten	sds12:xnshelper	glue	SunOS run-time: C library
+_left_shift_base_two	sds12:xnshelper	glue	SunOS run-time: C library
+_right_shift_base_two	sds12:xnshelper	glue	SunOS run-time: C library
+_multiply_base_ten	sds12:xnshelper	glue	SunOS run-time: C library
+_multiply_base_two	sds12:xnshelper	glue	SunOS run-time: C library
+_multiply_base_ten_by_two	sds12:xnshelper	glue	SunOS run-time: C library
+_unpacked_to_big_float	sds12:xnshelper	glue	SunOS run-time: C library
+_mul_65536short	sds12:xnshelper	glue	SunOS run-time: C library
+_big_binary_to_big_decimal	sds12:xnshelper	glue	SunOS run-time: C library
+_copy_big_float_digits	sds12:xnshelper	glue	SunOS run-time: C library
+times_power.o	sds12:xnshelper	glue	SunOS run-time: C library
+_free_big_float	sds12:xnshelper	glue	SunOS run-time: C library
+_base_conversion_abort	sds12:xnshelper	glue	SunOS run-time: C library
+_big_float_times_power	sds12:xnshelper	glue	SunOS run-time: C library
 qeconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 qfconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 qgconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1304,7 +1304,7 @@ inet_addr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the S
 inet_ntoa	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 clntudp_bufcreate	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 clntudp_create	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_rpc_dtablesize	sds12:xnshelper	todo	
+_rpc_dtablesize	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
 pmap_getport	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_pmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_opaque_auth	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1313,7 +1313,7 @@ xdr_accepted_reply	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked i
 xdr_rejected_reply	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_replymsg	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_callhdr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_seterr_reply	sds12:xnshelper	todo	
+_seterr_reply	sds12:xnshelper	glue	SunOS run-time: yellow pages and RPC
 xdr_free	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_void	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 xdr_int	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1345,9 +1345,9 @@ vsprintf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SD
 alarm	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 ctime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 index	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-big_power.o	sds12:xnshelper	todo	
+big_power.o	sds12:xnshelper	glue	SunOS run-time: C library
 bindresvport	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-small_power.o	sds12:xnshelper	todo	
+small_power.o	sds12:xnshelper	glue	SunOS run-time: C library
 authnone_create	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 tzsetwall	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 tzset	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)

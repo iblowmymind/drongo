@@ -43,7 +43,7 @@ t_sndudata@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, 
 t_open@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 _t_checkfd@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
 data.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-errlst.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+errlst.o	sds12:xnstime.svr,sds12:xnstime.ws	glue	SunOS run-time: C library
 utility.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
 _t_is_event@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
 _t_is_ok@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	

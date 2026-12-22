@@ -53,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**13944 of 19621 functions compared by themselves. 16 more were judged in groups and are to be gone back over, 5661 are left; 11120 are glue and 534 out of scope.**
+**14384 of 19261 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 4877 are left; 11480 are glue and 534 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -83,13 +83,13 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 440 | 49 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 615 | 2 | 689 | 4 | 41 | 789 | 0 |
-| [unix-executive](unix-executive.tsv) | 1353 | 616 | 14 | 221 | 0 | 6 | 510 | 0 |
+| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 478 | 0 | 687 | 4 | 84 | 885 | 0 |
+| [unix-executive](unix-executive.tsv) | 1353 | 51 | 0 | 400 | 1 | 209 | 692 | 0 |
 | [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
 | [unix-gap](unix-gap.tsv) | 219 | 0 | 0 | 110 | 0 | 8 | 101 | 0 |
 | [unix-genesis](unix-genesis.tsv) | 66 | 44 | 0 | 0 | 0 | 0 | 22 | 0 |
 | [unix-logwatch](unix-logwatch.tsv) | 283 | 148 | 0 | 35 | 0 | 0 | 100 | 0 |
 | [unix-mail](unix-mail.tsv) | 189 | 148 | 0 | 0 | 0 | 0 | 41 | 0 |
-| [unix-time](unix-time.tsv) | 54 | 31 | 0 | 3 | 0 | 0 | 20 | 0 |
-| [unix-transport](unix-transport.tsv) | 1577 | 1063 | 0 | 114 | 0 | 0 | 400 | 0 |
-| Total | 31275 | 5661 | 16 | 8097 | 670 | 5193 | 11120 | 534 |
+| [unix-time](unix-time.tsv) | 54 | 30 | 0 | 3 | 0 | 0 | 21 | 0 |
+| [unix-transport](unix-transport.tsv) | 1577 | 982 | 0 | 114 | 0 | 0 | 481 | 0 |
+| Total | 31275 | 4877 | 0 | 8274 | 671 | 5439 | 11480 | 534 |

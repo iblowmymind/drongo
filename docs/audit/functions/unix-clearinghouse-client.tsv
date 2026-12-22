@@ -141,27 +141,27 @@ read_msg	px2.v2,logon~,Register~	glue	XNS Courier library over the SunOS SPP dri
 write_msg	px2.v2,logon,Register	glue	XNS Courier library over the SunOS SPP driver
 RejectErrorToString	px2.v2,logon,Register	glue	buffers, printing and prompts in C
 LookupObjectAndCHAddress	px2.v2,logon,sds12:logon~	todo	
-fprofile	px2.v2,logon~,Register~,getXNSinfo~	todo	
-edit_value	px2.v2,logon,Register,getXNSinfo	todo	
-make_valid_w_APROG	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
+fprofile	px2.v2,logon~,Register~,getXNSinfo~	differs	Reads, writes and deletes entries of .Profile and .StableData by section and name, through a copy in tmp; Drongo keeps settings in config.db
+edit_value	px2.v2,logon,Register,getXNSinfo	differs	Trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo
+make_valid_w_APROG	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	As make_valid, for a file whose application is named by the caller; the seal of SDS's own program files, Drongo has none
 get_tty	px2.v2,logon,Register	glue	buffers, printing and prompts in C
 termset	px2.v2,logon~,Register~,sds12:logon~,sds12:Register~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-copy_file	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~	match	Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)
-make_n_veri	px2.v2,logon,Register,getXNSinfo	todo	
-put_n_veri	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
-check_valid	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
-get_mtime	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
-make_valid	px2.v2,getXNSinfo	todo	
-set_mtime	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~	todo	
-get_cksum	px2.v2,logon,Register,getXNSinfo	todo	
-is_exe	px2.v2,logon,Register,getXNSinfo	todo	
-modify_filename	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
-replace_relatives	px2.v2,logon,Register,getXNSinfo	todo	
-expand_filename	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
-check_exist	px2.v2,logon,Register,getXNSinfo	todo	
-replace_relatives#2	px2.v2,logon,Register,getXNSinfo	todo	
-get_o_veri	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
-gethome	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	todo	
+copy_file	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~	differs	logon, Register: the same copy of a profile before it is written; Drongo's settings are rows in config.db
+make_n_veri	px2.v2,logon,Register,getXNSinfo	differs	Makes the 64-byte seal "#VCS/application/type/..." from path, checksum, change time and host ID; the seal of SDS's own program files, Drongo has none
+put_n_veri	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	Writes the 64-byte seal at the end of the file and sets its change time back; the seal of SDS's own program files, Drongo has none
+check_valid	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	Compares a file's seal with one newly made; a moved, changed or copied file fails; the seal of SDS's own program files, Drongo has none
+get_mtime	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	A file's change time for the seal, -1 if there is no file; the seal of SDS's own program files, Drongo has none
+make_valid	px2.v2,getXNSinfo	differs	Writes a new seal into a program file if the old one can be read; the seal of SDS's own program files, Drongo has none
+set_mtime	px2.v2,logon,Register,getXNSinfo,sds12:px2.v2~	differs	Sets a file's change time back after sealing it; the seal of SDS's own program files, Drongo has none
+get_cksum	px2.v2,logon,Register,getXNSinfo	differs	Checksum of a file up to its seal, byte by byte times 65537 modulo 65357, comments of scripts left out; the seal of SDS's own program files, Drongo has none
+is_exe	px2.v2,logon,Register,getXNSinfo	differs	Whether a file is a program, a shell script or neither, by its first bytes, for the checksum; the seal of SDS's own program files, Drongo has none
+modify_filename	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	Puts a second name in the first one's folder and cleans the path; the seal of SDS's own program files, Drongo has none
+replace_relatives	px2.v2,logon,Register,getXNSinfo	differs	Takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none
+expand_filename	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	A program's full path by PATH, as the shell finds it; the seal of SDS's own program files, Drongo has none
+check_exist	px2.v2,logon,Register,getXNSinfo	differs	Whether a full path is a file and not a folder; the seal of SDS's own program files, Drongo has none
+replace_relatives#2	px2.v2,logon,Register,getXNSinfo	differs	The second one of the name, which also takes a path that starts in the current folder: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none
+get_o_veri	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	Finds the last 64-byte "#VCS/" seal of the named application at a file's end; the seal of SDS's own program files, Drongo has none
+gethome	px2.v2,logon,Register,getXNSinfo,sds12:logon~,sds12:Register~,sds12:getXNSinfo~	differs	The host ID the driver knows (xr_host), which ties a seal to the machine; the seal of SDS's own program files, Drongo has none
 get_home_address	px2.v2,logon,Register,getXNSinfo	match	The same code as in fsadm5: Asks the driver for one of its variables, the buffer grown to fit; `here`
 init_table	px2.v2,logon,Register	todo	
 my_malloc	px2.v2,logon,Register	todo	
@@ -1365,22 +1365,22 @@ cour_set_value@sds12:px2.v2	sds12:px2.v2,sds12:logon,sds12:Register	glue	XNS Cou
 read_msg@sds12:px2.v2	sds12:px2.v2	todo	
 write_msg@sds12:px2.v2	sds12:px2.v2	todo	
 LookupObjectAndCHAddress@sds12:px2.v2	sds12:px2.v2	todo	
-fprofile@sds12:px2.v2	sds12:px2.v2	todo	
-edit_value@sds12:px2.v2	sds12:px2.v2	todo	
+fprofile@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: reads, writes and deletes entries of .Profile and .StableData by section and name, through a copy in tmp; Drongo keeps settings in config.db (in px2.v2, SDS 12)
+edit_value@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo (in px2.v2, SDS 12)
 get_tty@sds12:px2.v2	sds12:px2.v2	todo	was n/a: debug and console printing
 termset@sds12:px2.v2	sds12:px2.v2	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-get_o_veri@sds12:px2.v2	sds12:px2.v2	todo	
-make_n_veri@sds12:px2.v2	sds12:px2.v2	todo	
-put_n_veri@sds12:px2.v2	sds12:px2.v2	todo	
-get_cksum@sds12:px2.v2	sds12:px2.v2	todo	
-gethome@sds12:px2.v2	sds12:px2.v2	todo	
+get_o_veri@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: finds the last 64-byte "#VCS/" seal of the named application at a file's end; the seal of SDS's own program files, Drongo has none
+make_n_veri@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: makes the 64-byte seal "#VCS/application/type/..." from path, checksum, change time and host ID; the seal of SDS's own program files, Drongo has none (in px2.v2, SDS 12)
+put_n_veri@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: writes the 64-byte seal at the end of the file and sets its change time back; the seal of SDS's own program files, Drongo has none
+get_cksum@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: checksum of a file up to its seal, byte by byte times 65537 modulo 65357, comments of scripts left out; the seal of SDS's own program files, Drongo has none (in px2.v2, SDS 12)
+gethome@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: the host ID the driver knows (xr_host), which ties a seal to the machine; the seal of SDS's own program files, Drongo has none
 get_home_address@sds12:px2.v2	sds12:px2.v2	todo	
-is_exe@sds12:px2.v2	sds12:px2.v2	todo	
-expand_filename@sds12:px2.v2	sds12:px2.v2	todo	
-check_exist@sds12:px2.v2	sds12:px2.v2	todo	
-replace_relatives@sds12:px2.v2	sds12:px2.v2	todo	
-modify_filename@sds12:px2.v2	sds12:px2.v2	todo	
-replace_relatives#2@sds12:px2.v2	sds12:px2.v2	todo	
+is_exe@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: whether a file is a program, a shell script or neither, by its first bytes, for the checksum; the seal of SDS's own program files, Drongo has none (in px2.v2, SDS 12)
+expand_filename@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: a program's full path by PATH, as the shell finds it; the seal of SDS's own program files, Drongo has none
+check_exist@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: whether a full path is a file and not a folder; the seal of SDS's own program files, Drongo has none (in px2.v2, SDS 12)
+replace_relatives@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none (in px2.v2, SDS 12)
+modify_filename@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: puts a second name in the first one's folder and cleans the path; the seal of SDS's own program files, Drongo has none
+replace_relatives#2@sds12:px2.v2	sds12:px2.v2	differs	SDS 12's own build, the same job: the second one of the name, which also takes a path that starts in the current folder: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none (in px2.v2, SDS 12)
 sizeof_Authentication2_ThreePartName	sds12:px2.v2,sds12:logon,sds12:Register	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication2_ThreePartName	sds12:px2.v2,sds12:logon,sds12:Register	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Authentication2_ThreePartName	sds12:px2.v2,sds12:logon,sds12:Register	match	The same code as in SDS 12's p10.v5: Writes ThreePartName of Authentication 2: a string, a string, a string. Drongo: Name::read and Name::write in chs. SDS 12 only.
@@ -1766,32 +1766,32 @@ Expand_Name@sds12:logon	sds12:logon,sds12:Register	todo	was n/a: Clearinghouse c
 copy_string@sds12:logon	sds12:logon,sds12:Register	glue	C library and string helpers
 string_to_property@sds12:logon	sds12:logon,sds12:Register	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 ASCIItoInteger@sds12:logon	sds12:logon,sds12:Register	glue	C library and string helpers
-fprofile@sds12:logon	sds12:logon,sds12:Register~,sds12:getXNSinfo~	todo	
-edit_value@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
+fprofile@sds12:logon	sds12:logon,sds12:Register~,sds12:getXNSinfo~	differs	SDS 12's own build, the same job: reads, writes and deletes entries of .Profile and .StableData by section and name, through a copy in tmp; Drongo keeps settings in config.db (in logon, Register, getXNSinfo, SDS 12)
+edit_value@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: trims blanks and comments after "--" off a value of a profile line; no text profiles in Drongo (in logon, Register, getXNSinfo, SDS 12)
 get_tty@sds12:logon	sds12:logon,sds12:Register	todo	was n/a: debug and console printing
-copy_file@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	match	Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)
-make_n_veri@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
-get_cksum@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
+copy_file@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's logon: the copy of a profile before it is written; Drongo's settings are rows in config.db
+make_n_veri@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: makes the 64-byte seal "#VCS/application/type/..." from path, checksum, change time and host ID; the seal of SDS's own program files, Drongo has none (in logon, Register, getXNSinfo, SDS 12)
+get_cksum@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: checksum of a file up to its seal, byte by byte times 65537 modulo 65357, comments of scripts left out; the seal of SDS's own program files, Drongo has none (in logon, Register, getXNSinfo, SDS 12)
 get_home_address@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
-is_exe@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
-check_exist@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
-replace_relatives@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
-replace_relatives#2@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	todo	
-set_mtime@sds12:logon	sds12:logon,sds12:Register	todo	
-_assert	sds12:logon,sds12:Register	todo	
+is_exe@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: whether a file is a program, a shell script or neither, by its first bytes, for the checksum; the seal of SDS's own program files, Drongo has none (in logon, Register, getXNSinfo, SDS 12)
+check_exist@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: whether a full path is a file and not a folder; the seal of SDS's own program files, Drongo has none (in logon, Register, getXNSinfo, SDS 12)
+replace_relatives@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none (in logon, Register, getXNSinfo, SDS 12)
+replace_relatives#2@sds12:logon	sds12:logon,sds12:Register,sds12:getXNSinfo	differs	SDS 12's own build, the same job: the second one of the name, which also takes a path that starts in the current folder: takes "./" and "../" out of a path for the seal; the seal of SDS's own program files, Drongo has none (in logon, Register, getXNSinfo, SDS 12)
+set_mtime@sds12:logon	sds12:logon,sds12:Register	differs	SDS 12's own build, the same job: sets a file's change time back after sealing it; the seal of SDS's own program files, Drongo has none (in logon, Register, SDS 12)
+_assert	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 signal	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 sleep	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fopen	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 freopen	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fprintf	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_cleanup	sds12:logon,sds12:Register,sds12:ValidateName	todo	
+_cleanup	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
 fclose	sds12:logon,sds12:Register,sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fflush	sds12:logon,sds12:Register,sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_flsbuf	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-_xflsbuf	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-_wrtchk	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-_findbuf	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-_bufsync	sds12:logon,sds12:Register,sds12:ValidateName	todo	
+_flsbuf	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+_xflsbuf	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+_wrtchk	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+_findbuf	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+_bufsync	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
 printf	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 sprintf	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 kill	sds12:logon,sds12:Register,sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1800,15 +1800,15 @@ lseek	sds12:logon,sds12:Register,sds12:ValidateName	glue	C library, Sun RPC, NIS
 open	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 stat	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 unlink	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_kill	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-kill.o	sds12:logon,sds12:Register	todo	
-_lseek	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-lseek.o	sds12:logon,sds12:Register	todo	
+_kill	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+kill.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_lseek	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+lseek.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 utime	sds12:logon	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_setjmp	sds12:logon,sds12:Register	todo	
+_setjmp	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 setjmp	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-setjmp.o	sds12:logon,sds12:Register	todo	
-_longjmp	sds12:logon,sds12:Register	todo	
+setjmp.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_longjmp	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 longjmp	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcpy	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcmp	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1836,25 +1836,25 @@ getlocale_numeric	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI
 openlocale	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localeconv	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localdtconv	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-init_statics	sds12:logon,sds12:Register	todo	
+init_statics	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 strcat	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strchr	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strcspn	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strrchr	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 strtok	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 system	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-toupper	sds12:logon,sds12:Register	todo	
+toupper	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 tolower	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 waitpid	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_doprnt	sds12:logon,sds12:Register~	todo	
-_mkarglst	sds12:logon,sds12:Register~	todo	
-_getarg	sds12:logon,sds12:Register~	todo	
+_doprnt	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_mkarglst	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_getarg	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
 fdopen	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fgets	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_findiop	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-_f_morefiles	sds12:logon,sds12:Register,sds12:ValidateName	todo	
+_findiop	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+_f_morefiles	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
 f_prealloc	sds12:logon,sds12:Register,sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fwalk	sds12:logon,sds12:Register,sds12:ValidateName	todo	
+_fwalk	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
 fputc	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fputs	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fread	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1888,22 +1888,22 @@ sigsetmask	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linke
 wait4	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 write	sds12:logon,sds12:Register,sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 vfork	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_exit	sds12:logon,sds12:Register,sds12:ValidateName	todo	
-exit.o	sds12:logon,sds12:Register,sds12:ValidateName	todo	
+_exit	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
+exit.o	sds12:logon,sds12:Register,sds12:ValidateName	glue	SunOS run-time: C library
 fork	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 pipe	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_sigtramp	sds12:logon,sds12:Register	todo	
-_sigvec	sds12:logon,sds12:Register	todo	
-sigvec.o	sds12:logon,sds12:Register	todo	
+_sigtramp	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_sigvec	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+sigvec.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 syscall	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_filbuf	sds12:logon,sds12:Register	todo	
+_filbuf	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 execve	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 getpgrp	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 utimes	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_getpgrp	sds12:logon,sds12:Register	todo	
-getpgrp.o	sds12:logon	todo	
-_perror	sds12:logon,sds12:Register	todo	
-perror.o	sds12:logon,sds12:Register	todo	
+_getpgrp	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+getpgrp.o	sds12:logon	glue	SunOS run-time: C library
+_perror	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+perror.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 atoi	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 memccpy	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 memchr	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1911,58 +1911,58 @@ strpbrk	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked i
 strspn	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 econvert	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 fconvert	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_gcvt	sds12:logon,sds12:Register~	todo	
+_gcvt	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
 gconvert	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 gcvt	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_round	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 binary_to_decimal_integer	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 binary_to_decimal_fraction	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_unpacked_to_decimal	sds12:logon,sds12:Register	todo	
+_unpacked_to_decimal	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 double_to_decimal	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 quadruple_to_decimal	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fp_normalize	sds12:logon,sds12:Register	todo	
-unpack_dble.o	sds12:logon,sds12:Register	todo	
-_fp_set_exception	sds12:logon,sds12:Register	todo	
-_class_double	sds12:logon,sds12:Register	todo	
-_fp_leftshift	sds12:logon,sds12:Register	todo	
-_unpack_double	sds12:logon,sds12:Register	todo	
-_class_quadruple	sds12:logon,sds12:Register	todo	
-_unpack_quadruple	sds12:logon,sds12:Register	todo	
-_fourdigitsquick	sds12:logon,sds12:Register	todo	
-base_S.o	sds12:logon,sds12:Register	todo	
-_multiply_base_two_vector	sds12:logon,sds12:Register	todo	
-_multiply_base_ten_vector	sds12:logon,sds12:Register	todo	
-_umac	sds12:logon,sds12:Register	todo	
-base_il.o	sds12:logon,sds12:Register	todo	
-_carry_in_b10000	sds12:logon,sds12:Register	todo	
-_carry_propagate_two	sds12:logon,sds12:Register	todo	
-_carry_propagate_ten	sds12:logon,sds12:Register	todo	
-_prodc_b10000	sds12:logon,sds12:Register	todo	
-sprintf_sup.o	sds12:logon,sds12:Register	todo	
-_prod_b65536	sds12:logon,sds12:Register	todo	
-_prod_b10000	sds12:logon,sds12:Register	todo	
-_lshift_b10000	sds12:logon,sds12:Register	todo	
-_prod_10000_b65536	sds12:logon,sds12:Register	todo	
-_prod_65536_b10000	sds12:logon,sds12:Register	todo	
-_carry_out_b10000	sds12:logon,sds12:Register	todo	
-_left_shift_base_ten	sds12:logon,sds12:Register	todo	
-_left_shift_base_two	sds12:logon,sds12:Register	todo	
-_right_shift_base_two	sds12:logon,sds12:Register	todo	
-_multiply_base_ten	sds12:logon,sds12:Register	todo	
-_multiply_base_two	sds12:logon,sds12:Register	todo	
-_multiply_base_ten_by_two	sds12:logon,sds12:Register	todo	
-_unpacked_to_big_float	sds12:logon,sds12:Register	todo	
-_mul_65536short	sds12:logon,sds12:Register	todo	
-_big_binary_to_big_decimal	sds12:logon,sds12:Register	todo	
-_copy_big_float_digits	sds12:logon,sds12:Register	todo	
-times_power.o	sds12:logon,sds12:Register	todo	
-_free_big_float	sds12:logon,sds12:Register	todo	
-_base_conversion_abort	sds12:logon,sds12:Register	todo	
-_big_float_times_power	sds12:logon,sds12:Register	todo	
+_fp_normalize	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+unpack_dble.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_fp_set_exception	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_class_double	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_fp_leftshift	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_unpack_double	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_class_quadruple	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_unpack_quadruple	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_fourdigitsquick	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+base_S.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_multiply_base_two_vector	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_multiply_base_ten_vector	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_umac	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+base_il.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_carry_in_b10000	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_carry_propagate_two	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_carry_propagate_ten	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_prodc_b10000	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+sprintf_sup.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_prod_b65536	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_prod_b10000	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_lshift_b10000	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_prod_10000_b65536	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_prod_65536_b10000	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_carry_out_b10000	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_left_shift_base_ten	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_left_shift_base_two	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_right_shift_base_two	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_multiply_base_ten	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_multiply_base_two	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_multiply_base_ten_by_two	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_unpacked_to_big_float	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_mul_65536short	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_big_binary_to_big_decimal	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_copy_big_float_digits	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+times_power.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_free_big_float	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_base_conversion_abort	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_big_float_times_power	sds12:logon,sds12:Register	glue	SunOS run-time: C library
 qeconvert	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 qfconvert	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 qgconvert	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_doscan	sds12:logon,sds12:Register~	todo	
+_doscan	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
 ungetc	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 writev	sds12:logon,sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 file_to_decimal	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -1973,24 +1973,24 @@ decimal_to_single	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TL
 decimal_to_double	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_to_extended	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 decimal_to_quadruple	sds12:logon,sds12:Register~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_fp_rightshift	sds12:logon,sds12:Register~	todo	
-_pack_single	sds12:logon,sds12:Register~	todo	
-_pack_double	sds12:logon,sds12:Register~	todo	
-_pack_extended	sds12:logon,sds12:Register~	todo	
-_pack_quadruple	sds12:logon,sds12:Register~	todo	
-_class_single	sds12:logon,sds12:Register	todo	
-_class_extended	sds12:logon,sds12:Register	todo	
-_unpack_single	sds12:logon,sds12:Register	todo	
-_unpack_extended	sds12:logon,sds12:Register	todo	
-_display_unpacked	sds12:logon,sds12:Register~	todo	
-_integerstring_to_big_decimal	sds12:logon,sds12:Register	todo	
-base_sup.o	sds12:logon,sds12:Register	todo	
-_fractionstring_to_big_decimal	sds12:logon,sds12:Register	todo	
-_mul_10000short	sds12:logon,sds12:Register	todo	
-_big_decimal_to_big_binary	sds12:logon,sds12:Register~	todo	
-_big_binary_to_unpacked	sds12:logon,sds12:Register	todo	
-big_power.o	sds12:logon,sds12:Register	todo	
-small_power.o	sds12:logon	todo	
+_fp_rightshift	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_pack_single	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_pack_double	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_pack_extended	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_pack_quadruple	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_class_single	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_class_extended	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_unpack_single	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_unpack_extended	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_display_unpacked	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_integerstring_to_big_decimal	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+base_sup.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_fractionstring_to_big_decimal	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_mul_10000short	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+_big_decimal_to_big_binary	sds12:logon,sds12:Register~	glue	SunOS run-time: C library
+_big_binary_to_unpacked	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+big_power.o	sds12:logon,sds12:Register	glue	SunOS run-time: C library
+small_power.o	sds12:logon	glue	SunOS run-time: C library
 CheckServerRegisteration@sds12:Register	sds12:Register	todo	
 main@sds12:Register	sds12:Register	todo	
 SelfRegister0@sds12:Register	sds12:Register	todo	
@@ -2114,7 +2114,7 @@ utime@sds12:Register	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked 
 ctime	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 time	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 gettimeofday	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-getpgrp.o@sds12:Register	sds12:Register	todo	
+getpgrp.o@sds12:Register	sds12:Register	glue	SunOS run-time: C library
 tzsetwall	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 tzset	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 localtime	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -2126,14 +2126,14 @@ timegm	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 1
 timeoff	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 asctime	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 access	sds12:Register	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-small_power.o@sds12:Register	sds12:Register	todo	
-lseek.o@sds12:ValidateName	sds12:ValidateName	todo	
+small_power.o@sds12:Register	sds12:Register	glue	SunOS run-time: C library
+lseek.o@sds12:ValidateName	sds12:ValidateName	glue	SunOS run-time: C library
 malloc@sds12:ValidateName	sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 free@sds12:ValidateName	sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 realloc@sds12:ValidateName	sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 getpagesize	sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-kill.o@sds12:ValidateName	sds12:ValidateName	todo	
+kill.o@sds12:ValidateName	sds12:ValidateName	glue	SunOS run-time: C library
 bcopy	sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 bzero	sds12:ValidateName	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 main@sds12:getXNSinfo	sds12:getXNSinfo	todo	
-set_mtime@sds12:getXNSinfo	sds12:getXNSinfo	todo	
+set_mtime@sds12:getXNSinfo	sds12:getXNSinfo	differs	SDS 12's own build, the same job: sets a file's change time back after sealing it; the seal of SDS's own program files, Drongo has none (in getXNSinfo, SDS 12)
