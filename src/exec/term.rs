@@ -72,6 +72,22 @@ pub struct Telnet {
     after_cr: bool,
 }
 
+/// The connection ends after what was written is read: closed with bytes
+/// still unread (the LF of the last CR LF), it would be reset, and the
+/// other end would lose the last lines.
+impl Drop for Telnet {
+    fn drop(&mut self) {
+        let _ = self.s.shutdown(std::net::Shutdown::Write);
+        let _ = self.s.set_read_timeout(Some(std::time::Duration::from_millis(200)));
+        let mut rest = [0u8; 256];
+        for _ in 0..16 {
+            if !matches!(self.s.read(&mut rest), Ok(n) if n > 0) {
+                break;
+            }
+        }
+    }
+}
+
 impl Telnet {
     pub fn new(s: TcpStream) -> io::Result<Telnet> {
         let mut t = Telnet { s, after_cr: false };
@@ -456,6 +472,21 @@ mod tests {
         let mut got = Vec::new();
         c.read_to_end(&mut got).unwrap();
         assert!(got.ends_with(b"x\r\n"));
+    }
+
+    #[test]
+    fn the_last_line_reaches_a_caller_whose_last_line_feed_was_never_read() {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut c = TcpStream::connect(l.local_addr().unwrap()).unwrap();
+        let (s, _) = l.accept().unwrap();
+        let mut t = Telnet::new(s).unwrap();
+        c.write_all(b"q\r\n").unwrap();
+        assert_eq!((t.key().unwrap(), t.key().unwrap()), (b'q', RETURN));
+        t.put("bye\n").unwrap();
+        drop(t);
+        let mut got = Vec::new();
+        c.read_to_end(&mut got).unwrap();
+        assert!(got.ends_with(b"bye\r\n"));
     }
 
     /// The terminal in RAW_MODE ends every printed line at the left
