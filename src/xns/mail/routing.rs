@@ -516,7 +516,7 @@ pub fn retry_pending(server: &Arc<Server>, now: i64) {
         let router = Router { store: &s.mail, db: &s.chs, here: &here, network: Some(&s.client) };
         for p in due {
             if let Err(e) = router.retry(&p, now) {
-                s.log("Mail Service", &format!("Mail from {} could not be tried again: {e}.", p.message.originator));
+                s.log_failure("Mail Service", &format!("Mail from {} could not be tried again: {e}.", p.message.originator));
             }
         }
         s.mail.retrying.store(false, Ordering::Release);

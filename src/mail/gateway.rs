@@ -577,7 +577,7 @@ fn deliver(server: &Server, msg: &Incoming) -> Result<()> {
     let mut routes = router.routes(Some(&from), &to);
     routes.to.retain(|d| !matches!(d, Destination::Gateway(_)));
     if routes.to.is_empty() {
-        server.log("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
+        server.log_failure("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
     }
     router.send_routed(Mail { originator: Some(&from), return_to: Some(&from), contents_type: msg.contents_type, optional: &msg.optional, parts: &msg.parts }, &routes).map(|_| ())
 }

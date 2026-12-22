@@ -184,7 +184,7 @@ pub fn back_up(server: &Server, why: Why) -> Option<Result<(), Problem>> {
     let _ = server.mail.backed_up(why, failure, now_unix(), crate::time::host_utc_offset());
     match r {
         Ok(()) => server.log("Mail Service", "Backup finished"),
-        Err(e) => server.log("Mail Service", e.text()),
+        Err(e) => server.log_failure("Mail Service", e.text()),
     }
     Some(r)
 }

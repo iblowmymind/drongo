@@ -114,7 +114,7 @@ fn check_all(server: &Server) {
             Ok(Checked::Stays) => {}
             Ok(Checked::Remailed(to)) => server.log("Mail Service", &format!("Remailed mailbox {m} to {to}.")),
             Ok(Checked::Removed) => server.log("Mail Service", &format!("Removed mailbox {m}: it was empty and is not in the Clearinghouse.")),
-            Err(e) => server.log("Mail Service", &format!("Mailbox {m} could not be checked: {e}.")),
+            Err(e) => server.log_failure("Mail Service", &format!("Mailbox {m} could not be checked: {e}.")),
         }
     }
 }
