@@ -49,7 +49,7 @@ fn the_server_answers_program_34_and_hands_the_text_and_caller_on() {
     let s = Services { clearinghouse: true, events: Some(heard.clone()), ..Default::default() };
     let x = crate::xns::Xns::for_services(&s).unwrap();
     let args = Writer::default().string("Disk full").done();
-    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: ws() };
+    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: ws(), to: crate::SERVER_MAC };
     let out = caller.call(&Call { tid: 1, program: PROGRAM, version: 0, procedure: MESSAGE, args });
     assert_eq!(out, Outcome::Return(Vec::new()));
     assert_eq!(heard.0.lock().unwrap()[0], (Some(ws()), "Disk full".to_string(), None));

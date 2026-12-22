@@ -268,3 +268,39 @@ fn jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it() {
     assert!(out.contains("First is being canceled.\nSecond is being canceled."), "{out}");
     assert!(out.contains("First is being deleted.") && out.contains("Second is being deleted.") && out.contains("There are no jobs to delete."), "{out}");
 }
+
+/// A Printing call names no printer, so each printer has an address of its
+/// own: every one's documents once came out on the first by name.
+#[test]
+fn each_printer_is_in_the_clearinghouse_and_takes_the_documents_sent_to_its_entry() {
+    use crate::xns::client::printing;
+    let srv = server_on("several", "00-00-AA-00-00-4B", None);
+    let hub = srv.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
+    let other = server_on("several-from", "00-00-AA-00-00-4A", Some(&hub));
+    // One before the server's own printer by name, one after.
+    let names = [srv.name(), "Aspen:Drongo:Xerox".to_string(), "Willow:Drongo:Xerox".to_string()];
+    for n in &names[1..] {
+        srv.add_printer(n, "").unwrap();
+    }
+    for n in &names {
+        srv.spool.set_printing(n, &crate::print::spooler::Switch::Stopped { by: "Test".into(), reason: "Test".into() }).unwrap();
+    }
+    let id = other.spool.submit(&other.name(), b"Interpress/Xerox/3.0 ", "Memo", "Ada", 1).unwrap();
+    let memo = other.spool.document(id).unwrap().unwrap();
+    let mut addresses = Vec::new();
+    for (i, n) in names.iter().enumerate() {
+        let name = crate::chs::Name::parse(n, &crate::chs::Name::default());
+        let (_, item) = srv.chs.retrieve_item(&name, crate::chs::property::ADDRESS_LIST).unwrap();
+        let at = crate::xns::idp::Addr { socket: crate::xns::COURIER_SOCKET, ..crate::xns::client::clearinghouse::read_addresses(&item)[0] };
+        printing::properties(&other.client, at).unwrap();
+        printing::print(&other.client, at, &mut b"Interpress/Xerox/3.0 ".to_vec().into(), &memo).unwrap();
+        let queued: Vec<usize> = names.iter().map(|n| srv.spool.documents(n, false).unwrap().len()).collect();
+        assert_eq!(queued, (0..names.len()).map(|k| usize::from(k <= i)).collect::<Vec<_>>(), "after printing on {n}");
+        addresses.push(at.host);
+    }
+    assert_eq!(addresses[0], srv.processor(), "the oldest printer is at the server's own address");
+    // Another printer coming or going moves nobody.
+    srv.delete_printer("Aspen:Drongo:Xerox").unwrap();
+    let willow = crate::chs::Name::parse("Willow:Drongo:Xerox", &crate::chs::Name::default());
+    assert_eq!(srv.service_address(&willow, crate::chs::property::PRINT_SERVICE).host, addresses[2]);
+}

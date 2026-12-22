@@ -66,7 +66,7 @@ impl Server {
         let done = self.fs.rename(volume, new)?;
         if done {
             if !volume.eq_ignore_ascii_case(new) {
-                self.unregister_volume(volume);
+                self.unregister("File Service", volume, property::FILE_SERVICE);
             }
             self.volumes_changed();
         }
@@ -78,23 +78,21 @@ impl Server {
     pub fn delete_volume(&self, volume: &str) -> Result<(), crate::prefix::Error> {
         self.fs.delete(volume)?;
         self.filing_activity.disconnect(Some(volume));
-        self.unregister_volume(volume);
+        self.unregister("File Service", volume, property::FILE_SERVICE);
         self.volumes_changed();
         Ok(())
     }
 
-    /// Delete a volume's Clearinghouse entry if it is a file service at
-    /// this server's address and not the server's own.
-    fn unregister_volume(&self, volume: &str) {
+    /// Delete the Clearinghouse entry of a volume or printer if it has
+    /// `prop` at this server and is not the server's own.
+    pub(super) fn unregister(&self, service: &str, volume: &str, prop: u32) {
         let n = Name::parse(volume, &self.chs.default);
         let own = n.to_string().eq_ignore_ascii_case(&self.name());
-        let here = crate::xns::address_item(self.courier_address());
-        let ours = self.chs.retrieve_item(&n, property::FILE_SERVICE).is_ok() && self.chs.retrieve_item(&n, property::ADDRESS_LIST).is_ok_and(|(_, at)| at == here);
-        if own || !ours {
+        if own || self.chs.retrieve_item(&n, prop).is_err() || !crate::xns::is_at(&self.chs, &n, self.here()) {
             return;
         }
         if let Err(e) = self.chs.delete_object(&n) {
-            self.log("File Service", &format!("{volume} is still in the Clearinghouse: {}", crate::exec::chs::problem(&e)));
+            self.log(service, &format!("{volume} is still in the Clearinghouse: {}", crate::exec::chs::problem(&e)));
         }
     }
 }

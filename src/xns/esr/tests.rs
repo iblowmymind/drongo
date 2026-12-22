@@ -132,7 +132,7 @@ fn the_server_serves_program_139_with_the_connections_address() {
     s.esr = Some(store.clone());
     let x = crate::xns::Xns::for_services(&s).unwrap();
     let register = Call { tid: 2, program: REGISTRATION, version: VERSION, procedure: REGISTER, args: args("John Smith", "secret", Some(2), Some(&monitor(9))) };
-    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: at(4) };
+    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: at(4), to: crate::SERVER_MAC };
     assert_eq!(caller.call(&register), Outcome::Return(Vec::new()));
     // Nobody administers this database yet (Genesis), so anyone is privileged.
     assert_eq!(store.recipients(2).unwrap(), vec![Recipient { privileged: 1, address: Addr { socket: 5, ..at(4) }, ..monitor(9) }]);
@@ -197,7 +197,7 @@ fn the_server_serves_program_140() {
     let n = Arc::new(Notices::default());
     let s = crate::services::Services { clearinghouse: true, esr: Some(Arc::new(Store::memory().unwrap())), events: Some(n.clone()), ..Default::default() };
     let x = crate::xns::Xns::for_services(&s).unwrap();
-    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: at(3) };
+    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: at(3), to: crate::SERVER_MAC };
     let out = caller.call(&Call { tid: 1, program: NOTIFICATION, version: VERSION, procedure: NOTIFY, args: report(2, 101, irs(1).write()) });
     assert_eq!(out, Outcome::Return(Vec::new()));
     assert_eq!(n.0.lock().unwrap()[0].0, Some(at(3)));

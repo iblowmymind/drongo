@@ -77,7 +77,7 @@ pub enum InUse {
     Overwrite,
 }
 
-/// Enter a service of this server's: its object, the server's address, the
+/// Enter a service of this server's: its object, its address, the
 /// authentication levels, a key, and `prop` with its description.
 pub fn enter(server: &Server, n: &Name, description: &str, prop: u32, in_use: InUse) -> Result<Entered, Refused> {
     let db = &server.chs;
@@ -88,16 +88,17 @@ pub fn enter(server: &Server, n: &Name, description: &str, prop: u32, in_use: In
         (Holder::InUse, InUse::Refuse) => return Err(Refused::InUse),
         (Holder::InUse, InUse::Overwrite) | (Holder::Free | Holder::Own, _) => {}
     }
-    let (address, item) = (crate::xns::address_item(server.courier_address()), chs::string_item(description));
+    let at = server.service_address(n, prop);
+    let (address, item) = (crate::xns::address_item(at), chs::string_item(description));
     let has = |p: u32| db.retrieve_item(n, p).ok().map(|(_, i)| i);
-    let (at, said) = (has(property::ADDRESS_LIST), has(prop));
-    if at.as_ref() == Some(&address) && said.as_ref() == Some(&item) {
+    let (now_at, said) = (has(property::ADDRESS_LIST), has(prop));
+    if now_at.as_ref() == Some(&address) && said.as_ref() == Some(&item) {
         return Ok(Entered::Same);
     }
     if holder == Holder::Free {
         db.create_object(n)?;
     }
-    crate::xns::enter_service(db, n, server.courier_address(), prop, description)?;
+    crate::xns::enter_service(db, n, at, prop, description)?;
     Ok(if holder == Holder::InUse || said.is_some() { Entered::Updated } else { Entered::Created })
 }
 

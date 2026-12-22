@@ -17,6 +17,10 @@ pub enum Switch {
 pub struct Printer {
     /// "object:domain:organization".
     pub name: String,
+    /// Which of the server's printers it is, from 1, for as long as there
+    /// is one: its own processor number is made from it
+    /// (`xns::idp::printer_host`).
+    pub number: u16,
     pub queuing: Switch,
     pub printing: Switch,
     pub power: Power,

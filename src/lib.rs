@@ -1086,10 +1086,11 @@ impl LocalLink {
                     f.resize(60, 0);
                 }
                 let broadcast = p.dst.host == [0xff; 6];
-                if broadcast || p.dst.host == here.host {
+                let ours = xns::idp::is_servers(here.host, p.dst.host);
+                if broadcast || ours {
                     let _ = me.send(f.clone());
                 }
-                if p.dst.host != here.host {
+                if !ours {
                     let _ = wire.send(f);
                 }
             }));
@@ -1134,16 +1135,17 @@ impl LocalLink {
                     if client.as_ref().is_some_and(|c| c.receive(net.here, f)) {
                         return;
                     }
+                    let here = xns.as_ref().zip(xns::idp::Packet::parse(&f[14..])).map_or(net.here, |(x, p)| x.reached_at(net.here, &p));
                     if f[0..6] == net.here.host && net.routed(&f[14..]) {
                         // For another network, through the router.
-                    } else if let Some(replies) = xns::rip::answer(&f[14..], net.here, &router.as_ref().map(|r| r.routes()).unwrap_or_default()) {
+                    } else if let Some(replies) = xns::rip::answer(&f[14..], here, &router.as_ref().map(|r| r.routes()).unwrap_or_default()) {
                         net.log("xns: routing response".into());
                         for r in replies {
                             net.frame(f[6..12].try_into().unwrap(), ET_XNS, &r);
                         }
-                    } else if echo.receive(&net, f) {
+                    } else if echo.receive(&net, here, f) {
                         // One of the echo server's connections.
-                    } else if let Some(reply) = xns_echo_or_time(&f[14..], net.here, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
+                    } else if let Some(reply) = xns_echo_or_time(&f[14..], here, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
                         if reply.get(5) == Some(&IDP_ECHO) {
                             if let Some(st) = &net.stats {
                                 st.echo(reply.len());
@@ -1153,7 +1155,7 @@ impl LocalLink {
                     } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);
                         let served = |s: u16| unclaimed_served(s, xns.is_some(), xns_time) || client.as_ref().is_some_and(|c| c.owns(s));
-                        if let Some(e) = no_socket(&f[14..], net.here, &served) {
+                        if let Some(e) = no_socket(&f[14..], here, &served) {
                             net.log(format!("xns: no socket {} here: error to {}", u16::from_be_bytes([f[30], f[31]]), hex(&f[36..42])));
                             net.frame(f[6..12].try_into().unwrap(), ET_XNS, &e);
                         }

@@ -236,7 +236,7 @@ fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
         let p = Packet::parse(&pkt).unwrap();
         let (theirs, _) = spp::ids(&p).unwrap();
         let c = conns.entry((p.src, theirs)).or_insert_with(|| {
-            spp::Connection::open(&p, idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap()
+            spp::Connection::open(&p, idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws(), local: crate::SERVER_MAC }, now).unwrap()
         });
         c.receive(&p, now)
     };
@@ -276,7 +276,7 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     };
     let x = Xns::for_services(&s).unwrap();
     let now = Duration::ZERO;
-    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap();
+    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws(), local: crate::SERVER_MAC }, now).unwrap();
     let mut seq = 0;
     let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> {
         let pkt = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 4, data);
@@ -465,7 +465,7 @@ fn only_print_jobs_from_a_workstation_with_fix_color_canvas_are_printed_so() {
     let call = Call { tid: 0, program: printing::PROGRAM, version: printing::VERSION, procedure: 0, args: Writer::default().word(1).word(0).word(0).done() };
     for host in [windows, [2, 0, 0xaa, 0, 0x12, 0x35]] {
         let from = Addr { net: [0, 0, 0, 1], host, socket: 3000 };
-        let taking = x.programs.call_from(&call, Some(from));
+        let taking = x.programs.call_from(&call, Some(from), crate::SERVER_MAC);
         assert!(matches!(give_bulk(taking, b"Interpress/Xerox/3.0 "), Outcome::Return(_)));
     }
     let canvases: Vec<CanvasPixels> = spooler.documents("Iris:Dunnock:Xerox", false).unwrap().iter().map(|d| d.options.canvas).collect();
@@ -485,7 +485,7 @@ fn a_connection_is_not_opened_with_a_group_of_machines() {
         let mut f = [to, from].concat();
         f.extend_from_slice(&crate::ET_XNS);
         f.extend(idp::build(idp::SPP, end(to, crate::XNS_ECHO_SOCKET), end(from, 0x4001), &[0xc0, 0, 0x43, 0x21, 0, 0, 0, 0, 0, 0, 0, 3]));
-        server.receive(&net, &f);
+        server.receive(&net, net.here, &f);
         server.open()
     };
     assert_eq!(opened(group, ws), 0);

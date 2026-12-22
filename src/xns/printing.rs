@@ -1,13 +1,18 @@
 //! The Printing service, program 4 version 3 (Printing3.cr): Print takes
 //! an Interpress master as bulk data and queues it on the printer; the
-//! status procedures report the printer and each request.  Requests go to
-//! the server's first printer (the one its Courier address serves).
+//! status procedures report the printer and each request.  No call names a
+//! printer: a Xerox print server had one.  A Drongo with several gives
+//! each a processor number of its own, and a call is for the printer whose
+//! address it came to ([`Printers`]).
 
 use super::spool::Spool;
 use super::courier::{Bulk, Incomplete, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use crate::print::interpress::CanvasPixels;
-use crate::print::spooler::{Options, Priority, Spooler, Status, Submitted, Switch};
+use super::idp::{self, Addr};
+use crate::chs::Name;
+use crate::print::spooler::{Options, Printer, Priority, Spooler, Status, Submitted, Switch};
 use crate::print::Paper;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -51,6 +56,52 @@ pub fn write_medium(w: &mut Writer, p: &Paper) {
             w.word(0).word(2).word(width.round() as u16).word(length.round() as u16)
         }
     };
+}
+
+/// The one of a server's printers at the server's own address: the one
+/// named as the server is, which shares its Clearinghouse entry, else the
+/// oldest.
+pub fn at_server<'a>(printers: &'a [Printer], server: &Name) -> Option<&'a Printer> {
+    printers.iter().find(|p| Name::parse(&p.name, server).same(server)).or_else(|| printers.iter().min_by_key(|p| p.number))
+}
+
+/// The address a printer's Clearinghouse entry gives: the server's `at`,
+/// or one of its own.
+pub fn address(printers: &[Printer], p: &Printer, server: &Name, at: Addr) -> Addr {
+    if at_server(printers, server).is_some_and(|first| first.number == p.number) {
+        return at;
+    }
+    Addr { host: idp::printer_host(at.host, p.number), ..at }
+}
+
+/// The printers calls reach, each at its own processor number and one at
+/// the server's too.
+#[derive(Default)]
+pub struct Printers {
+    at_server: Option<Arc<Service>>,
+    own: HashMap<[u8; 6], Arc<Service>>,
+}
+
+impl Printers {
+    pub fn new(spooler: &Arc<Spooler>, printers: &[Printer], server: &Name, host: [u8; 6]) -> Printers {
+        let own: HashMap<_, _> = printers.iter().map(|p| (idp::printer_host(host, p.number), Arc::new(Service::new(spooler.clone(), p.name.clone())))).collect();
+        let at_server = at_server(printers, server).and_then(|p| own.get(&idp::printer_host(host, p.number)).cloned());
+        Printers { at_server, own }
+    }
+
+    /// Whether `host` is a printer's own processor number.
+    pub fn has(&self, host: [u8; 6]) -> bool {
+        self.own.contains_key(&host)
+    }
+
+    /// The printer a call to `host` is for.
+    pub fn at(&self, host: [u8; 6]) -> Option<&Arc<Service>> {
+        self.own.get(&host).or(self.at_server.as_ref())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.own.is_empty()
+    }
 }
 
 pub struct Service {

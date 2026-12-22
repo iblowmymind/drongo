@@ -4,6 +4,7 @@
 pub mod hub;
 pub mod pcap;
 
+use crate::xns::idp;
 use crate::LocalLink;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
@@ -76,10 +77,10 @@ pub struct Port {
     pub rx: Receiver<Vec<u8>>,
 }
 
-/// Whether a frame is for the services: sent to their address or to a
-/// group (broadcast or multicast).
+/// Whether a frame is for the services: sent to their address, to one of
+/// their printers' or to a group (broadcast or multicast).
 pub fn for_services(f: &[u8], host: [u8; 6]) -> bool {
-    f.len() >= 14 && (f[0..6] == host || f[0] & 1 != 0)
+    f.first_chunk::<6>().is_some_and(|to| f.len() >= 14 && (to[0] & 1 != 0 || idp::is_servers(host, *to)))
 }
 
 /// Run the services on `port` until the network goes away or `stop` is set.

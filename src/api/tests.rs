@@ -1305,3 +1305,30 @@ fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
     assert_eq!((ask("print.job.delete", json!({}), "printer")["result"].clone(), listed(true)), (Value::Null, 0));
     assert_eq!(ask("print.printer.diagnostic", json!({}), "name")["result"], Value::Null);
 }
+
+/// Only the first printer by name was once registered, and a refused name
+/// went only in the log.
+#[test]
+fn every_printer_added_is_registered_as_a_print_service_and_a_deleted_one_is_not() {
+    let s = server("printer-entries");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let registered = |s: &Arc<Server>, object: &str| s.chs.retrieve_item(&crate::chs::Name::new(object, "Drongo", "Xerox"), crate::chs::property::PRINT_SERVICE).is_ok();
+    for name in ["Laser", "Willow"] {
+        let r = call(&s, &admin, "print.printer.add", json!({"name": name}));
+        assert!(r.get("error").is_none(), "{r}");
+        assert!(registered(&s, name), "{name} is not in the Clearinghouse");
+    }
+    assert!(call(&s, &admin, "print.printer.delete", json!({"name": "Laser"})).get("error").is_none());
+    assert!(!registered(&s, "Laser") && registered(&s, "Willow"));
+
+    // With the Print Service stopped too, as a File Service volume is.
+    s.stop_service(crate::catalog::Service::Print).unwrap();
+    assert!(call(&s, &admin, "print.printer.add", json!({"name": "Laser"})).get("error").is_none());
+    assert!(registered(&s, "Laser"));
+
+    // A user's name is not taken over, and the caller is told.
+    crate::xns::add_user(&s.chs, &crate::chs::Name::new("Ada", "Drongo", "Xerox"), "secret", None, "Ada").unwrap();
+    let r = call(&s, &admin, "print.printer.add", json!({"name": "Ada"}));
+    assert_eq!(r["error"]["message"], "Ada:Drongo:Xerox: Clearinghouse entry appears to be in use.", "{r}");
+    assert!(s.spool.printer("Ada:Drongo:Xerox").unwrap().is_none() && !registered(&s, "Ada"));
+}

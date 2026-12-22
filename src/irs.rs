@@ -615,7 +615,7 @@ impl Router {
         let (here, _) = self.here();
         // A packet for this host is this host's, whatever network it
         // names (Pilot's router input looks at the host first).
-        if p.dst.net == [0; 4] || p.dst.net == here.net || p.dst.host == here.host {
+        if p.dst.net == [0; 4] || p.dst.net == here.net || idp::is_servers(here.host, p.dst.host) {
             return false;
         }
         // Services 11.2 INRImpl.8: a packet that has crossed 15 routers
@@ -623,7 +623,7 @@ impl Router {
         // for a network with no route as destinationUnreachable (1002B);
         // this router's own packets get neither (without a route they go
         // as they are, to the router the sender chose).
-        let from_here = p.src.host == here.host;
+        let from_here = idp::is_servers(here.host, p.src.host);
         if p.hops >= 15 {
             if !from_here {
                 self.report(idp, here, error::HOP_COUNT_EXCEEDED);

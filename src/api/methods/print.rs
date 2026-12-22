@@ -321,17 +321,13 @@ pub fn printer_diagnostic(c: &Call) -> Answer {
 
 pub fn printer_add(c: &Call) -> Answer {
     let name = c.name("name")?.to_string();
-    if !c.server.spool.add_printer(&name).map_err(fail)? {
-        return Err(refused(format!("Printer {name} already exists.")));
-    }
-    c.server.refresh_services();
+    c.server.add_printer(&name, "").map_err(|e| refused(format!("{name}: {e}")))?;
     Ok(Value::Null)
 }
 
 pub fn printer_delete(c: &Call) -> Answer {
     let p = printer(c, "name")?;
-    c.server.spool.delete_printer(&p.name).map_err(fail)?;
-    c.server.refresh_services();
+    c.server.delete_printer(&p.name).map_err(fail)?;
     Ok(Value::Null)
 }
 

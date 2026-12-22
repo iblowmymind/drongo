@@ -6,7 +6,8 @@
 //!
 //! The server is a station of its own on the adapter's Ethernet, with its
 //! own host address (its processor number): the adapter is opened in
-//! promiscuous mode, and frames for that address or for a group come in.
+//! promiscuous mode, and frames for that address, for a printer's or for
+//! a group come in.
 //! Frames are sent as the services built them, that address as their
 //! source.
 //!
@@ -376,7 +377,7 @@ impl PcapLink {
     pub fn poll(&mut self) -> Option<Vec<u8>> {
         loop {
             match self.adapter()?.frames.try_recv() {
-                Ok(f) if f[0..6] == self.local || f[0] & 1 != 0 => return Some(f),
+                Ok(f) if super::for_services(&f, self.local) => return Some(f),
                 Ok(_) => {}
                 Err(TryRecvError::Empty) => return None,
                 // The reader gave up: the adapter is gone.

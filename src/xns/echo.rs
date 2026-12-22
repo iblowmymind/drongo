@@ -52,12 +52,12 @@ impl Default for Server {
 impl Server {
     /// An XNS frame, taken when it belongs to a connection to the echo
     /// socket.
-    pub fn receive(&self, net: &PupNet, f: &[u8]) -> bool {
+    pub fn receive(&self, net: &PupNet, here: idp::Here, f: &[u8]) -> bool {
         let Some(p) = f.get(14..).and_then(Packet::parse).filter(|p| p.dst.socket == XNS_ECHO_SOCKET) else { return false };
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         match p.ptype {
             idp::SPP => {
-                for pkt in self.0.receive(net, &p, &f[14..], |_| Echoed { stats: net.stats.clone() }) {
+                for pkt in self.0.receive(net, here, &p, &f[14..], |_| Echoed { stats: net.stats.clone() }) {
                     net.frame(mac, ET_XNS, &pkt);
                 }
             }

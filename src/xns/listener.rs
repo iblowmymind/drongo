@@ -35,9 +35,9 @@ impl<C: spp::Client> Listener<C> {
         format!("xns: {} connection from {:02x?} socket {} {how} after {}{unfinished}", self.name, c.remote.host, c.remote.socket, c.summary(now))
     }
 
-    /// A packet to the socket (`raw` is the whole of it): the packets to
+    /// A packet to the socket at `here` (`raw` is the whole of it): the packets to
     /// send back.  `client` serves a new connection from that address.
-    pub fn receive(&self, net: &PupNet, p: &Packet, raw: &[u8], client: impl FnOnce(Addr) -> C) -> Vec<Vec<u8>> {
+    pub fn receive(&self, net: &PupNet, here: idp::Here, p: &Packet, raw: &[u8], client: impl FnOnce(Addr) -> C) -> Vec<Vec<u8>> {
         let Some((theirs, _)) = spp::ids(p) else { return Vec::new() };
         // A connection is between two hosts, not with a broadcast
         // (NetworkStreamMgr.12).
@@ -46,7 +46,7 @@ impl<C: spp::Client> Listener<C> {
         }
         let now = net.clock.now();
         let mut conns = self.conns.lock().unwrap();
-        let from = Addr { net: if p.src.net == [0; 4] { net.here.net } else { p.src.net }, ..p.src };
+        let from = Addr { net: if p.src.net == [0; 4] { here.net } else { p.src.net }, ..p.src };
         let key = (from, theirs);
         // A workstation started again may choose the same socket and
         // connection ID: its old connection would swallow the open.
@@ -60,15 +60,15 @@ impl<C: spp::Client> Listener<C> {
             Entry::Occupied(e) => e.into_mut(),
             // A packet of no connection that cannot open one: the
             // listener's protocolViolation (NetworkStreamMgr.12).
-            Entry::Vacant(_) if !spp::opens(p) => return error::report(raw, net.here, error::PROTOCOL_VIOLATION, 0).into_iter().collect(),
-            Entry::Vacant(_) if full => return error::report(raw, net.here, error::RESOURCE_LIMITS, 0).into_iter().collect(),
+            Entry::Vacant(_) if !spp::opens(p) => return error::report(raw, here, error::PROTOCOL_VIOLATION, 0).into_iter().collect(),
+            Entry::Vacant(_) if full => return error::report(raw, here, error::RESOURCE_LIMITS, 0).into_iter().collect(),
             Entry::Vacant(e) => {
                 let id = {
                     let mut n = self.next_id.lock().unwrap();
                     *n = n.wrapping_add(0x9e37) | 1;
                     *n
                 };
-                let Some(c) = Connection::open(p, net.here, id, client(from), now) else { return Vec::new() };
+                let Some(c) = Connection::open(p, here, id, client(from), now) else { return Vec::new() };
                 net.log(format!("xns: {} connection from {:02x?} socket {}", self.name, p.src.host, p.src.socket));
                 e.insert(c)
             }

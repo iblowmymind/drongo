@@ -212,9 +212,10 @@ pub enum Holder {
 }
 
 /// What `n` is for something registered with `prop`.  `hosts` are the
-/// processors its address may name.  A server's own entry stays its own
-/// whatever its address, where Services wants the entry deleted before a
-/// server that moved registers again.
+/// server's processors: its address may name one, or a printer's made from
+/// it.  A server's own entry stays its own whatever its address, where
+/// Services wants the entry deleted before a server that moved registers
+/// again.
 pub fn holder(db: &chs::Database, n: &Name, prop: u32, hosts: &[[u8; 6]]) -> Holder {
     let Some(real) = db.distinguished(n) else { return Holder::Free };
     if !real.same(n) {
@@ -224,7 +225,7 @@ pub fn holder(db: &chs::Database, n: &Name, prop: u32, hosts: &[[u8; 6]]) -> Hol
     if own && prop == property::SERVER {
         return Holder::Own;
     }
-    let elsewhere = registered_host(db, n).is_some_and(|h| !hosts.contains(&h));
+    let elsewhere = registered_host(db, n).is_some_and(|h| !hosts.iter().any(|s| idp::is_servers(*s, h)));
     if elsewhere || (other && !own) {
         Holder::InUse
     } else {
@@ -241,6 +242,13 @@ fn registered_host(db: &chs::Database, n: &Name) -> Option<[u8; 6]> {
         to.copy_from_slice(&w.to_be_bytes());
     }
     Some(host)
+}
+
+/// Whether an entry's address is the server's `here` or one of its
+/// printers'.
+pub fn is_at(db: &chs::Database, n: &Name, here: idp::Here) -> bool {
+    let Ok((_, item)) = db.retrieve_item(n, property::ADDRESS_LIST) else { return false };
+    client::clearinghouse::read_addresses(&item).iter().any(|a| a.net == here.net && idp::is_servers(here.host, a.host))
 }
 
 /// Whether `n` is not for a service of the server's `prop` kind to take:
@@ -385,7 +393,7 @@ pub trait Events: Send + Sync {
 pub struct Programs {
     dir: Arc<Directory>,
     filing: Option<Arc<filing::Service>>,
-    printing: Option<Arc<printing::Service>>,
+    printing: printing::Printers,
     mail: Option<Arc<mail::Service>>,
     gateway: Option<Arc<dyn gap::Gateway>>,
     executives: Option<Arc<dyn salient::Executives>>,
@@ -412,11 +420,13 @@ pub struct Programs {
 struct Caller<'a> {
     programs: &'a Programs,
     from: Addr,
+    /// The processor number it called: the server's or a printer's.
+    to: [u8; 6],
 }
 
 impl Dispatch for Caller<'_> {
     fn call(&self, call: &Call) -> Outcome {
-        self.programs.call_from(call, Some(self.from))
+        self.programs.call_from(call, Some(self.from), self.to)
     }
 }
 
@@ -432,8 +442,8 @@ impl Dispatch for NameCalls<'_> {
         match call.program {
             clearinghouse::ACL_PROGRAM => clearinghouse::needs_courier(),
             clearinghouse::PROGRAM if !clearinghouse::may_be_expedited(call.version, call.procedure) => clearinghouse::needs_courier(),
-            clearinghouse::PROGRAM => clearinghouse::in_a_packet(self.programs.call_from(call, Some(self.from))),
-            _ => self.programs.call_from(call, Some(self.from)),
+            clearinghouse::PROGRAM => clearinghouse::in_a_packet(self.programs.call_from(call, Some(self.from), self.programs.dir.address.host)),
+            _ => self.programs.call_from(call, Some(self.from), self.programs.dir.address.host),
         }
     }
 }
@@ -468,14 +478,14 @@ impl Dispatch for MailPolls<'_> {
 
 impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
-        self.call_from(call, None)
+        self.call_from(call, None, self.dir.address.host)
     }
 }
 
 impl Programs {
-    /// Answer a call, from `from` when it is known, and trace it.
-    fn call_from(&self, call: &Call, from: Option<Addr>) -> Outcome {
-        let mut outcome = self.answer(call, from);
+    /// Answer a call to `to`, from `from` when it is known, and trace it.
+    fn call_from(&self, call: &Call, from: Option<Addr>, to: [u8; 6]) -> Outcome {
+        let mut outcome = self.answer(call, from, to);
         // A call that takes bulk data ends later: trace how, then.
         if let (true, Some(t)) = (matches!(outcome, Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_)), &self.traces) {
             outcome = traced_bulk_end(outcome, t.clone(), call);
@@ -598,7 +608,7 @@ impl Programs {
         if self.adobe.is_some() {
             v.push(e(adobe::PROGRAM, adobe::VERSIONS, "Adobe"));
         }
-        if self.printing.is_some() {
+        if !self.printing.is_empty() {
             v.push(e(printing::PROGRAM, (printing::VERSION, printing::VERSION), "Printing"));
         }
         v.push(e(netmgt::PROGRAM, (netmgt::VERSION, netmgt::VERSION), "Network Management"));
@@ -634,7 +644,7 @@ impl Programs {
         }
     }
 
-    fn answer(&self, call: &Call, from: Option<Addr>) -> Outcome {
+    fn answer(&self, call: &Call, from: Option<Addr>, to: [u8; 6]) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, self.as_server(from), call.version, call.procedure, &call.args),
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
@@ -652,7 +662,7 @@ impl Programs {
             },
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
-            (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(self.canvas_from(from), call.version, call.procedure, &call.args)),
+            (printing::PROGRAM, _) => self.printing.at(to).map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(self.canvas_from(from), call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => {
                 let exported = self.exported();
                 let cx = netmgt::Context { started: self.started, now: super::store::now_unix() + self.dir.clock_offset, programs: &exported, host: self.netmgt.as_deref() };
@@ -674,11 +684,13 @@ struct Courier {
     programs: Arc<Programs>,
     /// The other end of the connection.
     remote: Addr,
+    /// The processor number it was opened to.
+    local: [u8; 6],
 }
 
 impl spp::Client for Courier {
     fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<spp::Out> {
-        self.session.data(sst, data, eom, &Caller { programs: self.programs.as_ref(), from: self.remote })
+        self.session.data(sst, data, eom, &Caller { programs: self.programs.as_ref(), from: self.remote, to: self.local })
     }
 
     fn attention(&mut self, byte: u8) -> Vec<spp::Out> {
@@ -734,12 +746,11 @@ impl Xns {
             }
         }
         let serves = |v: &&str| v.split(':').next().unwrap_or("").eq_ignore_ascii_case(object);
-        // Print requests go to the first printer; it is the server's own
-        // print service if named as the server is.
-        let printers: Vec<String> = s.spooler.as_ref().and_then(|sp| sp.printers().ok()).unwrap_or_default().into_iter().map(|p| p.name).collect();
+        // The printer named as the server is, is its own print service.
+        let printers = s.spooler.as_ref().and_then(|sp| sp.printers().ok()).unwrap_or_default();
         let offered = Offered {
             filing: s.xns_filing && (volumes.is_empty() || volumes.iter().any(serves)),
-            printing: printers.first().is_some_and(|p| serves(&p.as_str())),
+            printing: printers.iter().any(|p| serves(&p.name.as_str())),
             mail: s.mail.is_some(),
             communication: s.external_communication,
             routing: s.router.is_some(),
@@ -774,27 +785,26 @@ impl Xns {
                 let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object), &s.server_description);
             }
         }
-        let enter = |name: &str, prop: u32, kind: &str| {
+        let enter = |name: &str, at: Addr, prop: u32, kind: &str| {
             let n = Name::parse(name, &server);
             if is_another_object(&db, &n, &server, prop, &hosts) {
                 counters.refusals.tell(&format!("{n} is not registered as a {kind}: the Clearinghouse has another object of that name."));
             } else {
-                let _ = register_service(&db, &n, address, prop);
+                let _ = register_service(&db, &n, at, prop);
             }
         };
         if s.xns_filing {
             for v in volumes.iter().filter(|v| !serves(v)) {
-                enter(v, property::FILE_SERVICE, "file service");
+                enter(v, address, property::FILE_SERVICE, "file service");
             }
         }
-        if let Some(first) = printers.first().filter(|p| !serves(&p.as_str())) {
-            enter(first, property::PRINT_SERVICE, "print service");
+        for p in &printers {
+            if !serves(&p.name.as_str()) {
+                enter(&p.name, printing::address(&printers, p, &server, address), property::PRINT_SERVICE, "print service");
+            }
+            let _ = set_print_color(&db, &Name::parse(&p.name, &server), p.model.has_color());
         }
-        if let (Some(sp), Some(first)) = (&s.spooler, printers.first()) {
-            let color = sp.printer(first).ok().flatten().is_some_and(|p| p.model.has_color());
-            let _ = set_print_color(&db, &Name::parse(first, &server), color);
-        }
-        let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service::new(spooler, printer)));
+        let printing = s.spooler.as_ref().map(|sp| printing::Printers::new(sp, &printers, &server, address.host)).unwrap_or_default();
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), counters });
         let filing = s.xns_filing.then(|| {
             let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_volumes(&s.online_volumes).with_policy(&s.drawer_policy), dir.clone());
@@ -816,24 +826,31 @@ impl Xns {
         Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), courier: Listener::new("Courier"), hidden: Mutex::default() })
     }
 
+    /// Where the services were reached by a packet: at `here`, or at a
+    /// printer's own processor number, which answers as itself.
+    pub fn reached_at(&self, here: idp::Here, p: &Packet) -> idp::Here {
+        if self.programs.printing.has(p.dst.host) { idp::Here { host: p.dst.host, ..here } } else { here }
+    }
+
     /// An XNS frame for these services: answer it and say so.
     pub fn receive(&self, net: &PupNet, f: &[u8]) -> bool {
         let Some(p) = f.get(14..).and_then(Packet::parse) else { return false };
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
+        let here = self.reached_at(net.here, &p);
         match (p.ptype, p.dst.socket) {
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) if self.hidden_from(net, p.src.host) => true,
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET) => {
                 if let Some(body) = self.expedited(p.dst.socket, p.src, p.data) {
                     net.log(format!("xns: expedited call answered on socket {}", p.dst.socket));
-                    net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
+                    net.frame(mac, ET_XNS, &idp::reply(&p, here, idp::PEX, true, &body));
                 }
                 true
             }
             (idp::PEX, binding::SOCKET) => {
                 let broadcast = p.dst.host[0] & 1 == 1;
-                if let Some(body) = binding::answer(p.data, net.here.host, broadcast, &self.programs.exported()) {
+                if let Some(body) = binding::answer(p.data, here.host, broadcast, &self.programs.exported()) {
                     net.log("xns: network binding answered".into());
-                    net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
+                    net.frame(mac, ET_XNS, &idp::reply(&p, here, idp::PEX, true, &body));
                 }
                 true
             }
@@ -841,10 +858,10 @@ impl Xns {
                 let pr = &self.programs;
                 let now = super::store::now_unix() + pr.dir.clock_offset;
                 let user = self.programs.netmgt.as_ref().and_then(|h| h.logged_on()).unwrap_or_default();
-                let info = wsinfo::Info { host: net.here.host, now, started: pr.started, built: netmgt::build_time(pr.started), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION"), user: &user };
+                let info = wsinfo::Info { host: here.host, now, started: pr.started, built: netmgt::build_time(pr.started), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION"), user: &user };
                 if let Some(body) = wsinfo::answer(p.data, &info) {
                     net.log("xns: workstation information answered".into());
-                    net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
+                    net.frame(mac, ET_XNS, &idp::reply(&p, here, idp::PEX, true, &body));
                 }
                 true
             }
@@ -862,11 +879,11 @@ impl Xns {
             // Courier listener: invalidPacketType (Services 11.2 Pilot
             // PacketExchangeImpl, NetworkStreamMgr.12).
             (t, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET | wsinfo::SOCKET | binding::SOCKET) if t != idp::PEX => {
-                self.reject(net, mac, &f[14..], error::INVALID_PACKET_TYPE);
+                self.reject(net, here, mac, &f[14..], error::INVALID_PACKET_TYPE);
                 true
             }
             (t, COURIER_SOCKET) if t != idp::SPP => {
-                self.reject(net, mac, &f[14..], error::INVALID_PACKET_TYPE);
+                self.reject(net, here, mac, &f[14..], error::INVALID_PACKET_TYPE);
                 true
             }
             _ => false,
@@ -897,15 +914,16 @@ impl Xns {
     }
 
     /// An Error Protocol packet back to a packet's sender, when one goes.
-    fn reject(&self, net: &PupNet, mac: [u8; 6], pkt: &[u8], code: u16) {
-        if let Some(e) = error::report(pkt, net.here, code, 0) {
+    fn reject(&self, net: &PupNet, here: idp::Here, mac: [u8; 6], pkt: &[u8], code: u16) {
+        if let Some(e) = error::report(pkt, here, code, 0) {
             net.log(format!("xns: error {code} to {:02x?}", &pkt[22..28]));
             net.frame(mac, ET_XNS, &e);
         }
     }
 
     fn spp(&self, net: &PupNet, p: &Packet, raw: &[u8]) -> Vec<Vec<u8>> {
-        self.courier.receive(net, p, raw, |remote| Courier { session: Session::default(), programs: self.programs.clone(), remote })
+        let here = self.reached_at(net.here, p);
+        self.courier.receive(net, here, p, raw, |remote| Courier { session: Session::default(), programs: self.programs.clone(), remote, local: here.host })
     }
 
     /// Resend what went unacknowledged, and forget quiet connections.

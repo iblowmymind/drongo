@@ -17,6 +17,26 @@ impl Default for Here {
     }
 }
 
+/// The processor number a server's printer answers at besides the
+/// server's own.  A Printing call names no printer (a Xerox print server
+/// had one), so each needs an address: the server's, locally
+/// administered, with the printer's number in the manufacturer's part.
+pub fn printer_host(server: [u8; 6], number: u16) -> [u8; 6] {
+    let [high, low] = number.to_be_bytes();
+    let [a, b, c, x, y, z] = server;
+    [a ^ LOCALLY_ADMINISTERED, b ^ high, c ^ low, x, y, z]
+}
+
+/// Whether `host` is the server's processor number or one of its
+/// printers'.
+pub fn is_servers(server: [u8; 6], host: [u8; 6]) -> bool {
+    host == server || (host[0] ^ server[0] == LOCALLY_ADMINISTERED && host[3..] == server[3..])
+}
+
+/// The bit of an Ethernet address's first byte that says no manufacturer
+/// gave it.
+const LOCALLY_ADMINISTERED: u8 = 2;
+
 pub const HEADER: usize = 30;
 /// Packet types (XSIS 028112 3.2).
 pub const ROUTING: u8 = 1;

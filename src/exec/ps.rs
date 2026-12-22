@@ -415,7 +415,7 @@ pub fn make_target(server: &Server, printer: &str, typed: &str, who: Option<&cra
         }
     };
     let here = server.here();
-    if net == u32::from_be_bytes(here.net) && host == here.host {
+    if net == u32::from_be_bytes(here.net) && crate::xns::idp::is_servers(here.host, host) {
         return Err("The Target Print Service cannot be this server.".into());
     }
     let mut t = crate::print::spooler::Target { name, net, host, papers: vec![1], staple: false, two_sided: false, forwarding: "Okay.".into() };
@@ -485,14 +485,6 @@ fn query_target(s: &mut Session) -> Outcome {
 #[cfg(test)]
 mod tests;
 
-/// Enter a print service's description in the Clearinghouse.
-fn describe(s: &mut Session, n: &Name, description: &str) -> Outcome {
-    match super::selfreg::enter(&s.server, n, description, PRINT_SERVICE, super::selfreg::InUse::Refuse) {
-        Ok(_) => Ok(()),
-        Err(why) => s.indented(&why.to_string()).map_err(Stop::from),
-    }
-}
-
 /// The Print Service run or started on a server with no printer: it is
 /// named first, as a Services service with no name is ("Service name
 /// and description unknown."), and its printer is made under that name.
@@ -502,14 +494,8 @@ pub fn on_start(s: &mut Session) -> Outcome {
     }
     let (name, description) = super::selfreg::ask_name(s)?;
     s.indented(&format!("Validating Clearinghouse entry for: {name}"))?;
-    match s.server.spool.add_printer(&name.to_string()) {
-        Ok(_) => {
-            if !description.is_empty() {
-                describe(s, &name, &description)?;
-            }
-            s.server.refresh_services();
-            s.indented("Done").map_err(Stop::from)
-        }
-        Err(e) => s.say(&format!("Failed: {e}")).map_err(Stop::from),
+    match s.server.add_printer(&name.to_string(), &description) {
+        Ok(()) => s.indented("Done").map_err(Stop::from),
+        Err(e) => s.indented(&e.to_string()).map_err(Stop::from),
     }
 }

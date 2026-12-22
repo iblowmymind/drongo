@@ -385,8 +385,9 @@ impl Target {
 }
 
 /// The columns added since the tables were first made.
-const ADDED: [(&str, &str, &str); 25] = [
+const ADDED: [(&str, &str, &str); 26] = [
     ("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"),
+    ("printers", "number", "INTEGER NOT NULL DEFAULT 0"),
     ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"),
     ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"),
     ("printers", "papers", "TEXT NOT NULL DEFAULT ''"),
@@ -475,6 +476,7 @@ impl Spooler {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
                 }
             }
+            c.execute("UPDATE printers SET number = rowid WHERE number = 0", [])?;
         }
         let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), encrypted: Mutex::default(), sealer, clock_offset: AtomicI64::new(0) });
         for p in s.printers()? {
@@ -619,12 +621,13 @@ impl Spooler {
 
     pub fn printers(&self) -> Result<Vec<Printer>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power, model, papers, banner_detail, banner_master, banner_paper, error_page, error_paper, plex, on_run FROM printers ORDER BY name")?;
+        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power, model, papers, banner_detail, banner_master, banner_paper, error_page, error_paper, plex, on_run, number FROM printers ORDER BY name")?;
         let v = q
             .query_map([], |r| {
                 let text = |i: usize| r.get::<_, String>(i);
                 Ok(Printer {
                     name: r.get(0)?,
+                    number: r.get(18)?,
                     queuing: switch(r.get(1)?, r.get(2)?),
                     printing: switch(r.get(3)?, r.get(4)?),
                     power: if text(8)? == "low" { Power::Low } else { Power::Full },
@@ -661,7 +664,7 @@ impl Spooler {
             std::fs::create_dir_all(self.dir(name).join(d))?;
         }
         // A new Print Service of SDS 14 prints its error page.
-        self.db.lock().execute("INSERT INTO printers (name, error_page) VALUES (?1, 'verbose')", [name])?;
+        self.db.lock().execute("INSERT INTO printers (name, error_page, number) VALUES (?1, 'verbose', (SELECT ifnull(max(number), 0) + 1 FROM printers))", [name])?;
         self.make_folders(name)?;
         Ok(true)
     }

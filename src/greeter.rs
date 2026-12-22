@@ -424,7 +424,7 @@ impl From<Refused> for Unconnected {
 /// Connect the caller to the service at `at` until it is done with them.
 fn connect(server: &Arc<Server>, t: &mut dyn Term, kind: Kind, name: &Name, at: Addr) -> Result<Result<(), Unconnected>, Stop> {
     let me = Name::parse(&server.name(), &Name::default());
-    if name.same(&me) || server.client.here().is_some_and(|here| here.host == at.host) {
+    if name.same(&me) || server.client.here().is_some_and(|here| crate::xns::idp::is_servers(here.host, at.host)) {
         return local(server, t, kind);
     }
     match Session::open(&server.client, at, kind.service()) {

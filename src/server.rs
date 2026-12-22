@@ -642,6 +642,7 @@ impl Server {
                 Service::Print => {
                     for p in self.spool.printers()? {
                         self.spool.delete_printer(&p.name)?;
+                        self.unregister("Print Service", &p.name, crate::chs::property::PRINT_SERVICE);
                     }
                 }
                 Service::Mail => self.mail.erase()?,
@@ -1719,6 +1720,7 @@ pub fn version() -> String {
     format!("Drongo Network Services. Version {}", env!("CARGO_PKG_VERSION"))
 }
 
+mod printers;
 mod volumes;
 
 #[cfg(test)]
