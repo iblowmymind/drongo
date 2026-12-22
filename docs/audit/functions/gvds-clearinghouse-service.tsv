@@ -96,41 +96,41 @@ CHDBRestart.FirstTIDMoreRecent	sds14,sds12~	differs	checks SDS's object store at
 CHDBRestart.LogDeletion	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
 CHDBRestart.RegisterControls	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
 StubStarter.StubStarter	sds14,sds12~	differs	starts the client stub inside the server's program; Drongo calls its own database
-CHADC.CHADC	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.IsPropertyAlreadyThere	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddTheName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.Cleanup	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.EachAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteEachAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteTheName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddAlias	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.Cleanup#2	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddTheAlias	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.Cleanup#3	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteTheAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddValueProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddTheProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.ChangeValueProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.ChangeTheProperty	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.GetAGroup	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.EachName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddGroupProperty	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.ConsumeBulkData	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.NullCallBack	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddTheGroup	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteTheProperty	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddOrDeleteMember	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddOrDeleteTheMember	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddNewAccessList	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.NullHitProc	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddMember	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteMember	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.AddSelf	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
-CHADC.DeleteSelf	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.CHADC	sds14,sds12~	glue	Module start: logging switch and the Clearinghouse's zone
+CHADC.IsPropertyAlreadyThere	sds14,sds12~	match	Whether a property number is among those listed; check_new_property's SELECT 1
+CHADC.AddName	sds14,sds12~	match	CreateObject: legal name, no * and not empty (13), noChange if it names anything, then rights in its domain; Database::creatable, then admin
+CHADC.AddTheName	sds14,sds12~	match	Writes the new object, or a deleted one again; create_object's INSERT
+CHADC.DeleteName	sds14,sds12~	fixed	Looks the name up first and checks rights in the domain of the object found; Drongo checked the alias's domain, now target(); test an_alias_lets_nobody_delete_an_object_of_a_domain_they_do_not_administer
+CHADC.Cleanup	sds14,sds12~	glue	Frees DeleteName's conversation
+CHADC.EachAlias	sds14,sds12~	match	Collects the object's aliases before it goes; the DELETE names alias_of = id
+CHADC.DeleteEachAlias	sds14,sds12~	match	Deletes each alias once the object is gone; the same DELETE takes them, in any domain
+CHADC.DeleteTheName	sds14,sds12~	match	Marks the object deleted, 16 when it is not there; delete_object removes the row
+CHADC.AddAlias	sds14	match	Checks the object's name as the first and the alias as the second, the object by lookup, an existing alias as noChange of the second, then rights in the alias's domain; alias_creatable
+CHADC.Cleanup#2	sds14,sds12~	glue	Frees AddAlias's conversation
+CHADC.AddTheAlias	sds14	match	Writes the alias with the distinguished name it stands for; create_alias keeps the object's id
+CHADC.DeleteAlias	sds14,sds12~	fixed	Checks rights before it says there is no such alias; Drongo did it the other way round, now alias_deletable; test an_alias_is_deleted_only_after_the_callers_rights_are_checked
+CHADC.Cleanup#3	sds14,sds12~	glue	Frees DeleteAlias's conversation
+CHADC.DeleteTheAlias	sds14,sds12~	match	16 for a name that is not an alias, else removes it and gives the object's name; delete_alias through alias_row
+CHADC.AddValueProperty	sds14	match	AddItemProperty: property 0, 1, 2 and all ones illegal, the object must be there, a property there already is noChange before rights; property_creatable
+CHADC.AddTheProperty	sds14	match	Refuses a 251st property as objectOverflow (32); check_new_property with MAX_PROPERTIES
+CHADC.ChangeValueProperty	sds14	match	Properties 1 and 2 are CallError other, 0 and all ones illegal, a missing one is told without looking at rights; check_changeable and property_target
+CHADC.ChangeTheProperty	sds14,sds12~	differs	Writes the item over whatever was there, a group too; Drongo answers wrongType for a group, as the Clearinghouse protocol has it, rather than lose its members
+CHADC.GetAGroup	sds14,sds12~	match	Reads the first members sorted and without doubles; add_group's INSERT OR IGNORE
+CHADC.EachName	sds14,sds12~	fixed	One member with an illegal name spoils the whole group, reported as CallError other; Drongo kept such names, now add_group refuses; test a_group_with_an_illegal_first_member_is_not_added
+CHADC.AddGroupProperty	sds14,sds12~	differs	As AddItemProperty but takes properties 1 and 2 too, which the Clearinghouse itself uses for aliases; Drongo refuses them, having its own table of aliases
+CHADC.ConsumeBulkData	sds14,sds12~	glue	Reads the members away after an error; Finish::outcome reads the stream before it answers
+CHADC.NullCallBack	sds14,sds12~	glue	Ignores each name ConsumeBulkData reads
+CHADC.AddTheGroup	sds14	match	Adds the group unless there are 250 properties; add_group
+CHADC.DeleteProperty	sds14	match	1 and 2 CallError other, 0 and all ones illegal, missing told first, then rights; procedure 14's gate
+CHADC.DeleteTheProperty	sds14,sds12~	match	Removes an item or a group alike; delete_property, which takes its access lists too
+CHADC.AddOrDeleteMember	sds14	match	Object's name, then the member's name with * allowed, property 0 and all ones illegal, then rights by the property's own list; check_member, property_target and may_change
+CHADC.AddOrDeleteTheMember	sds14	match	wrongType for an item, noChange of the second name for a member there already or not there; add_member and delete_member. Reading has no list on a property, self control only a group's; check_property_list
+CHADC.AddNewAccessList	sds14	match	The first name on an access list makes the list, taking a name off one that is not there is noChange; set_acl
+CHADC.NullHitProc	sds14,sds12~	glue	Does nothing with each hit, when only the domain is looked for
+CHADC.AddMember	sds14,sds12~	fixed	A caller without a name gets authentication error credentialsInvalid; Drongo said access rights, now nobody(); test who_changes_members_without_a_name_hears_their_credentials_are_invalid. Own name counts as AddSelf
+CHADC.DeleteMember	sds14,sds12~	fixed	Same check of who is calling as AddMember, for procedures 21, 32, 36 and 40; nobody(), same test
+CHADC.AddSelf	sds14,sds12~	fixed	Adds the credentials' own name; without one, credentialsInvalid before anything else is looked at; procedure 20, same test as AddMember
+CHADC.DeleteSelf	sds14,sds12~	fixed	Removes the credentials' own name; procedure 22 with the check for nobody first
 CHAdminAImpl.CHAdminAImpl	sds14	differs	compared: cold start, serving states (22, 23, 24 messages when out of order), start and stop of programs 2, 127, 16 and 1501, name clash check, heap growth, expunge, restore. Drongo starts and stops the same client programs; no heap, no replicas, and the foreign domain '...:...' is made with the first foreign mail domain instead of at every start (owner: no defaults)
 CHAdminAImpl.SetTrouble	sds14,sds12~	differs	compared: cold start, serving states (22, 23, 24 messages when out of order), start and stop of programs 2, 127, 16 and 1501, name clash check, heap growth, expunge, restore. Drongo starts and stops the same client programs; no heap, no replicas, and the foreign domain '...:...' is made with the first foreign mail domain instead of at every start (owner: no defaults)
 CHAdminAImpl.CheckForAllTrouble	sds14	differs	compared: cold start, serving states (22, 23, 24 messages when out of order), start and stop of programs 2, 127, 16 and 1501, name clash check, heap growth, expunge, restore. Drongo starts and stops the same client programs; no heap, no replicas, and the foreign domain '...:...' is made with the first foreign mail domain instead of at every start (owner: no defaults)
@@ -606,36 +606,36 @@ CHReader.EnumerateChecksumAndGts	sds14	differs	replication between clearinghouse
 CHReader.EachEntry#2	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
 CHReader.GetChecksum	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
 CHReader.GotAHit	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHServerDispatcher.CHServerDispatcher	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.RegisterControls	sds14	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
-CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.Dispatch	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.CHServerDispatcher	sds14,sds12~	glue	Module start: counters, the zone, limits and histogram registered
+CHServerDispatcher.RegisterControls	sds14	differs	Three limits on calls at once: all, updates and long lists; Drongo has no such limits, a thread serves each connection
+CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses
+CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	glue	Lets local clients call the dispatcher as a procedure
+CHServerDispatcher.Dispatch	sds14,sds12~	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 left out for want of replicas
 CHServerDispatcher.RealDispatch	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
 CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHServerDispatcher.SignalRemoteError	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
-CHServerDispatcher.CourierAccessControl	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.CourierMUXer	sds14	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.CloseStream	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.ReadNames	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.WriteAName	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.WriteABlock	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.NoteRejectionsAndCheckOperation	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
-CHServerDispatcher.EndOperationAndReportIfBusy	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
+CHServerDispatcher.SignalRemoteError	sds14,sds12~	match	Turns a result code into Courier's error with the arguments it takes; error()
+CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	match	Program 2: procedures 0 to 23, else no such procedure; the last arm of serve
+CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	Program 16: 24 to 29 and 43; not exported in Drongo
+CHServerDispatcher.CourierAccessControl	sds14,sds12~	match	Program 127: 30 to 42, else no such procedure; serve_acl, which has 42 since GetDomainSize was added
+CHServerDispatcher.CourierMUXer	sds14	match	Reads the arguments, opens the stream, calls Dispatch and sends results or error after the stream has ended; call with ReturnWithBulk
+CHServerDispatcher.CloseStream	sds14,sds12~	match	Ends the caller's stream, reading a member source to its end first; Finish::outcome
+CHServerDispatcher.ReadNames	sds14,sds12~	match	Reads the members a client sends and hands them on sorted; read_names, then the members table's order
+CHServerDispatcher.WriteAName	sds14,sds12~	match	Writes each name with the parts the procedure streams; stream() over string() or name_bytes
+CHServerDispatcher.WriteABlock	sds14,sds12~	differs	Writes a block of words of a dumped object; no replicas
+CHServerDispatcher.NoteRejectionsAndCheckOperation	sds14,sds12~	differs	Refuses a call as tooBusy when too many run; Drongo never says so
+CHServerDispatcher.EndOperationAndReportIfBusy	sds14,sds12~	differs	Lets the next call in and notes a busy time; no such limits
 CHServerDispatcher.DispatchIt	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
 CHServerDispatcher.DispatchWithBDT	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
-CHServerDispatcher.LogObjectsEnumerated	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogFinishedEnumerating	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogOddRC	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogRejectedTooBusy	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogClientStreamAborted	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogHistogram	sds14	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogWasBusyWith	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.RegisterHistogram	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.HistogramProc	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
-CHServerDispatcher.LogDescriptionOfCall	sds14	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogObjectsEnumerated	sds14,sds12~	differs	Log line when a replica starts reading a domain
+CHServerDispatcher.LogFinishedEnumerating	sds14,sds12~	differs	Log line when a replica has read a domain
+CHServerDispatcher.LogOddRC	sds14,sds12~	differs	Log line for a result code nobody expects
+CHServerDispatcher.LogRejectedTooBusy	sds14,sds12~	differs	Log line for a call refused as too busy; never refused here
+CHServerDispatcher.LogClientStreamAborted	sds14,sds12~	differs	Log line for a client that ends a list early; Drongo drops the rest without a line
+CHServerDispatcher.LogHistogram	sds14	differs	Counts of each procedure, today and before, as log lines; for whoever debugs a Clearinghouse, and Drongo's trace shows single calls instead
+CHServerDispatcher.LogWasBusyWith	sds14,sds12~	differs	Log line naming the call that kept the server busy
+CHServerDispatcher.RegisterHistogram	sds14,sds12~	differs	Offers the histogram as a control in the debugging menu, which Drongo has not
+CHServerDispatcher.HistogramProc	sds14,sds12~	differs	That control: yes starts counting, no stops, else prints; debugging only
+CHServerDispatcher.LogDescriptionOfCall	sds14	differs	Writes who called which procedure on what to the Clearinghouse's log; Drongo's Courier trace shows the calls
 CHServerPacketExchanger.CHServerPacketExchanger	sds14,sds12~	differs	sets the switch and registers the control for expedited calls; always on in Drongo
 CHServerPacketExchanger.RegisterControl	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
 CHServerPacketExchanger.MakeARHS	sds14,sds12~	glue	pages for a 0x103-word result sequence

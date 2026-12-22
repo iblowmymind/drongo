@@ -483,39 +483,39 @@ CHDBRestart.3	DistSvcConfig	todo	module n/a: database restart: version check (no
 CHDBRestart.5	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.0	DistSvcConfig	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 StubStarter.0	DistSvcConfig	todo	module n/a: starts the Clearinghouse stub (no procedures)
-CHADC.9	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.22	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.13	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.8	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.3	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.20	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.2	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.26	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.27	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.28	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.12	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.6	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.11	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.32	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.14	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.19	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.10	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.29	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.30	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.7	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.24	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.1	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.4	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.23	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.5	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.25	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.17	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.31	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.18	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.15	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.16	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.21	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.0	DistSvcConfig	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
+CHADC.9	DistSvcConfig	differs	As AddItemProperty but takes properties 1 and 2 too, which the Clearinghouse itself uses for aliases; Drongo refuses them, having its own table of aliases
+CHADC.22	DistSvcConfig	match	Adds the group unless there are 250 properties; add_group
+CHADC.13	DistSvcConfig	fixed	Adds the credentials' own name; without one, credentialsInvalid before anything else is looked at; procedure 20, same test as AddMember
+CHADC.8	DistSvcConfig	fixed	Removes the credentials' own name; procedure 22 with the check for nobody first
+CHADC.3	DistSvcConfig	match	Reads the first members sorted and without doubles; add_group's INSERT OR IGNORE
+CHADC.20	DistSvcConfig	fixed	One member with an illegal name spoils the whole group, reported as CallError other; Drongo kept such names, now add_group refuses; test a_group_with_an_illegal_first_member_is_not_added
+CHADC.2	DistSvcConfig	match	Object's name, then the member's name with * allowed, property 0 and all ones illegal, then rights by the property's own list; check_member, property_target and may_change
+CHADC.26	DistSvcConfig	match	wrongType for an item, noChange of the second name for a member there already or not there; add_member and delete_member. Reading has no list on a property, self control only a group's; check_property_list
+CHADC.27	DistSvcConfig	match	The first name on an access list makes the list, taking a name off one that is not there is noChange; set_acl
+CHADC.28	DistSvcConfig	glue	Does nothing with each hit, when only the domain is looked for
+CHADC.12	DistSvcConfig	fixed	A caller without a name gets authentication error credentialsInvalid; Drongo said access rights, now nobody(); test who_changes_members_without_a_name_hears_their_credentials_are_invalid. Own name counts as AddSelf
+CHADC.6	DistSvcConfig	fixed	Same check of who is calling as AddMember, for procedures 21, 32, 36 and 40; nobody(), same test
+CHADC.11	DistSvcConfig	match	AddItemProperty: property 0, 1, 2 and all ones illegal, the object must be there, a property there already is noChange before rights; property_creatable
+CHADC.32	DistSvcConfig	match	Refuses a 251st property as objectOverflow (32); check_new_property with MAX_PROPERTIES
+CHADC.14	DistSvcConfig	match	Properties 1 and 2 are CallError other, 0 and all ones illegal, a missing one is told without looking at rights; check_changeable and property_target
+CHADC.19	DistSvcConfig	differs	Writes the item over whatever was there, a group too; Drongo answers wrongType for a group, as the Clearinghouse protocol has it, rather than lose its members
+CHADC.10	DistSvcConfig	fixed	Checks rights before it says there is no such alias; Drongo did it the other way round, now alias_deletable; test an_alias_is_deleted_only_after_the_callers_rights_are_checked
+CHADC.29	DistSvcConfig	glue	Frees DeleteAlias's conversation
+CHADC.30	DistSvcConfig	match	16 for a name that is not an alias, else removes it and gives the object's name; delete_alias through alias_row
+CHADC.7	DistSvcConfig	match	1 and 2 CallError other, 0 and all ones illegal, missing told first, then rights; procedure 14's gate
+CHADC.24	DistSvcConfig	match	Removes an item or a group alike; delete_property, which takes its access lists too
+CHADC.1	DistSvcConfig	match	Whether a property number is among those listed; check_new_property's SELECT 1
+CHADC.4	DistSvcConfig	match	CreateObject: legal name, no * and not empty (13), noChange if it names anything, then rights in its domain; Database::creatable, then admin
+CHADC.23	DistSvcConfig	match	Writes the new object, or a deleted one again; create_object's INSERT
+CHADC.5	DistSvcConfig	fixed	Looks the name up first and checks rights in the domain of the object found; Drongo checked the alias's domain, now target(); test an_alias_lets_nobody_delete_an_object_of_a_domain_they_do_not_administer
+CHADC.25	DistSvcConfig	glue	Frees DeleteName's conversation
+CHADC.17	DistSvcConfig	match	Collects the object's aliases before it goes; the DELETE names alias_of = id
+CHADC.31	DistSvcConfig	match	Deletes each alias once the object is gone; the same DELETE takes them, in any domain
+CHADC.18	DistSvcConfig	match	Marks the object deleted, 16 when it is not there; delete_object removes the row
+CHADC.15	DistSvcConfig	match	Checks the object's name as the first and the alias as the second, the object by lookup, an existing alias as noChange of the second, then rights in the alias's domain; alias_creatable
+CHADC.16	DistSvcConfig	glue	Frees AddAlias's conversation
+CHADC.21	DistSvcConfig	match	Writes the alias with the distinguished name it stands for; create_alias keeps the object's id
+CHADC.0	DistSvcConfig	glue	Module start: logging switch and the Clearinghouse's zone
 CHAdminAImpl.36	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
 CHAdminAImpl.29	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
 CHAdminAImpl.38	DistSvcConfig	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
@@ -962,33 +962,33 @@ CHReader.34	DistSvcConfig	todo	module checked: access rights (groups, aliases), 
 CHReader.12	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
 CHReader.33	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
 CHReader.0	DistSvcConfig	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHServerDispatcher.4	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.12	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.17	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.5	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.15	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.20	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.3	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.24	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.25	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.26	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.23	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.21	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.22	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.18	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.11	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.7	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.2	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.19	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.6	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.13	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.14	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.1	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.8	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.16	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.10	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.0	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.9	DistSvcConfig	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
+CHServerDispatcher.4	DistSvcConfig	match	Turns a result code into Courier's error with the arguments it takes; error()
+CHServerDispatcher.12	DistSvcConfig	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses
+CHServerDispatcher.17	DistSvcConfig	glue	Lets local clients call the dispatcher as a procedure
+CHServerDispatcher.5	DistSvcConfig	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 left out for want of replicas
+CHServerDispatcher.15	DistSvcConfig	differs	A timed run that carries out updates other servers mailed; no replicas
+CHServerDispatcher.20	DistSvcConfig	match	Program 2: procedures 0 to 23, else no such procedure; the last arm of serve
+CHServerDispatcher.3	DistSvcConfig	match	Reads the arguments, opens the stream, calls Dispatch and sends results or error after the stream has ended; call with ReturnWithBulk
+CHServerDispatcher.24	DistSvcConfig	match	Ends the caller's stream, reading a member source to its end first; Finish::outcome
+CHServerDispatcher.25	DistSvcConfig	match	Reads the members a client sends and hands them on sorted; read_names, then the members table's order
+CHServerDispatcher.26	DistSvcConfig	match	Writes each name with the parts the procedure streams; stream() over string() or name_bytes
+CHServerDispatcher.23	DistSvcConfig	differs	Writes a block of words of a dumped object; no replicas
+CHServerDispatcher.21	DistSvcConfig	differs	Refuses a call as tooBusy when too many run; Drongo never says so
+CHServerDispatcher.22	DistSvcConfig	differs	Lets the next call in and notes a busy time; no such limits
+CHServerDispatcher.18	DistSvcConfig	match	Program 127: 30 to 42, else no such procedure; serve_acl, which has 42 since GetDomainSize was added
+CHServerDispatcher.11	DistSvcConfig	differs	Log line for a call refused as too busy; never refused here
+CHServerDispatcher.7	DistSvcConfig	differs	Log line naming the call that kept the server busy
+CHServerDispatcher.2	DistSvcConfig	differs	Writes who called which procedure on what to the Clearinghouse's log; Drongo's Courier trace shows the calls
+CHServerDispatcher.19	DistSvcConfig	differs	Program 16: 24 to 29 and 43; not exported in Drongo
+CHServerDispatcher.6	DistSvcConfig	differs	Log line when a replica starts reading a domain
+CHServerDispatcher.13	DistSvcConfig	differs	Log line when a replica has read a domain
+CHServerDispatcher.14	DistSvcConfig	differs	Log line for a result code nobody expects
+CHServerDispatcher.1	DistSvcConfig	differs	Log line for a client that ends a list early; Drongo drops the rest without a line
+CHServerDispatcher.8	DistSvcConfig	differs	Counts of each procedure, today and before, as log lines; for whoever debugs a Clearinghouse, and Drongo's trace shows single calls instead
+CHServerDispatcher.16	DistSvcConfig	differs	Offers the histogram as a control in the debugging menu, which Drongo has not
+CHServerDispatcher.10	DistSvcConfig	differs	That control: yes starts counting, no stops, else prints; debugging only
+CHServerDispatcher.0	DistSvcConfig	glue	Module start: counters, the zone, limits and histogram registered
+CHServerDispatcher.9	DistSvcConfig	differs	Three limits on calls at once: all, updates and long lists; Drongo has no such limits, a thread serves each connection
 CHServerPacketExchanger.5	DistSvcConfig	glue	allocates pages for a sequence of at most 500 words, the largest item
 CHServerPacketExchanger.2	DistSvcConfig	glue	frees the page buffer of argument results
 CHServerPacketExchanger.1	DistSvcConfig	match	builds CallError with the given problem and answers the caller: clearinghouse::needs_courier through courier::expedited
