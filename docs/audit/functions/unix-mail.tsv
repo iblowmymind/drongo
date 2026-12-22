@@ -1,116 +1,116 @@
 # function	copies	status	note
 _init	gvxsend,gvxscan	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _fini	gvxsend,gvxscan	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-_start	gvxsend,gvxscan	todo	
-__cg89_used	gvxsend	todo	
-main	gvxsend	todo	
-SendMail	gvxsend	todo	
-GetToField	gvxsend	todo	
-GetCCField	gvxsend	todo	
-WriteRFC822Header	gvxsend	todo	
-WriteMIMEBodyFormat	gvxsend	todo	
-PrintMenuOfFiles	gvxsend,sds12:gvxsend~	todo	
-CreateMenuList	gvxsend	todo	
-EqualProc	gvxsend,sds12:gvxsend~	todo	
-EncodeBase64	gvxsend	todo	
-OutputBase64Chunk	gvxsend	todo	
-FileStream_OpenRead	gvxsend	todo	
-FileStream_OpenWrite	gvxsend	todo	
-FileStream_OpenAppend	gvxsend	todo	
-FileStream_OpenUpdate	gvxsend	todo	
-FileStream_CreateUpdate	gvxsend,sds12:gvxsend~	todo	
-FileStream_RemoveFile	gvxsend	todo	
-FileStream_RenameFile	gvxsend	todo	
-Wr_PutCharToFile	gvxsend,sds12:gvxsend~	todo	
-Wr_PutStringToFile	gvxsend,sds12:gvxsend~	todo	
-Wr_PutStringToStdout	gvxsend,sds12:gvxsend~	todo	
-Wr_PutStringToStdoutWONL	gvxsend,sds12:gvxsend~	todo	
-Wr_Close	gvxsend,sds12:gvxsend~	todo	
-Wr_Flush	gvxsend,sds12:gvxsend~	todo	
-Wr_IsEOF	gvxsend	todo	
-Wr_SetSeek	gvxsend	todo	
-Wr_GetIndex	gvxsend	todo	
-Wr_GetFileDescriptor	gvxsend	todo	
-Rd_GetCharFromFile	gvxsend,sds12:gvxsend~	todo	
-Rd_GetCharFromStdin	gvxsend,sds12:gvxsend~	todo	
-Rd_IsEof	gvxsend	todo	
-Rd_UngetChar	gvxsend,sds12:gvxsend~	todo	
-Rd_GetStringFromFile	gvxsend,sds12:gvxsend~	todo	
-Rd_UnGetStringFromFile	gvxsend,sds12:gvxsend~	todo	
-Rd_GetStringFromStdinWONL	gvxsend,sds12:gvxsend~	todo	
-Rd_GetStringFromStdin	gvxsend,sds12:gvxsend~	todo	
-Rd_Close	gvxsend,sds12:gvxsend~	todo	
-Rd_GetFileDescriptor	gvxsend,sds12:gvxsend~	todo	
-Rope_Create	gvxsend,sds12:gvxsend~	todo	
-Rope_MakeRope	gvxsend,sds12:gvxsend~	todo	
-Rope_Size	gvxsend,sds12:gvxsend~	todo	
-Rope_Empty	gvxsend,sds12:gvxsend~	todo	
-Rope_Indexs	gvxsend,sds12:gvxsend~	todo	
-Rope_Indexc	gvxsend,sds12:gvxsend~	todo	
-Rope_C2R	gvxsend,sds12:gvxsend~	todo	
-Rope_Concat	gvxsend,sds12:gvxsend~	todo	
-Rope_Cat	gvxsend,sds12:gvxsend~	todo	
-Rope_Append	gvxsend,sds12:gvxsend~	todo	
-Rope_Fetch	gvxsend,sds12:gvxsend~	todo	
-Rope_Rest	gvxsend,sds12:gvxsend~	todo	
-Rope_Substring	gvxsend	todo	
-Rope_Equal	gvxsend,sds12:gvxsend~	todo	
-Rope_Similar	gvxsend,sds12:gvxsend~	todo	
-Rope_Copy	gvxsend,sds12:gvxsend~	todo	
-Rope_Destroy	gvxsend,sds12:gvxsend~	todo	
-Rope_Rope2Cstring	gvxsend,sds12:gvxsend~	todo	
-Rope_Lt	gvxsend,sds12:gvxsend~	todo	
-Rope_Le	gvxsend,sds12:gvxsend~	todo	
-Rope_Ge	gvxsend,sds12:gvxsend~	todo	
-Rope_Gt	gvxsend,sds12:gvxsend~	todo	
-RopeUtilities_Long2Rope	gvxsend	todo	
-RopeUtilities_SignedLong2Rope	gvxsend	todo	
-RopeUtilities_UnsignedLong2Rope	gvxsend	todo	
-RopeUtilities_Int2Rope	gvxsend	todo	
-RopeUtilities_UnsignedInt2Rope	gvxsend	todo	
-RopeUtilities_Short2Rope	gvxsend	todo	
-RopeUtilities_UnsignedShort2Rope	gvxsend	todo	
-List_Create	gvxsend,sds12:gvxsend~	todo	
-List_Insert	gvxsend,sds12:gvxsend~	todo	
-List_Delete	gvxsend	todo	
-List_Member	gvxsend	todo	
-List_IsEmpty	gvxsend,sds12:gvxsend~	todo	
-List_Size	gvxsend,sds12:gvxsend~	todo	
-List_Append	gvxsend,sds12:gvxsend~	todo	
-List_GetAllElements	gvxsend	todo	
-List_GenerateElements	gvxsend,sds12:gvxsend~	todo	
-List_NextGenerate	gvxsend,sds12:gvxsend~	todo	
-List_EndGenerate	gvxsend,sds12:gvxsend~	todo	
-List_Equal	gvxsend,sds12:gvxsend~	todo	
-List_Similar1	gvxsend	todo	
-List_Copy1	gvxsend	todo	
-List_Destroy	gvxsend	todo	
-CopyNode	gvxsend	todo	
-ToBase64	gvxscan	todo	
-__cg89_used@gvxscan	gvxscan	todo	
-FromBase64	gvxscan	todo	
-BinaryToB64	gvxscan	todo	
-B64ToBinary	gvxscan	todo	
-OpenMailFile	gvxscan	todo	
-CloseMailFile	gvxscan	todo	
-CopyToTemp	gvxscan	todo	
-GetMessages	gvxscan	todo	
-CopyFromTemp	gvxscan	todo	
-rewrite_msg	gvxscan	todo	
-main@gvxscan	gvxscan	todo	
-ScanMailFile	gvxscan	todo	
-ExtractGVDoc	gvxscan	todo	
-OpenGVDocFile	gvxscan	todo	
-main@sds12:gvxsend	sds12:gvxsend	todo	
-SendMail@sds12:gvxsend	sds12:gvxsend	todo	
-GetToField@sds12:gvxsend	sds12:gvxsend	todo	
-GetCCField@sds12:gvxsend	sds12:gvxsend	todo	
-WriteRFC822Header@sds12:gvxsend	sds12:gvxsend	todo	
-WriteMIMEBodyFormat@sds12:gvxsend	sds12:gvxsend	todo	
-CreateMenuList@sds12:gvxsend	sds12:gvxsend	todo	
-EncodeBase64@sds12:gvxsend	sds12:gvxsend	todo	
-OutputBase64Chunk@sds12:gvxsend	sds12:gvxsend	todo	
-init_size_map	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+_start	gvxsend,gvxscan	glue	C start-up code
+__cg89_used	gvxsend	glue	Compiler's mark in gvxsend
+main	gvxsend	differs	gvxsend lists the files of the UNIX outbasket and sends the ones chosen; Drongo carries mail between Xerox mailboxes, no Internet mail
+SendMail	gvxsend	differs	Hands the finished mail to /usr/lib/sendmail -t and explains its exit code; Drongo carries mail between Xerox mailboxes, no Internet mail
+GetToField	gvxsend	differs	Asks for the Internet addresses until there is one; Drongo carries mail between Xerox mailboxes, no Internet mail
+GetCCField	gvxsend	differs	Asks for the copy addresses, may be empty; Drongo carries mail between Xerox mailboxes, no Internet mail
+WriteRFC822Header	gvxsend	differs	Writes "X-Gvdoc: NSInterop", Mime-Version 1.0, Subject, To, cc and a note on how to decode it; Drongo carries mail between Xerox mailboxes, no Internet mail
+WriteMIMEBodyFormat	gvxsend	differs	Writes the object as an Application/X-NSFormat part in base64; Drongo carries mail between Xerox mailboxes, no Internet mail
+PrintMenuOfFiles	gvxsend,sds12:gvxsend~	differs	Shows the numbered list of files to send; Drongo carries mail between Xerox mailboxes, no Internet mail
+CreateMenuList	gvxsend	differs	Lists the outbasket directory with numbers; Drongo carries mail between Xerox mailboxes, no Internet mail
+EqualProc	gvxsend,sds12:gvxsend~	glue	Whether two rows of gvxsend's file list have one number
+EncodeBase64	gvxsend	differs	Writes a file in base64, 72 characters to a line; Drongo carries mail between Xerox mailboxes, no Internet mail
+OutputBase64Chunk	gvxsend	differs	Writes three bytes as four characters; Drongo carries mail between Xerox mailboxes, no Internet mail
+FileStream_OpenRead	gvxsend	glue	gvxsend's own library for files
+FileStream_OpenWrite	gvxsend	glue	gvxsend's own library for files
+FileStream_OpenAppend	gvxsend	glue	gvxsend's own library for files
+FileStream_OpenUpdate	gvxsend	glue	gvxsend's own library for files
+FileStream_CreateUpdate	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for files
+FileStream_RemoveFile	gvxsend	glue	gvxsend's own library for files
+FileStream_RenameFile	gvxsend	glue	gvxsend's own library for files
+Wr_PutCharToFile	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for writing files
+Wr_PutStringToFile	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for writing files
+Wr_PutStringToStdout	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for writing files
+Wr_PutStringToStdoutWONL	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for writing files
+Wr_Close	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for writing files
+Wr_Flush	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for writing files
+Wr_IsEOF	gvxsend	glue	gvxsend's own library for writing files
+Wr_SetSeek	gvxsend	glue	gvxsend's own library for writing files
+Wr_GetIndex	gvxsend	glue	gvxsend's own library for writing files
+Wr_GetFileDescriptor	gvxsend	glue	gvxsend's own library for writing files
+Rd_GetCharFromFile	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_GetCharFromStdin	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_IsEof	gvxsend	glue	gvxsend's own library for reading files and the terminal
+Rd_UngetChar	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_GetStringFromFile	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_UnGetStringFromFile	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_GetStringFromStdinWONL	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_GetStringFromStdin	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_Close	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rd_GetFileDescriptor	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for reading files and the terminal
+Rope_Create	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_MakeRope	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Size	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Empty	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Indexs	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Indexc	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_C2R	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Concat	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Cat	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Append	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Fetch	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Rest	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Substring	gvxsend	glue	gvxsend's own library for strings
+Rope_Equal	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Similar	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Copy	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Destroy	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Rope2Cstring	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Lt	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Le	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Ge	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+Rope_Gt	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for strings
+RopeUtilities_Long2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+RopeUtilities_SignedLong2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+RopeUtilities_UnsignedLong2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+RopeUtilities_Int2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+RopeUtilities_UnsignedInt2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+RopeUtilities_Short2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+RopeUtilities_UnsignedShort2Rope	gvxsend	glue	gvxsend's own library for numbers as strings
+List_Create	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_Insert	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_Delete	gvxsend	glue	gvxsend's own library for lists
+List_Member	gvxsend	glue	gvxsend's own library for lists
+List_IsEmpty	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_Size	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_Append	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_GetAllElements	gvxsend	glue	gvxsend's own library for lists
+List_GenerateElements	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_NextGenerate	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_EndGenerate	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_Equal	gvxsend,sds12:gvxsend~	glue	gvxsend's own library for lists
+List_Similar1	gvxsend	glue	gvxsend's own library for lists
+List_Copy1	gvxsend	glue	gvxsend's own library for lists
+List_Destroy	gvxsend	glue	gvxsend's own library for lists
+CopyNode	gvxsend	glue	gvxsend's own library for lists
+ToBase64	gvxscan	differs	One to three bytes to base64 in gvxscan, called by nothing but BinaryToB64; Drongo carries mail between Xerox mailboxes, no Internet mail
+__cg89_used@gvxscan	gvxscan	glue	Compiler's mark in gvxscan
+FromBase64	gvxscan	differs	Four characters to one to three bytes; Drongo carries mail between Xerox mailboxes, no Internet mail
+BinaryToB64	gvxscan	differs	A buffer to base64, unused in gvxscan; Drongo carries mail between Xerox mailboxes, no Internet mail
+B64ToBinary	gvxscan	differs	A line of base64 to bytes; Drongo carries mail between Xerox mailboxes, no Internet mail
+OpenMailFile	gvxscan	differs	Opens a UNIX mail file with a lock; Drongo carries mail between Xerox mailboxes, no Internet mail
+CloseMailFile	gvxscan	differs	Closes the UNIX mail file and forgets its messages; Drongo carries mail between Xerox mailboxes, no Internet mail
+CopyToTemp	gvxscan	differs	Copies the mail file aside after a look at the free space; Drongo carries mail between Xerox mailboxes, no Internet mail
+GetMessages	gvxscan	differs	Finds the messages of a UNIX mail file by "From " lines and those with X-Gvdoc; Drongo carries mail between Xerox mailboxes, no Internet mail
+CopyFromTemp	gvxscan	differs	Writes the mail file back, extracted messages rewritten; Drongo carries mail between Xerox mailboxes, no Internet mail
+rewrite_msg	gvxscan	differs	Puts "X-Gvdoc: Extracted" and the file's name in place of the object; Drongo carries mail between Xerox mailboxes, no Internet mail
+main@gvxscan	gvxscan	differs	gvxscan reads the user's UNIX mail files, -n leaves the messages in; Drongo carries mail between Xerox mailboxes, no Internet mail
+ScanMailFile	gvxscan	differs	Takes the GlobalView objects out of one mail file; Drongo carries mail between Xerox mailboxes, no Internet mail
+ExtractGVDoc	gvxscan	differs	Decodes one object from base64 to a file; Drongo carries mail between Xerox mailboxes, no Internet mail
+OpenGVDocFile	gvxscan	differs	Makes a file in GVXUnixInbasket; Drongo carries mail between Xerox mailboxes, no Internet mail
+main@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: gvxsend lists the files of the UNIX outbasket and sends the ones chosen; Drongo carries mail between Xerox mailboxes, no Internet mail
+SendMail@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: hands the finished mail to /usr/lib/sendmail -t and explains its exit code; Drongo carries mail between Xerox mailboxes, no Internet mail
+GetToField@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: asks for the Internet addresses until there is one; Drongo carries mail between Xerox mailboxes, no Internet mail
+GetCCField@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: asks for the copy addresses, may be empty; Drongo carries mail between Xerox mailboxes, no Internet mail
+WriteRFC822Header@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: writes "X-Gvdoc: NSInterop", Mime-Version 1.0, Subject, To, cc and a note on how to decode it; Drongo carries mail between Xerox mailboxes, no Internet mail
+WriteMIMEBodyFormat@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: writes the object as an Application/X-NSFormat part in base64; Drongo carries mail between Xerox mailboxes, no Internet mail
+CreateMenuList@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: lists the outbasket directory with numbers; Drongo carries mail between Xerox mailboxes, no Internet mail
+EncodeBase64@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: writes a file in base64, 72 characters to a line; Drongo carries mail between Xerox mailboxes, no Internet mail
+OutputBase64Chunk@sds12:gvxsend	sds12:gvxsend	differs	SDS 12: writes three bytes as four characters; Drongo carries mail between Xerox mailboxes, no Internet mail
+init_size_map	sds12:gvxsend	glue	In sds12:gvxsend, compiled otherwise but the same calls and texts as in sds12:p10.v4: the garbage collector of the C run-time
 gc_malloc_atomic	sds12:gvxsend	glue	garbage collector
 gc_malloc	sds12:gvxsend	glue	garbage collector
 gc_realloc	sds12:gvxsend	glue	garbage collector
@@ -118,15 +118,15 @@ gc_free	sds12:gvxsend	glue	garbage collector
 holdsigs	sds12:gvxsend	glue	C library and string helpers
 gc_init	sds12:gvxsend	glue	garbage collector
 gc_printf	sds12:gvxsend	glue	garbage collector
-allocaobj	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
-allocobj	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+allocaobj	sds12:gvxsend	glue	SDS 12's memory with garbage collection
+allocobj	sds12:gvxsend	glue	SDS 12's memory with garbage collection, by size class
 save_regs_in_stack	sds12:gvxsend	glue	the garbage collector of the C run-time
 mark_regs	sds12:gvxsend	glue	the garbage collector of the C run-time
 get_current_sp	sds12:gvxsend	glue	the garbage collector of the C run-time
 new_hblk	sds12:gvxsend	glue	the garbage collector of the C run-time
 clear_marks	sds12:gvxsend	glue	generated by the Courier compiler: frees or measures a value in memory
-mark	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
-mark_all	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+mark	sds12:gvxsend	glue	In sds12:gvxsend, compiled otherwise but the same calls and texts as in sds12:p10.v4: the garbage collector of the C run-time
+mark_all	sds12:gvxsend	glue	In sds12:gvxsend, compiled otherwise but the same calls and texts as in sds12:p10.v4: the garbage collector of the C run-time
 gcollect	sds12:gvxsend	glue	the garbage collector of the C run-time
 expand_hp	sds12:gvxsend	glue	the garbage collector of the C run-time
 _allocobj	sds12:gvxsend	glue	the garbage collector of the C run-time
@@ -134,47 +134,47 @@ _allocaobj	sds12:gvxsend	glue	the garbage collector of the C run-time
 put_mark_stack_bottom	sds12:gvxsend	glue	the garbage collector of the C run-time
 reclaim	sds12:gvxsend	glue	the garbage collector of the C run-time
 sufficient_hb	sds12:gvxsend	glue	the garbage collector of the C run-time
-allochblk	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+allochblk	sds12:gvxsend	glue	In sds12:gvxsend, compiled otherwise but the same calls and texts as in sds12:p10.v4: the garbage collector of the C run-time
 clear_header	sds12:gvxsend	glue	generated by the Courier compiler: frees or measures a value in memory
 freehblk	sds12:gvxsend	glue	the garbage collector of the C run-time
-add_hblklist	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+add_hblklist	sds12:gvxsend	glue	In sds12:gvxsend, compiled otherwise but the same calls and texts as in sds12:p10.v4: the garbage collector of the C run-time
 del_hblklist	sds12:gvxsend	glue	the garbage collector of the C run-time
 init_hblklist	sds12:gvxsend	glue	the garbage collector of the C run-time
-mark_roots	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+mark_roots	sds12:gvxsend	glue	In sds12:gvxsend, compiled otherwise but the same calls and texts as in sds12:p10.v4: the garbage collector of the C run-time
 tl_mark	sds12:gvxsend	glue	the garbage collector of the C run-time
 tl_mark_all	sds12:gvxsend	glue	the garbage collector of the C run-time
-Rope_Substring@sds12:gvxsend	sds12:gvxsend	todo	
-List_Delete@sds12:gvxsend	sds12:gvxsend	todo	
-List_Member@sds12:gvxsend	sds12:gvxsend	todo	
-List_GetAllElements@sds12:gvxsend	sds12:gvxsend	todo	
-List_Similar1@sds12:gvxsend	sds12:gvxsend	todo	
-List_Copy1@sds12:gvxsend	sds12:gvxsend	todo	
-List_Destroy@sds12:gvxsend	sds12:gvxsend	todo	
-CopyNode@sds12:gvxsend	sds12:gvxsend	todo	
-Rd_IsEof@sds12:gvxsend	sds12:gvxsend	todo	
-Wr_IsEOF@sds12:gvxsend	sds12:gvxsend	todo	
-Wr_SetSeek@sds12:gvxsend	sds12:gvxsend	todo	
-Wr_GetIndex@sds12:gvxsend	sds12:gvxsend	todo	
-Wr_GetFileDescriptor@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_OpenRead@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_OpenWrite@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_OpenAppend@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_OpenUpdate@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_RemoveFile@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_RenameFile@sds12:gvxsend	sds12:gvxsend	todo	
-FileStream_LockFileRead	sds12:gvxsend	todo	
-FileStream_LockFileWrite	sds12:gvxsend	todo	
-FileStream_UnlockFileRead	sds12:gvxsend	todo	
-FileStream_UnlockFileWrite	sds12:gvxsend	todo	
+Rope_Substring@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for strings
+List_Delete@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists
+List_Member@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists
+List_GetAllElements@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists
+List_Similar1@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists
+List_Copy1@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists
+List_Destroy@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists
+CopyNode@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for lists, SDS 12
+Rd_IsEof@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for reading files and the terminal
+Wr_IsEOF@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for writing files
+Wr_SetSeek@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for writing files
+Wr_GetIndex@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for writing files
+Wr_GetFileDescriptor@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for writing files
+FileStream_OpenRead@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_OpenWrite@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_OpenAppend@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_OpenUpdate@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_RemoveFile@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_RenameFile@sds12:gvxsend	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_LockFileRead	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_LockFileWrite	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_UnlockFileRead	sds12:gvxsend	glue	gvxsend's own library for files
+FileStream_UnlockFileWrite	sds12:gvxsend	glue	gvxsend's own library for files
 etext	sds12:gvxsend,sds12:gvxdecode~	glue	the garbage collector of the C run-time
-main@sds12:gvxdecode	sds12:gvxdecode	todo	
-MakeTempFileName	sds12:gvxdecode	todo	
-GetFilename	sds12:gvxdecode	todo	
-ReadHeader	sds12:gvxdecode	todo	
-CopyData	sds12:gvxdecode	todo	
-FindMessage	sds12:gvxdecode	todo	
-char64	sds12:gvxdecode	todo	
-DecodeBase64	sds12:gvxdecode	todo	
+main@sds12:gvxdecode	sds12:gvxdecode	differs	gvxdecode takes one saved mail and writes its object; Drongo carries mail between Xerox mailboxes, no Internet mail
+MakeTempFileName	sds12:gvxdecode	glue	A name for gvxdecode's temporary file
+GetFilename	sds12:gvxdecode	differs	A file in the UNIX inbasket named by the subject, a number added when taken; Drongo carries mail between Xerox mailboxes, no Internet mail
+ReadHeader	sds12:gvxdecode	differs	Looks for Subject, X-Gvdoc and the boundary; Drongo carries mail between Xerox mailboxes, no Internet mail
+CopyData	sds12:gvxdecode	differs	Copies the encoded part up to its boundary; Drongo carries mail between Xerox mailboxes, no Internet mail
+FindMessage	sds12:gvxdecode	differs	Goes to the next "From " line; Drongo carries mail between Xerox mailboxes, no Internet mail
+char64	sds12:gvxdecode	differs	A base64 character's value; Drongo carries mail between Xerox mailboxes, no Internet mail
+DecodeBase64	sds12:gvxdecode	differs	Decodes base64, white space passed over; Drongo carries mail between Xerox mailboxes, no Internet mail
 isalpha	sds12:gvxdecode	glue	C library and string helpers
 isupper	sds12:gvxdecode	glue	C library and string helpers
 islower	sds12:gvxdecode	glue	C library and string helpers

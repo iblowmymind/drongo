@@ -53,7 +53,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**14384 of 19261 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 4877 are left; 11480 are glue and 534 out of scope.**
+**15004 of 18954 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 3950 are left; 11784 are glue and 537 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -83,13 +83,13 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 440 | 49 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 478 | 0 | 687 | 4 | 84 | 885 | 0 |
-| [unix-executive](unix-executive.tsv) | 1353 | 51 | 0 | 400 | 1 | 209 | 692 | 0 |
+| [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
+| [unix-executive](unix-executive.tsv) | 1353 | 0 | 0 | 435 | 1 | 215 | 702 | 0 |
 | [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
 | [unix-gap](unix-gap.tsv) | 219 | 0 | 0 | 110 | 0 | 8 | 101 | 0 |
-| [unix-genesis](unix-genesis.tsv) | 66 | 44 | 0 | 0 | 0 | 0 | 22 | 0 |
-| [unix-logwatch](unix-logwatch.tsv) | 283 | 148 | 0 | 35 | 0 | 0 | 100 | 0 |
-| [unix-mail](unix-mail.tsv) | 189 | 148 | 0 | 0 | 0 | 0 | 41 | 0 |
-| [unix-time](unix-time.tsv) | 54 | 30 | 0 | 3 | 0 | 0 | 21 | 0 |
-| [unix-transport](unix-transport.tsv) | 1577 | 982 | 0 | 114 | 0 | 0 | 481 | 0 |
-| Total | 31275 | 4877 | 0 | 8274 | 671 | 5439 | 11480 | 534 |
+| [unix-genesis](unix-genesis.tsv) | 66 | 0 | 0 | 0 | 0 | 39 | 27 | 0 |
+| [unix-logwatch](unix-logwatch.tsv) | 283 | 0 | 0 | 85 | 0 | 33 | 165 | 0 |
+| [unix-mail](unix-mail.tsv) | 189 | 0 | 0 | 0 | 0 | 40 | 149 | 0 |
+| [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
+| [unix-transport](unix-transport.tsv) | 1577 | 954 | 0 | 117 | 0 | 0 | 506 | 0 |
+| Total | 31275 | 3950 | 0 | 8667 | 672 | 5665 | 11784 | 537 |

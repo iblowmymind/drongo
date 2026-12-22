@@ -1,12 +1,12 @@
 # function	copies	status	note
 _start	xnstime	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-__cg89_used	xnstime	todo	
-main	xnstime	todo	
-BroadcastForTime	xnstime	todo	
-ReceiveTimeResponse	xnstime	todo	
+__cg89_used	xnstime	glue	Compiler's mark in xnstime
+main	xnstime	match	xnstime: asks twice, on its own network and once more with a wider reach, prints system and XNS time or sets the host's clock with -s; a server only answers it, which `xns_rip_or_time` does. Drongo sets its own `clock`, never the host's
+BroadcastForTime	xnstime	match	A Packet Exchange of client type 1 to socket 8 of every host, body version 2, type 1; `xns_rip_or_time` takes exactly that
+ReceiveTimeResponse	xnstime	match	Takes a Packet Exchange of client type 1 whose body begins version 2, type 2, and reads the time from the two words after, high byte first; `xns_rip_or_time` begins so
 unix_to_xnstime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	match	The same code as in p10.v5: The host's seconds less 2,117,514,496, 0 for now: `XEROX_EPOCH`
 xns_to_unixtime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	match	The same code as in p10.v5: The same number added again: `XEROX_EPOCH`
-set_filedate_from_xns	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+set_filedate_from_xns	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	differs	In xnstime, the same as in p10.v5: Puts readOn or modifiedOn on the host file; Drongo's `set_meta` keeps them beside the file, so a host tool that touches it does not alter them
 xns_ctime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	match	The same code as in p10.v5: A date as text for logs, by the C library; Drongo's log lines take theirs from the server's `clock`
 t_bind	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_close	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -16,23 +16,23 @@ t_open	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS
 t_rcvudata	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_rcvuderr	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_sndudata	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_t_checkfd	xnstime	todo	
-_t_aligned_copy	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	
-_t_max	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	
-_t_putback	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	
-_t_is_event	xnstime	todo	
-_t_is_ok	xnstime	todo	
-_t_do_ioctl	xnstime	todo	
-_t_alloc_bufs	xnstime	todo	
-_t_setsize	xnstime	todo	
-_null_tiptr	xnstime	todo	
-_t_restore_state	xnstime	todo	
-_t_blocksigpoll	xnstime	todo	
+_t_checkfd	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_aligned_copy	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	glue	Sun's TLI library, linked into xnstime
+_t_max	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	glue	Sun's TLI library, linked into xnstime
+_t_putback	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	glue	Sun's TLI library, linked into xnstime
+_t_is_event	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_is_ok	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_do_ioctl	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_alloc_bufs	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_setsize	xnstime	glue	Sun's TLI library, linked into xnstime
+_null_tiptr	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_restore_state	xnstime	glue	Sun's TLI library, linked into xnstime
+_t_blocksigpoll	xnstime	glue	Sun's TLI library, linked into xnstime
 _fini	xnstime	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _init	xnstime	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-main@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-BroadcastForTime@sds12:xnstime.svr	sds12:xnstime.svr	todo	
-ReceiveTimeResponse@sds12:xnstime.svr	sds12:xnstime.svr	todo	
+main@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	match	SDS 12's xnstime, the same two questions; it always sets the clock or prints as built, without switches. `xns_rip_or_time` answers it
+BroadcastForTime@sds12:xnstime.svr	sds12:xnstime.svr	match	SDS 12's build for servers sends the same request, version 2, type 1, to socket 8
+ReceiveTimeResponse@sds12:xnstime.svr	sds12:xnstime.svr	match	SDS 12's build for servers wants version 2, type 2 and reads the same four bytes; it waits without a limit of its own
 t_bind@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_error@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_close@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
@@ -41,15 +41,15 @@ t_rcvudata@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, 
 t_rcvuderr@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_sndudata@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_open@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
-_t_checkfd@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-data.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+_t_checkfd@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	Sun's TLI library, linked into xnstime
+data.o	sds12:xnstime.svr,sds12:xnstime.ws	glue	A file's name in the symbol table
 errlst.o	sds12:xnstime.svr,sds12:xnstime.ws	glue	SunOS run-time: C library
-utility.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-_t_is_event@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-_t_is_ok@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-_t_do_ioctl@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-_t_alloc_bufs@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
-_t_setsize@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws~	todo	
+utility.o	sds12:xnstime.svr,sds12:xnstime.ws	glue	A file's name in the symbol table, for the TLI helpers
+_t_is_event@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	Sun's TLI library, linked into xnstime
+_t_is_ok@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	Sun's TLI library, linked into xnstime
+_t_do_ioctl@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	Sun's TLI library, linked into xnstime
+_t_alloc_bufs@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	Sun's TLI library, linked into xnstime
+_t_setsize@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws~	glue	Sun's TLI library, linked into xnstime
 etext	sds12:xnstime.svr,sds12:xnstime.ws~	glue	the garbage collector of the C run-time
-BroadcastForTime@sds12:xnstime.ws	sds12:xnstime.ws	todo	
-ReceiveTimeResponse@sds12:xnstime.ws	sds12:xnstime.ws	todo	
+BroadcastForTime@sds12:xnstime.ws	sds12:xnstime.ws	match	SDS 12's build for workstations sends the same body by another transport address length
+ReceiveTimeResponse@sds12:xnstime.ws	sds12:xnstime.ws	match	SDS 12's build for workstations reads the same answer

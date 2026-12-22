@@ -2,98 +2,98 @@
 _init	p32.v1,p2552.v1	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _fini	p32.v1,p2552.v1	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _start	p32.v1,p2552.v1	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-BDTread_LogWatch1_CharsCallBackResults	p32.v1	todo	
-__cg89_used	p32.v1	todo	
-BDTread_LogWatch1_CheckMyAddrResults	p32.v1	todo	
-BDTread_LogWatch1_StartWatcherResults	p32.v1	todo	
-BDTread_LogWatch1_CheckLoggingResults	p32.v1	todo	
-BDTread_LogWatch1_SetLoggingResults	p32.v1	todo	
-BDTwrite_LogWatch1_CharsCallBackResults	p32.v1	todo	
-BDTwrite_LogWatch1_CheckMyAddrResults	p32.v1	todo	
-BDTwrite_LogWatch1_StartWatcherResults	p32.v1	todo	
-BDTwrite_LogWatch1_CheckLoggingResults	p32.v1	todo	
-BDTwrite_LogWatch1_SetLoggingResults	p32.v1	todo	
-LogWatch1_CharsCallBack_Server	p32.v1	todo	
-LogWatch1_CheckMyAddr_Server	p32.v1	todo	
-LogWatch1_StartWatcher_Server	p32.v1	todo	
-LogWatch1_StopWatcher_Server	p32.v1	todo	
-LogWatch1_CheckLogging_Server	p32.v1	todo	
-LogWatch1_SetLogging_Server	p32.v1	todo	
-Process_LogWatch1_Errors	p32.v1	todo	
-server_LogWatch1_establish_another	p32.v1	todo	
-LogWatch1_Server	p32.v1	todo	
-externalize_LogWatch1_CharsCallBackResults	p32.v1	todo	
-externalize_LogWatch1_CheckMyAddrResults	p32.v1	todo	
-externalize_LogWatch1_StartWatcherResults	p32.v1	todo	
-externalize_LogWatch1_CheckLoggingResults	p32.v1	todo	
-externalize_LogWatch1_SetLoggingResults	p32.v1	todo	
-internalize_LogWatch1_CharsCallBackResults	p32.v1	todo	
-internalize_LogWatch1_CheckMyAddrResults	p32.v1	todo	
-internalize_LogWatch1_StartWatcherResults	p32.v1	todo	
-internalize_LogWatch1_CheckLoggingResults	p32.v1	todo	
-internalize_LogWatch1_SetLoggingResults	p32.v1	todo	
-LogWatch1_CharsCallBack	p32.v1	todo	
-LogWatch1_CheckMyAddr	p32.v1	todo	
-LogWatch1_StartWatcher	p32.v1	todo	
-LogWatch1_StopWatcher	p32.v1	todo	
-LogWatch1_CheckLogging	p32.v1	todo	
-LogWatch1_SetLogging	p32.v1	todo	
-SvsLogWatch1_PostEntry	p32.v1	todo	
-SvsLogWatch1_StartWatcher	p32.v1	todo	
-SvsLogWatch1_StopWatcher	p32.v1	todo	
-SvsLogWatch1_CheckLogging	p32.v1	todo	
-SvsLogWatch1_SetLogging	p32.v1	todo	
-SvsLogWatch1_ChangeLogSize	p32.v1	todo	
-externalize_SvsLogWatch1_PostEntryResults	p32.v1	todo	
-externalize_SvsLogWatch1_StartWatcherResults	p32.v1	todo	
-externalize_SvsLogWatch1_T_r2501_1_6	p32.v1	todo	
-externalize_SvsLogWatch1_T_r2501_1_7	p32.v1	todo	
-externalize_SvsLogWatch1_NetworkAddress	p32.v1	todo	
-externalize_SvsLogWatch1_CheckLoggingResults	p32.v1	todo	
-externalize_SvsLogWatch1_SetLoggingResults	p32.v1	todo	
-externalize_SvsLogWatch1_ChangeLogSizeResults	p32.v1	todo	
-internalize_SvsLogWatch1_PostEntryResults	p32.v1	todo	
-internalize_SvsLogWatch1_StartWatcherResults	p32.v1	todo	
-internalize_SvsLogWatch1_T_r2501_1_6	p32.v1	todo	
-internalize_SvsLogWatch1_T_r2501_1_7	p32.v1	todo	
-internalize_SvsLogWatch1_NetworkAddress	p32.v1	todo	
-internalize_SvsLogWatch1_CheckLoggingResults	p32.v1	todo	
-internalize_SvsLogWatch1_SetLoggingResults	p32.v1	todo	
-internalize_SvsLogWatch1_ChangeLogSizeResults	p32.v1	todo	
-GetLogName	p32.v1	todo	
-AddMonitorObj	p32.v1	todo	
-DelMonitorObj	p32.v1	todo	
-CheckAddr	p32.v1	todo	
-AddrEqual	p32.v1	todo	
-FmtLocalAddrStr	p32.v1	todo	
-AddrToStr	p32.v1	todo	
-GetRemoteAddrStr	p32.v1	todo	
-setsig	p32.v1	todo	
-catchsigs	p32.v1	todo	
-sigcleanup	p32.v1	todo	
-LogAvailable	p32.v1	todo	
-OpenLog	p32.v1	todo	
-SendEntry	p32.v1	todo	
-SendEntries	p32.v1	todo	
-UnixLogWatcher	p32.v1	todo	
-LogWatch1_CharsCallBack_Stub	p32.v1	todo	
-LogWatch1_CheckMyAddr_Stub	p32.v1	todo	
-ForkUnixLogWatcher	p32.v1	todo	
-LogWatch1_StartWatcher_Stub	p32.v1	todo	
-LogWatch1_StopWatcher_Stub	p32.v1	todo	
-LogWatch1_CheckLogging_Stub	p32.v1	todo	
-LogWatch1_SetLogging_Stub	p32.v1	todo	
-main	p32.v1	todo	
-init_table	p32.v1	todo	
-my_malloc	p32.v1	todo	
-my_calloc	p32.v1	todo	
+BDTread_LogWatch1_CharsCallBackResults	p32.v1	match	Reads from a transfer CharsCallBackResults: one yes or no, whether to stop; `call_back` reads it
+__cg89_used	p32.v1	glue	Compiler's mark in p32.v1
+BDTread_LogWatch1_CheckMyAddrResults	p32.v1	match	Reads from a transfer CheckMyAddrResults: two yes or no, a character watcher and a text one; `check_my_addr` writes them in this order
+BDTread_LogWatch1_StartWatcherResults	p32.v1	match	Reads from a transfer StartWatcherResults: the status and the long number; `start_watcher` writes them
+BDTread_LogWatch1_CheckLoggingResults	p32.v1	match	Reads from a transfer CheckLoggingResults: status, yes or no and a word; `check_logging` writes the three
+BDTread_LogWatch1_SetLoggingResults	p32.v1	match	Reads from a transfer SetLoggingResults: status and two words; `set_logging` writes the three
+BDTwrite_LogWatch1_CharsCallBackResults	p32.v1	match	Writes into a transfer CharsCallBackResults: one yes or no, whether to stop; `call_back` reads it
+BDTwrite_LogWatch1_CheckMyAddrResults	p32.v1	match	Writes into a transfer CheckMyAddrResults: two yes or no, a character watcher and a text one; `check_my_addr` writes them in this order
+BDTwrite_LogWatch1_StartWatcherResults	p32.v1	match	Writes into a transfer StartWatcherResults: the status and the long number; `start_watcher` writes them
+BDTwrite_LogWatch1_CheckLoggingResults	p32.v1	match	Writes into a transfer CheckLoggingResults: status, yes or no and a word; `check_logging` writes the three
+BDTwrite_LogWatch1_SetLoggingResults	p32.v1	match	Writes into a transfer SetLoggingResults: status and two words; `set_logging` writes the three
+LogWatch1_CharsCallBack_Server	p32.v1	match	Takes number, two yes or no and the words, answers one yes or no; `chars_args` sends in this order
+LogWatch1_CheckMyAddr_Server	p32.v1	match	No arguments, two yes or no back; `call` with CHECK_MY_ADDR
+LogWatch1_StartWatcher_Server	p32.v1	match	Takes credentials, verifier, log, kind and pages; `start_watcher` reads the same
+LogWatch1_StopWatcher_Server	p32.v1	match	Takes kind and number, answers nothing; `stop_watcher`
+LogWatch1_CheckLogging_Server	p32.v1	match	Takes credentials, verifier, log and a yes or no; `logging_args` reads the same
+LogWatch1_SetLogging_Server	p32.v1	match	Takes credentials, verifier, log and whether on; `logging_args` reads the same
+Process_LogWatch1_Errors	p32.v1	differs	Sends error 1 for whatever goes wrong inside; Drongo's procedures answer a status instead and refuse bad arguments
+server_LogWatch1_establish_another	p32.v1	glue	Listens for program 32 again
+LogWatch1_Server	p32.v1	differs	Serves program 32, version 1 alone; `call` serves 0 and 1, as Services 11.2 does
+externalize_LogWatch1_CharsCallBackResults	p32.v1	match	Writes CharsCallBackResults: one yes or no, whether to stop; `call_back` reads it
+externalize_LogWatch1_CheckMyAddrResults	p32.v1	match	Writes CheckMyAddrResults: two yes or no, a character watcher and a text one; `check_my_addr` writes them in this order
+externalize_LogWatch1_StartWatcherResults	p32.v1	match	Writes StartWatcherResults: the status and the long number; `start_watcher` writes them
+externalize_LogWatch1_CheckLoggingResults	p32.v1	match	Writes CheckLoggingResults: status, yes or no and a word; `check_logging` writes the three
+externalize_LogWatch1_SetLoggingResults	p32.v1	match	Writes SetLoggingResults: status and two words; `set_logging` writes the three
+internalize_LogWatch1_CharsCallBackResults	p32.v1	match	Reads CharsCallBackResults: one yes or no, whether to stop; `call_back` reads it
+internalize_LogWatch1_CheckMyAddrResults	p32.v1	match	Reads CheckMyAddrResults: two yes or no, a character watcher and a text one; `check_my_addr` writes them in this order
+internalize_LogWatch1_StartWatcherResults	p32.v1	match	Reads StartWatcherResults: the status and the long number; `start_watcher` writes them
+internalize_LogWatch1_CheckLoggingResults	p32.v1	match	Reads CheckLoggingResults: status, yes or no and a word; `check_logging` writes the three
+internalize_LogWatch1_SetLoggingResults	p32.v1	match	Reads SetLoggingResults: status and two words; `set_logging` writes the three
+LogWatch1_CharsCallBack	p32.v1	match	Calls procedure 1 of the watcher's program 32: number, whether the last byte counts, whether at the end, the words; `call_back` with `chars_args`
+LogWatch1_CheckMyAddr	p32.v1	match	Calls procedure 2 with nothing, two yes or no back; `check_my_addr` answers
+LogWatch1_StartWatcher	p32.v1	match	Calls procedure 3: credentials, verifier, log, kind, pages; `start_watcher` answers
+LogWatch1_StopWatcher	p32.v1	match	Calls procedure 4: kind and number; `stop_watcher` answers
+LogWatch1_CheckLogging	p32.v1	match	Calls procedure 5; `check_logging` answers
+LogWatch1_SetLogging	p32.v1	match	Calls procedure 6; `set_logging` answers
+SvsLogWatch1_PostEntry	p32.v1	differs	Calls 1 of program 2501, the link from p32.v1 to the services inside GlobalView, to write a line in a log; Drongo's `log` is in the same process
+SvsLogWatch1_StartWatcher	p32.v1	differs	Passes StartWatcher on to the services inside GlobalView, 2 of program 2501, with the watcher's address and the log's name; Drongo starts its own `Sender`
+SvsLogWatch1_StopWatcher	p32.v1	differs	Passes StopWatcher on, 3 of program 2501; `stop_watcher` does it itself
+SvsLogWatch1_CheckLogging	p32.v1	differs	Asks for a log's state, 4 of program 2501; `check_logging` looks itself
+SvsLogWatch1_SetLogging	p32.v1	differs	Passes SetLogging on, 5 of program 2501; `set_logging` does it itself
+SvsLogWatch1_ChangeLogSize	p32.v1	differs	6 of program 2501, a log's size, which nothing calls; Drongo keeps 100,000 lines
+externalize_SvsLogWatch1_PostEntryResults	p32.v1	differs	Writes the status (PostEntryResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+externalize_SvsLogWatch1_StartWatcherResults	p32.v1	differs	Writes status and long number (StartWatcherResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+externalize_SvsLogWatch1_T_r2501_1_6	p32.v1	differs	Writes a network number (T_r2501_1_6) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+externalize_SvsLogWatch1_T_r2501_1_7	p32.v1	differs	Writes a host number (T_r2501_1_7) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+externalize_SvsLogWatch1_NetworkAddress	p32.v1	differs	Network, host and socket for the link to GlobalView's services; `Addr` in the same process
+externalize_SvsLogWatch1_CheckLoggingResults	p32.v1	differs	Writes status and yes or no (CheckLoggingResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+externalize_SvsLogWatch1_SetLoggingResults	p32.v1	differs	Writes the status alone (SetLoggingResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+externalize_SvsLogWatch1_ChangeLogSizeResults	p32.v1	differs	Writes the status after a change of size (ChangeLogSizeResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_PostEntryResults	p32.v1	differs	Reads the status (PostEntryResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_StartWatcherResults	p32.v1	differs	Reads status and long number (StartWatcherResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_T_r2501_1_6	p32.v1	differs	Reads a network number (T_r2501_1_6) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_T_r2501_1_7	p32.v1	differs	Reads a host number (T_r2501_1_7) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_NetworkAddress	p32.v1	differs	Reads network, host and socket on the link to GlobalView's services; `Addr` in the same process
+internalize_SvsLogWatch1_CheckLoggingResults	p32.v1	differs	Reads status and yes or no (CheckLoggingResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_SetLoggingResults	p32.v1	differs	Reads the status alone (SetLoggingResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+internalize_SvsLogWatch1_ChangeLogSizeResults	p32.v1	differs	Reads the status after a change of size (ChangeLogSizeResults) for program 2501, the link to the services inside GlobalView; Drongo has it all in one process
+GetLogName	p32.v1	match	0 the Mail Service's, 1 the Clearinghouse's, 2 the Authentication Service's, 3 the Mail Gateway's, 0xFFFF the default; `LOGS` has the same numbers
+AddMonitorObj	p32.v1	match	Notes a watcher by address, one of characters and one of text for each host, a second refused; Drongo's `Watcher` list keeps one for each host, log and kind
+DelMonitorObj	p32.v1	match	Forgets a watcher by address and kind and says whether p32.v1 ran it itself; `remove`
+CheckAddr	p32.v1	match	Whether an address has a character watcher and a text one, those whose process has gone taken out; `check_my_addr`
+AddrEqual	p32.v1	match	Network and host alike, the socket not looked at; `check_my_addr` compares the host
+FmtLocalAddrStr	p32.v1	glue	This machine's address as "ADDRESS:XNS:..." for the library
+AddrToStr	p32.v1	glue	An address as text for the library
+GetRemoteAddrStr	p32.v1	glue	The caller's address from the driver, socket 5 put in
+setsig	p32.v1	glue	Sets a signal's handler
+catchsigs	p32.v1	glue	Sets the handlers of a watcher's process
+sigcleanup	p32.v1	glue	Ends a watcher's process on a signal
+LogAvailable	p32.v1	differs	Whether one of a log's three files is on disk, though its service is down; Drongo's log is a table that is always there
+OpenLog	p32.v1	differs	Opens NAME.log, NAME.log2 and NAME.log3 in order of age; Drongo's `newest` reads the lines from its table
+SendEntry	p32.v1	match	A line as words, CR at its end, a flag when its last byte is only a filler, "stop" ends the process; `chars_args` and `Sender`
+SendEntries	p32.v1	match	A log file line by line to the watcher; `render` puts Drongo's lines so, up to a page at a time
+UnixLogWatcher	p32.v1	differs	When the services are down, sends "DISPLAYING STATIC LOG: Service Unavailable" and the log's last pages (512 bytes each) from the files; Drongo's logs and services are one process, `back_log` sends the pages
+LogWatch1_CharsCallBack_Stub	p32.v1	differs	Nobody is watched from here, so a callback is told to stop; `call` answers remote error 0, as Services 11.2 does while not watching
+LogWatch1_CheckMyAddr_Stub	p32.v1	match	Answers what CheckAddr found for the caller's host; `check_my_addr`
+ForkUnixLogWatcher	p32.v1	differs	Runs UnixLogWatcher in a process whose number is the watcher's; Drongo's numbers count up from 1
+LogWatch1_StartWatcher_Stub	p32.v1	match	Passes the call on, notes the watcher, and falls back on the log's files when the services are down; status 4 when neither is there. `start_watcher` answers 5 for a log not here, as Services 11.2
+LogWatch1_StopWatcher_Stub	p32.v1	match	Forgets the watcher and passes the call on, or stops its own process; `stop_watcher`
+LogWatch1_CheckLogging_Stub	p32.v1	match	Status and whether logging is on from the services, 4 when they are down; `check_logging`
+LogWatch1_SetLogging_Stub	p32.v1	match	Turns a log on or off through the services, 4 when they are down; `set_logging`
+main	p32.v1	glue	p32.v1 notes its own address and serves
+init_table	p32.v1	glue	p32.v1's table for finding memory not given back
+my_malloc	p32.v1	glue	p32.v1's malloc with its table
+my_calloc	p32.v1	glue	p32.v1's calloc with its table
 alloc_bug	p32.v1	glue	allocation, UNIX error tests and debug text
-my_free	p32.v1	todo	
-my_realloc	p32.v1	todo	
-my_alloc_stats	p32.v1	todo	
-my_alloc_print	p32.v1	todo	
-debug_message	p32.v1	todo	
-console_message	p32.v1	todo	was n/a: debug and console printing
+my_free	p32.v1	glue	p32.v1's free with its table
+my_realloc	p32.v1	glue	p32.v1's realloc with its table
+my_alloc_stats	p32.v1	glue	p32.v1's count of memory out
+my_alloc_print	p32.v1	glue	p32.v1's list of memory out
+debug_message	p32.v1	glue	p32.v1's debugging text
+console_message	p32.v1	glue	p32.v1's text for the console
 bdt_error	p32.v1	glue	XNS Courier library over the SunOS SPP driver
 our_bdt_read_init	p32.v1	glue	buffers, printing and prompts in C
 our_bdt_read_end	p32.v1	glue	buffers, printing and prompts in C
@@ -142,38 +142,38 @@ cour_client_request	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP 
 cour_close_conn	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_del_value	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_end_passthru	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_sigchld_wait	p32.v1	todo	
-cour_enter_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_sigchld_wait	p32.v1	glue	Takes the ended children's codes
+cour_enter_service	p32.v1,p2552.v1	glue	Courier library: takes the connection the daemon hands over, in p32.v1 and p2552.v1
 cour_establish_conn	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_establish_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_service	p32.v1,p2552.v1	glue	In p32.v1, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_get_ret	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_get_value	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_handoff_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_handoff_fork	p32.v1,p2552.v1~	glue	Courier library: hands a connection to a child, in p32.v1 and p2552.v1
 cour_special_handoff_fork	p32.v1,p2552.v1~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_iestablish_service	p32.v1,p2552.v1	todo	
+cour_iestablish_service	p32.v1,p2552.v1	glue	In p32.v1, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_open_fd	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_poll_service	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_quit_service	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_raise_system_error	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_register_helper	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_register_helper	p32.v1,p2552.v1	glue	In p32.v1, the same as in p3.v3: Tells the Courier driver of a helper process
 cour_rem_addr_req	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_reset_uid	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_retrieve_item	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_send_call	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_send_call_get_ret	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call	p32.v1,p2552.v1	glue	In p32.v1, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_send_call_get_ret	p32.v1,p2552.v1	glue	In p32.v1, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_send_noproc_return	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_send_return	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_server_countdown	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_server_countdown	p32.v1,p2552.v1	glue	In p32.v1, the same as in fsadm5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_set_value	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_timer	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_unblock_stream	p32.v1,p2552.v1	glue	Clears an error on a UNIX stream
 open_til_equal	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver
-read_msg	p32.v1	todo	
+read_msg	p32.v1	glue	Joins a message's parts, in p32.v1
 write_msg	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver
 RejectErrorToString	p32.v1,p2552.v1	glue	buffers, printing and prompts in C
 cour_raise	p32.v1,p2552.v1	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-Allocate	p32.v1,p2552.v1	todo	was n/a: memory allocator and garbage collector
-Deallocate	p32.v1,p2552.v1	todo	was n/a: memory allocator and garbage collector
+Allocate	p32.v1,p2552.v1	glue	Courier's memory in words, in p32.v1 and p2552.v1
+Deallocate	p32.v1,p2552.v1	glue	Courier's memory given back, in p32.v1 and p2552.v1
 sizeof_String	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_String	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_String	p32.v1,p2552.v1	match	The same layout as in p3.v3: A length in bytes, the bytes, one more to a whole word: `Writer::string`
@@ -183,32 +183,32 @@ sizeof_long_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: 
 clear_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_long_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_enumeration	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
-externalize_long_enumeration	p32.v1,p2552.v1	todo	
+externalize_long_enumeration	p32.v1,p2552.v1	match	Two words, high first, in p32.v1 and p2552.v1: `Writer`'s long
 internalize_enumeration	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
-internalize_long_enumeration	p32.v1,p2552.v1	todo	
+internalize_long_enumeration	p32.v1,p2552.v1	match	Two words, high first, in p32.v1 and p2552.v1: `Reader`'s long
 clear_SequenceOfUnspecified	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_SequenceOfUnspecified	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
 internalize_SequenceOfUnspecified	p32.v1,p2552.v1	glue	Courier run-time: one basic value, the standard representation
-cour_set_disconnect_timeout	p32.v1	todo	
-find_address	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-find_dest_relative_netid	p32.v1	todo	
-find_my_hostid	p32.v1	todo	
-get_delay_to_net	p32.v1	todo	
-get_registered_services	p32.v1	todo	
+cour_set_disconnect_timeout	p32.v1	glue	Sets a driver variable for ending connections
+find_address	p32.v1	glue	Asks the driver which address a connection has
+find_dest_relative_netid	p32.v1	glue	Asks the driver for the network number a host behind a network has
+find_my_hostid	p32.v1	glue	Asks the driver for the own host number
+get_delay_to_net	p32.v1	glue	Asks the driver for the hops to a network
+get_registered_services	p32.v1	glue	Asks the driver for the Courier programs registered
 hex_digit	p32.v1	glue	allocation, UNIX error tests and debug text
 hex_val	p32.v1	glue	C library and string helpers
-nd_get	p32.v1	todo	
-nd_set	p32.v1	todo	
-set_sst	p32.v1	todo	
+nd_get	p32.v1	glue	Reads a driver variable
+nd_set	p32.v1	glue	Sets a driver variable
+set_sst	p32.v1	glue	Sends a word that sets the connection's subsequence type
 str_to_bin	p32.v1	glue	C library and string helpers
-wait_for_attention	p32.v1	todo	
-xr_nd_get	p32.v1	todo	
+wait_for_attention	p32.v1	glue	Waits for an attention on a connection
+xr_nd_get	p32.v1	glue	Reads a variable of the routing driver
 display_nd_vars	p32.v1	glue	buffers, printing and prompts in C
-cour_remote_address_req	p32.v1	todo	
-cour_local_address_req	p32.v1	todo	
-local_address_req	p32.v1	todo	
-print_hex	p32.v1	todo	
-buffered_hex_dump	p32.v1	todo	
+cour_remote_address_req	p32.v1	glue	The far address of a connection
+cour_local_address_req	p32.v1	glue	The near address of a connection
+local_address_req	p32.v1	glue	The machine's own address from the driver
+print_hex	p32.v1	glue	p32.v1's bytes in hexadecimal
+buffered_hex_dump	p32.v1	glue	p32.v1's bytes in rows of sixteen
 clear_Authentication1_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Authentication1_Credentials	p32.v1	match	The same code as in p10.v5: Writes Credentials of Authentication 1: a word, a counted run of words. Drongo: `Credentials::read`.
 externalize_Authentication1_CallErrorArgs	p32.v1	match	The same code as in p10.v5: Writes CallErrorArgs of Authentication 1: a word, an enumeration. Drongo: the two words of `call_error`.
@@ -255,30 +255,30 @@ internalize_Clearinghouse0_T_r2_0_1	p32.v1	match	The same code as in p10.v5: Rea
 internalize_Clearinghouse0_T_r2_0_2	p32.v1	match	The same code as in p10.v5: Reads T_r2_0_2 of Clearinghouse 0: words. Drongo: part of NetworkAddress: `addresses` in xns/mod.rs.
 internalize_Clearinghouse0_NetworkAddress	p32.v1	match	The same code as in p10.v5: Reads NetworkAddress of Clearinghouse 0: words, words, words. Drongo: `addresses` in xns/mod.rs.
 sizeof_Clearinghouse0_Name	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
-Send2Msg1_SendMessage_Stub	p2552.v1	todo	
-__cg89_used@p2552.v1	p2552.v1	todo	
-Send2Msg1_SendTextMessage_Stub	p2552.v1	todo	
-SendMsgRegistry	p2552.v1	todo	
-SendMsgPurge	p2552.v1	todo	
-addreg	p2552.v1	todo	
-delreg	p2552.v1	todo	
-findreg	p2552.v1	todo	
-sndmsgout	p2552.v1	todo	
-KillMe	p2552.v1	todo	
-SetKill	p2552.v1	todo	
-main@p2552.v1	p2552.v1	todo	
-Send2Msg1_SendMessage_Server	p2552.v1	todo	
-Send2Msg1_SendTextMessage_Server	p2552.v1	todo	
-Process_Send2Msg1_Errors	p2552.v1	todo	
-server_Send2Msg1_establish_another	p2552.v1	todo	
-Send2Msg1_Server	p2552.v1	todo	
-SendMsgRegister	p2552.v1	todo	
-createmsgq	p2552.v1	todo	
-deletemsgq	p2552.v1	todo	
-xnsaddr	p2552.v1	todo	
-getsvraddr	p2552.v1	todo	
-externalize_Send2Msg1_SendMessageResults	p2552.v1	todo	
-externalize_Send2Msg1_SendTextMessageResults	p2552.v1	todo	
-internalize_Send2Msg1_SendMessageResults	p2552.v1	todo	
-internalize_Send2Msg1_SendTextMessageResults	p2552.v1	todo	
-read_msg@p2552.v1	p2552.v1	todo	
+Send2Msg1_SendMessage_Stub	p2552.v1	match	The workstation's side of program 2552, procedure 1: finds the terminal by handle and caller, turns the text to ISO and hands it to setty 256 bytes at a time; 9 when it is not there. salient.rs calls it with `message` and tries again while the window is full (27), on claude/project-thread-rp95y2
+__cg89_used@p2552.v1	p2552.v1	glue	Compiler's mark in p2552.v1
+Send2Msg1_SendTextMessage_Stub	p2552.v1	differs	Procedure 2 of program 2552, a text with a title; no SDS server calls it and neither does Drongo
+SendMsgRegistry	p2552.v1	glue	Reads the file of terminals that take messages, sixteen at most
+SendMsgPurge	p2552.v1	glue	Drops terminals whose setty has gone
+addreg	p2552.v1	glue	Adds to the list of terminals
+delreg	p2552.v1	glue	Takes from the list of terminals
+findreg	p2552.v1	glue	Finds a terminal by handle and address
+sndmsgout	p2552.v1	glue	Puts a piece in setty's message queue, a full queue tried again
+KillMe	p2552.v1	glue	Ends the process after two minutes without a call
+SetKill	p2552.v1	glue	Starts those two minutes
+main@p2552.v1	p2552.v1	glue	Serves program 2552
+Send2Msg1_SendMessage_Server	p2552.v1	match	Takes handle, text and where; a word and a long back. `message` sends in this order, on claude/project-thread-rp95y2
+Send2Msg1_SendTextMessage_Server	p2552.v1	differs	Takes handle, title, text and where; never sent by Drongo
+Process_Send2Msg1_Errors	p2552.v1	glue	Error 1 for whatever goes wrong inside
+server_Send2Msg1_establish_another	p2552.v1	glue	Listens for program 2552 again
+Send2Msg1_Server	p2552.v1	glue	Registers program 2552, version 1
+SendMsgRegister	p2552.v1	glue	setty enters itself: its queue, its server's address, its process
+createmsgq	p2552.v1	glue	Makes a message queue under the first free key
+deletemsgq	p2552.v1	glue	Removes the message queue
+xnsaddr	p2552.v1	glue	An address as text
+getsvraddr	p2552.v1	glue	An address or its variable's text in capitals
+externalize_Send2Msg1_SendMessageResults	p2552.v1	match	Writes two words, the outcome of SendMessage; salient.rs reads it for a full window, on claude/project-thread-rp95y2
+externalize_Send2Msg1_SendTextMessageResults	p2552.v1	differs	Writes two words, the outcome of SendTextMessage, which Drongo never calls
+internalize_Send2Msg1_SendMessageResults	p2552.v1	match	Reads two words, the outcome of SendMessage; salient.rs reads it for a full window, on claude/project-thread-rp95y2
+internalize_Send2Msg1_SendTextMessageResults	p2552.v1	differs	Reads two words, the outcome of SendTextMessage, which Drongo never calls
+read_msg@p2552.v1	p2552.v1	glue	Joins a message's parts, in p2552.v1

@@ -2,55 +2,55 @@
 _init	init_genesis	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _fini	init_genesis	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 _start	init_genesis	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-__cg89_used	init_genesis	todo	
-getnetworkid	init_genesis	todo	
-setnetworkid	init_genesis	todo	
-activateinr	init_genesis	todo	
+__cg89_used	init_genesis	glue	Compiler's mark in init_genesis
+getnetworkid	init_genesis	differs	Reads the network number the routing driver holds; a server's own number is `Here`, from genesis
+setnetworkid	init_genesis	differs	Puts a network number into the routing driver by hand; Drongo sets "Network Number" in `run`
+activateinr	init_genesis	differs	Lets the driver answer as a router and asks for routes at once; Drongo routes when its Internetwork Routing Service is on
 str_to_bin	init_genesis	glue	C library and string helpers
 hex_digit	init_genesis,sds12:init_genesis~	glue	allocation, UNIX error tests and debug text
 hex_val	init_genesis,sds12:init_genesis~	glue	C library and string helpers
-a2i	init_genesis,sds12:init_genesis~	todo	
-fx_init_net	init_genesis	todo	
-get_netnumber	init_genesis	todo	
-precharge	init_genesis	todo	
-is_inr	init_genesis	todo	
-set_routing	init_genesis	todo	
-unset_routing	init_genesis	todo	
-main	init_genesis	todo	
-get_system_dir	init_genesis	todo	
-get_genesis_filename	init_genesis	todo	
-init_genesis	init_genesis	todo	
-set_data	init_genesis	todo	
-set_xr	init_genesis	todo	
-file_addr	init_genesis	todo	
-make_networkid	init_genesis	todo	
-get_addr	init_genesis,sds12:init_genesis~	todo	
-usage	init_genesis	todo	
-verify_dir	init_genesis	todo	
-rm_file	init_genesis	todo	
-view_file	init_genesis	todo	
+a2i	init_genesis,sds12:init_genesis~	glue	Digits to a number in init_genesis
+fx_init_net	init_genesis	differs	Learns the network number: refuses when this host is a router (4), asks the routers up to three times while the number is 0, and tests for a second router (3); Drongo is the router the others learn from, so genesis asks for the number
+get_netnumber	init_genesis	differs	Takes the number out of the driver's "network host" text as eight capital hexadecimal digits; no driver here; `parse_network` reads the digits with an H
+precharge	init_genesis	differs	Has the driver send a routing information request and waits a second; Drongo answers those requests in `xns_rip_or_time`
+is_inr	init_genesis	differs	Whether the driver acts as a router; a switch of the service here
+set_routing	init_genesis	differs	Turns routing on in the driver for the test for a second router; no such test here
+unset_routing	init_genesis	differs	Turns routing off again and waits until the driver says so; no such test here
+main	init_genesis	differs	init_genesis runs at each UNIX start, -r removes and -v shows the Genesis file, a directory may follow; Drongo's genesis runs once, `done` tells
+get_system_dir	init_genesis	glue	Adds "system/" to the directory given
+get_genesis_filename	init_genesis	glue	Adds "Genesis" to the directory
+init_genesis	init_genesis	differs	Learns the number, then writes a new Genesis file or checks the one there, mode 644 for xwssysu; Drongo's `dialog` asks an operator instead
+set_data	init_genesis	differs	Writes IsGenesis and NetworkNumber: FALSE with the router's number, TRUE with the file's or zero when no router answers, and refuses a file with another number (300); `run` keeps the number typed, and only once
+set_xr	init_genesis	differs	Puts the file's eight digits into the driver, refuses any other length (305); `parse_network` takes any length in range
+file_addr	init_genesis	differs	Reads the Genesis file: [Genesis], IsGenesis, NetworkNumber in that order, else 307; the config of the prefix takes its place
+make_networkid	init_genesis	differs	Makes the driver's form of a network number; `Here` holds the four bytes
+get_addr	init_genesis,sds12:init_genesis~	differs	Turns the causes of a failed question into messages; a second router or being one is no failure. Drongo asks no router
+usage	init_genesis	differs	init_genesis's messages by number (100 to 105, 201 and up, 1000), all about files and /dev/xr; Drongo's genesis says what is wrong with a field by `Problem`
+verify_dir	init_genesis	differs	Makes the system directory for xwssysu when missing; the prefix is made by `drongo` itself
+rm_file	init_genesis	differs	Removes the Genesis file so that the next start makes it anew; a Drongo prefix keeps its name, genesis is not repeated
+view_file	init_genesis	differs	Shows the Genesis file; Drongo shows the network number in the server's profile
 hex_digit#2	init_genesis,sds12:init_genesis~	glue	allocation, UNIX error tests and debug text
 hex_val#2	init_genesis,sds12:init_genesis~	glue	C library and string helpers
-a2i#2	init_genesis,sds12:init_genesis~	todo	
-getnetworkid@sds12:init_genesis	sds12:init_genesis	todo	
-setnetworkid@sds12:init_genesis	sds12:init_genesis	todo	
-activateinr@sds12:init_genesis	sds12:init_genesis	todo	
-fx_init_net@sds12:init_genesis	sds12:init_genesis	todo	
-get_netnumber@sds12:init_genesis	sds12:init_genesis	todo	
-precharge@sds12:init_genesis	sds12:init_genesis	todo	
-is_inr@sds12:init_genesis	sds12:init_genesis	todo	
-set_routing@sds12:init_genesis	sds12:init_genesis	todo	
-unset_routing@sds12:init_genesis	sds12:init_genesis	todo	
-main@sds12:init_genesis	sds12:init_genesis	todo	
-init_genesis@sds12:init_genesis	sds12:init_genesis	todo	
-set_data@sds12:init_genesis	sds12:init_genesis	todo	
-set_xr@sds12:init_genesis	sds12:init_genesis	todo	
-file_addr@sds12:init_genesis	sds12:init_genesis	todo	
-make_networkid@sds12:init_genesis	sds12:init_genesis	todo	
-usage@sds12:init_genesis	sds12:init_genesis	todo	
-verify_dir@sds12:init_genesis	sds12:init_genesis	todo	
-rm_file@sds12:init_genesis	sds12:init_genesis	todo	
-view_file@sds12:init_genesis	sds12:init_genesis	todo	
+a2i#2	init_genesis,sds12:init_genesis~	glue	Digits to a number in init_genesis, second copy
+getnetworkid@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: reads the network number the routing driver holds; a server's own number is `Here`, from genesis
+setnetworkid@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: puts a network number into the routing driver by hand; Drongo sets "Network Number" in `run`
+activateinr@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: lets the driver answer as a router and asks for routes at once; Drongo routes when its Internetwork Routing Service is on
+fx_init_net@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: learns the network number: refuses when this host is a router (4), asks the routers up to three times while the number is 0, and tests for a second router (3); Drongo is the router the others learn from, so genesis asks for the number
+get_netnumber@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: takes the number out of the driver's "network host" text as eight capital hexadecimal digits; no driver here; `parse_network` reads the digits with an H
+precharge@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: has the driver send a routing information request and waits a second; Drongo answers those requests in `xns_rip_or_time`
+is_inr@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: whether the driver acts as a router; a switch of the service here
+set_routing@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: turns routing on in the driver for the test for a second router; no such test here
+unset_routing@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: turns routing off again and waits until the driver says so; no such test here
+main@sds12:init_genesis	sds12:init_genesis	differs	SDS 12's init_genesis takes only -r and -v, always for /xws/svc/SYS/Genesis; Drongo's genesis runs once, `done` tells
+init_genesis@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: the same choice of four cases from router and file, always one path; Drongo's `dialog` asks an operator instead
+set_data@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: writes IsGenesis and NetworkNumber: FALSE with the router's number, TRUE with the file's or zero when no router answers, and refuses a file with another number (300); `run` keeps the number typed, and only once
+set_xr@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: puts the file's eight digits into the driver, refuses any other length (305); `parse_network` takes any length in range
+file_addr@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: reads the Genesis file: [Genesis], IsGenesis, NetworkNumber in that order, else 307; the config of the prefix takes its place
+make_networkid@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: makes the driver's form of a network number; `Here` holds the four bytes
+usage@sds12:init_genesis	sds12:init_genesis	differs	SDS 12's messages by the same numbers in other words; Drongo's genesis says what is wrong with a field by `Problem`
+verify_dir@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: makes the system directory for xwssysu when missing; the prefix is made by `drongo` itself
+rm_file@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: removes /xws/svc/SYS/Genesis; a Drongo prefix keeps its name, genesis is not repeated
+view_file@sds12:init_genesis	sds12:init_genesis	differs	SDS 12: shows /xws/svc/SYS/Genesis; Drongo shows the network number in the server's profile
 isalpha	sds12:init_genesis	glue	C library and string helpers
 isupper	sds12:init_genesis	glue	C library and string helpers
 islower	sds12:init_genesis	glue	C library and string helpers

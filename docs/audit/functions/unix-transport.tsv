@@ -25,46 +25,46 @@ xr_nd_get	xnsstart,tihelper	todo
 xns_link	xnsstart	todo	
 xns_unlink	xnsstart,sds12:xnsstart~	todo	
 xns_ether_tos	xnsstart,sds12:xnsstart~	todo	
-cour_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Asks the SunOS Courier driver to connect to an address
 cour_bdt_finish	xnsstart,tihelper~	glue	Ends a bulk data transfer on the UNIX stream; GAP has none
-cour_bdt_fork	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_begin_passthru_when_idle	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_client_request	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_fork	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: A process for a bulk data transfer; GAP has none
+cour_begin_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p10.v5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_begin_passthru_when_idle	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p10.v5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
+cour_client_request	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Asks the Courier driver for a stored value
 cour_close_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Closes the UNIX stream
 cour_del_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_end_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_end_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p10.v5: XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 cour_enter_service	xnsstart,tihelper	match	The same code as in p3.v3: Takes calls in turn and answers a procedure past the last with a reject; `call` rejects any but 0, 2 and 3 the same way
 cour_establish_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Opens a UNIX stream to an address by name; p3.v3 calls no other server
-cour_establish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Puts a program in the process's list of those it serves
 cour_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A client's reading of an answer: 1 reject with a reason, 2 the results, 3 an abort with its number, as `answer` writes them; p3.v3 never calls
 cour_get_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Reads a value the Courier driver stores
 cour_handoff_fork	xnsstart,tihelper	glue	A process for this connection; Drongo's sessions share one server
 cour_special_handoff_fork	xnsstart,tihelper	glue	The same, giving back the process's number; nothing calls it
-cour_iestablish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+cour_iestablish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Registers program, version and last procedure with the Courier driver
 cour_open_fd	xnsstart,tihelper	glue	Opens /dev/courmux
-cour_poll_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_quit_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_poll_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Puts another UNIX file in the list that is waited for
+cour_quit_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Takes the program back from the Courier driver
 cour_raise_system_error	xnsstart,tihelper	glue	Raises a UNIX error as an exception with its text
-cour_register_helper	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_rem_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_reset_uid	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_register_helper	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Tells the Courier driver of a helper process
+cour_rem_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Asks the Courier driver for the other end's address
+cour_reset_uid	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Clears the user a UNIX stream was opened by
 cour_retrieve_item	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Reads a Clearinghouse item the Courier driver has in store
 cour_send_call	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A client's call: type 0, transaction 0, program as two words, version, procedure, arguments, the form the `courier.rs` session reads; p3.v3 never calls
 cour_send_call_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	The two above and a transfer between them
 cour_send_noproc_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: A reject with reason 2: `Reject::NoSuchProcedure`
 cour_send_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	match	The same code as in p3.v3: An answer's type, a transaction and the results; SDS always says transaction 0, `answer` the call's own
-cour_server_countdown	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_server_countdown	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: How many servers of a program the Courier driver may start
 cour_set_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_timer	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_unblock_stream	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+cour_timer	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: A list of procedures to call after a time; p3.v3 sets none
+cour_unblock_stream	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Clears an error on a UNIX stream
 open_til_equal	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Gives a UNIX file a wanted number
 read_msg	xnsstart,tihelper	glue	Joins the parts of a message from the UNIX stream
 write_msg	xnsstart,tihelper	glue	Writes a message to the UNIX stream in parts of 512 bytes
 cour_quiet	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Stops waiting for one of the served files; nothing calls it
 cour_active	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Waits for it again; nothing calls it
-cour_raise	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-Allocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
+cour_raise	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: C exceptions: goes to the nearest handler
+Allocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	In xnsstart, the same as in p3.v3: Memory, counted in words
 Deallocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	Frees memory
 sizeof_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
@@ -137,7 +137,7 @@ expand_it	tihelper,sds12:xnshelper~	todo
 expand_name	tihelper	todo	
 format_nsaddr	tihelper,sds12:xnshelper~	todo	
 internalize_Bytes	tihelper,sds12:xnshelper~	todo	
-str_to_chname	tihelper	todo	
+str_to_chname	tihelper	match	In tihelper, the same as in fsadm5: Splits object:domain:organization at its first two colons, none when one is missing: `Name::parse`
 xpe_open	tihelper	todo	
 redo_xpe_recv_response	tihelper	todo	
 mpex_open	tihelper	todo	
@@ -482,7 +482,7 @@ internalize_BulkData1_T_c0_1_8	tihelper,sds12:xnshelper~	todo
 internalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	match	The same layout as in fsadm5: Reads Descriptor of BulkData 1: an enumeration choosing among 4 arms. Drongo: the four kinds of `Reader::bulk`.
 CH_NameToString	tihelper,sds12:xnshelper~	match	value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)
 CH_StringToName	tihelper	match	The same code as in fsadm5: The same with the default domain and organization for what is missing: `Name::parse`
-copy	tihelper,sds12:xnshelper~	todo	
+copy	tihelper,sds12:xnshelper~	glue	In tihelper, the same as in p10.v5: buffers, printing and prompts in C
 _init@courmux	courmux	todo	
 _fini@courmux	courmux	todo	
 _info	courmux	todo	
@@ -907,15 +907,15 @@ xns_ethernet_setup@sds12:xnsstart	sds12:xnsstart	todo
 nd_get@sds12:xnsstart	sds12:xnsstart	todo	
 xr_nd_get@sds12:xnsstart	sds12:xnsstart	todo	
 xns_link@sds12:xnsstart	sds12:xnsstart	todo	
-cour_bdt_finish@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_enter_service@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-cour_special_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_finish@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper~	glue	In sds12:xnsstart, the same as in sds12:p3.v3: Ends a bulk data transfer as SDS 14 does; GAP has none
+cour_enter_service@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	match	In sds12:xnsstart, the same as in sds12:p3.v3: Takes calls and rejects a procedure past the last, as SDS 14: `call`
+cour_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	In sds12:xnsstart, the same as in sds12:p3.v3: A process for the connection, as SDS 14
+cour_special_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	In sds12:xnsstart, the same as in sds12:p3.v3: The same with the process's number; nothing calls it
 cour_open_fd@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
-cour_raise_system_error@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-read_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
-write_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
-externalize_String@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
+cour_raise_system_error@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	In sds12:xnsstart, the same as in sds12:p3.v3: Raises a UNIX error with its text, as SDS 14
+read_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	In sds12:xnsstart, the same as in sds12:p3.v3: Joins the parts of a message, as SDS 14
+write_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	glue	In sds12:xnsstart, the same as in sds12:p3.v3: Writes a message in parts of 512 bytes, as SDS 14
+externalize_String@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	match	In sds12:xnsstart, the same as in sds12:p3.v3: The same length, bytes and pad as SDS 14: `Writer::string`
 t_bind	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_close	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
 t_open	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
