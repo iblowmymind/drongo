@@ -1,23 +1,23 @@
 # function	copies	status	note
-IRSUtilityImpl.0	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.4	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.7	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.6	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.1	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.14	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.9	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.10	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.3	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.2	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.11	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.12	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.13	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.18	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.15	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.16	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.17	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.8	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
-IRSUtilityImpl.5	CommSvcComSoft	todo	module read: formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
+IRSUtilityImpl.0	CommSvcComSoft	glue	gives the module its heap
+IRSUtilityImpl.4	CommSvcComSoft	glue	text: a message with up to two pieces put in
+IRSUtilityImpl.7	CommSvcComSoft	glue	text: a message with up to three pieces put in
+IRSUtilityImpl.6	CommSvcComSoft	glue	text: a message with up to four pieces put in
+IRSUtilityImpl.1	CommSvcComSoft	glue	text: frees a text
+IRSUtilityImpl.14	CommSvcComSoft	glue	text: a decimal number
+IRSUtilityImpl.9	CommSvcComSoft	glue	text: a host number in the form asked for
+IRSUtilityImpl.10	CommSvcComSoft	glue	text: a network number
+IRSUtilityImpl.3	CommSvcComSoft	glue	text: to the terminal or to the log, on a new line when asked
+IRSUtilityImpl.2	CommSvcComSoft	glue	text: a message with one piece, printed or logged
+IRSUtilityImpl.11	CommSvcComSoft	glue	text: a message with two pieces, printed or logged
+IRSUtilityImpl.12	CommSvcComSoft	glue	text: a message with three pieces, printed or logged
+IRSUtilityImpl.13	CommSvcComSoft	glue	text: a message with four pieces, printed or logged
+IRSUtilityImpl.18	CommSvcComSoft	glue	text: a message with a number, printed or logged
+IRSUtilityImpl.15	CommSvcComSoft	glue	text: a message with a long number, printed or logged
+IRSUtilityImpl.16	CommSvcComSoft	glue	text: a message with a time, printed or logged
+IRSUtilityImpl.17	CommSvcComSoft	glue	text: a message with the time since something, printed or logged
+IRSUtilityImpl.8	CommSvcComSoft	glue	text: the time from one moment to another
+IRSUtilityImpl.5	CommSvcComSoft	glue	text: a time in the form asked for
 NetMgtMailImpl.0	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
 NetMgtMailImpl.9	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
 NetMgtMailImpl.4	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
@@ -32,91 +32,91 @@ NetMgtMailImpl.5	CommSvcComSoft	todo	module read: posts a network-management rep
 NetMgtMailImpl.3	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
 NetMgtMailImpl.11	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
 NetMgtMailImpl.6	CommSvcComSoft	todo	module read: posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
-StableFileImpl.0	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.4	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.12	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.9	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.7	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.6	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.13	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.14	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.8	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.5	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.10	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.11	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.3	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.2	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-StableFileImpl.1	CommSvcComSoft	todo	module n/a: stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
-PathOpsImpl.0	CommSvcComSoft	todo	module n/a: opens a directory path on the local file system (NSFileNameInternal) for stable files
-PathOpsImpl.2	CommSvcComSoft	todo	module n/a: opens a directory path on the local file system (NSFileNameInternal) for stable files
-PathOpsImpl.3	CommSvcComSoft	todo	module n/a: opens a directory path on the local file system (NSFileNameInternal) for stable files
-PathOpsImpl.1	CommSvcComSoft	todo	module n/a: opens a directory path on the local file system (NSFileNameInternal) for stable files
-INRImpl.19	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.8	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.12	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.2	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.36	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.1	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.14	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.32	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.33	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.20	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.22	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.35	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.17	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.6	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.10	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.7	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.13	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.5	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.24	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.9	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.3	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.26	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.4	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.21	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.34	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.11	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.31	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.30	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.29	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.25	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.0	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.16	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.15	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.28	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.23	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.27	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-INRImpl.18	ServicesBaseConfig	todo	module checked: Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
-InrRoutingTableImpl.4	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.1	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.14	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.13	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.9	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.3	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.21	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.12	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.5	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.22	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.6	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.7	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.15	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.8	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.11	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.20	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.2	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.24	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.10	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.19	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.17	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.18	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.0	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.16	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-InrRoutingTableImpl.23	ServicesBaseConfig	todo	module read: routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
-CommSvcHeaps.5	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
-CommSvcHeaps.6	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
-CommSvcHeaps.0	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
-CommSvcHeaps.2	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
-CommSvcHeaps.1	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
-CommSvcHeaps.3	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
-CommSvcHeaps.4	ServicesBaseConfig	todo	module n/a: heap zones for the communication software (Pilot memory management)
+StableFileImpl.0	CommSvcComSoft	glue	gives the module its heap
+StableFileImpl.4	CommSvcComSoft	glue	writes a service's settings as a new version of its file; Drongo's services write theirs into config.db in one transaction
+StableFileImpl.12	CommSvcComSoft	glue	writes the settings into the file's stream
+StableFileImpl.9	CommSvcComSoft	glue	ends that stream once
+StableFileImpl.7	CommSvcComSoft	glue	frees names and closes files after a write
+StableFileImpl.6	CommSvcComSoft	glue	reads a service's settings from its file
+StableFileImpl.13	CommSvcComSoft	glue	reads the file's version number first, refuses another one, then the settings; Drongo's tables are made when they are missing
+StableFileImpl.14	CommSvcComSoft	glue	ends that stream once
+StableFileImpl.8	CommSvcComSoft	glue	frees the name and closes the session after a read
+StableFileImpl.5	CommSvcComSoft	glue	deletes older versions of a settings file but the newest ones
+StableFileImpl.10	CommSvcComSoft	glue	counts a file's versions
+StableFileImpl.11	CommSvcComSoft	glue	frees names and closes files after the deletion
+StableFileImpl.3	CommSvcComSoft	glue	passes one word on to a stream
+StableFileImpl.2	CommSvcComSoft	glue	turns a filing error into the settings store's own reason
+StableFileImpl.1	CommSvcComSoft	glue	turns the reason into what the caller raises
+PathOpsImpl.0	CommSvcComSoft	glue	frees nothing: gives the module its heap
+PathOpsImpl.2	CommSvcComSoft	glue	opens a path folder by folder, making those that are missing with an access list; Drongo's services keep config.db in the prefix
+PathOpsImpl.3	CommSvcComSoft	glue	closes what was opened when a path fails
+PathOpsImpl.1	CommSvcComSoft	glue	makes or opens one folder of a path
+INRImpl.19	ServicesBaseConfig	glue	carries a program's packet on by the table, or drops it uncounted for want of a route: inside the kernel's router
+INRImpl.8	ServicesBaseConfig	match	a packet that has crossed 15 routers goes back as 1003B, one without a route as 1002B unless this server sent it; else one hop more, a new checksum and on to the next router or the host: `forward` and `one_hop_on` with `report`
+INRImpl.12	ServicesBaseConfig	match	every 30 s the whole table to all, and once more as the service stops with every network at 16; Drongo then tells those behind its circuits: `tick` and `stop_service`
+INRImpl.2	ServicesBaseConfig	differs	a routing response of 90 tuples at most, each network with its delay plus one and the addend, 16 at the most, or 16 for all when stopping, only the changed ones when asked so; Drongo has no addend: `responses` with `told`; unlike .2, `announce` and `advertise` leave out what was learned from the circuit told, as SDS 14 does
+INRImpl.36	ServicesBaseConfig	glue	catches a packet that could not be sent and drops it
+INRImpl.1	ServicesBaseConfig	match	sends a routing packet from socket 1 and host here: a broadcast on every network with a circuit's network filled in, another through its route: `tell_circuit` and `tell_network`
+INRImpl.14	ServicesBaseConfig	match	routing packets on socket 1, its own ones left out: operation 1 asks, 2 answers, 3 and 4 are the same with next routers; the first two are `answer` and `hear`
+INRImpl.32	ServicesBaseConfig	fixed	a response is learned from only when it crossed no router and came over a line in use; Drongo learned from one relayed from further off, its delays too short: a_routing_response_from_beyond_a_router_is_not_learned, a_routing_response_that_crossed_a_router_is_not_learned_from_a_circuit
+INRImpl.33	ServicesBaseConfig	differs	a routing packet that names another network than the one it came over is counted and told to the operator as a misnumbered network; Drongo takes its own network number from its settings and tells nothing
+INRImpl.20	ServicesBaseConfig	match	a shorter delay, the same router's or one whose router has missed two rounds is taken, delay in the low five bits, 16 loses the route, and any change is told: `hear` and `announce`
+INRImpl.22	ServicesBaseConfig	match	a request of no tuples or more than 90 brings the whole table, else the networks named: `answer`
+INRImpl.35	ServicesBaseConfig	match	fills an answer: a tuple of FFFFFFFFH or AAFFFFFFH means all, an unknown network 16: `answer`
+INRImpl.17	ServicesBaseConfig	glue	the process that listens on the routing socket
+INRImpl.6	ServicesBaseConfig	glue	passes a call on to the kernel's router
+INRImpl.10	ServicesBaseConfig	glue	gives a program the delay to a network, or raises that there is none
+INRImpl.7	ServicesBaseConfig	glue	passes a call on to the kernel's router
+INRImpl.13	ServicesBaseConfig	match	a network's line has gone: what was reached through it is lost and told: `circuit_down`
+INRImpl.5	ServicesBaseConfig	match	a new line's router is asked for all its networks, twice; Drongo's circuits get them from the other end's first round: `advertise` as soon as the circuit is up
+INRImpl.24	ServicesBaseConfig	glue	gives the kernel the routing procedures back
+INRImpl.9	ServicesBaseConfig	glue	frees the counters
+INRImpl.3	ServicesBaseConfig	glue	the default for the misnumbered network note: the debugger
+INRImpl.26	ServicesBaseConfig	match	packets and bytes carried on: `forward` counts them in the circuit's `Counters`
+INRImpl.4	ServicesBaseConfig	glue	a line's network number, or one learned over it
+INRImpl.21	ServicesBaseConfig	differs	operation 3 asks as 1 does but for next routers too; not built, no client that asks it is known (docs/COVERAGE.md)
+INRImpl.34	ServicesBaseConfig	differs	fills an answer to operation 3 with network, delay and next router; not built, as .21
+INRImpl.11	ServicesBaseConfig	differs	the whole table as operation 4, 34 networks of eight words a packet; not built, as .21
+INRImpl.31	ServicesBaseConfig	glue	catches a packet of operation 4 that could not be sent
+INRImpl.30	ServicesBaseConfig	glue	gives the network number under the lock
+INRImpl.29	ServicesBaseConfig	glue	sets who is told of a misnumbered network
+INRImpl.25	ServicesBaseConfig	glue	gives the counters and when they were set to zero
+INRImpl.0	ServicesBaseConfig	glue	start of the module: addend 8 and one router, the counters at zero
+INRImpl.16	ServicesBaseConfig	match	the service starts: routing table, listener, rounds, ageing and telling of changes as processes: `start_service` and `tick_forever`
+INRImpl.15	ServicesBaseConfig	match	the service stops, waits for its processes, empties the table and tells the networks lost: `stop_service`
+INRImpl.28	ServicesBaseConfig	glue	chooses which count the processor's lights show, 7000, 8000 or 9000 on
+INRImpl.23	ServicesBaseConfig	glue	gives the kernel these routing procedures
+INRImpl.27	ServicesBaseConfig	glue	sets the addend to every delay
+INRImpl.18	ServicesBaseConfig	match	sets all counters to zero: `reset_statistics` keeps a `Snapshot` to count from
+InrRoutingTableImpl.4	ServicesBaseConfig	glue	puts a route into the table's hash chain and its list in the order of numbers
+InrRoutingTableImpl.1	ServicesBaseConfig	match	finds a network's route, 0 for the first line's: `get`
+InrRoutingTableImpl.14	ServicesBaseConfig	differs	every 40 s each learned route loses one of its four counts and is then dead: `expire` after EXPIRY 180 s, SDS 14's time
+InrRoutingTableImpl.13	ServicesBaseConfig	match	a dead route is kept out of the way at 17 until told: `lose` gives it to `announce` at once
+InrRoutingTableImpl.9	ServicesBaseConfig	glue	takes a route out of the chain and the list
+InrRoutingTableImpl.3	ServicesBaseConfig	glue	the next network at a given distance, for a program's list
+InrRoutingTableImpl.21	ServicesBaseConfig	differs	a second after a change the changed routes go to all lines, one telling for all changes in that second; `announce` sends each change at once
+InrRoutingTableImpl.12	ServicesBaseConfig	match	a new line's network enters the table and is told: `advertise` tells a new circuit, and the others hear of it from `announce`
+InrRoutingTableImpl.5	ServicesBaseConfig	match	a line's own network has delay 0, network 0 being the first line: `routes` has here's network first
+InrRoutingTableImpl.22	ServicesBaseConfig	glue	the number of a line's network under the lock
+InrRoutingTableImpl.6	ServicesBaseConfig	glue	the number of a line's network, waiting for the kernel's line list
+InrRoutingTableImpl.7	ServicesBaseConfig	glue	the next network through a given line
+InrRoutingTableImpl.15	ServicesBaseConfig	glue	a line is gone and the kernel's other line becomes network 0
+InrRoutingTableImpl.8	ServicesBaseConfig	match	all networks over a line that is gone become 16 and are told: `lose_via`
+InrRoutingTableImpl.11	ServicesBaseConfig	glue	the nearest network above a number, for a program's list
+InrRoutingTableImpl.20	ServicesBaseConfig	glue	a list of the networks, by number or by distance
+InrRoutingTableImpl.2	ServicesBaseConfig	glue	describes one route: delay, line and next router; Drongo's Show Routing Table takes them from `routes`
+InrRoutingTableImpl.24	ServicesBaseConfig	glue	a circuit's nearest network under the lock
+InrRoutingTableImpl.10	ServicesBaseConfig	glue	the nearest network over a given line
+InrRoutingTableImpl.19	ServicesBaseConfig	glue	the number of the hash chains
+InrRoutingTableImpl.17	ServicesBaseConfig	glue	describes one route, waking its circuit
+InrRoutingTableImpl.18	ServicesBaseConfig	glue	where the number of routes is kept
+InrRoutingTableImpl.0	ServicesBaseConfig	glue	start of the module: an empty table
+InrRoutingTableImpl.16	ServicesBaseConfig	glue	frees the table
+InrRoutingTableImpl.23	ServicesBaseConfig	glue	makes the table with chains to a power of two
+CommSvcHeaps.5	ServicesBaseConfig	glue	storage: a block from the communication services' heap
+CommSvcHeaps.6	ServicesBaseConfig	glue	storage: gives a block back
+CommSvcHeaps.0	ServicesBaseConfig	glue	storage: the module starts without a heap
+CommSvcHeaps.2	ServicesBaseConfig	glue	storage: makes the heap under the lock
+CommSvcHeaps.1	ServicesBaseConfig	glue	storage: makes the heap, or takes the system's
+CommSvcHeaps.3	ServicesBaseConfig	glue	storage: deletes the heap when nothing is left in it
+CommSvcHeaps.4	ServicesBaseConfig	glue	storage: which heap it is

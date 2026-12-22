@@ -120,8 +120,10 @@ impl Endpoint {
         let Some(p) = f.get(14..).and_then(Packet::parse) else { return false };
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         if p.ptype == idp::ROUTING && p.src.socket == rip::SOCKET {
-            if mac == here.host {
-                return false; // this server's own router
+            // Not this server's own router's, nor one's beyond a router,
+            // whose delays count from there (Services 11.2 INRImpl.32).
+            if mac == here.host || p.hops > 0 {
+                return false;
             }
             let mut routers = lock(&self.routers);
             let now = Instant::now();

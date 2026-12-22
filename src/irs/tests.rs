@@ -234,3 +234,18 @@ fn a_packet_sent_on_keeps_a_right_checksum_over_its_filler_byte() {
     assert_eq!((out[4], out.len()), (1, pkt.len()));
     assert!(crate::xns_checksum_ok(&out));
 }
+
+#[test]
+fn a_routing_response_that_crossed_a_router_is_not_learned_from_a_circuit() {
+    let a = server("beyond", "1", "00-00-AA-00-00-0D");
+    let (here, _) = a.irs.here();
+    let all = idp::Addr { net: [0; 4], host: [0xff; 6], socket: rip::SOCKET };
+    let counters = Counters::default();
+    for (hops, net) in [(1, 8), (0, 9)] {
+        let mut pkt = rip::responses(here, all, &[([0, 0, 0, net], 1)]).remove(0);
+        pkt[4] = hops;
+        a.irs.arrived(1, &pkt, &counters);
+    }
+    let nets: Vec<_> = a.irs.routes().iter().map(|r| r.net).collect();
+    assert_eq!(nets, [[0, 0, 0, 9]]);
+}

@@ -57,6 +57,8 @@ impl Addr {
 /// the header states and the bytes that arrived).
 #[derive(Clone, Debug)]
 pub struct Packet<'a> {
+    /// Routers crossed: the transport control's low four bits.
+    pub hops: u8,
     pub ptype: u8,
     pub dst: Addr,
     pub src: Addr,
@@ -71,7 +73,7 @@ impl<'a> Packet<'a> {
             return None;
         }
         let len = usize::from(u16::from_be_bytes([idp[2], idp[3]])).clamp(HEADER, idp.len());
-        Some(Packet { ptype: idp[5], dst: Addr::read(&idp[6..18]), src: Addr::read(&idp[18..30]), data: &idp[HEADER..len] })
+        Some(Packet { hops: idp[4] & 0x0f, ptype: idp[5], dst: Addr::read(&idp[6..18]), src: Addr::read(&idp[18..30]), data: &idp[HEADER..len] })
     }
 }
 

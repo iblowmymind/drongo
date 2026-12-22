@@ -284,3 +284,20 @@ fn a_courier_server_that_sends_its_versions_with_its_first_answer_is_called() {
         assert_eq!(c.call(1421, 1, 1, &[0; 4], None), Ok(Reply::Return { results: Vec::new(), bulk: None }));
     }
 }
+
+#[test]
+fn a_routing_response_from_beyond_a_router_is_not_learned() {
+    let ep = Endpoint::new();
+    let here = Here { net: [0, 0, 0, 1], host: [0, 0, 0xAA, 0, 0, 0x1A] };
+    let router = [0, 0, 0xAA, 0, 0, 0x1B];
+    let told = |hops: u8, net: u8| {
+        let src = Addr { net: here.net, host: router, socket: rip::SOCKET };
+        let mut pkt = rip::responses(here, src, &[([0, 0, 0, net], 1)]).remove(0);
+        pkt[4] = hops;
+        ep.receive(here, &[&here.host[..], &router, &crate::ET_XNS, &pkt].concat());
+    };
+    told(1, 8);
+    told(0, 9);
+    let nets: Vec<_> = lock(&ep.routers).routes().iter().map(|r| r.net).collect();
+    assert_eq!(nets, [[0, 0, 0, 9]]);
+}

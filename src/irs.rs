@@ -624,9 +624,7 @@ impl Router {
         // this router's own packets get neither (without a route they go
         // as they are, to the router the sender chose).
         let from_here = p.src.host == here.host;
-        // The hop count is the transport control's low four bits.
-        let hops = idp[4] & 0x0f;
-        if hops >= 15 {
+        if p.hops >= 15 {
             if !from_here {
                 self.report(idp, here, error::HOP_COUNT_EXCEEDED);
             }
@@ -669,6 +667,11 @@ impl Router {
         };
         let (here, _) = self.here();
         if p.ptype == idp::ROUTING && p.dst.socket == rip::SOCKET && (p.dst.net == here.net || p.dst.net == [0; 4]) {
+            // What a router beyond the next one tells counts from there
+            // (Services 11.2 INRImpl.32 drops it too).
+            if p.hops > 0 {
+                return;
+            }
             let changed = lock(&self.routes).hear(here.net, id, p.data, Instant::now());
             self.announce(&changed);
             return;
@@ -782,7 +785,7 @@ impl crate::services::Router for Router {
 /// filler byte after an odd length.
 fn one_hop_on(idp: &[u8]) -> Vec<u8> {
     let mut out = idp.to_vec();
-    out[4] = (idp[4] & 0xf0) | ((idp[4] & 0x0f) + 1);
+    out[4] += 1;
     if out[..2] != [0xff; 2] {
         let len = usize::from(u16::from_be_bytes([out[2], out[3]])).next_multiple_of(2).clamp(idp::HEADER, out.len());
         let cs = crate::xns_checksum(&out[2..len]);
