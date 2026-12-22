@@ -7,7 +7,7 @@ main	xnsstart	todo
 fatal	xnsstart,sds12:xnsstart~	todo	
 bind_adr	xnsstart	todo	
 xns_ethernet_setup	xnsstart	todo	
-xecho_setup	xnsstart	todo	
+xecho_setup	xnsstart	glue	xnsstart opens the kernel's echo module at start; `xns_echo_or_time` answers as long as the server runs
 show_xns_address	xnsstart,sds12:xnsstart~	todo	
 cour_set_disconnect_timeout	xnsstart,tihelper,sds12:xnsstart~	todo	
 find_address	xnsstart,tihelper,sds12:xnsstart~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
@@ -690,211 +690,211 @@ spcp_rput	courmux	todo
 spcp_rsrv	courmux	todo	
 spcp_wput	courmux	todo	
 spcp_wsrv	courmux	todo	
-xecho_close	courmux	todo	
-xecho_info_req	courmux	todo	
-xecho_open	courmux	todo	
-xecho_rput	courmux,sds12:xnsdrv.o~	todo	
-xecho_rsrv	courmux	todo	
-xecho_wput	courmux	todo	
-xecho_wsrv	courmux	todo	
-xpe_cleanup	courmux,sds12:xnsdrv.o	todo	
-xpe_close	courmux	todo	
-xpe_info_req	courmux	todo	
-xpe_mflush	courmux	todo	
-xpe_open@courmux	courmux	todo	
-xpe_rput	courmux	todo	
-xpe_rsrv	courmux	todo	
-xpe_timer	courmux	todo	
-xpe_uderror	courmux	todo	
-xpe_unitdata_ind	courmux	todo	
-xpe_wput	courmux	todo	
-xpe_wsrv	courmux	todo	
-xrip_add_router	courmux,sds12:xnsdrv.o~	todo	
-xrip_check_router	courmux,sds12:xnsdrv.o~	todo	
-xrip_del_router	courmux,sds12:xnsdrv.o~	todo	
-xrip_cache_router	courmux,sds12:xnsdrv.o~	todo	
-xr_enqueue	courmux,sds12:xnsdrv.o~	todo	
-xr_extract_queue	courmux,sds12:xnsdrv.o~	todo	
-xr_dequeue	courmux	todo	
-xr_test_and_set	courmux,sds12:xnsdrv.o~	todo	
-xr_advertise_routes	courmux,sds12:xnsdrv.o~	todo	
-xr_advertise_routes_as_unavailable	courmux,sds12:xnsdrv.o~	todo	
-xr_advertise_to_one_tap	courmux,sds12:xnsdrv.o~	todo	
-xr_augment_response	courmux	todo	
-xr_check_routing_table_entries	courmux,sds12:xnsdrv.o~	todo	
-xr_decrement_routing_table_entries	courmux	todo	
-xr_inbound_response	courmux,sds12:xnsdrv.o~	todo	
-xr_inbound_request	courmux	todo	
-xr_inbound_rip	courmux	todo	
-xr_get_current_fill	courmux,sds12:xnsdrv.o~	todo	
-xr_fill	courmux,sds12:xnsdrv.o~	todo	
-xr_send_one_request	courmux	todo	
-xr_set_fill	courmux,sds12:xnsdrv.o~	todo	
-xr_mark_entry_dead	courmux,sds12:xnsdrv.o~	todo	
-xr_update_routing_table	courmux	todo	
-xr_update_unnumbered_net_table	courmux,sds12:xnsdrv.o~	todo	
-xr_update_vanilla_routing_table	courmux	todo	
-xr_xrl_cache_fault	courmux	todo	
-xr_xrl_cache_fault_done	courmux	todo	
-xr_response_template	courmux,sds12:xnsdrv.o~	todo	
-xrip_timer	courmux	todo	
-xr_timer	courmux	todo	
-xr_add_device	courmux	todo	
-xr_add_route	courmux,sds12:xnsdrv.o~	todo	
-xr_bind	courmux	todo	
-xr_broadcast_this_packet	courmux	todo	
-xr_checksum	courmux,sds12:xnsdrv.o~	todo	
-xr_client_err	courmux	todo	
-xr_cleanup	courmux,sds12:xnsdrv.o~	todo	
-xr_close	courmux	todo	
-xr_del_device	courmux	todo	
-xr_del_route	courmux	todo	
-xr_delivered_to_local_socket	courmux	todo	
-xr_encapsulate_and_transmit	courmux	todo	
-xr_err_discard	courmux	todo	
-xr_err_msg	courmux,sds12:xnsdrv.o~	todo	
-xr_feed_monitors	courmux,sds12:xnsdrv.o~	todo	
-xr_flush_cache_entry	courmux,sds12:xnsdrv.o~	todo	
-xr_forward	courmux	todo	
-xr_get_g_host	courmux,sds12:xnsdrv.o	todo	
-xr_get_g_network	courmux,sds12:xnsdrv.o~	todo	
-xr_get_hops	courmux	todo	
-xr_get_nets_at_hop	courmux,sds12:xnsdrv.o~	todo	
-xr_get_relative_netid	courmux	todo	
-xr_get_rtr_precharge	courmux,sds12:xnsdrv.o~	todo	
-xr_get_duplicate_routes	courmux,sds12:xnsdrv.o~	todo	
-xr_get_rtr_tbls	courmux	todo	
-xr_get_rtt	courmux	todo	
-xr_get_is_inr	courmux,sds12:xnsdrv.o~	todo	
-xr_get_stats	courmux,sds12:xnsdrv.o~	todo	
-xr_get_snap_shot	courmux,sds12:xnsdrv.o~	todo	
-xr_get_enumerate	courmux,sds12:xnsdrv.o~	todo	
-xr_get_list_dump	courmux,sds12:xnsdrv.o~	todo	
-xr_bit_rotate	courmux	todo	
-xr_ones_add	courmux,sds12:xnsdrv.o~	todo	
-xr_inc_checksum	courmux,sds12:xnsdrv.o~	todo	
-xr_info_req	courmux	todo	
-xr_is_broadcast_net	courmux,sds12:xnsdrv.o~	todo	
-xr_lrput	courmux	todo	
-xr_lrsrv	courmux	todo	
-xr_lwsrv	courmux	todo	
-xr_mem_release	courmux,sds12:xnsdrv.o~	todo	
-xr_nd_value_extract	courmux,sds12:xnsdrv.o~	todo	
-xr_nd_arg	courmux	todo	
-xr_nd_get_device_type	courmux,sds12:xnsdrv.o~	todo	
-xr_nd_xrl_lookup	courmux,sds12:xnsdrv.o~	todo	
-xr_notify	courmux	todo	
-xr_open	courmux	todo	
-xr_rcvdND_GET	courmux	todo	
-xr_ring_forward	courmux,sds12:xnsdrv.o~	todo	
-xr_send_packet	courmux	todo	
-xr_set_dest_relative_net_id	courmux,sds12:xnsdrv.o~	todo	
-xr_set_comm	courmux,sds12:xnsdrv.o~	todo	
-xr_set_g_allow_routing	courmux,sds12:xnsdrv.o~	todo	
-xr_set_g_host	courmux,sds12:xnsdrv.o~	todo	
-xr_set_g_network	courmux	todo	
-xr_set_rtt	courmux,sds12:xnsdrv.o~	todo	
-xr_set_stats	courmux,sds12:xnsdrv.o~	todo	
-xr_unbind	courmux,sds12:xnsdrv.o~	todo	
-xr_unhash	courmux	todo	
-xr_wput	courmux	todo	
-xr_wsrv	courmux	todo	
-xr_xrl_hash	courmux,sds12:xnsdrv.o~	todo	
-xr_xrl_reorder	courmux,sds12:xnsdrv.o~	todo	
-xr_xrl_unhash	courmux	todo	
-xr_xrlpp_lookup	courmux	todo	
-xr_csum	courmux,sds12:xnsdrv.o~	todo	
-xs_setNetAddr	courmux,sds12:xnsdrv.o~	todo	
-xs_cpyNetAddr	courmux,sds12:xnsdrv.o~	todo	
-xs_clean_death	courmux	todo	
-xs_client_err	courmux	todo	
-xs_cleanup	courmux,sds12:xnsdrv.o~	todo	
-xs_close	courmux	todo	
-xs_conn_id_lookup	courmux,sds12:xnsdrv.o~	todo	
-xs_cr_lookup	courmux,sds12:xnsdrv.o~	todo	
-xs_disconnect	courmux,sds12:xnsdrv.o~	todo	
-xs_display	courmux	todo	
-replyT_ERROR_ACK	courmux,sds12:xnsdrv.o~	todo	
-xs_err_ack	courmux,sds12:xnsdrv.o~	todo	
-xs_err_msg	courmux,sds12:xnsdrv.o~	todo	
-xs_err_dispatch	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdErrorPacket	courmux	todo	
-xs_get_count_CR	courmux	todo	
-xs_get_all_contexts	courmux	todo	
-xs_get_xs_mpprintf	courmux	todo	
-xs_get_src_dst	courmux,sds12:xnsdrv.o	todo	
-xs_getstate	courmux,sds12:xnsdrv.o~	todo	
-xs_info_req	courmux	todo	
-xs_initializePrivateData	courmux	todo	
-xs_initializeConnection	courmux,sds12:xnsdrv.o~	todo	
-xs_connectionAlreadyThere	courmux,sds12:xnsdrv.o~	todo	
-xs_open	courmux	todo	
-xs_param_get	courmux,sds12:xnsdrv.o~	todo	
-xs_param_register	courmux,sds12:xnsdrv.o~	todo	
-xs_param_set	courmux,sds12:xnsdrv.o~	todo	
-xs_cleanupTable	courmux,sds12:xnsdrv.o~	todo	
-xs_cleanupPoolTable	courmux,sds12:xnsdrv.o~	todo	
-xs_rput	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdT_BIND_ACK	courmux	todo	
-xs_rcvdSppPacket	courmux	todo	
-xs_duplicatePacket	courmux,sds12:xnsdrv.o~	todo	
-xs_processSppState	courmux,sds12:xnsdrv.o~	todo	
-xs_acceptablePacket	courmux	todo	
-xs_insertRcvdPacketInTable	courmux	todo	
-xs_putOutOfBound	courmux,sds12:xnsdrv.o~	todo	
-xs_insertAttention	courmux,sds12:xnsdrv.o~	todo	
-xs_extractAttention	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdAckOfND_GET	courmux	todo	
-xs_delayToNet	courmux,sds12:xnsdrv.o~	todo	
-xs_rsrv	courmux	todo	
-xs_sendAcknowledge	courmux,sds12:xnsdrv.o~	todo	
-xs_sendSystemPacket	courmux	todo	
-xs_set_probe_interval	courmux	todo	
-xs_set_rexmit_interval	courmux,sds12:xnsdrv.o~	todo	
-xs_wput	courmux	todo	
-xs_rcvdM_STOP	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdM_START	courmux,sds12:xnsdrv.o~	todo	
-xs_errorT_DATA_REQ	courmux	todo	
-xs_errorT_EXDATA_REQ	courmux	todo	
-xs_rcvdM_IOCTL	courmux	todo	
-xs_rcvdM_FLUSH	courmux	todo	
-xs_wsrv	courmux	todo	
-xs_splitPacket	courmux,sds12:xnsdrv.o~	todo	
-xs_startTimer	courmux,sds12:xnsdrv.o~	todo	
-xs_setNextTimeout	courmux,sds12:xnsdrv.o~	todo	
-xs_retransmitter	courmux,sds12:xnsdrv.o~	todo	
-xs_flushCacheEntry	courmux,sds12:xnsdrv.o~	todo	
-xs_recomputeRxmtInterval	courmux,sds12:xnsdrv.o~	todo	
-xs_appendL2L3L4Header	courmux,sds12:xnsdrv.o~	todo	
-xs_assignSeqAndAssertSend	courmux,sds12:xnsdrv.o~	todo	
-xs_systemPacket	courmux,sds12:xnsdrv.o~	todo	
-xs_sendPacket	courmux	todo	
-xs_extractRxmt	courmux,sds12:xnsdrv.o~	todo	
-xs_insertRxmtOrConsume	courmux,sds12:xnsdrv.o~	todo	
-xs_sendSequencedPacket	courmux	todo	
-xs_cleanupFIFO	courmux	todo	
-xs_initPoolTable	courmux,sds12:xnsdrv.o~	todo	
-xs_getInternalMsg	courmux	todo	
-xs_freeInternalMsg	courmux	todo	
-xs_makeupT_EXDATA_IND	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdT_CONN_REQ	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdDelayToNet	courmux	todo	
-xs_putDelayToNetRequest	courmux,sds12:xnsdrv.o~	todo	
-xs_getUniqueConnID	courmux,sds12:xnsdrv.o~	todo	
-xs_rcvdT_CONN_RES	courmux	todo	
-xs_establish	courmux	todo	
-xs_listen	courmux	todo	
-xs_approveConnection	courmux,sds12:xnsdrv.o~	todo	
-xs_crAlreadyRcvd	courmux,sds12:xnsdrv.o~	todo	
-xs_negotiate	courmux	todo	
-xs_negCheckParamPacket	courmux,sds12:xnsdrv.o~	todo	
-xs_negCollectParams	courmux,sds12:xnsdrv.o~	todo	
-xs_negCheckParams	courmux	todo	
-xs_negGetDefaultValue	courmux,sds12:xnsdrv.o~	todo	
-xs_negCheckParamRange	courmux,sds12:xnsdrv.o~	todo	
-xs_negApplyParams	courmux	todo	
-xs_negSystemPacket	courmux	todo	
-xs_negSetParamsToPacket	courmux	todo	
+xecho_close	courmux	glue	frees the echo module's stream
+xecho_info_req	courmux	glue	tells a UNIX program the echo module's packet sizes
+xecho_open	courmux	glue	opens a stream to the echo module, 46 bytes left for headers
+xecho_rput	courmux,sds12:xnsdrv.o~	differs	an echo request (1) comes back as 2 with its data, as `xns_echo_or_time`; one from a multicast host is dropped here and answered there to the Ethernet sender, harmless; other packets are dropped here and get a protocol violation there, as Services 11.2
+xecho_rsrv	courmux	glue	passes held echo answers up to the program
+xecho_wput	courmux	glue	takes a program's echo requests, refusing connections and data without an address
+xecho_wsrv	courmux	match	an echo request goes out as type 2, operation 1, then the program's data: `Endpoint::echo` and the Echoer's `send`
+xpe_cleanup	courmux,sds12:xnsdrv.o	glue	frees the packet exchange module's variables with its last stream
+xpe_close	courmux	glue	frees a packet exchange stream and its timer
+xpe_info_req	courmux	glue	tells a UNIX program the packet exchange's sizes
+xpe_mflush	courmux	glue	drops what waits to be read on a packet exchange stream
+xpe_open@courmux	courmux	glue	opens a packet exchange stream and starts its exchange IDs at the clock; `exchange` makes each ID from the clock too
+xpe_rput	courmux	differs	an answer is taken by its exchange ID, a request only by a program that listens; noSocket ends the exchange at once, as in `exchange`; errors 205H and 206H (go slower) double the resend time here, while `exchange` sends only twice
+xpe_rsrv	courmux	glue	passes held packets up to the program that asked
+xpe_timer	courmux	differs	resends every interval up to ten times and then reports a time-out; `exchange` sends twice, as ExpeditedCourierImpl does, and ends when its caller's wait is over
+xpe_uderror	courmux	glue	tells the program the exchange failed and frees the request kept for resending; in `exchange` an empty answer says so
+xpe_unitdata_ind	courmux	match	gives a program the sender, the exchange ID, the client type and whether the packet was a broadcast; `expedited` reads the ID and client type itself
+xpe_wput	courmux	glue	queues a program's exchange requests, refusing connections
+xpe_wsrv	courmux	match	builds type 4: exchange ID, client type, body; an answer keeps the ID it was asked with (`courier::expedited` gives the ID back), a request gets the next; the resend time is 2 s or the route's round trip
+xrip_add_router	courmux,sds12:xnsdrv.o~	glue	adds a router to the list of those heard from
+xrip_check_router	courmux,sds12:xnsdrv.o~	differs	forgets routers not heard from for 90 s, so that only live ones are asked; `rip::Table` keeps the router with each route and `expire` drops both
+xrip_del_router	courmux,sds12:xnsdrv.o~	glue	takes a router out of the list
+xrip_cache_router	courmux,sds12:xnsdrv.o~	match	a router heard from moves to the front with the time; `hear` stamps each of its routes
+xr_enqueue	courmux,sds12:xnsdrv.o~	glue	ring of eight streams waiting for a route: put
+xr_extract_queue	courmux,sds12:xnsdrv.o~	glue	ring of eight streams waiting for a route: take one out of the middle
+xr_dequeue	courmux	glue	ring of eight streams waiting for a route: take the next
+xr_test_and_set	courmux,sds12:xnsdrv.o~	glue	counts who needs the whole routing table
+xr_advertise_routes	courmux,sds12:xnsdrv.o~	match	every 30.7 s the whole table goes out as a broadcast on each network, without the routes that lead there: `tick` and `advertise`, every 30 s
+xr_advertise_routes_as_unavailable	courmux,sds12:xnsdrv.o~	fixed	when routing stops the networks are told with delay 16; `announce` does so since a_route_is_lost_when_its_router_says_so_or_has_been_silent_for_three_minutes
+xr_advertise_to_one_tap	courmux,sds12:xnsdrv.o~	match	fills response packets with one network's tuples and sends each when full: `rip::responses` through `tell_circuit` or `tell_network`
+xr_augment_response	courmux	match	a route goes out with its hops plus one and an unreachable one as 16; a broadcast leaves out the routes of the network it goes to: `told` and `advertise`
+xr_check_routing_table_entries	courmux,sds12:xnsdrv.o~	match	entries past their time are marked lost, tables kept or not: `rip::Table::expire`
+xr_decrement_routing_table_entries	courmux	differs	each entry loses a tick per 30 s and is lost at none, six in all: `expire` after the same 180 s; a driver that does not route keeps entries 90 s only, Drongo 180 s in both
+xr_inbound_response	courmux,sds12:xnsdrv.o~	match	each tuple of a response updates the table and a changed one is told on: `hear`, then `announce`
+xr_inbound_request	courmux	differs	each network named is answered with its delay or 16, all of them for FFFFFFFF, a directed request even without routing: `rip::answer`; here FFFFFFFF counts only as the first tuple and an empty request gets nothing, there anywhere and an empty one means all, as Services 11.2
+xr_inbound_rip	courmux	differs	takes routing packets of 38 bytes and more, not its own, and drops operations 3 and 4: `answer` and `hear`; `Endpoint::receive` leaves out its own router's, and operations 3 and 4 are not answered in either
+xr_get_current_fill	courmux,sds12:xnsdrv.o~	glue	how many hops of routing information the driver keeps
+xr_fill	courmux,sds12:xnsdrv.o~	glue	asks for more hops of routing information while a program needs them; `rip::Table` keeps all it hears
+xr_send_one_request	courmux	differs	broadcasts a request for one network or all at start and on a missing route; `Endpoint` waits for the routers' 30 s broadcasts instead, so a route may take that long after a start
+xr_set_fill	courmux,sds12:xnsdrv.o~	glue	sets how many hops of routing information the driver keeps
+xr_mark_entry_dead	courmux,sds12:xnsdrv.o~	match	a lost route stays as 17 hops until it was told and is then freed; `lose` returns the lost routes for `announce` to tell once
+xr_update_routing_table	courmux	differs	a router's route: shorter wins, the same router's always, a longer one only after three silent ticks (90 s, `DOUBTED`); 16 loses it: `hear`; a hop count with more than the low five bits is masked the same
+xr_update_unnumbered_net_table	courmux,sds12:xnsdrv.o~	differs	when another router gives this network another number, routing stops for up to four rounds with a trap; Drongo has one number from its profile and says nothing of the clash
+xr_update_vanilla_routing_table	courmux	match	a workstation's table: the first answer wins until a shorter one or its own router's comes, as `Endpoint::receive` into `rip::Table`
+xr_xrl_cache_fault	courmux	differs	a packet for a network without a route waits while the routers are asked; `Endpoint::send` sends it to the host directly and the resend finds the route heard since
+xr_xrl_cache_fault_done	courmux	glue	wakes the streams that waited for a route, or fails their packets
+xr_response_template	courmux,sds12:xnsdrv.o~	match	an empty response from socket 1 to socket 1, packets of up to 542 bytes: `responses`, 90 tuples in 576 as Services 11.2
+xrip_timer	courmux	glue	wakes the driver when a direct question to a router went unanswered; `Endpoint` asks none
+xr_timer	courmux	match	every round: advertise, age the table, look at the routers' list: `tick` in the order age, tell the lost, advertise
+xr_add_device	courmux	glue	links an Ethernet interface under the driver, with its network number
+xr_add_route	courmux,sds12:xnsdrv.o~	glue	enters a network with the interface and router that reach it into the hash table
+xr_bind	courmux	glue	gives a program its socket number, a free one when it names none; `open_socket` does it for `Endpoint`
+xr_broadcast_this_packet	courmux	match	a packet for network 0 goes out on each interface with that network's number and a new checksum; Drongo has one Ethernet and `idp::build` puts its number in
+xr_checksum	courmux,sds12:xnsdrv.o~	match	checksum over the words after it, the filler byte with an odd length: `xns_checksum`
+xr_client_err	courmux	glue	passes an interface error to the sender's queue and drops the route after repeated ones
+xr_cleanup	courmux,sds12:xnsdrv.o~	glue	frees the router's tables with the last stream and interface
+xr_close	courmux	glue	closes a socket and unlinks its interfaces
+xr_del_device	courmux	glue	unlinks an interface and its routes; `lose_via` does it for a circuit
+xr_del_route	courmux	match	takes a network out of the table, waking who keeps it: `lose`
+xr_delivered_to_local_socket	courmux	match	the packet goes to every program on its socket, source network 0 becoming the interface's when no router was crossed; `Endpoint::receive` finds the one socket, and `Connection::open` fills the network in
+xr_encapsulate_and_transmit	courmux	glue	puts the Ethernet header, type 0600H, before a packet; `PupNet::frame`
+xr_err_discard	courmux	match	drops a packet with its reason: no route 202H, hops 203H, no socket 2, a bad checksum or length nothing: `forward`, `no_socket`, `xns_checksum_ok`; 1 and 201H (unspecified) never arise in Drongo
+xr_err_msg	courmux,sds12:xnsdrv.o~	differs	type 3 from socket 3 with the number, a parameter and the packet; none for a multicast destination or about an error packet: `error::report`; 128 bytes of the packet go back here, up to 542 there as Services 11.2
+xr_feed_monitors	courmux,sds12:xnsdrv.o~	glue	copies each packet to programs that watch the network
+xr_flush_cache_entry	courmux,sds12:xnsdrv.o~	glue	a program says a route failed it, so the driver asks again
+xr_forward	courmux	match	past 14 hops 203H, no route 202H (its own packets neither), else hops plus one, a corrected checksum and on to the router or host: `Router::forward`, whose limit is 15 as Services 11.2
+xr_get_g_host	courmux,sds12:xnsdrv.o	glue	tells a program this host's number
+xr_get_g_network	courmux,sds12:xnsdrv.o~	glue	tells a program this network's number
+xr_get_hops	courmux	glue	tells a program how far a network is; `routes` gives `hops`
+xr_get_nets_at_hop	courmux,sds12:xnsdrv.o~	match	lists the networks at one distance for the expanding ring: `Endpoint::networks`, sorted by hops
+xr_get_relative_netid	courmux	glue	tells a program this host's network number on the way to another
+xr_get_rtr_precharge	courmux,sds12:xnsdrv.o~	glue	fills the table for a program that wants all of it, by a request for all networks
+xr_get_duplicate_routes	courmux,sds12:xnsdrv.o~	glue	debug list of networks with two routes
+xr_get_rtr_tbls	courmux	glue	debug list of the routing table; Drongo's is List Routing Table
+xr_get_rtt	courmux	glue	a network's round trip, first hop plus a share for each further one
+xr_get_is_inr	courmux,sds12:xnsdrv.o~	glue	tells a program whether this host routes
+xr_get_stats	courmux,sds12:xnsdrv.o~	glue	debug counts of packets by kind; `Counters` has each circuit's
+xr_get_snap_shot	courmux,sds12:xnsdrv.o~	glue	copies the routing table for a debug program
+xr_get_enumerate	courmux,sds12:xnsdrv.o~	glue	lists the networks within a distance, asking the routers when the table is not full
+xr_get_list_dump	courmux,sds12:xnsdrv.o~	glue	hands out the debug copy of the routing table
+xr_bit_rotate	courmux	glue	rotates a word as often as the checksum passes over the words left, for the corrected checksum
+xr_ones_add	courmux,sds12:xnsdrv.o~	glue	ones-complement addition for the corrected checksum
+xr_inc_checksum	courmux,sds12:xnsdrv.o~	match	corrects the checksum for the hop count alone; `one_hop_on` makes it anew, the same number, and leaves FFFFH as it is
+xr_info_req	courmux	glue	tells a UNIX program the driver's packet sizes
+xr_is_broadcast_net	courmux,sds12:xnsdrv.o~	glue	whether an address text names all networks
+xr_lrput	courmux	differs	drops frames too short, with a bad length or checksum, as `xns_checksum_ok`; also those from a multicast host or socket 0, which `PupNet::receive` lets through since old boot clients leave their address empty
+xr_lrsrv	courmux	glue	the driver's lower read queue: timer and answers to its own questions
+xr_lwsrv	courmux	glue	the driver's lower write queue: round timer and held packets
+xr_mem_release	courmux,sds12:xnsdrv.o~	glue	frees the debug copy of the routing table
+xr_nd_value_extract	courmux,sds12:xnsdrv.o~	glue	reads a number from a driver variable's text
+xr_nd_arg	courmux	glue	finds the nth word of a driver variable's text
+xr_nd_get_device_type	courmux,sds12:xnsdrv.o~	glue	asks an interface what kind it is
+xr_nd_xrl_lookup	courmux,sds12:xnsdrv.o~	glue	finds the route for a network given as text
+xr_notify	courmux	glue	wakes the driver's first stream
+xr_open	courmux	glue	opens a stream and, the first time, loads the driver's variables and tables; its times are in `rip` as PERIOD, DOUBTED and EXPIRY
+xr_rcvdND_GET	courmux	glue	the driver's answer to its own question about an interface
+xr_ring_forward	courmux,sds12:xnsdrv.o~	match	sends a broadcast to each network at a distance, distance 0 to this one: `Endpoint::networks` with `clearinghouse::locate`
+xr_send_packet	courmux	match	to this host up the socket, else by the route to its router or host, a missing one asked for: `Endpoint::send`
+xr_set_dest_relative_net_id	courmux,sds12:xnsdrv.o~	match	a packet's source network is this host's on the way it goes; Drongo's one network is `here.net`
+xr_set_comm	courmux,sds12:xnsdrv.o~	glue	reads an address part from a driver variable's text
+xr_set_g_allow_routing	courmux,sds12:xnsdrv.o~	fixed	0 tells the networks they are out of reach before routing stops: `stop_service` with a_route_is_lost_when_its_router_says_so_or_has_been_silent_for_three_minutes
+xr_set_g_host	courmux,sds12:xnsdrv.o~	glue	sets this host's number at start; Drongo's is in its profile
+xr_set_g_network	courmux	glue	sets an interface's network number at start; Drongo's is in its profile
+xr_set_rtt	courmux,sds12:xnsdrv.o~	glue	a program gives a network's round trip, 20 ms at least
+xr_set_stats	courmux,sds12:xnsdrv.o~	glue	clears the driver's debug counts; `reset_statistics` for the circuits
+xr_unbind	courmux,sds12:xnsdrv.o~	glue	a program gives its socket back; `close_socket`
+xr_unhash	courmux	glue	takes a stream out of the sockets' hash table
+xr_wput	courmux	match	a program's packet gets hop count 0, its source, a filler byte for an odd length and its checksum, or goes as a ring broadcast: `idp::build`
+xr_wsrv	courmux	glue	sends the packets that waited for a route or for room
+xr_xrl_hash	courmux,sds12:xnsdrv.o~	glue	enters a route in the hash table by its network's last byte
+xr_xrl_reorder	courmux,sds12:xnsdrv.o~	match	of two routes to a network the live one with fewer hops goes first; `rip::Table` keeps only that one
+xr_xrl_unhash	courmux	glue	takes a route out of the hash table
+xr_xrlpp_lookup	courmux	glue	finds a route's place in the hash table
+xr_csum	courmux,sds12:xnsdrv.o~	match	the checksum's loop: add with end-around carry, rotate left, FFFFH becomes 0: `xns_checksum`
+xs_setNetAddr	courmux,sds12:xnsdrv.o~	glue	copies a network address into the connection
+xs_cpyNetAddr	courmux,sds12:xnsdrv.o~	glue	copies a network address into a packet
+xs_clean_death	courmux	match	a connection given up drops its queues and timer; `Xns::tick` and `spp` remove it from the table
+xs_client_err	courmux	glue	tells the program its connection broke; `ended_connection` logs it
+xs_cleanup	courmux,sds12:xnsdrv.o~	glue	frees the driver's variables with the last connection
+xs_close	courmux	match	a program's close drops the connection without a packet, the end (254, 255) being Courier's: `Spp::close` sends those itself
+xs_conn_id_lookup	courmux,sds12:xnsdrv.o~	glue	finds a connection by its own ID
+xs_cr_lookup	courmux,sds12:xnsdrv.o~	glue	finds a waiting open by the number the program was given
+xs_disconnect	courmux,sds12:xnsdrv.o~	differs	a program that refuses an open sends error 2; Drongo's Courier takes every open
+xs_display	courmux	glue	debug text of a connection's addresses
+replyT_ERROR_ACK	courmux,sds12:xnsdrv.o~	glue	tells the program its request failed, by xs_err_ack
+xs_err_ack	courmux,sds12:xnsdrv.o~	glue	tells the program its request failed
+xs_err_msg	courmux,sds12:xnsdrv.o~	match	sends an error packet about a packet through the router's error routine: `error::report`
+xs_err_dispatch	courmux,sds12:xnsdrv.o~	differs	counts each fault and answers some: old connection, wrong type or no listener 2, no room 3, the rest silent; Drongo answers a packet of no connection with protocol violation (6) as Services 11.2, a wrong type with 5
+xs_rcvdErrorPacket	courmux	fixed	while it opens errors 2, 3, 4, 202H, 203H and 1001H end a connection, 2 ends an open one: `end_by`, a_connection_opening_to_a_network_out_of_reach_ends_when_a_router_says_so; before, the client waited 10 s for a network out of reach; 205H and 206H (go slower) do nothing in Drongo, whose resend time is fixed
+xs_get_count_CR	courmux	glue	counts the opens that wait
+xs_get_all_contexts	courmux	glue	debug list of all connections; `summary` logs each when it ends
+xs_get_xs_mpprintf	courmux	glue	one connection's line in the debug list
+xs_get_src_dst	courmux,sds12:xnsdrv.o	glue	tells a program both ends' addresses
+xs_getstate	courmux,sds12:xnsdrv.o~	glue	a connection's state in the UNIX transport's numbers
+xs_info_req	courmux	glue	tells a program the connection's packet size
+xs_initializePrivateData	courmux	glue	clears a new connection and starts the connection IDs at the clock, as `next_id` does
+xs_initializeConnection	courmux,sds12:xnsdrv.o~	differs	a new connection's window, resend and probe times from the hops and round trip; Drongo's are fixed: WINDOW 7, `RESEND` 1 s
+xs_connectionAlreadyThere	courmux,sds12:xnsdrv.o~	match	an open from an address and ID that has a connection is not taken as another: `conns` is keyed by both
+xs_open	courmux	glue	opens a stream and loads the connection driver's variables
+xs_param_get	courmux,sds12:xnsdrv.o~	glue	reads a driver variable
+xs_param_register	courmux,sds12:xnsdrv.o~	glue	names the connection driver's variables
+xs_param_set	courmux,sds12:xnsdrv.o~	glue	sets a driver variable within its limits
+xs_cleanupTable	courmux,sds12:xnsdrv.o~	glue	frees the sixteen slots of packets
+xs_cleanupPoolTable	courmux,sds12:xnsdrv.o~	glue	frees the spare system packets
+xs_rput	courmux,sds12:xnsdrv.o~	glue	the lower read side: error packets, sequenced packets and the router's answers each to their function
+xs_rcvdT_BIND_ACK	courmux	glue	notes the socket the router gave
+xs_rcvdSppPacket	courmux	match	an open connection takes packets of its host, socket and both IDs: `receive` after `conns` found it by address and ID; a listener passes them to xs_listen
+xs_duplicatePacket	courmux,sds12:xnsdrv.o~	match	a packet that came before is dropped and acknowledged: `duplicates` and need_ack in `receive`
+xs_processSppState	courmux,sds12:xnsdrv.o~	match	the acknowledgement frees packets up to it, modulo 65536, and the allocation moves only forward: the head of `Connection::receive`
+xs_acceptablePacket	courmux	match	a system packet only updates the state and is answered when it asks; an attention goes ahead, data into the table: the branches of `receive`
+xs_insertRcvdPacketInTable	courmux	differs	sixteen slots keep packets ahead of a lost one; `receive` drops them, counts `ahead` and has them sent again, which costs time on a line that loses packets but no data
+xs_putOutOfBound	courmux,sds12:xnsdrv.o~	differs	an attention is given to the program at once and not again in its turn; `receive` gives it in its turn only, so a break comes after the data sent before it
+xs_insertAttention	courmux,sds12:xnsdrv.o~	glue	keeps an attention the program had no room for, eight at most
+xs_extractAttention	courmux,sds12:xnsdrv.o~	glue	gives the program a kept attention
+xs_rcvdAckOfND_GET	courmux	glue	the router's answer on a network's distance starts the open
+xs_delayToNet	courmux,sds12:xnsdrv.o~	glue	reads the distance from the router's text
+xs_rsrv	courmux	match	as the program reads, the allocation grows and an acknowledgement goes when half the window is used; `receive` takes each packet at once and always allows WINDOW more
+xs_sendAcknowledge	courmux,sds12:xnsdrv.o~	match	a system packet without the request for one: `packet` with SYSTEM
+xs_sendSystemPacket	courmux	glue	queues a system packet to be sent, one at a time
+xs_set_probe_interval	courmux	differs	the time to a probe is the round trip twice over, 2 s to 60 s; `idle` ends a quiet connection after its limit without a probe
+xs_set_rexmit_interval	courmux,sds12:xnsdrv.o~	glue	keeps the resend time between its limits
+xs_wput	courmux	glue	the upper write side: a program's requests each to their function
+xs_rcvdM_STOP	courmux,sds12:xnsdrv.o~	glue	the terminal's stop
+xs_rcvdM_START	courmux,sds12:xnsdrv.o~	glue	the terminal's start
+xs_errorT_DATA_REQ	courmux	glue	refuses data without a block or outside a connection
+xs_errorT_EXDATA_REQ	courmux	match	an attention carries one byte: `Out` with `attention` and one byte in gap.rs
+xs_rcvdM_IOCTL	courmux	glue	driver variables read and set
+xs_rcvdM_FLUSH	courmux	glue	drops what waits either way
+xs_wsrv	courmux	match	data goes in packets with the message's stream type, the last with end of message (`EOM`), while the allocation lasts: `queue` and `transmit`
+xs_splitPacket	courmux,sds12:xnsdrv.o~	match	cuts data longer than a packet and puts the rest back: chunks of `MAX_DATA` in `queue`
+xs_startTimer	courmux,sds12:xnsdrv.o~	glue	starts the connection's timer
+xs_setNextTimeout	courmux,sds12:xnsdrv.o~	glue	starts the timer again unless it was stopped
+xs_retransmitter	courmux,sds12:xnsdrv.o~	differs	resends what was not acknowledged in time, probes a quiet connection and gives it up after the set number of tries; `tick` resends each second without end and `idle` gives up after five minutes
+xs_flushCacheEntry	courmux,sds12:xnsdrv.o~	glue	tells the router a route failed, before a resend
+xs_recomputeRxmtInterval	courmux,sds12:xnsdrv.o~	differs	the resend time follows the round trips measured, three parts old and one new; Drongo's `RESEND` is one second, enough on an Ethernet
+xs_appendL2L3L4Header	courmux,sds12:xnsdrv.o~	glue	makes room for the Ethernet, internet and connection headers
+xs_assignSeqAndAssertSend	courmux,sds12:xnsdrv.o~	match	the next sequence number if the allocation has room, an acknowledgement asked at its half and end: `transmit`, which asks with the last packet it sends
+xs_systemPacket	courmux,sds12:xnsdrv.o~	match	a system packet has the next number and does not use it up: `packet(SYSTEM, 0, next_out)`
+xs_sendPacket	courmux	match	each packet carries what was received (next expected) and the allocation: `Connection::packet`
+xs_extractRxmt	courmux,sds12:xnsdrv.o~	glue	takes the oldest packet out of the resend slots
+xs_insertRxmtOrConsume	courmux,sds12:xnsdrv.o~	match	a packet stays for resending until acknowledged: `Pending`; only here is its round trip measured then
+xs_sendSequencedPacket	courmux	match	type 5 to the other end with both connection IDs: `Connection::packet` through `idp::build`
+xs_cleanupFIFO	courmux	glue	frees the opens that wait
+xs_initPoolTable	courmux,sds12:xnsdrv.o~	glue	makes five spare system packets
+xs_getInternalMsg	courmux	glue	takes a spare system packet
+xs_freeInternalMsg	courmux	glue	gives a spare system packet back
+xs_makeupT_EXDATA_IND	courmux,sds12:xnsdrv.o~	glue	wraps an attention byte for the program
+xs_rcvdT_CONN_REQ	courmux,sds12:xnsdrv.o~	match	a program's open needs a host that is not multicast and a socket, and gets a new ID: `Spp::connect`
+xs_rcvdDelayToNet	courmux	match	the open is a system packet asking for an acknowledgement, number 0, sent once the way is known: `system(true)` in `connect`
+xs_putDelayToNetRequest	courmux,sds12:xnsdrv.o~	glue	asks the router for a network's distance
+xs_getUniqueConnID	courmux,sds12:xnsdrv.o~	match	an ID that is not 0 nor another connection's: `next_id` is odd, so never 0, and peers tell connections apart by theirs too
+xs_rcvdT_CONN_RES	courmux	match	a program accepts an open: the connection gets its own ID and the first packet is run through it: `Connection::open`, then `receive`
+xs_establish	courmux	match	the answer to an open must be number 0 with our ID and one of its own, and brings the first allocation: `take` in the client, `established` in the server
+xs_listen	courmux	differs	an open is a system packet, number 0, with an ID of its own and none of ours, not to or from a multicast host, and one seen before is dropped; `spp::opens` lets data open too, as some old clients do, and answers other packets with protocol violation
+xs_approveConnection	courmux,sds12:xnsdrv.o~	differs	beyond the program's number of waiting opens error 3 goes back; Drongo has no such number
+xs_crAlreadyRcvd	courmux,sds12:xnsdrv.o~	match	an open repeated while it waits is not taken twice: the same key in `conns`
+xs_negotiate	courmux	differs	two SDS hosts settle packet size, window and times in the open's system packets, marked by bits 4 and 8; Drongo never sets them, and an answer without them opens the connection as usual
+xs_negCheckParamPacket	courmux,sds12:xnsdrv.o~	differs	whether an open's answer carries settings and fits the connection; Drongo leaves settings unread
+xs_negCollectParams	courmux,sds12:xnsdrv.o~	differs	the eight settings offered, the packet size smaller across routers; Drongo offers none
+xs_negCheckParams	courmux	differs	the other end's settings, defaults for those missing, refused outside their limits; Drongo takes none
+xs_negGetDefaultValue	courmux,sds12:xnsdrv.o~	glue	a setting's default
+xs_negCheckParamRange	courmux,sds12:xnsdrv.o~	glue	whether a setting is within its limits
+xs_negApplyParams	courmux	differs	packet size, window, resend times and probes as settled; Drongo keeps its own
+xs_negSystemPacket	courmux	differs	a system packet with bit 4 or 8 and the settings; Drongo's system packets carry no data
+xs_negSetParamsToPacket	courmux	glue	writes the eight settings as number and value
 _init@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
 _fini@pexti	pexti,pextim_xpe,spcp_tcp,nulls	todo	
 _info@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	

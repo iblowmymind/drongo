@@ -34,8 +34,13 @@ pub const SOCKET: u16 = 3;
 /// Error numbers (XSIS 028112, 5.2; Pilot's RouterImpl.2 classifies these
 /// and 1000B-1006B en route).
 pub const NO_SOCKET: u16 = 2;
+pub const RESOURCE_LIMITS: u16 = 3;
+pub const LISTENER_REJECT: u16 = 4;
 pub const INVALID_PACKET_TYPE: u16 = 5;
 pub const PROTOCOL_VIOLATION: u16 = 6;
+/// The numbers a router on the way sends.
+pub const DESTINATION_UNREACHABLE: u16 = 0o1002;
+pub const HOP_COUNT_EXCEEDED: u16 = 0o1003;
 
 /// How much of the offending packet goes back: 576 less the error
 /// packet's header and its two words.

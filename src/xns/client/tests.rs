@@ -77,6 +77,17 @@ fn a_no_socket_error_ends_a_connection_and_an_exchange_at_once() {
 }
 
 #[test]
+fn a_connection_opening_to_a_network_out_of_reach_ends_when_a_router_says_so() {
+    for number in [error::DESTINATION_UNREACHABLE, error::HOP_COUNT_EXCEEDED, error::RESOURCE_LIMITS] {
+        assert_eq!(end_by(number, true), Some(Error::NoAnswer), "{number:o}");
+        // The way there may come back for one that is open.
+        assert_eq!(end_by(number, false), None, "{number:o}");
+    }
+    assert_eq!(end_by(error::NO_SOCKET, false), Some(Error::Lost));
+    assert_eq!(end_by(error::PROTOCOL_VIOLATION, true), None);
+}
+
+#[test]
 fn a_detached_endpoint_refuses_to_connect() {
     let ep = Endpoint::new();
     assert_eq!(Spp::connect(&ep, courier_at([0, 0, 0, 1], [1; 6])).err(), Some(Error::Detached));

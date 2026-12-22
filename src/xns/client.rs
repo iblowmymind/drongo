@@ -334,6 +334,29 @@ fn about(data: &[u8], socket: u16) -> Option<&[u8]> {
     (orig.get(28..30)? == socket.to_be_bytes()).then_some(orig)
 }
 
+/// How an error packet ends a connection, None if it goes on: noSocket ends
+/// one whenever it comes. While it opens so do a listener without room, one
+/// that refuses, and a router that cannot bring the packet there (SDS 14
+/// `xs_rcvdErrorPacket`, which also takes 1001H; Services 11.2 Pilot
+/// NetworkStreamImpl.38 takes 10001 and waits the unreachable ones out).
+fn end_by(number: u16, opening: bool) -> Option<Error> {
+    match number {
+        error::NO_SOCKET if !opening => Some(Error::Lost),
+        error::NO_SOCKET
+        | error::RESOURCE_LIMITS
+        | error::LISTENER_REJECT
+        | error::DESTINATION_UNREACHABLE
+        | error::HOP_COUNT_EXCEEDED
+        | 0x1001
+        | 10001
+            if opening =>
+        {
+            Some(Error::NoAnswer)
+        }
+        _ => None,
+    }
+}
+
 /// What came from the other end, in order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Data {
@@ -465,24 +488,18 @@ impl Spp {
         self.system(false)
     }
 
-    /// An Error Protocol packet about one of this connection's packets, as
-    /// Services 11.2 Pilot's NetworkStreamImpl.38 takes one: noSocket
-    /// ends the connection whenever it comes; resource limits, listener
-    /// reject and 10001 end it while it opens; others are ignored.
+    /// An Error Protocol packet about one of this connection's packets.
     fn refused(&mut self, data: &[u8]) -> Result<()> {
         let Some(orig) = about(data, self.local.socket) else { return Ok(()) };
         if orig.get(32..34) != Some(&self.mine.to_be_bytes()[..]) {
             return Ok(());
         }
-        let opening = self.theirs == 0;
-        match u16::from_be_bytes([data[0], data[1]]) {
-            error::NO_SOCKET if opening => Err(Error::NoAnswer),
-            error::NO_SOCKET => {
+        match end_by(u16::from_be_bytes([data[0], data[1]]), self.theirs == 0) {
+            Some(e) => {
                 self.closed = true;
-                Err(Error::Lost)
+                Err(e)
             }
-            3 | 4 | 10001 if opening => Err(Error::NoAnswer),
-            _ => Ok(()),
+            None => Ok(()),
         }
     }
 

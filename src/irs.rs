@@ -9,10 +9,11 @@
 //! greeting naming each end's router and network.  Routes are learned
 //! with the Routing Information Protocol, sent over each circuit every
 //! 30 seconds (and on the Ethernet, so workstations learn them too);
-//! a route not heard of for 90 seconds, or whose circuit goes down, is
+//! a route not heard of for three minutes, or whose circuit goes down, is
 //! dropped.
 
 use crate::prefix::{Db, Error};
+use crate::xns::error;
 use crate::xns::idp::{self, Here};
 use crate::xns::rip;
 use rusqlite::{params, OptionalExtension};
@@ -25,10 +26,6 @@ use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::{Duration, Instant};
 
 pub type Result<T> = std::result::Result<T, Error>;
-
-/// Error Protocol numbers a router sends (XSIS 028112, 1002B and 1003B).
-const DESTINATION_UNREACHABLE: u16 = 0o1002;
-const HOP_COUNT_EXCEEDED: u16 = 0o1003;
 
 /// Circuit types, as Add Circuit offers them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -631,7 +628,7 @@ impl Router {
         let hops = idp[4] & 0x0f;
         if hops >= 15 {
             if !from_here {
-                self.report(idp, here, HOP_COUNT_EXCEEDED);
+                self.report(idp, here, error::HOP_COUNT_EXCEEDED);
             }
             return true;
         }
@@ -639,7 +636,7 @@ impl Router {
             if from_here {
                 return false;
             }
-            self.report(idp, here, DESTINATION_UNREACHABLE);
+            self.report(idp, here, error::DESTINATION_UNREACHABLE);
             return true;
         };
         let out = one_hop_on(idp);
@@ -653,7 +650,7 @@ impl Router {
     /// An Error Protocol packet about `idp` back to its source: onto the
     /// local network, or on toward the source's.
     fn report(&self, idp: &[u8], here: Here, code: u16) {
-        let Some(e) = crate::xns::error::report(idp, here, code, 0) else { return };
+        let Some(e) = error::report(idp, here, code, 0) else { return };
         let Some(p) = idp::Packet::parse(&e) else { return };
         if p.dst.net == here.net {
             let d = lock(&self.deliver).clone();
