@@ -2,7 +2,7 @@
 //! error page after it, on the printer it has, kept as a PDF.
 
 use super::*;
-use crate::print::interpress::{self, font::FontLibrary, raster::Raster, Asked, BreakPage, Environment, Medium, Printed, Request, Warning};
+use crate::print::interpress::{self, font::FontLibrary, raster::Raster, BreakPage, Environment, Medium, Printed, Request, Warning};
 use crate::print::laser4045::{self, Laser4045};
 use crate::print::pages::{self, Sheet};
 use crate::print::{pdf, Page, MAX_JOB_PAGES};
@@ -69,17 +69,28 @@ impl<'a> Imaging<'a> {
     }
 
     /// The break page: the design chosen for it, or Drongo's own if there
-    /// is none or it does not come out.
+    /// is none or it does not come out, which the server log then says as
+    /// SDS 14's (`StatusHandlerMsgUtilityImpl`).
     fn break_page(&self, sheet: &Sheet, paper: Paper) -> Vec<Page> {
-        let s = &self.printer.settings;
-        let values = |asked: Asked, name: &str| pages::value(sheet, paper, asked, name);
-        let designed = s.banner_master.as_ref().and_then(|name| {
-            let master = self.spooler.data_file(&self.printer.name, Folder::BreakPages, name).or_else(|| self.spooler.fetched(self.remote.as_ref()?, Folder::BreakPages, name))?;
-            let mut pages = self.image(&master, paper, &values)?;
-            pages.truncate(1);
-            (!pages.is_empty()).then_some(pages)
-        });
-        designed.unwrap_or_else(|| self.own(&pages::break_page(sheet, paper), paper))
+        let own = || self.own(&pages::break_page(sheet, paper), paper);
+        let Some(name) = &self.printer.settings.banner_master else { return own() };
+        let note = |why| {
+            if sheet.copy == 1 {
+                self.spooler.note(why);
+            }
+        };
+        let file = self.spooler.data_file(&self.printer.name, Folder::BreakPages, name);
+        let Some(master) = file.or_else(|| self.spooler.fetched(self.remote.as_ref()?, Folder::BreakPages, name)) else {
+            note("**Cannot find Break Page file.");
+            return own();
+        };
+        let mut pages = self.image(&master, paper, &|asked, name| pages::value(sheet, paper, asked, name)).unwrap_or_default();
+        if pages.is_empty() {
+            note("**The Break Page file does not contain valid Interpress instructions.");
+            return own();
+        }
+        pages.truncate(1);
+        pages
     }
 
     /// The pages of a master Drongo made itself.

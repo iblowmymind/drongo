@@ -262,14 +262,20 @@ fn a_banner_page_is_dated_by_the_server_s_clock() {
     assert!((27..=29).contains(&(host.year - s.local(crate::store::now_unix()).year)));
 }
 
+/// What the server log gets from now on.
+fn heard(s: &Spooler) -> Arc<Mutex<Vec<String>>> {
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let to = said.clone();
+    *s.log.lock().unwrap() = Some(Box::new(move |l: &str| to.lock().unwrap().push(l.to_string())));
+    said
+}
+
 /// SDS 14 tells every Executive when a printer stops, starts or prints a
 /// test pattern (`StatusHandlerMsgUtilityImpl.GetSvcStatusMessage`).
 #[test]
 fn a_printer_that_stops_starts_or_prints_a_test_pattern_is_told_in_the_log() {
     let s = spooler("told");
-    let said = Arc::new(Mutex::new(Vec::new()));
-    let to = said.clone();
-    *s.log.lock().unwrap() = Some(Box::new(move |l: &str| to.lock().unwrap().push(l.to_string())));
+    let said = heard(&s);
     s.add_printer("Dover:D:O").unwrap();
     s.set_printing("Dover:D:O", &Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
     s.set_printing("Dover:D:O", &Switch::Started).unwrap();
@@ -422,6 +428,17 @@ fn a_break_page_of_the_break_pages_folder_is_printed_in_place_of_drongo_s_own() 
     s.add_data_file(P, Folder::BreakPages, "ours", &page_of(|m| m)).unwrap();
     assert_eq!(s.data_files(P, Folder::BreakPages).len(), 1, "the same name in another case is the same file");
     assert_ne!(designed, printed(&s, &square(), 1, &Options::default()).1);
+}
+
+#[test]
+fn a_break_page_design_that_is_missing_or_no_master_is_told_in_the_log_and_drongo_s_own_printed() {
+    let s = set("nodesign", |x| (x.banner, x.banner_master) = (Banner::EveryCopy, Some("Ours".into())));
+    let said = heard(&s);
+    let (_, missing) = printed(&s, &square(), 2, &Options::default());
+    std::fs::write(s.folder_dir(P, Folder::BreakPages).join("Ours.ip"), b"nothing").unwrap();
+    let (_, broken) = printed(&s, &square(), 2, &Options::default());
+    assert_eq!((sheets(&missing).len(), sheets(&broken).len()), (4, 4));
+    assert_eq!(*said.lock().unwrap(), ["**Cannot find Break Page file.", "**The Break Page file does not contain valid Interpress instructions."]);
 }
 
 #[test]

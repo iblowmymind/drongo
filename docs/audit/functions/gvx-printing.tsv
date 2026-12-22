@@ -423,591 +423,591 @@ PrintQueueImpl.GetQinfo	core	match	the size and the three counts: `pending` in t
 PrintQueueImpl.MakeInactive	core	match	the same for another module: `cancel`
 PrintQueueImpl.Destroy	core	glue	empty
 PrintQueueImpl.IDFromFakeID	core	glue	how the queue is kept in mapped NS files whose names, real numbers, give the order; Drongo keeps it in config.db
-LPUIApplicationFolderImpl.LPUIApplicationFolderImpl	Local_Printing	todo	
-LPUIApplicationFolderImpl.InternalName	Local_Printing	todo	
-StatusQueueImpl.StatusQueueImpl	Local_Printing	todo	
-StatusQueueImpl.RegisterStatusProcessor	Local_Printing	todo	
-StatusQueueImpl.CopyStatus	Local_Printing	todo	
-StatusQueueImpl.DestroyStatus	Local_Printing	todo	
-StatusQueueImpl.Init	Local_Printing	todo	
-StatusQueueImpl.HandleJobStatus	Local_Printing	todo	
-StatusQueueImpl.HandleServiceStatus	Local_Printing	todo	
-StatusQueueImpl.Enqueue	Local_Printing	todo	
-StatusQueueImpl.PushStatus	Local_Printing	todo	
-StatusQueueImpl.WaitSpaceAvailable	Local_Printing	todo	
-StatusQueueImpl.AdvanceWriter	Local_Printing	todo	
-StatusQueueImpl.PreIncrementCheck	Local_Printing	todo	
-StatusQueueImpl.IncrementUnreadItems	Local_Printing	todo	
-StatusQueueImpl.ConsumeStatus	Local_Printing	todo	
-StatusQueueImpl.ProcessStatus	Local_Printing	todo	
-StatusQueueImpl.GetItemFromQueue	Local_Printing	todo	
-StatusQueueImpl.WaitItemAvailable	Local_Printing	todo	
-StatusQueueImpl.AdvanceReader	Local_Printing	todo	
-StatusQueueImpl.DecrementUnreadItems	Local_Printing	todo	
-StatusQueueImpl.BackDoorEnqueue	Local_Printing	todo	
-StatusQueueImpl.Enable	Local_Printing	todo	
-StatusQueueImpl.Disable	Local_Printing	todo	
-StatusHandlerMessagesFileImpl.StatusHandlerMessagesFileImpl	Local_Printing	todo	
-StatusHandlerMessagesFileImpl.GetHandle	Local_Printing	todo	
-StatusHandlerMessagesFileImpl.Init	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.StatusHandlerMsgUtilityImpl	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.GetSvcStatusMessage	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.GetJobStatusMessage	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.ComposeWithDoc	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.ComposeMsg	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.ComposeWithSvc	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.GetDocNameFromID	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.Init	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.PutATOMString	Local_Printing	todo	
-StatusHandlerMsgUtilityImpl.UnRegisteredStatus	Local_Printing	todo	
-LocalStatusWindowImpl.LocalStatusWindowImpl	Local_Printing	todo	
-LocalStatusWindowImpl.Post	Local_Printing	todo	
-LocalStatusWindowImpl.Register	Local_Printing	todo	
-LocalStatusWindowImpl.MakeDoc	Local_Printing	todo	
-LocalStatusWindowImpl.ClearLog	Local_Printing	todo	
-LocalStatusWindowImpl.RegisterMsgProc	Local_Printing	todo	
-LocalStatusWindowImpl.UnRegisterMsgProc	Local_Printing	todo	
-LocalStatusWindowImpl.AppendMessage	Local_Printing	todo	
-LocalStatusWindowImpl.SaveMessage	Local_Printing	todo	
-LocalStatusWindowImpl.InternalAppendMessage	Local_Printing	todo	
-LocalStatusWindowImpl.AddCRAndBlanks	Local_Printing	todo	
-LocalStatusWindowImpl.ProcessStatus	Local_Printing	todo	
-LocalStatusWindowImpl.DisplaySvcStatusProc	Local_Printing	todo	
-LocalStatusWindowImpl.DisplayJobStatusProc	Local_Printing	todo	
-LocalStatusWindowImpl.DisplayMsg	Local_Printing	todo	
-LocalStatusWindowImpl.DecreaseMsg	Local_Printing	todo	
-LocalStatusWindowImpl.Logon	Local_Printing	todo	
-LocalStatusWindowImpl.Logoff	Local_Printing	todo	
-LocalStatusWindowImpl.Init	Local_Printing	todo	
-BGPMessagesFileImpl.BGPMessagesFileImpl	Local_Printing	todo	
-BGPMessagesFileImpl.GetHandle	Local_Printing	todo	
-BGPMessagesFileImpl.Init	Local_Printing	todo	
-BackgroundPrintingImpl.BackgroundPrintingImpl	Local_Printing	todo	
-BackgroundPrintingImpl.XM	Local_Printing	todo	
-BackgroundPrintingImpl.All	Local_Printing	todo	
-BackgroundPrintingImpl.CancellAllPending	Local_Printing	todo	
-BackgroundPrintingImpl.ListProc	Local_Printing	todo	
-BackgroundPrintingImpl.CancelCurrentJob	Local_Printing	todo	
-BackgroundPrintingImpl.CancelAll	Local_Printing	todo	
-BackgroundPrintingImpl.CountActiveJobs	Local_Printing	todo	
-BackgroundPrintingImpl.ListProc#2	Local_Printing	todo	
-BackgroundPrintingImpl.FindJob	Local_Printing	todo	
-BackgroundPrintingImpl.ListProc#3	Local_Printing	todo	
-BackgroundPrintingImpl.GetCurrentJobID	Local_Printing	todo	
-BackgroundPrintingImpl.ListProc#4	Local_Printing	todo	
-BackgroundPrintingImpl.RegisterBGP	Local_Printing	todo	
-BackgroundPrintingImpl.BackgroundProc	Local_Printing	todo	
-BackgroundPrintingImpl.AbortProc	Local_Printing	todo	
-BackgroundPrintingImpl.ReleaseBGP	Local_Printing	todo	
-BackgroundPrintingImpl.WaitForSpooling	Local_Printing	todo	
-BackgroundPrintingImpl.WaitForInProgress	Local_Printing	todo	
-BackgroundPrintingImpl.ActiveJobWatcher	Local_Printing	todo	
-BackgroundPrintingImpl.DeactiveJobWatcher	Local_Printing	todo	
-BackgroundPrintingImpl.SetLogoffProp	Local_Printing	todo	
-BackgroundPrintingImpl.StartAgain	Local_Printing	todo	
-BackgroundPrintingImpl.StopService	Local_Printing	todo	
-BackgroundPrintingImpl.Started	Local_Printing	todo	
-BackgroundPrintingImpl.AttemptingIdle	Local_Printing	todo	
-BackgroundPrintingImpl.AttemptingSuspend	Local_Printing	todo	
-BackgroundPrintingImpl.AttemptingTerminate	Local_Printing	todo	
-BackgroundPrintingImpl.AttemptingLogoff	Local_Printing	todo	
-BackgroundPrintingImpl.CanLogoff	Local_Printing	todo	
-BackgroundPrintingImpl.PreLogoff	Local_Printing	todo	
-BackgroundPrintingImpl.Resume	Local_Printing	todo	
-BackgroundPrintingImpl.Logon	Local_Printing	todo	
-BackgroundPrintingImpl.ReStart	Local_Printing	todo	
-BackgroundPrintingImpl.GetServiceID	Local_Printing	todo	
-BackgroundPrintingImpl.StartBGP	Local_Printing	todo	
-BackgroundPrintingImpl.SvcStatusProc	Local_Printing	todo	
-BackgroundPrintingImpl.Init	Local_Printing	todo	
-SAMsgFileImpl.SAMsgFileImpl	Local_Printing	todo	
-SAMsgFileImpl.GetMessageHandle	Local_Printing	todo	
-SAMsgFileImpl.InitMsgs	Local_Printing	todo	
-LPSystemAdminAImpl.LPSystemAdminAImpl	Local_Printing	todo	
-LPSystemAdminAImpl.GetFormSWInfo	Local_Printing	todo	
-LPSystemAdminAImpl.GetPartialFormSW	Local_Printing	todo	
-LPSystemAdminAImpl.MakeSystemParmsItems	Local_Printing	todo	
-LPSystemAdminAImpl.FindSW	Local_Printing	todo	
-LPSystemAdminAImpl.LPSAMenuProc	Local_Printing	todo	
-LPSystemAdminAImpl.SystemParmsLayout	Local_Printing	todo	
-LPSystemAdminAImpl.LocalProcessMenuItems	Local_Printing	todo	
-LPSystemAdminAImpl.ClosingSheet	Local_Printing	todo	
-LPSystemAdminAImpl.NullHints	Local_Printing	todo	
-LPSystemAdminAImpl.Length	Local_Printing	todo	
-LPSystemAdminAImpl.FreeTextHints	Local_Printing	todo	
-LPSystemAdminAImpl.PFDirChoiceChangeProc	Local_Printing	todo	
-LPSystemAdminAImpl.GetDefaultFontInfo	Local_Printing	todo	
-LPSystemAdminAImpl.ResolveCurrentChoice	Local_Printing	todo	
-LPSystemAdminAImpl.GetBreakPageEnabledInfo	Local_Printing	todo	
-LPSystemAdminAImpl.GetErrorPageEnabledInfo	Local_Printing	todo	
-LPSystemAdminAImpl.GetPlexChoices	Local_Printing	todo	
-LPSystemAdminAImpl.GetWhichPFDirChoices	Local_Printing	todo	
-LPSystemAdminAImpl.GetRemoteDirectoryInfo	Local_Printing	todo	
-LPSystemAdminAImpl.GetManualFeedInfo	Local_Printing	todo	
-LPSystemAdminAImpl.GetResolutionInfo	Local_Printing	todo	
-LPSystemAdminAImpl.GetCurrentChoice	Local_Printing	todo	
-LPSystemAdminAImpl.ChoiceRecordForProp	Local_Printing	todo	
-LPSystemAdminAImpl.GetFirstChoice	Local_Printing	todo	
-LPSystemAdminAImpl.ValidatePair	Local_Printing	todo	
-LPSystemAdminAImpl.PostLPSAMsg	Local_Printing	todo	
-LPSystemAdminAImpl.GetCurrentValueAtom	Local_Printing	todo	
-LPSystemAdminAImpl.IndexFromAtom	Local_Printing	todo	
-LPSystemAdminAImpl.ValueAsString	Local_Printing	todo	
-LPSystemAdminAImpl.AllocateForChoiceRecord	Local_Printing	todo	
-LPSystemAdminAImpl.ComposeTextChoices	Local_Printing	todo	
-LPSystemAdminAImpl.GetChoiceFromXStr	Local_Printing	todo	
-LPSystemAdminAImpl.PostMessage	Local_Printing	todo	
-LPSystemAdminAImpl.PostMessageFromKey	Local_Printing	todo	
-LPSystemAdminAImpl.PostChoiceChanged	Local_Printing	todo	
-LPSystemAdminAImpl.IndexFromString	Local_Printing	todo	
-LPSystemAdminAImpl.GetRemoteDirVisibility	Local_Printing	todo	
-LPSystemAdminAImpl.GetServiceID	Local_Printing	todo	
-LPSystemAdminAImpl.GetSparcPrinterProperties	Local_Printing	todo	
-LPSystemAdminAImpl.CreateSupportedResolutionChoices	Local_Printing	todo	
-LPSystemAdminAImpl.InitSystemAdmin	Local_Printing	todo	
-LPSystemAdminAImpl.RegisterZone	Local_Printing	todo	
-LPSystemAdminBImpl.LPSystemAdminBImpl	Local_Printing	todo	
-LPSystemAdminBImpl.XM	Local_Printing	todo	
-LPSystemAdminBImpl.GetFormSWInfo	Local_Printing	todo	
-LPSystemAdminBImpl.GetPartialFormSW	Local_Printing	todo	
-LPSystemAdminBImpl.MakePrinterMediaItems	Local_Printing	todo	
-LPSystemAdminBImpl.FindSW	Local_Printing	todo	
-LPSystemAdminBImpl.GetAndMassageDisplayUnits	Local_Printing	todo	
-LPSystemAdminBImpl.CurrentMediaHints	Local_Printing	todo	
-LPSystemAdminBImpl.FreeHints	Local_Printing	todo	
-LPSystemAdminBImpl.LayoutPrinterMediaItems	Local_Printing	todo	
-LPSystemAdminBImpl.ResetPrinterMediaValues	Local_Printing	todo	
-LPSystemAdminBImpl.ResolveValue	Local_Printing	todo	
-LPSystemAdminBImpl.MassagedNameIfAvailable	Local_Printing	todo	
-LPSystemAdminBImpl.PostChoiceChanged	Local_Printing	todo	
-LPSystemAdminBImpl.GetMediumDescription	Local_Printing	todo	
-LPSystemAdminBImpl.GetMediumInfo	Local_Printing	todo	
-LPSystemAdminBImpl.GetMassagedMediumName	Local_Printing	todo	
-LPSystemAdminBImpl.GetMediumName	Local_Printing	todo	
-LPSystemAdminBImpl.GetMedium	Local_Printing	todo	
-LPSystemAdminBImpl.GetDimensionInfo	Local_Printing	todo	
-LPSystemAdminBImpl.GetUnitsChoices	Local_Printing	todo	
-LPSystemAdminBImpl.GetMediumChoices	Local_Printing	todo	
-LPSystemAdminBImpl.GetMediumChoicesVector	Local_Printing	todo	
-LPSystemAdminBImpl.GetCurrentMediumChoice	Local_Printing	todo	
-LPSystemAdminBImpl.GetUpdatedMediumChoice	Local_Printing	todo	
-LPSystemAdminBImpl.GetCurrentUnits	Local_Printing	todo	
-LPSystemAdminBImpl.AllocateForMediaHints	Local_Printing	todo	
-LPSystemAdminBImpl.AllocateItemArray	Local_Printing	todo	
-LPSystemAdminBImpl.SaveMediumNameForHints	Local_Printing	todo	
-LPSystemAdminBImpl.ComposeTrayTitle	Local_Printing	todo	
-LPSystemAdminBImpl.UnitsFromAtom	Local_Printing	todo	
-LPSystemAdminBImpl.ComposeDimString	Local_Printing	todo	
-LPSystemAdminBImpl.ProcessUserProfileDisplayUnit	Local_Printing	todo	
-LPSystemAdminBImpl.DesiredPrecision	Local_Printing	todo	
-LPSystemAdminBImpl.ComposePropAtom	Local_Printing	todo	
-LPSystemAdminBImpl.XStringFromPair	Local_Printing	todo	
-LPSystemAdminBImpl.KeyToProp	Local_Printing	todo	
-LPSystemAdminBImpl.GetMaxTextWidthD	Local_Printing	todo	
-LPSystemAdminBImpl.RegisterZone	Local_Printing	todo	
-LPSAStartupImpl.LPSAStartupImpl	Local_Printing	todo	
-LPSASystemValuesImpl.LPSASystemValuesImpl	Local_Printing	todo	
-LPSASystemValuesImpl.GetCurrentSystemValues	Local_Printing	todo	
-LPSASystemValuesImpl.PruneByBuildingNew	Local_Printing	todo	
-LPSASystemValuesImpl.GetDesiredPropsVec	Local_Printing	todo	
-LPSASystemValuesImpl.CreateDefaultsVec	Local_Printing	todo	
-LPSASystemValuesImpl.Init	Local_Printing	todo	
-LPSATakeDownImpl.LPSATakeDownImpl	Local_Printing	todo	
-LPSATakeDownImpl.ProcessMenuItems	Local_Printing	todo	
-LPSATakeDownImpl.DoCloseShellStuff	Local_Printing	todo	
-LPSATakeDownImpl.SetWindowItemValues	Local_Printing	todo	
-LPSATakeDownImpl.ValidWindow	Local_Printing	todo	
-LPSATakeDownImpl.NewValuesValid	Local_Printing	todo	
-LPSATakeDownImpl.GetChangedSysParmValues	Local_Printing	todo	
-LPSATakeDownImpl.GetLegitPropName	Local_Printing	todo	
-LPSATakeDownImpl.GetChangedPrinterMediaValues	Local_Printing	todo	
-LPSATakeDownImpl.FindMedDesc	Local_Printing	todo	
-LPSATakeDownImpl.ValidTextChoice	Local_Printing	todo	
-LPSATakeDownImpl.CurrentMediaHints	Local_Printing	todo	
-LPSATakeDownImpl.ChangedPropOK	Local_Printing	todo	
-LPSATakeDownImpl.ChoiceRecordForProp	Local_Printing	todo	
-LPSATakeDownImpl.DirectorySyntaxValid	Local_Printing	todo	
-LPSATakeDownImpl.ExpandDirPath	Local_Printing	todo	
-LPSATakeDownImpl.ComposeValidationMsg	Local_Printing	todo	
-LPSATakeDownImpl.ProcessMediaItems	Local_Printing	todo	
-LPSATakeDownImpl.DynamicChoiceProp	Local_Printing	todo	
-LPSATakeDownImpl.ComposeMessage	Local_Printing	todo	
-LPSATakeDownImpl.ComposeTrayTitle	Local_Printing	todo	
-LPSATakeDownImpl.NonNull	Local_Printing	todo	
-LPSATakeDownImpl.ExtractNewValue	Local_Printing	todo	
-LPSATakeDownImpl.ValidMediumName	Local_Printing	todo	
-LPSATakeDownImpl.ProcessUnitsItems	Local_Printing	todo	
-LPSATakeDownImpl.GetValidTextValue	Local_Printing	todo	
-LPSATakeDownImpl.GetValidTextChoiceValue	Local_Printing	todo	
-LPSATakeDownImpl.ValidText	Local_Printing	todo	
-LPSATakeDownImpl.GetValidChoiceAsAtom	Local_Printing	todo	
-LPSATakeDownImpl.GetValidChoiceAsProp	Local_Printing	todo	
-LPSATakeDownImpl.GetChoiceAsString	Local_Printing	todo	
-LPSATakeDownImpl.GetValidBooleanValue	Local_Printing	todo	
-LPSATakeDownImpl.MakePair	Local_Printing	todo	
-LPSATakeDownImpl.PostBadValueMessage	Local_Printing	todo	
-LPSATakeDownImpl.RegisterZones	Local_Printing	todo	
-LPSAChoicesImpl.LPSAChoicesImpl	Local_Printing	todo	
-LPSAChoicesImpl.RegisterNotifyProcs	Local_Printing	todo	
-LPSAChoicesImpl.WatchDirs	Local_Printing	todo	
-LPSAChoicesImpl.StartUpDirReader	Local_Printing	todo	
-LPSAChoicesImpl.ReadFontDir	Local_Printing	todo	
-LPSAChoicesImpl.MakeSequenceOfFilenames	Local_Printing	todo	
-LPSAChoicesImpl.attrProc	Local_Printing	todo	
-LPSAChoicesImpl.ReduceFilenamesToFamilies	Local_Printing	todo	
-LPSAChoicesImpl.RecordStartOfEdit	Local_Printing	todo	
-LPSAChoicesImpl.SetWriteInProgress	Local_Printing	todo	
-LPSAChoicesImpl.ClearWriteInProgress	Local_Printing	todo	
-LPSAChoicesImpl.WriteDirFlagEntry	Local_Printing	todo	
-LPSAChoicesImpl.QueryWriteInProgress	Local_Printing	todo	
-LPSAChoicesImpl.QueryWriteInProgressEntry	Local_Printing	todo	
-LPSAChoicesImpl.BuildFontFamilyList	Local_Printing	todo	
-LPSAChoicesImpl.CountSections	Local_Printing	todo	
-LPSAChoicesImpl.CountFamilies	Local_Printing	todo	
-LPSAChoicesImpl.FillArray	Local_Printing	todo	
-LPSAChoicesImpl.GetFamilyName	Local_Printing	todo	
-LPSAChoicesImpl.GetBaseSetPattern	Local_Printing	todo	
-LPSAChoicesImpl.Match	Local_Printing	todo	
-LPSAChoicesImpl.GetFontOptionsFile	Local_Printing	todo	
-LPSAChoicesImpl.xstringCallBack	Local_Printing	todo	
-LPSAChoicesImpl.GetServiceID	Local_Printing	todo	
-LPSAChoicesImpl.RegisterZones	Local_Printing	todo	
-LPSASetValuesImpl.LPSASetValuesImpl	Local_Printing	todo	
-LPSASetValuesImpl.SetSysParmValues	Local_Printing	todo	
-LPSASetValuesImpl.SetPrinterMediaValues	Local_Printing	todo	
-LPSASetValuesImpl.SetValue	Local_Printing	todo	
-LPSASetValuesImpl.SetMediaItems	Local_Printing	todo	
-LPSASetValuesImpl.ChoiceRecordForProp	Local_Printing	todo	
-LPSASetValuesImpl.ChoiceIndexFromValueAtom	Local_Printing	todo	
-LPSASetValuesImpl.ChoiceIndexFromXString	Local_Printing	todo	
-LPSASetValuesImpl.PostChoiceChanged	Local_Printing	todo	
-LPSASetValuesImpl.RegisterZones	Local_Printing	todo	
-SAWindowImpl.SAWindowImpl	Local_Printing	todo	
-SAWindowImpl.Init	Local_Printing	todo	
-SAWindowImpl.Acquire	Local_Printing	todo	
-SAWindowImpl.Release	Local_Printing	todo	
-SAWindowImpl.Busy	Local_Printing	todo	
-SAWindowImpl.RegisterWithBackEnd	Local_Printing	todo	
-SAWindowImpl.RegisterAttnMenuItem	Local_Printing	todo	
-SAWindowImpl.AdjustMenuItem	Local_Printing	todo	
-SAWindowImpl.InvokeSAWindow	Local_Printing	todo	
-SAWindowImpl.AcquireAndOpen	Local_Printing	todo	
-SAWindowImpl.OpenSAWindow	Local_Printing	todo	
-SAWindowImpl.WhenWindowCloses	Local_Printing	todo	
-SAWindowImpl.enumSWs	Local_Printing	todo	
-SAWindowImpl.StatusWindowCalling	Local_Printing	todo	
-SAWindowImpl.GetPrintableServiceName	Local_Printing	todo	
-SAWindowImpl.GetName	Local_Printing	todo	
-SAWindowImpl.OpenServiceProfile	Local_Printing	todo	
-SAWindowImpl.MakeLinkWindowItems	Local_Printing	todo	
-SAWindowImpl.LinkChangeProc	Local_Printing	todo	
-SAWindowImpl.LayoutLinkItems	Local_Printing	todo	
-SAWindowImpl.ProcessMenuItems	Local_Printing	todo	
-SAWindowImpl.AddRedisplayItem	Local_Printing	todo	
-SAWindowImpl.Redisplay	Local_Printing	todo	
-SAWindowImpl.RedisplayPrivate	Local_Printing	todo	
-SAWindowImpl.GetCurrentServiceID	Local_Printing	todo	
-SAWindowImpl.RegisterZones	Local_Printing	todo	
-CommandSWImpl.CommandSWImpl	Local_Printing	todo	
-CommandSWImpl.FindSW	Local_Printing	todo	
-CommandSWImpl.PostMsg	Local_Printing	todo	
-CommandSWImpl.MakeCommandSWItems	Local_Printing	todo	
-CommandSWImpl.LayoutCommandSW	Local_Printing	todo	
-CommandSWImpl.GetFormSWInfo	Local_Printing	todo	
-CommandSWImpl.GetPartialFormSW	Local_Printing	todo	
-CommandSWImpl.MakeStoppingChoices	Local_Printing	todo	
-CommandSWImpl.StartPrinting	Local_Printing	todo	
-CommandSWImpl.StopPrinting	Local_Printing	todo	
-CommandSWImpl.ShowStatus	Local_Printing	todo	
-CommandSWImpl.MakeDocOfStatusWindow	Local_Printing	todo	
-CommandSWImpl.ClearStatusWindow	Local_Printing	todo	
-CommandSWImpl.ComposeMsg	Local_Printing	todo	
-LPDiagMessagesFileImpl.LPDiagMessagesFileImpl	Local_Printing	todo	
-LPDiagMessagesFileImpl.GetHandle	Local_Printing	todo	
-LPDiagMessagesFileImpl.Init	Local_Printing	todo	
-LPDiagnosticImpl.LPDiagnosticImpl	Local_Printing	todo	
-LPDiagnosticImpl.Init	Local_Printing	todo	
-LPDiagnosticImpl.ProcessStatus	Local_Printing	todo	
-LPDiagnosticImpl.RegisterHerald	Local_Printing	todo	
-LPDiagnosticImpl.RegisterLPBackEnd	Local_Printing	todo	
-LPDiagnosticImpl.RetryWithBackEnd	Local_Printing	todo	
-LPDiagnosticImpl.MakeShell	Local_Printing	todo	
-LPDiagnosticImpl.MyTransitionProc	Local_Printing	todo	
-LPDiagnosticImpl.GetServiceID	Local_Printing	todo	
-LPDiagnosticImpl.ShowShell	Local_Printing	todo	
-LPDiagnosticImpl.MakeItems	Local_Printing	todo	
-LPDiagnosticImpl.LPDNeutralPopupProc	Local_Printing	todo	
-LPDiagnosticImpl.DoLayout	Local_Printing	todo	
-LPDiagnosticImpl.NullHints	Local_Printing	todo	
-LPDiagnosticImpl.FreeTextHints	Local_Printing	todo	
-LPDiagnosticImpl.FreeTestPatternChoices	Local_Printing	todo	
-LPDiagnosticImpl.FreeMediumChoices	Local_Printing	todo	
-LPDiagnosticImpl.ComposeMediumChoices	Local_Printing	todo	
-LPDiagnosticImpl.InternalCloseProc	Local_Printing	todo	
-LPDiagnosticImpl.DoCommand	Local_Printing	todo	
-LPDiagnosticImpl.PrintTestPattern	Local_Printing	todo	
-LPDiagnosticImpl.CallbackProc	Local_Printing	todo	
-LPDiagnosticImpl.ConvertMediaAndAppend	Local_Printing	todo	
-LPDiagnosticImpl.ConvertCopySelectAndAppend	Local_Printing	todo	
-LPDiagnosticImpl.ShowStatistics	Local_Printing	todo	
-LPDiagnosticImpl.ResetStatistics	Local_Printing	todo	
-LPDiagnosticImpl.MakeDocument	Local_Printing	todo	
-LPDiagnosticImpl.ClearLog	Local_Printing	todo	
-LPDiagnosticImpl.FreeHints	Local_Printing	todo	
-LPDiagnosticImpl.GetStatistisLog	Local_Printing	todo	
-LPDiagnosticImpl.Append	Local_Printing	todo	
-LPDiagnosticImpl.AppendSTRING	Local_Printing	todo	
-LPDiagnosticImpl.MakeHints	Local_Printing	todo	
-LPDiagnosticImpl.AttrProcForList	Local_Printing	todo	
-LPDiagnosticImpl.TestPatternHints	Local_Printing	todo	
-LPDiagnosticImpl.DiagStatusProc	Local_Printing	todo	
-LPDiagnosticImpl.DiagJobStatusProc	Local_Printing	todo	
-LPDiagnosticImpl.OpenOrCreateFile	Local_Printing	todo	
-LPDiagnosticImpl.DisplayTRErrotMsg	Local_Printing	todo	
-LPDiagnosticImpl.Display	Local_Printing	todo	
-LPDiagnosticImpl.DisplaySTRING	Local_Printing	todo	
-LPDiagnosticImpl.AppendMessage	Local_Printing	todo	
-LPICMessagesFileImpl.LPICMessagesFileImpl	Local_Printing	todo	
-LPICMessagesFileImpl.GetHandle	Local_Printing	todo	
-LPICMessagesFileImpl.RegisterMsgs	Local_Printing	todo	
-LPICShellImpl.LPICShellImpl	Local_Printing	todo	
-LPICShellImpl.Create	Local_Printing	todo	
-LPICShellImpl.CreateFgndShell	Local_Printing	todo	
-LPICShellImpl.DoMenuStuff	Local_Printing	todo	
-LPICShellImpl.SetDebugCommands	Local_Printing	todo	
-LPICShellImpl.MergeMenuArrays	Local_Printing	todo	
-LPICShellImpl.MyDestroyProc	Local_Printing	todo	
-LPICShellImpl.ContainerWidth	Local_Printing	todo	
-LPICShellImpl.DiscardProc	Local_Printing	todo	
-LPICShellImpl.MakeVisibleProc	Local_Printing	todo	
-LPICShellImpl.WaitIfNotGone	Local_Printing	todo	
-LPIconContainerImpl.LPIconContainerImpl	Local_Printing	todo	
-LPIconContainerImpl.PrivateActOn	Local_Printing	todo	
-LPIconContainerImpl.PrivateCanYouTake	Local_Printing	todo	
-LPIconContainerImpl.PrivateColumnCount	Local_Printing	todo	
-LPIconContainerImpl.PrivateConvertItem	Local_Printing	todo	
-LPIconContainerImpl.PrivateDeleteItems	Local_Printing	todo	
-LPIconContainerImpl.PrivateGetLength	Local_Printing	todo	
-LPIconContainerImpl.PrivateSetBusy	Local_Printing	todo	
-LPIconContainerImpl.PrivateItemGeneric	Local_Printing	todo	
-LPIconContainerImpl.PrivateStringOfItem	Local_Printing	todo	
-LPIconContainerImpl.GetStatString	Local_Printing	todo	
-LPIconContainerImpl.MakeDateString	Local_Printing	todo	
-LPIconContainerImpl.PrivateTake	Local_Printing	todo	
-LPIconContainerImpl.MyItemDepth	Local_Printing	todo	
-LPIconContainerImpl.MyFreeMark	Local_Printing	todo	
-LPIconContainerImpl.MyGetGlobalChangeProc	Local_Printing	todo	
-LPIconContainerImpl.MyIndexFromMark	Local_Printing	todo	
-LPIconContainerImpl.MyIsBusy	Local_Printing	todo	
-LPIconContainerImpl.MyMoveOrCreateMark	Local_Printing	todo	
-LPIconContainerImpl.MySetBusy	Local_Printing	todo	
-LPIconContainerImpl.MySetMark	Local_Printing	todo	
-LPIconContainerImpl.MySetGlobalChangeProc	Local_Printing	todo	
-LPIconContainerImpl.GetBWSSource	Local_Printing	todo	
-LPIconContainerImpl.GetLPICSource	Local_Printing	todo	
-LPIconContainerImpl.GetLPICSourceData	Local_Printing	todo	
-LPIconContainerImpl.AddToEndOfList	Local_Printing	todo	
-LPIconContainerImpl.AddToTopOfList	Local_Printing	todo	
-LPIconContainerImpl.DeleteFromList	Local_Printing	todo	
-LPIconContainerImpl.ClearLinkedList	Local_Printing	todo	
-LPIconContainerImpl.LocateHandle	Local_Printing	todo	
-LPIconContainerImpl.UpdatePositions	Local_Printing	todo	
-LPIconContainerImpl.ExtractDocumentInfo	Local_Printing	todo	
-LPIconContainerImpl.MakeDisplayStatus	Local_Printing	todo	
-LPIconContainerImpl.DisplayDocNameAndStatus	Local_Printing	todo	
-LPIconContainerImpl.RecordNameAndStatus	Local_Printing	todo	
-LPIconContainerImpl.Redisplay	Local_Printing	todo	
-LPIconContainerImpl.CancelDoc	Local_Printing	todo	
-LPIconContainerImpl.GetDateString	Local_Printing	todo	
-LPIconContainerImpl.GetStatusString	Local_Printing	todo	
-LPIconContainerImpl.GetSubStatusString	Local_Printing	todo	
-LPIconContainerImpl.GetPriorityString	Local_Printing	todo	
-LPIconContainerImpl.PropsLayout	Local_Printing	todo	
-LPIconContainerImpl.PropsMakeItemsProc	Local_Printing	todo	
-LPIconContainerImpl.PropsMenuItemProc	Local_Printing	todo	
-LPIconContainerImpl.AfterPropsClose	Local_Printing	todo	
-LPIconContainerImpl.MakePropertySheet	Local_Printing	todo	
-LPIconContainerImpl.CreateSource	Local_Printing	todo	
-LPIconContainerImpl.PrivateTransitionProc	Local_Printing	todo	
-LPIconContainerImpl.PrivateDestroyZoneProc	Local_Printing	todo	
-LPIconContainerImpl.MakeContainer	Local_Printing	todo	
-LPBackEndMessagesFileImpl.LPBackEndMessagesFileImpl	Local_Printing	todo	
-LPBackEndMessagesFileImpl.GetHandle	Local_Printing	todo	
-LPBackEndMessagesFileImpl.InitMessageFile	Local_Printing	todo	
-LPBackEndImpl.LPBackEndImpl	Local_Printing	todo	
-LPBackEndImpl.Init	Local_Printing	todo	
-LPBackEndImpl.NextInto	Local_Printing	todo	
-LPBackEndImpl.NextOutOf	Local_Printing	todo	
-LPBackEndImpl.GetServiceID	Local_Printing	todo	
-LPBackEndImpl.ThisItemIsNeutral	Local_Printing	todo	
-LPBackEndImpl.MakeForm	Local_Printing	todo	
-LPBackEndImpl.MakeItems	Local_Printing	todo	
-LPBackEndImpl.DoLayout	Local_Printing	todo	
-LPBackEndImpl.TrayChangeProc	Local_Printing	todo	
-LPBackEndImpl.MenuItem	Local_Printing	todo	
-LPBackEndImpl.SetDefaults	Local_Printing	todo	
-LPBackEndImpl.SetNeutralness	Local_Printing	todo	
-LPBackEndImpl.SetTextItem	Local_Printing	todo	
-LPBackEndImpl.SetChoiceItem	Local_Printing	todo	
-LPBackEndImpl.ApplyAnyChanges	Local_Printing	todo	
-LPBackEndImpl.SetNeutralness#2	Local_Printing	todo	
-LPBackEndImpl.SetValue	Local_Printing	todo	
-LPBackEndImpl.SetValue#2	Local_Printing	todo	
-LPBackEndImpl.SetValue#3	Local_Printing	todo	
-LPBackEndImpl.BackEndNeutralPopupProc	Local_Printing	todo	
-LPBackEndImpl.FeedModeChangeProc	Local_Printing	todo	
-LPBackEndImpl.FreeMediumModeChoices	Local_Printing	todo	
-LPBackEndImpl.ComposeMediumModeChoices	Local_Printing	todo	
-LPBackEndImpl.FreeColorChoices	Local_Printing	todo	
-LPBackEndImpl.ComposeColorChoices	Local_Printing	todo	
-LPBackEndImpl.FreeFeedChoices	Local_Printing	todo	
-LPBackEndImpl.ComposeFeedChoices	Local_Printing	todo	
-LPBackEndImpl.FreeManualFeedChoices	Local_Printing	todo	
-LPBackEndImpl.ComposeManualFeedChoices	Local_Printing	todo	
-LPBackEndImpl.FreeMediumChoices	Local_Printing	todo	
-LPBackEndImpl.ComposeMediumChoices	Local_Printing	todo	
-LPBackEndImpl.Print	Local_Printing	todo	
-LPBackEndImpl.CallProc	Local_Printing	todo	
-LPBackEndImpl.dummyCancelProc	Local_Printing	todo	
-LPBackEndImpl.CleanUp	Local_Printing	todo	
-LPBackEndImpl.ComposeSenderCredentialsVector	Local_Printing	todo	
-LPBackEndImpl.TranslateManualFeedMode	Local_Printing	todo	
-LPBackEndImpl.CheckNeutralNess	Local_Printing	todo	
-LPBackEndImpl.AttemptRetry	Local_Printing	todo	
-LPBackEndImpl.PostRetrySheet	Local_Printing	todo	
-LPBackEndImpl.RetryChoiceSheet	Local_Printing	todo	
-LPBackEndImpl.RetryMakeItems	Local_Printing	todo	
-LPBackEndImpl.RetryMenuItemsProc	Local_Printing	todo	
-LPBackEndImpl.UserHasConfirmed	Local_Printing	todo	
-LPBackEndImpl.ComposeMsg	Local_Printing	todo	
-LPBackEndImpl.ConvertCopySelectAndAppend	Local_Printing	todo	
-LPBackEndImpl.ConvertCreationDateAndAppend	Local_Printing	todo	
-LPBackEndImpl.ConvertMediaAndAppend	Local_Printing	todo	
-LPBackEndImpl.ConvertMediaSelectAndAppend	Local_Printing	todo	
-LPBackEndImpl.DisplayTRErrotMsg	Local_Printing	todo	
-LPBackEndImpl.StatusProc	Local_Printing	todo	
-LPBackEndImpl.FreeOptions	Local_Printing	todo	
-LPBackEndImpl.DefaultOptions	Local_Printing	todo	
-LPBackEndImpl.DimensionsDescription	Local_Printing	todo	
-LPBackEndImpl.PaperDescription	Local_Printing	todo	
-LPBackEndImpl.MediumDescription	Local_Printing	todo	
-LPBackEndImpl.OptionsDescription	Local_Printing	todo	
-LPBackEndImpl.CopyMove	Local_Printing	todo	
-LPBackEndImpl.Free	Local_Printing	todo	
-LPBackEndImpl.FreeAndDelete	Local_Printing	todo	
-LPBackEndImpl.DestroyProc	Local_Printing	todo	
-LPBackEndImpl.MinDimsChangeProc	Local_Printing	todo	
-LPBackEndImpl.AttemptingLogoffProc	Local_Printing	todo	
-LPBackEndImpl.LogoffProc	Local_Printing	todo	
-LPBackEndImpl.LogonProc	Local_Printing	todo	
-LPBackEndImpl.GetColorOptionValue	Local_Printing	todo	
-LPBackEndImpl.GetDefaultPrintOptions	Local_Printing	todo	
-LPInvocationImpl.LPInvocationImpl	Local_Printing	todo	
-LPInvocationImpl.VerifyLPIcon	Local_Printing	todo	
-LPInvocationImpl.DividerConvertProc	Local_Printing	todo	
-LPInvocationImpl.DividerGenericProc	Local_Printing	todo	
-LPInvocationImpl.ContaineeConvertProc	Local_Printing	todo	
-LPInvocationImpl.BasicPrintDescription	Local_Printing	todo	
-LPInvocationImpl.ContaineeGenericProc	Local_Printing	todo	
-LPInvocationImpl.CleanUp	Local_Printing	todo	
-LPInvocationImpl.ServiceAlive	Local_Printing	todo	
-LPInvocationImpl.BranchingOut	Local_Printing	todo	
-LPInvocationImpl.FreeData	Local_Printing	todo	
-LPInvocationImpl.NewFileTypeFreeProc	Local_Printing	todo	
-LPInvocationImpl.FreeNew	Local_Printing	todo	
-LPInvocationImpl.FreeAndDeleteNew	Local_Printing	todo	
-LPInvocationImpl.CopyMoveNew	Local_Printing	todo	
-LPInvocationImpl.UnRegisterMenuItem	Local_Printing	todo	
-LPInvocationImpl.RegisterMenuItem	Local_Printing	todo	
-LPInvocationImpl.MakeLPIconPopupMenu	Local_Printing	todo	
-LPInvocationImpl.SetContaineeImplementation	Local_Printing	todo	
-LPInvocationImpl.Init	Local_Printing	todo	
-PFMContainerMessagesFileImpl.PFMContainerMessagesFileImpl	Local_Printing	todo	
-PFMContainerMessagesFileImpl.GetHandle	Local_Printing	todo	
-PFMContainerMessagesFileImpl.RegisterMsgs	Local_Printing	todo	
-PFMFolderPSheetImpl.PFMFolderPSheetImpl	Local_Printing	todo	
-PFMFolderPSheetImpl.GetNameItem	Local_Printing	todo	
-PFMFolderPSheetImpl.MakePropertySheet	Local_Printing	todo	
-PFMFolderPSheetImpl.MakeItems	Local_Printing	todo	
-PFMFolderPSheetImpl.DoLayout	Local_Printing	todo	
-PFMFolderPSheetImpl.MenuItemProc	Local_Printing	todo	
-PFMFolderPSheetImpl.SortedChanged	Local_Printing	todo	
-PFMFolderPSheetImpl.ApplyAnyChanges	Local_Printing	todo	
-PFMFolderPSheetImpl.PostFormatProc	Local_Printing	todo	
-PFMFolderPSheetImpl.SetSortItemsVisibility	Local_Printing	todo	
-PFMFolderPSheetImpl.SetDefaults	Local_Printing	todo	
-NewContainerImpl.NewContainerImpl	Local_Printing	todo	
-NewContainerImpl.MakePFDirMenuItem	Local_Printing	todo	
-NewContainerImpl.CreateContainerWindow	Local_Printing	todo	
-NewContainerImpl.MakeDirMenuItem	Local_Printing	todo	
-NewContainerImpl.DirContainerMenuProc	Local_Printing	todo	
-NewContainerImpl.OpenDirContainer	Local_Printing	todo	
-NewContainerImpl.WhenWindowCloses	Local_Printing	todo	
-NewContainerImpl.RemoveItemFromHerald	Local_Printing	todo	
-NewContainerImpl.RegisterWithBackEnd	Local_Printing	todo	
-NewContainerShellImpl.NewContainerShellImpl	Local_Printing	todo	
-NewContainerShellImpl.Create	Local_Printing	todo	
-NewContainerShellImpl.CreateFgndShell	Local_Printing	todo	
-NewContainerShellImpl.DoMenuStuff	Local_Printing	todo	
-NewContainerShellImpl.SetDebugCommands	Local_Printing	todo	
-NewContainerShellImpl.MergeMenuArrays	Local_Printing	todo	
-NewContainerShellImpl.MyDestroyProc	Local_Printing	todo	
-NewContainerShellImpl.ContainerWidth	Local_Printing	todo	
-NewContainerShellImpl.DiscardProc	Local_Printing	todo	
-NewContainerShellImpl.MakeVisibleProc	Local_Printing	todo	
-NewContainerShellImpl.WaitIfNotGone	Local_Printing	todo	
-NewContainerShellImpl.MyCloseLegalProc	Local_Printing	todo	
-NewContainerShellImpl.MyEnumProc	Local_Printing	todo	
-NewContainerSourceImpl.NewContainerSourceImpl	Local_Printing	todo	
-NewContainerSourceImpl.CreateSource	Local_Printing	todo	
-NewContainerSourceImpl.PrivateActOn	Local_Printing	todo	
-NewContainerSourceImpl.PrivateCanYouTake	Local_Printing	todo	
-NewContainerSourceImpl.PrivateColumnCount	Local_Printing	todo	
-NewContainerSourceImpl.PrivateConvertItem	Local_Printing	todo	
-NewContainerSourceImpl.PrivateDeleteItems	Local_Printing	todo	
-NewContainerSourceImpl.PrivateGetLength	Local_Printing	todo	
-NewContainerSourceImpl.PrivateItemGeneric	Local_Printing	todo	
-NewContainerSourceImpl.PrivateStringOfItem	Local_Printing	todo	
-NewContainerSourceImpl.PrivateTake	Local_Printing	todo	
-NewContainerSourceImpl.MyItemDepth	Local_Printing	todo	
-NewContainerSourceImpl.MyFreeMark	Local_Printing	todo	
-NewContainerSourceImpl.MyGetGlobalChangeProc	Local_Printing	todo	
-NewContainerSourceImpl.MyIndexFromMark	Local_Printing	todo	
-NewContainerSourceImpl.MyIsBusy	Local_Printing	todo	
-NewContainerSourceImpl.MyMoveOrCreateMark	Local_Printing	todo	
-NewContainerSourceImpl.MySetBusy	Local_Printing	todo	
-NewContainerSourceImpl.MySetMark	Local_Printing	todo	
-NewContainerSourceImpl.MySetGlobalChangeProc	Local_Printing	todo	
-NewContainerSourceImpl.GetBWSSource	Local_Printing	todo	
-NewContainerSourceImpl.GetPFMSource	Local_Printing	todo	
-NewContainerSourceImpl.MakeControlledDirRec	Local_Printing	todo	
-NewContainerSourceImpl.EditDirectory	Local_Printing	todo	
-NewContainerSourceImpl.SaveDirectory	Local_Printing	todo	
-NewContainerSourceImpl.FindItemWithProc	Local_Printing	todo	
-NewContainerSourceImpl.PFMNotifyProc	Local_Printing	todo	
-NewContainerSourceImpl.OKToDelete	Local_Printing	todo	
-NewContainerSourceImpl.ChangeNameOfFileTaken	Local_Printing	todo	
-NewContainerSourceImpl.CheckIncomingFontFiles	Local_Printing	todo	
-NewContainerSourceImpl.DoActualCheck	Local_Printing	todo	
-NewContainerSourceImpl.FileTypeOK	Local_Printing	todo	
-NewContainerSourceImpl.IsFontFile	Local_Printing	todo	
-NewContainerSourceImpl.CheckIfDirClosed	Local_Printing	todo	
-NewContainerSourceImpl.ReviseFileName	Local_Printing	todo	
-NewContainerSourceImpl.ChangeFileName	Local_Printing	todo	
-NewContainerSourceImpl.SetBreakPage	Local_Printing	todo	
-NewContainerSourceImpl.IncludesBreakPage	Local_Printing	todo	
-NewContainerSourceImpl.CheckMoveOutBreakPage	Local_Printing	todo	
-NewContainerSourceImpl.IncludesDefaultFont	Local_Printing	todo	
-NewContainerSourceImpl.Init	Local_Printing	todo	
-PFMContainerClientImpl.PFMContainerClientImpl	Local_Printing	todo	
-PFMContainerClientImpl.Match	Local_Printing	todo	
-PFMContainerClientImpl.GetPattern	Local_Printing	todo	
-PFMContainerClientImpl.CheckForDefaultFont	Local_Printing	todo	
-PFMContainerClientImpl.CheckSection	Local_Printing	todo	
-PFMContainerClientImpl.SetDefaultFont	Local_Printing	todo	
-PFMContainerClientImpl.IsDefaultFont	Local_Printing	todo	
-PFMContainerClientImpl.GetFontOptionsFile	Local_Printing	todo	
-PFMContainerClientImpl.xstringCallBack	Local_Printing	todo	
+LPUIApplicationFolderImpl.LPUIApplicationFolderImpl	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPUIApplicationFolderImpl.InternalName	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+StatusQueueImpl.StatusQueueImpl	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.RegisterStatusProcessor	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.CopyStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.DestroyStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.Init	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.HandleJobStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.HandleServiceStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.Enqueue	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.PushStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.WaitSpaceAvailable	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.AdvanceWriter	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.PreIncrementCheck	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.IncrementUnreadItems	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.ConsumeStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.ProcessStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.GetItemFromQueue	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.WaitItemAvailable	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.AdvanceReader	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.DecrementUnreadItems	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.BackDoorEnqueue	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.Enable	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusQueueImpl.Disable	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMessagesFileImpl.StatusHandlerMessagesFileImpl	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMessagesFileImpl.GetHandle	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMessagesFileImpl.Init	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMsgUtilityImpl.StatusHandlerMsgUtilityImpl	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMsgUtilityImpl.GetSvcStatusMessage	Local_Printing	fixed	what a printer says of itself: `say` had stopping, starting and test patterns, and now a break page's design that is missing or no master (test `a_break_page_design_that_is_missing_or_no_master_is_told_in_the_log_and_drongo_s_own_printed`)
+StatusHandlerMsgUtilityImpl.GetJobStatusMessage	Local_Printing	match	what became of a document that did not print: `abort` in the same words
+StatusHandlerMsgUtilityImpl.ComposeWithDoc	Local_Printing	match	with the document's name in it: `abort`
+StatusHandlerMsgUtilityImpl.ComposeMsg	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMsgUtilityImpl.ComposeWithSvc	Local_Printing	match	with the printer's name in it: `say`
+StatusHandlerMsgUtilityImpl.GetDocNameFromID	Local_Printing	match	its name in the queue: `Document::name`
+StatusHandlerMsgUtilityImpl.Init	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMsgUtilityImpl.PutATOMString	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+StatusHandlerMsgUtilityImpl.UnRegisteredStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.LocalStatusWindowImpl	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.Post	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.Register	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.MakeDoc	Local_Printing	differs	makes a document of the log; Drongo's is in the server log (`note`)
+LocalStatusWindowImpl.ClearLog	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.RegisterMsgProc	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.UnRegisterMsgProc	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.AppendMessage	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.SaveMessage	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.InternalAppendMessage	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.AddCRAndBlanks	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.ProcessStatus	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.DisplaySvcStatusProc	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.DisplayJobStatusProc	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.DisplayMsg	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.DecreaseMsg	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.Logon	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.Logoff	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+LocalStatusWindowImpl.Init	Local_Printing	scope	the status window of a GlobalView desktop and the queue of messages for it
+BGPMessagesFileImpl.BGPMessagesFileImpl	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BGPMessagesFileImpl.GetHandle	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BGPMessagesFileImpl.Init	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.BackgroundPrintingImpl	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.XM	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.All	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.CancellAllPending	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ListProc	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.CancelCurrentJob	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.CancelAll	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.CountActiveJobs	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ListProc#2	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.FindJob	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ListProc#3	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.GetCurrentJobID	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ListProc#4	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.RegisterBGP	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.BackgroundProc	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.AbortProc	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ReleaseBGP	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.WaitForSpooling	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.WaitForInProgress	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ActiveJobWatcher	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.DeactiveJobWatcher	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.SetLogoffProp	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.StartAgain	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.StopService	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.Started	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.AttemptingIdle	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.AttemptingSuspend	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.AttemptingTerminate	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.AttemptingLogoff	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.CanLogoff	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.PreLogoff	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.Resume	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.Logon	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.ReStart	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.GetServiceID	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.StartBGP	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.SvcStatusProc	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+BackgroundPrintingImpl.Init	Local_Printing	scope	printing in the background of a GlobalView desktop, and whether its user may log off meanwhile
+SAMsgFileImpl.SAMsgFileImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAMsgFileImpl.GetMessageHandle	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAMsgFileImpl.InitMsgs	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.LPSystemAdminAImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetFormSWInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetPartialFormSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.MakeSystemParmsItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.FindSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.LPSAMenuProc	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.SystemParmsLayout	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.LocalProcessMenuItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.ClosingSheet	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.NullHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.Length	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.FreeTextHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.PFDirChoiceChangeProc	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetDefaultFontInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.ResolveCurrentChoice	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetBreakPageEnabledInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetErrorPageEnabledInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetPlexChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetWhichPFDirChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetRemoteDirectoryInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetManualFeedInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetResolutionInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetCurrentChoice	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.ChoiceRecordForProp	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetFirstChoice	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.ValidatePair	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.PostLPSAMsg	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetCurrentValueAtom	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.IndexFromAtom	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.ValueAsString	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.AllocateForChoiceRecord	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.ComposeTextChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetChoiceFromXStr	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.PostMessage	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.PostMessageFromKey	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.PostChoiceChanged	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.IndexFromString	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetRemoteDirVisibility	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetServiceID	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.GetSparcPrinterProperties	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.CreateSupportedResolutionChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.InitSystemAdmin	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminAImpl.RegisterZone	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.LPSystemAdminBImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.XM	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetFormSWInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetPartialFormSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.MakePrinterMediaItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.FindSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetAndMassageDisplayUnits	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.CurrentMediaHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.FreeHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.LayoutPrinterMediaItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.ResetPrinterMediaValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.ResolveValue	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.MassagedNameIfAvailable	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.PostChoiceChanged	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMediumDescription	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMediumInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMassagedMediumName	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMediumName	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMedium	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetDimensionInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetUnitsChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMediumChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMediumChoicesVector	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetCurrentMediumChoice	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetUpdatedMediumChoice	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetCurrentUnits	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.AllocateForMediaHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.AllocateItemArray	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.SaveMediumNameForHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.ComposeTrayTitle	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.UnitsFromAtom	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.ComposeDimString	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.ProcessUserProfileDisplayUnit	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.DesiredPrecision	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.ComposePropAtom	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.XStringFromPair	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.KeyToProp	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.GetMaxTextWidthD	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSystemAdminBImpl.RegisterZone	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAStartupImpl.LPSAStartupImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASystemValuesImpl.LPSASystemValuesImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASystemValuesImpl.GetCurrentSystemValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASystemValuesImpl.PruneByBuildingNew	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASystemValuesImpl.GetDesiredPropsVec	Local_Printing	match	the values there are to set: `Settings` has each but paper feed and resolution, which the owner left out
+LPSASystemValuesImpl.CreateDefaultsVec	Local_Printing	match	a break page for each job, an error page, verbose, simplex, its own files and no remote directory: `add_printer`
+LPSASystemValuesImpl.Init	Local_Printing	match	once, at the start, gives a printer the defaults and its own name; `add_printer` does when it is made
+LPSATakeDownImpl.LPSATakeDownImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ProcessMenuItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.DoCloseShellStuff	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.SetWindowItemValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ValidWindow	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.NewValuesValid	Local_Printing	differs	keeps the changes only when all of them are good; `change_interpress` keeps each that is, as SDS 14's Executive does
+LPSATakeDownImpl.GetChangedSysParmValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetLegitPropName	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetChangedPrinterMediaValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.FindMedDesc	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ValidTextChoice	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.CurrentMediaHints	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ChangedPropOK	Local_Printing	match	a new remote directory is opened before it is taken, a text may not be empty, and only what is good is sent: `valid` and `change_interpress`
+LPSATakeDownImpl.ChoiceRecordForProp	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.DirectorySyntaxValid	Local_Printing	match	a path that is none is not looked for: `valid` says what is wrong with it
+LPSATakeDownImpl.ExpandDirPath	Local_Printing	match	the path in full, with its service: `RemoteDirectory::path`
+LPSATakeDownImpl.ComposeValidationMsg	Local_Printing	match	"Validating remote directory: ..." once more, for the window: `valid`
+LPSATakeDownImpl.ProcessMediaItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.DynamicChoiceProp	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ComposeMessage	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ComposeTrayTitle	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.NonNull	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ExtractNewValue	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ValidMediumName	Local_Printing	differs	letters, digits, "-", "/" and space; Drongo's papers are known by name or have a size (`Paper::parse`)
+LPSATakeDownImpl.ProcessUnitsItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetValidTextValue	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetValidTextChoiceValue	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.ValidText	Local_Printing	match	a text that is needed is not empty: `ask_needed`
+LPSATakeDownImpl.GetValidChoiceAsAtom	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetValidChoiceAsProp	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetChoiceAsString	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.GetValidBooleanValue	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.MakePair	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.PostBadValueMessage	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSATakeDownImpl.RegisterZones	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.LPSAChoicesImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.RegisterNotifyProcs	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.WatchDirs	Local_Printing	match	new fonts and break pages are offered without a restart: `data_files` reads the folder each time
+LPSAChoicesImpl.StartUpDirReader	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.ReadFontDir	Local_Printing	match	the families to choose from come from the fonts there: `families`
+LPSAChoicesImpl.MakeSequenceOfFilenames	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.attrProc	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.ReduceFilenamesToFamilies	Local_Printing	differs	only the families sold in one lot; `families` has every one that is there
+LPSAChoicesImpl.RecordStartOfEdit	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.SetWriteInProgress	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.ClearWriteInProgress	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.WriteDirFlagEntry	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.QueryWriteInProgress	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.QueryWriteInProgressEntry	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.BuildFontFamilyList	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.CountSections	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.CountFamilies	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.FillArray	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.GetFamilyName	Local_Printing	match	the family in a font's name: `families`
+LPSAChoicesImpl.GetBaseSetPattern	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.Match	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.GetFontOptionsFile	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.xstringCallBack	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.GetServiceID	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSAChoicesImpl.RegisterZones	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.LPSASetValuesImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.SetSysParmValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.SetPrinterMediaValues	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.SetValue	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.SetMediaItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.ChoiceRecordForProp	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.ChoiceIndexFromValueAtom	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.ChoiceIndexFromXString	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.PostChoiceChanged	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPSASetValuesImpl.RegisterZones	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.SAWindowImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.Init	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.Acquire	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.Release	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.Busy	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.RegisterWithBackEnd	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.RegisterAttnMenuItem	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.AdjustMenuItem	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.InvokeSAWindow	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.AcquireAndOpen	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.OpenSAWindow	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.WhenWindowCloses	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.enumSWs	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.StatusWindowCalling	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.GetPrintableServiceName	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.GetName	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.OpenServiceProfile	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.MakeLinkWindowItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.LinkChangeProc	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.LayoutLinkItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.ProcessMenuItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.AddRedisplayItem	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.Redisplay	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.RedisplayPrivate	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.GetCurrentServiceID	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+SAWindowImpl.RegisterZones	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.CommandSWImpl	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.FindSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.PostMsg	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.MakeCommandSWItems	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.LayoutCommandSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.GetFormSWInfo	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.GetPartialFormSW	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.MakeStoppingChoices	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.StartPrinting	Local_Printing	match	starts, or says that it has: `set_printing`
+CommandSWImpl.StopPrinting	Local_Printing	match	at once or after the document in hand: `stop_printing_now` and `set_printing`
+CommandSWImpl.ShowStatus	Local_Printing	match	says whether the printer has been started: Show Status reads `Switch`
+CommandSWImpl.MakeDocOfStatusWindow	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.ClearStatusWindow	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+CommandSWImpl.ComposeMsg	Local_Printing	scope	the Printing System Administration window of a GlobalView desktop, for the printer attached to it: drawing, choices and hints
+LPDiagMessagesFileImpl.LPDiagMessagesFileImpl	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagMessagesFileImpl.GetHandle	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagMessagesFileImpl.Init	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.LPDiagnosticImpl	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.Init	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ProcessStatus	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.RegisterHerald	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.RegisterLPBackEnd	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.RetryWithBackEnd	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.MakeShell	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.MyTransitionProc	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.GetServiceID	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ShowShell	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.MakeItems	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.LPDNeutralPopupProc	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.DoLayout	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.NullHints	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.FreeTextHints	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.FreeTestPatternChoices	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.FreeMediumChoices	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ComposeMediumChoices	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.InternalCloseProc	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.DoCommand	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.PrintTestPattern	Local_Printing	differs	a chosen pattern, so many copies, on a chosen paper; Drongo prints it on the paper the pattern asks for (`print_test_pattern`), as SDS 14's Executive asks no paper
+LPDiagnosticImpl.CallbackProc	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ConvertMediaAndAppend	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ConvertCopySelectAndAppend	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ShowStatistics	Local_Printing	match	shows them: `Spooler::stat`
+LPDiagnosticImpl.ResetStatistics	Local_Printing	match	only the counts since the last reset go to nothing: `reset_statistics`
+LPDiagnosticImpl.MakeDocument	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.ClearLog	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.FreeHints	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.GetStatistisLog	Local_Printing	differs	jobs, pages and two kinds of jam since the last reset, since the start and in all; `Count` has the three and no jams, which the owner left out
+LPDiagnosticImpl.Append	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.AppendSTRING	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.MakeHints	Local_Printing	match	the patterns to choose from are the files of the folder: `Folder::TestPatterns`
+LPDiagnosticImpl.AttrProcForList	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.TestPatternHints	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.DiagStatusProc	Local_Printing	differs	counts jams; Drongo's printers have none
+LPDiagnosticImpl.DiagJobStatusProc	Local_Printing	match	a job and a page more in all three counts: `count`
+LPDiagnosticImpl.OpenOrCreateFile	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.DisplayTRErrotMsg	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.Display	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.DisplaySTRING	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPDiagnosticImpl.AppendMessage	Local_Printing	scope	the diagnostic window of a GlobalView desktop, for the printer attached to it
+LPICMessagesFileImpl.LPICMessagesFileImpl	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICMessagesFileImpl.GetHandle	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICMessagesFileImpl.RegisterMsgs	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.LPICShellImpl	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.Create	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.CreateFgndShell	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.DoMenuStuff	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.SetDebugCommands	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.MergeMenuArrays	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.MyDestroyProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.ContainerWidth	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.DiscardProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.MakeVisibleProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPICShellImpl.WaitIfNotGone	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.LPIconContainerImpl	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateActOn	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateCanYouTake	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateColumnCount	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateConvertItem	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateDeleteItems	Local_Printing	match	asks once, then deletes each and says which are still active: `delete` takes only a finished one
+LPIconContainerImpl.PrivateGetLength	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateSetBusy	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateItemGeneric	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateStringOfItem	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.GetStatString	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MakeDateString	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateTake	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MyItemDepth	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MyFreeMark	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MyGetGlobalChangeProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MyIndexFromMark	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MyIsBusy	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MyMoveOrCreateMark	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MySetBusy	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MySetMark	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MySetGlobalChangeProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.GetBWSSource	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.GetLPICSource	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.GetLPICSourceData	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.AddToEndOfList	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.AddToTopOfList	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.DeleteFromList	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.ClearLinkedList	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.LocateHandle	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.UpdatePositions	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.ExtractDocumentInfo	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MakeDisplayStatus	Local_Printing	differs	also tells spooling, prescanning and requeued apart; a document is in Drongo's queue only once it is all there (`Status`)
+LPIconContainerImpl.DisplayDocNameAndStatus	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.RecordNameAndStatus	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.Redisplay	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.CancelDoc	Local_Printing	match	cancels each that was chosen: `Spooler::cancel`
+LPIconContainerImpl.GetDateString	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.GetStatusString	Local_Printing	match	holding, pending, in progress, completed, aborted, canceled, unknown: `Status`
+LPIconContainerImpl.GetSubStatusString	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.GetPriorityString	Local_Printing	differs	has seven more that only the engine uses; `Priority` has the ones a document can be given
+LPIconContainerImpl.PropsLayout	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PropsMakeItemsProc	Local_Printing	match	name, sender, the three dates, status, priority and pages of a document: `Document`
+LPIconContainerImpl.PropsMenuItemProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.AfterPropsClose	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MakePropertySheet	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.CreateSource	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateTransitionProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.PrivateDestroyZoneProc	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPIconContainerImpl.MakeContainer	Local_Printing	scope	the queue window behind the printer icon of a GlobalView desktop
+LPBackEndMessagesFileImpl.LPBackEndMessagesFileImpl	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndMessagesFileImpl.GetHandle	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndMessagesFileImpl.InitMessageFile	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.LPBackEndImpl	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.Init	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.NextInto	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.NextOutOf	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.GetServiceID	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ThisItemIsNeutral	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.MakeForm	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.MakeItems	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.DoLayout	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.TrayChangeProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.MenuItem	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetDefaults	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetNeutralness	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetTextItem	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetChoiceItem	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ApplyAnyChanges	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetNeutralness#2	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetValue	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetValue#2	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.SetValue#3	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.BackEndNeutralPopupProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FeedModeChangeProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeMediumModeChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeMediumModeChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeColorChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeColorChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeFeedChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeFeedChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeManualFeedChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeManualFeedChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeMediumChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeMediumChoices	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.Print	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.CallProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.dummyCancelProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.CleanUp	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeSenderCredentialsVector	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.TranslateManualFeedMode	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.CheckNeutralNess	Local_Printing	match	what the user left alone is not sent, so the document's own instructions or the printer's settings hold
+LPBackEndImpl.AttemptRetry	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.PostRetrySheet	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.RetryChoiceSheet	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.RetryMakeItems	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.RetryMenuItemsProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.UserHasConfirmed	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ComposeMsg	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.ConvertCopySelectAndAppend	Local_Printing	match	every copy, up to the number asked for, is made: read by `Run::of`
+LPBackEndImpl.ConvertCreationDateAndAppend	Local_Printing	match	the date the document was made goes with it: `value` gives it to the break page
+LPBackEndImpl.ConvertMediaAndAppend	Local_Printing	match	one medium by its name: found by `spelled`
+LPBackEndImpl.ConvertMediaSelectAndAppend	Local_Printing	match	every page of every copy on the first medium: read by `media_select`
+LPBackEndImpl.DisplayTRErrotMsg	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.StatusProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeOptions	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.DefaultOptions	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.DimensionsDescription	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.PaperDescription	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.MediumDescription	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.OptionsDescription	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.CopyMove	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.Free	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.FreeAndDelete	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.DestroyProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.MinDimsChangeProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.AttemptingLogoffProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.LogoffProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.LogonProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.GetColorOptionValue	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPBackEndImpl.GetDefaultPrintOptions	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.LPInvocationImpl	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.VerifyLPIcon	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.DividerConvertProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.DividerGenericProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.ContaineeConvertProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.BasicPrintDescription	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.ContaineeGenericProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.CleanUp	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.ServiceAlive	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.BranchingOut	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.FreeData	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.NewFileTypeFreeProc	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.FreeNew	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.FreeAndDeleteNew	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.CopyMoveNew	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.UnRegisterMenuItem	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.RegisterMenuItem	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.MakeLPIconPopupMenu	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.SetContaineeImplementation	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+LPInvocationImpl.Init	Local_Printing	scope	the option sheet of the printer icon of a GlobalView desktop, which hands the document to the printer attached
+PFMContainerMessagesFileImpl.PFMContainerMessagesFileImpl	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerMessagesFileImpl.GetHandle	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerMessagesFileImpl.RegisterMsgs	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.PFMFolderPSheetImpl	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.GetNameItem	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.MakePropertySheet	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.MakeItems	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.DoLayout	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.MenuItemProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.SortedChanged	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.ApplyAnyChanges	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.PostFormatProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.SetSortItemsVisibility	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMFolderPSheetImpl.SetDefaults	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.NewContainerImpl	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.MakePFDirMenuItem	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.CreateContainerWindow	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.MakeDirMenuItem	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.DirContainerMenuProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.OpenDirContainer	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.WhenWindowCloses	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.RemoveItemFromHerald	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerImpl.RegisterWithBackEnd	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.NewContainerShellImpl	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.Create	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.CreateFgndShell	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.DoMenuStuff	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.SetDebugCommands	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.MergeMenuArrays	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.MyDestroyProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.ContainerWidth	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.DiscardProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.MakeVisibleProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.WaitIfNotGone	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.MyCloseLegalProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerShellImpl.MyEnumProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.NewContainerSourceImpl	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.CreateSource	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateActOn	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateCanYouTake	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateColumnCount	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateConvertItem	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateDeleteItems	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateGetLength	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateItemGeneric	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateStringOfItem	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PrivateTake	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MyItemDepth	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MyFreeMark	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MyGetGlobalChangeProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MyIndexFromMark	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MyIsBusy	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MyMoveOrCreateMark	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MySetBusy	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MySetMark	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MySetGlobalChangeProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.GetBWSSource	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.GetPFMSource	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.MakeControlledDirRec	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.EditDirectory	Local_Printing	differs	one window at a time changes a folder; Drongo's files are replaced whole (`add_data_file`)
+NewContainerSourceImpl.SaveDirectory	Local_Printing	differs	lets the others at it and reads the fonts anew; Drongo reads them for each document
+NewContainerSourceImpl.FindItemWithProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.PFMNotifyProc	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.OKToDelete	Local_Printing	differs	asks before anything is deleted from a folder; the Manager asks, the Executive does what it is told (`delete_data_file`)
+NewContainerSourceImpl.ChangeNameOfFileTaken	Local_Printing	match	a font put in under a PC name gets its own name back: `install_font`
+NewContainerSourceImpl.CheckIncomingFontFiles	Local_Printing	match	looks at what was put in once it is there; `install_font` looks first and refuses it
+NewContainerSourceImpl.DoActualCheck	Local_Printing	differs	one that is there already is refused, as one that is not paid for; `install_font` puts the new one in its place
+NewContainerSourceImpl.FileTypeOK	Local_Printing	match	what may go in with the fonts: types 4298, 4499 and 4500, or none said: `install_font`, which looks inside for the last
+NewContainerSourceImpl.IsFontFile	Local_Printing	match	the three kinds of font once more, for the window: `install_font`
+NewContainerSourceImpl.CheckIfDirClosed	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.ReviseFileName	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.ChangeFileName	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.SetBreakPage	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+NewContainerSourceImpl.IncludesBreakPage	Local_Printing	differs	asks before the design in use is deleted; Drongo then prints its own and says so in the log (`break_page`)
+NewContainerSourceImpl.CheckMoveOutBreakPage	Local_Printing	differs	warns when it is moved elsewhere; Drongo then prints its own and says so in the log (`break_page`)
+NewContainerSourceImpl.IncludesDefaultFont	Local_Printing	differs	asks before a font of the substitution family is deleted; Drongo's Modern and Classic are always there
+NewContainerSourceImpl.Init	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.PFMContainerClientImpl	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.Match	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.GetPattern	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.CheckForDefaultFont	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.CheckSection	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.SetDefaultFont	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.IsDefaultFont	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.GetFontOptionsFile	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
+PFMContainerClientImpl.xstringCallBack	Local_Printing	scope	the window in which a GlobalView desktop shows the folders of the printer attached to it
 PFMServiceExpungeMessagesFileImpl.PFMServiceExpungeMessagesFileImpl	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
 PFMServiceExpungeMessagesFileImpl.GetHandle	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
 PFMServiceExpungeMessagesFileImpl.RegisterMsgs	Printer_File_Manager	glue	names, message files, registration and locks of GVX's printing modules
