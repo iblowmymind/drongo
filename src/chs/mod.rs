@@ -94,6 +94,8 @@ pub mod property {
     pub const FUJI_HOST_DATA: u32 = 60;
     pub const ASSOCIATED_WORKSTATION: u32 = 30005;
     pub const USER_PASSWORD: u32 = 20101;
+    /// The name of the RS-232-C port an IBM 3270 host is reached through.
+    pub const IBM3270_HOST_BACK: u32 = 20103;
     /// Services with no CHEntries name; Services 11.2's Clearinghouse
     /// lists, shows and names them by these (`ChSvcTop`'s commands,
     /// `ChSvcUtilities` entry 12).

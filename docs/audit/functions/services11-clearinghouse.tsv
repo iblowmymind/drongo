@@ -206,7 +206,7 @@ ChSvcAddOrChangeIBM3270Host.9	DistSvcConfig	glue	Takes the last controller off t
 ChSvcAddOrChangeIBM3270Host.7	DistSvcConfig	differs	Reads 10010, 20002, 20103 and 4 for the defaults: Drongo has the host in ecs/config.db, choose_host
 ChSvcAddOrChangeIBM3270Host.6	DistSvcConfig	differs	Goes through the controllers there are, to keep, change or drop each: ask_host with ask_controller
 ChSvcAddOrChangeIBM3270Host.10	DistSvcConfig	differs	Address of a 3276 controller, its ports, each port's language, model and access, "Enter another": ask_controller asks the ECS's questions for the same data
-ChSvcAddOrChangeIBM3270Host.8	DistSvcConfig	differs	Writes 10010, 20002, 20103 and the port's address: ecs::hosts::register writes 20002 through data_item, without 20103 (names nobody reads)
+ChSvcAddOrChangeIBM3270Host.8	DistSvcConfig	differs	Writes 10010, 20002, 20103 and the port's address, for a host of any server; Drongo's hosts are added at their own server, with the same properties: `items`
 ChSvcAddOrChangeIBM3270Host.13	DistSvcConfig	glue	Frees what was written
 ChSvcAddOrChangeIBM3270Host.5	DistSvcConfig	differs	Offers the 26 languages in the Clearinghouse's order; ask_controller offers the ECS's list, LANGUAGES, and data_item stores the Clearinghouse's number for it
 ChSvcAddOrChangeIBM3270Host.3	DistSvcConfig	differs	Warns when the port is not one for 3270 emulation: family_ports only offers ports that are
@@ -1026,7 +1026,7 @@ OldCHEntriesImpl.17	DistSvcConfig	differs	Property 20104, string, enumeration an
 OldCHEntriesImpl.5	DistSvcConfig	match	Address of six words, then the description, sent for 20 and for all plain services: first arm of old_value
 OldCHEntriesImpl.6	DistSvcConfig	match	Number 10, address and description, test an_old_service_property_number_answers_address_then_description
 OldCHEntriesImpl.7	DistSvcConfig	match	Number 24 has a name after the description in this layout, but LookupOldValueProperty answers 24 in the layout of 20, and so does old_value
-OldCHEntriesImpl.20	DistSvcConfig	differs	Property 20103, one name that only the conversion writes; old_controllers puts an empty name in its place
+OldCHEntriesImpl.20	DistSvcConfig	fixed	Property 20103, one name, the port an IBM 3270 host is reached through: `old_controllers`, test `an_old_host_property_number_answers_eight_terminals_for_each_controller`
 OldCHEntriesImpl.9	DistSvcConfig	differs	The layout before property 54, read by nothing that is served; Drongo has no use for it
 OldCHEntriesImpl.10	DistSvcConfig	differs	One controller of that older layout: address, ports, type and a string; read by nothing that is served
 OldCHEntriesImpl.11	DistSvcConfig	match	Description, then the controllers with their count: arm 54 of old_value

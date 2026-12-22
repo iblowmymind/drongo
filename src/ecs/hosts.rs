@@ -152,6 +152,8 @@ pub const LANGUAGES: [&str; 27] = [
 
 /// English (US), which the booklet says to choose unless told otherwise.
 pub const ENGLISH_US: u8 = 8;
+/// What Services offers for a Siemens controller.
+pub const GERMAN: u8 = 12;
 
 /// The languages in Services' own numbering, as a controller's language
 /// word holds it in the Clearinghouse and List reads it back
@@ -201,6 +203,9 @@ pub const SIEMENS_BUFFER: u16 = 256;
 /// The addresses of an emulated Siemens 8171 controller.
 pub const SIEMENS_ADDRESSES: std::ops::RangeInclusive<u8> = 0..=7;
 
+/// The IBM 3278 model a host's terminals are registered as.
+const TERMINAL_MODEL: u16 = 2;
+
 /// A controller's link type word in the Clearinghouse: 0 SDLC/SNA, 1 BSC;
 /// a Siemens controller keeps 0FFFFH, which List shows as the Siemens
 /// 8171 Emulation Protocol.
@@ -225,8 +230,9 @@ pub const BUFFERS: std::ops::RangeInclusive<u16> = 60..=512;
 pub const USUAL_BUFFER: u16 = 265;
 /// The ports (devices) an emulated controller has.
 pub const PORTS: std::ops::RangeInclusive<u8> = 1..=8;
-/// The most controllers one host is kept with.
-pub const MAX_CONTROLLERS: usize = 16;
+/// The most controllers one host has (IBMHostSvcUserInterfaceImpl entry 7
+/// adds none to a host with two).
+pub const MAX_CONTROLLERS: usize = 2;
 
 /// One emulated cluster controller of a host.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -250,6 +256,17 @@ impl Default for Controller {
 }
 
 impl Controller {
+    /// The answers offered for a family's new controller (entry 18 of
+    /// Services' IBM and Siemens user interfaces, FujiHostPrivateImpl
+    /// entry 11): Siemens' is at 0 and speaks German.
+    pub fn offered(family: Family, bsc: bool) -> Controller {
+        match (family, bsc) {
+            (Family::Siemens9750, _) => Controller { address: 0, buffer: SIEMENS_BUFFER, language: GERMAN, ..Controller::default() },
+            (_, true) => Controller { buffer: BSC_BUFFERS[1], ..Controller::default() },
+            (_, false) => Controller::default(),
+        }
+    }
+
     /// The group allowed on port `n`; empty for everyone.
     pub fn group(&self, n: u8) -> &str {
         self.access.get(usize::from(n)).map_or("", String::as_str)
@@ -280,9 +297,10 @@ pub fn phone_ok(s: &str) -> bool {
     !s.is_empty() && s.len() <= 50 && s.chars().all(|c| c.is_ascii_digit() || "#*=<>".contains(c))
 }
 
-/// An XID as the service takes it: hex digits only (the five of PU IDNUM).
+/// An XID as the service takes it: the five hex digits of PU IDNUM
+/// (IBMHostSvcUserInterfaceImpl entry 6).
 pub fn xid_ok(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 8 && s.chars().all(|c| c.is_ascii_hexdigit())
+    s.len() == 5 && s.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 pub(super) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS hosts (
@@ -352,18 +370,20 @@ impl Ports {
         Ok(None)
     }
 
-    /// Add a host, or replace the one named `was`; a port's default host
-    /// follows a rename.
+    /// Add a host, or replace the one named `was`, which is then no port's
+    /// default host; it becomes its port's if that has none
+    /// (IBMHostSvcUserInterfaceImpl entry 7, by catch 20).
     pub fn put_host(&self, was: Option<&str>, h: &Host) -> Result<()> {
         let c = self.db.lock();
         if let Some(w) = was {
             c.execute("DELETE FROM hosts WHERE name = ?1", params![w])?;
-            c.execute("UPDATE default_hosts SET host = ?1 WHERE host = ?2", params![h.name, w])?;
+            c.execute("DELETE FROM default_hosts WHERE host = ?1", params![w])?;
         }
         c.execute(
             "INSERT INTO hosts (name, family, description, port, phone, controllers, address) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![h.name, h.family.index(), h.description, h.port, h.phone, controllers_text(&h.controllers), h.address],
         )?;
+        c.execute("INSERT OR IGNORE INTO default_hosts (port, family, host) VALUES (?1, ?2, ?3)", params![h.port, h.family.index(), h.name])?;
         Ok(())
     }
 
@@ -626,8 +646,9 @@ impl Sessions {
 /// Fuji host utilities, FujiHostSvcUtilitiesImpl entry 13 the same as IBM's; described by
 /// CHEntriesImpl): a sequence of controllers, each its address, its number
 /// of ports, its link type word, its language in Services' numbering, then
-/// a sequence of its ports, each a word (0: Services' meaning of it was
-/// not found) and the group allowed on the port (an empty name for
+/// a sequence of its ports, each its terminal's IBM 3278 model
+/// (CHEntryConvertImpl takes 1 to 5; Services' hosts all have 2) and the
+/// group allowed on the port (an empty name for
 /// everyone).  `bsc` says whether the host's port is a BSC line.
 pub fn data_item(h: &Host, bsc: bool) -> Vec<u16> {
     let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
@@ -637,7 +658,7 @@ pub fn data_item(h: &Host, bsc: bool) -> Vec<u16> {
         w.word(u16::from(c.address)).word(u16::from(c.ports)).word(link_word(h.family, bsc)).word(services_language(c.language));
         w.word(u16::from(c.ports));
         for p in 0..c.ports {
-            w.word(0);
+            w.word(TERMINAL_MODEL);
             let g = c.group(p);
             let group = if g.is_empty() { crate::chs::Name::default() } else { crate::chs::Name::parse(g, &crate::chs::Name::new("", &n.domain, &n.organization)) };
             group.write(&mut w);
@@ -648,24 +669,24 @@ pub fn data_item(h: &Host, bsc: bool) -> Vec<u16> {
 
 /// What a host's Clearinghouse entry says: its description under its
 /// family's property, its controllers (`data_item`) and this server's
-/// address (where its sessions are had).
-pub fn items(h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> [(u32, Vec<u16>); 3] {
-    [
-        (h.family.property(), crate::chs::string_item(&h.description)),
+/// address (where its sessions are had); and an IBM 3270 host's port
+/// (IBMHostSvcUtilitiesImpl entry 14).
+pub fn items(h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> Vec<(u32, Vec<u16>)> {
+    use crate::chs::{name_item, property, string_item, Name};
+    let mut items = vec![
+        (h.family.property(), string_item(&h.description)),
         (h.family.data_property(), data_item(h, bsc)),
-        (crate::chs::property::ADDRESS_LIST, crate::xns::address_item(at)),
-    ]
+        (property::ADDRESS_LIST, crate::xns::address_item(at)),
+    ];
+    if h.family == Family::Ibm3270 {
+        items.push((property::IBM3270_HOST_BACK, name_item(&Name::parse(&h.port, &Name::default()))));
+    }
+    items
 }
 
 /// Register a host in the Clearinghouse.
 pub fn register(chs: &crate::chs::Database, h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> crate::chs::Result<()> {
     chs.enter(&crate::chs::Name::parse(&h.name, &crate::chs::Name::default()), &items(h, bsc, at))
-}
-
-/// Whether a name is free for a host: unknown to the Clearinghouse, or
-/// already this host's.
-pub fn name_free(chs: &crate::chs::Database, name: &str, was: Option<&str>) -> bool {
-    was.is_some_and(|w| w.eq_ignore_ascii_case(name)) || chs.lookup(&crate::chs::Name::parse(name, &crate::chs::Name::default())).is_err()
 }
 
 #[cfg(test)]

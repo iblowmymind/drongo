@@ -3,11 +3,14 @@
 //! Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300, Univac 50), and
 //! Start and Stop of each family's emulation.  The words are the
 //! Services 11.2 ECServiceConfig messages', typos and all ("Emurated");
-//! the order is the ECS booklet's IBM 3270 BSC and SNA screens'.  A
-//! family's hosts are configured while its emulation is stopped, and its
-//! emulation runs only while the service does.
+//! the order, the limits and the answers offered are its
+//! IBMHostSvcUserInterfaceImpl's, SiemensHostSvcUserInterfaceImpl's and
+//! FujiHostPrivateImpl's.  A family's hosts are configured while its
+//! emulation is stopped, and its emulation runs only while the service
+//! does.
 
 use super::short;
+use super::super::input::Naming;
 use super::super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::{self, Controller, Family, Host, BSC_BUFFERS, BUFFERS, LANGUAGES, PORTS, SIEMENS_ADDRESSES, SIEMENS_BUFFER};
@@ -156,150 +159,180 @@ fn number<T: TryFrom<u32> + Into<u32> + Copy>(s: &mut Session, prompt: &str, ran
     Ok(T::try_from(n).unwrap_or(current))
 }
 
-/// One controller's information, as the booklet's screens ask it; None
-/// when it is to be ignored.
-fn ask_controller(s: &mut Session, f: Family, bsc: bool, dial_up: bool, was: &Controller) -> Result<Option<Controller>, Stop> {
+/// How a host's port reaches it: what its controllers are asked for.
+#[derive(Clone, Copy)]
+struct Line {
+    family: Family,
+    bsc: bool,
+    dial_up: bool,
+}
+
+/// One controller's information, `c`'s answers offered
+/// (IBMHostSvcUserInterfaceImpl entries 18 and 19, their Siemens kin 18
+/// and 19 and FujiHostPrivateImpl entries 11 and 12, which ask the same
+/// of a new controller and of one being changed).
+fn ask_controller(s: &mut Session, line: Line, c: &mut Controller) -> Outcome {
+    let f = line.family;
+    // A switched SDLC line names its controller by XID.  The later
+    // families share FujiHostPrivateImpl's prompt (entry 5), which is
+    // the Fujitsu 6651's for all four.
+    if line.dial_up {
+        let named = if f.western() { f } else { Family::Fujitsu6650 };
+        c.xid = s.ask_until(&format!("Enter {}'s XID", controller(named)), &c.xid, |x| {
+            let x = x.trim();
+            hosts::xid_ok(x).then(|| x.to_ascii_uppercase()).ok_or("Illegal XID. Only Hex digits are allowed.")
+        })?;
+    } else {
+        c.xid.clear();
+    }
+    // A Siemens 8171 is addressed 0-7, a BSC controller 0-31, an SDLC one
+    // 1-255; an address outside is offered as the nearest one inside.
+    let (range, text) = match (f, line.bsc) {
+        (Family::Siemens9750, _) => (SIEMENS_ADDRESSES, "0-7"),
+        (_, true) => (0..=31, "0-31"),
+        (_, false) => (1..=255, "1-255"),
+    };
+    let address = c.address.clamp(*range.start(), *range.end());
+    c.address = number(s, &format!("Enter the {}'s address ({text})", controller(f)), range, address)?;
+    // The buffers: Siemens offers one size, BSC three, SDLC any number
+    // from 60 to 512.
+    c.buffer = if f == Family::Siemens9750 {
+        s.choose_default(&format!("Size of buffers to {}", kind(f)), &["256"], Some(0))?;
+        SIEMENS_BUFFER
+    } else if line.bsc {
+        let sizes = BSC_BUFFERS.map(|b| b.to_string());
+        let sizes: Vec<&str> = sizes.iter().map(String::as_str).collect();
+        let i = s.choose_default(&format!("Size of buffers to {}", kind(f)), &sizes, BSC_BUFFERS.iter().position(|b| *b == c.buffer))?;
+        BSC_BUFFERS[i]
+    } else {
+        // The later families' SDLC prompt names the Hitachi 560 host for
+        // all four (FujiHostPrivateImpl entries 11 and 12).
+        let named = if f.western() { f } else { Family::Hitachi560 };
+        number(s, &format!("Enter the size of buffers to {} (60-512)", kind(named)), BUFFERS, c.buffer)?
+    };
+    c.ports = number(s, &format!("Enter the number of ports on the emulated {} Controller (1-8)", f.controller()), PORTS, c.ports)?;
+    ask_access(s, f, c)?;
+    // Siemens' list ends before Japanese (Kanji).
+    let languages = if f == Family::Siemens9750 { &LANGUAGES[..LANGUAGES.len() - 1] } else { &LANGUAGES[..] };
+    let was = Some(usize::from(c.language)).filter(|l| *l < languages.len());
+    c.language = s.choose_default(&language_title(f), languages, was)? as u8;
+    Ok(())
+}
+
+/// The groups allowed on a controller's ports (IBM's entry 5, Siemens'
+/// and Fuji's 6 and 4): access control is offered as desired, but not for
+/// Siemens, and as different from port to port.
+fn ask_access(s: &mut Session, f: Family, c: &mut Controller) -> Outcome {
+    let groups = if !s.confirm_default("Is access control desired?", f != Family::Siemens9750)? {
+        vec![String::new(); usize::from(c.ports)]
+    } else if s.confirm_default("Is the access control the same for all ports?", false)? {
+        let g = s.ask_default("Enter the name of the group allowed to access all ports", c.group(0))?;
+        vec![g.trim().to_string(); usize::from(c.ports)]
+    } else {
+        (0..c.ports)
+            .map(|n| Ok(s.ask_default(&format!("Enter the name of the group allowed access to port {n}"), c.group(n))?.trim().to_string()))
+            .collect::<Result<_, Stop>>()?
+    };
+    c.access = groups;
+    Ok(())
+}
+
+/// A new controller: asked again, its answers offered, until its
+/// information is said to be correct.  The buffer size and the language
+/// are offered afresh each time.
+fn new_controller(s: &mut Session, line: Line) -> Result<Controller, Stop> {
+    let mut c = Controller::offered(line.family, line.bsc);
     loop {
-        let mut c = was.clone();
-        // A switched SDLC line names its controller by XID.  The later
-        // families share FujiHostPrivateImpl's prompt (entry 5), which is
-        // the Fujitsu 6651's for all four.
-        if dial_up {
-            let named = if f.western() { f } else { Family::Fujitsu6650 };
-            c.xid = loop {
-                let x = s.ask_default(&format!("Enter {}'s XID", controller(named)), &was.xid)?;
-                if hosts::xid_ok(x.trim()) {
-                    break x.trim().to_ascii_uppercase();
-                }
-                s.say("Illegal XID. Only Hex digits are allowed.")?;
-            };
-        } else {
-            c.xid.clear();
+        ask_controller(s, line, &mut c)?;
+        if s.confirm(&format!("Is all the {} information correct?", controller(line.family)))? {
+            return Ok(c);
         }
-        // A Siemens 8171 is addressed 0-7 (its old address, no higher
-        // than 7, offered), a BSC controller 0-31, an SDLC one 1-255.
-        if f == Family::Siemens9750 {
-            c.address = number(s, &format!("Enter the {}'s address (0-7)", controller(f)), SIEMENS_ADDRESSES, was.address.min(*SIEMENS_ADDRESSES.end()))?;
-        } else {
-            let (range, text) = if bsc { (0..=31, "0-31") } else { (1..=255, "1-255") };
-            let address = if range.contains(&was.address) { was.address } else { *range.start() };
-            c.address = number(s, &format!("Enter the {}'s address ({text})", controller(f)), range, address)?;
-        }
-        // The buffers: Siemens offers one size, BSC three, SDLC any
-        // number from 60 to 512.
-        c.buffer = if f == Family::Siemens9750 {
-            s.choose_default(&format!("Size of buffers to {}", kind(f)), &["256"], Some(0))?;
-            SIEMENS_BUFFER
-        } else if bsc {
-            let sizes: Vec<String> = BSC_BUFFERS.iter().map(u16::to_string).collect();
-            let sizes: Vec<&str> = sizes.iter().map(String::as_str).collect();
-            let i = s.choose_default(&format!("Size of buffers to {}", kind(f)), &sizes, BSC_BUFFERS.iter().position(|b| *b == was.buffer))?;
-            BSC_BUFFERS[i]
-        } else {
-            // The later families' SDLC prompt names the Hitachi 560 host
-            // for all four (FujiHostPrivateImpl entries 11 and 12).
-            let named = if f.western() { f } else { Family::Hitachi560 };
-            number(s, &format!("Enter the size of buffers to {} (60-512)", kind(named)), BUFFERS, was.buffer)?
-        };
-        c.ports = number(s, &format!("Enter the number of ports on the emulated {} Controller (1-8)", f.controller()), PORTS, was.ports)?;
-        c.access = vec![String::new(); usize::from(c.ports)];
-        if s.confirm("Is access control desired?")? {
-            if s.confirm("Is the access control the same for all ports?")? {
-                let g = s.ask_default("Enter the name of the group allowed to access all ports", was.group(0))?;
-                c.access = vec![g.trim().to_string(); usize::from(c.ports)];
-            } else {
-                for n in 0..c.ports {
-                    let g = s.ask_default(&format!("Enter the name of the group allowed access to port {n}"), was.group(n))?;
-                    c.access[usize::from(n)] = g.trim().to_string();
-                }
-            }
-        }
-        let names: Vec<String> = LANGUAGES.iter().map(|l| l.to_string()).collect();
-        c.language = loop {
-            match s.choose(&language_title(f), &names)? {
-                Some(i) => break i as u8,
-                None if usize::from(was.language) < LANGUAGES.len() => break was.language,
-                None => {}
-            }
-        };
-        if s.confirm(&format!("Is all the {} information correct?", controller(f)))? {
-            return Ok(Some(c));
-        }
-        if s.confirm(&format!("Do you wish to ignore this {} information altogether?", controller(f)))? {
-            return Ok(None);
-        }
+        let fresh = Controller::offered(line.family, line.bsc);
+        (c.buffer, c.language) = (fresh.buffer, fresh.language);
     }
 }
 
-/// A new host's name (IBMHostSvcUserInterfaceImpl entry 21, Fuji entry
-/// 8): asked again while it is refused; None when nothing is typed.
-fn ask_name(s: &mut Session, f: Family) -> Result<Option<String>, Stop> {
+/// The controllers a changed host had, each asked for in turn
+/// (IBMHostSvcUserInterfaceImpl entry 19): one that is not correct is
+/// asked again, or ignored altogether, which drops it (the last takes its
+/// place, entry 13) and leaves those after it as they were.
+fn changed_controllers(s: &mut Session, line: Line, was: &[Controller]) -> Result<Vec<Controller>, Stop> {
+    let mut all = was.to_vec();
+    let name = controller(line.family);
+    for i in 0..all.len() {
+        loop {
+            ask_controller(s, line, &mut all[i])?;
+            if s.confirm(&format!("Is all the {name} information correct?"))? {
+                break;
+            }
+            if s.confirm(&format!("Do you wish to ignore this {name} information altogether?"))? {
+                all.swap_remove(i);
+                return Ok(all);
+            }
+        }
+    }
+    Ok(all)
+}
+
+/// A host's controllers: at least one, asked for without a question, and
+/// two at most.  A Siemens host is never offered a second
+/// (SiemensHostSvcUserInterfaceImpl entry 5).
+fn ask_controllers(s: &mut Session, line: Line, was: &[Controller]) -> Result<Vec<Controller>, Stop> {
+    let mut all = changed_controllers(s, line, was)?;
+    if all.is_empty() {
+        all.push(new_controller(s, line)?);
+    }
+    while line.family != Family::Siemens9750 && all.len() < hosts::MAX_CONTROLLERS && s.confirm_default(&format!("{}?", another_controller(line.family)), false)? {
+        all.push(new_controller(s, line)?);
+    }
+    Ok(all)
+}
+
+/// A new host's name (IBMHostSvcUserInterfaceImpl entry 21, Siemens'
+/// 21, Fuji's 8), asked again while another host or anything else in the
+/// Clearinghouse has it.
+fn ask_name(s: &mut Session, f: Family) -> Result<String, Stop> {
     loop {
-        let typed = s.ask("Name")?;
-        let typed = typed.trim();
-        if typed.is_empty() {
-            return Ok(None);
-        }
-        if typed.contains(['*', ':']) || typed.len() > 40 {
-            s.say("Illegal Character in name.")?;
-            continue;
-        }
-        let name = s.server.qualify(typed);
+        let name = s.ask_name("Name", Naming::New)?.to_string();
         if s.server.ecs.any_host(&name).ok().flatten().is_some() {
-            s.say(&exists(f, typed))?;
-            continue;
-        }
-        if !hosts::name_free(&s.server.chs, &name, None) {
-            let said = if f == Family::Siemens9750 { format!("{typed} is already registered as an Siemens Host in the Clearinghouse.") } else { format!("{typed} is already in use in the Clearinghouse.") };
+            let said = exists(f, short(&name));
             s.say(&said)?;
-            continue;
+        } else if !super::appropriated(s, &name, f.property())? {
+            return Ok(name);
         }
-        return Ok(Some(name));
     }
 }
 
 /// A host's information; `was` gives the answers to keep.  Add asks for
 /// a name; Change keeps the chosen host's (IBMHostSvcUserInterfaceImpl
 /// entry 7 asks for one only when adding), so a host is never renamed.
-/// None when nothing is to be kept.
+/// None when there is no port to reach it through.
 fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Host>, Stop> {
     let name = match was {
         Some(w) => w.name.clone(),
-        None => match ask_name(s, f)? {
-            Some(n) => n,
-            None => return Ok(None),
-        },
+        None => ask_name(s, f)?,
     };
     let description = s.ask_default("Description", was.map_or("", |h| h.description.as_str()))?;
     let Some(port) = choose_port(s, f, was.map(|h| h.port.as_str()))? else { return Ok(None) };
     let bsc = port.bsc();
     // Siemens asks no dial-up question (SiemensHostSvcUserInterfaceImpl
     // entry 5 goes from the port to the controllers), nor does a BSC line.
-    let phone = if !bsc && f != Family::Siemens9750 && s.confirm("Is this a dial-up line?")? {
-        loop {
-            let p = s.ask_default("Enter the phone number to be dialed", was.map_or("", |h| h.phone.as_str()))?;
-            if hosts::phone_ok(p.trim()) {
-                break p.trim().to_string();
-            }
-            s.say("Illegal phone number.\n    \tLegal characters are 0..9 # * = less-than greater-than")?;
-        }
+    // A changed host's old answer is offered.
+    let dial_up = !bsc
+        && f != Family::Siemens9750
+        && match was {
+            Some(h) => s.confirm_default("Is this a dial-up line?", h.controllers.first().is_some_and(|c| !c.xid.is_empty()))?,
+            None => s.confirm("Is this a dial-up line?")?,
+        };
+    let phone = if dial_up {
+        s.ask_until("Enter the phone number to be dialed", was.map_or("", |h| h.phone.as_str()), |p| {
+            let p = p.trim();
+            hosts::phone_ok(p).then(|| p.to_string()).ok_or("Illegal phone number.\n    \tLegal characters are 0..9 # * = less-than greater-than")
+        })?
     } else {
         String::new()
     };
-    let mut controllers = Vec::new();
-    let olds = was.map(|h| h.controllers.clone()).unwrap_or_default();
-    loop {
-        let base = olds.get(controllers.len()).cloned().unwrap_or_default();
-        if let Some(c) = ask_controller(s, f, bsc, !phone.is_empty(), &base)? {
-            controllers.push(c);
-        }
-        if controllers.len() >= hosts::MAX_CONTROLLERS || !s.confirm(&format!("{}?", another_controller(f)))? {
-            break;
-        }
-    }
-    if controllers.is_empty() {
-        return Ok(None);
-    }
+    let controllers = ask_controllers(s, Line { family: f, bsc, dial_up }, was.map_or(&[], |h| h.controllers.as_slice()))?;
     // Drongo's: where the host's sessions go.
     let address = if f == Family::Ibm3270 { s.ask_default("TN3270 host address (host:port)", was.map_or("", |h| h.address.as_str()))?.trim().to_string() } else { String::new() };
     Ok(Some(Host { family: f, name, description, port: port.name, phone, controllers, address }))
@@ -331,23 +364,26 @@ fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Outcome {
 fn add<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     loop {
-        if let Some(h) = ask_host(s, f, None)? {
-            if !confirmed(s, f)? {
-                continue;
-            }
-            save(s, None, &h, "added")?;
+        let Some(h) = ask_host(s, f, None)? else { return Ok(()) };
+        if !confirmed(s, f)? {
+            continue;
         }
+        save(s, None, &h, "added")?;
         if !s.confirm(&format!("{}?", another_host(f)))? {
             return Ok(());
         }
     }
 }
 
-/// Choose one of a family's hosts from the list ("Possible ... Hosts
-/// are"), as Change, Delete and Assign do; `none` is said when the family
-/// has none.
+/// Choose one of a family's hosts, as Change and Delete do.
 fn choose_host(s: &mut Session, f: Family, none: &str) -> Result<Option<Host>, Stop> {
     let all = s.server.ecs.hosts(f).unwrap_or_default();
+    pick_host(s, f, &all, none)
+}
+
+/// Choose one of `all` from the list ("Possible ... Hosts are"); `none`
+/// is said when there are none.
+fn pick_host(s: &mut Session, f: Family, all: &[Host], none: &str) -> Result<Option<Host>, Stop> {
     if all.is_empty() {
         s.say(none)?;
         return Ok(None);
@@ -400,21 +436,26 @@ fn delete<const F: u8>(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let _ = s.server.ecs.delete_host(&h.name);
-    let period = if f.western() { "." } else { "" };
+    let period = if f.western() || f == Family::Fujitsu6650 { "." } else { "" };
     say(s, &format!("The {} named {name} has been deleted{period}", kind(f)))
 }
 
-/// Make one of a port's hosts the one it reaches by default.
+/// Make a host the one a port reaches by default, in place of the one it
+/// had: one of the hosts that name the port as theirs
+/// (IBMHostSvcUtilitiesImpl entries 19 and 36), or for the later families
+/// any of the family's (FujiHostSvcUtilitiesImpl entry 29 leaves none
+/// out).  "Port and host line types are different." is never said: a
+/// Drongo host's line type is its port's.
 fn assign<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     let Some(port) = choose_port(s, f, None)? else { return Ok(()) };
-    let all: Vec<Host> = s.server.ecs.hosts(f).unwrap_or_default().into_iter().filter(|h| h.port.eq_ignore_ascii_case(&port.name)).collect();
-    if all.is_empty() {
-        return say(s, &format!("No {} lists {} as the RS232C port through which it is accessed.", kind(f), short(&port.name)));
+    let mut all = s.server.ecs.hosts(f).unwrap_or_default();
+    if f.western() {
+        all.retain(|h| h.port.eq_ignore_ascii_case(&port.name));
     }
-    let names: Vec<String> = all.iter().map(|h| short(&h.name).to_string()).collect();
-    let Some(i) = s.choose(&format!("Possible {} Hosts are", f.name()), &names)? else { return Ok(()) };
-    if let Err(e) = s.server.ecs.set_default_host(&port.name, f, &all[i].name) {
+    let none = if f.western() { format!("No {} lists {} as the RS232C port through which it is accessed.", kind(f), short(&port.name)) } else { none_found(f) };
+    let Some(host) = pick_host(s, f, &all, &none)? else { return Ok(()) };
+    if let Err(e) = s.server.ecs.set_default_host(&port.name, f, &host.name) {
         return say(s, &e.to_string());
     }
     // IBM 3270 text 276, "Done", has no period (IBMHostSvcUserInterfaceImpl

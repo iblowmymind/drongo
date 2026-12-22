@@ -52,14 +52,16 @@ fn ask_yes(s: &mut Session, question: &str, was: Option<bool>) -> Result<bool, S
     }
 }
 
-/// A name no other port and no other Clearinghouse entry has.
+/// A name no other port has, nor anything else in the Clearinghouse
+/// (ECSOperatorCommandImpl2 entry 6).
 fn ask_port_name(s: &mut Session, from: From) -> Result<String, Stop> {
     loop {
         let typed = s.ask_needed("Enter RS-232-C port name", from.offered.map_or("", |w| short(&w.name)))?;
         let name = s.server.qualify(&typed);
-        let entry = crate::chs::Name::parse(&name, &crate::chs::Name::default());
-        let free = s.server.ecs.port(&name).ok().flatten().is_none() && s.server.chs.lookup(&entry).is_err();
-        if free || from.changing.is_some_and(|w| w.eq_ignore_ascii_case(&name)) {
+        if from.changing.is_some_and(|w| w.eq_ignore_ascii_case(&name)) {
+            return Ok(name);
+        }
+        if s.server.ecs.port(&name).ok().flatten().is_none() && !super::appropriated(s, &name, crate::chs::property::RS232C_PORT)? {
             return Ok(name);
         }
         s.say("Duplicate name.  Try again.")?;

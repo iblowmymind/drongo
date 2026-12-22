@@ -73,9 +73,10 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
     let item = srv.chs.retrieve_item(&dev, property::IBM3270_HOST).unwrap().1;
     assert_eq!(crate::chs::item_string(&item).as_deref(), Some("First Floor, Rm 202"));
     // ibm3270HostData: one controller at 193 with 4 ports, SDLC (0),
-    // English (US) as Services numbers it (0), every port open.
+    // English (US) as Services numbers it (0), every port 2 and open.
     let data = srv.chs.retrieve_item(&dev, property::IBM3270_HOST_DATA).unwrap().1;
-    assert_eq!(data, [1, 193, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    assert_eq!(data, [1, 193, 4, 0, 0, 4, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]);
+    assert_eq!(srv.chs.retrieve_item(&dev, property::IBM3270_HOST_BACK).unwrap().1, crate::chs::name_item(&Name::new("Sna", "Drongo", "Xerox")));
     assert_eq!(srv.ecs.port("Sna:Drongo:Xerox").unwrap().map(|p| crate::ecs::data_item(&p)[1]), Some(5), "the port belongs to ibm3270Host");
 }
 
@@ -174,7 +175,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     let srv = server("families");
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\r4\r9\rNEC\r1\r8\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\r5\r2\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\r");
+    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\r4\r9\rNEC\r1\r8\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\r5\r2\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\ry\r");
     for want in [
         "Language supported by this Emulated 6300 Controller\n",
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
@@ -187,6 +188,9 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     }
     assert!(out.contains("Clearinghouse update complete\nDone.  Tokyo (NEC 6300 Host) added."), "{out}");
     assert!(srv.chs.lookup(&Name::new("Tokyo", "Drongo", "Xerox")).is_err(), "deleted from the Clearinghouse too");
+    // Fujitsu's text alone among the later families' ends with a period.
+    let out = run(&srv, "external communication service\radd rs232c port\rFujLine\r5\r7\rFuji\r1\r8\ry\rn\radd fujitsu 6650 host\rKobe\r\r1\r\r\r\rn\r\ry\r\ry\rn\rdelete fujitsu 6650 host\r1\ry\r");
+    assert!(out.contains("The Fujitsu 6650 Host named Kobe has been deleted.\n"), "{out}");
 }
 
 /// A Siemens 9750 MSV1 port on local line 4, a BSC line: full duplex,
@@ -198,10 +202,10 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     let srv = server("siemens");
     srv.stop_service(Service::ExternalCommunication).unwrap();
     run(&srv, &format!("external communication service\r{MSV_PORT}"));
-    // Munich, through Msv, leased: a controller at 5 (9 refused), 3 ports,
-    // Marketing on port 0, English (US); another at 6 with 1 port,
-    // Austrian.
-    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\rassign siemens 9750 default host\r1\r1\rdescribe rs232c port\r1\r";
+    // Munich, through Msv, leased: a controller at 5 (9 refused, 0
+    // offered), 3 ports, Marketing on port 0, German as offered; no second
+    // controller is asked for.
+    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\r9\r5\r\r3\ry\r\rMarketing\r\r\r\ry\ry\rn\rlist siemens 9750 hosts\rassign siemens 9750 default host\r1\r1\rdescribe rs232c port\r1\r";
     let out = run(&srv, typed);
     for want in [
         "9\nNumber out of range\nEnter the Emulated 8171 Controller's address (0-7):",
@@ -209,27 +213,28 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
         "Clearinghouse update complete\nDone.  Munich (Siemens 9750 Host) added.\n",
         "Munich   BS2000\n",
         "Name: Msv,  Line Number: 4.\nLine speed: 9600 bps,  Local port: 4.\nDescription: MSV1 line.\nPort duplex: full duplex,  Synchronous capability: byte synchronous.\nPort use: Siemens9750.\n",
-        "Default Host Name: Munich.\nDefault Host Description: BS2000.\nController Address: 5,  Number of Ports on Controller: 3.\nLanguage: English (US),   RS232C port: Msv.\nLink Type: Siemens 8171 Emulation Protocol,       Buffer Size: 256.\nAccess control: .\n    for port 0:   Marketing:Drongo:Xerox.\n    for port 1:   World.\n    for port 2:   World.\nController Address: 6,",
+        "Default Host Name: Munich.\nDefault Host Description: BS2000.\nController Address: 5,  Number of Ports on Controller: 3.\nLanguage: German,   RS232C port: Msv.\nLink Type: Siemens 8171 Emulation Protocol,       Buffer Size: 256.\nAccess control: .\n    for port 0:   Marketing:Drongo:Xerox.\n    for port 1:   World.\n    for port 2:   World.\n",
+        "Controller's address (0-7):  0\x08 \x089\n",
+        "Is access control desired? (Y/N):  N\x08 \x08y\n",
+        "        26   Swedish (Alternate)\n        Enter choice number: 13\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
-    assert!(!out.contains("XID") && !out.contains("(60-512)") && !out.contains("dial-up"), "{out}");
+    assert!(!out.contains("XID") && !out.contains("(60-512)") && !out.contains("dial-up") && !out.contains("Add another Emulated"), "{out}");
     let h = srv.ecs.host(Family::Siemens9750, "Munich:Drongo:Xerox").unwrap().unwrap();
-    assert_eq!((h.controllers[0].address, h.controllers[0].buffer, h.controllers[1].address), (5, 256, 6));
+    assert_eq!((h.controllers.len(), h.controllers[0].address, h.controllers[0].buffer), (1, 5, 256));
 
-    // siemens9750HostData: two controllers, each address, ports, link
-    // type 0FFFFH, language in Services' numbering (English (US) 0,
-    // Austrian 1), then each port's word and group.
+    // siemens9750HostData: one controller, its address, ports, link type
+    // 0FFFFH, language in Services' numbering (German 3), then each
+    // port's word and group.
     let mut w = crate::xns::courier::Writer::default();
-    w.word(2).word(5).word(3).word(0xffff).word(0).word(3);
-    w.word(0);
+    w.word(1).word(5).word(3).word(0xffff).word(3).word(3);
+    w.word(2);
     Name::new("Marketing", "Drongo", "Xerox").write(&mut w);
     for _ in 0..2 {
-        w.word(0);
+        w.word(2);
         Name::default().write(&mut w);
     }
-    w.word(6).word(1).word(0xffff).word(1).word(1).word(0);
-    Name::default().write(&mut w);
     let want: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
     let munich = Name::new("Munich", "Drongo", "Xerox");
     assert_eq!(srv.chs.retrieve_item(&munich, property::SIEMENS_9750_HOST_DATA).unwrap().1, want);
@@ -276,7 +281,7 @@ fn change_chooses_the_host_keeps_its_name_and_starts_over_when_not_confirmed() {
     assert_eq!(h.description, "Second");
     // Add, too, starts over at the name when its information is not
     // confirmed.
-    let out = run(&srv, "external communication service\radd ibm 3270 host\rTest\rT\r1\rn\r1\r265\r1\rn\r9\ry\rn\r\rn\r\r");
+    let out = run(&srv, "external communication service\radd ibm 3270 host\rTest\rT\r1\rn\r1\r265\r1\rn\r9\ry\rn\r\rn\r");
     assert_eq!(out.matches("Name:").count(), 2, "{out}");
     assert!(srv.ecs.host(Family::Ibm3270, "Test:Drongo:Xerox").unwrap().is_none());
 }
@@ -353,7 +358,7 @@ fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_n
     let mut w = crate::xns::courier::Writer::default();
     w.word(1).word(5).word(2).word(1).word(0).word(2);
     for _ in 0..2 {
-        w.word(0);
+        w.word(2);
         Name::new("Marketing", "Drongo", "Xerox").write(&mut w);
     }
     let want: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
@@ -363,4 +368,81 @@ fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_n
     let out = run(&srv, "external communication service\rverify clearinghouse entries\ry\r");
     assert!(!out.contains("Osaka"), "{out}");
     assert!(srv.chs.lookup(&osaka).is_err());
+}
+
+/// Two controllers on a dialed line: XIDs 054FD and 11111, addresses 193
+/// and 194.
+const DIALED: &str = "add ibm 3270 host\rDevelopment\rDev\r1\ry\r5551212\r054fd\r193\r\r4\rn\r\ry\ry\r1\r11111\r194\r\r\rn\r\ry\r\ry\rn\r";
+
+#[test]
+fn a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most() {
+    let srv = server("offered");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    let out = run(&srv, &format!("external communication service\r{SNA_PORT}{DIALED}"));
+    for want in [
+        "Controller's address (1-255):  1\x08 \x08193\n",
+        "Enter the size of buffers to IBM 3270 Host (60-512):  265\n",
+        "Enter the number of ports on the emulated 3276 Controller (1-8):  8\x08 \x084\n",
+        "Is access control desired? (Y/N):  Y\x08 \x08n\n",
+        "        Enter choice number: 9\n",
+        // An XID is five digits.
+        "Enter Emulated 3276 Controller's XID:  1\nIllegal XID. Only Hex digits are allowed.\nEnter Emulated 3276 Controller's XID:  11111\n",
+    ] {
+        assert!(out.contains(want), "{want:?} in {out}");
+    }
+    assert_eq!(out.matches("Add another Emulated 3276 Controller to this IBM 3270 Host? (Y/N):  N").count(), 1, "{out}");
+    let h = srv.ecs.host(Family::Ibm3270, "Development:Drongo:Xerox").unwrap().unwrap();
+    let kept: Vec<_> = h.controllers.iter().map(|c| (c.xid.as_str(), c.address, c.buffer, c.ports, c.language)).collect();
+    assert_eq!(kept, [("054FD", 193, 265, 4, 8), ("11111", 194, 265, 8, 8)]);
+}
+
+#[test]
+fn a_changed_hosts_controllers_are_offered_again_and_one_ignored_leaves_the_rest_as_they_were() {
+    let srv = server("ignored");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    run(&srv, &format!("external communication service\r{SNA_PORT}{DIALED}"));
+    // The first controller's answers kept but not correct, and ignored:
+    // the second is not asked about; no other is added.
+    let out = run(&srv, "external communication service\rchange ibm 3270 host\r1\r\r\r\r\r\r\r\r\rn\r\rn\ry\r\r\ry\r");
+    for want in ["Is this a dial-up line? (Y/N):  Y\n", "dialed:  5551212\n", "XID:  054FD\n", "(1-255):  193\n", "Do you wish to ignore this Emulated 3276 Controller information altogether? (Y/N):  y\nAdd another Emulated 3276 Controller"] {
+        assert!(out.contains(want), "{want:?} in {out}");
+    }
+    assert!(out.contains("Done.  Development (IBM 3270 Host) changed."), "{out}");
+    let h = srv.ecs.host(Family::Ibm3270, "Development:Drongo:Xerox").unwrap().unwrap();
+    assert_eq!((h.controllers.len(), h.controllers[0].xid.as_str(), h.phone.as_str()), (1, "11111", "5551212"));
+}
+
+#[test]
+fn assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys() {
+    let srv = server("assign");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    // Two NEC ports, a host on the first.
+    let nec = |name: &str, line: u8| format!("add rs232c port\r{name}\r{line}\r9\rNEC\r1\r8\ry\rn\r");
+    let typed = format!("external communication service\r{SNA_PORT}{}{}assign ibm 3270 default host\r1\rassign nec 6300 host\r2\radd nec 6300 host\rTokyo\rNEC host\r1\r5\r2\r2\rn\r\ry\r\ry\rn\rassign nec 6300 host\r2\r1\r", nec("NecOne", 4), nec("NecTwo", 5));
+    let out = run(&srv, &typed);
+    assert!(out.contains("No IBM 3270 Host lists Sna as the RS232C port through which it is accessed.\n"), "{out}");
+    assert!(out.contains("No NEC 6300 Hosts found.\n"), "{out}");
+    assert!(out.ends_with("Done\nECS>") || out.contains("Enter choice number: 1\nDone\n"), "{out}");
+    assert_eq!(srv.ecs.default_host("NecTwo:Drongo:Xerox", Family::Nec6300).unwrap().as_deref(), Some("Tokyo:Drongo:Xerox"));
+}
+
+#[test]
+fn a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again() {
+    let srv = server("taken");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    let at = crate::xns::address_item(srv.courier_address());
+    let enter = |name: &str, items: &[(u32, Vec<u16>)]| srv.chs.enter(&Name::new(name, "Drongo", "Xerox"), items).unwrap();
+    let text = crate::chs::string_item("x");
+    enter("Printer", &[(property::PRINT_SERVICE, text.clone()), (property::ADDRESS_LIST, at.clone())]);
+    enter("Both", &[(property::IBM3270_HOST, text.clone()), (property::PRINT_SERVICE, text.clone()), (property::ADDRESS_LIST, at.clone())]);
+    enter("Away", &[(property::IBM3270_HOST, text.clone()), (property::ADDRESS_LIST, crate::xns::address_item(crate::xns::idp::Addr { host: [9; 6], ..srv.courier_address() }))]);
+    enter("Back", &[(property::IBM3270_HOST, text), (property::ADDRESS_LIST, at)]);
+    let out = run(&srv, &format!("external communication service\r{SNA_PORT}add ibm 3270 host\rPrinter\rBoth\rAway\rBack\rAgain\r1\rn\r\r\r\rn\r\ry\r\r\ry\rn\r"));
+    let why = |why: &str| format!("Name could not be updated in Clearinghouse: Name Validation Procedure reports {why}\nName:");
+    assert_eq!(out.matches(&why("Name has been appropriated for another use")).count(), 2, "{out}");
+    assert_eq!(out.matches(&why("Clearinghouse entry for name is illegal")).count(), 1, "{out}");
+    assert!(out.contains("Done.  Back (IBM 3270 Host) added."), "{out}");
+    // A port's name is checked the same way, and is then a duplicate.
+    let out = run(&srv, "external communication service\radd rs232c port\rPrinter\r");
+    assert!(out.contains("reports Name has been appropriated for another use\nDuplicate name.  Try again.\n"), "{out}");
 }

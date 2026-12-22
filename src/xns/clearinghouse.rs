@@ -244,7 +244,8 @@ fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Resul
         54 => db.retrieve_item(pattern, new).map(|(n, item)| {
             let data = db.retrieve_item(&n, property::IBM3270_HOST_DATA).map(|d| d.1).unwrap_or_default();
             let mut v = words(chs::item_string(&item));
-            v.extend(old_controllers(&data).unwrap_or_else(|_| vec![0]));
+            let port = db.retrieve_item(&n, property::IBM3270_HOST_BACK).ok().and_then(|p| chs::item_name(&p.1)).unwrap_or_default();
+            v.extend(old_controllers(&data, &port).unwrap_or_else(|_| vec![0]));
             (n, v)
         }),
         // The clearinghouse service property is as it was.
@@ -282,9 +283,9 @@ fn old_port(description: Option<String>, data: Option<&[u16]>) -> Vec<u16> {
 }
 
 /// ibm3270HostData's controllers as property 54 had them, each [address,
-/// ports, link type, an access name (20103, which nothing writes, so
-/// empty), language, eight terminal types (2 where there is no port)].
-fn old_controllers(data: &[u16]) -> Result<Vec<u16>, Malformed> {
+/// ports, link type, the name of the host's port, language, eight
+/// terminal types (2 where there is no port)].
+fn old_controllers(data: &[u16], port: &Name) -> Result<Vec<u16>, Malformed> {
     const PORTS: usize = 8;
     const NO_TERMINAL: u16 = 2;
     let bytes: Vec<u8> = data.iter().flat_map(|w| w.to_be_bytes()).collect();
@@ -293,7 +294,7 @@ fn old_controllers(data: &[u16]) -> Result<Vec<u16>, Malformed> {
     let mut v = vec![n];
     for _ in 0..n {
         v.extend([r.word()?, r.word()?, r.word()?]);
-        v.extend(chs::name_item(&Name::default()));
+        v.extend(chs::name_item(port));
         v.push(r.word()?);
         let mut types = [NO_TERMINAL; PORTS];
         for i in 0..usize::from(r.word()?) {

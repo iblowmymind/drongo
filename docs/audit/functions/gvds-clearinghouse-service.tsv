@@ -671,7 +671,7 @@ OldCHEntriesImpl.DescribeNetArray	sds14	match	Two words for each network, high w
 OldCHEntriesImpl.ECSDescribe	sds14,sds12~	match	Address of six words, then the description, sent for 20 and for all plain services: first arm of old_value
 OldCHEntriesImpl.FileserverDescribe	sds14,sds12~	match	Number 10, address and description, test an_old_service_property_number_answers_address_then_description
 OldCHEntriesImpl.GWSDescribe	sds14,sds12~	match	Number 24 has a name after the description in this layout, but LookupOldValueProperty answers 24 in the layout of 20, and so does old_value
-OldCHEntriesImpl.DescribeIBM3270HostBack	sds14,sds12~	differs	Property 20103, one name that only the conversion writes; old_controllers puts an empty name in its place
+OldCHEntriesImpl.DescribeIBM3270HostBack	sds14,sds12~	fixed	Property 20103, one name, a host's port, given for each controller: `old_controllers`, test `an_old_host_property_number_answers_eight_terminals_for_each_controller`
 OldCHEntriesImpl.OldIBM3270HostDescribe	sds14,sds12~	differs	The layout before property 54, read by nothing that is served; Drongo has no use for it
 OldCHEntriesImpl.DescribeOldControllerRecordArray	sds14,sds12~	differs	Controllers of that older layout, read by nothing that is served
 OldCHEntriesImpl.OldIBMControllerDescribe	sds14,sds12~	differs	One controller of that older layout: address, ports, type and a string; read by nothing that is served

@@ -106,7 +106,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
    registration (types 10029-10032, property 60 in ibm3270HostData's layout), Verify (IBM and Siemens
    hosts only), 20002/20003 and Show RS232C Port Statistics. The labelled controller layout is Describe
    RS232C Port's, not List's. Still open: whether the Fujitsu-family ports are bit-synchronous or BSC
-   (set inside RS232CCommon's AskPortInfo, not found), 20103, Describe's IBM and Fujitsu-family default
+   (set inside RS232CCommon's AskPortInfo, not found), Describe's IBM and Fujitsu-family default
    hosts, Rename Service.*
 10. **49** remote line monitor, **50/51** diagnostics, the time surveyor, Services 11 Executive texts
     and prompt help where only manual words are used.

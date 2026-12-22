@@ -315,11 +315,12 @@ fn an_old_host_property_number_answers_eight_terminals_for_each_controller() {
     let mut item = vec![1, 3, 1, 1, 0, 1, 0];
     item.extend(chs::name_item(&name("Everyone")));
     dir.db.set_item(&host, property::IBM3270_HOST_DATA, &item).unwrap();
+    dir.db.set_item(&host, property::IBM3270_HOST_BACK, &chs::name_item(&name("Port1"))).unwrap();
     let v = retrieve(&dir, "IBM", 54);
     let mut r = Reader::new(&v);
     assert_eq!(r.string().unwrap(), "The mainframe");
     assert_eq!([r.word().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()], [1, 3, 1, 1]);
-    assert_eq!(Name::read(&mut r).unwrap(), Name::default());
+    assert_eq!(Name::read(&mut r).unwrap(), name("Port1"));
     let words: Vec<u16> = (0..9).map(|_| r.word().unwrap()).collect();
     assert_eq!(words, [0, 0, 2, 2, 2, 2, 2, 2, 2]);
     assert!(r.rest().is_empty());
@@ -344,8 +345,8 @@ fn an_old_interface_unit_property_number_answers_its_host_and_networks() {
 
 #[test]
 fn a_cut_off_old_host_record_answers_no_controllers() {
-    assert!(old_controllers(&[500, 1, 2]).is_err());
-    assert_eq!(old_controllers(&[]).unwrap(), [0]);
+    assert!(old_controllers(&[500, 1, 2], &Name::default()).is_err());
+    assert_eq!(old_controllers(&[], &Name::default()).unwrap(), [0]);
 }
 
 fn update_problem(o: &Outcome) -> Option<(u16, bool, u16)> {

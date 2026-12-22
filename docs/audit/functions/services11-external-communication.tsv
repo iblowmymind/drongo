@@ -293,96 +293,96 @@ RS366HeadDLion.5	CIURS232CHeadsDLion	glue	device head
 RS366HeadDLion.4	CIURS232CHeadsDLion	glue	device head
 RS366HeadDLion.0	CIURS232CHeadsDLion	glue	device head
 RS366HeadDLion.2	CIURS232CHeadsDLion	glue	device head
-IbmHostStableDataImpl.13	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.10	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.24	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.11	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.0	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.4	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.8	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.27	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.17	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.25	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.1	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.5	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.19	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.22	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.20	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.23	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.14	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.21	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.6	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.7	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.2	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.18	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.26	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.3	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.29	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.15	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.28	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.16	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.12	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-IbmHostStableDataImpl.9	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.0	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.4	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.8	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.27	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.17	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.25	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.1	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.5	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.19	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.22	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.20	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.23	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.14	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.21	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.6	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.7	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.2	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.18	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.26	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.3	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.29	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.15	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.28	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.16	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.12	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.9	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.11	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.13	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.10	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-SiemensHostStableDataImpl.24	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.13	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.10	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.24	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.0	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.4	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.8	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.27	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.17	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.25	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.1	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.5	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.19	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.22	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.20	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.23	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.14	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.21	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.6	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.7	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.2	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.18	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.26	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.3	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.29	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.15	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.28	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.16	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.12	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.9	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
-FujiHostStableDataImpl.11	ECServiceConfig	todo	module n/a: host records in stable storage; Drongo keeps hosts in ecs config.db
+IbmHostStableDataImpl.13	ECServiceConfig	match	IBM store: opened with the service's heap and its running test, the defaults read: `open` in src/ecs.rs
+IbmHostStableDataImpl.10	ECServiceConfig	glue	IBM store: room for five defaults, filled from the user profile's records
+IbmHostStableDataImpl.24	ECServiceConfig	glue	IBM store: puts one record of a default into the table
+IbmHostStableDataImpl.11	ECServiceConfig	glue	IBM store: frees the table of defaults
+IbmHostStableDataImpl.0	ECServiceConfig	glue	IBM store: empty tables at the module's start
+IbmHostStableDataImpl.4	ECServiceConfig	match	IBM store: finds one host by name or raises that there is none: `host`
+IbmHostStableDataImpl.8	ECServiceConfig	match	IBM store: walks records 4254 for that name, and will not change one while emulation runs: `host`, the commands being `configurable` only when stopped
+IbmHostStableDataImpl.27	ECServiceConfig	match	IBM store: tells a host found by its name aside from case, and warns when one to be deleted is a port's default: `is_default_host`
+IbmHostStableDataImpl.17	ECServiceConfig	match	IBM store: every host in turn: `hosts`
+IbmHostStableDataImpl.25	ECServiceConfig	match	IBM store: one record of that walk read: `hosts`
+IbmHostStableDataImpl.1	ECServiceConfig	match	IBM store: a host's record, its strings and controllers: `controllers_text`
+IbmHostStableDataImpl.5	ECServiceConfig	glue	IBM store: sets the room of strings read back
+IbmHostStableDataImpl.19	ECServiceConfig	match	IBM store: adds a host, refused while running or when the name is there: `put_host`
+IbmHostStableDataImpl.22	ECServiceConfig	glue	IBM store: says the name is there
+IbmHostStableDataImpl.20	ECServiceConfig	match	IBM store: deletes a host by its name: `delete_host`
+IbmHostStableDataImpl.23	ECServiceConfig	glue	IBM store: has the record found deleted
+IbmHostStableDataImpl.14	ECServiceConfig	match	IBM store: a port's default host, or that it has none: `default_host`
+IbmHostStableDataImpl.21	ECServiceConfig	match	IBM store: sets a port's default host, for a port of the configuration without one: `set_default_host` in ecs/hosts.rs
+IbmHostStableDataImpl.6	ECServiceConfig	glue	IBM store: a default's record, port number and host name
+IbmHostStableDataImpl.7	ECServiceConfig	glue	IBM store: one more default in the table, which grows by five
+IbmHostStableDataImpl.2	ECServiceConfig	glue	IBM store: one default less in the table, the rest moved up
+IbmHostStableDataImpl.18	ECServiceConfig	match	IBM store: takes away the default host of a port, by the port: `move_default_host`
+IbmHostStableDataImpl.26	ECServiceConfig	glue	IBM store: has that default's record deleted
+IbmHostStableDataImpl.3	ECServiceConfig	match	IBM store: walks the defaults, records 4255: `default_host`
+IbmHostStableDataImpl.29	ECServiceConfig	glue	IBM store: reads one of those records
+IbmHostStableDataImpl.15	ECServiceConfig	match	IBM store: takes away the defaults that name a host: `put_host` and `delete_host` do
+IbmHostStableDataImpl.28	ECServiceConfig	glue	IBM store: has them deleted when the names are equal
+IbmHostStableDataImpl.16	ECServiceConfig	glue	IBM store: frees a host's record
+IbmHostStableDataImpl.12	ECServiceConfig	match	IBM store: a controller's record with room for eight ports' groups: `controllers_from`
+IbmHostStableDataImpl.9	ECServiceConfig	glue	IBM store: sets the room of a default's name
+SiemensHostStableDataImpl.0	ECServiceConfig	glue	Siemens store: empty tables at the module's start
+SiemensHostStableDataImpl.4	ECServiceConfig	match	Siemens store: finds one host by name or raises that there is none: `host`
+SiemensHostStableDataImpl.8	ECServiceConfig	match	Siemens store: walks records 4256 for that name, and will not change one while emulation runs: `host`, the commands being `configurable` only when stopped
+SiemensHostStableDataImpl.27	ECServiceConfig	match	Siemens store: tells a host found by its name aside from case, and warns when one to be deleted is a port's default: `is_default_host`
+SiemensHostStableDataImpl.17	ECServiceConfig	match	Siemens store: every host in turn: `hosts`
+SiemensHostStableDataImpl.25	ECServiceConfig	match	Siemens store: one record of that walk read: `hosts`
+SiemensHostStableDataImpl.1	ECServiceConfig	match	Siemens store: a host's record, its strings and controllers: `controllers_text`
+SiemensHostStableDataImpl.5	ECServiceConfig	glue	Siemens store: sets the room of strings read back
+SiemensHostStableDataImpl.19	ECServiceConfig	match	Siemens store: adds a host, refused while running or when the name is there: `put_host`
+SiemensHostStableDataImpl.22	ECServiceConfig	glue	Siemens store: says the name is there
+SiemensHostStableDataImpl.20	ECServiceConfig	match	Siemens store: deletes a host by its name: `delete_host`
+SiemensHostStableDataImpl.23	ECServiceConfig	glue	Siemens store: has the record found deleted
+SiemensHostStableDataImpl.14	ECServiceConfig	match	Siemens store: a port's default host, or that it has none: `default_host`
+SiemensHostStableDataImpl.21	ECServiceConfig	match	Siemens store: sets a port's default host, for a port of the configuration without one: `set_default_host` in ecs/hosts.rs
+SiemensHostStableDataImpl.6	ECServiceConfig	glue	Siemens store: a default's record, port number and host name
+SiemensHostStableDataImpl.7	ECServiceConfig	glue	Siemens store: one more default in the table, which grows by five
+SiemensHostStableDataImpl.2	ECServiceConfig	glue	Siemens store: one default less in the table, the rest moved up
+SiemensHostStableDataImpl.18	ECServiceConfig	match	Siemens store: takes away the default host of a port, by the port: `move_default_host`
+SiemensHostStableDataImpl.26	ECServiceConfig	glue	Siemens store: has that default's record deleted
+SiemensHostStableDataImpl.3	ECServiceConfig	match	Siemens store: walks the defaults, records 4257: `default_host`
+SiemensHostStableDataImpl.29	ECServiceConfig	glue	Siemens store: reads one of those records
+SiemensHostStableDataImpl.15	ECServiceConfig	match	Siemens store: takes away the defaults that name a host: `put_host` and `delete_host` do
+SiemensHostStableDataImpl.28	ECServiceConfig	glue	Siemens store: has them deleted when the names are equal
+SiemensHostStableDataImpl.16	ECServiceConfig	glue	Siemens store: frees a host's record
+SiemensHostStableDataImpl.12	ECServiceConfig	match	Siemens store: a controller's record with room for eight ports' groups: `controllers_from`
+SiemensHostStableDataImpl.9	ECServiceConfig	glue	Siemens store: sets the room of a default's name
+SiemensHostStableDataImpl.11	ECServiceConfig	glue	Siemens store: frees the table of defaults
+SiemensHostStableDataImpl.13	ECServiceConfig	match	Siemens store: opened with the service's heap and its running test, the defaults read: `open` in src/ecs.rs
+SiemensHostStableDataImpl.10	ECServiceConfig	glue	Siemens store: room for five defaults, filled from the user profile's records
+SiemensHostStableDataImpl.24	ECServiceConfig	glue	Siemens store: puts one record of a default into the table
+FujiHostStableDataImpl.13	ECServiceConfig	match	Later families store: opened with the service's heap and its running test, the defaults read: `open` in src/ecs.rs
+FujiHostStableDataImpl.10	ECServiceConfig	glue	Later families store: room for five defaults, filled from the user profile's records
+FujiHostStableDataImpl.24	ECServiceConfig	glue	Later families store: puts one record of a default into the table
+FujiHostStableDataImpl.0	ECServiceConfig	glue	Later families store: empty tables at the module's start
+FujiHostStableDataImpl.4	ECServiceConfig	match	Later families store: finds one host by name or raises that there is none: `host`
+FujiHostStableDataImpl.8	ECServiceConfig	match	Later families store: walks records 4258 for that name, and will not change one while emulation runs: `host`, the commands being `configurable` only when stopped; a record without a type counts as Fujitsu
+FujiHostStableDataImpl.27	ECServiceConfig	match	Later families store: tells a host found by its name aside from case, and warns when one to be deleted is a port's default: `is_default_host`
+FujiHostStableDataImpl.17	ECServiceConfig	match	Later families store: every host in turn: `hosts`
+FujiHostStableDataImpl.25	ECServiceConfig	match	Later families store: one record of that walk read and passed over when of another family: `hosts`
+FujiHostStableDataImpl.1	ECServiceConfig	match	Later families store: a host's record, its strings and controllers: `controllers_text`
+FujiHostStableDataImpl.5	ECServiceConfig	glue	Later families store: sets the room of strings read back
+FujiHostStableDataImpl.19	ECServiceConfig	match	Later families store: adds a host, refused while running or when the name is there: `put_host`
+FujiHostStableDataImpl.22	ECServiceConfig	glue	Later families store: says the name is there
+FujiHostStableDataImpl.20	ECServiceConfig	match	Later families store: deletes a host by its name: `delete_host`
+FujiHostStableDataImpl.23	ECServiceConfig	glue	Later families store: has the record found deleted
+FujiHostStableDataImpl.14	ECServiceConfig	match	Later families store: a port's default host, or that it has none: `default_host`
+FujiHostStableDataImpl.21	ECServiceConfig	match	Later families store: sets a port's default host, for a port of the configuration without one: `set_default_host` in ecs/hosts.rs
+FujiHostStableDataImpl.6	ECServiceConfig	glue	Later families store: a default's record, port number and host name
+FujiHostStableDataImpl.7	ECServiceConfig	glue	Later families store: one more default in the table, which grows by five
+FujiHostStableDataImpl.2	ECServiceConfig	glue	Later families store: one default less in the table, the rest moved up
+FujiHostStableDataImpl.18	ECServiceConfig	match	Later families store: takes away the default host of a port, by the port: `move_default_host`
+FujiHostStableDataImpl.26	ECServiceConfig	glue	Later families store: has that default's record deleted
+FujiHostStableDataImpl.3	ECServiceConfig	differs	Later families store: walks the defaults, records 4255, which are IBM 3270 hosts own: Drongo keeps the default_hosts of each family apart
+FujiHostStableDataImpl.29	ECServiceConfig	glue	Later families store: reads one of those records
+FujiHostStableDataImpl.15	ECServiceConfig	match	Later families store: takes away the defaults that name a host: `put_host` and `delete_host` do
+FujiHostStableDataImpl.28	ECServiceConfig	glue	Later families store: has them deleted when the names are equal
+FujiHostStableDataImpl.16	ECServiceConfig	glue	Later families store: frees a host's record
+FujiHostStableDataImpl.12	ECServiceConfig	match	Later families store: a controller's record with room for eight ports' groups: `controllers_from`
+FujiHostStableDataImpl.9	ECServiceConfig	glue	Later families store: sets the room of a default's name
+FujiHostStableDataImpl.11	ECServiceConfig	glue	Later families store: frees the table of defaults
 CIUBootWriteFileImpl.0	ECServiceConfig	todo	module n/a: writes CIU boot images to NSFile; no 873 hardware
 CIUBootWriteFileImpl.3	ECServiceConfig	todo	module n/a: writes CIU boot images to NSFile; no 873 hardware
 CIUBootWriteFileImpl.1	ECServiceConfig	todo	module n/a: writes CIU boot images to NSFile; no 873 hardware
@@ -523,7 +523,7 @@ ECSOperatorCommandImpl2.0	ECServiceConfig	glue	module start, empty
 ECSOperatorCommandImpl2.7	ECServiceConfig	match	writes a port's two properties and address: `put_port` with `port_items`
 ECSOperatorCommandImpl2.9	ECServiceConfig	fixed	Add RS232C Port: all the questions in this order, No asks again with the answers given, then another: `add_port`. `a_port_not_confirmed_is_asked_about_again_with_the_answers_given`
 ECSOperatorCommandImpl2.16	ECServiceConfig	glue	its unwinding: frees what was typed
-ECSOperatorCommandImpl2.6	ECServiceConfig	match	a name neither another port nor the Clearinghouse has, "Duplicate name.  Try again.": `ask_port_name`
+ECSOperatorCommandImpl2.6	ECServiceConfig	fixed	A name no other port has; one the Clearinghouse has for something else is told so and is then a "Duplicate name.  Try again.": `ask_port_name`, test `a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again`
 ECSOperatorCommandImpl2.28	ECServiceConfig	glue	notes that a port by that name was found
 ECSOperatorCommandImpl2.3	ECServiceConfig	match	the uses that can be had here: all but a CIU's Siemens and later families: `ask_port`; the software options it looks at are out of scope
 ECSOperatorCommandImpl2.5	ECServiceConfig	match	for dial-in, whether callers go straight to the ITS: `ask_port`
@@ -693,253 +693,253 @@ ECSOperatorPrivImpl.15	ECServiceConfig	match	Stop NEC 6300 Emulation likewise: `
 ECSOperatorPrivImpl.17	ECServiceConfig	match	Stop Univac 50 Emulation likewise: `stop`
 IBMHostMessagesImpl.0	ECServiceConfig	todo	module read: keys 2710-2793 = msg 260-343
 IBMHostMessagesImpl.1	ECServiceConfig	todo	module read: keys 2710-2793 = msg 260-343
-IBMHostSvcUserInterfaceImpl.0	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.12	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.1	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.14	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.24	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.22	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.10	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.7	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.29	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.11	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.9	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.17	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.25	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.23	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.31	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.28	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.26	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.30	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.27	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.2	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.21	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.3	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.20	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.8	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.15	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.16	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.19	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.18	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.13	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.6	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.5	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUserInterfaceImpl.4	ECServiceConfig	todo	module checked: IBM 3270 host commands (exec/ecs/hosts tests)
-IBMHostSvcUtilitiesImpl.0	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.24	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.25	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.16	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.32	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.29	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.33	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.23	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.19	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.36	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.30	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.21	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.28	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.2	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.17	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.12	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.20	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.27	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.4	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.26	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.18	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.11	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.3	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.15	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.13	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.14	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.10	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.7	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.5	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.1	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.22	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.31	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.8	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.6	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.9	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.34	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
-IBMHostSvcUtilitiesImpl.35	ECServiceConfig	todo	module checked: ibm3270HostData 20002 layout
+IBMHostSvcUserInterfaceImpl.0	ECServiceConfig	glue	IBM's module start: registers its commands
+IBMHostSvcUserInterfaceImpl.12	ECServiceConfig	match	Registers Add, Assign Default, Change, Delete and List for IBM 3270: `family_commands`
+IBMHostSvcUserInterfaceImpl.1	ECServiceConfig	match	IBM's four changing commands need an enabled user, the service's IBM 3270 emulation stopped: `configurable`
+IBMHostSvcUserInterfaceImpl.14	ECServiceConfig	match	List IBM 3270 Hosts needs only a logged-on user: `COMMANDS` in exec/ecs/hosts.rs
+IBMHostSvcUserInterfaceImpl.24	ECServiceConfig	match	One of the test's halves, whether the two IBM emulation switches are off: `quiescing`
+IBMHostSvcUserInterfaceImpl.22	ECServiceConfig	match	The other half, IBM's emulation state compared with 4, stopped: `running`
+IBMHostSvcUserInterfaceImpl.10	ECServiceConfig	match	Add IBM 3270 Host is the add-or-change dialogue without a host: `add`
+IBMHostSvcUserInterfaceImpl.7	ECServiceConfig	fixed	The IBM dialogue: name or list, description, port, dial-up (the old answer offered), controllers up to two, confirm (No starts over), then keeps the host, makes it the default of a port without one and says Done: `ask_host`, tests `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most` and `a_host_becomes_its_ports_default_when_the_port_has_none_and_gives_it_up_when_changed`
+IBMHostSvcUserInterfaceImpl.29	ECServiceConfig	match	Finds whether an added IBM host's port has a default: `put_host`
+IBMHostSvcUserInterfaceImpl.11	ECServiceConfig	match	Change IBM 3270 Host is the same dialogue with one: `change`
+IBMHostSvcUserInterfaceImpl.9	ECServiceConfig	match	Delete IBM 3270 Host: from the list, the Clearinghouse entry first, then the configuration's: `delete`
+IBMHostSvcUserInterfaceImpl.17	ECServiceConfig	match	List IBM 3270 Hosts, "None" when there are none: `list`
+IBMHostSvcUserInterfaceImpl.25	ECServiceConfig	match	One line of it, name and description parted by three spaces: `list`
+IBMHostSvcUserInterfaceImpl.23	ECServiceConfig	fixed	Assign IBM 3270 Default Host: a port, a host that lists it, "Done"; none says "No IBM 3270 Host lists ...": `assign`, test `assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys`
+IBMHostSvcUserInterfaceImpl.31	ECServiceConfig	glue	Assign's start for IBM: a heap and empty strings
+IBMHostSvcUserInterfaceImpl.28	ECServiceConfig	glue	Assign's end for IBM: frees them
+IBMHostSvcUserInterfaceImpl.26	ECServiceConfig	differs	Whether the IBM port's line type is the host's; Drongo keeps none for the host, it is always its port's: `bsc`
+IBMHostSvcUserInterfaceImpl.30	ECServiceConfig	match	Whether the port already has a default IBM host, to be replaced: `set_default_host` in ecs/hosts.rs
+IBMHostSvcUserInterfaceImpl.27	ECServiceConfig	glue	Notes in Assign's frame that there is one
+IBMHostSvcUserInterfaceImpl.2	ECServiceConfig	glue	Frees IBM controllers with their strings and names
+IBMHostSvcUserInterfaceImpl.21	ECServiceConfig	fixed	Asks the IBM host's name, again while the configuration or the Clearinghouse has it for something else: `ask_name` in exec/ecs/hosts.rs, test `a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again`
+IBMHostSvcUserInterfaceImpl.3	ECServiceConfig	glue	Copies IBM controllers, with room for one more
+IBMHostSvcUserInterfaceImpl.20	ECServiceConfig	match	Description, the old one offered, up to 100 characters: `ask_host` (Drongo sets no limit)
+IBMHostSvcUserInterfaceImpl.8	ECServiceConfig	match	Lists the ports for IBM 3270 and tells whether the chosen one is SDLC (2): `choose_port` and `bsc`
+IBMHostSvcUserInterfaceImpl.15	ECServiceConfig	fixed	The dial-up default: none when adding, else whether the first controller has an XID: `ask_host`, test `a_changed_hosts_controllers_are_offered_again_and_one_ignored_leaves_the_rest_as_they_were`
+IBMHostSvcUserInterfaceImpl.16	ECServiceConfig	match	The phone number, 50 characters of digits and # * = < >, asked again when it has another: `phone_ok`
+IBMHostSvcUserInterfaceImpl.19	ECServiceConfig	fixed	Each old IBM controller asked for with its answers; one not correct is asked again or ignored altogether, which ends the round: `changed_controllers`, test `a_changed_hosts_controllers_are_offered_again_and_one_ignored_leaves_the_rest_as_they_were`
+IBMHostSvcUserInterfaceImpl.18	ECServiceConfig	fixed	A new IBM controller: address 1, buffers 265 or 256, 8 ports, English (US) offered until it is said to be correct: `new_controller`, test `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most`
+IBMHostSvcUserInterfaceImpl.13	ECServiceConfig	fixed	Drops an ignored IBM controller, the last taking its place: `changed_controllers` by swap_remove, test `a_changed_hosts_controllers_are_offered_again_and_one_ignored_leaves_the_rest_as_they_were`
+IBMHostSvcUserInterfaceImpl.6	ECServiceConfig	fixed	An XID is five of 0-9 and A-F, else "Illegal XID. Only Hex digits are allowed.": `xid_ok`, test `stored_controllers_out_of_range_are_left_out`
+IBMHostSvcUserInterfaceImpl.5	ECServiceConfig	fixed	IBM's access control: desired (Yes offered), the same for all ports (No offered), then a group for all or one each: `ask_access`, test `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most`
+IBMHostSvcUserInterfaceImpl.4	ECServiceConfig	fixed	The 27 languages, a new controller's English (US) offered, in Services' numbering afterwards: `ask_controller` and `services_language`, test `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most`
+IBMHostSvcUtilitiesImpl.0	ECServiceConfig	glue	IBM: utilities' module start, no heap yet
+IBMHostSvcUtilitiesImpl.24	ECServiceConfig	glue	IBM: makes the command's heap unless there is one
+IBMHostSvcUtilitiesImpl.25	ECServiceConfig	glue	IBM: gives the command's heap back
+IBMHostSvcUtilitiesImpl.16	ECServiceConfig	match	IBM: whether the configuration has a host by this name: `any_host`
+IBMHostSvcUtilitiesImpl.32	ECServiceConfig	glue	IBM: stops that search at the first host found
+IBMHostSvcUtilitiesImpl.29	ECServiceConfig	match	IBM: a host's record by its name: `host`
+IBMHostSvcUtilitiesImpl.33	ECServiceConfig	glue	IBM: keeps a copy of the record found
+IBMHostSvcUtilitiesImpl.23	ECServiceConfig	glue	IBM: frees a chosen port's name and description
+IBMHostSvcUtilitiesImpl.19	ECServiceConfig	match	IBM: the numbered list of hosts, without one offered: `pick_host`
+IBMHostSvcUtilitiesImpl.36	ECServiceConfig	match	IBM: puts a host on the list if no port is asked for or a controller names that port: `assign`
+IBMHostSvcUtilitiesImpl.30	ECServiceConfig	match	IBM: a chosen host's name with the server's organization and domain put before it: `qualify`
+IBMHostSvcUtilitiesImpl.21	ECServiceConfig	match	IBM: asks for a group, the old one offered in full, and completes what is typed with the server's domain: `ask_access`, completed in `data_item`
+IBMHostSvcUtilitiesImpl.28	ECServiceConfig	glue	IBM: copies a name's three parts into another
+IBMHostSvcUtilitiesImpl.2	ECServiceConfig	glue	IBM: copies a string within its room
+IBMHostSvcUtilitiesImpl.17	ECServiceConfig	glue	IBM: copies a string for its result alone
+IBMHostSvcUtilitiesImpl.12	ECServiceConfig	glue	IBM: copies a string into new storage
+IBMHostSvcUtilitiesImpl.20	ECServiceConfig	glue	IBM: frees a name and forgets it
+IBMHostSvcUtilitiesImpl.27	ECServiceConfig	match	IBM: whether two names are the same in all parts, case aside: `any_host`
+IBMHostSvcUtilitiesImpl.4	ECServiceConfig	glue	IBM: a message with up to four parameters as a string
+IBMHostSvcUtilitiesImpl.26	ECServiceConfig	glue	IBM: frees a host record, controllers, group names and all
+IBMHostSvcUtilitiesImpl.18	ECServiceConfig	match	IBM: "Confirm this ... information?", neither answer offered: `confirmed`
+IBMHostSvcUtilitiesImpl.11	ECServiceConfig	match	IBM: puts a yes-or-no question with its parameters and default: `confirm_default`
+IBMHostSvcUtilitiesImpl.3	ECServiceConfig	glue	IBM: clears a string's words after use
+IBMHostSvcUtilitiesImpl.15	ECServiceConfig	fixed	IBM: writes type 10010 and data 20002, and the port name as 20103 to the Clearinghouse for a logged-on user: `items`, test `an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_registered`
+IBMHostSvcUtilitiesImpl.13	ECServiceConfig	fixed	IBM: a controller's address, ports, link type, language, and for each port the terminal model 2 and the group: `data_item`, test `an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_registered`
+IBMHostSvcUtilitiesImpl.14	ECServiceConfig	fixed	IBM: the first controller's port name in full, for property 20103: `items`, test `an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_registered`
+IBMHostSvcUtilitiesImpl.10	ECServiceConfig	glue	IBM: frees the data made for the Clearinghouse
+IBMHostSvcUtilitiesImpl.7	ECServiceConfig	glue	IBM: frees that name
+IBMHostSvcUtilitiesImpl.5	ECServiceConfig	differs	IBM: takes back the Clearinghouse entry of a host the configuration then has no room for; Drongo writes the configuration first, so none is left over: `save` in exec/ecs/hosts.rs
+IBMHostSvcUtilitiesImpl.1	ECServiceConfig	glue	IBM: prints a message with its parameters
+IBMHostSvcUtilitiesImpl.22	ECServiceConfig	differs	IBM: writes the entry again for Verify and keeps in the configuration whether that worked; Drongo compares the entry itself with `says`
+IBMHostSvcUtilitiesImpl.31	ECServiceConfig	glue	IBM: keeps the record Verify looks at
+IBMHostSvcUtilitiesImpl.8	ECServiceConfig	match	IBM: replaces the record with that mark changed, the port's default host set anew: `put_host`
+IBMHostSvcUtilitiesImpl.6	ECServiceConfig	match	IBM: words for the configuration's refusals (service running, name there, port missing, line types); the commands are not offered while it runs and `ask_name` says a taken name
+IBMHostSvcUtilitiesImpl.9	ECServiceConfig	match	IBM: a port found by its name gets the host as default: `put_host`
+IBMHostSvcUtilitiesImpl.34	ECServiceConfig	glue	IBM: hands that port's number on
+IBMHostSvcUtilitiesImpl.35	ECServiceConfig	glue	IBM: hands that port's line on
 SiemensHostMessagesImpl.0	ECServiceConfig	todo	module read: keys 2820-2849 = msg 344-373
 SiemensHostMessagesImpl.1	ECServiceConfig	todo	module read: keys 2820-2849 = msg 344-373
-SiemensHostSvcUserInterfaceImpl.16	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.5	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.27	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.10	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.7	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.12	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.26	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.8	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.28	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.22	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.23	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.24	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.25	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.1	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.21	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.3	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.13	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.9	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.19	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.18	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.17	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.6	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.4	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.2	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.20	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.14	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.15	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.0	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUserInterfaceImpl.11	ECServiceConfig	todo	module checked: Siemens 9750 host commands
-SiemensHostSvcUtilitiesImpl.4	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.19	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.14	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.16	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.33	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.17	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.34	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.24	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.21	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.26	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.29	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.30	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.22	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.23	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.8	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.2	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.11	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.13	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.10	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.5	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.1	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.20	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.28	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.9	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.6	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.7	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.31	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.32	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.27	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.3	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.25	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.12	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.15	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.18	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-SiemensHostSvcUtilitiesImpl.0	ECServiceConfig	todo	module checked: siemens9750HostData 20003 layout
-FujiHostPrivateImpl.0	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.14	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.15	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.1	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.8	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.2	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.6	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.7	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.13	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.9	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.12	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.11	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.10	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.5	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.4	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostPrivateImpl.3	ECServiceConfig	todo	module checked: later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
-FujiHostMessagesImpl.0	ECServiceConfig	todo	module read: keys 2870-2978 = msg 151-259
-FujiHostMessagesImpl.1	ECServiceConfig	todo	module read: keys 2870-2978 = msg 151-259
-FujiHostSvcUserInterfaceImpl.0	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.17	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.1	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.5	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.2	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.3	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.4	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.23	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.34	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.32	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.28	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.26	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.27	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.31	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.8	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.6	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.7	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.18	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.19	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.41	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.21	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.43	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.37	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.35	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.53	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.39	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.13	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.14	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.15	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.16	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.45	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.30	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.47	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.48	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.49	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.50	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.51	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.10	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.25	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.12	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.24	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.56	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.29	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.58	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.36	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.38	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.46	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.40	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.20	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.33	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.22	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.9	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.52	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.11	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.54	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.55	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.42	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.57	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUserInterfaceImpl.44	ECServiceConfig	todo	module checked: Fujitsu/Hitachi/NEC/Univac host commands
-FujiHostSvcUtilitiesImpl.0	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.4	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.19	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.14	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.16	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.33	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.17	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.34	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.24	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.21	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.26	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.29	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.30	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.22	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.23	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.8	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.2	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.11	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.13	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.10	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.5	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.1	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.20	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.28	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.9	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.6	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.7	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.31	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.32	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.27	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.3	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.25	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.12	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.15	ECServiceConfig	todo	module checked: types 10029-10032, property 60
-FujiHostSvcUtilitiesImpl.18	ECServiceConfig	todo	module checked: types 10029-10032, property 60
+SiemensHostSvcUserInterfaceImpl.16	ECServiceConfig	match	Add Siemens 9750 Host, the dialogue without a host: `add`
+SiemensHostSvcUserInterfaceImpl.5	ECServiceConfig	fixed	Siemens' dialogue: no dial-up question, and a second controller is never offered (its flag is cleared, the question's text unused): `ask_controllers`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
+SiemensHostSvcUserInterfaceImpl.27	ECServiceConfig	match	Looks for a default host of the port a Siemens host was added to: `put_host`
+SiemensHostSvcUserInterfaceImpl.10	ECServiceConfig	match	Change Siemens 9750 Host, the dialogue with one: `change`
+SiemensHostSvcUserInterfaceImpl.7	ECServiceConfig	match	Delete Siemens 9750 Host, with "No RS232C ports found." when there are none: `delete`
+SiemensHostSvcUserInterfaceImpl.12	ECServiceConfig	match	List Siemens 9750 Hosts or "None": `list`
+SiemensHostSvcUserInterfaceImpl.26	ECServiceConfig	match	A Siemens host's line, its name and description: `list`
+SiemensHostSvcUserInterfaceImpl.8	ECServiceConfig	fixed	Assign Siemens 9750 Default Host among the hosts that list the port, "Done": `assign`, tested on IBM's in `assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys`
+SiemensHostSvcUserInterfaceImpl.28	ECServiceConfig	glue	Siemens Assign's start: a heap and an empty name
+SiemensHostSvcUserInterfaceImpl.22	ECServiceConfig	glue	Siemens Assign's end: frees strings, host and default record
+SiemensHostSvcUserInterfaceImpl.23	ECServiceConfig	differs	Whether the Siemens host's controller has link type 0FFFFH and the port is a BSC line; every Siemens port of Drongo's is one: `link_word`
+SiemensHostSvcUserInterfaceImpl.24	ECServiceConfig	match	Whether the port has a default Siemens host already: `set_default_host` in ecs/hosts.rs
+SiemensHostSvcUserInterfaceImpl.25	ECServiceConfig	glue	Notes in Siemens Assign's frame that it has
+SiemensHostSvcUserInterfaceImpl.1	ECServiceConfig	glue	Frees Siemens controllers (113 words each) with their names
+SiemensHostSvcUserInterfaceImpl.21	ECServiceConfig	fixed	Asks the Siemens host's name with property 10012 for its kind: `ask_name` in exec/ecs/hosts.rs, tested with IBM's in `a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again`
+SiemensHostSvcUserInterfaceImpl.3	ECServiceConfig	glue	Copies Siemens controllers, with room for one more
+SiemensHostSvcUserInterfaceImpl.13	ECServiceConfig	match	Description of a Siemens host, the old one offered: `ask_host`
+SiemensHostSvcUserInterfaceImpl.9	ECServiceConfig	match	Lists the Siemens 9750 ports (use 11) and copies the chosen name: `choose_port`
+SiemensHostSvcUserInterfaceImpl.19	ECServiceConfig	fixed	Each old Siemens controller: address no higher than 7, 256-byte buffers, ports, access, language, then correct or ignored: `changed_controllers`, tested with IBM's in `a_changed_hosts_controllers_are_offered_again_and_one_ignored_leaves_the_rest_as_they_were`
+SiemensHostSvcUserInterfaceImpl.18	ECServiceConfig	fixed	A new Siemens controller: address 0, 8 ports and German (3) offered: `offered`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
+SiemensHostSvcUserInterfaceImpl.17	ECServiceConfig	match	Drops an ignored Siemens controller, the last in its place: `changed_controllers`
+SiemensHostSvcUserInterfaceImpl.6	ECServiceConfig	fixed	Siemens' access control offers No as desired and No as the same for all: `ask_access`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
+SiemensHostSvcUserInterfaceImpl.4	ECServiceConfig	fixed	Siemens' languages, 26 without Japanese (Kanji): `ask_controller`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
+SiemensHostSvcUserInterfaceImpl.2	ECServiceConfig	match	Its changing commands need an enabled user and Siemens emulation stopped: `configurable`
+SiemensHostSvcUserInterfaceImpl.20	ECServiceConfig	match	List Siemens 9750 Hosts is for any logged-on user: `COMMANDS` in exec/ecs/hosts.rs
+SiemensHostSvcUserInterfaceImpl.14	ECServiceConfig	match	Siemens' emulation switch is off: `quiescing`
+SiemensHostSvcUserInterfaceImpl.15	ECServiceConfig	match	Siemens' emulation state is 4, stopped: `running`
+SiemensHostSvcUserInterfaceImpl.0	ECServiceConfig	glue	Siemens' module start: registers its commands
+SiemensHostSvcUserInterfaceImpl.11	ECServiceConfig	match	Registers Siemens 9750's Add, Change, Delete, List and Assign Default: `family_commands`
+SiemensHostSvcUtilitiesImpl.4	ECServiceConfig	glue	Siemens: a message with up to four parameters as a string
+SiemensHostSvcUtilitiesImpl.19	ECServiceConfig	glue	Siemens: makes the command's heap unless there is one
+SiemensHostSvcUtilitiesImpl.14	ECServiceConfig	glue	Siemens: gives the command's heap back
+SiemensHostSvcUtilitiesImpl.16	ECServiceConfig	match	Siemens: whether the configuration has a host by this name: `any_host`
+SiemensHostSvcUtilitiesImpl.33	ECServiceConfig	glue	Siemens: stops that search at the first host found
+SiemensHostSvcUtilitiesImpl.17	ECServiceConfig	match	Siemens: a host's record by its name: `host`
+SiemensHostSvcUtilitiesImpl.34	ECServiceConfig	glue	Siemens: keeps a copy of the record found
+SiemensHostSvcUtilitiesImpl.24	ECServiceConfig	glue	Siemens: frees a host record, controllers, group names and all
+SiemensHostSvcUtilitiesImpl.21	ECServiceConfig	glue	Siemens: frees a chosen port's name and description
+SiemensHostSvcUtilitiesImpl.26	ECServiceConfig	match	Siemens: the numbered list of hosts, without one offered: `pick_host`
+SiemensHostSvcUtilitiesImpl.29	ECServiceConfig	match	Siemens: puts a host on the list if no port is asked for or a controller names that port: `assign`
+SiemensHostSvcUtilitiesImpl.30	ECServiceConfig	match	Siemens: a chosen host's name with the server's organization and domain put before it: `qualify`
+SiemensHostSvcUtilitiesImpl.22	ECServiceConfig	match	Siemens: asks for a group, the old one offered in full, and completes what is typed with the server's domain: `ask_access`, completed in `data_item`
+SiemensHostSvcUtilitiesImpl.23	ECServiceConfig	match	Siemens: "Confirm this ... information?", neither answer offered: `confirmed`
+SiemensHostSvcUtilitiesImpl.8	ECServiceConfig	match	Siemens: puts a yes-or-no question with its parameters and default: `confirm_default`
+SiemensHostSvcUtilitiesImpl.2	ECServiceConfig	glue	Siemens: clears a string's words after use
+SiemensHostSvcUtilitiesImpl.11	ECServiceConfig	fixed	Siemens: writes type 10012 and data 20003 to the Clearinghouse for a logged-on user: `items`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
+SiemensHostSvcUtilitiesImpl.13	ECServiceConfig	fixed	Siemens: a controller's address, ports, link type, language, and for each port the terminal model 2 and the group: `data_item`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
+SiemensHostSvcUtilitiesImpl.10	ECServiceConfig	glue	Siemens: frees the data made for the Clearinghouse
+SiemensHostSvcUtilitiesImpl.5	ECServiceConfig	differs	Siemens: takes back the Clearinghouse entry of a host the configuration then has no room for; Drongo writes the configuration first, so none is left over: `save` in exec/ecs/hosts.rs
+SiemensHostSvcUtilitiesImpl.1	ECServiceConfig	glue	Siemens: prints a message with its parameters
+SiemensHostSvcUtilitiesImpl.20	ECServiceConfig	differs	Siemens: writes the entry again for Verify and keeps in the configuration whether that worked; Drongo compares the entry itself with `says`
+SiemensHostSvcUtilitiesImpl.28	ECServiceConfig	glue	Siemens: keeps the record Verify looks at
+SiemensHostSvcUtilitiesImpl.9	ECServiceConfig	match	Siemens: replaces the record with that mark changed, the port's default host set anew: `put_host`
+SiemensHostSvcUtilitiesImpl.6	ECServiceConfig	match	Siemens: words for the configuration's refusals (service running, name there, port missing, line types); the commands are not offered while it runs and `ask_name` says a taken name
+SiemensHostSvcUtilitiesImpl.7	ECServiceConfig	match	Siemens: a port found by its name gets the host as default: `put_host`
+SiemensHostSvcUtilitiesImpl.31	ECServiceConfig	glue	Siemens: hands that port's number on
+SiemensHostSvcUtilitiesImpl.32	ECServiceConfig	glue	Siemens: hands that port's line on
+SiemensHostSvcUtilitiesImpl.27	ECServiceConfig	glue	Siemens: copies a name's three parts into another
+SiemensHostSvcUtilitiesImpl.3	ECServiceConfig	glue	Siemens: copies a string within its room
+SiemensHostSvcUtilitiesImpl.25	ECServiceConfig	glue	Siemens: copies a string for its result alone
+SiemensHostSvcUtilitiesImpl.12	ECServiceConfig	glue	Siemens: copies a string into new storage
+SiemensHostSvcUtilitiesImpl.15	ECServiceConfig	glue	Siemens: frees a name and forgets it
+SiemensHostSvcUtilitiesImpl.18	ECServiceConfig	match	Siemens: whether two names are the same in all parts, case aside: `any_host`
+SiemensHostSvcUtilitiesImpl.0	ECServiceConfig	glue	Siemens: utilities' module start, no heap yet
+FujiHostPrivateImpl.0	ECServiceConfig	glue	Nothing at the module's start
+FujiHostPrivateImpl.14	ECServiceConfig	fixed	The later families' dialogue, their own words by the host type's property; dial-up and phone only for SDLC, No offered for another controller, at most two: `ask_host` and `ask_controllers`, tested with IBM's in `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most`
+FujiHostPrivateImpl.15	ECServiceConfig	match	Looks for a default host of the later family's port: `put_host`
+FujiHostPrivateImpl.1	ECServiceConfig	glue	Frees a later family's controllers with XIDs and names
+FujiHostPrivateImpl.8	ECServiceConfig	fixed	Asks the later families' host name, "... is already exists ...", with their type as its kind: `ask_name` in exec/ecs/hosts.rs and `exists`, tested with IBM's in `a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again`
+FujiHostPrivateImpl.2	ECServiceConfig	glue	Copies a later family's controllers with XIDs, with room for one more
+FujiHostPrivateImpl.6	ECServiceConfig	match	Description of a later family's host: `ask_host`
+FujiHostPrivateImpl.7	ECServiceConfig	match	Lists the ports of the family's own use (13 to 16) and tells the SDLC ones: `choose_port`
+FujiHostPrivateImpl.13	ECServiceConfig	match	The later families' dial-up default, by the first controller's XID: `ask_host`
+FujiHostPrivateImpl.9	ECServiceConfig	match	The later families' phone number, checked as IBM's: `phone_ok`
+FujiHostPrivateImpl.12	ECServiceConfig	fixed	Their old controllers, asked for again with the Hitachi buffer words for SDLC, correct or ignored: `changed_controllers`, tested with IBM's in `a_changed_hosts_controllers_are_offered_again_and_one_ignored_leaves_the_rest_as_they_were`
+FujiHostPrivateImpl.11	ECServiceConfig	fixed	Their new controllers: address 1, buffers 265 or the second choice 256, 8 ports, English (US): `new_controller`, tested with IBM's in `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most`
+FujiHostPrivateImpl.10	ECServiceConfig	match	Drops one of their ignored controllers: `changed_controllers`
+FujiHostPrivateImpl.5	ECServiceConfig	fixed	Their XID, always asked in the Fujitsu 6651's words, five hex digits: `ask_controller` and `xid_ok`, test `stored_controllers_out_of_range_are_left_out`
+FujiHostPrivateImpl.4	ECServiceConfig	fixed	Their access control, Yes offered as IBM's: `ask_access`, tested with IBM's in `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most`
+FujiHostPrivateImpl.3	ECServiceConfig	match	Their language question, without IBM's "is" at its end, and 27 languages: `language_title`
+FujiHostMessagesImpl.0	ECServiceConfig	glue	Registers the later families' messages at the start
+FujiHostMessagesImpl.1	ECServiceConfig	match	The later families' 111 texts from 2870 on, typos kept: `another_controller` and the texts of exec/ecs/hosts.rs
+FujiHostSvcUserInterfaceImpl.0	ECServiceConfig	glue	The later families' module start: registers their commands
+FujiHostSvcUserInterfaceImpl.17	ECServiceConfig	match	Registers the four later families' twenty commands, their List and Assign without "Default" or an s: `family_commands`
+FujiHostSvcUserInterfaceImpl.1	ECServiceConfig	match	Fujitsu 6650's changing commands need an enabled user and its emulation stopped: `configurable`
+FujiHostSvcUserInterfaceImpl.5	ECServiceConfig	match	The later families' List commands need only a logged-on user: `COMMANDS` in exec/ecs/hosts.rs
+FujiHostSvcUserInterfaceImpl.2	ECServiceConfig	match	Hitachi 560's changing commands need an enabled user and its emulation stopped: `configurable`
+FujiHostSvcUserInterfaceImpl.3	ECServiceConfig	match	NEC 6300's changing commands need an enabled user and its emulation stopped: `configurable`
+FujiHostSvcUserInterfaceImpl.4	ECServiceConfig	match	Univac 50's changing commands need an enabled user and its emulation stopped: `configurable`
+FujiHostSvcUserInterfaceImpl.23	ECServiceConfig	match	Fujitsu 6650's emulation switch is off: `quiescing`
+FujiHostSvcUserInterfaceImpl.34	ECServiceConfig	match	Fujitsu 6650's emulation state is 4, stopped: `running`
+FujiHostSvcUserInterfaceImpl.32	ECServiceConfig	match	Hitachi 560's emulation switch is off: `quiescing`
+FujiHostSvcUserInterfaceImpl.28	ECServiceConfig	match	Hitachi 560's emulation state is 4, stopped: `running`
+FujiHostSvcUserInterfaceImpl.26	ECServiceConfig	match	NEC 6300's emulation switch is off: `quiescing`
+FujiHostSvcUserInterfaceImpl.27	ECServiceConfig	match	NEC 6300's emulation state is 4, stopped: `running`
+FujiHostSvcUserInterfaceImpl.31	ECServiceConfig	match	Univac 50's emulation switch is off: `quiescing`
+FujiHostSvcUserInterfaceImpl.8	ECServiceConfig	match	Univac 50's emulation state is 4, stopped: `running`
+FujiHostSvcUserInterfaceImpl.6	ECServiceConfig	match	Add Fujitsu 6650 Host calls the shared dialogue with type 10029: `add`
+FujiHostSvcUserInterfaceImpl.7	ECServiceConfig	match	Change Fujitsu 6650 Host calls it with a host: `change`
+FujiHostSvcUserInterfaceImpl.18	ECServiceConfig	fixed	Delete Fujitsu 6650 Host, "... has been deleted"  with a period: `delete`, test `every_family_has_its_own_commands_and_the_later_ones_keep_their_words`
+FujiHostSvcUserInterfaceImpl.19	ECServiceConfig	match	List Fujitsu 6650 Host, "None" when the shared store has none of type 10029: `list`
+FujiHostSvcUserInterfaceImpl.41	ECServiceConfig	match	Passes over hosts whose type is not 10029, else name and description: `hosts`
+FujiHostSvcUserInterfaceImpl.21	ECServiceConfig	fixed	Assign Fujitsu 6650 Host lists every Fujitsu 6650 host, whatever its port; "No Fujitsu 6650 Hosts found.": `assign`, tested on NEC's in `assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys`
+FujiHostSvcUserInterfaceImpl.43	ECServiceConfig	glue	Fujitsu 6650 Assign's start: a heap and an empty name
+FujiHostSvcUserInterfaceImpl.37	ECServiceConfig	glue	Fujitsu 6650 Assign's end: frees strings, host and default record
+FujiHostSvcUserInterfaceImpl.35	ECServiceConfig	differs	Whether the Fujitsu 6650 host's link type is the port's line type; Drongo's hosts have their port's: `bsc`
+FujiHostSvcUserInterfaceImpl.53	ECServiceConfig	match	Whether the port has a default Fujitsu 6650 host to be replaced: `set_default_host` in ecs/hosts.rs
+FujiHostSvcUserInterfaceImpl.39	ECServiceConfig	glue	Notes in Fujitsu 6650 Assign's frame that it has
+FujiHostSvcUserInterfaceImpl.13	ECServiceConfig	match	Add Hitachi 560 Host calls the shared dialogue with type 10030: `add`
+FujiHostSvcUserInterfaceImpl.14	ECServiceConfig	match	Change Hitachi 560 Host calls it with a host: `change`
+FujiHostSvcUserInterfaceImpl.15	ECServiceConfig	match	Delete Hitachi 560 Host, "... has been deleted"  without one: `delete`
+FujiHostSvcUserInterfaceImpl.16	ECServiceConfig	match	List Hitachi 560 Host, "None" when the shared store has none of type 10030: `list`
+FujiHostSvcUserInterfaceImpl.45	ECServiceConfig	match	Passes over hosts whose type is not 10030, else name and description: `hosts`
+FujiHostSvcUserInterfaceImpl.30	ECServiceConfig	fixed	Assign Hitachi 560 Host lists every Hitachi 560 host, whatever its port; "No Hitachi 560 Hosts found.": `assign`, tested on NEC's in `assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys`
+FujiHostSvcUserInterfaceImpl.47	ECServiceConfig	glue	Hitachi 560 Assign's start: a heap and an empty name
+FujiHostSvcUserInterfaceImpl.48	ECServiceConfig	glue	Hitachi 560 Assign's end: frees strings, host and default record
+FujiHostSvcUserInterfaceImpl.49	ECServiceConfig	differs	Whether the Hitachi 560 host's link type is the port's line type; Drongo's hosts have their port's: `bsc`
+FujiHostSvcUserInterfaceImpl.50	ECServiceConfig	match	Whether the port has a default Hitachi 560 host to be replaced: `set_default_host` in ecs/hosts.rs
+FujiHostSvcUserInterfaceImpl.51	ECServiceConfig	glue	Notes in Hitachi 560 Assign's frame that it has
+FujiHostSvcUserInterfaceImpl.10	ECServiceConfig	match	Add NEC 6300 Host calls the shared dialogue with type 10031: `add`
+FujiHostSvcUserInterfaceImpl.25	ECServiceConfig	match	Change NEC 6300 Host calls it with a host: `change`
+FujiHostSvcUserInterfaceImpl.12	ECServiceConfig	match	Delete NEC 6300 Host, "... has been deleted"  without one: `delete`
+FujiHostSvcUserInterfaceImpl.24	ECServiceConfig	match	List NEC 6300 Host, "None" when the shared store has none of type 10031: `list`
+FujiHostSvcUserInterfaceImpl.56	ECServiceConfig	match	Passes over hosts whose type is not 10031, else name and description: `hosts`
+FujiHostSvcUserInterfaceImpl.29	ECServiceConfig	fixed	Assign NEC 6300 Host lists every NEC 6300 host, whatever its port; "No NEC 6300 Hosts found.": `assign`, test `assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys`
+FujiHostSvcUserInterfaceImpl.58	ECServiceConfig	glue	NEC 6300 Assign's start: a heap and an empty name
+FujiHostSvcUserInterfaceImpl.36	ECServiceConfig	glue	NEC 6300 Assign's end: frees strings, host and default record
+FujiHostSvcUserInterfaceImpl.38	ECServiceConfig	differs	Whether the NEC 6300 host's link type is the port's line type; Drongo's hosts have their port's: `bsc`
+FujiHostSvcUserInterfaceImpl.46	ECServiceConfig	match	Whether the port has a default NEC 6300 host to be replaced: `set_default_host` in ecs/hosts.rs
+FujiHostSvcUserInterfaceImpl.40	ECServiceConfig	glue	Notes in NEC 6300 Assign's frame that it has
+FujiHostSvcUserInterfaceImpl.20	ECServiceConfig	match	Add Univac 50 Host calls the shared dialogue with type 10032: `add`
+FujiHostSvcUserInterfaceImpl.33	ECServiceConfig	match	Change Univac 50 Host calls it with a host: `change`
+FujiHostSvcUserInterfaceImpl.22	ECServiceConfig	match	Delete Univac 50 Host, "... has been deleted"  without one: `delete`
+FujiHostSvcUserInterfaceImpl.9	ECServiceConfig	match	List Univac 50 Host, "None" when the shared store has none of type 10032: `list`
+FujiHostSvcUserInterfaceImpl.52	ECServiceConfig	match	Passes over hosts whose type is not 10032, else name and description: `hosts`
+FujiHostSvcUserInterfaceImpl.11	ECServiceConfig	fixed	Assign Univac 50 Host lists every Univac 50 host, whatever its port; "No Univac 50 Hosts found.": `assign`, tested on NEC's in `assign_lists_the_hosts_that_name_the_port_or_any_of_a_later_familys`
+FujiHostSvcUserInterfaceImpl.54	ECServiceConfig	glue	Univac 50 Assign's start: a heap and an empty name
+FujiHostSvcUserInterfaceImpl.55	ECServiceConfig	glue	Univac 50 Assign's end: frees strings, host and default record
+FujiHostSvcUserInterfaceImpl.42	ECServiceConfig	differs	Whether the Univac 50 host's link type is the port's line type; Drongo's hosts have their port's: `bsc`
+FujiHostSvcUserInterfaceImpl.57	ECServiceConfig	match	Whether the port has a default Univac 50 host to be replaced: `set_default_host` in ecs/hosts.rs
+FujiHostSvcUserInterfaceImpl.44	ECServiceConfig	glue	Notes in Univac 50 Assign's frame that it has
+FujiHostSvcUtilitiesImpl.0	ECServiceConfig	glue	The later families: utilities' module start, no heap yet
+FujiHostSvcUtilitiesImpl.4	ECServiceConfig	glue	The later families: a message with up to four parameters as a string
+FujiHostSvcUtilitiesImpl.19	ECServiceConfig	glue	The later families: makes the command's heap unless there is one
+FujiHostSvcUtilitiesImpl.14	ECServiceConfig	glue	The later families: gives the command's heap back
+FujiHostSvcUtilitiesImpl.16	ECServiceConfig	match	The later families: whether the configuration has a host by this name: `any_host`
+FujiHostSvcUtilitiesImpl.33	ECServiceConfig	glue	The later families: stops that search at the first host found
+FujiHostSvcUtilitiesImpl.17	ECServiceConfig	match	The later families: a host's record by its name: `host`
+FujiHostSvcUtilitiesImpl.34	ECServiceConfig	glue	The later families: keeps a copy of the record found
+FujiHostSvcUtilitiesImpl.24	ECServiceConfig	glue	The later families: frees a host record, controllers, group names and all
+FujiHostSvcUtilitiesImpl.21	ECServiceConfig	glue	The later families: frees a chosen port's name and description
+FujiHostSvcUtilitiesImpl.26	ECServiceConfig	match	The later families: the numbered list of hosts, without one offered: `pick_host`
+FujiHostSvcUtilitiesImpl.29	ECServiceConfig	match	The later families: puts every host of the family on the list, no port being compared: `assign`
+FujiHostSvcUtilitiesImpl.30	ECServiceConfig	match	The later families: a chosen host's name with the server's organization and domain put before it: `qualify`
+FujiHostSvcUtilitiesImpl.22	ECServiceConfig	match	The later families: asks for a group, the old one offered in full, and completes what is typed with the server's domain: `ask_access`, completed in `data_item`
+FujiHostSvcUtilitiesImpl.23	ECServiceConfig	match	The later families: "Confirm this ... information?", neither answer offered: `confirmed`
+FujiHostSvcUtilitiesImpl.8	ECServiceConfig	match	The later families: puts a yes-or-no question with its parameters and default: `confirm_default`
+FujiHostSvcUtilitiesImpl.2	ECServiceConfig	glue	The later families: clears a string's words after use
+FujiHostSvcUtilitiesImpl.11	ECServiceConfig	fixed	The later families: writes type 10029 to 10032 of the host and data 60 to the Clearinghouse for a logged-on user: `items`, test `the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified`
+FujiHostSvcUtilitiesImpl.13	ECServiceConfig	fixed	The later families: a controller's address, ports, link type, language, and for each port the terminal model 2 and the group: `data_item`, test `the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified`
+FujiHostSvcUtilitiesImpl.10	ECServiceConfig	glue	The later families: frees the data made for the Clearinghouse
+FujiHostSvcUtilitiesImpl.5	ECServiceConfig	differs	The later families: takes back the Clearinghouse entry of a host the configuration then has no room for; Drongo writes the configuration first, so none is left over: `save` in exec/ecs/hosts.rs
+FujiHostSvcUtilitiesImpl.1	ECServiceConfig	glue	The later families: prints a message with its parameters
+FujiHostSvcUtilitiesImpl.20	ECServiceConfig	differs	The later families: writes the entry again for Verify and keeps in the configuration whether that worked; Drongo compares the entry itself with `says`
+FujiHostSvcUtilitiesImpl.28	ECServiceConfig	glue	The later families: keeps the record Verify looks at
+FujiHostSvcUtilitiesImpl.9	ECServiceConfig	match	The later families: replaces the record with that mark changed, the port's default host set anew: `put_host`
+FujiHostSvcUtilitiesImpl.6	ECServiceConfig	match	The later families: words for the configuration's refusals (service running, name there, port missing, line types); the commands are not offered while it runs and `ask_name` says a taken name
+FujiHostSvcUtilitiesImpl.7	ECServiceConfig	match	The later families: a port found by its name gets the host as default: `put_host`
+FujiHostSvcUtilitiesImpl.31	ECServiceConfig	glue	The later families: hands that port's number on
+FujiHostSvcUtilitiesImpl.32	ECServiceConfig	glue	The later families: hands that port's line on
+FujiHostSvcUtilitiesImpl.27	ECServiceConfig	glue	The later families: copies a name's three parts into another
+FujiHostSvcUtilitiesImpl.3	ECServiceConfig	glue	The later families: copies a string within its room
+FujiHostSvcUtilitiesImpl.25	ECServiceConfig	glue	The later families: copies a string for its result alone
+FujiHostSvcUtilitiesImpl.12	ECServiceConfig	glue	The later families: copies a string into new storage
+FujiHostSvcUtilitiesImpl.15	ECServiceConfig	glue	The later families: frees a name and forgets it
+FujiHostSvcUtilitiesImpl.18	ECServiceConfig	match	The later families: whether two names are the same in all parts, case aside: `any_host`
 ExternalCommunicationSDF.0	ExternalCommunicationSDF	todo	module read: announces the External Communication Service to NSService; Drongo lists it in its catalog
 ExternalCommunicationSDF.1	ExternalCommunicationSDF	todo	module read: announces the External Communication Service to NSService; Drongo lists it in its catalog
 RS232CLoader.0	RS232CCommon	todo	module n/a: loads the RS-232-C face and message file at boot
@@ -2002,7 +2002,7 @@ DeletePorts.3	RS232CCommon	match	one port's lines, in this order and with these 
 UpdateCHImpl.0	RS232CCommon	glue	module start, sets its monitor
 UpdateCHImpl.15	RS232CCommon	glue	passes a caller's arguments on to entry 10
 UpdateCHImpl.10	RS232CCommon	match	writes an entry's properties: the main one with the description, the data and the server's address, each changed or added; an entry of another kind by that name is a duplicate: `Database::enter`
-UpdateCHImpl.8	RS232CCommon	differs	who may write: a logged-on user's credentials, else the service's own; Drongo writes its own Clearinghouse as the server
+UpdateCHImpl.8	RS232CCommon	fixed	The Name Validation Procedure: a name with another kind of entry, or at another address, is refused in its words; an unknown one or this server's own of the kind is free: `appropriated`, test `a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again`
 UpdateCHImpl.6	RS232CCommon	glue	which Authentication problems let the service's own credentials be tried
 UpdateCHImpl.12	RS232CCommon	glue	the text property of an entry, described for Courier
 UpdateCHImpl.11	RS232CCommon	match	the data property, left out when a host has none: `items`
@@ -2013,7 +2013,7 @@ UpdateCHImpl.4	RS232CCommon	match	changes an item, or adds it when the entry lac
 UpdateCHImpl.1	RS232CCommon	glue	frees a string
 UpdateCHImpl.2	RS232CCommon	differs	"Name could not be updated in Clearinghouse: Authentication server reports ..." with its 13 reasons; `not_updated` has only the Clearinghouse to complain
 UpdateCHImpl.3	RS232CCommon	match	the same for the Clearinghouse's reasons: `not_updated` with `problem`
-UpdateCHImpl.7	RS232CCommon	differs	a name found wrong by the Name Validation Procedure (illegal, taken, unknown); `ask_port_name` says a taken name is a duplicate, the rest cannot be typed
+UpdateCHImpl.7	RS232CCommon	fixed	Its words, "illegal" for a name of two kinds, "appropriated for another use" else: `appropriated`, test `a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this_server_may_be_added_again`
 UpdateCHImpl.5	RS232CCommon	differs	"unknown error" of the Authentication service, which writing one's own Clearinghouse cannot give
 CHKludgeImpl.0	RS232CCommon	glue	module start, empty
 CHKludgeImpl.1	RS232CCommon	glue	describes one name in two words for Courier

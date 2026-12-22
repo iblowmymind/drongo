@@ -75,7 +75,7 @@ fn stored_controllers_out_of_range_are_left_out() {
     assert!(controllers_from("not json").is_empty());
     assert!(phone_ok("9#5551212*") && !phone_ok("555-1212") && !phone_ok(""));
     assert!(phone_ok(&"5".repeat(50)) && !phone_ok(&"5".repeat(51)));
-    assert!(xid_ok("054fd") && !xid_ok("05G") && !xid_ok(""));
+    assert!(xid_ok("054fd") && !xid_ok("054fg") && !xid_ok("54fd") && !xid_ok("0054fd") && !xid_ok(""));
 }
 
 #[test]
@@ -88,4 +88,20 @@ fn languages_are_written_in_services_own_numbering() {
     assert_eq!(services_language(at("Japanese (Kanji)")), 26);
     assert!(LANGUAGES.iter().all(|l| SERVICES_LANGUAGES.contains(l)), "the same 27 languages");
     assert_eq!((link_text(link_word(Family::Ibm3270, false)), link_text(link_word(Family::Ibm3270, true)), link_text(link_word(Family::Siemens9750, false))), ("SDLC/SNA", "BSC", "Siemens 8171 Emulation Protocol"));
+}
+
+#[test]
+fn a_host_becomes_its_ports_default_when_the_port_has_none_and_gives_it_up_when_changed() {
+    let p = ports("default");
+    let default = |port: &str| p.default_host(port, Family::Ibm3270).unwrap();
+    let (one, two) = (host("One", "Sna", vec![Controller::default()]), host("Two", "Sna", vec![Controller::default()]));
+    p.put_host(None, &one).unwrap();
+    p.put_host(None, &two).unwrap();
+    assert_eq!(default("Sna").as_deref(), Some("One"));
+    // Changed to another port, it is that one's default and no longer the
+    // first's, which takes the next host changed.
+    p.put_host(Some("One"), &Host { port: "Bsc".into(), ..one }).unwrap();
+    assert_eq!((default("Sna"), default("Bsc").as_deref()), (None, Some("One")));
+    p.put_host(Some("Two"), &two).unwrap();
+    assert_eq!(default("Sna").as_deref(), Some("Two"));
 }
