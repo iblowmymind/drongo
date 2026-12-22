@@ -109,6 +109,13 @@ impl Keeper {
         server.chs.retrieve_members(database, property::MEMBERS).ok()?.1.into_iter().next()
     }
 
+    /// Both ways at once: the services that keep a database, or the
+    /// databases a service keeps.
+    pub fn members(self, server: &Server, n: &Name) -> Option<Vec<Name>> {
+        server.chs.retrieve_item(n, self.database()).or_else(|_| server.chs.retrieve_item(n, self.property())).ok()?;
+        Some(server.chs.retrieve_members(n, property::MEMBERS).map(|(_, m)| m).unwrap_or_default())
+    }
+
     /// The databases registered as a service's.
     pub fn kept(self, server: &Server, service: &Name) -> Option<Vec<Name>> {
         server.chs.retrieve_item(service, self.property()).ok()?;

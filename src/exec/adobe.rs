@@ -1,13 +1,16 @@
-//! The Adobe Service context: its twenty-two commands, by the names
-//! AdobeServerControl registers in the XDE 5.0 AdobeService.bcd, with
-//! the texts in that file.  What each does, and the order of its
-//! questions, is the Project Management Services System Administrator's
-//! Guide's (610E00220, chapter 2), whose examples prompt "Adobe!" when
-//! enabled.
+//! The Adobe Service context: its twenty-two commands, as
+//! AdobeServerControlA, B and C register them in the XDE 5.0
+//! AdobeService.bcd, with their dialogues (AdobeServerInternalsB asks for
+//! fields) and texts.  Where Drongo goes its own way: with no system to
+//! choose from it says "Unknown System" rather than ask for a number that
+//! can't be given; what a backup holds is Drongo's own; a set of values
+//! depends on any item of the field it depends on, not only on the first
+//! set's.
 
 use super::databases::Keeper;
+use super::remote::{Place, Unreached};
 use super::{Access, Command, Context, Outcome, Session, Stop};
-use crate::adobe::{ar_file, parse_ar, parse_description, render_description, show_clock, show_runs, write_ar, Field, Info, Item, Kind, Possibility, System, Tool, Value, MAX_LENGTH, MAX_SUBMIT};
+use crate::adobe::{ar_file, first_part, next_submit_in, parse_ar, parse_description, render_backup, show_clock, show_runs, write_ar, Field, Info, Item, Kind, Possibility, System, Tool, Value, MAX_LENGTH, MAX_SUBMIT, NIL};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::{Run, Server};
@@ -25,17 +28,17 @@ fn stopped(s: &Session) -> bool {
 }
 
 use super::always;
-use Access::{Enabled, LoggedOn};
+use Access::{Anyone, Enabled, LoggedOn};
 
 pub static COMMANDS: &[Command] = &[
-    cmd("Backup Systems", Enabled, always, backup),
+    cmd("Backup Systems", Enabled, started, backup),
     cmd("Change FieldList", Enabled, started, change_fieldlist),
     cmd("Change Location of ARs", Enabled, started, change_location),
     cmd("Destroy AR System", Enabled, stopped, destroy),
-    cmd("Examine UpdateList", LoggedOn, started, examine_updates),
+    cmd("Examine UpdateList", Anyone, started, examine_updates),
     cmd("Find DataBase/Service", LoggedOn, always, find),
     cmd("Get Default User File", Enabled, started, get_user_file),
-    cmd("List Systems", LoggedOn, started, list),
+    cmd("List Systems", Anyone, started, list),
     cmd("Make Accelerator File", Enabled, started, make_accelerator),
     cmd("Put Default User File", Enabled, stopped, put_user_file),
     cmd("Put Submit Number", Enabled, started, put_submit),
@@ -44,105 +47,99 @@ pub static COMMANDS: &[Command] = &[
     cmd("Restore AR System", Enabled, started, restore),
     cmd("Set Start Time", Enabled, started, |s| set_time(s, true)),
     cmd("Set Stop Time", Enabled, started, |s| set_time(s, false)),
-    cmd("Show Accelerator Activity", LoggedOn, started, accelerator_activity),
-    cmd("Show Client Activity", LoggedOn, started, client_activity),
-    cmd("Show System Parameters", LoggedOn, started, parameters),
+    cmd("Show Accelerator Activity", Anyone, started, accelerator_activity),
+    cmd("Show Client Activity", Anyone, started, client_activity),
+    cmd("Show System Parameters", Anyone, started, parameters),
     cmd("UnRegister System", Enabled, started, unregister_system),
     cmd("Update All ARs", Enabled, started, update_all),
     cmd("Update Specified ARs", Enabled, started, update_specified),
 ];
 
-/// The indent of a numbered list (NSExec's eight spaces).
-const INDENT: &str = "        ";
-
 fn say(s: &mut Session, text: &str) -> Outcome {
     s.say(text).map_err(Stop::from)
 }
 
-/// A number from 1 to `n` (`Enter number (1..3)`); None if none or a
-/// wrong one was typed, after saying so.
-fn number(s: &mut Session, prompt: &str, n: usize, wrong: &str) -> Result<Option<usize>, Stop> {
-    let a = s.ask(&format!("{prompt} (1..{n})"))?;
-    match a.trim().parse::<usize>() {
-        Ok(k) if (1..=n).contains(&k) => Ok(Some(k - 1)),
-        _ => {
-            s.say(wrong)?;
-            Ok(None)
-        }
-    }
+fn indented(s: &mut Session, text: &str) -> Outcome {
+    s.indented(text).map_err(Stop::from)
 }
 
-/// A numbered list under a title, then its number.
-fn menu(s: &mut Session, title: &str, items: &[String], prompt: &str, wrong: &str) -> Result<Option<usize>, Stop> {
-    let mut text = format!("{title}\n");
+/// `1. name` lines, then the number of one of them.
+fn number(s: &mut Session, items: &[String], prompt: &str, default: Option<usize>) -> Result<usize, Stop> {
     for (i, it) in items.iter().enumerate() {
-        text.push_str(&format!("{INDENT}{}. {it}\n", i + 1));
+        s.indented(&format!("{}. {it}", i + 1))?;
     }
-    s.term.put(&text)?;
-    number(s, prompt, items.len(), wrong)
+    Ok(s.ask_number(prompt, 1..=items.len() as u32, default.map(|d| d as u32 + 1))? as usize - 1)
 }
 
 /// "Adobe systems" and their numbers: the system chosen.
 fn which(s: &mut Session) -> Result<Option<System>, Stop> {
-    let all = s.server.adobe.systems();
+    let mut all = s.server.adobe.systems();
     if all.is_empty() {
         s.say("Unknown System")?;
         return Ok(None);
     }
+    s.say("Adobe systems")?;
     let names: Vec<String> = all.iter().map(|x| x.name.clone()).collect();
-    Ok(menu(s, "Adobe systems", &names, "Enter System number", "invalid system number was entered")?.map(|i| all[i].clone()))
+    let i = number(s, &names, "Enter System number", None)?;
+    Ok(Some(all.swap_remove(i)))
 }
 
 fn list(s: &mut Session) -> Outcome {
-    let text: String = s.server.adobe.systems().iter().map(|x| format!("{}\n", x.name)).collect();
-    s.term.put(&text).map_err(Stop::from)
+    for x in s.server.adobe.systems() {
+        s.indented(&x.name)?;
+    }
+    Ok(())
 }
 
 fn client_activity(s: &mut Session) -> Outcome {
     let n = s.server.adobe.client_count();
-    say(s, &format!("{INDENT}Client Count: {n}"))
+    indented(s, &format!("Client Count: {n}"))
 }
 
 fn accelerator_activity(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
     let a = s.server.adobe.activity(&x.name);
-    say(s, &format!("Accelerator Reader Count: {}\nAccelerator Status: {}", a.readers, a.status()))
+    s.indented(&format!("Accelerator Reader Count: {}", a.readers))?;
+    indented(s, &format!("Accelerator Status: {}", a.status()))
 }
 
 fn parameters(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    let clock = |t: Option<u32>| t.map_or_else(|| "00:00:00".to_string(), show_clock);
-    say(
-        s,
-        &format!(
-            "System Parameters for {}\n{INDENT}Host: {}\n{INDENT}Directory: {}\n{INDENT}Version: {}\n{INDENT}Next Submit Number: {}\n{INDENT}Start Time: {}\n{INDENT}Stop Time: {}",
-            x.name,
-            x.host,
-            x.directory,
-            x.version,
-            x.next_submit,
-            clock(x.start),
-            clock(x.stop)
-        ),
-    )
+    s.say(&format!("System Parameters for {}: ", x.name))?;
+    for line in [
+        format!("Host: {}", x.host),
+        format!("Directory: {}", x.directory),
+        format!("Version: {}", x.version),
+        format!("Next Submit Number: {}", x.next_submit),
+        format!("Start Time: {}", show_clock(x.start)),
+        format!("Stop Time: {}", show_clock(x.stop)),
+    ] {
+        s.indented(&line)?;
+    }
+    Ok(())
 }
 
 fn examine_updates(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
     let ars = s.server.adobe.update_list(&x.name);
     if ars.is_empty() {
-        say(s, &format!("{INDENT}Update List is empty"))
+        indented(s, "Update List is empty")
     } else {
-        say(s, &format!("{INDENT}Update List contains: {}", show_runs(&ars)))
+        indented(s, &format!("Update List contains: {}", show_runs(&ars)))
     }
+}
+
+/// A line asked for eight blanks in.
+fn ask_indented(s: &mut Session, prompt: &str) -> Result<String, Stop> {
+    Ok(s.ask(&format!("{}{prompt}", super::INDENT))?.trim().to_string())
 }
 
 fn set_time(s: &mut Session, start: bool) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    let a = s.ask(if start { "Enter Start Time" } else { "Enter Stop Time" })?;
+    let a = ask_indented(s, if start { "Enter Start Time" } else { "Enter Stop Time" })?;
     match crate::xtime::parse_clock(&a) {
         Some(t) => {
-            let _ = s.server.adobe.set_time(&x.name, start, Some(t));
+            let _ = s.server.adobe.set_time(&x.name, start, t);
             Ok(())
         }
         None => say(s, "Invalid Time Entered!"),
@@ -151,10 +148,7 @@ fn set_time(s: &mut Session, start: bool) -> Outcome {
 
 fn put_submit(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    let a = s.ask(&format!("Enter Next Submit Number (1..{MAX_SUBMIT})"))?;
-    let Some(n) = a.trim().parse::<u32>().ok().filter(|n| (1..=MAX_SUBMIT).contains(n)) else {
-        return say(s, "invalid number entered.");
-    };
+    let n = s.ask_number("Enter Next Submit Number", 1..=MAX_SUBMIT, None)?;
     if s.confirm("Confirm")? {
         let _ = s.server.adobe.set_next_submit(&x.name, n);
     }
@@ -163,15 +157,15 @@ fn put_submit(s: &mut Session) -> Outcome {
 
 fn change_location(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    let host = s.ask("Enter New Host (host:domain:organization)")?;
-    if host.trim().is_empty() {
+    let host = ask_indented(s, "Enter New Host (host:domain:organization)")?;
+    if host.is_empty() {
         return say(s, "no host entered.");
     }
-    let directory = s.ask("Enter New Directory")?;
-    if directory.trim().is_empty() {
+    let directory = ask_indented(s, "Enter New Directory")?;
+    if directory.is_empty() {
         return say(s, "no directory entered.");
     }
-    let _ = s.server.adobe.set_location(&x.name, host.trim(), directory.trim());
+    let _ = s.server.adobe.set_location(&x.name, &host, &directory);
     Ok(())
 }
 
@@ -184,32 +178,60 @@ fn working_file(s: &Session, name: &str) -> Option<Vec<u8>> {
     std::fs::read(s.server.boot.dir().join(name)).ok()
 }
 
-fn put_description(s: &mut Session) -> Outcome {
-    let file = s.ask("Enter description file")?;
-    if file.trim().is_empty() {
-        return say(s, "Invalid description file specified.");
+/// A description file: in the working directory, or on a File Service by
+/// its pathname.  None for a directory or no name at all.
+fn description_file(s: &Session, name: &str) -> Option<Result<Vec<u8>, String>> {
+    let missing = || "Error - File not found!".to_string();
+    if !name.starts_with('(') {
+        return Some(working_file(s, name).ok_or_else(missing));
     }
-    let parse_only = s.confirm("Parse Only?")?;
-    s.term.put("Parsing Description... ")?;
-    let Some(data) = working_file(s, &file) else { return say(s, "Error - File not found!") };
-    let text: String = data.iter().map(|&b| char::from(b)).collect();
-    let d = match parse_description(&text) {
-        Ok(d) => d,
-        Err(e) => return say(s, &e),
+    let (folder, file) = name.rsplit_once('/')?;
+    let mut place = match super::remote::resolve(s, folder) {
+        Ok(p) => p,
+        Err(super::remote::Unreached::NotFound) => return Some(Err(missing())),
+        Err(e) => return Some(Err(e.message().to_string())),
     };
-    say(s, "OK.")?;
-    if parse_only {
-        return Ok(());
-    }
-    s.term.put("Storing Description ... ")?;
-    match s.server.adobe.put(&d) {
-        Ok(true) => {
-            s.server.log("Adobe Service", &format!("System {} stored.", d.name));
-            say(s, "ok.\nDone.")
+    let found = match place.highest(file) {
+        Some(e) => Some(place.read(&e)),
+        None => {
+            let folder = place.matching(file).is_ok_and(|all| all.iter().any(|e| e.is_dir));
+            (!folder).then(|| Err(missing()))
         }
-        Ok(false) => say(s, "Adobe system already exists."),
-        Err(e) => say(s, &e.to_string()),
+    };
+    place.finish();
+    found
+}
+
+fn put_description(s: &mut Session) -> Outcome {
+    let file = s.ask_needed("Enter description file", "")?;
+    let Some(data) = description_file(s, &file) else { return say(s, "Invalid description file specified.") };
+    let parse_only = s.confirm("Parse Only")?;
+    s.term.put(&format!("{}Parsing Description... ", super::INDENT))?;
+    let read = data.and_then(|d| parse_description(&latin(&d)).map_err(|e| e.to_string()));
+    let d = match read {
+        Ok(d) => d,
+        Err(e) => {
+            s.say("")?;
+            return say(s, &e);
+        }
+    };
+    s.say("ok.")?;
+    if !parse_only {
+        s.term.put(&format!("{}Storing Description ... ", super::INDENT))?;
+        match s.server.adobe.put(&d) {
+            Ok(true) => {
+                s.server.log("Adobe Service", &format!("System {} stored.", d.name));
+                s.say("ok.")?;
+            }
+            Ok(false) => return say(s, "Adobe system already exists."),
+            Err(e) => return say(s, &e.to_string()),
+        }
     }
+    say(s, "Done.")
+}
+
+fn latin(data: &[u8]) -> String {
+    data.iter().map(|&b| char::from(b)).collect()
 }
 
 /// "Enter Fully-qualified DataBase Name": a name with its domain and
@@ -229,14 +251,13 @@ fn full_name(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
 
 fn register_system(s: &mut Session) -> Outcome {
     let Some(n) = full_name(s, "Enter Fully-qualified DataBase Name")? else { return Ok(()) };
-    let Some(x) = s.server.adobe.system(&n.to_string()) else { return say(s, "this system does not exist") };
     say(s, &format!("Registering {n}"))?;
     if !s.confirm("Confirm")? {
         return Ok(());
     }
     match Keeper::Adobe.register(&s.server, &n) {
         Ok(()) => {
-            let _ = s.server.adobe.set_registered(&x.name, true);
+            let _ = s.server.adobe.set_registered(&n.object, true);
             say(s, "Done.")
         }
         Err(_) => say(s, "RegisterDatabase not successful."),
@@ -250,101 +271,93 @@ fn unregister_system(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let gone = Keeper::Adobe.unregister(&s.server, &n).is_ok();
-    if let Some(x) = s.server.adobe.system(&n.to_string()) {
-        let _ = s.server.adobe.set_registered(&x.name, false);
-    }
+    let _ = s.server.adobe.set_registered(&n.object, false);
     say(s, if gone { "Done." } else { "Unsuccessful in unregistering database." })
 }
 
 /// Find DataBase/Service: a system's service, or a service's systems.
 fn find(s: &mut Session) -> Outcome {
     let Some(n) = full_name(s, "Enter Fully-qualified DataBase or Service Name")? else { return Ok(()) };
-    if let Some(service) = Keeper::Adobe.keeper(&s.server, &n) {
-        return say(s, &service.to_string());
-    }
-    match Keeper::Adobe.kept(&s.server, &n) {
-        Some(systems) => {
-            let text: String = systems.iter().map(|m| format!("{m}\n")).collect();
-            s.term.put(&text).map_err(Stop::from)
+    match Keeper::Adobe.members(&s.server, &n) {
+        Some(members) => {
+            for m in members {
+                s.say(&m.to_string())?;
+            }
+            Ok(())
         }
-        None => say(s, "DataBase/Service does not exist"),
+        None => say(s, " DataBase/Service does not exist"),
     }
-}
-
-/// The first part of a system's name, for its files.
-fn short(x: &System) -> String {
-    x.name.split(':').next().unwrap_or(&x.name).trim().to_string()
 }
 
 fn get_user_file(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    let Some(data) = s.server.adobe.default_user(&x.name) else { return say(s, "Default User file does not exist.") };
-    let name = format!("{}.user", short(&x));
+    let name = format!("{}.user", x.name.replace(' ', ""));
     if s.server.boot.dir().join(&name).exists() {
         return say(s, &format!("{name} already exists on working directory."));
     }
+    let Some(data) = s.server.adobe.default_user(&x.name) else { return say(s, "Default User file does not exist.") };
     match s.server.boot.put(&name, &data) {
-        Ok(()) => say(s, "Done."),
+        Ok(()) => Ok(()),
         Err(e) => say(s, &e),
     }
 }
 
 fn put_user_file(s: &mut Session) -> Outcome {
-    let Some(x) = which(s)? else { return Ok(()) };
-    let file = s.ask("Enter user file")?;
+    let file = s.ask_needed("Enter user file", "")?;
     let Some(data) = working_file(s, &file) else { return say(s, "file must be local.") };
     if data.len() > crate::adobe::MAX_USER_FILE {
         return say(s, "string too long");
     }
+    s.say("Adobe Systems: ")?;
+    list(s)?;
+    let name = s.ask_needed("Adobe System", "")?;
+    if !s.confirm("Confirm")? {
+        return Ok(());
+    }
+    let Some(x) = s.server.adobe.system(&name) else { return say(s, "this system does not exist") };
     let _ = s.server.adobe.set_default_user(&x.name, &data);
     say(s, "Done.")
 }
 
 fn update_all(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    if x.last_ar > 0 {
-        let _ = s.server.adobe.queue(&x.name, 1..=x.last_ar);
-    }
-    say(s, "Done.")
+    let _ = s.server.adobe.queue(&x.name, 1..=x.last_ar());
+    Ok(())
 }
+
+/// The most ARs put on the update list at once.
+const MOST_UPDATES: u32 = 1_000_000;
 
 fn update_specified(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    say(s, "Enter a range of AR numbers.")?;
-    let first = s.ask("Enter first number in range")?.trim().parse::<u32>().ok();
-    let last = s.ask("Enter last number in range")?.trim().parse::<u32>().ok();
-    match (first, last) {
-        (Some(a), Some(b)) if a >= 1 && a <= b && b - a < 1_000_000 => {
-            let _ = s.server.adobe.queue(&x.name, a..=b);
-            say(s, "Done.")
-        }
-        _ => say(s, "number entered is incorrect"),
-    }
+    s.say("Enter a range of AR numbers.")?;
+    let first = s.ask_number("Enter first number in range", 1..=MAX_SUBMIT, None)?;
+    let last = s.ask_number("Enter last number in range", first..=first.saturating_add(MOST_UPDATES - 1).min(MAX_SUBMIT), None)?;
+    let _ = s.server.adobe.queue(&x.name, first..=last);
+    Ok(())
 }
 
-/// Progress as the service shows it: `1.. 20 .. 40 .. 379`.
-struct Progress {
-    shown: u32,
-}
+/// How far a pass over the ARs is, as the service shows it: 1, every
+/// twentieth and the last (`1..20..40..45`).
+struct Progress;
 
 impl Progress {
-    fn tick(&mut self, s: &mut Session, n: u32) -> Result<(), Stop> {
-        if self.shown == 0 {
-            s.term.put("1")?;
-            self.shown = 1;
-        } else if n.is_multiple_of(20) {
-            s.term.put(&format!(".. {n} "))?;
-            self.shown = n;
+    fn start(s: &mut Session, title: &str) -> Outcome {
+        s.term.put(&format!("{}{title}: 1", super::INDENT)).map_err(Stop::from)
+    }
+
+    fn tick(s: &mut Session, n: u32) -> Outcome {
+        if n.is_multiple_of(20) {
+            s.term.put(&format!("..{n}"))?;
         }
         Ok(())
     }
 
-    fn end(&mut self, s: &mut Session, n: u32) -> Result<(), Stop> {
-        if n != self.shown && n > 0 {
-            s.term.put(&format!(".. {n}"))?;
+    fn end(s: &mut Session, n: u32) -> Outcome {
+        if n.is_multiple_of(20) {
+            return say(s, "");
         }
-        s.term.put("\n")?;
-        Ok(())
+        say(s, &format!("..{n}"))
     }
 }
 
@@ -369,7 +382,7 @@ fn ar_numbers(place: &mut super::remote::Place) -> Result<Vec<(u32, super::remot
 
 /// The values of an AR's accelerated fields, from its text.
 fn values_of(x: &System, pairs: &[(String, String)]) -> Vec<(String, Option<Value>)> {
-    x.fields.iter().filter(|f| f.accelerated() && f.kind != Kind::ArId).map(|f| (f.name.clone(), pairs.iter().find(|(n, _)| n.eq_ignore_ascii_case(&f.name)).and_then(|(_, v)| Value::parse(&f.kind, v)))).collect()
+    x.fields.iter().filter(|f| f.accelerated()).map(|f| (f.name.clone(), pairs.iter().find(|(n, _)| n.eq_ignore_ascii_case(&f.name)).and_then(|(_, v)| Value::parse(&f.kind, v)))).collect()
 }
 
 /// Read ARs from the system's directory and set their accelerator
@@ -379,9 +392,12 @@ pub fn refresh(server: &Server, x: &System, only: Option<&[u32]>, field: Option<
     let ars = ar_numbers(&mut place);
     let mut count = 0;
     let r = ars.and_then(|ars| {
-        // A listed AR with no file has nothing to update.
+        // An AR with no file has no values.
         for &n in only.unwrap_or(&[]) {
             if ars.binary_search_by_key(&n, |(a, _)| *a).is_err() {
+                for f in &x.fields {
+                    let _ = server.adobe.set_value(&x.name, n, &f.name, None);
+                }
                 let _ = server.adobe.updated(&x.name, n);
             }
         }
@@ -408,12 +424,13 @@ pub fn refresh(server: &Server, x: &System, only: Option<&[u32]>, field: Option<
     r
 }
 
-/// Rewrite every AR's text (a field renamed or removed).
+/// Rewrite every AR's text (a field renamed, removed, or with fewer
+/// values).
 fn edit_ars(s: &mut Session, x: &System, edit: &dyn Fn(&mut Vec<(String, String)>)) -> Result<bool, Stop> {
     let mut place = match super::remote::resolve_for(&s.server, None, &x.location()) {
         Ok(p) => p,
         Err(_) => {
-            s.say("Unable to reach File service containing ARs")?;
+            s.indented("Unable to reach File service containing ARs")?;
             return Ok(false);
         }
     };
@@ -421,12 +438,11 @@ fn edit_ars(s: &mut Session, x: &System, edit: &dyn Fn(&mut Vec<(String, String)
         Ok(a) => a,
         Err(_) => {
             place.finish();
-            s.say("Unable to reach File service containing ARs")?;
+            s.indented("Unable to reach File service containing ARs")?;
             return Ok(false);
         }
     };
-    s.term.put("Editing ARs: ")?;
-    let mut p = Progress { shown: 0 };
+    Progress::start(s, "Editing ARs")?;
     let mut n = 0;
     let who = super::remote::filing_user(s);
     for (ar, e) in ars {
@@ -436,31 +452,30 @@ fn edit_ars(s: &mut Session, x: &System, edit: &dyn Fn(&mut Vec<(String, String)
         if let Err(why) = place.store_version(&ar_file(ar), &write_ar(&pairs), s.server.file_time(), who.clone(), 0) {
             place.finish();
             s.say("")?;
-            s.say(if why.contains("full") { "File server containing ARs is full" } else { "Adobe service doesn't have correct access to edit ARs." })?;
+            s.indented(if why.contains("full") { "File server containing ARs is full." } else { "Adobe service doesn't have correct access to edit ARs." })?;
             return Ok(false);
         }
         n += 1;
-        p.tick(s, n)?;
+        Progress::tick(s, n)?;
     }
-    p.end(s, n)?;
+    Progress::end(s, n)?;
     place.finish();
     Ok(true)
 }
 
 /// Rebuild one field's accelerator from the ARs, with progress.
 fn make_field(s: &mut Session, x: &System, field: &str) -> Outcome {
-    s.term.put(&format!("Making Accelerator file for {field}: "))?;
+    Progress::start(s, &format!("Making Accelerator file for {field}"))?;
     let _ = s.server.adobe.rename_values(&x.name, field, None);
     let server = s.server.clone();
-    let mut ticks = Vec::new();
-    let r = refresh(&server, x, None, Some(field), |n| ticks.push(n));
-    let mut p = Progress { shown: 0 };
-    for &n in &ticks {
-        p.tick(s, n)?;
+    let mut read = 0;
+    let r = refresh(&server, x, None, Some(field), |n| read = n);
+    for n in 1..=read {
+        Progress::tick(s, n)?;
     }
-    p.end(s, ticks.last().copied().unwrap_or(0))?;
+    Progress::end(s, read)?;
     if let Err(why) = r {
-        say(s, &why)?;
+        s.indented(&why)?;
     }
     Ok(())
 }
@@ -468,7 +483,7 @@ fn make_field(s: &mut Session, x: &System, field: &str) -> Outcome {
 fn make_accelerator(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
     let names: Vec<String> = x.fields.iter().map(|f| f.name.clone()).collect();
-    let Some(i) = menu(s, &format!("Fields of {}", x.name), &names, "Enter number", "number entered is incorrect")? else { return Ok(()) };
+    let i = number(s, &names, "Enter number", None)?;
     if !x.fields[i].accelerated() {
         return say(s, "No accelerator file for this field because it is an unbounded string");
     }
@@ -479,94 +494,147 @@ fn make_accelerator(s: &mut Session) -> Outcome {
 /// The kinds Change FieldList adds (no ARId).
 const KINDS: [&str; 5] = ["DateTime", "Numeric", "Bounded String", "Enumerated", "Unbounded String"];
 
-/// "EnumeratedItem:" until an empty answer; keys follow the highest in
-/// the system.
-fn ask_items(s: &mut Session, next_key: &mut u16, mut items: Vec<Item>) -> Result<Vec<Item>, Stop> {
-    loop {
+/// "EnumeratedItem:" until an empty answer.
+fn ask_items(s: &mut Session, next_key: &mut u16) -> Result<Vec<Item>, Stop> {
+    let mut items = Vec::new();
+    while items.len() < crate::adobe::MAX_ITEMS {
         let a = s.ask("EnumeratedItem")?;
         if a.trim().is_empty() {
-            return Ok(items);
+            break;
         }
-        if items.len() < crate::adobe::MAX_ITEMS {
-            *next_key = next_key.saturating_add(1);
-            items.push(Item { name: a.trim().to_string(), key: *next_key });
+        items.push(new_item(&a, next_key));
+    }
+    Ok(items)
+}
+
+fn new_item(name: &str, next_key: &mut u16) -> Item {
+    let key = *next_key;
+    *next_key = next_key.saturating_add(1).min(NIL - 1);
+    Item { name: name.trim().to_string(), key }
+}
+
+/// The key for the next new item of a system: one above the highest.
+fn next_key(x: &System) -> u16 {
+    x.fields.iter().flat_map(|f| f.kind.items()).map(|i| i.key).filter(|&k| k != NIL).max().unwrap_or(0).saturating_add(1).min(NIL - 1)
+}
+
+/// The enumerated field, by its number in the field list, that the values
+/// of the field named `me` are to depend on.
+fn ask_dependency(s: &mut Session, x: &System, me: &str, old: Option<Option<u16>>) -> Result<Option<u16>, Stop> {
+    loop {
+        for (i, f) in x.fields.iter().enumerate().filter(|(_, f)| matches!(f.kind, Kind::Enumerated { .. })) {
+            s.indented(&format!("{}. {}", i + 1, f.name))?;
+        }
+        let default = old.map(|o| o.map_or(0, |n| u32::from(n) + 1));
+        let n = s.ask_number("Enter number (0 if NIL DependsOn)", 0..=x.fields.len() as u32, default)?;
+        let Some(i) = n.checked_sub(1) else { return Ok(None) };
+        let on = &x.fields[i as usize];
+        if !matches!(on.kind, Kind::Enumerated { .. }) {
+            s.say("You must select an enumerated field!!")?;
+        } else if on.name.eq_ignore_ascii_case(me) {
+            s.say("Can't be dependent on itself")?;
+        } else {
+            return Ok(Some(i as u16));
+        }
+    }
+}
+
+/// The sets of values of a field from the start: one, or one for each item
+/// of the field depended on (an item given none has no set).
+fn ask_sets(s: &mut Session, x: &System, on: Option<u16>, next_key: &mut u16) -> Result<Vec<Possibility>, Stop> {
+    let Some(on) = on.and_then(|n| x.fields.get(usize::from(n))) else {
+        s.indented("Independent EnumeratedItems")?;
+        return Ok(vec![Possibility { key: NIL, items: ask_items(s, next_key)? }]);
+    };
+    let mut sets = Vec::new();
+    for item in on.kind.items() {
+        s.indented(&format!("EnumeratedItems dependent on {}", item.name))?;
+        let items = ask_items(s, next_key)?;
+        if !items.is_empty() {
+            sets.push(Possibility { key: item.key, items });
+        }
+    }
+    Ok(sets)
+}
+
+/// Add values to a set and delete values from it, until "Done".
+fn change_set(s: &mut Session, x: &System, me: usize, items: &[Item], next_key: &mut u16) -> Result<Vec<Item>, Stop> {
+    let mut kept: Vec<Item> = items.to_vec();
+    let mut added = Vec::new();
+    let show = |s: &mut Session, items: &[Item]| -> Outcome {
+        for (i, it) in items.iter().enumerate() {
+            s.indented(&format!("{}. {}", i + 1, it.name))?;
+        }
+        Ok(())
+    };
+    if items.is_empty() {
+        s.indented("none")?;
+    }
+    show(s, items)?;
+    loop {
+        match s.choose_default("Indicate change.", &["Add", "Delete", "Done"], None)? {
+            0 => {
+                let a = s.ask("New EnumeratedItem")?;
+                if !a.trim().is_empty() && items.len() + added.len() < crate::adobe::MAX_ITEMS {
+                    added.push(new_item(&a, next_key));
+                }
+            }
+            1 if kept.is_empty() => s.indented("No values to delete")?,
+            1 => {
+                show(s, &kept)?;
+                let i = s.ask_number("Enter index of item to delete", 1..=kept.len() as u32, None)? as usize - 1;
+                let depends = |f: &&Field| matches!(&f.kind, Kind::Enumerated { depends_on: Some(on), possibilities } if usize::from(*on) == me && possibilities.iter().any(|p| p.key == kept[i].key && !p.items.is_empty()));
+                match x.fields.iter().find(depends) {
+                    Some(f) => s.say(&format!("Cannot delete this enumerated because {} has values depedent on it", f.name))?,
+                    None => drop(kept.remove(i)),
+                }
+            }
+            _ => {
+                kept.extend(added);
+                return Ok(kept);
+            }
         }
     }
 }
 
 /// A field's attributes, asked for (Add) or with the old ones offered
 /// (Modify).
-fn ask_field(s: &mut Session, x: &System, old: Option<&Field>, kind: Kind) -> Result<Option<Field>, Stop> {
-    let name = s.ask_default("Field Name", old.map_or("", |f| f.name.as_str()))?;
-    let name = name.trim().to_string();
-    if name.is_empty() {
-        return Ok(None);
-    }
-    if x.fields.iter().any(|f| f.name.eq_ignore_ascii_case(&name) && old.is_none_or(|o| !o.name.eq_ignore_ascii_case(&f.name))) {
+fn ask_field(s: &mut Session, x: &System, at: Option<usize>, kind: Kind) -> Result<Option<Field>, Stop> {
+    let old = at.map(|i| &x.fields[i]);
+    let name = s.ask_needed("Field Name", old.map_or("", |f| f.name.as_str()))?;
+    if x.fields.iter().enumerate().any(|(i, f)| f.name.eq_ignore_ascii_case(&name) && at != Some(i)) {
         s.say("Field with that name already exists!")?;
         return Ok(None);
     }
-    let mut next_key = x.fields.iter().flat_map(|f| f.kind.items().map(|i| i.key)).max().unwrap_or(0);
-    let kind = match kind {
-        Kind::Bounded(n) => {
-            let a = s.ask_default(&format!("MaxLength (1..{MAX_LENGTH})"), &if n == 0 { String::new() } else { n.to_string() })?;
-            match a.trim().parse::<u16>() {
-                Ok(n) if (1..=MAX_LENGTH).contains(&n) => Kind::Bounded(n),
-                _ => {
-                    s.say("invalid number entered.")?;
-                    return Ok(None);
-                }
-            }
+    let mut key = next_key(x);
+    let kind = match (kind, at) {
+        (Kind::Bounded(n), _) => {
+            let offered = old.map(|_| u32::from(n));
+            Kind::Bounded(s.ask_number("MaxLength", 1..=u32::from(MAX_LENGTH), offered)? as u16)
         }
-        Kind::Enumerated { depends_on, possibilities } if old.is_some() => {
-            // Modify: the items stay; new ones may be added to each set.
-            let mut ps = Vec::new();
-            for p in possibilities {
-                let on = usize::from(depends_on).checked_sub(1).and_then(|j| x.fields.get(j)).and_then(|f| f.kind.items().find(|i| i.key == p.key)).map(|i| i.name.clone());
-                match &on {
-                    Some(item) => s.say(&format!("EnumeratedItems dependent on {item} are:"))?,
-                    None => s.say("Independent EnumeratedItems are:")?,
+        (Kind::Enumerated { depends_on, possibilities }, Some(me)) => {
+            let on = ask_dependency(s, x, &x.fields[me].name, Some(depends_on))?;
+            let possibilities = if on == depends_on {
+                let mut sets = Vec::new();
+                for p in possibilities {
+                    let item = on.and_then(|n| x.fields.get(usize::from(n))).and_then(|f| f.kind.items().find(|i| i.key == p.key));
+                    match item {
+                        Some(i) => s.indented(&format!("EnumeratedItems dependent on {} are:", i.name))?,
+                        None => s.indented("  Independent EnumeratedItems are:")?,
+                    }
+                    sets.push(Possibility { key: p.key, items: change_set(s, x, me, &p.items, &mut key)? });
                 }
-                for it in &p.items {
-                    s.say(&format!("{INDENT}{}", it.name))?;
-                }
-                let items = ask_items(s, &mut next_key, p.items.clone())?;
-                ps.push(Possibility { key: p.key, items });
-            }
-            Kind::Enumerated { depends_on, possibilities: ps }
-        }
-        Kind::Enumerated { .. } => {
-            let enums: Vec<(usize, &Field)> = x.fields.iter().enumerate().filter(|(_, f)| matches!(f.kind, Kind::Enumerated { .. })).collect();
-            let mut text = "DependsOn?\n".to_string();
-            for (i, f) in &enums {
-                text.push_str(&format!("{INDENT}{}. {}\n", i + 1, f.name));
-            }
-            s.term.put(&text)?;
-            let a = s.ask("Enter number (0 if NIL DependsOn)")?;
-            let Ok(k) = a.trim().parse::<usize>() else {
-                s.say("invalid number entered.")?;
-                return Ok(None);
-            };
-            if k == 0 {
-                s.say("Independent EnumeratedItems")?;
-                let items = ask_items(s, &mut next_key, Vec::new())?;
-                Kind::Enumerated { depends_on: 0, possibilities: vec![Possibility { key: 0, items }] }
+                sets
             } else {
-                let Some((_, on)) = enums.iter().find(|(i, _)| i + 1 == k) else {
-                    s.say("You must select an enumerated field!!")?;
-                    return Ok(None);
-                };
-                let keys: Vec<Item> = on.kind.items().cloned().collect();
-                let mut ps = Vec::new();
-                for it in keys {
-                    s.say(&format!("EnumeratedItems dependent on {}", it.name))?;
-                    let items = ask_items(s, &mut next_key, Vec::new())?;
-                    ps.push(Possibility { key: it.key, items });
-                }
-                Kind::Enumerated { depends_on: k as u16, possibilities: ps }
-            }
+                ask_sets(s, x, on, &mut key)?
+            };
+            Kind::Enumerated { depends_on: on, possibilities }
         }
-        k => k,
+        (Kind::Enumerated { .. }, None) => {
+            let depends_on = ask_dependency(s, x, &name, None)?;
+            Kind::Enumerated { depends_on, possibilities: ask_sets(s, x, depends_on, &mut key)? }
+        }
+        (k @ (Kind::ArId | Kind::DateTime | Kind::Numeric | Kind::Unbounded), _) => k,
     };
     let mut tools: [Info; 6] = old.map(|f| f.tools.clone()).unwrap_or_default();
     for (t, info) in Tool::ALL.iter().zip(tools.iter_mut()) {
@@ -579,139 +647,209 @@ fn ask_field(s: &mut Session, x: &System, old: Option<&Field>, kind: Kind) -> Re
 
 fn change_fieldlist(s: &mut Session) -> Outcome {
     let Some(x) = which(s)? else { return Ok(()) };
-    let types = ["Modify".to_string(), "Add".to_string(), "Remove".to_string()];
-    let Some(change) = menu(s, "Type of change?", &types, "Enter number", "invalid number was entered")? else { return Ok(()) };
+    let server = s.server.clone();
+    let _changing = server.adobe.change(&x.name);
+    s.say("Type of change?")?;
+    let types = ["Modify", "Add", "Remove"].map(str::to_string);
+    let change = number(s, &types, "Enter number", Some(0))?;
+    if change == 1 {
+        return add_field(s, &x);
+    }
+    s.say("Which field?")?;
     let names: Vec<String> = x.fields.iter().map(|f| f.name.clone()).collect();
-    match change {
-        // Modify
-        0 => {
-            let Some(i) = menu(s, "Which field?", &names, "Enter number", "invalid number was entered")? else { return Ok(()) };
-            let old = x.fields[i].clone();
-            let Some(new) = ask_field(s, &x, Some(&old), old.kind.clone())? else { return Ok(()) };
-            if !s.confirm("Is this right?")? {
-                return say(s, &format!("{} not modified.", old.name));
-            }
-            let renamed = !old.name.eq_ignore_ascii_case(&new.name) || old.name != new.name;
-            if renamed {
-                let (from, to) = (old.name.clone(), new.name.clone());
-                if !edit_ars(s, &x, &move |pairs| {
-                    for p in pairs.iter_mut().filter(|p| p.0.eq_ignore_ascii_case(&from)) {
-                        p.0.clone_from(&to);
-                    }
-                })? {
-                    return say(s, &format!("{} not modified.", old.name));
+    let i = number(s, &names, "Enter number", None)?;
+    if change == 0 {
+        modify_field(s, x, i)
+    } else {
+        remove_field(s, &x, i)
+    }
+}
+
+fn add_field(s: &mut Session, x: &System) -> Outcome {
+    let kind = match s.choose_default("Field Type?", &KINDS, None)? {
+        0 => Kind::DateTime,
+        1 => Kind::Numeric,
+        2 => Kind::Bounded(0),
+        3 => Kind::Enumerated { depends_on: None, possibilities: Vec::new() },
+        _ => Kind::Unbounded,
+    };
+    let Some(new) = ask_field(s, x, None, kind)? else { return Ok(()) };
+    let mut fields = x.fields.clone();
+    fields.push(new.clone());
+    if !s.confirm("Is this right?")? || fields.len() > crate::adobe::MAX_FIELDS {
+        return indented(s, &format!("{} not added.", new.name));
+    }
+    let _ = s.server.adobe.set_fields(&x.name, &fields);
+    indented(s, &format!("{} added.", new.name))
+}
+
+fn modify_field(s: &mut Session, x: System, i: usize) -> Outcome {
+    let old = &x.fields[i];
+    let Some(new) = ask_field(s, &x, Some(i), old.kind.clone())? else { return Ok(()) };
+    if !s.confirm("Is this right?")? {
+        return indented(s, &format!("{} not modified.", new.name));
+    }
+    let gone: Vec<&Item> = old.kind.items().filter(|o| !new.kind.items().any(|n| n.key == o.key)).collect();
+    if old.name != new.name || !gone.is_empty() {
+        // A value that went is taken out of the ARs that had it.
+        let edited = edit_ars(s, &x, &|pairs| {
+            for (field, value) in pairs.iter_mut().filter(|p| p.0.eq_ignore_ascii_case(&old.name)) {
+                field.clone_from(&new.name);
+                if gone.iter().any(|g| g.name.eq_ignore_ascii_case(value.trim())) && !new.kind.items().any(|n| n.name.eq_ignore_ascii_case(value.trim())) {
+                    value.clear();
                 }
-                let _ = s.server.adobe.rename_values(&x.name, &old.name, Some(&new.name));
             }
-            let mut fields = x.fields.clone();
-            fields[i] = new.clone();
-            let _ = s.server.adobe.set_fields(&x.name, &fields);
-            let shrunk = match (&old.kind, &new.kind) {
-                (Kind::Bounded(a), Kind::Bounded(b)) => b < a,
-                (a, b) => a.items().count() > b.items().count(),
-            };
-            if shrunk && new.accelerated() {
-                let x = s.server.adobe.system(&x.name).unwrap_or(x);
-                make_field(s, &x, &new.name)?;
-            }
-            say(s, &format!("{} modified.", new.name))
+        })?;
+        if !edited {
+            return indented(s, &format!("{} not modified.", new.name));
         }
-        // Add
-        1 => {
-            let Some(k) = menu(s, "Field Type?", &KINDS.map(str::to_string), "Enter choice number", "invalid number was entered")? else { return Ok(()) };
-            let kind = match k {
-                0 => Kind::DateTime,
-                1 => Kind::Numeric,
-                2 => Kind::Bounded(0),
-                3 => Kind::Enumerated { depends_on: 0, possibilities: Vec::new() },
-                _ => Kind::Unbounded,
-            };
-            let Some(new) = ask_field(s, &x, None, kind)? else { return Ok(()) };
-            if !s.confirm("Is this right?")? {
-                return say(s, &format!("{} not added.", new.name));
+        let store = &s.server.adobe;
+        for (ar, v) in store.values(&x, &old.name) {
+            if gone.iter().any(|g| v == Value::Enumerated(g.key)) {
+                let _ = store.set_value(&x.name, ar, &old.name, None);
             }
-            let mut fields = x.fields.clone();
-            fields.push(new.clone());
-            let _ = s.server.adobe.set_fields(&x.name, &fields);
-            say(s, &format!("{} added.", new.name))
         }
-        // Remove
-        _ => {
-            let Some(i) = menu(s, "Which field?", &names, "Enter number", "invalid number was entered")? else { return Ok(()) };
-            let old = x.fields[i].clone();
-            if old.kind == Kind::ArId {
-                return say(s, "Can't delete arId field");
-            }
-            if let Some(d) = x.fields.iter().find(|f| matches!(f.kind, Kind::Enumerated { depends_on, .. } if usize::from(depends_on) == i + 1)) {
-                return say(s, &format!("Can't delete field because it is depended on by {}", d.name));
-            }
-            if !s.confirm(&format!("Remove {}?", old.name))? {
-                return say(s, &format!("{} not removed.", old.name));
-            }
-            let from = old.name.clone();
-            if !edit_ars(s, &x, &move |pairs| pairs.retain(|p| !p.0.eq_ignore_ascii_case(&from)))? {
-                return say(s, &format!("{} not removed.", old.name));
-            }
-            let Some(fields) = crate::xns::adobe::apply(&x.fields, &[crate::xns::adobe::Change::Remove(old.name.clone())]) else {
-                return say(s, &format!("{} not removed.", old.name));
-            };
-            let _ = s.server.adobe.rename_values(&x.name, &old.name, None);
-            let _ = s.server.adobe.set_fields(&x.name, &fields);
-            say(s, &format!("{} removed.", old.name))
+        let _ = store.rename_values(&x.name, &old.name, Some(&new.name));
+    }
+    let mut fields = x.fields.clone();
+    fields[i] = new.clone();
+    let _ = s.server.adobe.set_fields(&x.name, &fields);
+    if matches!((&old.kind, &new.kind), (Kind::Bounded(a), Kind::Bounded(b)) if a != b) {
+        make_field(s, &System { fields, ..x }, &new.name)?;
+    }
+    indented(s, &format!("{} modified.", new.name))
+}
+
+fn remove_field(s: &mut Session, x: &System, i: usize) -> Outcome {
+    let old = &x.fields[i];
+    if old.kind == Kind::ArId {
+        return indented(s, "Can't delete arId field");
+    }
+    if let Some(d) = x.fields.iter().find(|f| matches!(f.kind, Kind::Enumerated { depends_on: Some(on), .. } if usize::from(on) == i)) {
+        return say(s, &format!("Can't delete field because it is depended on by {}", d.name));
+    }
+    let remove = crate::xns::adobe::Change::Remove(old.name.clone());
+    let removed = s.confirm(&format!("Remove {}?", old.name))? && edit_ars(s, x, &|pairs| pairs.retain(|p| !p.0.eq_ignore_ascii_case(&old.name)))?;
+    let Some(fields) = crate::xns::adobe::apply(&x.fields, &[remove]).filter(|_| removed) else {
+        return indented(s, &format!("{} not removed.", old.name));
+    };
+    let _ = s.server.adobe.rename_values(&x.name, &old.name, None);
+    let _ = s.server.adobe.set_fields(&x.name, &fields);
+    indented(s, &format!("{} removed.", old.name))
+}
+
+/// The files of a system that Backup Systems and Destroy AR System save,
+/// and Restore AR System brings back.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Part {
+    Description,
+    User,
+    Updater,
+    Accelerators,
+}
+
+impl Part {
+    const ALL: [Part; 4] = [Part::Description, Part::User, Part::Updater, Part::Accelerators];
+
+    /// Its file in the backup, named as in the service's AdobeFolder.
+    const fn file(self) -> &'static str {
+        match self {
+            Part::Description => "Description.file",
+            Part::User => "DefaultUser.file",
+            Part::Updater => "UpdaterBackingFile",
+            Part::Accelerators => "Accelerators.dir",
+        }
+    }
+
+    const fn storing(self) -> &'static str {
+        match self {
+            Part::Description => "Storing System Description... ",
+            Part::User => "Storing .user file... ",
+            Part::Updater => "Storing ...Updater Backing... ",
+            Part::Accelerators => "Storing ...Accelerator Files... ",
+        }
+    }
+
+    const fn save_question(self) -> &'static str {
+        match self {
+            Part::Description => "Save Description File",
+            Part::User => "Save Default User File",
+            Part::Updater => "Save Updater Backing File",
+            Part::Accelerators => "Save Accelerator File",
+        }
+    }
+
+    const fn restore_question(self) -> &'static str {
+        match self {
+            Part::Description => "Restore System Description",
+            Part::User => "Restore Default User File",
+            Part::Updater => "Restore Updater Backing File",
+            Part::Accelerators => "Restore Accelerator Files",
+        }
+    }
+
+    /// What the file holds; None for a user file never put.
+    fn data(self, server: &Server, x: &System) -> Option<Vec<u8>> {
+        let store = &server.adobe;
+        match self {
+            Part::Description => Some(render_backup(x).chars().map(|c| u8::try_from(u32::from(c)).unwrap_or(b'?')).collect()),
+            Part::User => store.default_user(&x.name),
+            Part::Updater => Some(store.update_list(&x.name).iter().map(|n| format!("{n}\n")).collect::<String>().into_bytes()),
+            Part::Accelerators => Some(store.dump_accelerators(x).into_bytes()),
+        }
+    }
+
+    fn save(self, s: &Session, x: &System, to: &mut Place) -> Result<(), String> {
+        match self.data(&s.server, x) {
+            Some(d) => to.store_version(self.file(), &d, s.server.file_time(), super::remote::filing_user(s), 1),
+            None => Ok(()),
         }
     }
 }
 
-/// The files a backup holds (AdobeFolder/<system>/ on the server).
-const DESCRIPTION_FILE: &str = "Description.file";
-const USER_FILE: &str = "DefaultUser.file";
-const UPDATER_FILE: &str = "UpdaterBackingFile";
-const ACCELERATORS_FILE: &str = "Accelerators.dir";
-
-/// The parts of a system that Backup Systems and Destroy AR System save,
-/// and Restore AR System brings back.
-#[derive(Clone, Copy)]
-struct Parts {
-    description: bool,
-    user: bool,
-    updater: bool,
-    accelerators: bool,
+/// Ask for a backup's directory, made if it is not there; None once the
+/// user was told why not.
+fn backup_place(s: &mut Session) -> Result<Option<Place>, Stop> {
+    let path = s.ask_needed("Backup Path", "")?;
+    let mut place = super::remote::resolve(s, &path);
+    if let (Err(Unreached::NotFound), Some((above, name))) = (&place, path.rsplit_once('/')) {
+        if let Ok(mut p) = super::remote::resolve(s, above) {
+            let made = p.make_dir(name, super::remote::filing_user(s));
+            p.finish();
+            if made.is_ok() {
+                place = super::remote::resolve(s, &path);
+            }
+        }
+    }
+    let place = match place {
+        Ok(p) => p,
+        Err(why) => {
+            s.say(match why {
+                Unreached::Malformed(_) => "Illegal syntax",
+                Unreached::NotFound => "directory cannot be created",
+                other => other.message(),
+            })?;
+            return Ok(None);
+        }
+    };
+    s.say(&format!("Backup path is set to: {path}"))?;
+    if s.confirm("Confirm")? {
+        return Ok(Some(place));
+    }
+    place.finish();
+    Ok(None)
 }
 
-const ALL_PARTS: Parts = Parts { description: true, user: true, updater: true, accelerators: true };
-
-/// Store a system's files in a remote directory, saying each.
-fn save(s: &mut Session, x: &System, path: &str, parts: Parts) -> Outcome {
-    let mut place = match super::remote::resolve(s, path) {
-        Ok(p) => p,
-        Err(why) => return say(s, why.message()),
-    };
-    let who = super::remote::filing_user(s);
-    let now = s.server.file_time();
-    let store = &s.server.adobe;
-    let user = store.default_user(&x.name);
-    let updates: String = store.update_list(&x.name).iter().map(|n| format!("{n}\n")).collect();
-    let files: [(bool, &str, &str, Option<Vec<u8>>); 4] = [
-        (parts.description, "Storing System Description...", DESCRIPTION_FILE, Some(render_description(&x.description()).into_bytes())),
-        (parts.user, "Storing .user file...", USER_FILE, user),
-        (parts.updater, "Storing ...Updater Backing...", UPDATER_FILE, Some(updates.into_bytes())),
-        (parts.accelerators, "Storing ...Accelerator Files...", ACCELERATORS_FILE, Some(store.dump_accelerators(x).into_bytes())),
-    ];
-    for (wanted, text, file, data) in files {
-        if !wanted {
-            continue;
-        }
-        s.term.put(&format!("{text} "))?;
-        let r = match data {
-            Some(d) => place.store_version(file, &d, now, who.clone(), 1),
-            None => Ok(()),
-        };
-        match r {
-            Ok(()) => s.say("Done")?,
+fn backup(s: &mut Session) -> Outcome {
+    let Some(x) = which(s)? else { return Ok(()) };
+    let Some(mut place) = backup_place(s)? else { return Ok(()) };
+    for part in Part::ALL {
+        s.term.put(&format!("{}{}", super::INDENT, part.storing()))?;
+        match part.save(s, &x, &mut place) {
+            Ok(()) => s.say("Done.")?,
             Err(why) => {
+                s.say("Problems...")?;
                 s.say(&why)?;
-                place.finish();
-                return Ok(());
             }
         }
     }
@@ -719,132 +857,113 @@ fn save(s: &mut Session, x: &System, path: &str, parts: Parts) -> Outcome {
     Ok(())
 }
 
-fn backup(s: &mut Session) -> Outcome {
-    let Some(x) = which(s)? else { return Ok(()) };
-    let path = s.ask("Backup path")?;
-    if path.trim().is_empty() {
-        return say(s, "Illegal syntax");
-    }
-    say(s, &format!("Backup path is set to: {}", path.trim()))?;
-    if !s.confirm("Confirm")? {
-        return Ok(());
-    }
-    save(s, &x, path.trim(), ALL_PARTS)
-}
-
 fn destroy(s: &mut Session) -> Outcome {
-    let name = s.ask("Name of system to delete")?;
-    let Some(x) = s.server.adobe.system(&name) else { return say(s, "No AR system by that name!") };
-    if s.confirm("Save/Backup anything relating to this AR System?")? {
-        let path = s.ask("Backup Path")?;
-        if path.trim().is_empty() {
-            return say(s, "Illegal syntax");
+    let name = s.ask_needed("Name of system to delete", "")?;
+    let Some(x) = s.server.adobe.system(&name) else { return indented(s, "No AR system by that name!") };
+    if s.confirm("Save/Backup anything relating to this AR System")? {
+        let Some(mut place) = backup_place(s)? else { return Ok(()) };
+        for part in Part::ALL {
+            if s.confirm(part.save_question())? {
+                if let Err(why) = part.save(s, &x, &mut place) {
+                    s.say(&why)?;
+                }
+            }
         }
-        say(s, &format!("Backup path is set to: {}", path.trim()))?;
-        let parts = Parts {
-            description: s.confirm("Save Description File")?,
-            user: s.confirm("Save Default User File")?,
-            updater: s.confirm("Save Updater Backing File")?,
-            accelerators: s.confirm("Save Accelerator File")?,
-        };
-        save(s, &x, path.trim(), parts)?;
+        place.finish();
     }
-    if !s.confirm("Go ahead with Destroy?")? {
+    if !s.confirm("Go ahead with Destroy")? {
         return say(s, "Destroy request canceled.");
+    }
+    if !s.confirm("Are you sure")? {
+        return say(s, "Delete request canceled.");
     }
     match s.server.adobe.destroy(&x.name) {
         Ok(()) => {
             s.server.log("Adobe Service", &format!("System {} destroyed.", x.name));
-            say(s, "Done.")
+            Ok(())
         }
         Err(e) => say(s, &e.to_string()),
     }
 }
 
 fn restore(s: &mut Session) -> Outcome {
-    let name = s.ask("Name of AR System to restore")?;
-    if name.trim().is_empty() {
-        return say(s, "No name was entered.");
-    }
-    if s.server.adobe.system(&name).is_some() {
-        return say(s, "this system already exists");
-    }
-    say(s, "  Enter location as follows: \n    (file service:domain:xerox)file drawer/file folder ")?;
-    let from = s.ask("Restore From")?;
-    let mut place = match super::remote::resolve(s, from.trim()) {
-        Ok(p) => p,
-        Err(_) => return say(s, "Invalid location entered."),
-    };
-    let read = |place: &mut super::remote::Place, file: &str| place.highest(file).and_then(|e| place.read(&e).ok());
-    let parts = Parts {
-        description: s.confirm("Restore System Description")?,
-        user: s.confirm("Restore Default User File")?,
-        updater: s.confirm("Restore Updater Backing File")?,
-        accelerators: s.confirm("Restore Accelerator Files")?,
-    };
-    let text = read(&mut place, DESCRIPTION_FILE).map(|d| d.iter().map(|&b| char::from(b)).collect::<String>());
-    let d = match text.as_deref().map(parse_description) {
-        Some(Ok(d)) if parts.description => d,
-        Some(Err(e)) => {
-            place.finish();
-            return say(s, &e);
-        }
-        _ => {
-            place.finish();
-            return say(s, "Error - File not found!");
-        }
-    };
-    let store = &s.server.adobe;
-    let _ = store.restore(&d);
-    let Some(x) = store.system(&d.name) else {
-        place.finish();
-        return say(s, "this system does not exist");
-    };
-    if parts.user {
-        if let Some(u) = read(&mut place, USER_FILE) {
-            let _ = store.set_default_user(&x.name, &u);
-        }
-    }
-    if parts.updater {
-        if let Some(u) = read(&mut place, UPDATER_FILE) {
-            for n in String::from_utf8_lossy(&u).lines().filter_map(|l| l.trim().parse::<u32>().ok()) {
-                let _ = store.queue(&x.name, n..=n);
-            }
-        }
-    }
-    if parts.accelerators {
-        if let Some(a) = read(&mut place, ACCELERATORS_FILE) {
-            let _ = store.load_accelerators(&x, &String::from_utf8_lossy(&a));
-        }
-    }
+    let name = s.ask_needed("Name of AR System to restore", "")?;
+    s.indented("Restore From: ")?;
+    s.indented("  Enter location as follows: ")?;
+    s.indented("    (file service:domain:xerox)file drawer/file folder ")?;
+    let from = ask_indented(s, "Restore From")?;
+    let Ok(mut place) = super::remote::resolve(s, &from) else { return say(s, "Invalid location entered.") };
+    let read = restore_from(s, first_part(&name), &mut place);
     place.finish();
-    say(s, "Done.")
+    read
 }
 
-/// The updater's work, from the server's timer: lost stores go on the
-/// update list, the daily update window puts every AR there, and a few
-/// listed ARs are read and their accelerators set.
+fn restore_from(s: &mut Session, name: &str, place: &mut Place) -> Outcome {
+    if !s.confirm("Confirm")? {
+        return Ok(());
+    }
+    if s.server.adobe.system(name).is_some() {
+        return say(s, "this system already exists");
+    }
+    let mut wanted = Vec::new();
+    for part in Part::ALL {
+        if s.confirm(part.restore_question())? {
+            wanted.push(part);
+        }
+    }
+    let mut read = |part: Part| if wanted.contains(&part) { place.highest(part.file()).and_then(|e| place.read(&e).ok()) } else { None };
+    // The rest belongs to a system, so there is nothing without this.
+    let Some(text) = read(Part::Description).map(|d| latin(&d)) else { return say(s, "Error - File not found!") };
+    let mut d = match parse_description(&text) {
+        Ok(d) => d,
+        Err(e) => return say(s, &e.to_string()),
+    };
+    d.name = name.to_string();
+    let store = &s.server.adobe;
+    let _ = store.restore(&d);
+    if let Some(n) = next_submit_in(&text) {
+        let _ = store.set_next_submit(name, n);
+    }
+    let Some(x) = store.system(name) else { return say(s, "this system does not exist") };
+    if let Some(u) = read(Part::User) {
+        let _ = store.set_default_user(name, &u);
+    }
+    for n in read(Part::Updater).map(|u| latin(&u)).unwrap_or_default().lines().filter_map(|l| l.trim().parse::<u32>().ok()) {
+        let _ = store.queue(name, n..=n);
+    }
+    if let Some(a) = read(Part::Accelerators) {
+        let _ = store.load_accelerators(&x, &String::from_utf8_lossy(&a));
+    }
+    Ok(())
+}
+
+/// The updater's work, from the server's timer (AdobeUpdaterImpl): the ARs
+/// on each system's update list that are ready are read and their
+/// accelerators set.  When there are none and it is between the system's
+/// start and stop times, the round goes on: every AR in turn, from the one
+/// after the last done, again and again.
 pub fn update(server: &Server, now: i64) {
     let store = &server.adobe;
-    let _ = store.lost_updates(now);
-    let local = now + crate::time::host_utc_offset();
-    let (day, clock) = (local.div_euclid(86_400), local.rem_euclid(86_400) as u32);
+    let clock = (now + crate::time::host_utc_offset()).rem_euclid(86_400) as u32;
     for x in store.systems() {
-        if store.update_due(&x, day, clock) {
-            if x.last_ar > 0 {
-                let _ = store.queue(&x.name, 1..=x.last_ar);
-            }
-            let _ = store.set_updated_day(&x.name, day);
+        if store.changing(&x.name) {
+            continue;
         }
-        let list: Vec<u32> = store.update_list(&x.name).into_iter().take(UPDATES_PER_TICK).collect();
-        if !list.is_empty() {
-            let _ = refresh(server, &x, Some(&list), None, |_| {});
+        let ready = store.ready_updates(&x.name, now, UPDATES_PER_TICK);
+        if !ready.is_empty() {
+            let _ = refresh(server, &x, Some(&ready), None, |_| {});
+        } else if let Some(first) = store.next_in_round(&x).filter(|_| x.updates_at(clock)) {
+            let last = first.saturating_add(UPDATES_PER_TICK - 1).min(x.last_ar());
+            let round: Vec<u32> = (first..=last).collect();
+            if refresh(server, &x, Some(&round), None, |_| {}).is_ok() {
+                let _ = store.set_last_updated(&x.name, last);
+            }
         }
     }
 }
 
 /// ARs the updater reads each time the timer runs.
-const UPDATES_PER_TICK: usize = 50;
+const UPDATES_PER_TICK: u32 = 50;
 
 #[cfg(test)]
 mod tests;

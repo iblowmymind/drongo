@@ -301,7 +301,7 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         let _ = lib.call(1 + version % 2, procedure % 14, &lib_args);
         // Half the Adobe calls name a system at its version.
         let adobe_args = if round % 2 == 0 { [adobe_target.as_slice(), &args].concat() } else { args.clone() };
-        finish(adobe.call(2, procedure, &adobe_args), &mut random);
+        finish(adobe.call(1 + version % 2, procedure, &adobe_args), &mut random);
         let _ = crate::xns::diagnostics::call(&diagnostics, Some(at), 0, 1, procedure % 9, &args);
         let _ = attributes::read_scope(&mut Reader::new(&args));
         let _ = attributes::Filter::read(&mut Reader::new(&args));

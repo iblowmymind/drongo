@@ -48,11 +48,6 @@ fn activity_label(status: &str) -> String {
     }
 }
 
-/// Whether a system's name is fully qualified, as Register System needs.
-fn qualified(name: &str) -> bool {
-    name.split(':').filter(|p| !p.trim().is_empty()).count() == 3
-}
-
 /// A system's settings as edited.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Edit {
@@ -203,9 +198,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 /// What can be done with the system chosen.
 fn toolbar(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&ArSystem>, started: bool) {
     let registered = chosen.map(|x| x.registered);
-    // Registering needs its full name.
-    let whole = chosen.is_some_and(|x| qualified(&x.name));
-    let register = here.button_when(ui, started && whole && registered == Some(false), "adobe.system.register", &t!("adobe-register"));
+    let register = here.button_when(ui, started && registered == Some(false), "adobe.system.register", &t!("adobe-register"));
     let unregister = here.button_when(ui, started && registered == Some(true), "adobe.system.unregister", &t!("adobe-unregister-ask"));
     let all = here.button_when(ui, started && chosen.is_some(), "adobe.system.update", &t!("adobe-update-all"));
     let some = here.button_when(ui, started && chosen.is_some(), "adobe.system.update", &t!("adobe-update-some"));

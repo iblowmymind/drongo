@@ -638,10 +638,10 @@ fn the_remote_batch_gateway_monitoring_and_adobe_pages_reads_parse_and_their_cha
     assert!(s.adobe.put(&d).unwrap());
     call(&mut c, "adobe.system.set", json!({"name": "Bugs:Drongo:Xerox", "host": "Drongo:Drongo:Xerox", "directory": "Bugs", "nextSubmit": 12, "start": "23:00"}));
     call(&mut c, "adobe.system.update", json!({"name": "Bugs:Drongo:Xerox", "first": 1, "last": 5}));
-    call(&mut c, "adobe.system.register", json!({"name": "Bugs:Drongo:Xerox"}));
+    call(&mut c, "adobe.system.register", json!({"name": "Bugs"}));
     let a = model::parse::<model::AdobeSystems>("adobe.systems", call(&mut c, "adobe.systems", json!({}))).unwrap();
     let x = a.systems.first().expect("the system");
-    assert_eq!((x.next_submit, x.start.as_deref(), x.updates.as_str(), x.registered), (12, Some("23:00:00"), "1-5", true));
+    assert_eq!((x.next_submit, x.start.as_deref(), x.updates.as_str(), x.registered), (12, Some("23:00:00"), "1 - 5", true));
     assert_eq!(x.fields.get(1).map(|f| (f.kind.as_str(), f.max_length)), Some(("bounded", Some(60))));
     model::parse::<model::Text>("adobe.system.description", call(&mut c, "adobe.system.description", json!({"name": "Bugs:Drongo:Xerox"}))).unwrap();
 }

@@ -51,8 +51,8 @@ fn system_json(c: &Call, x: &System) -> Value {
         .collect();
     json!({
         "name": x.name, "host": x.host, "directory": x.directory, "version": x.version,
-        "nextSubmit": x.next_submit, "lastAr": x.last_ar,
-        "start": x.start.map(show_clock), "stop": x.stop.map(show_clock),
+        "nextSubmit": x.next_submit, "lastAr": x.last_ar(),
+        "start": show_clock(x.start), "stop": show_clock(x.stop),
         "registered": x.registered, "fields": fields,
         "updates": show_runs(&updates), "updateCount": updates.len(),
         "activity": {"readers": activity.readers, "status": activity.status()},
@@ -105,23 +105,23 @@ pub fn adobe_system_set(c: &Call) -> Result<Value, Fault> {
         store.set_next_submit(&x.name, n).map_err(|e| failed(&e))?;
     }
     if let Some(t) = start {
-        store.set_time(&x.name, true, Some(t)).map_err(|e| failed(&e))?;
+        store.set_time(&x.name, true, t).map_err(|e| failed(&e))?;
     }
     if let Some(t) = stop {
-        store.set_time(&x.name, false, Some(t)).map_err(|e| failed(&e))?;
+        store.set_time(&x.name, false, t).map_err(|e| failed(&e))?;
     }
     let x = store.system(&x.name).unwrap_or(x);
     Ok(system_json(c, &x))
 }
 
-/// The system's fully qualified name, as Register and UnRegister System
-/// take it.
+/// The name to register a system under: this server's domain and
+/// organization for what is left out.
 fn full_name(c: &Call) -> Result<Name, Fault> {
     let typed = c.text("name")?.trim();
-    if typed.split(':').filter(|p| !p.trim().is_empty()).count() != 3 {
-        return Err(bad("Name not entered in proper format"));
+    if typed.is_empty() {
+        return Err(bad("No name was entered."));
     }
-    Ok(Name::parse(typed, &Name::default()))
+    Ok(Name::parse(&c.server.qualify(typed), &Name::default()))
 }
 
 pub fn adobe_system_register(c: &Call) -> Result<Value, Fault> {
@@ -154,9 +154,7 @@ pub fn adobe_system_update(c: &Call) -> Result<Value, Fault> {
     let store = &c.server.adobe;
     match (c.number("first")?, c.number("last")?) {
         (None, None) => {
-            if x.last_ar > 0 {
-                store.queue(&x.name, 1..=x.last_ar).map_err(|e| failed(&e))?;
-            }
+            store.queue(&x.name, 1..=x.last_ar()).map_err(|e| failed(&e))?;
         }
         (Some(a), Some(b)) => {
             let (Ok(a), Ok(b)) = (u32::try_from(a), u32::try_from(b)) else { return Err(bad("number entered is incorrect")) };

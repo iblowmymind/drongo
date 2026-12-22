@@ -1,5 +1,5 @@
 use super::*;
-use crate::adobe::{parse_description, Description, Tool};
+use crate::adobe::{parse_description, Description};
 
 const PERSONNEL: &str = crate::adobe::tests::PERSONNEL;
 
@@ -13,7 +13,13 @@ fn service(tag: &str) -> (Service, Arc<Store>) {
 fn call(s: &Service, procedure: u16, args: impl FnOnce(&mut Writer)) -> Outcome {
     let mut w = Writer::default();
     args(&mut w);
-    s.call(VERSION, procedure, &w.done())
+    s.call(2, procedure, &w.done())
+}
+
+fn call_1(s: &Service, procedure: u16, args: impl FnOnce(&mut Writer)) -> Outcome {
+    let mut w = Writer::default();
+    args(&mut w);
+    s.call(1, procedure, &w.done())
 }
 
 fn returned(o: Outcome) -> Vec<u8> {
@@ -47,8 +53,13 @@ fn client_fields(r: &mut Reader) -> Vec<Field> {
                 2 => Kind::Numeric,
                 3 => Kind::Bounded(r.word().unwrap()),
                 4 => {
-                    let _bad_length = r.word().unwrap();
-                    let depends_on = r.word().unwrap();
+                    // The stub takes the words from the last tool's
+                    // `required` on for the ones before them: each is one
+                    // later than it says, so the width is here.
+                    let width = r.word().unwrap();
+                    let last = &mut tools[5];
+                    (last.required, last.ord, last.co, last.width) = (last.ord != 0, last.co, last.width as i16, width);
+                    let depends_on = dependency(r.word().unwrap());
                     let length44 = length44a;
                     let mut misplaced = r.word().unwrap();
                     let mut possibilities = Vec::new();
@@ -63,6 +74,8 @@ fn client_fields(r: &mut Reader) -> Vec<Field> {
                             }
                             items.push(Item { name: tag, key: r.word().unwrap() });
                         }
+                        let nil = items.pop();
+                        assert_eq!(nil, Some(Item { name: "Nil".into(), key: 0xFFFF }), "the last value of each set");
                         possibilities.push(Possibility { key, items });
                     }
                     Kind::Enumerated { depends_on, possibilities }
@@ -97,23 +110,14 @@ fn a_description_put_in_either_layout_reads_back_as_parcs_client_reads_it() {
         w.string("Personnel Records:Domain:Organization");
     }));
     let mut r = Reader::new(&r);
-    assert_eq!(r.string().unwrap(), d.name);
+    assert_eq!(r.string().unwrap(), "Personnel Records");
     assert_eq!(r.string().unwrap(), d.host);
     assert_eq!(r.string().unwrap(), d.directory);
     let _refs = r.word().unwrap();
     assert_eq!(r.long().unwrap(), 1);
-    let mut got = client_fields(&mut r);
+    let got = client_fields(&mut r);
     assert!(r.rest().is_empty());
-    // The client takes the possibility count for the query list tool's
-    // flag; otherwise the fields are as put.
-    let mut want = d.fields.clone();
-    for (g, w) in got.iter_mut().zip(&mut want) {
-        if matches!(w.kind, Kind::Enumerated { .. }) {
-            assert!(g.tools[Tool::QueryList as usize].required);
-            g.tools[Tool::QueryList as usize].required = false;
-        }
-    }
-    assert_eq!(got, want);
+    assert_eq!(got, d.fields);
 
     // The service's own layout is taken too.
     let (s2, store2) = service("describe2");
@@ -168,8 +172,8 @@ fn submit_numbers_versions_and_locations_answer_as_adobe2_says() {
     }), Outcome::Abort { error: 99, args: vec![0, 1] });
     let r = returned(call(&s, 17, |_| {}));
     let mut r = Reader::new(&r);
-    assert_eq!((r.word().unwrap(), r.string().unwrap()), (1, sys.to_string()));
-    assert_eq!(s.call(1, 12, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 2 }));
+    assert_eq!((r.word().unwrap(), r.string().unwrap()), (1, "Personnel Records".to_string()));
+    assert_eq!(s.call(3, 12, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }));
 }
 
 #[test]
@@ -179,6 +183,9 @@ fn stored_ars_update_accelerators_that_lookups_and_reports_read() {
     let sys = "Personnel Records:Domain:Organization";
     // As the tools store an AR: AboutToStore (AR before version), each
     // changed field, CompletedUpdate (and two more words).
+    call(&s, 1, |w| {
+        w.string(sys).long(5);
+    });
     for (ar, name, section) in [(1u32, "Smith", 1u16), (2, "Jones", 2), (3, "Smythe", 2)] {
         assert_eq!(call(&s, 6, |w| {
             w.string(sys).long(ar).long(1);
@@ -199,7 +206,7 @@ fn stored_ars_update_accelerators_that_lookups_and_reports_read() {
     let r = returned(call(&s, 2, |w| {
         w.string(sys);
     }));
-    assert_eq!(Reader::new(&r).long().unwrap(), 3);
+    assert_eq!(Reader::new(&r).long().unwrap(), 4);
     // A field of the wrong type, or an old version, is refused.
     assert_eq!(call(&s, 7, |w| {
         w.string(sys).long(1).long(1).string("Section").word(3).string("x").word(1);
@@ -227,8 +234,7 @@ fn stored_ars_update_accelerators_that_lookups_and_reports_read() {
             .flat_map(|_| {
                 let a = r.long().unwrap();
                 let k = r.word().unwrap();
-                assert_eq!(r.word().unwrap(), k);
-                r.word().unwrap();
+                assert_eq!((r.word().unwrap(), r.word().unwrap()), (k, 0), "the length's low word twice, then the high");
                 a..a + u32::from(k)
             })
             .collect::<Vec<u32>>()
@@ -237,12 +243,18 @@ fn stored_ars_update_accelerators_that_lookups_and_reports_read() {
         w.word(4).word(0).word(key);
     };
     assert_eq!(lookup("Section", 0, &section(2), &[]), [2, 3]);
-    assert_eq!(lookup("Section", 1, &section(2), &[]), [1]);
+    assert_eq!(lookup("Section", 1, &section(2), &[]), [1, 4], "an AR with no values is among those not equal");
+    assert_eq!(lookup("Section", 1, &section(2), &[(9, 0)]), [0u32; 0], "a bound of no ARs");
     assert_eq!(lookup("Section", 0, &section(2), &[(3, 1)]), [3]);
     let starts = |w: &mut Writer| {
         w.word(3).string("sm").word(0).word(30);
     };
     assert_eq!(lookup("Last Name", 6, &starts, &[]), [1, 3]);
+    let named = |name: &'static str| move |w: &mut Writer| {
+        w.word(3).string(name).word(0).word(30);
+    };
+    assert_eq!(lookup("Last Name", 0, &named("smith"), &[]), [0u32; 0], "equal only in the same case");
+    assert_eq!(lookup("Last Name", 0, &named("Smith"), &[]), [1]);
     // A numeric value's two words, low first.
     let ssn = |w: &mut Writer| {
         w.word(2).word(0).word((70_002u32 & 0xFFFF) as u16).word((70_002u32 >> 16) as u16);
@@ -250,7 +262,7 @@ fn stored_ars_update_accelerators_that_lookups_and_reports_read() {
     assert_eq!(lookup("SSN", 5, &ssn, &[]), [2, 3]);
 
     // GetAcceleratorInfo: the ARs and field names in the client's layout,
-    // no sink descriptor; the bulk data is each AR's number and values.
+    // no sink descriptor; the bulk data is each AR's values.
     let out = call(&s, 21, |w| {
         w.string(sys).long(1);
         w.word(2).word(2).word(2);
@@ -262,13 +274,13 @@ fn stored_ars_update_accelerators_that_lookups_and_reports_read() {
     assert!(results.is_empty());
     let mut r = Reader::new(&bulk);
     let strings: Vec<String> = std::iter::from_fn(|| r.string().ok()).collect();
-    assert_eq!(strings, ["1", "Smith", "Advanced Development", "3", "Smythe", "Services Software"]);
+    assert_eq!(strings, ["Smith", "Advanced Development", "Smythe", "Services Software"]);
 
     // UpdateAccelerators puts ARs on the update list.
     call(&s, 5, |w| {
         w.string(sys).word(1).word(1).long(2).word(2).word(2).word(0);
     });
-    assert_eq!(store.update_list(sys), [2, 3]);
+    assert_eq!(store.update_list("Personnel Records"), [2, 3]);
 }
 
 #[test]
@@ -276,7 +288,7 @@ fn field_list_changes_rename_add_and_remove_fields_at_the_right_version() {
     let (s, store) = service("change");
     put(&s, &personnel());
     let sys = "Personnel Records:Domain:Organization";
-    store.set_value(sys, 1, "Grade", Some(&Value::Numeric(9))).unwrap();
+    store.set_value("Personnel Records", 1, "Grade", Some(&Value::Numeric(9))).unwrap();
     let mut grade = store.system(sys).unwrap().field("Grade").unwrap().clone();
     grade.name = "Level".into();
     let added = Field::new("Due", Kind::DateTime);
@@ -317,11 +329,107 @@ fn the_default_user_file_goes_out_without_a_sink_descriptor() {
         panic!("bulk data expected")
     };
     assert_eq!((finish.0)(Ok(b"[Adobe]\nTool: Query\n".to_vec())), Outcome::Return(Vec::new()));
-    assert_eq!(store.default_user(sys).unwrap(), b"[Adobe]\nTool: Query\n");
+    assert_eq!(store.default_user("Personnel Records").unwrap(), b"[Adobe]\nTool: Query\n");
     for args in [&b""[..], &[0, 1][..]] {
         let out = call(&s, 16, |w| {
             w.string(sys).bytes(args);
         });
         assert_eq!(out, Outcome::ReturnWithBulk { bulk: b"[Adobe]\nTool: Query\n".to_vec(), results: vec![0, 20] });
+    }
+}
+
+/// What the XDE 5.0 client sends and reads (AdobeCourierClientImplA and B
+/// in Adobe.bcd): numbers and times low word first, errors by number.
+#[test]
+fn xde_5s_tools_are_answered_at_version_1_in_their_own_layouts() {
+    let (s, store) = service("version1");
+    put(&s, &personnel());
+    let sys = "Personnel Records";
+    store.set_next_submit(sys, 3).unwrap();
+    for (ar, ssn, hired) in [(1u32, 70_001u32, 0x9000_1234u32), (2, 70_002, 0x9000_5678)] {
+        for (field, tag, value) in [("SSN", 2, ssn), ("Hire Date", 1, hired)] {
+            assert_eq!(call_1(&s, 7, |w| {
+                w.string(sys).long(ar).long(1).string(field).word(tag).word(value as u16).word((value >> 16) as u16);
+            }), Outcome::Return(Vec::new()));
+        }
+        // An ARId is high word first.
+        call_1(&s, 7, |w| {
+            w.string(sys).long(ar).long(1).string("Number").word(0).long(ar);
+        });
+    }
+    let x = store.system(sys).unwrap();
+    assert_eq!(store.value(&x, 2, "Hire Date"), Some(Value::Time(0x9000_5678)));
+    let later = |field: &str, tag: u16, value: u32| {
+        let r = returned(call_1(&s, 4, |w| {
+            w.string(sys).long(1).string(field).word(4).word(4).word(tag).word(0).word(value as u16).word((value >> 16) as u16).word(0).word(0).word(0);
+        }));
+        r.chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect::<Vec<_>>()
+    };
+    assert_eq!(later("Hire Date", 1, 0x9000_1234), [1, 1, 1, 0, 2, 1, 1, 0]);
+    assert_eq!(later("SSN", 2, 80_000), [1, 1, 1, 0, 0, 0, 0, 0], "nothing found is one run of none");
+    // The set's length three times.
+    assert_eq!(call_1(&s, 5, |w| {
+        w.string(sys).word(1).word(1).word(1).long(1).word(2).word(2).word(0);
+    }), Outcome::Return(Vec::new()));
+    assert_eq!(store.update_list("Personnel Records"), [1, 2]);
+    assert_eq!(returned(call_1(&s, 18, |w| {
+        w.string(sys).long(1);
+    })), [0, 1, 0, 1]);
+    // The default user file is the results themselves.
+    assert_eq!(call_1(&s, 16, |w| {
+        w.string(sys);
+    }), Outcome::Abort { error: problem::FILE_NOT_FOUND, args: Vec::new() });
+    store.set_default_user(sys, b"[Adobe]").unwrap();
+    assert_eq!(returned(call_1(&s, 16, |w| {
+        w.string(sys);
+    })), b"[Adobe]\0");
+    assert_eq!(call_1(&s, 12, |w| {
+        w.string("Nothing");
+    }), Outcome::Abort { error: problem::UNKNOWN_SYSTEM, args: Vec::new() });
+    // It changes no system over the network.
+    for procedure in [10, 11, 13, 15, 19, 20, 23] {
+        assert_eq!(s.call(1, procedure, &[]), Outcome::Reject(Reject::NoSuchProcedure), "{procedure}");
+    }
+}
+
+#[test]
+fn a_system_whose_field_list_is_changing_is_not_described_looked_up_or_stored_in() {
+    let (s, store) = service("changing");
+    put(&s, &personnel());
+    let _changing = store.change("Personnel Records");
+    let described = call_1(&s, 14, |w| {
+        w.string("Personnel Records");
+    });
+    assert_eq!(described, Outcome::Abort { error: problem::SYSTEM_CHANGING, args: Vec::new() });
+    let storing = |version: u32| call(&s, 6, |w| {
+        w.string("Personnel Records").long(1).long(version);
+    });
+    assert_eq!((storing(1), storing(2)), (fail(problem::SYSTEM_CHANGING), fail(problem::OBSOLETE_VERSION)));
+}
+
+#[test]
+fn relations_a_field_type_does_not_have_and_unbounded_fields_are_refused() {
+    let (s, _) = service("relations");
+    put(&s, &personnel());
+    let lookup = |field: &str, op: u16, value: &dyn Fn(&mut Writer)| call(&s, 4, |w| {
+        w.string("Personnel Records").long(1).string(field).word(op).word(op);
+        value(w);
+        w.word(0).word(0).word(0);
+    });
+    let refused = fail(problem::PARAMETER_INCONSISTENCY);
+    assert_eq!(lookup("SSN", 6, &|w| {
+        w.word(2).word(0).long(1);
+    }), refused);
+    assert_eq!(lookup("Last Name", 2, &|w| {
+        w.word(3).string("x").word(0).word(30);
+    }), refused);
+    assert_eq!(lookup("Section", 3, &|w| {
+        w.word(4).word(0).word(1);
+    }), refused);
+    for field in ["Other Notes", "Nobody's"] {
+        let out = call(&s, 21, |w| {
+            w.string("Personnel Records").long(1).word(1).word(1).word(1).long(1).word(1).word(1).word(0).word(0).word(1).word(1).string(field);
+        });
+        assert_eq!(out, refused, "{field}");
     }
 }

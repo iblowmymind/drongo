@@ -12,21 +12,26 @@
 //!
 //! The system description file's syntax and its error texts are those of
 //! the Project Management Services System Administrator's Guide
-//! (610E00220, chapter 2) and of ParseSystemDescriptionImpl's strings.
+//! (610E00220, chapter 2) and of ParseSystemDescriptionImpl.
 //! Everything is kept in `adobe/config.db`; a field list is kept as its
 //! Courier standard representation.
 
 use crate::prefix::{Db, Error, SETTINGS};
 use crate::xns::courier::{Malformed, Reader, Writer};
 use rusqlite::{params, OptionalExtension};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 
-/// The Adobe Courier program and its one version.
+/// The Adobe Courier program and its versions: XDE 5.0's service and
+/// tools speak 1, PARC's Cedar client 2.
 pub const PROGRAM: u32 = 75;
-pub const VERSION: u16 = 2;
+pub const VERSIONS: (u16, u16) = (1, 2);
+
+/// The key standing for no item: the one every set of values ends with
+/// in the service (its "Nil" item), and an independent set's.
+pub const NIL: u16 = 0xFFFF;
 
 /// The longest bounded string ("MaxLength (1..512)").
 pub const MAX_LENGTH: u16 = 512;
@@ -67,20 +72,32 @@ impl Tool {
         }
     }
 
-    pub fn parse(s: &str) -> Option<Tool> {
-        Tool::ALL.into_iter().find(|t| t.name().eq_ignore_ascii_case(s.trim()))
+    /// A tool by its name or the beginning of it.  Whatever is none of
+    /// the first five is the query list, as in ParseSystemDescriptionImpl.
+    pub fn parse(s: &str) -> Tool {
+        let s = s.trim().to_ascii_lowercase();
+        let named = |t: &Tool| t.name().eq_ignore_ascii_case(&s);
+        let begins = |t: &Tool| !s.is_empty() && t.name().to_ascii_lowercase().starts_with(&s);
+        Tool::ALL.into_iter().find(named).or_else(|| Tool::ALL.into_iter().find(begins)).unwrap_or(Tool::QueryList)
     }
 }
 
 /// A field's information for one tool: its SystemMust default, and where
 /// the tool puts it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Info {
     pub default: String,
     pub required: bool,
     pub ord: i16,
     pub co: i16,
     pub width: u16,
+}
+
+/// Nowhere yet: the place a new field has until a tool is given one.
+impl Default for Info {
+    fn default() -> Info {
+        Info { default: String::new(), required: false, ord: 0, co: -2, width: 0 }
+    }
 }
 
 /// One value of an enumerated field, and the number standing for it.
@@ -91,7 +108,7 @@ pub struct Item {
 }
 
 /// The values an enumerated field may take while the field it depends on
-/// holds the item keyed `key` (0 for an independent field).
+/// holds the item keyed `key` (`NIL` for an independent field).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Possibility {
     pub key: u16,
@@ -106,9 +123,9 @@ pub enum Kind {
     DateTime,
     Numeric,
     Bounded(u16),
-    /// `depends_on` is the 1-based number of the field it depends on, 0
-    /// for none.
-    Enumerated { depends_on: u16, possibilities: Vec<Possibility> },
+    /// `depends_on` is the place in the field list, from 0, of the field
+    /// it depends on.
+    Enumerated { depends_on: Option<u16>, possibilities: Vec<Possibility> },
     Unbounded,
 }
 
@@ -176,6 +193,18 @@ pub enum Value {
 }
 
 impl Value {
+    /// What an AR without a value for the field counts as in a lookup.
+    pub fn missing(kind: &Kind) -> Option<Value> {
+        Some(match kind {
+            Kind::ArId => Value::Ar(0),
+            Kind::DateTime => Value::Time(0),
+            Kind::Numeric => Value::Numeric(0),
+            Kind::Bounded(_) => Value::Bounded(String::new()),
+            Kind::Enumerated { .. } => Value::Enumerated(NIL),
+            Kind::Unbounded => return None,
+        })
+    }
+
     fn sql(&self) -> rusqlite::types::Value {
         match self {
             Value::Ar(n) | Value::Time(n) | Value::Numeric(n) => rusqlite::types::Value::Integer(i64::from(*n)),
@@ -252,6 +281,20 @@ pub fn write_fields(w: &mut Writer, fields: &[Field]) {
     }
 }
 
+/// A set of values as it is sent: the "Nil" item after the others.
+pub fn with_nil(items: &[Item]) -> Vec<(&str, u16)> {
+    items.iter().map(|i| (i.name.as_str(), i.key)).chain([("Nil", NIL)]).collect()
+}
+
+/// The place of the field depended on, as it is sent.
+pub const fn dependency(n: u16) -> Option<u16> {
+    if n == NIL {
+        None
+    } else {
+        Some(n)
+    }
+}
+
 pub fn write_field(w: &mut Writer, f: &Field) {
     w.word(f.kind.ordinal()).string(&f.name);
     for t in &f.tools {
@@ -262,11 +305,12 @@ pub fn write_field(w: &mut Writer, f: &Field) {
             w.word(*n);
         }
         Kind::Enumerated { depends_on, possibilities } => {
-            w.word(*depends_on).word(possibilities.len() as u16);
+            w.word(depends_on.unwrap_or(NIL)).word(possibilities.len() as u16);
             for p in possibilities {
-                w.word(p.key).word(p.items.len() as u16);
-                for i in &p.items {
-                    w.string(&i.name).word(i.key);
+                let items = with_nil(&p.items);
+                w.word(p.key).word(items.len() as u16);
+                for (name, key) in items {
+                    w.string(name).word(key);
                 }
             }
         }
@@ -303,7 +347,7 @@ pub fn read_field(r: &mut Reader) -> Result<Field, Malformed> {
         2 => Kind::Numeric,
         3 => Kind::Bounded(r.word()?),
         4 => {
-            let depends_on = r.word()?;
+            let depends_on = dependency(r.word()?);
             let n = usize::from(r.word()?);
             if n > MAX_ITEMS {
                 return Err(Malformed);
@@ -315,7 +359,8 @@ pub fn read_field(r: &mut Reader) -> Result<Field, Malformed> {
                 if m > MAX_ITEMS {
                     return Err(Malformed);
                 }
-                let items = (0..m).map(|_| Ok(Item { name: bounded_string(r)?, key: r.word()? })).collect::<Result<_, Malformed>>()?;
+                let mut items = (0..m).map(|_| Ok(Item { name: bounded_string(r)?, key: r.word()? })).collect::<Result<Vec<_>, Malformed>>()?;
+                items.retain(|i| i.key != NIL);
                 possibilities.push(Possibility { key, items });
             }
             Kind::Enumerated { depends_on, possibilities }
@@ -377,164 +422,192 @@ fn record(v: &str) -> Option<Vec<(String, String)>> {
         .collect()
 }
 
-/// A field section as read, before its dependency is resolved.
-struct Section {
-    name: String,
-    kind: Option<String>,
-    max: Option<u16>,
-    /// DependsOn's field and item, None for NIL.
-    depends: Option<(String, String)>,
-    items: Vec<(String, Option<u16>)>,
-    defaults: Vec<(Tool, String)>,
-    lines: usize,
+/// What is wrong with a description file; it shows as
+/// ParseSystemDescriptionImpl's text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Fault {
+    Empty,
+    Duplicated(String),
+    /// The section whose DependsOn names no item there is.
+    DependentItem(String),
+    FieldCount,
+    Attribute { name: &'static str, section: String },
+    /// `nth` is the place, from 0, of an EnumeratedItem among its set's.
+    Value { name: &'static str, nth: Option<usize>, section: String },
+    NoArId,
+    SecondArId(String),
 }
 
-/// Read a system description file.  The errors are
-/// ParseSystemDescriptionImpl's texts.
-pub fn parse_description(text: &str) -> Result<Description, String> {
-    let mut params: HashMap<String, String> = HashMap::new();
-    let mut sections: Vec<Section> = Vec::new();
-    let mut in_params = false;
-    let mut seen_params = false;
-    for raw in text.lines() {
-        let line = raw.trim();
-        if line.is_empty() || line.starts_with("--") {
-            continue;
-        }
-        if line.starts_with('[') && line.ends_with(']') && attribute(line).is_none() {
-            let name = line[1..line.len() - 1].trim().to_string();
-            if name.eq_ignore_ascii_case("SystemParams") {
-                if seen_params {
-                    return Err("Error - Duplicate Section!".into());
-                }
-                seen_params = true;
-                in_params = true;
-            } else {
-                in_params = false;
-                sections.push(Section { name, kind: None, max: None, depends: None, items: Vec::new(), defaults: Vec::new(), lines: 0 });
-            }
-            continue;
-        }
-        let Some((key, value)) = attribute(line) else {
-            return Err("Error - Missing or bad attribute!".into());
-        };
-        if in_params {
-            params.insert(key.to_ascii_lowercase(), unquote(value).to_string());
-            continue;
-        }
-        let Some(s) = sections.last_mut() else {
-            return Err("Error - Missing or bad attribute!".into());
-        };
-        s.lines += 1;
-        let bad = |s: &Section| format!("Error - Missing or bad attribute value for {}", s.name);
-        match key.to_ascii_lowercase().as_str() {
-            "type" => s.kind = Some(unquote(value).to_string()),
-            "maxlength" => s.max = Some(unquote(value).parse().ok().filter(|n| (1..=MAX_LENGTH).contains(n)).ok_or_else(|| bad(s))?),
-            "dependson" => {
-                let r = record(value).ok_or_else(|| bad(s))?;
-                let get = |k: &str| r.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
-                let (f, i) = (get("field").ok_or_else(|| bad(s))?, get("item").ok_or_else(|| bad(s))?);
-                s.depends = (!f.eq_ignore_ascii_case("NIL")).then_some((f, i));
-            }
-            "enumerateditem" => {
-                let r = record(value).ok_or_else(|| bad(s))?;
-                let name = r.iter().find(|(n, _)| n == "name").map(|(_, v)| v.clone()).ok_or_else(|| bad(s))?;
-                let key = match r.iter().find(|(n, _)| n == "key") {
-                    Some((_, v)) => Some(v.parse::<u16>().map_err(|_| bad(s))?),
-                    None => None,
-                };
-                if s.items.len() >= MAX_ITEMS {
-                    return Err(bad(s));
-                }
-                s.items.push((name, key));
-            }
-            "default" => {
-                let r = record(value).ok_or_else(|| bad(s))?;
-                let tool = r.iter().find(|(n, _)| n == "tool").and_then(|(_, v)| Tool::parse(v)).ok_or_else(|| bad(s))?;
-                let d = r.iter().find(|(n, _)| n == "default").map(|(_, v)| v.clone()).ok_or_else(|| bad(s))?;
-                s.defaults.push((tool, d));
-            }
-            _ => return Err(format!("Error - Missing or bad attribute  {}", s.name)),
+impl std::fmt::Display for Fault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Fault::Empty => f.write_str("Error - Empty Description!"),
+            Fault::Duplicated(x) => write!(f, "Error - {x} is duplicated!"),
+            Fault::DependentItem(x) => write!(f, "Error - Dependent item not found for section {x}"),
+            Fault::FieldCount => f.write_str("Error - Not as many fields as described!"),
+            Fault::Attribute { name, section } => write!(f, "Error - Missing or bad attribute  {name} in {section}"),
+            Fault::Value { name, nth: None, section } => write!(f, "Error - Missing or bad attribute value for {name} in {section}"),
+            Fault::Value { name, nth: Some(n), section } => write!(f, "Error - Missing or bad attribute value for {name} ({n}th field) in {section}"),
+            Fault::NoArId => f.write_str("Error - No ARId field specified!"),
+            Fault::SecondArId(x) => write!(f, "Error - {x}: has type ARId but an ARId field has already been defined!"),
         }
     }
-    if !seen_params && sections.is_empty() {
-        return Err("Error - Empty Description!".into());
-    }
-    let param = |k: &str| params.get(k).cloned().ok_or_else(|| "Error - Missing or bad attribute!".to_string());
-    let name = param("systemname")?;
-    let host = param("host")?;
-    let directory = param("directory")?;
-    let version: u32 = param("version")?.parse().map_err(|_| "Error - Missing or bad attribute value!".to_string())?;
-    let count: usize = param("numberoffields")?.parse().map_err(|_| "Error - Missing or bad attribute value!".to_string())?;
+}
 
-    // Merge the sections of a dependent enumerated field, then make the
-    // fields in the order they first appear.
-    let mut fields: Vec<Field> = Vec::new();
-    let mut dependencies: Vec<Vec<(String, String)>> = Vec::new();
-    let mut next_key = sections.iter().flat_map(|s| s.items.iter().filter_map(|i| i.1)).max().unwrap_or(0);
-    for s in &sections {
-        if s.lines == 0 {
-            return Err(format!("Error - {} has an empty description!", s.name));
-        }
-        let mut items: Vec<Item> = Vec::new();
-        for (n, k) in &s.items {
-            let key = k.unwrap_or_else(|| {
-                next_key += 1;
-                next_key
-            });
-            items.push(Item { name: n.clone(), key });
-        }
-        if let Some(i) = fields.iter().position(|f| f.name.eq_ignore_ascii_case(&s.name)) {
-            let merges = matches!(fields[i].kind, Kind::Enumerated { .. }) && s.kind.as_deref().is_none_or(|k| k.eq_ignore_ascii_case("Enumerated")) && s.depends.is_some() && !dependencies[i].is_empty();
-            if !merges {
-                return Err(format!("Error - {} is duplicated!", s.name));
-            }
-            if let Kind::Enumerated { possibilities, .. } = &mut fields[i].kind {
-                possibilities.push(Possibility { key: 0, items });
-            }
-            dependencies[i].extend(s.depends.clone());
+/// A `[Section]` of a description file and its attributes in order.
+struct Section<'a> {
+    name: String,
+    attributes: std::iter::Peekable<std::vec::IntoIter<(String, &'a str)>>,
+}
+
+impl<'a> Section<'a> {
+    /// The value of the next attribute if it is `name`.
+    fn next_if(&mut self, name: &str) -> Option<&'a str> {
+        self.attributes.next_if(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v)
+    }
+
+    fn need(&mut self, name: &'static str) -> Result<&'a str, Fault> {
+        self.next_if(name).ok_or_else(|| Fault::Attribute { name, section: self.name.clone() })
+    }
+
+    fn bad(&self, name: &'static str) -> Fault {
+        Fault::Value { name, nth: None, section: self.name.clone() }
+    }
+}
+
+/// A description file's sections.  A line that is neither a section nor
+/// an attribute is passed over.
+fn sections(text: &str) -> Vec<Section<'_>> {
+    let mut found: Vec<(String, Vec<(String, &str)>)> = Vec::new();
+    for line in text.split(['\r', '\n']).map(str::trim) {
+        if line.starts_with("--") {
             continue;
         }
-        let kind = match s.kind.as_deref().map(str::to_ascii_lowercase).as_deref() {
-            Some("arid") => Kind::ArId,
-            Some("datetime") => Kind::DateTime,
-            Some("numeric") => Kind::Numeric,
-            Some("boundedstring") => Kind::Bounded(s.max.ok_or_else(|| format!("Error - Missing or bad attribute value for {}", s.name))?),
-            Some("enumerated") => Kind::Enumerated { depends_on: 0, possibilities: vec![Possibility { key: 0, items }] },
-            Some("unboundedstring") => Kind::Unbounded,
-            _ => return Err(format!("Error - Missing or bad attribute value for {}", s.name)),
-        };
-        if kind == Kind::ArId && fields.iter().any(|f| f.kind == Kind::ArId) {
-            return Err("Error - More than one ARId field specified!".into());
-        }
-        let mut f = Field::new(&s.name, kind);
-        for (t, d) in &s.defaults {
-            f.tools[*t as usize] = Info { default: d.clone(), required: true, ..Info::default() };
-        }
-        fields.push(f);
-        dependencies.push(s.depends.clone().into_iter().collect());
-        if fields.len() > MAX_FIELDS {
-            return Err("Error - Not as many fields as described!".into());
+        if let Some(name) = line.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
+            found.push((name.trim().to_string(), Vec::new()));
+        } else if let (Some(a), Some((_, attributes))) = (attribute(line), found.last_mut()) {
+            attributes.push(a);
         }
     }
-    if !fields.iter().any(|f| f.kind == Kind::ArId) {
-        return Err("Error - No ARId field specified!".into());
+    found.into_iter().map(|(name, attributes)| Section { name, attributes: attributes.into_iter().peekable() }).collect()
+}
+
+/// The one of a record's values named `key`.
+fn of<'r>(record: &'r [(String, String)], key: &str) -> Option<&'r str> {
+    record.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+}
+
+/// The first part of a system's name: the service keeps its systems
+/// without domain and organization.
+pub fn first_part(name: &str) -> &str {
+    name.split(':').next().unwrap_or(name).trim()
+}
+
+/// A field section's attributes: its type (and what that type takes), its
+/// set of values with the field and item they depend on, and its defaults.
+type FieldSection = (Kind, Option<(String, String)>, [Info; 6]);
+
+fn field_section(s: &mut Section) -> Result<FieldSection, Fault> {
+    const TYPES: [&str; 6] = ["ARID", "DateTime", "Numeric", "BoundedString", "Enumerated", "UnboundedString"];
+    let typed = unquote(s.need("Type")?).to_ascii_uppercase();
+    let begins = |t: &&str| !typed.is_empty() && t.to_ascii_uppercase().starts_with(&typed);
+    let mut depends = None;
+    let kind = match TYPES.iter().position(begins) {
+        Some(0) => Kind::ArId,
+        Some(1) => Kind::DateTime,
+        Some(2) => Kind::Numeric,
+        Some(3) => {
+            let max = unquote(s.need("MaxLength")?).parse().ok().filter(|n| (1..=MAX_LENGTH).contains(n));
+            Kind::Bounded(max.ok_or_else(|| s.bad("MaxLength"))?)
+        }
+        Some(4) => {
+            let on = record(s.need("DependsOn")?).ok_or_else(|| s.bad("DependsOn"))?;
+            let (Some(field), Some(item)) = (of(&on, "field"), of(&on, "item")) else { return Err(s.bad("DependsOn")) };
+            if !field.eq_ignore_ascii_case("NIL") || !item.eq_ignore_ascii_case("NIL") {
+                depends = Some((field.to_string(), item.to_string()));
+            }
+            let mut items = Vec::new();
+            let mut value = s.need("EnumeratedItem")?;
+            loop {
+                let read = record(value).and_then(|r| Some(Item { name: of(&r, "name")?.to_string(), key: of(&r, "key")?.parse().ok().filter(|&k| k != NIL)? }));
+                let bad = Fault::Value { name: "EnumeratedItem", nth: Some(items.len()), section: s.name.clone() };
+                items.push(read.filter(|_| items.len() < MAX_ITEMS).ok_or(bad)?);
+                match s.next_if("EnumeratedItem") {
+                    Some(v) => value = v,
+                    None => break,
+                }
+            }
+            Kind::Enumerated { depends_on: None, possibilities: vec![Possibility { key: NIL, items }] }
+        }
+        Some(_) => Kind::Unbounded,
+        None => return Err(s.bad("Type")),
+    };
+    let mut tools: [Info; 6] = Default::default();
+    while let Some(v) = s.next_if("Default") {
+        let r = record(v).ok_or_else(|| s.bad("Default"))?;
+        let (Some(tool), Some(default)) = (of(&r, "tool"), of(&r, "default")) else { return Err(s.bad("Default")) };
+        tools[Tool::parse(tool) as usize] = Info { default: default.to_string(), required: true, ..Info::default() };
+    }
+    Ok((kind, depends, tools))
+}
+
+/// Read a system description file, section by section as
+/// ParseSystemDescriptionImpl does: the first section is the system's
+/// whatever it is called, each other one a field's, and only an enumerated
+/// field may have several (one for each item it depends on).  What follows
+/// a field's defaults is passed over.  Three liberties: attribute names in
+/// any case, a field that depends on a later one, and MaxLength held to
+/// the guide's 512.
+pub fn parse_description(text: &str) -> Result<Description, Fault> {
+    let mut sections = sections(text).into_iter();
+    let mut system = sections.next().ok_or(Fault::Empty)?;
+    let params: HashMap<String, &str> = system.attributes.by_ref().map(|(k, v)| (k.to_ascii_lowercase(), unquote(v))).collect();
+    let param = |name: &'static str| params.get(&name.to_ascii_lowercase()).copied().ok_or_else(|| Fault::Attribute { name, section: system.name.clone() });
+    let name = first_part(param("SystemName")?).to_string();
+    let host = param("Host")?.to_string();
+    let directory = param("Directory")?.to_string();
+    let version: u32 = param("Version")?.parse().map_err(|_| system.bad("Version"))?;
+    let count: usize = param("NumberOfFields")?.parse().map_err(|_| system.bad("NumberOfFields"))?;
+
+    let mut fields: Vec<Field> = Vec::new();
+    // Each field's sets of values, by what they depend on.
+    let mut dependencies: Vec<Vec<Option<(String, String)>>> = Vec::new();
+    for mut s in sections {
+        let (kind, depends, tools) = field_section(&mut s)?;
+        if let Some(i) = fields.iter().position(|f| f.name.eq_ignore_ascii_case(&s.name)) {
+            let (Kind::Enumerated { possibilities, .. }, Kind::Enumerated { possibilities: more, .. }) = (&mut fields[i].kind, kind) else {
+                return Err(Fault::Duplicated(s.name));
+            };
+            possibilities.extend(more);
+            fields[i].tools = tools;
+            dependencies[i].push(depends);
+            continue;
+        }
+        if kind == Kind::ArId && fields.iter().any(|f| f.kind == Kind::ArId) {
+            return Err(Fault::SecondArId(s.name));
+        }
+        if fields.len() == MAX_FIELDS {
+            return Err(Fault::FieldCount);
+        }
+        fields.push(Field { name: s.name, tools, kind });
+        dependencies.push(vec![depends]);
     }
     if fields.len() != count {
-        return Err("Error - Not as many fields as described!".into());
+        return Err(Fault::FieldCount);
     }
-    // Resolve each dependent possibility to its field and item.
-    let snapshot = fields.clone();
-    for (i, deps) in dependencies.iter().enumerate() {
+    if !fields.iter().any(|f| f.kind == Kind::ArId) {
+        return Err(Fault::NoArId);
+    }
+    // Find each set's field and item.
+    let all = fields.clone();
+    for (i, on) in dependencies.iter().enumerate() {
         let Kind::Enumerated { depends_on, possibilities } = &mut fields[i].kind else { continue };
-        for (p, (field, item)) in possibilities.iter_mut().zip(deps) {
-            let missing = || format!("Error - Dependent item not found for section {}", snapshot[i].name);
-            let at = snapshot.iter().position(|f| f.name.eq_ignore_ascii_case(field)).filter(|&j| j != i).ok_or_else(missing)?;
-            if !matches!(snapshot[at].kind, Kind::Enumerated { .. }) {
-                return Err(missing());
-            }
-            p.key = snapshot[at].kind.items().find(|it| it.name.eq_ignore_ascii_case(item)).ok_or_else(missing)?.key;
-            *depends_on = at as u16 + 1;
+        for (p, d) in possibilities.iter_mut().zip(on) {
+            let Some((field, item)) = d else { continue };
+            let missing = || Fault::DependentItem(all[i].name.clone());
+            let at = all.iter().position(|f| f.name.eq_ignore_ascii_case(field)).filter(|&j| j != i).ok_or_else(missing)?;
+            p.key = all[at].kind.items().find(|it| it.name.eq_ignore_ascii_case(item)).ok_or_else(missing)?.key;
+            *depends_on = Some(at as u16);
         }
     }
     Ok(Description { name, host, directory, version, fields })
@@ -565,7 +638,7 @@ pub fn render_description(d: &Description) -> String {
             Kind::Enumerated { depends_on, possibilities } => {
                 for p in possibilities {
                     t.push_str(&format!("\n[{}]\nType: Enumerated\n", f.name));
-                    let on = usize::from(*depends_on).checked_sub(1).and_then(|j| d.fields.get(j));
+                    let on = depends_on.and_then(|j| d.fields.get(usize::from(j)));
                     match on {
                         Some(g) => {
                             let item = g.kind.items().find(|i| i.key == p.key).map_or("NIL", |i| i.name.as_str());
@@ -591,9 +664,23 @@ pub fn render_description(d: &Description) -> String {
     t
 }
 
-/// An AR file's fields and values: `Field: value` lines ending in CR, a
-/// `'` quoting the character after it (ARAccessImpl's CopyAR).  A line
-/// feed after the CR is let go.
+/// What a backup keeps of a system's description: the description file and
+/// the next submit number, which the parser passes over.
+pub fn render_backup(x: &System) -> String {
+    render_description(&x.description()).replacen("NumberOfFields:", &format!("{NEXT_SUBMIT}: {}\nNumberOfFields:", x.next_submit), 1)
+}
+
+const NEXT_SUBMIT: &str = "NextSubmitNumber";
+
+/// The next submit number a backup keeps.
+pub fn next_submit_in(text: &str) -> Option<u32> {
+    let (_, n) = text.lines().filter_map(attribute).find(|(k, _)| k == NEXT_SUBMIT)?;
+    n.parse().ok().filter(|n| (1..=MAX_SUBMIT).contains(n))
+}
+
+/// An AR file's fields and values: `Field: value`, each value ended by two
+/// CRs, a `'` quoting the character after it (AdobeSetUpdateImpl).  One CR
+/// is taken for two, and line feeds are let go.
 pub fn parse_ar(data: &[u8]) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut it = data.iter().map(|&b| char::from(b)).peekable();
@@ -643,18 +730,8 @@ pub fn write_ar(fields: &[(String, String)]) -> Vec<u8> {
     for (f, v) in fields {
         put(f, &mut out);
         out.extend_from_slice(b": ");
-        let mut value = Vec::new();
-        put(v, &mut value);
-        // A colon needs no quote in a value.
-        let mut i = 0;
-        while i < value.len() {
-            if value[i] == b'\'' && value.get(i + 1) == Some(&b':') {
-                value.remove(i);
-            }
-            i += 1;
-        }
-        out.extend_from_slice(&value);
-        out.push(b'\r');
+        put(v, &mut out);
+        out.extend_from_slice(b"\r\r");
     }
     out
 }
@@ -672,9 +749,10 @@ pub struct System {
     pub directory: String,
     pub version: u32,
     pub next_submit: u32,
-    pub last_ar: u32,
-    pub start: Option<u32>,
-    pub stop: Option<u32>,
+    /// The hours of the round of updates, in seconds since local midnight;
+    /// the same time twice for none.
+    pub start: u32,
+    pub stop: u32,
     pub fields: Vec<Field>,
     pub registered: bool,
 }
@@ -682,6 +760,21 @@ pub struct System {
 impl System {
     pub fn description(&self) -> Description {
         Description { name: self.name.clone(), host: self.host.clone(), directory: self.directory.clone(), version: self.version, fields: self.fields.clone() }
+    }
+
+    /// The last AR number given out, 0 for none.
+    pub const fn last_ar(&self) -> u32 {
+        self.next_submit.saturating_sub(1)
+    }
+
+    /// Whether the round of updates runs at `clock` (seconds since local
+    /// midnight).  Its hours may pass midnight (23:00 to 4:00).
+    pub const fn updates_at(&self, clock: u32) -> bool {
+        if self.start <= self.stop {
+            self.start <= clock && clock < self.stop
+        } else {
+            clock >= self.start || clock < self.stop
+        }
     }
 
     pub fn field(&self, name: &str) -> Option<&Field> {
@@ -718,19 +811,18 @@ impl Activity {
 }
 
 const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS systems (
+CREATE TABLE IF NOT EXISTS ar_systems (
     name TEXT PRIMARY KEY COLLATE NOCASE,
     host TEXT NOT NULL,
     directory TEXT NOT NULL,
     version INTEGER NOT NULL DEFAULT 1,
     next_submit INTEGER NOT NULL DEFAULT 1,
-    last_ar INTEGER NOT NULL DEFAULT 0,
-    start_time INTEGER,
-    stop_time INTEGER,
+    start_time INTEGER NOT NULL DEFAULT 0,
+    stop_time INTEGER NOT NULL DEFAULT 0,
     fields BLOB NOT NULL,
     default_user BLOB,
     registered INTEGER NOT NULL DEFAULT 0,
-    updated_day INTEGER NOT NULL DEFAULT 0
+    last_updated INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS accelerators (
     system TEXT NOT NULL COLLATE NOCASE,
@@ -739,9 +831,10 @@ CREATE TABLE IF NOT EXISTS accelerators (
     value,
     PRIMARY KEY (system, ar, field)
 );
-CREATE TABLE IF NOT EXISTS updates (
+CREATE TABLE IF NOT EXISTS ar_updates (
     system TEXT NOT NULL COLLATE NOCASE,
     ar INTEGER NOT NULL,
+    ready INTEGER NOT NULL,
     PRIMARY KEY (system, ar)
 );
 ";
@@ -750,8 +843,8 @@ pub struct Store {
     db: Db,
     /// Clients in a call now (Show Client Activity).
     clients: AtomicU32,
-    /// ARs about to be stored: when AboutToStore said so.
-    storing: Mutex<HashMap<(String, u32), i64>>,
+    /// Systems whose field list is being changed.
+    changing: Mutex<HashSet<String>>,
     activity: Mutex<HashMap<String, Activity>>,
     /// Finds a directory's file ID on a File Service of this server
     /// (GetLocationOfARs), set by the server.
@@ -771,7 +864,7 @@ fn blob(fields: &[Field]) -> Vec<u8> {
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, clients: AtomicU32::new(0), storing: Mutex::default(), activity: Mutex::default(), locator: std::sync::OnceLock::new() })
+        Ok(Store { db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, clients: AtomicU32::new(0), changing: Mutex::default(), activity: Mutex::default(), locator: std::sync::OnceLock::new() })
     }
 
     /// The name and description the service is registered under.
@@ -784,35 +877,32 @@ impl Store {
     }
 
     fn row(r: &rusqlite::Row) -> rusqlite::Result<System> {
-        let fields: Vec<u8> = r.get(8)?;
+        let fields: Vec<u8> = r.get(7)?;
         Ok(System {
             name: r.get(0)?,
             host: r.get(1)?,
             directory: r.get(2)?,
             version: r.get(3)?,
             next_submit: r.get(4)?,
-            last_ar: r.get(5)?,
-            start: r.get(6)?,
-            stop: r.get(7)?,
+            start: r.get(5)?,
+            stop: r.get(6)?,
             fields: read_fields(&mut Reader::new(&fields)).unwrap_or_default(),
-            registered: r.get(9)?,
+            registered: r.get(8)?,
         })
     }
 
-    const COLUMNS: &str = "name, host, directory, version, next_submit, last_ar, start_time, stop_time, fields, registered";
+    const COLUMNS: &str = "name, host, directory, version, next_submit, start_time, stop_time, fields, registered";
 
     pub fn systems(&self) -> Vec<System> {
         let c = self.db.lock();
-        let Ok(mut q) = c.prepare(&format!("SELECT {} FROM systems ORDER BY name COLLATE NOCASE", Self::COLUMNS)) else { return Vec::new() };
+        let Ok(mut q) = c.prepare(&format!("SELECT {} FROM ar_systems ORDER BY name COLLATE NOCASE", Self::COLUMNS)) else { return Vec::new() };
         q.query_map([], Store::row).map(|rows| rows.flatten().collect()).unwrap_or_default()
     }
 
-    /// A system by its full name, or by its first part when only that is
-    /// given.
+    /// A system by its name; a domain and organization after it are let go.
     pub fn system(&self, name: &str) -> Option<System> {
-        let all = self.systems();
-        let name = name.trim();
-        all.iter().find(|s| s.name.eq_ignore_ascii_case(name)).or_else(|| all.iter().find(|s| !name.contains(':') && s.name.split(':').next().is_some_and(|l| l.eq_ignore_ascii_case(name)))).cloned()
+        let c = self.db.lock();
+        c.query_row(&format!("SELECT {} FROM ar_systems WHERE name = ?1", Self::COLUMNS), params![first_part(name)], Store::row).ok()
     }
 
     /// Put a system description: false if a system of that name exists.
@@ -821,8 +911,8 @@ impl Store {
             return Ok(false);
         }
         self.db.lock().execute(
-            "INSERT INTO systems (name, host, directory, version, fields) VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![d.name, d.host, d.directory, d.version.max(1), blob(&d.fields)],
+            "INSERT INTO ar_systems (name, host, directory, version, fields) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![first_part(&d.name), d.host, d.directory, d.version, blob(&d.fields)],
         )?;
         Ok(true)
     }
@@ -830,20 +920,20 @@ impl Store {
     /// Destroy a system: everything the service keeps about it.
     pub fn destroy(&self, name: &str) -> Result<(), Error> {
         let c = self.db.lock();
-        for table in ["systems", "accelerators", "updates"] {
-            let column = if table == "systems" { "name" } else { "system" };
+        for table in ["ar_systems", "accelerators", "ar_updates"] {
+            let column = if table == "ar_systems" { "name" } else { "system" };
             c.execute(&format!("DELETE FROM {table} WHERE {column} = ?1"), params![name])?;
         }
         Ok(())
     }
 
     fn set(&self, name: &str, column: &str, value: &dyn rusqlite::ToSql) -> Result<(), Error> {
-        self.db.lock().execute(&format!("UPDATE systems SET {column} = ?2 WHERE name = ?1"), params![name, value])?;
+        self.db.lock().execute(&format!("UPDATE ar_systems SET {column} = ?2 WHERE name = ?1"), params![name, value])?;
         Ok(())
     }
 
     fn bump(&self, name: &str) -> Result<(), Error> {
-        self.db.lock().execute("UPDATE systems SET version = version + 1 WHERE name = ?1", params![name])?;
+        self.db.lock().execute("UPDATE ar_systems SET version = version + 1 WHERE name = ?1", params![name])?;
         Ok(())
     }
 
@@ -863,8 +953,8 @@ impl Store {
     /// Restore a system's description as it was, version and all.
     pub fn restore(&self, d: &Description) -> Result<(), Error> {
         self.db.lock().execute(
-            "INSERT INTO systems (name, host, directory, version, fields) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(name) DO UPDATE SET host = ?2, directory = ?3, version = ?4, fields = ?5",
-            params![d.name, d.host, d.directory, d.version, blob(&d.fields)],
+            "INSERT INTO ar_systems (name, host, directory, version, fields) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(name) DO UPDATE SET host = ?2, directory = ?3, version = ?4, fields = ?5",
+            params![first_part(&d.name), d.host, d.directory, d.version, blob(&d.fields)],
         )?;
         Ok(())
     }
@@ -876,14 +966,14 @@ impl Store {
     /// The next submit number, taken: it goes up by one.
     pub fn take_submit(&self, name: &str) -> Result<Option<u32>, Error> {
         let c = self.db.lock();
-        let n: Option<u32> = c.query_row("SELECT next_submit FROM systems WHERE name = ?1", params![name], |r| r.get(0)).optional()?;
+        let n: Option<u32> = c.query_row("SELECT next_submit FROM ar_systems WHERE name = ?1", params![name], |r| r.get(0)).optional()?;
         if let Some(n) = n {
-            c.execute("UPDATE systems SET next_submit = ?2 WHERE name = ?1", params![name, n.saturating_add(1).min(MAX_SUBMIT)])?;
+            c.execute("UPDATE ar_systems SET next_submit = ?2 WHERE name = ?1", params![name, n.saturating_add(1).min(MAX_SUBMIT)])?;
         }
         Ok(n)
     }
 
-    pub fn set_time(&self, name: &str, start: bool, t: Option<u32>) -> Result<(), Error> {
+    pub fn set_time(&self, name: &str, start: bool, t: u32) -> Result<(), Error> {
         self.set(name, if start { "start_time" } else { "stop_time" }, &t)
     }
 
@@ -892,88 +982,87 @@ impl Store {
     }
 
     pub fn default_user(&self, name: &str) -> Option<Vec<u8>> {
-        self.db.lock().query_row("SELECT default_user FROM systems WHERE name = ?1", params![name], |r| r.get(0)).ok().flatten()
+        self.db.lock().query_row("SELECT default_user FROM ar_systems WHERE name = ?1", params![name], |r| r.get(0)).ok().flatten()
     }
 
     pub fn set_default_user(&self, name: &str, data: &[u8]) -> Result<(), Error> {
         self.set(name, "default_user", &data)
     }
 
-    /// An AR was stored: the last AR number follows it.
-    fn stored(&self, name: &str, ar: u32) -> Result<(), Error> {
-        self.db.lock().execute("UPDATE systems SET last_ar = MAX(last_ar, ?2) WHERE name = ?1", params![name, ar])?;
-        Ok(())
-    }
-
-    /// AboutToStore: the updater waits five minutes to hear it was.
-    pub fn about_to_store(&self, name: &str, ar: u32, now: i64) {
-        self.storing.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((name.to_ascii_lowercase(), ar), now);
+    /// AboutToStore: should the client never say that it stored the AR,
+    /// the updater reads it five minutes from `now`.
+    pub fn about_to_store(&self, name: &str, ar: u32, now: i64) -> Result<(), Error> {
+        self.want(name, ar..=ar, now + LOST_UPDATE)
     }
 
     /// CompletedUpdate: the AR and its accelerators are stored.
     pub fn completed(&self, name: &str, ar: u32) -> Result<(), Error> {
-        self.storing.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&(name.to_ascii_lowercase(), ar));
-        self.stored(name, ar)
+        self.updated(name, ar)
     }
 
-    /// SubmitFailed: nothing was stored.
-    pub fn submit_failed(&self, name: &str, ar: u32) {
-        self.storing.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&(name.to_ascii_lowercase(), ar));
-    }
-
-    /// ARs whose store was announced over five minutes ago and never
-    /// finished go on the update list.
-    pub fn lost_updates(&self, now: i64) -> Result<(), Error> {
-        let lost: Vec<(String, u32)> = {
-            let mut m = self.storing.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            let lost: Vec<(String, u32)> = m.iter().filter(|(_, &t)| now - t >= LOST_UPDATE).map(|(k, _)| k.clone()).collect();
-            for k in &lost {
-                m.remove(k);
-            }
-            lost
-        };
-        for (system, ar) in lost {
-            self.stored(&system, ar)?;
-            self.queue(&system, ar..=ar)?;
-        }
+    /// SubmitFailed: nothing was stored.  If the number was the last one
+    /// given out, it is given out again.
+    pub fn submit_failed(&self, name: &str, ar: u32) -> Result<(), Error> {
+        self.updated(name, ar)?;
+        self.db.lock().execute("UPDATE ar_systems SET next_submit = ?2 WHERE name = ?1 AND next_submit = ?2 + 1", params![name, ar])?;
         Ok(())
     }
 
-    /// Put ARs on the update list.
-    pub fn queue(&self, name: &str, ars: std::ops::RangeInclusive<u32>) -> Result<(), Error> {
+    fn want(&self, name: &str, ars: std::ops::RangeInclusive<u32>, ready: i64) -> Result<(), Error> {
         let mut c = self.db.lock();
         let t = c.transaction()?;
         for ar in ars {
-            t.execute("INSERT OR IGNORE INTO updates (system, ar) VALUES (?1, ?2)", params![name, ar])?;
+            t.execute("INSERT INTO ar_updates (system, ar, ready) VALUES (?1, ?2, ?3) ON CONFLICT(system, ar) DO UPDATE SET ready = ?3", params![name, ar, ready])?;
         }
         t.commit()?;
         Ok(())
     }
 
-    /// The update list, in order.
+    /// Put ARs on the update list, to be updated at once.
+    pub fn queue(&self, name: &str, ars: std::ops::RangeInclusive<u32>) -> Result<(), Error> {
+        self.want(name, ars, 0)
+    }
+
+    /// The update list, in order: the ARs to update and those about to be
+    /// stored.
     pub fn update_list(&self, name: &str) -> Vec<u32> {
+        self.ready_updates(name, i64::MAX, u32::MAX)
+    }
+
+    /// The first `most` ARs of the update list that are ready at `now`.
+    pub fn ready_updates(&self, name: &str, now: i64, most: u32) -> Vec<u32> {
         let c = self.db.lock();
-        let Ok(mut q) = c.prepare("SELECT ar FROM updates WHERE system = ?1 ORDER BY ar") else { return Vec::new() };
-        q.query_map(params![name], |r| r.get(0)).map(|rows| rows.flatten().collect()).unwrap_or_default()
+        let Ok(mut q) = c.prepare("SELECT ar FROM ar_updates WHERE system = ?1 AND ready <= ?2 ORDER BY ar LIMIT ?3") else { return Vec::new() };
+        q.query_map(params![name, now, most], |r| r.get(0)).map(|rows| rows.flatten().collect()).unwrap_or_default()
     }
 
     pub fn updated(&self, name: &str, ar: u32) -> Result<(), Error> {
-        self.db.lock().execute("DELETE FROM updates WHERE system = ?1 AND ar = ?2", params![name, ar])?;
+        self.db.lock().execute("DELETE FROM ar_updates WHERE system = ?1 AND ar = ?2", params![name, ar])?;
         Ok(())
     }
 
-    /// The daily update's window: whether it is open at `clock` (seconds
-    /// since local midnight) on `day`, and not done yet that day.  A
-    /// window may run past midnight (23:00 to 4:00).
-    pub fn update_due(&self, s: &System, day: i64, clock: u32) -> bool {
-        let (Some(a), Some(b)) = (s.start, s.stop) else { return false };
-        let open = if a <= b { (a..b).contains(&clock) } else { clock >= a || clock < b };
-        let done: i64 = self.db.lock().query_row("SELECT updated_day FROM systems WHERE name = ?1", params![s.name], |r| r.get(0)).unwrap_or(0);
-        open && done != day
+    /// The next AR of the round of updates, which goes over every AR again
+    /// and again while its hours last: the one after the last it did.
+    pub fn next_in_round(&self, s: &System) -> Option<u32> {
+        let last: u32 = self.db.lock().query_row("SELECT last_updated FROM ar_systems WHERE name = ?1", params![s.name], |r| r.get(0)).unwrap_or(0);
+        (s.last_ar() > 0).then_some(if last >= s.last_ar() { 1 } else { last + 1 })
     }
 
-    pub fn set_updated_day(&self, name: &str, day: i64) -> Result<(), Error> {
-        self.set(name, "updated_day", &day)
+    pub fn set_last_updated(&self, name: &str, ar: u32) -> Result<(), Error> {
+        self.set(name, "last_updated", &ar)
+    }
+
+    /// Whether a system's field list is being changed, when most calls
+    /// about it are refused.
+    pub fn changing(&self, name: &str) -> bool {
+        self.changing.lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains(&first_part(name).to_ascii_lowercase())
+    }
+
+    /// Change a system's field list for as long as the guard is held.
+    pub fn change<'a>(&'a self, name: &str) -> Changing<'a> {
+        let key = first_part(name).to_ascii_lowercase();
+        self.changing.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(key.clone());
+        Changing { store: self, key }
     }
 
     pub fn set_value(&self, system: &str, ar: u32, field: &str, v: Option<&Value>) -> Result<(), Error> {
@@ -1096,6 +1185,18 @@ impl Store {
     }
 }
 
+/// A system's field list being changed.
+pub struct Changing<'a> {
+    store: &'a Store,
+    key: String,
+}
+
+impl Drop for Changing<'_> {
+    fn drop(&mut self) {
+        self.store.changing.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&self.key);
+    }
+}
+
 /// ARs as runs `(first, count)`, in order.
 pub fn runs(ars: &[u32]) -> Vec<(u32, u32)> {
     let mut out: Vec<(u32, u32)> = Vec::new();
@@ -1113,9 +1214,9 @@ pub fn expand(runs: &[(u32, u32)], limit: usize) -> Vec<u32> {
     runs.iter().flat_map(|&(s, n)| (0..n).map_while(move |i| s.checked_add(i))).take(limit).collect()
 }
 
-/// The update list as Examine Update List shows it: `4-24,50`.
+/// The update list as Examine Update List shows it: `4 - 24, 50`.
 pub fn show_runs(ars: &[u32]) -> String {
-    runs(ars).iter().map(|&(s, n)| if n == 1 { s.to_string() } else { format!("{s}-{}", s + n - 1) }).collect::<Vec<_>>().join(",")
+    runs(ars).iter().map(|&(s, n)| if n == 1 { s.to_string() } else { format!("{s} - {}", s + n - 1) }).collect::<Vec<_>>().join(", ")
 }
 
 #[cfg(test)]

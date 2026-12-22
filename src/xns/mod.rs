@@ -595,7 +595,7 @@ impl Programs {
             v.push(e(librarian::PROGRAM, (librarian::VERSIONS[0], librarian::VERSIONS[1]), "Librarian"));
         }
         if self.adobe.is_some() {
-            v.push(e(adobe::PROGRAM, (adobe::VERSION, adobe::VERSION), "Adobe"));
+            v.push(e(adobe::PROGRAM, adobe::VERSIONS, "Adobe"));
         }
         if self.printing.is_some() {
             v.push(e(printing::PROGRAM, (printing::VERSION, printing::VERSION), "Printing"));

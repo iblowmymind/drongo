@@ -1736,14 +1736,14 @@ pub struct ArSystem {
     pub version: u32,
     pub next_submit: u32,
     pub last_ar: u32,
-    /// The daily update's window, as "23:00:00".
+    /// The hours of the round of updates, as "23:00:00".
     #[serde(default)]
     pub start: Option<String>,
     #[serde(default)]
     pub stop: Option<String>,
     pub registered: bool,
     pub fields: Vec<ArField>,
-    /// The update list, as "4-24,50".
+    /// The update list, as "4 - 24, 50".
     #[serde(default)]
     pub updates: String,
     #[serde(default)]

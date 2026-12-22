@@ -1040,6 +1040,7 @@ fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_o
     let d = crate::adobe::parse_description(&crate::adobe::tests::PERSONNEL.replace("Personnel Records:Domain:Organization", "Personnel Records:Drongo:Xerox")).unwrap();
     assert!(s.adobe.put(&d).unwrap());
     let name = d.name.clone();
+    assert_eq!(name, "Personnel Records", "kept without domain and organization");
 
     let r = call(&s, &read, "adobe.systems", json!({}));
     let x = r["result"]["systems"][0].clone();
@@ -1052,13 +1053,12 @@ fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_o
     assert_eq!(call(&s, &admin, "adobe.system.set", json!({"name": name, "host": "FS2:Drongo:Xerox"}))["error"]["message"], "no directory entered.");
     assert_eq!(call(&s, &admin, "adobe.system.set", json!({"name": name, "start": "25:00"}))["error"]["message"], "Invalid Time Entered!");
 
-    assert_eq!(call(&s, &admin, "adobe.system.register", json!({"name": "Personnel Records"}))["error"]["message"], "Name not entered in proper format");
     done(call(&s, &admin, "adobe.system.register", json!({"name": name})));
     assert!(s.adobe.system(&name).unwrap().registered);
-    assert!(s.chs.retrieve_item(&crate::chs::Name::parse(&name, &crate::chs::Name::default()), crate::chs::property::ADOBE_DATABASE).is_ok());
+    assert!(s.chs.retrieve_item(&crate::chs::Name::new(&name, "Drongo", "Xerox"), crate::chs::property::ADOBE_DATABASE).is_ok());
 
     let r = call(&s, &operate, "adobe.system.update", json!({"name": name, "first": 4, "last": 24}));
-    assert_eq!(r["result"]["updates"], "4-24", "{r}");
+    assert_eq!(r["result"]["updates"], "4 - 24", "{r}");
     assert_eq!(call(&s, &operate, "adobe.system.update", json!({"name": name, "first": 9, "last": 2}))["error"]["message"], "number entered is incorrect");
     let r = call(&s, &read, "adobe.system.description", json!({"name": name}));
     assert!(r["result"]["text"].as_str().unwrap().starts_with("[SystemParams]\nSystemName: \"Personnel Records"), "{r}");
