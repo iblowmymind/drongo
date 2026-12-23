@@ -50,7 +50,7 @@ Rows that are not done or checked:
 | SDS 12/14 UNIX programs (functions) | 4037 functions | 736 | 188 (+3106 n/a) | 0 |
 | SDS 14 GVDS (named modules) | 197 modules, ~4300 procedures | 24 | 105 (+68 n/a) | 0 |
 | PARC Courier `.cr` | 8 specs | CHOps3, Authentication2 compared procedure by procedure; Filing5, Printing3, MailTransport5, Inbasket2, Time2, CHACLOps1 compared earlier at the argument/result level | | |
-| GlobalView 2.3 sources | client side | used for the Filing, CH and mail clients' expectations; not swept module by module | | |
+| GlobalView 2.3 sources | client side and the Interpress interpreter | swept module by module, not function by function: [gv23-sources.md](gv23-sources.md) | | |
 
 Services 11.2 by service (checked/total): Authentication 2/4, Boot 0/5, Clearinghouse 5/71, Clients 1/58,
 ESR 5/7, Executive 1/38, External Communication 7/127, File Service 0/18, Internetwork Routing 0/7,
