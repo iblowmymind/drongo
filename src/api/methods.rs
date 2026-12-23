@@ -1283,10 +1283,17 @@ fn tokens_delete(c: &Call) -> Result<Value, Fault> {
 
 // --- The Executive ---
 
-/// Keys typed from a string, and what the Executive shows.
+/// How long a command that watches for keys (an echo test, a wait for
+/// users to log off) goes on once the last key of a script is typed.
+const UNTYPED: std::time::Duration = std::time::Duration::from_secs(if cfg!(test) { 1 } else { 60 });
+
+/// Keys typed from a string, and what the Executive shows.  After the last
+/// key its user has gone.
 struct Script {
     keys: std::collections::VecDeque<u8>,
     out: String,
+    /// How long commands have watched for keys since the last one.
+    untyped: std::time::Duration,
 }
 
 impl crate::exec::term::Term for Script {
@@ -1300,6 +1307,20 @@ impl crate::exec::term::Term for Script {
 
     fn key(&mut self) -> std::io::Result<u8> {
         self.keys.pop_front().ok_or_else(|| std::io::Error::from(std::io::ErrorKind::UnexpectedEof))
+    }
+
+    /// The next key comes once `wait` has passed, so that what is under way
+    /// gets some time.
+    fn key_within(&mut self, wait: std::time::Duration) -> std::io::Result<Option<u8>> {
+        if self.keys.is_empty() && self.untyped >= UNTYPED {
+            return Err(std::io::ErrorKind::UnexpectedEof.into());
+        }
+        std::thread::sleep(wait);
+        let key = self.keys.pop_front();
+        if key.is_none() {
+            self.untyped += wait;
+        }
+        Ok(key)
     }
 
     fn echoes(&self) -> bool {
@@ -1318,7 +1339,7 @@ fn executive_run(c: &Call) -> Result<Value, Fault> {
     }
     // A line ends with RETURN, as typed at a terminal.
     let keys = input.bytes().map(|b| if b == b'\n' { b'\r' } else { b }).collect();
-    let mut t = Script { keys, out: String::new() };
+    let mut t = Script { keys, out: String::new(), untyped: std::time::Duration::ZERO };
     {
         let mut s = crate::exec::Session::new(c.server.clone(), &mut t, format!("management API ({})", c.token.name), true);
         let user = crate::exec::User { name: format!("{} (token)", c.token.name), admin: true, key: None };

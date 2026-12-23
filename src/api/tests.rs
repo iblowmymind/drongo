@@ -188,6 +188,19 @@ fn executive_commands_run_through_the_api_as_an_enabled_administrator() {
 }
 
 #[test]
+fn an_echo_test_typed_through_the_api_ends_at_its_break_or_after_the_last_key() {
+    let s = server("exec-echo");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let test = "test\necho\n\n1.0AA00007BH.\n\n\n\n\n\n";
+    let run = |input: String| call(&s, &admin, "executive.run", json!({ "input": input }))["result"]["output"].as_str().unwrap().to_string();
+    let broken_off = run(format!("{test}xx\u{3}"));
+    assert!(broken_off.contains("Echo test is started. Press Break key to stop.\n\nFinal Results\n"), "{broken_off}");
+    let left = run(test.into());
+    assert!(left.contains("Echo test is started."), "{left}");
+    assert!(!left.contains("Final Results"), "its user has gone: {left}");
+}
+
+#[test]
 fn batches_answer_each_call_and_notifications_are_not_answered() {
     let s = server("batch");
     let t = token(&s, "Reader", Scope::Read);
