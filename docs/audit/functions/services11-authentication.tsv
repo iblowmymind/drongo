@@ -58,7 +58,7 @@ KeyStoreImpl.12	DistSvcConfig	differs	A name's strong key and distinguished name
 KeyStoreImpl.19	DistSvcConfig	match	The recipient's strong key, errors about argument 2; `strong_credentials`
 KeyStoreImpl.20	DistSvcConfig	match	The initiator's simple key or simpleKeyDoesNotExist; `serve` 2
 KeyStoreImpl.15	DistSvcConfig	match	A name's simple key, none if the property isn't there, and other errors apart; `Database::simple_key`
-KeyStoreImpl.11	DistSvcConfig	differs	Reads a property as the server and opens its value; `key_row` and `Sealer::open`
+KeyStoreImpl.11	DistSvcConfig	differs	Reads a property as the server and opens its value; `key_row` and `Sealer::open`. One of Xerox's servers reads property 6 or 7 of Drongo's Clearinghouse so: `keys` in xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 KeyStoreImpl.10	DistSvcConfig	glue	Layout of property 7: time, hash, mark
 KeyStoreImpl.14	DistSvcConfig	differs	A simple key's value is right if its mark is; `Sealer::open` tells a wrong one
 KeyStoreImpl.2	DistSvcConfig	match	A key's name is no well-known one, has no pattern and its parts are at most 20, 20 and 40 bytes; `is_well_known` and `check_name`
@@ -68,7 +68,7 @@ KeyStoreImpl.9	DistSvcConfig	glue	Layout of property 6: time, key, mark, version
 KeyStoreImpl.16	DistSvcConfig	differs	A strong key's value is right if its parity, mark and version are, else the key does not exist; `Sealer::open` tells a wrong one
 KeyStoreImpl.1	DistSvcConfig	match	The Clearinghouse's answer and the operation to a CallProblem: tooBusy, keysUnavailable, databaseFull, not there, already there, badName and the domain's two, a refusal for rights as other; `change_key`, test `key_updates_answer_with_the_key_stores_errors`. Drongo's Clearinghouse is in the same program, so it is never busy or away
 KeyStoreImpl.18	DistSvcConfig	match	CreateStrongKey: parity first, else badKey; `change_key`, test `a_strong_key_with_a_byte_of_even_parity_is_bad_key`
-KeyStoreImpl.5	DistSvcConfig	differs	Seals time, key and the mark 12345 as property 6's value; a sealed column too
+KeyStoreImpl.5	DistSvcConfig	differs	Seals time, key and the mark 12345 as property 6's value; a sealed column, and `KeyProperty::seal` in chs/stored.rs for Xerox's servers
 KeyStoreImpl.8	DistSvcConfig	match	Creates a key's property: a name that can't have one, then a key already there, then the caller's rights; `change_key`, KeyOp::Create, test `key_updates_answer_with_the_key_stores_errors`. The access list it puts on the property is the keys table being apart
 KeyStoreImpl.26	DistSvcConfig	match	CreateSimpleKey's property and operation; `change_key` with KeyValue::Simple
 KeyStoreImpl.4	DistSvcConfig	differs	Seals time, hash and the mark 56789 as property 7's value; Drongo's keys table has a sealed column of its own

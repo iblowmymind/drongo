@@ -8,6 +8,8 @@
 //! change its members, and those on its self-control list may add and
 //! remove themselves.
 
+pub mod replicas;
+
 use super::authentication::{self, Agent, Credentials};
 use super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
@@ -373,6 +375,9 @@ fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16
         if let Some(elsewhere) = wrong_server(dir, &Name::read(&mut Reader::new(r.rest()))?) {
             return Ok(elsewhere);
         }
+    }
+    if let Some(answer) = replicas::keys(dir, procedure, &mut Reader::new(r.rest()))? {
+        return Ok(answer);
     }
     Ok(match procedure {
         0 => Outcome::Return(dir.addresses()),

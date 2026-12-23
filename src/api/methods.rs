@@ -541,12 +541,18 @@ fn kind(k: Kind) -> Value {
     }
 }
 
+/// The value of an entry that is to be confirmed, and why.
+fn risk(e: &profile::Entry) -> Value {
+    let Kind::Choice(list) = e.kind else { return Value::Null };
+    list.iter().find_map(|v| profile::risk(e, v).map(|why| json!({"value": v, "why": why}))).unwrap_or(Value::Null)
+}
+
 fn profile_get(c: &Call) -> Result<Value, Fault> {
     let section = c.text_or("section", "")?;
     let entries = profile::PROFILE.iter().filter(|e| section.is_empty() || e.section.eq_ignore_ascii_case(section));
     Ok(Value::Array(
         entries
-            .map(|e| json!({"section": e.section, "entry": e.entry, "value": c.server.profile(e.section, e.entry), "default": e.default, "kind": kind(e.kind)}))
+            .map(|e| json!({"section": e.section, "entry": e.entry, "value": c.server.profile(e.section, e.entry), "default": e.default, "kind": kind(e.kind), "risk": risk(e)}))
             .collect(),
     ))
 }
@@ -555,7 +561,7 @@ fn profile_set(c: &Call) -> Result<Value, Fault> {
     let (section, entry) = (c.text("section")?, c.text("entry")?);
     let e = profile::entries(section).find(|e| e.entry.eq_ignore_ascii_case(entry)).ok_or_else(|| bad(format!("no profile entry \"{section}\" / \"{entry}\"")))?;
     let value = profile::check(e.kind, c.text("value")?).map_err(bad)?;
-    c.server.prefix.set(e.section, e.entry, &value).map_err(|err| refused(err.to_string()))?;
+    c.server.set_profile(e, &value).map_err(refused)?;
     c.server.reconfigure();
     Ok(json!({"section": e.section, "entry": e.entry, "value": value}))
 }

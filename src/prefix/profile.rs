@@ -37,6 +37,14 @@ pub const SERVER: &str = "Server";
 pub const NETWORK: &str = "Network";
 pub const TIME: &str = "Time Service";
 pub const PUP: &str = "Pup Service";
+pub const CHS: &str = "Clearinghouse Service";
+
+/// Whether Xerox's own servers may be Clearinghouse servers of this
+/// server's network (chs/stored.rs).
+pub const XEROX_SERVERS: &str = "Allow Xerox Servers";
+pub const NO_YES: &[&str] = &["No", "Yes"];
+/// What is asked before they may.
+pub const XEROX_SERVERS_RISK: &str = "Anyone who knows the keys built into Xerox's servers can then pose as any user on this network.";
 
 /// How the server reaches its Ethernet.
 pub const ATTACHMENTS: &[&str] = &["Host NetHub", "Join NetHub", "Ethernet Adapter"];
@@ -61,6 +69,7 @@ pub const PROFILE: &[Entry] = &[
     e(NETWORK, "Attachment", "Host NetHub", Kind::Choice(ATTACHMENTS)),
     e(NETWORK, "NetHub Address", "localhost:3333", Kind::Address),
     e(NETWORK, "Ethernet Adapter", "", Kind::Text),
+    e(CHS, XEROX_SERVERS, "No", Kind::Choice(NO_YES)),
     e(TIME, "Clock Offset", "", Kind::Offset),
     e(TIME, "Time Zone", "", Kind::Zone),
     e(TIME, "Daylight Savings Start", "0", Kind::Number { min: 0, max: 366 }),
@@ -72,6 +81,17 @@ pub const PROFILE: &[Entry] = &[
 /// The known entry `section`/`entry`, by any case.
 pub fn find(section: &str, entry: &str) -> Option<&'static Entry> {
     PROFILE.iter().find(|e| e.section.eq_ignore_ascii_case(section) && e.entry.eq_ignore_ascii_case(entry))
+}
+
+/// Whether an entry is the whole network's, kept in the Clearinghouse for
+/// every server of it, and not this server's own.
+pub fn is_system_wide(section: &str, entry: &str) -> bool {
+    section.eq_ignore_ascii_case(CHS) && entry.eq_ignore_ascii_case(XEROX_SERVERS)
+}
+
+/// What has to be confirmed before an entry gets `value`, if anything.
+pub fn risk(e: &Entry, value: &str) -> Option<&'static str> {
+    (is_system_wide(e.section, e.entry) && value == NO_YES[1]).then_some(XEROX_SERVERS_RISK)
 }
 
 /// The profile's sections, in order.

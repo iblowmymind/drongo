@@ -112,7 +112,7 @@ Every `Courier.ExportRemoteProgram` call in the Services 11.2 configurations (`m
 | Program | Versions | Exporter (configuration) | Drongo |
 |---|---|---|---|
 | 2 Clearinghouse | 2-3 (from globals) | `CHAdminAImpl` (DistSvcConfig) | served |
-| 16 Clearinghouse internal | (from globals) | `CHAdminAImpl`, dispatched by `CHServerDispatcher` 19 | not served: interserver replication between Clearinghouses; Drongo's servers use a program of their own (see Several servers). Read (SDS 14): procedures 24 DumpObject, 25 EnumerateObjects, 28 NewDumpObject and 43 EnumerateChecksumAndGts are `CHReader`'s, used by `CHAntiEntropyImpl` (DoItWithServer compares checksums and global timestamps with another replica and fetches what differs); updates also travel by mail (`CHMailer`, `CHIntentionImpl`) |
+| 16 Clearinghouse internal | 1 | `CHAdminAImpl`, dispatched by `CHServerDispatcher` 19; SDS 14 `CHReader`, `CHAntiEntropyImpl` | served, and asked of Xerox's servers, only while `Allow Xerox Servers` is on: 24 DumpObject, 25 EnumerateObjects, 26 its name, 27, 28 NewDumpObject, 29 CompareObject and 43 EnumerateChecksumAndGts (see Xerox's servers beside Drongo's). Drongo servers use a program of their own among themselves (see Several servers) |
 | 127 CHAccessControl | (from globals) | `CHAdminAImpl` | served: the access lists (30-41) and GetDomainSize (42, `CHReader`), the bytes a domain's objects take |
 | 142 Clearinghouse network management | 1 (SDS 14 exports [1, 1]) | `CHNetMgtServerImpl` | not served. Read (SDS 14, named): remote control of the server's `CHPolicy` table: procedures 16-24 change a value, list values, operations and statistics (`GetVals`, `GetOps`, `GetStats`), set an operation allowed (`SetAllowed`), wait for no operation, make a value or operation permanent and list the permanent ones (`MakeVarPermanent`, `EnumeratePermanent`), set an instance limit (`SetInstanceLimit`); others NoSuchProcedure. The caller must give strong credentials (else error 1) and be the server itself or pass the Clearinghouse access check (error 2; 5 when the server's own entry cannot be read). Drongo has no `CHPolicy` table (see Clearinghouse), so there is nothing for it to read or set, and no client of it is in any source |
 | 14 Authentication | (AuthInternal) | `AuthRemoteProgramImpl` | served |
@@ -616,6 +616,20 @@ Drongo servers on one network form a Clearinghouse system, as Services' do. Chec
 - A second copy of a domain answers when the first server is down, and what changed meanwhile is taken up (`a_domain_two_servers_keep_goes_on_when_one_is_down_and_is_put_right_when_it_is_back`). Files, printers and first mailboxes have no second server, as in Services; mail goes to a second mailbox while the first server is down (`mail_goes_from_server_to_server_and_to_a_second_mailbox_while_the_first_server_is_down`).
 - A server's name, without its domain, and its processor number are unique in a system. Delete of a server's entry takes it out.
 - The server that hosts the NetHub takes everybody off the network when it stops.
+- Xerox's servers count time in seconds, so a property or member that is changed twice within one second gets the second change stamped a second later (as `CHTimeImpl` waits for one).
+
+### Xerox's servers beside Drongo's
+
+`Allow Xerox Servers` (server profile, section Clearinghouse Service; No unless changed) lets a real Services server be one of the system's Clearinghouses. It is one value for all Drongos of a system: it lives in the Clearinghouse, as the strong keys of the three services' names in `CHServers:CHServers`, so setting it on any of them sets it on all.
+
+- With it on, those names have the keys built into every Services server. **Whoever knows them can pose as any user**, which the Executive and the Manager say before they set it. With it off they have random keys again, and Xerox's servers are taken out of the groups that say who serves what.
+- Setting it either way makes credentials given out before worthless: users log off and on again, since workstations keep credentials for a day.
+- Program 16 (`src/xns/clearinghouse/replicas.rs`, `src/chs/stored.rs`): an entry goes over in Xerox's stored form, each property and member with its stamp and deletions with theirs, passwords sealed with the built-in key. Whole entries go to the Clearinghouse and to the domain's administrators (`CHReader.10`), names and checksums to any known user.
+- Properties 6 and 7, the keys, are read and set by program 2 for a server's own credentials alone (Services 11.2 `KeyStoreImpl`): its Authentication Service asks Drongo's Clearinghouse for the key of anyone logging on.
+- A Drongo compares its entries with each of Xerox's servers every minute, and within seconds of a change of its own (`src/server/replicas.rs`), takes what is newer and offers what is newer here. Services does so at night and mails each change (`CHMailer`); Drongo mails none and reads no such mail.
+- Installing a server asks for credentials as `*:Domain:Org` to learn whether the domain is served; Drongo said no and the server refused the name. Fixed (`a_server_being_installed_learns_that_its_domain_is_served`).
+
+What a real Services 11.2 server did with it is in [GUESTS.md](GUESTS.md). Not tried: SDS servers, more than one of Xerox's servers, and a server whose first copy of a domain is its own rather than Drongo's.
 
 ### Authentication
 

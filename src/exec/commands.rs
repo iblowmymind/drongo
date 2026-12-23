@@ -806,7 +806,18 @@ fn change_profile(s: &mut Session) -> Outcome {
                     }
                 },
             };
-            if value != current && s.server.prefix.set(e.section, e.entry, &value).is_ok() {
+            if value == current {
+                continue;
+            }
+            if let Some(risk) = profile::risk(e, &value) {
+                s.say(risk)?;
+                if !s.confirm("Confirm")? {
+                    continue;
+                }
+            }
+            if let Err(why) = s.server.set_profile(e, &value) {
+                s.say(&why)?;
+            } else {
                 changed = true;
                 if AT_START.contains(&e.entry) && !later.contains(&e.entry) {
                     later.push(e.entry);

@@ -17,12 +17,12 @@ fn prefix(tag: &str) -> Prefix {
 }
 
 /// A NetHub no server hosts, so that any of them can go.
-fn hub() -> Arc<Hub> {
+pub(in crate::server) fn hub() -> Arc<Hub> {
     Hub::serve("127.0.0.1:0", None).unwrap()
 }
 
 /// The network's first server, set up as anyone sets one up.
-fn first(tag: &str, hub: &Hub, name: &str, runs: &[Service]) -> Arc<Server> {
+pub(in crate::server) fn first(tag: &str, hub: &Hub, name: &str, runs: &[Service]) -> Arc<Server> {
     let p = prefix(tag);
     let admin = genesis::Admin { name: "Blue".into(), password: PASSWORD.into(), description: "Administrator".into() };
     genesis::run(&p, &Genesis { network: 1050, server: name.into(), description: "The first".into(), admin, file_service: "Files".into() }).unwrap();
@@ -52,7 +52,7 @@ fn another(tag: &str, hub: &Hub, name: &str, admin: &str, runs: &[Service]) -> A
 }
 
 /// Wait for what the servers have yet to tell each other.
-fn soon(what: &str, is: impl Fn() -> bool) {
+pub(in crate::server) fn soon(what: &str, is: impl Fn() -> bool) {
     let end = Instant::now() + Duration::from_secs(20);
     while !is() {
         assert!(Instant::now() < end, "{what}");
@@ -60,7 +60,7 @@ fn soon(what: &str, is: impl Fn() -> bool) {
     }
 }
 
-fn name(s: &str) -> Name {
+pub(in crate::server) fn name(s: &str) -> Name {
     Name::parse(s, &Name::default())
 }
 

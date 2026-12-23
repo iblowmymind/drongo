@@ -186,7 +186,7 @@ CHAdminAImpl.LocalDomainsOfOrg	sds14,sds12~	differs	Whether the organization has
 CHAdminAImpl.CheckOrg	sds14,sds12~	differs	The comparison of one served domain for LocalDomainsOfOrg; the COUNT in delete_domain does it
 CHAdminAImpl.EnumerateLocalDomains	sds14,sds12~	match	Goes through the served domains without those of CHServers: chs/mod.rs all_domains, where CHServers never is
 CHAdminAImpl.EachName#2	sds14,sds12~	match	Leaves out the CHServers names one at a time; all_domains reads a table that holds none
-CHAdminAImpl.StartServing	sds14,sds12~	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 (and 1501 on SDS) left out: Drongo servers exchange changes over a program of their own (xns/peers.rs)
+CHAdminAImpl.StartServing	sds14,sds12~	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 only while Allow Xerox Servers is on, 1501 (SDS) left out: Drongo servers exchange changes over a program of their own (xns/peers.rs)
 CHAdminAImpl.StopServing	sds14,sds12~	glue	Takes the monitor and calls StopServingInternal
 CHAdminAImpl.StopServingInternal	sds14,sds12~	match	Takes the programs and the packet listener down with Authentication, the database stays open: Server::stopping leaves chs open and exported no longer names 2 and 127
 CHAdminAImpl.SuspendForBackup	sds14,sds12~	match	Copies the heap while updates wait, with a log line before and after: chs/mod.rs backup_to holds the lock during the copy, src/exec/chs.rs backup logs it
@@ -228,18 +228,18 @@ CHAntiEntropyImpl.GetConversation	sds14,sds12~	glue	Takes the kept conversation 
 CHAntiEntropyImpl.FreeConversation	sds14,sds12~	glue	Keeps or ends that conversation
 CHAntiEntropyImpl.MyName	sds14,sds12~	glue	This server's name
 CHAntiEntropyImpl.ServerNameToAddr	sds14	differs	Address of another Clearinghouse from CHServers; Drongo keeps those of its system in a table of its own (chs/system.rs), read by server/peers.rs
-CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
+CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	Fetches an object from another server and merges it; for Xerox's servers `take_up_stored` in chs/stored.rs does so property by property and member by member, between Drongos `take_up` in chs/system.rs takes changes, not objects
 CHAntiEntropyImpl.SnarfABlock	sds14,sds12~	glue	Writes one fetched block into the heap
-CHAntiEntropyImpl.DoMerge	sds14,sds12~	differs	Newer value wins when two copies are merged
-CHAntiEntropyImpl.DumpObjectLocked	sds14,sds12~	differs	Calls DumpObject (24 of program 16) of the other server
+CHAntiEntropyImpl.DoMerge	sds14,sds12~	differs	Newer value wins when two copies are merged; the same rule in chs/system.rs, `take_rows`
+CHAntiEntropyImpl.DumpObjectLocked	sds14,sds12~	differs	Calls DumpObject (24 of program 16) of the other server; `Replica::dump`, for Xerox's servers
 CHAntiEntropyImpl.DoDomainWithAddress	sds14	differs	Compares one domain with another server's copy and logs what it fetched
-CHAntiEntropyImpl.DoDomainWithAddressInternal	sds14	differs	Lists both copies with checksums and compares name by name
+CHAntiEntropyImpl.DoDomainWithAddressInternal	sds14	differs	Lists both copies with checksums and compares name by name; `compare` in server/replicas.rs, for Xerox's servers
 CHAntiEntropyImpl.NoteEachObject	sds14,sds12~	glue	Puts one name into the sorted list
 CHAntiEntropyImpl.NoteChecksumAndGts	sds14,sds12~	glue	Puts one name with checksum and stamp into the sorted list
-CHAntiEntropyImpl.ProcessEachObject	sds14	differs	One object that differs: fetch, send or both, by stamp
-CHAntiEntropyImpl.GetChecksumLocked	sds14	differs	Checksum and stamp of the copy here
-CHAntiEntropyImpl.RemoteCompare	sds14,sds12~	differs	Calls CompareObject (26 of program 16) of the other server
-CHAntiEntropyImpl.EnumerateLocked	sds14,sds12~	differs	Lists the other server's domain with checksums, or without when it is too old for that
+CHAntiEntropyImpl.ProcessEachObject	sds14	differs	One object that differs: fetch, send or both, by stamp; `compare` in server/replicas.rs fetches it, then offers what is here if it still differs
+CHAntiEntropyImpl.GetChecksumLocked	sds14	differs	Checksum and stamp of the copy here; `Database::described` in chs/stored.rs
+CHAntiEntropyImpl.RemoteCompare	sds14,sds12~	differs	Calls CompareObject (29 of program 16) of the other server; `Replica::tell`
+CHAntiEntropyImpl.EnumerateLocked	sds14,sds12~	differs	Lists the other server's domain with checksums (43), or without when it is too old for that; `Replica::described` asks with checksums only
 CHAntiEntropyImpl.Cleanup	sds14,sds12~	glue	Frees list and name of one domain
 CHAntiEntropyImpl.DoItWithAddress	sds14,sds12~	differs	Compares all shared domains with the server at an address
 CHAntiEntropyImpl.DoItWithAddressInternal	sds14,sds12~	differs	Asks what the other serves, then compares each domain both have
@@ -263,11 +263,11 @@ CHAntiEntropyImpl.EachDomain#2	sds14,sds12~	glue	Counts down to that place
 CHAntiEntropyImpl.Init	sds14,sds12~	glue	Logs START antientropy, asks the router for the distances
 CHAntiEntropyImpl.Cleanup#3	sds14,sds12~	glue	Logs END antientropy
 CHAntiEntropyImpl.ItsTime	sds14,sds12~	differs	Whether it is before six in the morning, the hour of the nightly run
-CHAntiEntropyImpl.LocalCompareObject	sds14,sds12~	differs	Compares one object with the checksum another server gave, fetches it when the other's is newer
-CHAntiEntropyImpl.CompareObject	sds14	differs	Procedure 26 of program 16: checks the caller, compares, fetches; not served
+CHAntiEntropyImpl.LocalCompareObject	sds14,sds12~	differs	Compares one object with the checksum another server gave, fetches it when the other's is newer; `compare` in server/replicas.rs fetches whatever differs and lets the stamps decide
+CHAntiEntropyImpl.CompareObject	sds14	differs	Procedure 29 of program 16, an entry offered by another server; Drongo says yes and fetches it in its next round over that server (server/replicas.rs), while Allow Xerox Servers is on
 CHAntiEntropyImpl.MakeConversation	sds14,sds12~	glue	Logs the server on for calls to others
 CHAntiEntropyImpl.AntiEntropyDriver	sds14,sds12~	glue	Starts the nightly process
-CHAntiEntropyImpl.RunAtMidnight	sds14	differs	Waits for the night, runs once; Drongo has nothing to compare
+CHAntiEntropyImpl.RunAtMidnight	sds14	differs	Waits for the night, runs once; Drongo compares with Xerox's servers every minute and after each change (server/replicas.rs), and with other Drongos never needs to
 CHAntiEntropyImpl.ForceAE	sds14,sds12~	differs	A run at once, asked for through program 142
 CHAntiEntropyImpl.ShutDown	sds14,sds12~	glue	Ends the nightly process
 CHAntiEntropyImpl.InitRandom	sds14,sds12~	glue	Starts the random numbers from the clock
@@ -414,7 +414,7 @@ CHMailer.CHMailer	sds14,sds12~	glue	Module start: waits of 30 seconds and 5 minu
 CHMailer.DontMailUpdate	sds14,sds12~	differs	Drops an update that needs no mail, a domain with one copy; Drongo mails none: the others ask for what is new (server/peers.rs)
 CHMailer.SetUpdateIntention	sds14,sds12~	differs	Marks a change as still to be mailed, so that a crash does not lose it
 CHMailer.SetIntention	sds14,sds12~	glue	Marks the object just written
-CHMailer.WhoAreYou	sds14	differs	Asks a server at an address for its name, for program 16; not served
+CHMailer.WhoAreYou	sds14	differs	Asks a server at an address for its name, 26 of program 16; answered by xns/clearinghouse/replicas.rs while Allow Xerox Servers is on
 CHMailer.QueueMailOut	sds14,sds12~	differs	Puts an update into that queue; a change in Drongo ends with the SQLite transaction
 CHMailer.GetNextMailOut	sds14,sds12~	differs	Waits for the next update to mail to the other servers of a domain; in Drongo the other servers wait for the next change themselves (server/peers.rs `follow`)
 CHMailer.RestartMailObjects	sds14,sds12~	differs	At a start queues the updates left unmailed
@@ -489,7 +489,7 @@ CHObjectHandler.EachMember	sds14	glue	Checks that the members are in order
 CHObjectHandler.EachProp	sds14	glue	Checks one property
 CHObjectHandler.FreeName	sds14,sds12~	glue	Frees a name
 CHObjectHandler.ComputeChecksum	sds14,sds12~	differs	Checksum of a stored object, to compare servers; Compare Databases of src/exec/chs.rs compares the entries themselves
-CHObjectHandler.DumpObject	sds14	differs	Sends a stored object as blocks of words, procedure 24 of program 16; not served
+CHObjectHandler.DumpObject	sds14	differs	Sends a stored object as blocks of words, procedure 24 of program 16; `blocks` in xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHObjectHandler.FixObject	sds14	differs	Repairs an object found damaged after a merge; nothing to merge in Drongo
 CHObjectHandler.DoFixProperties	sds14	glue	Calls FixProperties within an update
 CHObjectHandler.FixProperties	sds14	differs	Copies an object without what is damaged
@@ -576,8 +576,8 @@ CHReader.AuthenticateAndCheckAccessRights	sds14	differs	Caller on the list, then
 CHReader.ReadNameFromObject	sds14,sds12~	fixed	All three parts of the name come from the object. Drongo gave domain and organization back as the caller wrote them; now chs/mod.rs find uses name_of, test an_answer_spells_all_parts_of_a_name_as_the_object_does
 CHReader.ExtractAliasNoChecking	sds14,sds12~	match	Reads the name an alias stands for: the alias_of column read by chs/mod.rs rows
 CHReader.ExtractAlias	sds14,sds12~	differs	An alias whose object is gone is deleted on the way; chs/mod.rs delete_object takes the aliases with the object, so none is left over
-CHReader.DumpObject	sds14	differs	Whole object for another Clearinghouse's copy (program 16), which Drongo does not serve
-CHReader.NewDumpObject	sds14,sds12~	differs	Argument shuffle for DumpObject, part of the same replication calls that Drongo does not serve
+CHReader.DumpObject	sds14	differs	Whole object for another Clearinghouse's copy (24 of program 16), for the Clearinghouse and the domain's administrators; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
+CHReader.NewDumpObject	sds14,sds12~	differs	Argument shuffle for NewDumpObject (28); xns/clearinghouse/replicas.rs answers it as 24
 CHReader.GetDomainSize	sds14	fixed	Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
 CHReader.SizeDescribe	sds14,sds12~	match	Describes the reply's one LONG CARDINAL; domain_size writes the item as [2, high, low]
 CHReader.LookupDistinguishedName	sds14	match	First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
@@ -600,28 +600,28 @@ CHReader.ShiftEnough	sds14,sds12~	match	Level 2 or 3 looks the domain or organiz
 CHReader.AdjustReturnCodeForGlueLevel	sds14,sds12~	match	One level's object problem becomes the domain's or organization's: chs/mod.rs domains and organizations raise those problems themselves
 CHReader.EnumerateGeneric	sds14	match	Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
 CHReader.GotATypeHit#2	sds14,sds12~	differs	Leaves the CHServers organization out of ListOrganizations; Drongo never makes that organization, so organizations has nothing to leave out
-CHReader.EnumerateObjects	sds14	differs	All object names with zombies for a comparing Clearinghouse (program 16), not served
+CHReader.EnumerateObjects	sds14	differs	All object names with zombies for a comparing Clearinghouse (25 of program 16), to any known user; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHReader.EachEntry	sds14,sds12~	differs	One name at a time for EnumerateObjects, zombies only when asked; Drongo has no zombies, rows go at once
-CHReader.EnumerateChecksumAndGts	sds14	differs	Names with checksum and global timestamp for anti-entropy between copies, not served
+CHReader.EnumerateChecksumAndGts	sds14	differs	Names with checksum and global timestamp for anti-entropy between copies (43 of program 16), to any known user; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHReader.EachEntry#2	sds14,sds12~	differs	Describes one name, checksum and time for EnumerateChecksumAndGts; no copies to compare in Drongo
-CHReader.GetChecksum	sds14	differs	Checksum and timestamp of one object for anti-entropy; Drongo stores neither
+CHReader.GetChecksum	sds14	differs	Checksum and timestamp of one object for anti-entropy; Drongo stores a stamp for each property and member and works both out: `described` in chs/stored.rs
 CHReader.GotAHit	sds14	glue	Hands GetChecksum the entry the query found
 CHServerDispatcher.CHServerDispatcher	sds14,sds12~	glue	Module start: counters, the zone, limits and histogram registered
 CHServerDispatcher.RegisterControls	sds14	differs	Three limits on calls at once: all, updates and long lists; Drongo has no such limits, a thread serves each connection
 CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses
 CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	glue	Lets local clients call the dispatcher as a procedure
-CHServerDispatcher.Dispatch	sds14,sds12~	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 left out for want of replicas
-CHServerDispatcher.RealDispatch	sds14,sds12~	match	Procedure number to operation, 2 to 23 and 42, 30 to 41 by property or domain list, codes 60 to 65 as Authentication's: serve and serve_acl in xns/clearinghouse.rs, 24 to 29 and 43 being the replication's
+CHServerDispatcher.Dispatch	sds14,sds12~	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 in xns/clearinghouse/replicas.rs
+CHServerDispatcher.RealDispatch	sds14,sds12~	match	Procedure number to operation, 2 to 23 and 42, 30 to 41 by property or domain list, codes 60 to 65 as Authentication's: serve and serve_acl in xns/clearinghouse.rs, 24 to 29 and 43 in xns/clearinghouse/replicas.rs
 CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	Every so many calls takes a made-up member off CHServers to see that its other servers answer; Drongo's servers hear from each other all the time (server/peers.rs)
 CHServerDispatcher.SignalRemoteError	sds14,sds12~	match	Turns a result code into Courier's error with the arguments it takes; error()
 CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	match	Program 2: procedures 0 to 23, else no such procedure; the last arm of serve
-CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	Program 16: 24 to 29 and 43; not exported in Drongo
+CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	Program 16: 24 to 29 and 43; exported while Allow Xerox Servers is on, xns/clearinghouse/replicas.rs
 CHServerDispatcher.CourierAccessControl	sds14,sds12~	match	Program 127: 30 to 42, else no such procedure; serve_acl, which has 42 since GetDomainSize was added
 CHServerDispatcher.CourierMUXer	sds14	match	Reads the arguments, opens the stream, calls Dispatch and sends results or error after the stream has ended; call with ReturnWithBulk
 CHServerDispatcher.CloseStream	sds14,sds12~	match	Ends the caller's stream, reading a member source to its end first; Finish::outcome
 CHServerDispatcher.ReadNames	sds14,sds12~	match	Reads the members a client sends and hands them on sorted; read_names, then the members table's order
 CHServerDispatcher.WriteAName	sds14,sds12~	match	Writes each name with the parts the procedure streams; stream() over string() or name_bytes
-CHServerDispatcher.WriteABlock	sds14,sds12~	differs	Writes a block of words of a dumped object; no replicas
+CHServerDispatcher.WriteABlock	sds14,sds12~	differs	Writes a block of words of a dumped object; Drongo writes the whole stream at once
 CHServerDispatcher.NoteRejectionsAndCheckOperation	sds14,sds12~	differs	Refuses a call as tooBusy when too many run; Drongo never says so
 CHServerDispatcher.EndOperationAndReportIfBusy	sds14,sds12~	differs	Lets the next call in and notes a busy time; no such limits
 CHServerDispatcher.DispatchIt	sds14,sds12~	match	One operation within its count, any unforeseen error told as CallError other: call with Error::Other
@@ -1169,17 +1169,17 @@ CHAdminBImpl.DestroyDomainLocked@sds12	sds12	match	The same calls, tested number
 CHAdminBImpl.IsOrg@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 1.00). The same test for CHServers as in CHAdminAImpl, private to this module
 CHAntiEntropyImpl.RegisterControls@sds12	sds12	differs	The same operations and variables of the nightly comparison registered as in SDS 14. Registers AntiEntropy as an operation and its counts for program 142
 CHAntiEntropyImpl.ServerNameToAddr@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Address of another Clearinghouse from CHServers; Drongo keeps those of its system in a table of its own (chs/system.rs), read by server/peers.rs
-CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	differs	Fetches one object from another server and merges it, as SDS 14. Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
+CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	differs	Fetches one object from another server and merges it, as SDS 14. Fetches an object from another server and merges it; for Xerox's servers `take_up_stored` in chs/stored.rs does so property by property and member by member, between Drongos `take_up` in chs/system.rs takes changes, not objects
 CHAntiEntropyImpl.DoDomainWithAddress@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Compares one domain with another server's copy and logs what it fetched
-CHAntiEntropyImpl.DoDomainWithAddressInternal@sds12	sds12	differs	Compares a domain with another server object by object as SDS 14, which also says on the console when the other server is unlike its own. Lists both copies with checksums and compares name by name
-CHAntiEntropyImpl.ProcessEachObject@sds12	sds12	differs	Compares the checksum of one object with the other server's and fetches it when it differs, as SDS 14. One object that differs: fetch, send or both, by stamp
-CHAntiEntropyImpl.GetChecksumLocked@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Checksum and stamp of the copy here
+CHAntiEntropyImpl.DoDomainWithAddressInternal@sds12	sds12	differs	Compares a domain with another server object by object as SDS 14, which also says on the console when the other server is unlike its own. Lists both copies with checksums and compares name by name; `compare` in server/replicas.rs, for Xerox's servers
+CHAntiEntropyImpl.ProcessEachObject@sds12	sds12	differs	Compares the checksum of one object with the other server's and fetches it when it differs, as SDS 14. One object that differs: fetch, send or both, by stamp; `compare` in server/replicas.rs fetches it, then offers what is here if it still differs
+CHAntiEntropyImpl.GetChecksumLocked@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Checksum and stamp of the copy here; `Database::described` in chs/stored.rs
 CHAntiEntropyImpl.ComputeProbabilityFunctions@sds12	sds12	glue	The same table of chances as SDS 14. Adds the weights up to a scale from 0 to 1
 CHAntiEntropyImpl.AEForDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (38 steps, order 0.94). One domain of the nightly run, if the limits allow it
 CHAntiEntropyImpl.CountServers@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). Counts the other servers of a domain by distance
 CHAntiEntropyImpl.EachServerName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Distance of one of them from the router; Drongo has nobody to measure
-CHAntiEntropyImpl.CompareObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (28 steps, order 1.00). Procedure 26 of program 16: checks the caller, compares, fetches; not served
-CHAntiEntropyImpl.RunAtMidnight@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Waits for the night, runs once; Drongo has nothing to compare
+CHAntiEntropyImpl.CompareObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (28 steps, order 1.00). Procedure 29 of program 16, an entry offered by another server; Drongo says yes and fetches it in its next round over that server (server/replicas.rs), while Allow Xerox Servers is on
+CHAntiEntropyImpl.RunAtMidnight@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Waits for the night, runs once; Drongo compares with Xerox's servers every minute and after each change (server/replicas.rs), and with other Drongos never needs to
 CHAntiEntropyImpl.RandomInRange@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Random number between two limits
 CHDBImpl.CharacterToNibble@sds12	sds12	differs	The four half bytes of a character joined by exclusive or, as in SDS 14. Folds a character to four bits for the key of its name; SQLite compares whole names
 CHDBImpl.BuildPropertyNameHash@sds12	sds12	differs	The same hash of a property's name as SDS 14. One of 24 bits for a property number; the properties table has the number itself as its key
@@ -1207,7 +1207,7 @@ CHIsMemberClosureImpl.NextFromNameTree@sds12	sds12	match	The next name of the fi
 CHIsMemberClosureImpl.Init@sds12	sds12	differs	The same caches of 63 and 64 lists and the same controls as SDS 14, which also logs their sizes. Sizes of the caches and their statistics for the log; Drongo has neither
 CHLogImpl.LogLotsOfStuff@sds12	sds12	glue	The same fifteen kinds of value written to the log as in SDS 14. Builds a log line, @ standing for the next value (number, name, string, address); format! does it for Server::log
 CHLogImpl.LogNameArray@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Logs a list of names with commas between
-CHMailer.WhoAreYou@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Asks a server at an address for its name, for program 16; not served
+CHMailer.WhoAreYou@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Asks a server at an address for its name, 26 of program 16; answered by xns/clearinghouse/replicas.rs while Allow Xerox Servers is on
 CHMailer.OutgoingMailer@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (11 steps, order 1.00). The process that mails updates, after getting credentials
 CHMailer.ProcessMailOut@sds12	sds12	differs	Mails a change to the domain's other servers and forgets it, in the same order as SDS 14. Posts one update as a message of its own type through the local mail system, tries again later when that fails
 CHMailer.PutDataToStream@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 0.86). Copies the stored update into the message
@@ -1229,7 +1229,7 @@ CHObjectHandler.Sync@sds12	sds12	glue	The same calls, tested numbers and constan
 CHObjectHandler.DoIt#5@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest compares the property numbers and time stamps the same way. The merge itself: lower number first, for the same number the newer stamp, groups member by member
 CHObjectHandler.EachMember@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Checks that the members are in order
 CHObjectHandler.EachProp@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (18 steps, order 1.00). Checks one property
-CHObjectHandler.DumpObject@sds12	sds12	differs	Writes the object to the other server by two processes with a pipe between, as SDS 14. Sends a stored object as blocks of words, procedure 24 of program 16; not served
+CHObjectHandler.DumpObject@sds12	sds12	differs	Writes the object to the other server by two processes with a pipe between, as SDS 14. Sends a stored object as blocks of words, procedure 24 of program 16; `blocks` in xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHObjectHandlerGroups.EachElement#2@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). One member, beginning a new organization or domain when it changes
 CHObjectHandlerGroups.EachDomain#3@sds12	sds12	glue	The same changes of domain and organization between two members as in SDS 14, its tests in another order. Copies a domain or goes into it
 CHObjectHandlerGroups.EachOrg#3@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 0.92). Copies an organization or goes into it
@@ -1241,15 +1241,15 @@ CHObjectHandlerGroups.DeliverMergedMembers@sds12	sds12	differs	SDS 14 also refus
 CHObjectHandlerGroups.Done@sds12	sds12	glue	Ends the merge and frees its streams as SDS 14. Lets both readers end
 CHProfileImpl.GetServiceName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (17 steps, order 1.00). Name of the Clearinghouse Service from its profile, else none: Drongo's Clearinghouse goes by the server's name
 CHReader.AuthenticateAndCheckAccessRights@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (51 steps, order 1.00). Caller on the list, then the caller's distinguished name: chs/mod.rs in_acl. An organization administrator keeps the right in a domain with its own list (administers), as the May 88 administration guide says; the code here drops it
-CHReader.DumpObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 0.96). Whole object for another Clearinghouse's copy (program 16), which Drongo does not serve
+CHReader.DumpObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 0.96). Whole object for another Clearinghouse's copy (24 of program 16), for the Clearinghouse and the domain's administrators; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHReader.GetDomainSize@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (28 steps, order 1.00). Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
 CHReader.LookupDistinguishedName@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (25 steps, order 1.00). First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
 CHReader.LookupGroupProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 0.93). An item where a group was asked is wrongType, an empty access list goes on to its default: chs/mod.rs retrieve_members and acl_or_default
 CHReader.EnumerateProperties@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 0.95). Properties of the first entry matched, alias followed: chs/mod.rs properties, xns/clearinghouse.rs procedure 15
 CHReader.EnumerateGeneric@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 0.95). Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
-CHReader.EnumerateObjects@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). All object names with zombies for a comparing Clearinghouse (program 16), not served
-CHReader.EnumerateChecksumAndGts@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Names with checksum and global timestamp for anti-entropy between copies, not served
-CHReader.GetChecksum@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (21 steps, order 0.93). Checksum and timestamp of one object for anti-entropy; Drongo stores neither
+CHReader.EnumerateObjects@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). All object names with zombies for a comparing Clearinghouse (25 of program 16), to any known user; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
+CHReader.EnumerateChecksumAndGts@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Names with checksum and global timestamp for anti-entropy between copies (43 of program 16), to any known user; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
+CHReader.GetChecksum@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (21 steps, order 0.93). Checksum and timestamp of one object for anti-entropy; Drongo stores a stamp for each property and member and works both out: `described` in chs/stored.rs
 CHReader.GotAHit@sds12	sds12	glue	Gives the entry found to the caller as SDS 14, which also logs an entry it cannot read and goes on. Hands GetChecksum the entry the query found
 CHServerDispatcher.RegisterControls@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 0.95). Three limits on calls at once: all, updates and long lists; Drongo has no such limits, a thread serves each connection
 CHServerDispatcher.CourierMUXer@sds12	sds12	match	Arguments, stream, dispatch, then results or error in the same order as in SDS 14, which also logs a call it does not know. Reads the arguments, opens the stream, calls Dispatch and sends results or error after the stream has ended; call with ReturnWithBulk

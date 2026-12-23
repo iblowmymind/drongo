@@ -8,6 +8,7 @@
 
 pub mod file_backups;
 pub mod peers;
+mod replicas;
 
 use crate::catalog::Service;
 use crate::chs::system::Member;
@@ -375,6 +376,7 @@ impl Server {
         }
         s.keep_schedules();
         s.keep_in_step();
+        s.keep_in_step_with_xerox();
         let me = Arc::downgrade(&s);
         s.adobe.set_locator(Box::new(move |host, directory| {
             let s = me.upgrade()?;
@@ -525,8 +527,20 @@ impl Server {
 
     /// An entry of the profile, or its default.
     pub fn profile(&self, section: &str, entry: &str) -> String {
+        if profile::is_system_wide(section, entry) {
+            return profile::NO_YES[usize::from(self.chs.admits_xerox())].to_string();
+        }
         let default = profile::find(section, entry).map_or("", |e| e.default);
         self.prefix.get_or(section, entry, default)
+    }
+
+    /// Set an entry of the profile to a value it may have; `reconfigure`
+    /// puts it to use.
+    pub fn set_profile(&self, e: &profile::Entry, value: &str) -> Result<(), String> {
+        if profile::is_system_wide(e.section, e.entry) {
+            return self.chs.admit_xerox(value == profile::NO_YES[1]).map_err(|e| crate::exec::chs::problem(&e));
+        }
+        self.prefix.set(e.section, e.entry, value).map_err(|e| e.to_string())
     }
 
     pub fn name(&self) -> String {

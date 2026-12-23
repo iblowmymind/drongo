@@ -87,6 +87,8 @@ Users, groups and access lists are known on all of them, and mail goes from serv
 
 A server that is already set up joins with `Join Network` in the Clearinghouse Service's commands or in the Manager. Server names must differ even between domains.
 
+Real Xerox Services servers can join too: set `Allow Xerox Servers` to `Yes` in the server's configuration (section `Clearinghouse Service`), then use `Add Domain` on the Xerox server. Anyone who knows the keys built into Xerox's servers can then pose as any user, so do it only on a network you trust. Users who are logged on have to log off and on again. It has been tried with Services 11.2.
+
 The NetHub has no password. To let other computers in, set `NetHub Address` to `0.0.0.0:3333` on the first server, on a network you trust.
 
 ### Running as a service

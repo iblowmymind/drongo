@@ -265,7 +265,7 @@ impl Prefix {
     /// The profile entries a new prefix starts with; existing ones stand.
     fn defaults(&self) -> Result<()> {
         let c = self.config.lock();
-        for e in profile::PROFILE {
+        for e in profile::PROFILE.iter().filter(|e| !profile::is_system_wide(e.section, e.entry)) {
             c.execute("INSERT OR IGNORE INTO profile (section, entry, value) VALUES (?1, ?2, ?3)", params![e.section, e.entry, e.default])?;
         }
         for s in Service::ALL {

@@ -615,27 +615,27 @@ CHAdminDataImpl.9	DistSvcConfig	glue	Says yes to each record found, so that it i
 CHAdminDataImpl.5	DistSvcConfig	differs	Changes the two flags only
 CHAdminDataImpl.0	DistSvcConfig	glue	Module start, takes the heap
 CHAdminDataImpl.7	DistSvcConfig	differs	Changes the name only; Drongo's server name is set by genesis and the Server Profile
-CHAntiEntropyImpl.21	DistSvcConfig	differs	Procedure 26 of program 16: checks the caller, compares, fetches; not served
+CHAntiEntropyImpl.21	DistSvcConfig	differs	Procedure 29 of program 16, an entry offered by another server; Drongo says yes and fetches it in its next round over that server (server/replicas.rs), while Allow Xerox Servers is on
 CHAntiEntropyImpl.2	DistSvcConfig	glue	Takes the kept conversation with another server, or makes one
 CHAntiEntropyImpl.17	DistSvcConfig	glue	Logs the server on for calls to others
 CHAntiEntropyImpl.1	DistSvcConfig	glue	Keeps or ends that conversation
 CHAntiEntropyImpl.3	DistSvcConfig	glue	This server's name
-CHAntiEntropyImpl.14	DistSvcConfig	differs	Compares one object with the checksum another server gave, fetches it when the other's is newer
+CHAntiEntropyImpl.14	DistSvcConfig	differs	Compares one object with the checksum another server gave, fetches it when the other's is newer; `compare` in server/replicas.rs fetches whatever differs and lets the stamps decide
 CHAntiEntropyImpl.6	DistSvcConfig	differs	Whether it is before six in the morning, the hour of the nightly run
-CHAntiEntropyImpl.18	DistSvcConfig	differs	Waits for the night, runs once; Drongo has nothing to compare
+CHAntiEntropyImpl.18	DistSvcConfig	differs	Waits for the night, runs once; Drongo compares with Xerox's servers every minute and after each change (server/replicas.rs), and with other Drongos never needs to
 CHAntiEntropyImpl.8	DistSvcConfig	differs	Address of another Clearinghouse from CHServers; Drongo keeps those of its system in a table of its own (chs/system.rs), read by server/peers.rs
-CHAntiEntropyImpl.5	DistSvcConfig	differs	Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
+CHAntiEntropyImpl.5	DistSvcConfig	differs	Fetches an object from another server and merges it; for Xerox's servers `take_up_stored` in chs/stored.rs does so property by property and member by member, between Drongos `take_up` in chs/system.rs takes changes, not objects
 CHAntiEntropyImpl.25	DistSvcConfig	glue	Writes one fetched block into the heap
-CHAntiEntropyImpl.32	DistSvcConfig	differs	Newer value wins when two copies are merged
-CHAntiEntropyImpl.33	DistSvcConfig	differs	Calls DumpObject (24 of program 16) of the other server
+CHAntiEntropyImpl.32	DistSvcConfig	differs	Newer value wins when two copies are merged; the same rule in chs/system.rs, `take_rows`
+CHAntiEntropyImpl.33	DistSvcConfig	differs	Calls DumpObject (24 of program 16) of the other server; `Replica::dump`, for Xerox's servers
 CHAntiEntropyImpl.9	DistSvcConfig	differs	Compares one domain with another server's copy and logs what it fetched
-CHAntiEntropyImpl.12	DistSvcConfig	differs	Lists both copies with checksums and compares name by name
+CHAntiEntropyImpl.12	DistSvcConfig	differs	Lists both copies with checksums and compares name by name; `compare` in server/replicas.rs, for Xerox's servers
 CHAntiEntropyImpl.36	DistSvcConfig	glue	Puts one name into the sorted list
 CHAntiEntropyImpl.37	DistSvcConfig	glue	Puts one name with checksum and stamp into the sorted list
-CHAntiEntropyImpl.24	DistSvcConfig	differs	One object that differs: fetch, send or both, by stamp
-CHAntiEntropyImpl.40	DistSvcConfig	differs	Checksum and stamp of the copy here
-CHAntiEntropyImpl.41	DistSvcConfig	differs	Calls CompareObject (26 of program 16) of the other server
-CHAntiEntropyImpl.42	DistSvcConfig	differs	Lists the other server's domain with checksums, or without when it is too old for that
+CHAntiEntropyImpl.24	DistSvcConfig	differs	One object that differs: fetch, send or both, by stamp; `compare` in server/replicas.rs fetches it, then offers what is here if it still differs
+CHAntiEntropyImpl.40	DistSvcConfig	differs	Checksum and stamp of the copy here; `Database::described` in chs/stored.rs
+CHAntiEntropyImpl.41	DistSvcConfig	differs	Calls CompareObject (29 of program 16) of the other server; `Replica::tell`
+CHAntiEntropyImpl.42	DistSvcConfig	differs	Lists the other server's domain with checksums (43), or without when it is too old for that; `Replica::described` asks with checksums only
 CHAntiEntropyImpl.43	DistSvcConfig	glue	Frees list and name of one domain
 CHAntiEntropyImpl.19	DistSvcConfig	differs	Compares all shared domains with the server at an address
 CHAntiEntropyImpl.10	DistSvcConfig	differs	Asks what the other serves, then compares each domain both have
@@ -821,7 +821,7 @@ CHMailer.21	DistSvcConfig	glue	Sets the read position in the message
 CHMailer.22	DistSvcConfig	glue	Gives the read position in the message
 CHMailer.23	DistSvcConfig	differs	Merges the mailed object with the one kept, the newer value wins
 CHMailer.24	DistSvcConfig	glue	Frees the names of one update
-CHMailer.5	DistSvcConfig	differs	Asks a server at an address for its name, for program 16; not served
+CHMailer.5	DistSvcConfig	differs	Asks a server at an address for its name, 26 of program 16; answered by xns/clearinghouse/replicas.rs while Allow Xerox Servers is on
 CHMailer.7	DistSvcConfig	differs	At a start queues the updates left unmailed
 CHMailer.11	DistSvcConfig	differs	Checks one such update, throws a damaged one away
 CHMailer.10	DistSvcConfig	glue	Lets the mailer run
@@ -876,7 +876,7 @@ CHObjectHandler.33	DistSvcConfig	differs	Checks a whole object for order, names 
 CHObjectHandler.46	DistSvcConfig	glue	Raises that the object is damaged
 CHObjectHandler.47	DistSvcConfig	glue	Checks that the members are in order
 CHObjectHandler.48	DistSvcConfig	glue	Checks one property
-CHObjectHandler.35	DistSvcConfig	differs	Sends a stored object as blocks of words, procedure 24 of program 16; not served
+CHObjectHandler.35	DistSvcConfig	differs	Sends a stored object as blocks of words, procedure 24 of program 16; `blocks` in xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHObjectHandler.0	DistSvcConfig	glue	Module start: heap and copy buffer
 CHObjectHandler.30	DistSvcConfig	glue	Hands out that heap
 CHObjectHandlerGroups.11	DistSvcConfig	glue	Layout of an organization, domain or member within a stored group; Drongo has a members table
@@ -951,13 +951,13 @@ CHReader.7	DistSvcConfig	match	One level's object problem becomes the domain's o
 CHReader.8	DistSvcConfig	match	Self control to administrators, property to domain, domain to organization, organization reading to everybody: chs/mod.rs acl_or_default, test an_empty_access_list_is_read_as_the_one_it_takes_after
 CHReader.18	DistSvcConfig	match	Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
 CHReader.28	DistSvcConfig	differs	Leaves the CHServers organization out of ListOrganizations; Drongo never makes that organization, so organizations has nothing to leave out
-CHReader.10	DistSvcConfig	differs	Whole object for another Clearinghouse's copy (program 16), which Drongo does not serve
-CHReader.11	DistSvcConfig	differs	Argument shuffle for DumpObject, part of the same replication calls that Drongo does not serve
-CHReader.13	DistSvcConfig	differs	All object names with zombies for a comparing Clearinghouse (program 16), not served
+CHReader.10	DistSvcConfig	differs	Whole object for another Clearinghouse's copy (24 of program 16), for the Clearinghouse and the domain's administrators; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
+CHReader.11	DistSvcConfig	differs	Argument shuffle for NewDumpObject (28); xns/clearinghouse/replicas.rs answers it as 24
+CHReader.13	DistSvcConfig	differs	All object names with zombies for a comparing Clearinghouse (25 of program 16), to any known user; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHReader.30	DistSvcConfig	differs	One name at a time for EnumerateObjects, zombies only when asked; Drongo has no zombies, rows go at once
-CHReader.16	DistSvcConfig	differs	Names with checksum and global timestamp for anti-entropy between copies, not served
+CHReader.16	DistSvcConfig	differs	Names with checksum and global timestamp for anti-entropy between copies (43 of program 16), to any known user; xns/clearinghouse/replicas.rs, while Allow Xerox Servers is on
 CHReader.32	DistSvcConfig	differs	Describes one name, checksum and time for EnumerateChecksumAndGts; no copies to compare in Drongo
-CHReader.9	DistSvcConfig	differs	Checksum and timestamp of one object for anti-entropy; Drongo stores neither
+CHReader.9	DistSvcConfig	differs	Checksum and timestamp of one object for anti-entropy; Drongo stores a stamp for each property and member and works both out: `described` in chs/stored.rs
 CHReader.34	DistSvcConfig	glue	Hands GetChecksum the entry the query found
 CHReader.12	DistSvcConfig	fixed	Program 127 procedure 42, unserved before: xns/clearinghouse.rs domain_size, test a_domain_tells_the_bytes_its_objects_take_as_one_long
 CHReader.33	DistSvcConfig	match	Describes the one long that GetDomainSize answers; domain_size writes [2, high, low]
@@ -965,21 +965,21 @@ CHReader.0	DistSvcConfig	glue	Module start: makes a heap and clears the genesis 
 CHServerDispatcher.4	DistSvcConfig	match	Turns a result code into Courier's error with the arguments it takes; error()
 CHServerDispatcher.12	DistSvcConfig	match	Procedure 0 gives this server's addresses at port 20; Directory::addresses
 CHServerDispatcher.17	DistSvcConfig	glue	Lets local clients call the dispatcher as a procedure
-CHServerDispatcher.5	DistSvcConfig	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 left out for want of replicas
-CHServerDispatcher.15	DistSvcConfig	differs	A timed run that carries out updates other servers mailed; no replicas
+CHServerDispatcher.5	DistSvcConfig	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 in xns/clearinghouse/replicas.rs
+CHServerDispatcher.15	DistSvcConfig	differs	A timed run that carries out updates other servers mailed; Drongo is mailed none, it compares (server/replicas.rs)
 CHServerDispatcher.20	DistSvcConfig	match	Program 2: procedures 0 to 23, else no such procedure; the last arm of serve
 CHServerDispatcher.3	DistSvcConfig	match	Reads the arguments, opens the stream, calls Dispatch and sends results or error after the stream has ended; call with ReturnWithBulk
 CHServerDispatcher.24	DistSvcConfig	match	Ends the caller's stream, reading a member source to its end first; Finish::outcome
 CHServerDispatcher.25	DistSvcConfig	match	Reads the members a client sends and hands them on sorted; read_names, then the members table's order
 CHServerDispatcher.26	DistSvcConfig	match	Writes each name with the parts the procedure streams; stream() over string() or name_bytes
-CHServerDispatcher.23	DistSvcConfig	differs	Writes a block of words of a dumped object; no replicas
+CHServerDispatcher.23	DistSvcConfig	differs	Writes a block of words of a dumped object; Drongo writes the whole stream at once
 CHServerDispatcher.21	DistSvcConfig	differs	Refuses a call as tooBusy when too many run; Drongo never says so
 CHServerDispatcher.22	DistSvcConfig	differs	Lets the next call in and notes a busy time; no such limits
 CHServerDispatcher.18	DistSvcConfig	match	Program 127: 30 to 42, else no such procedure; serve_acl, which has 42 since GetDomainSize was added
 CHServerDispatcher.11	DistSvcConfig	differs	Log line for a call refused as too busy; never refused here
 CHServerDispatcher.7	DistSvcConfig	differs	Log line naming the call that kept the server busy
 CHServerDispatcher.2	DistSvcConfig	differs	Writes who called which procedure on what to the Clearinghouse's log; Drongo's Courier trace shows the calls
-CHServerDispatcher.19	DistSvcConfig	differs	Program 16: 24 to 29 and 43; not exported in Drongo
+CHServerDispatcher.19	DistSvcConfig	differs	Program 16: 24 to 29 and 43; exported while Allow Xerox Servers is on, xns/clearinghouse/replicas.rs
 CHServerDispatcher.6	DistSvcConfig	differs	Log line when a replica starts reading a domain
 CHServerDispatcher.13	DistSvcConfig	differs	Log line when a replica has read a domain
 CHServerDispatcher.14	DistSvcConfig	differs	Log line for a result code nobody expects

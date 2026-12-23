@@ -18,6 +18,7 @@
 pub mod compare;
 pub mod crypto;
 pub mod search;
+pub mod stored;
 pub mod system;
 pub mod workstation;
 
@@ -1158,15 +1159,20 @@ impl Database {
     }
 
     /// Whether `who` administers the domain of `n` (as a domain or an
-    /// organization administrator).
+    /// organization administrator).  Another Clearinghouse, which calls by
+    /// the name they share, may do anything (Services 11.2 `CHReader.1`).
     pub fn administers(&self, who: &Name, org: &str, domain: &str) -> bool {
         self.genesis()
+            || who.same(&crate::xns::authentication::clearinghouse_well_known())
             || self.in_acl(&Scope::Domain(org.into(), domain.into()), AccessList::Administrators, who)
             || self.in_acl(&Scope::Organization(org.into()), AccessList::Administrators, who)
+            // Who serves an organization's domains is up to who administers
+            // it: both lists are of one entry, `Org:CHServers:CHServers`.
+            || system::is_glue(org) && self.in_acl(&Scope::Organization(domain.into()), AccessList::Administrators, who)
     }
 
     pub fn administers_organization(&self, who: &Name, org: &str) -> bool {
-        self.genesis() || self.in_acl(&Scope::Organization(org.into()), AccessList::Administrators, who)
+        self.genesis() || who.same(&crate::xns::authentication::clearinghouse_well_known()) || self.in_acl(&Scope::Organization(org.into()), AccessList::Administrators, who)
     }
 
     // --- Keys ---

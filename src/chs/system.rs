@@ -121,6 +121,9 @@ CREATE TABLE IF NOT EXISTS seen (
 );
 "
     );
+    // Xerox's servers count time in seconds, so a row is never changed twice
+    // in one: the second change would look like the first to them.
+    //
     // An `INSERT OR IGNORE` hands its rule to the triggers it fires, so a
     // stamp is deleted and inserted again, never replaced.
     let next = "UPDATE system SET serial = serial + 1, last = MAX(last + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));";
@@ -147,6 +150,7 @@ CREATE TABLE IF NOT EXISTS seen (
             s.push_str(&format!(
                 "CREATE TRIGGER IF NOT EXISTS {table}_{event} {when} {event} ON {table}{changed} BEGIN
     {next}
+    UPDATE system SET last = MAX(last, IFNULL((SELECT (time / 1000 + 1) * 1000 FROM stamps WHERE kind = '{code}' AND ({KEY}) = (SELECT {key} FROM system{from}{only})), 0));
     {first}
     DELETE FROM stamps WHERE kind = '{code}' AND ({KEY}) = (SELECT {key} FROM system{from}{only});
     INSERT INTO stamps SELECT '{code}', {key}, system.last, system.host, system.serial, {alive} FROM system{from}{only};
@@ -176,11 +180,11 @@ pub struct Member {
     pub clearinghouse: bool,
 }
 
-fn number(host: [u8; 6]) -> i64 {
+pub(super) fn number(host: [u8; 6]) -> i64 {
     host.iter().fold(0, |n, b| n << 8 | i64::from(*b))
 }
 
-fn processor(n: i64) -> [u8; 6] {
+pub(super) fn processor(n: i64) -> [u8; 6] {
     let [_, _, host @ ..] = n.to_be_bytes();
     host
 }
@@ -211,7 +215,7 @@ impl Changes {
 }
 
 /// A stamp's key: its row's kind and name.
-struct Key {
+pub(super) struct Key {
     kind: usize,
     parts: [String; 3],
     property: i64,
@@ -219,6 +223,12 @@ struct Key {
 }
 
 impl Key {
+    /// The key of a row of `kind` that is or belongs to `of`.
+    pub(super) fn of(kind: &str, of: &Name, property: u32, member: &Name) -> Key {
+        let parts = |n: &Name| [n.organization.clone(), n.domain.clone(), n.object.clone()];
+        Key { kind: KINDS.iter().position(|k| k.code == kind).unwrap_or(0), parts: parts(of), property: i64::from(property), member: parts(member) }
+    }
+
     fn read(row: &rusqlite::Row, at: usize) -> rusqlite::Result<Key> {
         let code: String = row.get(at)?;
         Ok(Key {
@@ -249,11 +259,11 @@ impl Key {
     }
 }
 
-fn hex(b: &[u8]) -> String {
+pub(super) fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-fn unhex(s: &str) -> Option<Vec<u8>> {
+pub(super) fn unhex(s: &str) -> Option<Vec<u8>> {
     if !s.len().is_multiple_of(2) {
         return None;
     }
@@ -263,7 +273,7 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
 impl Database {
     /// The row's value as another server is sent it: an alias's object, an
     /// item (none: a group), the keys themselves, a server's place.
-    fn value_sent(&self, c: &Connection, k: &Key) -> rusqlite::Result<Json> {
+    pub(super) fn value_sent(&self, c: &Connection, k: &Key) -> rusqlite::Result<Json> {
         Ok(match k.code() {
             "o" => {
                 let of: Option<(String, String, String)> = c.prepare_cached("SELECT t.organization, t.domain, t.name FROM objects o JOIN objects t ON t.id = o.alias_of WHERE o.organization = ?1 AND o.domain = ?2 AND o.name = ?3")?.query_row(params![k.parts[0], k.parts[1], k.parts[2]], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).optional()?;
@@ -320,6 +330,12 @@ impl Database {
             let alive = j.get(10).and_then(Json::as_bool).ok_or_else(bad)?;
             rows.push((key, time, host, alive, j.get(11).cloned().unwrap_or(Json::Null)));
         }
+        self.take_rows(rows, Some((server, changes.copy, changes.serial)))
+    }
+
+    /// Take up another server's rows (key, time, host, whether it is there,
+    /// value), and note how far that server has now been `heard`.
+    pub(super) fn take_rows(&self, mut rows: Vec<(Key, i64, i64, bool, Json)>, heard: Option<(&Name, i64, i64)>) -> Result<usize> {
         // What is there first, each after what it needs (an alias after
         // the objects); then what is gone, the other way around.
         rows.sort_by_key(|(k, _, _, alive, value)| match alive {
@@ -344,7 +360,9 @@ impl Database {
             t.prepare_cached(&format!("INSERT INTO stamps SELECT '{}', ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, serial, ?10 FROM system", k.code()))?.execute(params![k.parts[0], k.parts[1], k.parts[2], k.property, k.member[0], k.member[1], k.member[2], time, host, alive])?;
             changed += 1;
         }
-        t.execute("INSERT OR REPLACE INTO seen (server, copy, serial) VALUES (?1, ?2, ?3)", params![server.to_string(), changes.copy, changes.serial])?;
+        if let Some((server, copy, serial)) = heard {
+            t.execute("INSERT OR REPLACE INTO seen (server, copy, serial) VALUES (?1, ?2, ?3)", params![server.to_string(), copy, serial])?;
+        }
         t.commit()?;
         Ok(changed)
     }
@@ -541,18 +559,19 @@ impl Database {
 
     /// Say that `server` keeps a domain.
     pub fn add_keeper(&self, organization: &str, domain: &str, server: &Name) -> Result<()> {
-        self.enter(&Name::new(organization, GLUE, GLUE), &[])?;
-        let glue = glue_of(organization, domain);
-        self.enter(&glue, &[])?;
         let me = clearinghouse_name(server);
-        let r = match self.retrieve_members(&glue, super::property::MEMBERS) {
-            Ok(_) => self.add_member(&glue, super::property::MEMBERS, &me),
-            Err(_) => self.add_group(&glue, super::property::MEMBERS, &[me]),
-        };
-        match r {
-            Ok(_) | Err(Error::Update { problem: super::UpdateProblem::NoChange, .. }) => Ok(()),
-            Err(e) => Err(e),
+        for glue in [glue_of(GLUE, organization), glue_of(organization, domain)] {
+            self.enter(&glue, &[])?;
+            let r = match self.retrieve_members(&glue, super::property::MEMBERS) {
+                Ok(_) => self.add_member(&glue, super::property::MEMBERS, &me),
+                Err(_) => self.add_group(&glue, super::property::MEMBERS, std::slice::from_ref(&me)),
+            };
+            match r {
+                Ok(_) | Err(Error::Update { problem: super::UpdateProblem::NoChange, .. }) => {}
+                Err(e) => return Err(e),
+            }
         }
+        Ok(())
     }
 
     /// Take `server` off a domain's servers; the domain itself goes with

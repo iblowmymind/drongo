@@ -1123,6 +1123,15 @@ pub struct ProfileEntry {
     pub value: String,
     pub default: String,
     pub kind: Kind,
+    #[serde(default)]
+    pub risk: Option<Risk>,
+}
+
+/// The value of an entry that is asked about before it is set, and why.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Risk {
+    pub value: String,
+    pub why: String,
 }
 
 /// `system.version`.

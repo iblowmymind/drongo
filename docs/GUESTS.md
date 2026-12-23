@@ -81,6 +81,23 @@ its own (2026-12-23). How it works is in COVERAGE.md, Several servers.
 Not tried: other guests, and mail to a second mailbox while the first server is
 down (Drongo's own tests only).
 
+## A real Services 11.2 server beside a Drongo
+
+Seen on an emulated 8010 with the standard Services 11.2 floppies, on the
+NetHub, with `Allow Xerox Servers` on (2026-12-23):
+
+- It installs, takes the time and its network number from Drongo, and is
+  registered in Drongo's Clearinghouse. This works with the setting off too.
+- Its Clearinghouse Service registers beside Drongo's, and `Add Domain`
+  copies the organization and `PARC:Xerox` from Drongo.
+- From Drongo to it: a new user, a group with its member, a new password (the
+  user logs on at the real server with it), a deletion.
+- From it to Drongo: a new user, a deletion, a group's new member.
+- Stopped and started again, it is logged as down and up, and catches up.
+
+Run it with `--realtime` and Drongo's Clock Offset at -29y. `Install Service`
+is offered only after a start that is not the normal one (interrupt point 3).
+
 ## What the guests need
 
 - **Clock.** Authentication refuses credentials when the guest's clock and

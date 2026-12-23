@@ -28,12 +28,12 @@ pub enum Reach {
 pub struct Peers(Mutex<BTreeMap<String, Reach>>);
 
 impl Peers {
-    fn lock(&self) -> std::sync::MutexGuard<'_, BTreeMap<String, Reach>> {
+    pub(super) fn lock(&self) -> std::sync::MutexGuard<'_, BTreeMap<String, Reach>> {
         self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Take note of how a server is; whether that is news.
-    fn note(&self, name: &str, reach: Reach) -> bool {
+    pub(super) fn note(&self, name: &str, reach: Reach) -> bool {
         self.lock().insert(name.to_string(), reach) != Some(reach)
     }
 }
@@ -66,7 +66,17 @@ impl Server {
         };
         let mut servers = self.chs.servers();
         servers.retain(|m| domains.iter().any(|(o, d)| self.chs.keeps(o, d, &m.name)));
-        servers.into_iter().map(|m| (m.name.clone(), self.clearinghouse_of(&m))).collect()
+        let mut all: Vec<(Name, Reach)> = servers.into_iter().map(|m| (m.name.clone(), self.clearinghouse_of(&m))).collect();
+        if self.chs.admits_xerox() {
+            let asked = self.peers.lock();
+            for n in self.chs.xerox_servers() {
+                if domains.iter().any(|(o, d)| self.chs.keepers(o, d).is_some_and(|k| k.iter().any(|kept| kept.same(&n)))) {
+                    let reach = asked.get(&n.to_string()).copied().unwrap_or(Reach::Down);
+                    all.push((n, reach));
+                }
+            }
+        }
+        all
     }
 
     /// Ask each server of the system for its changes, for as long as this
@@ -147,7 +157,7 @@ fn follow(me: &Weak<Server>, name: &Name) {
     }
 }
 
-fn down(me: &Weak<Server>, known: &str, why: &Refused) {
+pub(super) fn down(me: &Weak<Server>, known: &str, why: &dyn std::fmt::Display) {
     let Some(s) = me.upgrade() else { return };
     if s.peers.note(known, Reach::Down) {
         s.log_failure("Clearinghouse Service", &format!("{known} is down: {why}"));
@@ -184,4 +194,4 @@ pub fn take_all(client: &Arc<crate::xns::client::Endpoint>, chs: &crate::chs::Da
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

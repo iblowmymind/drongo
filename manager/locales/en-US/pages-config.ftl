@@ -15,6 +15,9 @@ config-unsaved = { $count ->
 # Shown in Activity once done. $entry is the entry's name, $value its new value.
 config-set-done = Set { $entry } to { $value }
 config-revert = Revert
+# The title over the server's own words on what a value risks.
+config-risk = Set { $entry } to { $value }?
+config-risk-set = Set
 # Beside a value that isn't the default. $value is the default.
 config-default = Default
 config-was = was { $value }

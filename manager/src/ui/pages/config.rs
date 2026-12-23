@@ -41,6 +41,11 @@ fn written(kind: &Kind, value: &str) -> String {
     if *kind == Kind::Network { network_number::settled(value) } else { value.to_string() }
 }
 
+/// Why to ask before an entry is given this value, if there is a reason.
+fn risk<'a>(e: &'a ProfileEntry, value: &str) -> Option<&'a str> {
+    e.risk.as_ref().filter(|r| r.value.eq_ignore_ascii_case(value)).map(|r| r.why.as_str())
+}
+
 /// Whether an entry is on the page: the processor number is not, which the
 /// server makes and nobody running it needs to see or change.
 pub fn shown(e: &ProfileEntry) -> bool {
@@ -90,8 +95,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 st.edits.clear();
             } else if apply {
                 for ((section, entry), value) in std::mem::take(&mut st.edits) {
-                    let shown = entries.iter().find(|e| e.section == section && e.entry == entry).map_or_else(|| value.clone(), |e| written(&e.kind, &value));
-                    here.change(t!("config-set-done", entry = &entry, value = shown), "profile.set", json!({"section": section, "entry": entry, "value": value}));
+                    let known = entries.iter().find(|e| e.section == section && e.entry == entry);
+                    let shown = known.map_or_else(|| value.clone(), |e| written(&e.kind, &value));
+                    let done = t!("config-set-done", entry = &entry, value = &shown);
+                    let set = json!({"section": section, "entry": entry, "value": value});
+                    match known.and_then(|e| risk(e, &value)) {
+                        Some(why) => here.confirm(&t!("config-risk", entry = &entry, value = shown), why.to_string(), &t!("config-risk-set"), true, done, vec![("profile.set", set)]),
+                        None => here.change(done, "profile.set", set),
+                    }
                 }
                 st.profile.expire();
             }
@@ -179,7 +190,7 @@ mod tests {
     use super::*;
 
     fn an(section: &str, entry: &str, kind: Kind) -> ProfileEntry {
-        ProfileEntry { section: section.into(), entry: entry.into(), value: "1".into(), default: String::new(), kind }
+        ProfileEntry { section: section.into(), entry: entry.into(), value: "1".into(), default: String::new(), kind, risk: None }
     }
 
     #[test]
@@ -188,6 +199,14 @@ mod tests {
         let [left, right] = columns(&entries);
         let names: Vec<&str> = left.iter().chain(&right).flat_map(|(_, l)| l.iter().map(|e| e.entry.as_str())).collect();
         assert_eq!(names, ["Network Number"]);
+    }
+
+    #[test]
+    fn only_the_risky_value_of_an_entry_is_asked_about() {
+        let mut e = an("Clearinghouse Service", "Allow Xerox Servers", Kind::Choice { choices: vec!["No".into(), "Yes".into()] });
+        assert_eq!(risk(&e, "Yes"), None);
+        e.risk = Some(crate::model::Risk { value: "Yes".into(), why: "Because.".into() });
+        assert_eq!((risk(&e, "Yes"), risk(&e, "No")), (Some("Because."), None));
     }
 
     #[test]

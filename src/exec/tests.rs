@@ -218,24 +218,36 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
 #[test]
 fn change_profile_walks_sections_and_entries_and_checks_values() {
     let srv = server("profile");
-    let sections = "        Section to be changed\n        1    Network\n        2    Pup Service\n        3    Server\n        4    Time Service\n        Enter choice number: ";
-    let out = session(&srv, "change profile\r3\r2\rOur server\r5\r99\r3\r\r\r", false);
+    let sections = "        Section to be changed\n        1    Clearinghouse Service\n        2    Network\n        3    Pup Service\n        4    Server\n        5    Time Service\n        Enter choice number: ";
+    let out = session(&srv, "change profile\r4\r2\rOur server\r5\r99\r3\r\r\r", false);
     assert!(out.contains(sections), "{out}");
     assert!(out.contains("Server Description:  Our server\n"), "{out}");
     assert!(out.contains("Number of Remote Execs:  99\nInvalid number.\nNumber of Remote Execs:  3\n"), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "Our server");
     assert_eq!(srv.profile("Server", "Number of Remote Execs"), "3");
-    let out = session(&srv, "show profile\r3\r\r", false);
+    let out = session(&srv, "show profile\r4\r\r", false);
     assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 3\n") && out.contains("Network Number: 0-001\n"), "{out}");
     assert!(out.contains("\nActive Service: Clearinghouse Service\n") && out.contains("Pup Service\nNumber of Remote Execs: "), "{out}");
     // UserProfileNSExecEditorImpl entry 19: the value is offered; rubbed
     // out, the entry has none.
-    let out = session(&srv, "change profile\r3\r2\r\r2\r\x18\r\r\r", false);
+    let out = session(&srv, "change profile\r4\r2\r\r2\r\x18\r\r\r", false);
     assert!(out.contains("Server Description:  Our server\n") && !out.contains("No changes made."), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "");
-    assert!(!session(&srv, "show profile\r3\r\r", false).contains("Server Description"), "an entry without a value is not shown");
-    let out = session(&srv, "change profile\r3\r9\rlocalhost:4335\r\r\r", false);
+    assert!(!session(&srv, "show profile\r4\r\r", false).contains("Server Description"), "an entry without a value is not shown");
+    let out = session(&srv, "change profile\r4\r9\rlocalhost:4335\r\r\r", false);
     assert!(out.contains("The new Management Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
+}
+
+#[test]
+fn letting_xeroxs_servers_join_says_what_it_risks_and_asks_first() {
+    let srv = server("admit");
+    let allowed = || srv.profile("Clearinghouse Service", "Allow Xerox Servers");
+    assert_eq!(allowed(), "No");
+    let out = session(&srv, "change profile\r1\r1\r2\rn\r\r\r", false);
+    assert!(out.contains("Anyone who knows the keys built into Xerox's servers can then pose as any user on this network."), "{out}");
+    assert_eq!(allowed(), "No");
+    session(&srv, "change profile\r1\r1\r2\ry\r\r\r", false);
+    assert_eq!(allowed(), "Yes");
 }
 
 /// Rule: every question is put as Services 11.2 TextInputImpl puts it:
@@ -246,9 +258,9 @@ fn change_profile_walks_sections_and_entries_and_checks_values() {
 #[test]
 fn questions_and_choices_are_laid_out_as_textinput_puts_them_and_question_mark_asks_again() {
     let srv = server("textinput");
-    let list = "        Section to be changed\n        1    Network\n        2    Pup Service\n        3    Server\n        4    Time Service\n";
+    let list = "        Section to be changed\n        1    Clearinghouse Service\n        2    Network\n        3    Pup Service\n        4    Server\n        5    Time Service\n";
     let out = session(&srv, "change profile\r9\r?\x03", false);
-    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 4\n        Enter choice number: ?\n{list}        Enter choice number: ");
+    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 5\n        Enter choice number: ?\n{list}        Enter choice number: ");
     assert!(out.contains(&want), "{out}");
     let out = session(&srv, "logon\rTo?m\r\x03", false);
     assert!(out.contains("User name:  To?\nUser name:  m\n"), "a question mark ends the line and asks again: {out:?}");

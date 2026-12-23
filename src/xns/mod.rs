@@ -638,6 +638,9 @@ impl Programs {
                 e(authentication::PROGRAM, authentication::VERSIONS, "Authentication"),
             ]);
         }
+        if self.admits_xerox() {
+            v.push(e(clearinghouse::replicas::PROGRAM, (clearinghouse::replicas::VERSION, clearinghouse::replicas::VERSION), "ClearinghouseServer"));
+        }
         if self.filing.is_some() {
             v.push(e(filing::PROGRAM, filing::VERSIONS, "Filing"));
             v.push(e(filing::SUBSET_PROGRAM, filing::SUBSET_VERSIONS, "FilingSubset"));
@@ -692,6 +695,11 @@ impl Programs {
         self.dir.db.is_asked(&self.dir.server)
     }
 
+    /// Whether Xerox's own Clearinghouses may ask this server for entries.
+    fn admits_xerox(&self) -> bool {
+        self.is_asked() && self.dir.db.admits_xerox()
+    }
+
     /// What this server says it is to the machine at `from`
     /// (`Workaround::AdvertiseAsSalient`).
     fn as_server(&self, from: Option<Addr>) -> clearinghouse::AsServer {
@@ -704,6 +712,7 @@ impl Programs {
     fn answer(&self, call: &Call, from: Option<Addr>, to: [u8; 6]) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM | clearinghouse::ACL_PROGRAM | authentication::PROGRAM, _) if !self.is_asked() => Outcome::Reject(Reject::NoSuchProgram),
+            (clearinghouse::replicas::PROGRAM, _) if self.admits_xerox() => clearinghouse::replicas::call(&self.dir, call.version, call.procedure, &call.args),
             (peers::PROGRAM, _) => peers::call(&self.dir, call.version, call.procedure, &call.args),
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, self.as_server(from), call.version, call.procedure, &call.args),
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
