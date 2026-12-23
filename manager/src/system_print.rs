@@ -42,6 +42,10 @@ function run(argv) {
     op.runOperation;
 }"#;
 
+/// Windows' process creation flag for a console program without a window.
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 /// The commands that print `path`, best first; `dialog` asks for the
 /// system's print dialog.
 pub fn commands(path: &Path, dialog: bool) -> Vec<Command> {
@@ -64,6 +68,9 @@ pub fn commands(path: &Path, dialog: bool) -> Vec<Command> {
         let verb = if dialog { "Open" } else { "Print" };
         let mut c = Command::new("powershell");
         c.args(["-NoProfile", "-NonInteractive", "-Command", &format!("Start-Process -FilePath $env:DRONGO_PRINT_FILE -Verb {verb}")]).env("DRONGO_PRINT_FILE", path);
+        // The manager has no console to share, so PowerShell would open one.
+        #[cfg(windows)]
+        std::os::windows::process::CommandExt::creation_flags(&mut c, CREATE_NO_WINDOW);
         out.push(c);
     } else if dialog {
         let mut c = Command::new("xdg-open");
