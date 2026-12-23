@@ -11,11 +11,20 @@
 //! home File Service, and puts them on both access lists.  It makes no
 //! volume, printer or anything else, and starts no service: as on a new
 //! Services server, an administrator sets each up.
+//!
+//! Only the first server of a network goes through genesis.  Another one
+//! joins it ([`join`]): an administrator's name and password there let it
+//! in, and the domains, users and services known there are known to it.
 
+use crate::chs::system::Member;
 use crate::chs::{self, Name, Scope};
 use crate::exec::{self, term::Term, Echo, Stop};
-use crate::prefix::profile::{self, SERVER};
+use crate::prefix::profile::{self, NETWORK, SERVER};
 use crate::prefix::Prefix;
+use crate::xns::client::Endpoint;
+use crate::xns::idp::{Addr, Here};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 /// Reserved: no network (0) and every network (all ones).
 const MAX_NETWORK: u64 = 0xffff_fffe;
@@ -100,6 +109,18 @@ fn qualify(field: &'static str, s: &str, domain: &Name) -> Result<Name, Problem>
     Ok(n)
 }
 
+/// Check a server's name and description; the name and its domain come
+/// back.
+fn check_server(name: &str, description: &str) -> Result<(Name, Name), Problem> {
+    let server = profile::check(profile::Kind::Name, name).map_err(|e| problem("server", e))?;
+    let server = qualify("server", &server, &Name::default())?;
+    if description.len() > 100 {
+        return Err(problem("description", "A description is at most 100 characters."));
+    }
+    let here = Name::new("", &server.domain, &server.organization);
+    Ok((server, here))
+}
+
 /// Check what genesis is told; the names come back fully qualified
 /// (server, administrator, File Service).
 fn check(g: &Genesis) -> Result<(Name, Name, Name), Problem> {
@@ -109,12 +130,7 @@ fn check(g: &Genesis) -> Result<(Name, Name, Name), Problem> {
     // In the order SDS 14 GVDS GenesisUtilImpl.Apply checks them: the
     // server's name and description, the administrator's name, password
     // (6 to 40 characters) and description, then the home File Service.
-    let server = profile::check(profile::Kind::Name, &g.server).map_err(|e| problem("server", e))?;
-    let server = qualify("server", &server, &Name::default())?;
-    if g.description.len() > 100 {
-        return Err(problem("description", "A description is at most 100 characters."));
-    }
-    let here = Name::new("", &server.domain, &server.organization);
+    let (server, here) = check_server(&g.server, &g.description)?;
     let admin = qualify("admin.name", &g.admin.name, &here)?;
     if g.admin.password.is_empty() {
         return Err(problem("admin.password", "Please enter a password."));
@@ -133,9 +149,9 @@ fn check(g: &Genesis) -> Result<(Name, Name, Name), Problem> {
 }
 
 /// A processor number of Xerox's own block (00-00-AA), random.
-fn pick_processor() -> String {
+fn random_processor() -> [u8; 6] {
     let r = crate::prefix::secret::random::<3>().unwrap_or([0, 0, 0x86]);
-    profile::format_processor([0, 0, 0xAA, r[0], r[1], r[2]])
+    [0, 0, 0xAA, r[0], r[1], r[2]]
 }
 
 /// Set up the prefix.  Genesis runs once: a prefix it has named is
@@ -162,7 +178,7 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
     set("Network Number", &g.network.to_string())?;
     // The processor number only has to be unique on the network: Drongo
     // picks one rather than asking.
-    set("Processor Number", &pick_processor())?;
+    set("Processor Number", &profile::format_processor(random_processor()))?;
     set("Server Description", g.description.trim())?;
     // The name goes last: it is what marks genesis done.
     set("Server Name", &server.to_string())?;
@@ -170,9 +186,115 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
     Ok(())
 }
 
+/// What a server that joins a network is told.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Join {
+    /// The NetHub the network's servers are on, `host:port`.
+    pub hub: String,
+    /// `object:domain:organization`; the domain and the organization may
+    /// be new.
+    pub server: String,
+    pub description: String,
+    /// An administrator of the server's domain, or of the network when the
+    /// domain is new, and the password.
+    pub admin: String,
+    pub password: String,
+}
+
+/// This machine on a NetHub before it is a server: it can ask, and answers
+/// nothing.
+struct Visitor {
+    client: Arc<Endpoint>,
+    stop: Arc<AtomicBool>,
+}
+
+impl Visitor {
+    fn enter(hub: &str, here: Here) -> std::io::Result<Visitor> {
+        // Said at once, where a joined port would go on trying.
+        drop(std::net::TcpStream::connect(hub)?);
+        let client = Endpoint::new();
+        let services = crate::services::Services { pup_time: false, xns_time: false, client: Some(client.clone()), here, ..crate::services::Services::from_options(&Default::default()) };
+        let stop = Arc::new(AtomicBool::new(false));
+        crate::net::run_services(crate::LocalLink::shared(services, 0), crate::net::hub::join(hub)?, stop.clone());
+        Ok(Visitor { client, stop })
+    }
+}
+
+impl Drop for Visitor {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
+}
+
+/// A network found on a NetHub: its number, and the servers that answer
+/// for its Clearinghouse.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Found {
+    pub network: u32,
+    pub servers: Vec<Addr>,
+}
+
+/// Look for the network of the servers on a NetHub.
+pub fn find(hub: &str) -> Result<Found, Problem> {
+    let hub = profile::check(profile::Kind::Address, hub).map_err(|e| problem("hub", e))?;
+    if hub.is_empty() {
+        return Err(problem("hub", "Please enter the NetHub's address."));
+    }
+    let v = Visitor::enter(&hub, Here { net: [0; 4], host: random_processor() }).map_err(|e| problem("hub", format!("No NetHub at {hub}: {e}.")))?;
+    // The hub takes a moment to know a new station.
+    let servers = (0..3).map(|_| crate::xns::client::clearinghouse::find_clearinghouses(&v.client)).find(|s| !s.is_empty()).unwrap_or_default();
+    match servers.first() {
+        Some(a) => Ok(Found { network: u32::from_be_bytes(a.net), servers }),
+        None => Err(problem("hub", format!("No Clearinghouse answered on the NetHub at {hub}."))),
+    }
+}
+
+/// Set up the prefix as one more server of the network on a NetHub, found
+/// with [`find`].  Its domain is made if it is new, and this server then
+/// keeps it.
+pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
+    if done(p) {
+        return Err(problem("server", "Genesis has already been done on this prefix."));
+    }
+    let (server, _) = check_server(&g.server, &g.description)?;
+    let admin = qualify("admin.name", &g.admin, &Name::new("", &server.domain, &server.organization))?;
+    let failed = |e: &dyn std::fmt::Display| problem("server", e.to_string());
+    let ch = |e: chs::Error| problem("server", crate::exec::chs::problem(&e));
+    // One that asked before and did not get to the end is the same server.
+    let default = profile::find(SERVER, "Processor Number").map_or("", |e| e.default);
+    let kept = p.get(SERVER, "Processor Number").filter(|n| n != default).and_then(|n| profile::parse_processor(&n));
+    let host = kept.unwrap_or_else(random_processor);
+    let set = |section: &str, entry: &str, value: &str| p.set(section, entry, value).map_err(|e| failed(&e));
+    set(SERVER, "Processor Number", &profile::format_processor(host))?;
+    let me = Member { name: server.clone(), network: network.network, processor: host, clearinghouse: false };
+    let v = Visitor::enter(&g.hub, Here { net: network.network.to_be_bytes(), host }).map_err(|e| problem("hub", format!("No NetHub at {}: {e}.", g.hub)))?;
+    let (other, secret) = crate::xns::peers::join(&v.client, &network.servers, &me, &[], crate::xns::peers::Admin { name: &admin, password: &g.password }).map_err(|e| problem("admin.name", e.to_string()))?;
+    let db = chs::Database::open(&p.path("chs/config.db"), p.sealer.clone(), Name::new("", &server.domain, &server.organization)).map_err(|e| failed(&e))?;
+    db.stamp_with(host).and_then(|()| db.enter_system(secret)).map_err(ch)?;
+    crate::server::peers::take_all(&v.client, &db, &me, &other).map_err(|e| failed(&e))?;
+    let admin = db.distinguished(&admin).unwrap_or(admin);
+    let new_organization = !db.organization_exists(&server.organization);
+    if !db.domain_exists(&server.organization, &server.domain) {
+        db.create_organization(&server.organization).map_err(ch)?;
+        db.create_domain(&server.organization, &server.domain).map_err(ch)?;
+        db.set_acl(&Scope::Domain(server.organization.clone(), server.domain.clone()), chs::AccessList::Administrators, &admin, true).map_err(ch)?;
+        if new_organization {
+            db.set_acl(&Scope::Organization(server.organization.clone()), chs::AccessList::Administrators, &admin, true).map_err(ch)?;
+        }
+        db.add_keeper(&server.organization, &server.domain, &server).map_err(ch)?;
+    }
+    set(NETWORK, "Attachment", "Join NetHub")?;
+    set(NETWORK, "NetHub Address", &g.hub)?;
+    set(SERVER, "Network Number", &network.network.to_string())?;
+    set(SERVER, "Server Description", g.description.trim())?;
+    set(SERVER, "Server Name", &server.to_string())?;
+    p.log("Genesis", &format!("{server} joined the network of {}, let in by {admin}", other.name));
+    Ok(())
+}
+
 /// Genesis at a terminal, as a new server's first boot asks: the
 /// network number, the server's name and description, then the first
-/// administrator.  Ctrl-C starts a question over; the user going away
+/// administrator.  A server that is not the network's first joins it.  Ctrl-C starts a question over; the user going away
 /// (or genesis done elsewhere) ends it with Err.
 pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
     let ask = |term: &mut dyn Term, prompt: &str, echo: Echo| -> Result<String, Stop> {
@@ -192,6 +314,11 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
             }
         }
     };
+    // A real server hears its network's number, or that there is none, from
+    // the Ethernet; a new Drongo is on no network yet.
+    if !yes(term, "Is this the first server on the network? (Y/N)")? {
+        return join_dialog(p, term, &ask, &yes);
+    }
     term.put("Network number not available.\nPlease enter network number\n")?;
     let network = loop {
         match parse_network(&ask(term, "    Network number", Echo::Plain)?) {
@@ -200,17 +327,7 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
         }
     };
     term.put(&format!("Server is attached to network number {}.\n", exec::format::number(u64::from(network))))?;
-    let (server, description) = loop {
-        term.put("Server name not found or invalid.\nPlease enter fully qualified server name. Caution: the domain and organization\nspecified will establish the system administrator access control for this server.\n")?;
-        let server = ask(term, "    Server Name", Echo::Plain)?;
-        if profile::check(profile::Kind::Name, &server).is_err() {
-            continue;
-        }
-        let description = ask(term, "    Server Description", Echo::Plain)?;
-        if yes(term, "Confirm (Y/N)")? {
-            break (server, description);
-        }
-    };
+    let (server, description) = ask_server(term, &ask, &yes)?;
     let here = Name::parse(&server, &Name::default());
     term.put(&format!("Server has entered Genesis mode\nPlease enter the first administrator of {}:{}.\n", here.domain, here.organization))?;
     loop {
@@ -254,6 +371,56 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
                 return Ok(());
             }
             Err(e) => term.put(&format!("{}\n", e.reason))?,
+        }
+    }
+}
+
+type Ask<'a> = &'a dyn Fn(&mut dyn Term, &str, Echo) -> Result<String, Stop>;
+type Yes<'a> = &'a dyn Fn(&mut dyn Term, &str) -> Result<bool, Stop>;
+
+/// The server's name and description.
+fn ask_server(term: &mut dyn Term, ask: Ask, yes: Yes) -> Result<(String, String), Stop> {
+    loop {
+        term.put("Server name not found or invalid.\nPlease enter fully qualified server name. Caution: the domain and organization\nspecified will establish the system administrator access control for this server.\n")?;
+        let server = ask(term, "    Server Name", Echo::Plain)?;
+        if profile::check(profile::Kind::Name, &server).is_err() {
+            continue;
+        }
+        let description = ask(term, "    Server Description", Echo::Plain)?;
+        if yes(term, "Confirm (Y/N)")? {
+            return Ok((server, description));
+        }
+    }
+}
+
+/// The questions to a server that joins a network.
+fn join_dialog(p: &Prefix, term: &mut dyn Term, ask: Ask, yes: Yes) -> Result<(), Stop> {
+    let (hub, network) = loop {
+        let hub = ask(term, "    NetHub Address", Echo::Plain)?;
+        match find(&hub) {
+            Ok(n) => break (hub.trim().to_string(), n),
+            Err(e) => term.put(&format!("{}\n", e.reason))?,
+        }
+    };
+    term.put(&format!("Server is attached to network number {}.\n", exec::format::number(u64::from(network.network))))?;
+    loop {
+        let (server, description) = ask_server(term, ask, yes)?;
+        let here = Name::parse(&server, &Name::default());
+        term.put(&format!("{here} is not registered in the Clearinghouse.\nPlease log on as an administrator of {}:{} or, if it is new, of the network.\n", here.domain, here.organization))?;
+        let admin = ask(term, "User", Echo::Plain)?;
+        let password = ask(term, "Password", Echo::Hidden)?;
+        match join(p, &Join { hub: hub.clone(), server, description, admin, password }, &network) {
+            Ok(()) => {
+                let n = p.get(SERVER, "Server Name").unwrap_or_default();
+                term.put(&format!("Done.  {n} is set up.\n"))?;
+                return Ok(());
+            }
+            Err(e) => {
+                term.put(&format!("{}\n", e.reason))?;
+                if done(p) {
+                    return Ok(());
+                }
+            }
         }
     }
 }
@@ -351,10 +518,10 @@ mod tests {
     #[test]
     fn genesis_at_a_terminal_asks_as_a_new_server_does_and_hides_the_password() {
         let p = Prefix::open(&temp("dialog")).unwrap();
-        let keys = "1-34\rFoxdale:OurDomain:OurOrg\rFS-Foxdale\ry\rMatthew\rBennett\rsecret\rsecret\rAdministrator\rFoxdale FS\ry\r";
+        let keys = "y\r1-34\rFoxdale:OurDomain:OurOrg\rFS-Foxdale\ry\rMatthew\rBennett\rsecret\rsecret\rAdministrator\rFoxdale FS\ry\r";
         let mut t = exec::term::Script::typing(keys);
         dialog(&p, &mut t).unwrap();
-        assert!(t.out.starts_with("Network number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 0-134.\n"), "{}", t.out);
+        assert!(t.out.starts_with("Is this the first server on the network? (Y/N):  y\nNetwork number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 0-134.\n"), "{}", t.out);
         assert!(t.out.contains("Password:  ******\nPassword again:  ******\n"), "{}", t.out);
         assert!(!t.out.contains("secret"), "{}", t.out);
         assert!(done(&p));
@@ -364,7 +531,7 @@ mod tests {
     #[test]
     fn a_question_mark_at_the_home_file_service_says_what_to_type_and_an_empty_answer_asks_again() {
         let p = Prefix::open(&temp("homefs")).unwrap();
-        let keys = "1050\rServices:Home:Chaos\rservices server\ry\rBlue\r\rsecret\rsecret\rblue\r?\rServices\ry\r";
+        let keys = "y\r1050\rServices:Home:Chaos\rservices server\ry\rBlue\r\rsecret\rsecret\rblue\r?\rServices\ry\r";
         let mut t = exec::term::Script::typing(keys);
         let r = dialog(&p, &mut t);
         assert!(r.is_ok(), "{}", t.out);

@@ -1,5 +1,4 @@
-use super::super::term::Script;
-use super::super::Session;
+use super::super::tests::run as session;
 use crate::prefix::Prefix;
 use crate::server::Server;
 use std::sync::Arc;
@@ -11,23 +10,6 @@ fn server(tag: &str) -> Arc<Server> {
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     Server::start(p).unwrap()
-}
-
-fn session(srv: &Arc<Server>, keys: &str) -> String {
-    let mut t = Script::typing(keys);
-    {
-        let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
-        s.run();
-    }
-    let mut out = String::new();
-    for c in t.out.chars() {
-        if c == '\x08' {
-            out.pop();
-        } else {
-            out.push(c);
-        }
-    }
-    out
 }
 
 /// Genesis: the first user, made a domain administrator, ends Genesis.
@@ -515,5 +497,5 @@ fn another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_nu
 fn the_status_lists_the_domains_served_eight_blanks_in() {
     let srv = server("status");
     let out = session(&srv, &format!("{GENESIS}show status\r"));
-    assert!(out.contains("\nDomains served:\n        CHServers:CHServers\n        Drongo:Xerox\nCHS>"), "{out}");
+    assert!(out.contains("\nDomains served:\n        Drongo:Xerox\nCHS>"), "{out}");
 }

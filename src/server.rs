@@ -7,8 +7,10 @@
 //! the services read, puts a fresh set of services on the network.
 
 pub mod file_backups;
+pub mod peers;
 
 use crate::catalog::Service;
+use crate::chs::system::Member;
 use crate::chs::{Database, Name};
 use crate::exec::User;
 use crate::net::{self, hub::Hub, Port};
@@ -204,6 +206,8 @@ pub struct Server {
     file_backups: file_backups::Backups,
     /// Database Maintenance.
     pub maintenance: crate::maintenance::Maintenance,
+    /// The other servers of the Clearinghouse system.
+    peers: peers::Peers,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -330,6 +334,7 @@ impl Server {
             salient: Default::default(),
             file_backups: file_backups::Backups::default(),
             maintenance: Default::default(),
+            peers: peers::Peers::default(),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
@@ -369,6 +374,7 @@ impl Server {
             s.put_on_network(&mut st);
         }
         s.keep_schedules();
+        s.keep_in_step();
         let me = Arc::downgrade(&s);
         s.adobe.set_locator(Box::new(move |host, directory| {
             let s = me.upgrade()?;
@@ -527,6 +533,10 @@ impl Server {
         self.profile(SERVER, "Server Name")
     }
 
+    pub fn full_name(&self) -> Name {
+        Name::parse(&self.name(), &Name::default())
+    }
+
     /// The server's domain and organization, from its name.
     pub fn domain(&self) -> (String, String) {
         let n = self.name();
@@ -653,8 +663,9 @@ impl Server {
         let r = (|| -> Result<(), crate::prefix::Error> {
             match s {
                 Service::Clearinghouse if domains => {
-                    for (org, domain) in self.chs.all_domains().unwrap_or_default() {
-                        let _ = self.chs.delete_domain(&org, &domain);
+                    let here = self.full_name();
+                    for (org, domain) in self.chs.domains_served(&here).unwrap_or_default() {
+                        let _ = self.chs.stop_keeping(&org, &domain, &here);
                     }
                 }
                 Service::Print => {
@@ -1098,6 +1109,7 @@ impl Server {
         }
         self.spool.set_clock_offset(self.clock_offset());
         self.mail.set_clock_offset(self.clock_offset());
+        self.place(st.run.get(&Service::Clearinghouse) == Some(&Run::Started));
         let services = self.services(&st.run);
         if !services.any() {
             return;
@@ -1111,6 +1123,15 @@ impl Server {
                 st.attached = Some(Attached { stop, thread: Some(thread) });
             }
             Err(e) => self.log_failure("Network", &format!("services not on the network: {e}")),
+        }
+    }
+
+    /// Say in the Clearinghouse where this server is and whether it is to
+    /// be asked, and stamp its changes with its processor number.
+    fn place(&self, clearinghouse: bool) {
+        let me = Member { name: self.full_name(), network: self.network_number(), processor: self.processor(), clearinghouse };
+        if let Err(e) = self.chs.stamp_with(me.processor).and_then(|()| self.chs.set_server(&me)) {
+            self.log_failure("Clearinghouse Service", &crate::exec::chs::problem(&e));
         }
     }
 

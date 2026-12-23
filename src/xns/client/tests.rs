@@ -85,6 +85,7 @@ fn a_connection_opening_to_a_network_out_of_reach_ends_when_a_router_says_so() {
     }
     assert_eq!(end_by(error::NO_SOCKET, false), Some(Error::Lost));
     assert_eq!(end_by(error::PROTOCOL_VIOLATION, true), None);
+    assert_eq!(end_by(error::PROTOCOL_VIOLATION, false), Some(Error::Lost));
 }
 
 #[test]

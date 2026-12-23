@@ -204,13 +204,29 @@ fn now(dir: &Directory) -> i64 {
 
 /// Check credentials: who is calling, or why not.
 pub fn check(dir: &Directory, c: &Credentials) -> Result<Agent, Problem> {
-    check_for(dir, c, &dir.server, Freshness::Around(VERIFIER_WINDOW))
+    check_among(dir, c, &[dir.server.clone(), well_known(), clearinghouse_well_known(), mail_well_known()], Freshness::Around(VERIFIER_WINDOW))
 }
 
 /// Check credentials meant for `recipient` (strong ones are sealed with
 /// its key): a volume is a file service of its own.
 pub fn check_for(dir: &Directory, c: &Credentials, recipient: &Name, fresh: Freshness) -> Result<Agent, Problem> {
-    let r = check_credentials(dir, c, recipient, fresh);
+    check_among(dir, c, std::slice::from_ref(recipient), fresh)
+}
+
+/// Check credentials meant for any of `recipients`: strong ones are for
+/// the first whose key opens them.
+fn check_among(dir: &Directory, c: &Credentials, recipients: &[Name], fresh: Freshness) -> Result<Agent, Problem> {
+    let mut recipient = &recipients[0];
+    let mut r = check_credentials(dir, c, recipient, fresh);
+    for other in &recipients[1..] {
+        if !matches!((c, &r), (Credentials::Strong { .. }, Err(Problem::CredentialsInvalid))) {
+            break;
+        }
+        match check_credentials(dir, c, other, fresh) {
+            Err(Problem::CredentialsInvalid) => {}
+            found => (recipient, r) = (other, found),
+        }
+    }
     let counter = if r.is_ok() { &dir.counters.credentials_accepted } else { &dir.counters.credentials_refused };
     counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     if let Err(p) = r {
@@ -344,8 +360,7 @@ fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce
         dir.counters.refusals.tell(&format!("Strong credentials for {i} to use at {r} were refused: {i} has no strong key."));
         return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator);
     };
-    let rkey = if r.same(&dir.server) || is_well_known(&r) { dir.db.strong_key(&dir.server) } else { dir.db.strong_key(&r) };
-    let Some(rkey) = rkey else {
+    let Some(rkey) = dir.db.strong_key(&r) else {
         dir.counters.refusals.tell(&format!("Strong credentials for {i} to use at {r} were refused: {r} has no strong key."));
         return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Recipient);
     };
@@ -444,8 +459,7 @@ pub fn mail_well_known() -> Name {
     Name::new("Mail Service", "CHServers", "CHServers")
 }
 
-/// Whether `n` is a service's well-known name, which this server answers
-/// for with its own key.
+/// Whether `n` is a service's well-known name.
 pub fn is_well_known(n: &Name) -> bool {
     [well_known(), clearinghouse_well_known(), mail_well_known()].iter().any(|w| w.same(n))
 }

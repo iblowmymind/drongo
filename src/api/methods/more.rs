@@ -187,9 +187,11 @@ fn domain_param(c: &Call) -> Result<(String, String), Fault> {
 
 pub fn chs_domain_add(c: &Call) -> Result<Value, Fault> {
     let (org, dom) = domain_param(c)?;
-    if !c.server.chs.create_domain(&org, &dom).map_err(|e| ch(&e))? {
+    let (db, here) = (&c.server.chs, c.server.full_name());
+    if !db.create_domain(&org, &dom).map_err(|e| ch(&e))? && db.keeps(&org, &dom, &here) {
         return Err(refused(format!("Domain {dom}:{org} already exists.")));
     }
+    db.add_keeper(&org, &dom, &here).map_err(|e| ch(&e))?;
     Ok(Value::Null)
 }
 
@@ -198,8 +200,18 @@ pub fn chs_domain_delete(c: &Call) -> Result<Value, Fault> {
     if !c.server.chs.domain_exists(&org, &dom) {
         return Err(refused(format!("No domain {dom}:{org}.")));
     }
-    c.server.chs.delete_domain(&org, &dom).map_err(|e| ch(&e))?;
+    let here = c.server.full_name();
+    if !c.server.chs.keeps(&org, &dom, &here) {
+        return Err(refused(format!("{here} does not serve domain {dom}:{org}.")));
+    }
+    c.server.chs.stop_keeping(&org, &dom, &here).map_err(|e| ch(&e))?;
     Ok(Value::Null)
+}
+
+pub fn chs_join(c: &Call) -> Result<Value, Fault> {
+    let admin = crate::chs::Name::parse(c.text("name")?, &c.server.full_name());
+    let other = crate::server::peers::join(c.server, crate::xns::peers::Admin { name: &admin, password: c.text("password")? }).map_err(|e| refused(e.to_string()))?;
+    Ok(json!({"server": other.name.to_string()}))
 }
 
 // --- File Service ---

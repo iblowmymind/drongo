@@ -26,7 +26,7 @@ Rows that are not done or checked:
 
 | Row | State |
 |---|---|
-| 16 Clearinghouse internal | not served (replication between clearinghouses) |
+| 16 Clearinghouse internal | not served: a real Services or SDS Clearinghouse can't be in one system with Drongo's, which use a program of their own (COVERAGE.md, Several servers) |
 | 142 Clearinghouse network management | not served (CHPolicy remote control; read) |
 | 49 Remote line monitor | not served (decoded) |
 | 50/51 Diagnostics | echo tests and counters served (`src/xns/diagnostics.rs`); no RS-232-C or dialer tests |
@@ -87,14 +87,11 @@ names (Filing), mail and the other databases still fold ASCII only. Accented tex
 manager is not turned into Xerox character codes, so such a name or password does not match the one a workstation
 sends.
 
-Registering in another Clearinghouse: a Services server enters itself and its services in the Clearinghouse that
-serves its domain, wherever that runs, with the administrator's credentials (`SelfRegImpl`). Drongo enters them in its
-own only. A Drongo that serves files, mail or printing in a domain kept by another server must be entered there by
-hand, and strong credentials issued there for it do not work, as it does not know the key.
-
-Groups on another Clearinghouse: IsMember and access lists look into subgroups of Drongo's own domains only. The
-reference asks the other server (CHIsMemberClosureImpl.ProcessName), so a member who is only in a group kept
-elsewhere is not admitted here. For the same reason a domain kept elsewhere is noSuchDomain, not wrongServer.
+Registering in a Clearinghouse Xerox made: a Services server enters itself and its services in the Clearinghouse that
+serves its domain, wherever that runs, with the administrator's credentials (`SelfRegImpl`). Drongo servers of one
+system know each other's entries, keys and groups. Beside a real Services or SDS Clearinghouse, a Drongo must be
+entered there by hand, strong credentials issued there for it do not work, as it does not know the key, and groups
+kept there are not looked into.
 
 X.400: the Services 11.2 Mail Gateway also carries mail to X.400 partners (P1 and P2 over a reliable transfer,
 OSI transport and X.25) and has the operator commands for it: Add, Change, Delete, List and Show Partner, Add,

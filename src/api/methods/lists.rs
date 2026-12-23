@@ -6,6 +6,7 @@
 use super::{bad, ch, refused, Call, Fault};
 use crate::chs::search::{Order, Query};
 use crate::chs::{covers, item_string, property, AccessList, Name, Scope};
+use crate::server::peers::Reach;
 use crate::volumes::{rights, Entries, Grant, EVERYONE};
 use crate::xns::KINDS;
 use serde_json::{json, Value};
@@ -81,7 +82,8 @@ pub fn chs_search(c: &Call) -> Result<Value, Fault> {
 
 pub fn chs_domains(c: &Call) -> Result<Value, Fault> {
     let all = c.server.chs.domain_sizes().map_err(|e| ch(&e))?;
-    Ok(all.into_iter().map(|(o, d, n)| json!({"organization": o, "domain": d, "objects": n})).collect())
+    let servers = |o: &str, d: &str| -> Vec<Value> { c.server.served_by(&Scope::Domain(o.into(), d.into())).iter().map(|(n, reach)| json!({"name": n.to_string(), "up": *reach == Reach::Up})).collect() };
+    Ok(all.into_iter().filter(|(o, _, _)| !crate::chs::system::is_glue(o)).map(|(o, d, n)| json!({"servers": servers(&o, &d), "organization": o, "domain": d, "objects": n})).collect())
 }
 
 /// The groups a name is in and the drawers its rights reach, as the File

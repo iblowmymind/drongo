@@ -881,4 +881,4 @@ fn edit(term: &mut dyn Term, echo: Echo, keys: Keys, line: Option<&CommandLine>,
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

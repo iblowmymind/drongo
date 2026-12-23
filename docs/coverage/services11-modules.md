@@ -29,14 +29,14 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 |---|---|---|---|---|
 | CHADC | DistSvcConfig/CHServer | 33 | src/chs, src/xns/clearinghouse.rs | checked (update order: arguments and lookups before rights; illegal properties (this commit)) |
 | CHAdminAImpl | DistSvcConfig/CHServer | 69 | src/chs, src/xns/clearinghouse.rs | read (cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo) |
-| CHAdminBImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | read (locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server) |
+| CHAdminBImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | read (locked add of organizations and domains, sibling-domain copy and local destroy; Drongo: `add_keeper` and `stop_keeping` in chs/system.rs) |
 | CHAdminDataImpl | DistSvcConfig/CHServer | 10 | src/chs, src/xns/clearinghouse.rs | n/a (server name and expunging flag kept in the CH profile; Drongo keeps its own configuration) |
 | CHAntiEntropyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | n/a (replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design) |
 | CHConvertSupport1 | DistSvcConfig/RestartAndOrConvertDB | 14 | src/chs (SQLite) | n/a (converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead) |
 | CHConvertSupport2 | DistSvcConfig/RestartAndOrConvertDB | 25 | src/chs (SQLite) | n/a (the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1) |
 | CHDBImpl | DistSvcConfig/CHServer | 41 | src/chs, src/xns/clearinghouse.rs | n/a (in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite) |
 | CHDBRestart | DistSvcConfig/RestartAndOrConvertDB | 10 | src/chs (SQLite) | n/a (database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects) |
-| CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | read (lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)) |
+| CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | read (lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer with the servers to ask for a domain another server keeps) |
 | CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
 | CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | n/a (intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions) |
 | CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | checked (breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)) |
@@ -53,7 +53,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHSMessagesBImpl | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | read (Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context) |
 | CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | checked (procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)) |
 | CHServerPacketExchanger | DistSvcConfig/CHServer | 9 | src/chs, src/xns/clearinghouse.rs | read (expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open) |
-| CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | n/a (update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps) |
+| CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | n/a (update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo: the stamps of chs/system.rs, a time and a host, and deletions are kept) |
 | ChSvcAddOrChangeCIU | DistSvcConfig/CHExtInterface | 9 | src/exec/chs.rs | read (CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built) |
 | ChSvcAddOrChangeIBM3270Host | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | read (CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built) |
 | ChSvcAddOrChangeMisc | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | read (Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)) |

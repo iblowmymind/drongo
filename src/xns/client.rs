@@ -387,13 +387,15 @@ fn about(data: &[u8], socket: u16) -> Option<&[u8]> {
 }
 
 /// How an error packet ends a connection, None if it goes on: noSocket ends
-/// one whenever it comes. While it opens so do a listener without room, one
+/// one whenever it comes, and protocolViolation an open one, since a
+/// listener answers so for a connection it does not have (`Listener`): the
+/// other server was started again or changed its services. While it opens so do a listener without room, one
 /// that refuses, and a router that cannot bring the packet there (SDS 14
 /// `xs_rcvdErrorPacket`, which also takes 1001H; Services 11.2 Pilot
 /// NetworkStreamImpl.38 takes 10001 and waits the unreachable ones out).
 fn end_by(number: u16, opening: bool) -> Option<Error> {
     match number {
-        error::NO_SOCKET if !opening => Some(Error::Lost),
+        error::NO_SOCKET | error::PROTOCOL_VIOLATION if !opening => Some(Error::Lost),
         error::NO_SOCKET
         | error::RESOURCE_LIMITS
         | error::LISTENER_REJECT
@@ -581,7 +583,10 @@ impl Spp {
             self.transmit()?;
             match self.rx.recv_timeout(RESEND) {
                 Ok(pkt) => {
-                    heard = Instant::now();
+                    // What an error packet tells of is not the other end.
+                    if pkt.get(5) != Some(&error::ERROR) {
+                        heard = Instant::now();
+                    }
                     self.take(&pkt)?;
                 }
                 Err(RecvTimeoutError::Timeout) => {

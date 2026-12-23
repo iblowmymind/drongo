@@ -1411,7 +1411,7 @@ CHStubImpl2.34	ServicesBaseConfig	match	AddMemberToDomainACL (35) [organization,
 CHStubImpl2.35	ServicesBaseConfig	match	DeleteMemberFromDomainACL (36), arguments as 35; serve_acl kind 2 for a domain
 CHStubImpl2.36	ServicesBaseConfig	match	AddMemberToOrgACL (39) [organization, list, member, agent]; serve_acl kind 1 for an organization
 CHStubImpl2.37	ServicesBaseConfig	match	DeleteMemberFromOrgACL (40), arguments as 39; serve_acl kind 2 for an organization
-CHStubImpl2.1	ServicesBaseConfig	differs	DumpObject (24 of program 16) streams one object between replicas; Drongo keeps one copy of a domain and serves no program 16
+CHStubImpl2.1	ServicesBaseConfig	differs	DumpObject (24 of program 16) streams one object between replicas; Drongo's servers send each other changes over a program of their own and serve no program 16
 CHStubImpl2.20	ServicesBaseConfig	differs	EnumerateObjects (25 of program 16) streams names for a replica to compare; not served, for want of replicas
 CHStubImpl2.0	ServicesBaseConfig	glue	Module start: one flag word
 CHMUXer.5	ServicesBaseConfig	differs	A name's checksum and timestamp, streamed between replicas; no program 16

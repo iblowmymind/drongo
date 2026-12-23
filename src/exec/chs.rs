@@ -5,6 +5,7 @@ use super::{Access, Command, Context, Echo, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem, Which};
 use crate::chs::workstation::{Workaround, Workstation};
+use crate::server::peers::Reach;
 use crate::xns;
 use super::remote::Unreached;
 use groups::*;
@@ -112,6 +113,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("List Nec 6300 Hosts", Access::Anyone, any, show::list::<{ property::NEC_6300_HOST }>),
     cmd("List Univac 50 Hosts", Access::Anyone, any, show::list::<{ property::UNIVAC_50_HOST }>),
     cmd("Show Default", Access::LoggedOn, any, show_default),
+    cmd("Join Network", Access::Enabled, any, join_network),
     cmd("Show Domain", Access::LoggedOn, any, show_domain),
     cmd("Show Group", Access::LoggedOn, any, show_group),
     cmd("Show Group Access", Access::LoggedOn, any, show_group_access),
@@ -380,8 +382,20 @@ fn add_domain(s: &mut Session) -> Outcome {
     } else if !s.genesis() && !me(s).is_some_and(|m| db.administers_organization(&m, &n.organization)) {
         return denied(s);
     }
+    let here = s.server.full_name();
     if db.domain_exists(&n.organization, &n.domain) {
-        return s.say(&format!("Domain {}:{} is already served by this machine.", n.domain, n.organization)).map_err(Stop::from);
+        if db.keeps(&n.organization, &n.domain, &here) {
+            return s.say(&format!("Domain {}:{} is already served by this machine.", n.domain, n.organization)).map_err(Stop::from);
+        }
+        // Its objects are here already (`chs::system`); this server now
+        // answers for them.
+        if !s.confirm(&format!("Copying Domain {}:{} to this CHS.  Confirm?", n.domain, n.organization))? {
+            return Ok(());
+        }
+        return match db.add_keeper(&n.organization, &n.domain, &here) {
+            Ok(()) => s.say("Done.").map_err(Stop::from),
+            Err(e) => say_problem(s, &e),
+        };
     }
     s.say(&format!("Domain {}:{} does not exist.", n.domain, n.organization))?;
     if !s.confirm(&format!("Creating new Domain {}:{} on this CHS. Confirm?", n.domain, n.organization))? {
@@ -399,6 +413,7 @@ fn add_domain(s: &mut Session) -> Outcome {
             }
             return Err(e);
         }
+        db.add_keeper(&n.organization, &n.domain, &here)?;
         // The user who adds them administers them (SDS 14
         // `ChSvcDatabase.AddOrgAndDomainToDatabase`).
         if let Some(m) = me(s) {
@@ -419,7 +434,8 @@ fn delete_domain(s: &mut Session) -> Outcome {
     let typed = ask_name(s, "Domain Name", Typed::Name)?;
     let n = parse(s, &format!("x:{typed}"));
     let db = s.server.chs.clone();
-    if !db.domain_exists(&n.organization, &n.domain) {
+    let here = s.server.full_name();
+    if !db.domain_exists(&n.organization, &n.domain) || !db.keeps(&n.organization, &n.domain, &here) {
         return s.say(&format!("Domain {}:{} is not served by this machine.", n.domain, n.organization)).map_err(Stop::from);
     }
     if !may(s, &n.organization, &n.domain) {
@@ -428,13 +444,40 @@ fn delete_domain(s: &mut Session) -> Outcome {
     if !s.confirm(&format!("Deleting Domain {}:{} from this CHS.  Confirm?", n.domain, n.organization))? {
         return Ok(());
     }
-    s.say(&format!("Warning:  This is the only copy of Domain {}:{}", n.domain, n.organization))?;
-    if !s.confirm("Confirm destruction of this domain?")? {
-        return Ok(());
+    match db.keepers(&n.organization, &n.domain).map_or(1, |k| k.len()) {
+        0 | 1 => {
+            s.say(&format!("Warning:  This is the only copy of Domain {}:{}", n.domain, n.organization))?;
+            if !s.confirm("Confirm destruction of this domain?")? {
+                return Ok(());
+            }
+        }
+        2 => {
+            s.say(&format!("Warning:  There is only one other copy of Domain {}:{}", n.domain, n.organization))?;
+            if !s.confirm("Confirm?")? {
+                return Ok(());
+            }
+        }
+        _ => {}
     }
-    match db.delete_domain(&n.organization, &n.domain) {
+    match db.stop_keeping(&n.organization, &n.domain, &here) {
         Ok(()) => s.say("Done.").map_err(Stop::from),
         Err(e) => say_problem(s, &e),
+    }
+}
+
+/// Take this server into the Clearinghouse system of the others on its
+/// network, which one set up by itself is not in (Services asks at a
+/// Clearinghouse's first start whether it is the internet's first).
+fn join_network(s: &mut Session) -> Outcome {
+    let typed = ask_name(s, "Administrator on that network", Typed::Name)?;
+    let admin = parse(s, &typed);
+    let password = s.ask_with("Password", Echo::Hidden)?;
+    if !s.confirm("Join the other servers of this network?  Confirm?")? {
+        return Ok(());
+    }
+    match crate::server::peers::join(&s.server, crate::xns::peers::Admin { name: &admin, password: &password }) {
+        Ok(other) => s.say(&format!("Done.  This server is on the network of {}.", other.name)).map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem:  {e}")).map_err(Stop::from),
     }
 }
 
@@ -456,12 +499,13 @@ fn show_default(s: &mut Session) -> Outcome {
     s.say(&format!("{}:{}", d.domain, d.organization)).map_err(Stop::from)
 }
 
-/// Who administers what is at `scope`, and the only Clearinghouse Service
-/// that serves it, this one.
+/// Who administers what is at `scope`, and the Clearinghouse Services
+/// that serve it.
 fn administration(s: &Session, scope: &Scope) -> String {
     let admins = s.server.chs.acl(scope, AccessList::Administrators).unwrap_or_default();
     let names: String = admins.iter().map(|n| format!("        {n}\n")).collect();
-    format!("Administered by:\n{names}Served by CHSs:\n        {} (UP)", service_name(s))
+    let served: Vec<String> = s.server.served_by(scope).iter().map(|(n, reach)| format!("        {} ({})", n.object, if *reach == Reach::Up { "UP" } else { "DOWN" })).collect();
+    format!("Administered by:\n{names}Served by CHSs:\n{}", served.join("\n"))
 }
 
 fn show_domain(s: &mut Session) -> Outcome {
@@ -886,14 +930,15 @@ fn list_domains(s: &mut Session) -> Outcome {
 }
 
 fn list_local_domains(s: &mut Session) -> Outcome {
-    let v = s.server.chs.all_domains().unwrap_or_default();
+    let v = s.server.chs.domains_served(&s.server.full_name()).unwrap_or_default();
     s.term.put(&v.iter().map(|(o, d)| format!("{d}:{o}\n")).collect::<String>()).map_err(Stop::from)
 }
 
 fn list_organizations(s: &mut Session) -> Outcome {
     let typed = ask_name(s, "Pattern", Typed::Pattern)?;
     let p = if typed.is_empty() { "*".to_string() } else { typed };
-    match s.server.chs.organizations(&p) {
+    // The Clearinghouse's own is hidden (SDS 14 `CHReaderImpl.GotATypeHit`).
+    match s.server.chs.organizations(&p).map(|mut v| { v.retain(|o| !chs::system::is_glue(o)); v }) {
         Ok(v) if v.is_empty() => s.say(&format!("No Organization matching {p} is registered.")).map_err(Stop::from),
         Ok(v) => s.term.put(&v.iter().map(|o| format!("{o}\n")).collect::<String>()).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
@@ -911,7 +956,7 @@ fn show_status(s: &mut Session) -> Outcome {
         super::format::local_date(s.server.started),
         super::format::uptime(crate::store::now_unix() - s.server.started)
     );
-    for (o, d) in s.server.chs.all_domains().unwrap_or_default() {
+    for (o, d) in s.server.chs.domains_served(&s.server.full_name()).unwrap_or_default() {
         out.push_str(&format!("        {d}:{o}\n"));
     }
     s.term.put(&out).map_err(Stop::from)

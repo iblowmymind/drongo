@@ -1,14 +1,15 @@
 //! The management API of a prefix genesis has not set up: only
-//! `genesis.status`, `genesis.parseNetwork` and `genesis.run` answer;
+//! `genesis.status`, `genesis.parseNetwork`, `genesis.run` (the network's
+//! first server) and `genesis.join` (another one) answer;
 //! anything else is "not set up" (-32004).  A one-time setup token
 //! (`drongo-setup-…`), printed when the server starts and kept in
 //! `<prefix>/setup-token` (owner-only) until genesis, opens it, as does
-//! any management token already made.  `genesis.run` makes an admin
+//! any management token already made.  Either makes an admin
 //! token named `manager` and gives its secret back once.
 
 use super::{http, methods, tokens};
-use crate::genesis::{self, Admin, Genesis};
-use crate::prefix::profile::SERVER;
+use crate::genesis::{self, Admin, Genesis, Join};
+use crate::prefix::profile::{self, SERVER};
 use crate::prefix::Prefix;
 use serde_json::{json, Value};
 use std::io::{self, BufReader};
@@ -71,12 +72,51 @@ fn make_token(root: &Path) -> io::Result<String> {
     Ok(token)
 }
 
+/// The addresses a server listens on for people, by their profile entries.
+const LISTENS: [&str; 3] = ["Executive Address", "Management Address", "ITS Address"];
+/// How many servers of one machine find addresses by themselves.
+const ON_ONE_MACHINE: u16 = 10;
+
+/// Listen at the usual Management Address.  Another server of this machine
+/// may have it: then all of `LISTENS` move, by the same ten ports, to where
+/// nothing listens, and the profile says so.
+fn first_free(prefix: &Prefix) -> io::Result<TcpListener> {
+    let usual = LISTENS.map(|e| profile::find(SERVER, e).map_or("", |e| e.default));
+    let mut taken = None;
+    for by in (0..ON_ONE_MACHINE).map(|n| n * 10) {
+        let at = usual.map(|a| moved(a, by));
+        let [e, m, i] = at.each_ref().map(TcpListener::bind);
+        match (e, m, i) {
+            (Ok(_), Ok(m), Ok(_)) => {
+                if by > 0 {
+                    for (entry, a) in LISTENS.iter().zip(&at) {
+                        prefix.set(SERVER, entry, a).map_err(io::Error::other)?;
+                    }
+                }
+                return Ok(m);
+            }
+            (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => taken = Some(e),
+        }
+    }
+    Err(taken.unwrap_or_else(|| io::Error::from(io::ErrorKind::AddrInUse)))
+}
+
+/// `host:port`, `by` ports on.
+fn moved(addr: &str, by: u16) -> String {
+    match addr.rsplit_once(':').and_then(|(h, p)| Some((h, p.parse::<u16>().ok()?))) {
+        Some((host, port)) => format!("{host}:{}", port.saturating_add(by)),
+        None => addr.to_string(),
+    }
+}
+
 /// Serve the setup API for the prefix at `root` at its Management
 /// Address until genesis is done.
 pub fn serve(root: &Path) -> io::Result<Setup> {
     let prefix = Prefix::open(root).map_err(io::Error::other)?;
-    let addr = prefix.get_or(SERVER, "Management Address", "localhost:3335");
-    let l = TcpListener::bind(&addr)?;
+    let l = match prefix.get(SERVER, "Management Address") {
+        Some(addr) => TcpListener::bind(addr)?,
+        None => first_free(&prefix)?,
+    };
     l.set_nonblocking(true)?;
     let local = l.local_addr()?;
     let token = make_token(root)?;
@@ -199,39 +239,90 @@ fn call_method(ctx: &Ctx, method: &str, params: &Value) -> Result<Value, Failure
         }
         "genesis.parseNetwork" => parse_network(params),
         "genesis.run" => run(ctx, params),
+        "genesis.join" => join(ctx, params),
         _ => Err((NOT_SET_UP, "not set up: run genesis first".into(), None)),
     }
 }
 
+/// A text parameter; its absence is said of its field.
+fn text(p: &Value, key: &str) -> Result<String, Failure> {
+    p.get(key).and_then(Value::as_str).map(str::to_string).ok_or_else(|| field(key, &format!("\"{key}\" (a string) is required")))
+}
+
+/// The server's name as it is given: `server`, `domain`, `organization`.
+struct Named {
+    server: String,
+    domain: String,
+    organization: String,
+}
+
+impl Named {
+    fn read(p: &Value) -> Result<Named, Failure> {
+        Ok(Named { server: text(p, "server")?.trim().into(), domain: text(p, "domain")?.trim().into(), organization: text(p, "organization")?.trim().into() })
+    }
+
+    fn full(&self) -> String {
+        format!("{}:{}:{}", self.server, self.domain, self.organization)
+    }
+
+    /// A bad part of the server's name is reported against its own field.
+    fn blame(&self, e: genesis::Problem) -> Failure {
+        let f = match e.field {
+            "server" if self.server.is_empty() || self.server.contains(':') => "server",
+            "server" if self.domain.is_empty() => "domain",
+            "server" if self.organization.is_empty() => "organization",
+            f => f,
+        };
+        field(f, &e.reason)
+    }
+}
+
+/// {name, password} of `admin`.
+fn admin(p: &Value) -> Result<(String, String), Failure> {
+    let admin = p.get("admin").ok_or_else(|| field("admin", "\"admin\" {name, password} is required"))?;
+    let part = |key: &str, whole: &str| admin.get(key).and_then(Value::as_str).map(str::to_string).ok_or_else(|| field(whole, &format!("\"{whole}\" (a string) is required")));
+    Ok((part("name", "admin.name")?, part("password", "admin.password")?))
+}
+
+fn description(p: &Value) -> String {
+    p.get("description").and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+/// genesis.run {network, server, description?, domain, organization, admin:
+/// {name, password, description?}, fileService} -> {server, network, token}.
 fn run(ctx: &Ctx, p: &Value) -> Result<Value, Failure> {
+    set_up(ctx, || {
+        let network = genesis::parse_network(&text(p, "network")?).map_err(|e| field("network", e))?;
+        let named = Named::read(p)?;
+        let (name, password) = admin(p)?;
+        let admin = Admin { name, password, description: p.get("admin").map(description).unwrap_or_default() };
+        let g = Genesis { network, server: named.full(), description: description(p), admin, file_service: text(p, "fileService")? };
+        genesis::run(&ctx.prefix, &g).map_err(|e| named.blame(e))?;
+        Ok(network)
+    })
+}
+
+/// genesis.join {hub, server, description?, domain, organization, admin:
+/// {name, password}} -> {server, network, token}: the administrator is one
+/// of the network on the NetHub at `hub`.
+fn join(ctx: &Ctx, p: &Value) -> Result<Value, Failure> {
+    set_up(ctx, || {
+        let named = Named::read(p)?;
+        let (admin, password) = admin(p)?;
+        let g = Join { hub: text(p, "hub")?.trim().to_string(), server: named.full(), description: description(p), admin, password };
+        let network = genesis::find(&g.hub).map_err(|e| named.blame(e))?;
+        genesis::join(&ctx.prefix, &g, &network).map_err(|e| named.blame(e))?;
+        Ok(network.network)
+    })
+}
+
+/// Set the prefix up with `how`, once, and hand over the Manager's token.
+fn set_up(ctx: &Ctx, how: impl FnOnce() -> Result<u32, Failure>) -> Result<Value, Failure> {
     let _one = ctx.lock.lock().unwrap_or_else(|e| e.into_inner());
     if genesis::done(&ctx.prefix) {
         return Err((methods::FORBIDDEN, "Genesis has already been done on this prefix.".into(), None));
     }
-    let text = |key: &str| -> Result<String, Failure> { p.get(key).and_then(Value::as_str).map(str::to_string).ok_or_else(|| field(key, &format!("\"{key}\" (a string) is required"))) };
-    let network = genesis::parse_network(&text("network")?).map_err(|e| field("network", e))?;
-    let (server, domain, organization) = (text("server")?, text("domain")?, text("organization")?);
-    let admin = p.get("admin").ok_or_else(|| field("admin", "\"admin\" {name, password} is required"))?;
-    let a = |key: &str| -> Result<String, Failure> {
-        admin.get(key).and_then(Value::as_str).map(str::to_string).ok_or_else(|| field(if key == "name" { "admin.name" } else { "admin.password" }, &format!("\"admin.{key}\" (a string) is required")))
-    };
-    let g = Genesis {
-        network,
-        server: format!("{}:{}:{}", server.trim(), domain.trim(), organization.trim()),
-        description: p.get("description").and_then(Value::as_str).unwrap_or("").to_string(),
-        admin: Admin { name: a("name")?, password: a("password")?, description: admin.get("description").and_then(Value::as_str).unwrap_or("").to_string() },
-        file_service: text("fileService")?,
-    };
-    genesis::run(&ctx.prefix, &g).map_err(|e| {
-        // A bad part of the server's name is reported against its own field.
-        let f = match e.field {
-            "server" if server.trim().is_empty() || server.contains(':') => "server",
-            "server" if domain.trim().is_empty() => "domain",
-            "server" if organization.trim().is_empty() => "organization",
-            f => f,
-        };
-        field(f, &e.reason)
-    })?;
+    let network = how()?;
     let secret = tokens::create(&ctx.prefix.config, "manager", tokens::Scope::Admin).map_err(|r| (methods::REFUSED, r.message(), None))?;
     let _ = std::fs::remove_file(ctx.root.join(TOKEN_FILE));
     ctx.done.store(true, Ordering::SeqCst);
@@ -288,5 +379,50 @@ mod tests {
         assert!(genesis::done(&p));
         let processor = p.get(SERVER, "Processor Number").unwrap();
         assert!(processor.starts_with("00-00-AA-"), "genesis picks the processor number itself, whatever it is sent: {processor}");
+    }
+
+    #[test]
+    fn a_new_prefix_joins_the_servers_of_a_nethub_over_the_api() {
+        let hub = crate::net::hub::Hub::serve("127.0.0.1:0", None).unwrap();
+        let prefix = |tag: &str| {
+            let d = std::env::temp_dir().join(format!("drongo-setup-join-{tag}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            let p = Prefix::open(&d).unwrap();
+            p.set(SERVER, "Management Address", "127.0.0.1:0").unwrap();
+            (d, p)
+        };
+        let (_, p) = prefix("first");
+        let admin = Admin { name: "Blue".into(), password: "secret".into(), description: String::new() };
+        genesis::run(&p, &Genesis { network: 1510, server: "One:PARC:Xerox".into(), description: String::new(), admin, file_service: "Files".into() }).unwrap();
+        p.set("Network", "Attachment", "Join NetHub").unwrap();
+        p.set("Network", "NetHub Address", &hub.addr.to_string()).unwrap();
+        p.set_active(crate::catalog::Service::Clearinghouse, true).unwrap();
+        let _first = crate::server::Server::start(p).unwrap();
+        let (d, p) = prefix("second");
+        drop(p);
+        let s = serve(&d).unwrap();
+        let mut g = json!({"hub": hub.addr.to_string(), "server": "Two", "domain": "PARC", "organization": "Xerox", "admin": {"name": "Blue", "password": "wrong1"}});
+        let r = call(s.addr, &s.token, "genesis.join", g.clone());
+        assert_eq!(r["error"]["data"], json!({"field": "admin.name", "reason": "Invalid name and password."}), "{r}");
+        g["admin"]["password"] = json!("secret");
+        let r = call(s.addr, &s.token, "genesis.join", g);
+        assert_eq!((&r["result"]["server"], &r["result"]["network"]), (&json!("Two:PARC:Xerox"), &json!(1510)), "{r}");
+        assert!(genesis::done(&Prefix::open(&d).unwrap()));
+    }
+
+    #[test]
+    fn a_second_server_on_one_machine_finds_addresses_of_its_own() {
+        let new = |tag: &str| {
+            let d = std::env::temp_dir().join(format!("drongo-setup-ports-{tag}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            let p = Prefix::open(&d).unwrap();
+            (first_free(&p).unwrap(), p)
+        };
+        let (a, _) = new("one");
+        let (b, p) = new("two");
+        let port = |l: &TcpListener| l.local_addr().unwrap().port();
+        assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
+        assert!(port(&b) > port(&a));
+        assert_eq!(LISTENS.map(|e| p.get(SERVER, e).unwrap()), [4, 5, 6].map(|n| format!("localhost:{}", port(&b) - 5 + n)));
     }
 }

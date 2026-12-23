@@ -733,42 +733,48 @@ impl Session {
         if eom && matches!(self.phase, Phase::Open) {
             let msg = std::mem::take(&mut self.input);
             if let Some(call) = Call::parse(&msg) {
-                match programs.call(&call) {
-                    Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid: call.tid, into: Into::Memory { finish, data: Vec::new() } },
-                    Outcome::ReceiveSpool(s) => self.phase = Phase::Receiving { tid: call.tid, into: Into::Disk(s) },
-                    Outcome::ReturnWithFile { source, results, failed } => {
-                        self.phase = Phase::Sending { tid: call.tid, source, results, failed };
-                        out.extend(self.send_piece());
-                    }
-                    // Too much for the connection's queue at once: it goes
-                    // as a file does.  Memory never fails to be read.
-                    Outcome::ReturnWithBulk { bulk, results } if bulk.len() > SEND_PIECE => {
-                        self.phase = Phase::Sending { tid: call.tid, source: Box::new(bulk.into()), results, failed: (0, Vec::new()) };
-                        out.extend(self.send_piece());
-                    }
-                    Outcome::Stream { results, mut stream } => {
-                        answer_out(call.tid, Outcome::Return(results), &mut out);
-                        out.extend(stream.poll());
-                        self.phase = Phase::Stream(stream);
-                    }
-                    Outcome::Later(later) => {
-                        self.phase = Phase::Waiting { tid: call.tid, later };
-                        out.extend(self.answer_waiting());
-                    }
-                    outcome => answer_out(call.tid, outcome, &mut out),
-                }
+                self.respond(call.tid, programs.call(&call), &mut out);
             }
         }
         out
+    }
+
+    /// Send a call's answer, or start on what it needs first.
+    fn respond(&mut self, tid: u16, outcome: Outcome, out: &mut Vec<Out>) {
+        match outcome {
+            Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid, into: Into::Memory { finish, data: Vec::new() } },
+            Outcome::ReceiveSpool(s) => self.phase = Phase::Receiving { tid, into: Into::Disk(s) },
+            Outcome::ReturnWithFile { source, results, failed } => {
+                self.phase = Phase::Sending { tid, source, results, failed };
+                out.extend(self.send_piece());
+            }
+            // Too much for the connection's queue at once: it goes
+            // as a file does.  Memory never fails to be read.
+            Outcome::ReturnWithBulk { bulk, results } if bulk.len() > SEND_PIECE => {
+                self.phase = Phase::Sending { tid, source: Box::new(bulk.into()), results, failed: (0, Vec::new()) };
+                out.extend(self.send_piece());
+            }
+            Outcome::Stream { results, mut stream } => {
+                answer_out(tid, Outcome::Return(results), out);
+                out.extend(stream.poll());
+                self.phase = Phase::Stream(stream);
+            }
+            Outcome::Later(later) => {
+                self.phase = Phase::Waiting { tid, later };
+                out.extend(self.answer_waiting());
+            }
+            outcome => answer_out(tid, outcome, out),
+        }
     }
 
     /// The answer the connection waits for, once it is there.
     fn answer_waiting(&mut self) -> Vec<Out> {
         let mut out = Vec::new();
         if let Phase::Waiting { tid, later } = &mut self.phase {
+            let tid = *tid;
             if let Some(outcome) = (later.0)() {
-                answer_out(*tid, outcome, &mut out);
                 self.phase = Phase::Open;
+                self.respond(tid, outcome, &mut out);
             }
         }
         out
@@ -869,6 +875,30 @@ pub const PEX_EXPEDITED_COURIER: u16 = 2;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An answer that takes a while and is then larger than one piece.
+    struct Late;
+    impl Dispatch for Late {
+        fn call(&self, _: &Call) -> Outcome {
+            let mut turns = 3;
+            Outcome::Later(Later(Box::new(move || {
+                turns -= 1;
+                (turns == 0).then(|| Outcome::ReturnWithBulk { bulk: vec![7; 3 * SEND_PIECE], results: vec![0, 1] })
+            })))
+        }
+    }
+
+    #[test]
+    fn an_answer_that_took_a_while_goes_out_in_pieces_as_any_other() {
+        let mut c = Session::default();
+        c.data(0, &[0, 3, 0, 3], false, &Late);
+        let call = Writer::default().word(CALL).word(9).long(1).word(1).word(0).done();
+        assert!(c.data(0, &call, true, &Late).is_empty());
+        let sent: Vec<Out> = (0..8).flat_map(|_| c.poll()).collect();
+        assert_eq!(sent.iter().map(|o| o.data.len()).max(), Some(SEND_PIECE));
+        assert_eq!(sent.iter().filter(|o| o.sst == SST_BULK).map(|o| o.data.len()).sum::<usize>(), 3 * SEND_PIECE);
+        assert_eq!(sent.last().map(|o| o.data.clone()), Some(vec![0, 2, 0, 9, 0, 1]));
+    }
 
     struct Echo;
     impl Dispatch for Echo {

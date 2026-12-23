@@ -413,8 +413,13 @@ impl Services {
         self.pup || self.pup_boot || self.file_server || self.pup_time || self.grapevine
     }
 
+    /// Whether there are other servers to keep in step with.
+    pub fn in_system(&self) -> bool {
+        self.directory.as_ref().is_some_and(|d| d.servers().len() > 1)
+    }
+
     pub fn any(&self) -> bool {
-        self.pup || self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some() || self.adobe.is_some()
+        self.pup || self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some() || self.adobe.is_some() || self.in_system()
     }
 }
 

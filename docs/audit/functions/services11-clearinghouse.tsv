@@ -300,10 +300,10 @@ ChSvcBackup.9	DistSvcConfig	glue	Cuts blanks or a name's quotes around that defa
 ChSvcDatabase.0	DistSvcConfig	glue	Module start
 ChSvcDatabase.6	DistSvcConfig	glue	Runs the dialogue with the database's signals caught
 ChSvcDatabase.12	DistSvcConfig	match	Domain name, "Done." or the problem: add_domain in chs.rs
-ChSvcDatabase.2	DistSvcConfig	differs	Confirms organization and domain, and copies a domain other servers have; no other servers and no organization password in Drongo, test a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.2	DistSvcConfig	differs	Confirms organization and domain, and copies a domain other servers have; no organization password in Drongo, tests a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed and a_domain_is_copied_to_a_server_and_taken_off_it_at_the_executive
 ChSvcDatabase.10	DistSvcConfig	match	Takes a new organization away again when its domain fails: delete_empty_organization, test an_organization_is_not_left_behind_when_its_first_domain_is_refused_or_cannot_be_made
 ChSvcDatabase.8	DistSvcConfig	glue	Runs that dialogue with the signals caught
-ChSvcDatabase.11	DistSvcConfig	differs	Warns of the only copy, confirms and deletes: delete_domain; SDS's protection of the last copies would refuse every deletion on a lone server
+ChSvcDatabase.11	DistSvcConfig	differs	Warns of the only copy, or that there is only one other, confirms and deletes: delete_domain; SDS's protection of the last copies would refuse every deletion on a lone server
 ChSvcDatabase.7	DistSvcConfig	fixed	Remote server by name or by network and processor number, one asked after the other; Drongo asked one line for both: compare_databases, test another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number
 ChSvcDatabase.1	DistSvcConfig	differs	Asks the organization password; the owner decided Drongo never has one
 ChSvcDatabase.4	DistSvcConfig	differs	Makes it from the organization's name; not in Drongo
@@ -396,7 +396,7 @@ ChSvcShow.14	DistSvcConfig	glue	Frees those three
 ChSvcShow.8	DistSvcConfig	match	Size, administrators, servers with (UP) or (DOWN): show_domain, test a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them
 ChSvcShow.11	DistSvcConfig	glue	Frees the strings of Show Domain
 ChSvcShow.17	DistSvcConfig	glue	Prints an administrator of the domain eight blanks in
-ChSvcShow.18	DistSvcConfig	match	"name (UP)": administration; Drongo alone serves and is up when it answers
+ChSvcShow.18	DistSvcConfig	match	"name (UP)" or "(DOWN)" of every server that keeps the domain: administration
 ChSvcShow.1	DistSvcConfig	match	Bytes of the objects and 5000 more in pages of 512: domain_size in show_domain
 ChSvcShow.5	DistSvcConfig	match	Members of the domain's object in CHServers; Drongo has itself: administration
 ChSvcShow.16	DistSvcConfig	glue	Asks one server whether it is up
@@ -415,9 +415,9 @@ ChSvcShowHostsAndPorts.12	DistSvcConfig	glue	Frees the port's items
 ChSvcShowHostsAndPorts.6	DistSvcConfig	match	Unassigned to Phototypesetter, SDS 14 adds "820 Emulation": CLIENTS
 ChSvcShowHostsAndPorts.1	DistSvcConfig	match	19 speeds from 50 to 57600 bps: SPEEDS of ecs.rs
 ChSvcShowHostsAndPorts.3	DistSvcConfig	fixed	Property 60 if the host has it, else 20002 or 20003 for IBM and Siemens; Drongo read only the family's own: show_host, test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
-CHConvertSupport1.11	DistSvcConfig	differs	Fetches objects of a domain from another server in the newer form, for conversion; nobody in DistSvcConfig calls it; Drongo has one copy of a domain, in SQLite
+CHConvertSupport1.11	DistSvcConfig	differs	Fetches objects of a domain from another server in the newer form, for conversion; nobody in DistSvcConfig calls it; Drongo has one form of the database, in SQLite
 CHConvertSupport1.13	DistSvcConfig	glue	Hands the arriving stream to CHConvertSupport2's reader of the newer form
-CHConvertSupport1.10	DistSvcConfig	differs	Fetches one object's entry from another server in the older form; nobody in DistSvcConfig calls it; Drongo has one copy of a domain, in SQLite
+CHConvertSupport1.10	DistSvcConfig	differs	Fetches one object's entry from another server in the older form; nobody in DistSvcConfig calls it; Drongo has one form of the database, in SQLite
 CHConvertSupport1.12	DistSvcConfig	glue	Reads the arriving words of the older form, growing the block for them
 CHConvertSupport1.2	DistSvcConfig	differs	Takes an arriving object if its time stamp is newer than the one here: a Clearinghouse beside others does, Drongo stands alone
 CHConvertSupport1.1	DistSvcConfig	differs	Reads an old entry's head, mark 32095, its kind, times and number of parts: no such files are read by Drongo
@@ -429,7 +429,7 @@ CHConvertSupport1.7	DistSvcConfig	differs	Reads an old name update, mark 32096, 
 CHConvertSupport1.5	DistSvcConfig	differs	The same with fresh strings, the object freed after it
 CHConvertSupport1.8	DistSvcConfig	differs	Whether an old object's mark, 32096 or 32097, is the kind wanted, else propertyType wrong (21)
 CHConvertSupport1.0	DistSvcConfig	glue	Module start
-CHConvertSupport2.6	DistSvcConfig	differs	Finds the old object of a name, or makes an answer that there is none; Drongo has one copy of a domain, in SQLite
+CHConvertSupport2.6	DistSvcConfig	differs	Finds the old object of a name, or makes an answer that there is none; Drongo has one form of the database, in SQLite
 CHConvertSupport2.19	DistSvcConfig	glue	Copies the result of that search for the caller
 CHConvertSupport2.20	DistSvcConfig	glue	Fills an answer for an object that is there, with its reader
 CHConvertSupport2.4	DistSvcConfig	glue	Always answers noSuchObject's internal 2
@@ -524,7 +524,7 @@ CHAdminAImpl.15	DistSvcConfig	glue	Expands a message and asks it as a yes or no 
 CHAdminAImpl.9	DistSvcConfig	match	Name checked (11 illegal organization), served already is no change, else added to CHServers and to the database: chs/mod.rs create_organization, without the CHServers copy
 CHAdminAImpl.10	DistSvcConfig	match	Domain and organization checked (12, 11), served already is no change, else AddDomainToServiceLocked: chs/mod.rs create_domain, which also wants the organization there first (src/exec/chs.rs add_domain makes it)
 CHAdminAImpl.25	DistSvcConfig	differs	True when the domain part is CHServers, where organizations live as objects; Drongo keeps organizations in a table of their own
-CHAdminAImpl.35	DistSvcConfig	differs	Takes the organization from this server but leaves it in CHServers for others; Drongo has no other servers, an organization goes with its last domain in delete_domain
+CHAdminAImpl.35	DistSvcConfig	differs	Takes the organization from this server but leaves it in CHServers for others; Drongo's organization goes with its last domain, when the last server stops keeping that: `stop_keeping`
 CHAdminAImpl.45	DistSvcConfig	match	Domain and organization checked, one not served is no change, else DestroyDomainLocked: chs/mod.rs delete_domain; src/exec/chs.rs delete_domain says it is not served
 CHAdminAImpl.34	DistSvcConfig	glue	Takes the monitor and calls AddDomainToServiceInternal
 CHAdminAImpl.48	DistSvcConfig	glue	Takes the monitor and calls AddOrgToServiceInternal
@@ -534,7 +534,7 @@ CHAdminAImpl.30	DistSvcConfig	match	Goes through the served domains without thos
 CHAdminAImpl.62	DistSvcConfig	match	Leaves out the CHServers names one at a time; all_domains reads a table that holds none
 CHAdminAImpl.41	DistSvcConfig	differs	Hands out log, heap and server name; src/exec/chs.rs show_status reads the size of chs/config.db and the start time itself
 CHAdminAImpl.42	DistSvcConfig	differs	Whether this server's name is the only one for its domain; Drongo is always alone
-CHAdminAImpl.5	DistSvcConfig	differs	Counts the servers of a domain in CHServers, stops at two; a domain of Drongo has one copy
+CHAdminAImpl.5	DistSvcConfig	differs	Counts the servers of a domain in CHServers, stops at two: `keepers` (chs/system.rs) lists them all
 CHAdminAImpl.54	DistSvcConfig	differs	The count of DomainIsReplicated, one server at a time
 CHAdminAImpl.2	DistSvcConfig	glue	Opens the server's log file once; Drongo's log is Server::log
 CHAdminAImpl.4	DistSvcConfig	differs	Asks, marks the profile as expunging so that a crash resumes it, takes the server's name from CHServers everywhere, deletes the files; not offered by Drongo
@@ -560,7 +560,7 @@ CHAdminAImpl.67	DistSvcConfig	differs	At a cold start registers each served doma
 CHAdminAImpl.14	DistSvcConfig	glue	Makes the heap file of the first size and opens it; Db::open does it for SQLite
 CHAdminAImpl.27	DistSvcConfig	glue	This machine's network address; Services.here in Drongo
 CHAdminAImpl.17	DistSvcConfig	glue	Asks how many pages to add (at least 10) and enlarges the heap; SQLite grows its file by itself
-CHAdminAImpl.24	DistSvcConfig	differs	A server off longer than deletions are kept must copy its domains afresh; one copy per domain has nobody to copy from
+CHAdminAImpl.24	DistSvcConfig	differs	A server off longer than deletions are kept must copy its domains afresh; Drongo keeps every deletion, so a server is brought up to date however long it was off
 CHAdminAImpl.66	DistSvcConfig	differs	Decides for one such domain whether to keep it or mark it for copying
 CHAdminAImpl.13	DistSvcConfig	differs	Asks for the service's name until one is typed, and keeps it with the password; Drongo's Clearinghouse has no object of its own, the server name comes from genesis
 CHAdminAImpl.23	DistSvcConfig	glue	Reads an address list from a property value; src/exec/chs/show.rs addresses reads the same words
@@ -573,7 +573,7 @@ CHAdminAImpl.37	DistSvcConfig	differs	A call from another machine under this ser
 CHAdminAImpl.20	DistSvcConfig	differs	Compares the caller's name with this server's, for program 16 only, which Drongo does not serve
 CHAdminAImpl.44	DistSvcConfig	glue	Takes the monitor and calls CHServerColdFinishInternal
 CHAdminAImpl.12	DistSvcConfig	glue	Unhooks the local database from the client stub, from started to not started
-CHAdminAImpl.39	DistSvcConfig	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 (and 1501 on SDS) left out, no replication
+CHAdminAImpl.39	DistSvcConfig	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 (and 1501 on SDS) left out: Drongo servers exchange changes over a program of their own (xns/peers.rs)
 CHAdminAImpl.28	DistSvcConfig	glue	Takes the monitor and calls StopServingInternal
 CHAdminAImpl.11	DistSvcConfig	match	Takes the programs and the packet listener down with Authentication, the database stays open: Server::stopping leaves chs open and exported no longer names 2 and 127
 CHAdminAImpl.51	DistSvcConfig	match	Copies the heap while updates wait, with a log line before and after: chs/mod.rs backup_to holds the lock during the copy, src/exec/chs.rs backup logs it
@@ -590,7 +590,7 @@ CHAdminBImpl.4	DistSvcConfig	differs	Looks whether the domain exists elsewhere, 
 CHAdminBImpl.7	DistSvcConfig	match	A new domain is confirmed by the caller, one in an organization served nowhere twice: src/exec/chs.rs add_domain asks for the organization and for the domain
 CHAdminBImpl.9	DistSvcConfig	differs	Asks the other server for the domain's size and lets the caller confirm the copy with it; Drongo copies no domains, GetDomainSize itself is served (clearinghouse.rs)
 CHAdminBImpl.15	DistSvcConfig	differs	Tells that the found server cannot be copied from; no copying in Drongo
-CHAdminBImpl.6	DistSvcConfig	differs	Copies a whole domain from another Clearinghouse through program 16; Drongo keeps one copy of a domain
+CHAdminBImpl.6	DistSvcConfig	differs	Copies a whole domain from another Clearinghouse through program 16; a Drongo already holds what the other servers of its system have and only says that it now serves the domain: `add_keeper`
 CHAdminBImpl.17	DistSvcConfig	differs	One name of that copy, a vanished object is skipped
 CHAdminBImpl.8	DistSvcConfig	differs	Fetches one object's stored form, checks it and keeps the newer of two; Drongo stores properties in tables and fetches none
 CHAdminBImpl.19	DistSvcConfig	differs	Waits for the compactor every ten objects of a copy; nothing to compact in SQLite
@@ -602,7 +602,7 @@ CHAdminBImpl.14	DistSvcConfig	differs	Makes the domain's object in CHServers, it
 CHAdminBImpl.1	DistSvcConfig	match	Frees all objects of the domain, then the domain: chs/mod.rs delete_domain deletes objects (properties, members and keys go with them), the domain and its access lists
 CHAdminBImpl.16	DistSvcConfig	match	Frees one object, marks the domain as going first so a crash finishes it; the DELETE FROM objects of delete_domain
 CHAdminBImpl.2	DistSvcConfig	differs	The same test for CHServers as in CHAdminAImpl, private to this module
-CHAdminBImpl.5	DistSvcConfig	match	Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns of the only copy and asks, chs/mod.rs delete_domain
+CHAdminBImpl.5	DistSvcConfig	match	Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns and asks, chs/system.rs stop_keeping, which deletes the domain with the last copy
 CHAdminBImpl.18	DistSvcConfig	differs	Counts the servers of the domain; always one in Drongo, so the warning is always given
 CHAdminBImpl.0	DistSvcConfig	glue	Module start: pause every ten objects, for 25 seconds
 CHAdminDataImpl.2	DistSvcConfig	glue	Courier layout of the record: version, name, two flags
@@ -624,7 +624,7 @@ CHAntiEntropyImpl.14	DistSvcConfig	differs	Compares one object with the checksum
 CHAntiEntropyImpl.6	DistSvcConfig	differs	Whether it is before six in the morning, the hour of the nightly run
 CHAntiEntropyImpl.18	DistSvcConfig	differs	Waits for the night, runs once; Drongo has nothing to compare
 CHAntiEntropyImpl.8	DistSvcConfig	differs	Address of another Clearinghouse from CHServers; Drongo knows no others
-CHAntiEntropyImpl.5	DistSvcConfig	differs	Fetches an object from another server and merges it; one copy per domain in Drongo
+CHAntiEntropyImpl.5	DistSvcConfig	differs	Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
 CHAntiEntropyImpl.25	DistSvcConfig	glue	Writes one fetched block into the heap
 CHAntiEntropyImpl.32	DistSvcConfig	differs	Newer value wins when two copies are merged
 CHAntiEntropyImpl.33	DistSvcConfig	differs	Calls DumpObject (24 of program 16) of the other server
@@ -726,7 +726,7 @@ CHDomainAccessImpl.18	DistSvcConfig	differs	Adds an inserted object's bytes to t
 CHDomainAccessImpl.16	DistSvcConfig	differs	Lists the entry under each of its properties; Drongo's index is the properties table itself, used by list_objects
 CHDomainAccessImpl.17	DistSvcConfig	differs	One key for one live property, and whether the entry is an alias; alias_of and properties rows say it in Drongo
 CHDomainAccessImpl.24	DistSvcConfig	differs	Bytes of the object Insert replaces, taken off the running total; Drongo keeps no total
-CHDomainAccessImpl.7	DistSvcConfig	differs	Stores an object that came whole from another Clearinghouse; no replication in Drongo
+CHDomainAccessImpl.7	DistSvcConfig	differs	Stores an object that came whole from another Clearinghouse; Drongo's servers send each other changes (chs/system.rs)
 CHDomainAccessImpl.20	DistSvcConfig	differs	Bytes of the object Keep stores, for the running total; domain_size counts on demand instead
 CHDomainAccessImpl.21	DistSvcConfig	glue	Notes the entry Keep replaces
 CHDomainAccessImpl.22	DistSvcConfig	differs	Keys for live item properties of a replicated object; Keep is not needed in Drongo
@@ -802,7 +802,7 @@ CHLogImpl.2	DistSvcConfig	glue	Hands up to three values to LogLotsOfStuff
 CHLogImpl.5	DistSvcConfig	glue	Logs a list of names with commas between
 CHLogImpl.4	DistSvcConfig	glue	Logs a text and a name
 CHLogImpl.6	DistSvcConfig	glue	Logs a text alone
-CHMailer.1	DistSvcConfig	differs	Waits for the next update to mail to the other servers of a domain; Drongo has no other servers to tell
+CHMailer.1	DistSvcConfig	differs	Waits for the next update to mail to the other servers of a domain; in Drongo the other servers wait for the next change themselves (server/peers.rs `follow`)
 CHMailer.2	DistSvcConfig	differs	Puts an update into that queue; a change in Drongo ends with the SQLite transaction
 CHMailer.8	DistSvcConfig	differs	The process that mails updates, after getting credentials
 CHMailer.18	DistSvcConfig	differs	Posts one update as a message of its own type through the local mail system, tries again later when that fails
@@ -811,7 +811,7 @@ CHMailer.14	DistSvcConfig	glue	Takes this server from the recipients
 CHMailer.15	DistSvcConfig	differs	Works out from CHServers who holds the changed object
 CHMailer.16	DistSvcConfig	differs	Reads the servers of the domain in CHServers
 CHMailer.17	DistSvcConfig	glue	Collects those servers in a growing list
-CHMailer.3	DistSvcConfig	differs	Drops an update that needs no mail, a domain with one copy: always so in Drongo
+CHMailer.3	DistSvcConfig	differs	Drops an update that needs no mail, a domain with one copy; Drongo mails none: the others ask for what is new (server/peers.rs)
 CHMailer.6	DistSvcConfig	differs	Marks a change as still to be mailed, so that a crash does not lose it
 CHMailer.12	DistSvcConfig	glue	Marks the object just written
 CHMailer.9	DistSvcConfig	differs	The process that reads updates mailed by other servers; Drongo's mail/mod.rs has no such messages
@@ -856,7 +856,7 @@ CHObjectHandler.13	DistSvcConfig	glue	Copies the properties before a number, lea
 CHObjectHandler.29	DistSvcConfig	differs	Leaves the property as deleted, with its time, for the other servers; chs/mod.rs delete_property deletes the row, and nobody else has a copy
 CHObjectHandler.17	DistSvcConfig	glue	Counts properties to see whether an object is empty
 CHObjectHandler.45	DistSvcConfig	glue	One property counted if it exists and is no name
-CHObjectHandler.31	DistSvcConfig	differs	Merges a stored object with one from another server; Drongo has one copy
+CHObjectHandler.31	DistSvcConfig	differs	Merges a stored object with one from another server; in Drongo each property and member has its own stamp and the later one wins, the host breaking ties (chs/system.rs)
 CHObjectHandler.41	DistSvcConfig	differs	The merge when the stored object is newer in everything
 CHObjectHandler.49	DistSvcConfig	differs	The merge when the received one is newer in everything
 CHObjectHandler.24	DistSvcConfig	differs	Merges two objects property by property
@@ -908,7 +908,7 @@ CHObjectHandlerGroups.12	DistSvcConfig	glue	Reads members in a process of its ow
 CHObjectHandlerGroups.40	DistSvcConfig	glue	Hands one member to the merge
 CHObjectHandlerGroups.41	DistSvcConfig	glue	Goes into a domain for the merge
 CHObjectHandlerGroups.42	DistSvcConfig	glue	Goes into an organization for the merge
-CHObjectHandlerGroups.21	DistSvcConfig	differs	Merges two copies of a group member by member, newer state wins; one copy in Drongo
+CHObjectHandlerGroups.21	DistSvcConfig	differs	Merges two copies of a group member by member, newer state wins: so does chs/system.rs, over its own protocol
 CHObjectHandlerGroups.44	DistSvcConfig	glue	Waits until both readers have a member
 CHObjectHandlerGroups.45	DistSvcConfig	differs	Which of two members comes first or is newer
 CHObjectHandlerGroups.46	DistSvcConfig	differs	Gives the merged members in order, with the better spelling of the parts
@@ -951,7 +951,7 @@ CHReader.7	DistSvcConfig	match	One level's object problem becomes the domain's o
 CHReader.8	DistSvcConfig	match	Self control to administrators, property to domain, domain to organization, organization reading to everybody: chs/mod.rs acl_or_default, test an_empty_access_list_is_read_as_the_one_it_takes_after
 CHReader.18	DistSvcConfig	match	Objects, aliases, domains or organizations that match, sorted: chs/mod.rs list_objects, list_aliases, domains, organizations
 CHReader.28	DistSvcConfig	differs	Leaves the CHServers organization out of ListOrganizations; Drongo never makes that organization, so organizations has nothing to leave out
-CHReader.10	DistSvcConfig	differs	Whole object for another Clearinghouse's copy (program 16); Drongo keeps one copy of a domain
+CHReader.10	DistSvcConfig	differs	Whole object for another Clearinghouse's copy (program 16), which Drongo does not serve
 CHReader.11	DistSvcConfig	differs	Argument shuffle for DumpObject, part of the same replication calls that Drongo does not serve
 CHReader.13	DistSvcConfig	differs	All object names with zombies for a comparing Clearinghouse (program 16), not served
 CHReader.30	DistSvcConfig	differs	One name at a time for EnumerateObjects, zombies only when asked; Drongo has no zombies, rows go at once

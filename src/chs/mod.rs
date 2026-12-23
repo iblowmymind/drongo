@@ -704,6 +704,10 @@ impl Database {
         t.execute("DELETE FROM objects WHERE id = ?1 OR alias_of = ?1", params![f.id])?;
         t.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:{}:", small(&f.name.organization), small(&f.name.domain), small(&f.name.object))])?;
         t.commit()?;
+        drop(c);
+        if self.servers().iter().any(|m| m.name.same(&f.name)) {
+            self.forget_server(&f.name)?;
+        }
         Ok(f.name)
     }
 

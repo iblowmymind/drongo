@@ -185,6 +185,12 @@ fn processor(n: i64) -> [u8; 6] {
     host
 }
 
+impl Member {
+    pub fn address(&self) -> crate::xns::idp::Addr {
+        crate::xns::idp::Addr { net: self.network.to_be_bytes(), host: self.processor, socket: crate::xns::COURIER_SOCKET }
+    }
+}
+
 /// What one server has that another may not: how far it has counted, and
 /// each row changed.
 #[derive(Clone, Debug, PartialEq)]
@@ -487,10 +493,45 @@ impl Database {
         Ok(())
     }
 
-    /// Whether this server keeps a domain, as its glue says; a domain
-    /// nobody is said to keep is everyone's.
+    /// Whether this server is one of a domain's servers, or nobody is.
     pub fn keeps(&self, organization: &str, domain: &str, server: &Name) -> bool {
         is_glue(organization) || self.keepers(organization, domain).is_none_or(|k| k.iter().any(|n| n.same(&clearinghouse_name(server))))
+    }
+
+    /// Whether this server answers clients about a domain: it keeps it, or
+    /// none of those that do runs its Clearinghouse Service.
+    pub fn answers_for(&self, organization: &str, domain: &str, server: &Name) -> bool {
+        self.keeps(organization, domain, server) || {
+            let running: Vec<Name> = self.servers().into_iter().filter(|m| m.clearinghouse).map(|m| clearinghouse_name(&m.name)).collect();
+            self.keepers(organization, domain).is_none_or(|k| !k.iter().any(|n| running.iter().any(|r| r.same(n))))
+        }
+    }
+
+    /// The domains this server answers clients about, the Clearinghouse's
+    /// own left out.
+    pub fn domains_served(&self, server: &Name) -> Result<Vec<(String, String)>> {
+        let mut v = self.all_domains()?;
+        v.retain(|(o, d)| !is_glue(o) && self.answers_for(o, d, server));
+        Ok(v)
+    }
+
+    /// Whether clients are to ask this server: its Clearinghouse Service
+    /// runs, or no other server's of the system does.
+    pub fn is_asked(&self, server: &Name) -> bool {
+        let servers = self.servers();
+        let mut running = servers.iter().filter(|m| m.clearinghouse).peekable();
+        running.peek().is_none() || running.any(|m| m.name.same(server))
+    }
+
+    /// The servers clients are to ask for the Clearinghouse: those that run
+    /// it, or `alone` when none is known to.
+    pub fn asked(&self, alone: &Member) -> Vec<Member> {
+        let mut running = self.servers();
+        running.retain(|m| m.clearinghouse);
+        if running.is_empty() {
+            running.push(alone.clone());
+        }
+        running
     }
 
     /// The Clearinghouse servers of a domain, if any are said to be.
@@ -514,9 +555,19 @@ impl Database {
         }
     }
 
-    /// Say that `server` no longer keeps a domain.
-    pub fn remove_keeper(&self, organization: &str, domain: &str, server: &Name) -> Result<()> {
-        self.delete_member(&glue_of(organization, domain), super::property::MEMBERS, &clearinghouse_name(server)).map(drop)
+    /// Take `server` off a domain's servers; the domain itself goes with
+    /// the last of them.
+    pub fn stop_keeping(&self, organization: &str, domain: &str, server: &Name) -> Result<()> {
+        let glue = glue_of(organization, domain);
+        let me = clearinghouse_name(server);
+        if self.keepers(organization, domain).is_some_and(|k| k.iter().any(|n| !n.same(&me))) {
+            return self.delete_member(&glue, super::property::MEMBERS, &me).map(drop);
+        }
+        self.delete_domain(organization, domain)?;
+        if self.distinguished(&glue).is_some() {
+            self.delete_object(&glue)?;
+        }
+        Ok(())
     }
 }
 
@@ -716,7 +767,7 @@ mod tests {
         a.add_keeper("Xerox", "PARC", &name("One")).unwrap();
         assert!(a.keeps("xerox", "parc", &name("one")) && !a.keeps("Xerox", "PARC", &name("Two")));
         a.add_keeper("Xerox", "PARC", &name("Two")).unwrap();
-        a.remove_keeper("Xerox", "PARC", &name("One")).unwrap();
+        a.stop_keeping("Xerox", "PARC", &name("One")).unwrap();
         assert_eq!(a.keepers("Xerox", "PARC"), Some(vec![Name::new("Two", GLUE, GLUE)]));
     }
 }

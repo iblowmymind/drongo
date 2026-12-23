@@ -11,6 +11,7 @@
 use super::authentication::{self, Agent, Credentials};
 use super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
+use crate::chs::system::is_glue;
 use crate::chs::{self, property, AccessList, Error, Name, Scope};
 use std::sync::Arc;
 
@@ -24,6 +25,7 @@ const CALL_ERROR: u16 = 1;
 const ARGUMENT_ERROR: u16 = 2;
 const PROPERTY_ERROR: u16 = 3;
 const UPDATE_ERROR: u16 = 4;
+const WRONG_SERVER: u16 = 5;
 const AUTHENTICATION_ERROR: u16 = 6;
 const LIST_NOT_FOUND: u16 = 7;
 const ACCESS_RIGHTS_INSUFFICIENT: u16 = 1;
@@ -328,6 +330,16 @@ pub fn listed_property(version: u16, p: u32) -> u32 {
     }
 }
 
+/// WrongServer for a name (or the first of two) in a domain that other
+/// servers keep and this one does not (SDS 14 GVDS `CHReaderImpl`,
+/// `CheckDomain`): the caller finds them among the members of the object
+/// it names.
+fn wrong_server(dir: &Directory, name: &Name) -> Option<Outcome> {
+    let n = dir.db.complete(name);
+    let elsewhere = dir.db.domain_exists(&n.organization, &n.domain) && !dir.db.answers_for(&n.organization, &n.domain, &dir.server);
+    elsewhere.then(|| Outcome::Abort { error: WRONG_SERVER, args: name_bytes(&chs::system::glue_of(&n.organization, &n.domain)) })
+}
+
 /// The procedures, by number; Err for a malformed argument.
 fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     // The agent comes last; read the arguments before it.
@@ -357,13 +369,18 @@ fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16
         };
     }
     let db = &dir.db;
+    if matches!(procedure, 2..=4 | 7..=23) {
+        if let Some(elsewhere) = wrong_server(dir, &Name::read(&mut Reader::new(r.rest()))?) {
+            return Ok(elsewhere);
+        }
+    }
     Ok(match procedure {
         0 => Outcome::Return(dir.addresses()),
         // ListDomainsServed [domains: Sink, agent].
         1 => {
             let sink = r.bulk()?;
             agent!(r);
-            match db.all_domains() {
+            match db.domains_served(&dir.server) {
                 Ok(v) => stream(sink, v.iter().map(|(o, d)| Writer::default().string(o).string(d).done()).collect(), Vec::new()),
                 Err(e) => error(e),
             }
@@ -394,7 +411,7 @@ fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16
             let sink = r.bulk()?;
             agent!(r);
             match db.organizations(&pattern) {
-                Ok(v) => stream(sink, v.iter().map(|o| string(o)).collect(), Vec::new()),
+                Ok(v) => stream(sink, v.iter().filter(|o| !is_glue(o)).map(|o| string(o)).collect(), Vec::new()),
                 Err(e) => error(e),
             }
         }
@@ -654,6 +671,18 @@ fn domain_size(dir: &Directory, r: &mut Reader) -> Result<Outcome, Malformed> {
 /// The access-list procedures (CHACLOps1, 30 to 41).
 fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     let db = &dir.db;
+    let named = match procedure {
+        30..=33 | GET_DOMAIN_SIZE => Some(Name::read(&mut Reader::new(r.rest()))?),
+        34..=37 => {
+            let mut r = Reader::new(r.rest());
+            let organization = r.string()?;
+            Some(Name::new("", &r.string()?, &organization))
+        }
+        _ => None,
+    };
+    if let Some(elsewhere) = named.and_then(|n| wrong_server(dir, &n)) {
+        return Ok(elsewhere);
+    }
     if procedure == GET_DOMAIN_SIZE {
         return domain_size(dir, r);
     }

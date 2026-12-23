@@ -30,6 +30,7 @@ pub mod adobe;
 pub mod mail;
 pub mod diagnostics;
 pub mod netmgt;
+pub mod peers;
 pub mod rip;
 pub mod wsinfo;
 pub mod xchar;
@@ -39,6 +40,7 @@ pub mod spp;
 pub mod spool;
 
 use super::{services::Services, PupNet, ET_XNS};
+use crate::chs::system::Member;
 use crate::chs::workstation::Workaround;
 use crate::chs::{self, property, Name};
 use crate::print::interpress::CanvasPixels;
@@ -107,7 +109,7 @@ impl std::fmt::Debug for Refusals {
 impl Directory {
     /// RetrieveAddresses' results: this server's address list.
     pub fn addresses(&self) -> Vec<u8> {
-        address_list(self.address)
+        address_list(&[self.address])
     }
 }
 
@@ -122,33 +124,38 @@ pub struct Offered {
     pub terminal: bool,
 }
 
-/// A machine's address list, naming no socket: Services 11.2 stores and
+/// An address list, naming no socket: Services 11.2 stores and
 /// answers 0. Interlisp-D sends its expedited Clearinghouse calls to the
 /// socket an address names, so with the Courier socket there each waited
 /// 8 seconds for an answer before it went as an ordinary call.
-fn address_list(a: Addr) -> Vec<u8> {
-    Writer::default().word(1).bytes(&Addr { socket: 0, ..a }.bytes()).done()
+fn address_list(places: &[Addr]) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.word(places.len() as u16);
+    for a in places {
+        w.bytes(&Addr { socket: 0, ..*a }.bytes());
+    }
+    w.done()
 }
 
 pub(crate) fn address_item(a: Addr) -> Vec<u16> {
-    let b = address_list(a);
-    b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+    addresses_item(&[a])
+}
+
+fn addresses_item(places: &[Addr]) -> Vec<u16> {
+    address_list(places).chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 
 /// Register a server in the database, as Register Server does: its
 /// organization and domain, its object with its address and the services
-/// it offers, a strong key of its own, and the well-known names of the
-/// Authentication, Clearinghouse and (when it offers mail) Mail Services.  What is there already is brought up to date.
+/// it offers, a strong key of its own, and what it answers for with the
+/// others of its system ([`register_shared`]).  What is there already is
+/// brought up to date.
 pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offered, description: &str, server_description: &str) -> chs::Result<()> {
-    let mut names = vec![server.clone(), authentication::well_known(), authentication::clearinghouse_well_known()];
-    if offered.mail {
-        names.push(authentication::mail_well_known());
+    // AuthenticationLevelValue: simple and strong supported.
+    db.enter(server, &[(property::ADDRESS_LIST, address_item(address)), (property::AUTHENTICATION_LEVEL, vec![1, 1])])?;
+    for p in [property::AUTHENTICATION_SERVICE, property::CLEARINGHOUSE_SERVICE] {
+        offer(db, server, p, db.is_asked(server), description)?;
     }
-    for n in &names {
-        // AuthenticationLevelValue: simple and strong supported.
-        db.enter(n, &[(property::ADDRESS_LIST, address_item(address)), (property::AUTHENTICATION_LEVEL, vec![1, 1]), (property::AUTHENTICATION_SERVICE, chs::string_item(description))])?;
-    }
-    db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
     db.set_item(server, property::SERVER, &chs::string_item(if server_description.is_empty() { description } else { server_description }))?;
     // SALIENT_SERVER is not registered: with it GVX opens every service of
     // this server's as forms (`xns::salient`) and never as a terminal.  It is
@@ -156,15 +163,59 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
     // (`Workaround::AdvertiseAsSalient`).
     let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE), (offered.terminal, property::INTERACTIVE_TERMINAL_SERVICE)];
     for (on, p) in services {
-        if on {
-            db.set_item(server, p, &chs::string_item(description))?;
-        } else {
-            let _ = db.delete_property(server, p);
+        offer(db, server, p, on, description)?;
+    }
+    give_key(db, server)?;
+    register_shared(db, server, address, description)
+}
+
+/// Say that a server offers a service, or no longer does.
+fn offer(db: &chs::Database, server: &Name, service: u32, on: bool, description: &str) -> chs::Result<()> {
+    if on {
+        db.set_item(server, service, &chs::string_item(description))?;
+    } else {
+        let _ = db.delete_property(server, service);
+    }
+    Ok(())
+}
+
+/// Give an object a strong key, if it has none.
+fn give_key(db: &chs::Database, n: &Name) -> chs::Result<()> {
+    if db.strong_key(n).is_none() {
+        let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
+        db.set_strong_key(n, Some(chs::crypto::odd_parity(k)))?;
+    }
+    Ok(())
+}
+
+/// Bring up to date what the servers of a system answer for together:
+/// the well-known names of the Clearinghouse, the Authentication and the
+/// Mail Services, each with the addresses of all that run one and a key
+/// they all have; this server's entry as a Clearinghouse server; and it as
+/// the keeper of the domains no server keeps yet.
+fn register_shared(db: &chs::Database, server: &Name, address: Addr, description: &str) -> chs::Result<()> {
+    let me = Member { name: server.clone(), network: u32::from_be_bytes(address.net), processor: address.host, clearinghouse: true };
+    let asked = db.asked(&me);
+    let mut mail = db.servers();
+    if !mail.iter().any(|m| m.name.same(server)) {
+        mail.push(me);
+    }
+    mail.retain(|m| db.retrieve_item(&m.name, property::MAIL_SERVICE).is_ok());
+    for (n, at) in [(authentication::well_known(), &asked), (authentication::clearinghouse_well_known(), &asked), (authentication::mail_well_known(), &mail)] {
+        if !at.is_empty() {
+            let places: Vec<Addr> = at.iter().map(Member::address).collect();
+            db.enter(&n, &[(property::ADDRESS_LIST, addresses_item(&places)), (property::AUTHENTICATION_LEVEL, vec![1, 1]), (property::AUTHENTICATION_SERVICE, chs::string_item(description))])?;
+            give_key(db, &n)?;
         }
     }
-    if db.strong_key(server).is_none() {
-        let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
-        db.set_strong_key(server, Some(chs::crypto::odd_parity(k)))?;
+    if !db.is_asked(server) {
+        return Ok(());
+    }
+    db.enter(&chs::system::clearinghouse_name(server), &[(property::ADDRESS_LIST, address_item(address)), (property::CLEARINGHOUSE_SERVICE, chs::string_item(description))])?;
+    for (organization, domain) in db.all_domains()? {
+        if !chs::system::is_glue(&organization) && db.keepers(&organization, &domain).is_none() {
+            db.add_keeper(&organization, &domain, server)?;
+        }
     }
     Ok(())
 }
@@ -190,11 +241,7 @@ pub fn enter_service(db: &chs::Database, n: &Name, address: Addr, prop: u32, des
     db.set_item(n, property::ADDRESS_LIST, &address_item(address))?;
     db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 1])?;
     db.set_item(n, prop, &chs::string_item(description))?;
-    if db.strong_key(n).is_none() {
-        let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
-        db.set_strong_key(n, Some(chs::crypto::odd_parity(k)))?;
-    }
-    Ok(())
+    give_key(db, n)
 }
 
 /// What a name is in the Clearinghouse for a server or service about to
@@ -583,11 +630,14 @@ impl Programs {
     /// Drongo's, from the programs' Courier descriptions.
     pub fn exported(&self) -> Vec<netmgt::Exported> {
         let e = |program, (low, high): (u16, u16), name| netmgt::Exported { program, low, high, name };
-        let mut v = vec![
-            e(clearinghouse::PROGRAM, clearinghouse::VERSIONS, "Clearinghouse"),
-            e(clearinghouse::ACL_PROGRAM, (clearinghouse::ACL_VERSION, clearinghouse::ACL_VERSION), "CHAccessControl"),
-            e(authentication::PROGRAM, authentication::VERSIONS, "Authentication"),
-        ];
+        let mut v = vec![];
+        if self.is_asked() {
+            v.extend([
+                e(clearinghouse::PROGRAM, clearinghouse::VERSIONS, "Clearinghouse"),
+                e(clearinghouse::ACL_PROGRAM, (clearinghouse::ACL_VERSION, clearinghouse::ACL_VERSION), "CHAccessControl"),
+                e(authentication::PROGRAM, authentication::VERSIONS, "Authentication"),
+            ]);
+        }
         if self.filing.is_some() {
             v.push(e(filing::PROGRAM, filing::VERSIONS, "Filing"));
             v.push(e(filing::SUBSET_PROGRAM, filing::SUBSET_VERSIONS, "FilingSubset"));
@@ -611,6 +661,7 @@ impl Programs {
         if !self.printing.is_empty() {
             v.push(e(printing::PROGRAM, (printing::VERSION, printing::VERSION), "Printing"));
         }
+        v.push(e(peers::PROGRAM, (peers::VERSION, peers::VERSION), "Drongo"));
         v.push(e(netmgt::PROGRAM, (netmgt::VERSION, netmgt::VERSION), "Network Management"));
         if self.logwatch.is_some() {
             v.push(e(logwatch::PROGRAM, logwatch::VERSIONS, logwatch::NAME));
@@ -635,6 +686,12 @@ impl Programs {
         }
     }
 
+    /// Whether this server answers for the Clearinghouse and the
+    /// Authentication Service, or leaves them to others of its system.
+    fn is_asked(&self) -> bool {
+        self.dir.db.is_asked(&self.dir.server)
+    }
+
     /// What this server says it is to the machine at `from`
     /// (`Workaround::AdvertiseAsSalient`).
     fn as_server(&self, from: Option<Addr>) -> clearinghouse::AsServer {
@@ -646,6 +703,8 @@ impl Programs {
 
     fn answer(&self, call: &Call, from: Option<Addr>, to: [u8; 6]) -> Outcome {
         match (call.program, &self.filing) {
+            (clearinghouse::PROGRAM | clearinghouse::ACL_PROGRAM | authentication::PROGRAM, _) if !self.is_asked() => Outcome::Reject(Reject::NoSuchProgram),
+            (peers::PROGRAM, _) => peers::call(&self.dir, call.version, call.procedure, &call.args),
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, self.as_server(from), call.version, call.procedure, &call.args),
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
             (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
@@ -727,7 +786,7 @@ impl Xns {
     pub fn for_services(s: &Services) -> Option<Xns> {
         // The Clearinghouse is how workstations find every other service,
         // so it is served with any of them.
-        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() && s.librarian.is_none() && s.adobe.is_none() {
+        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() && s.librarian.is_none() && s.adobe.is_none() && !s.in_system() {
             return None;
         }
         let address = Addr { net: s.here.net, host: s.here.host, socket: COURIER_SOCKET };
@@ -838,7 +897,7 @@ impl Xns {
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         let here = self.reached_at(net.here, &p);
         match (p.ptype, p.dst.socket) {
-            (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) if self.hidden_from(net, p.src.host) => true,
+            (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) if !self.programs.is_asked() || self.hidden_from(net, p.src.host) => true,
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET) => {
                 if let Some(body) = self.expedited(p.dst.socket, p.src, p.data) {
                     net.log(format!("xns: expedited call answered on socket {}", p.dst.socket));

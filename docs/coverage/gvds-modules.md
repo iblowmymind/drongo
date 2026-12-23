@@ -12,12 +12,12 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | AuthServerOpsImpl | 34 | checked (CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s) |
 | CHADC | 34 | checked (update order: arguments and lookups before rights; illegal properties (this commit)) |
 | CHAdminAImpl | 64 | read (cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo) |
-| CHAdminBImpl | 19 | read (locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server) |
+| CHAdminBImpl | 19 | read (locked add of organizations and domains, sibling-domain copy and local destroy; Drongo: `add_keeper` and `stop_keeping` in chs/system.rs) |
 | CHAdminDataImpl | 5 | n/a (server name and expunging flag kept in the CH profile; Drongo keeps its own configuration) |
 | CHAntiEntropyImpl | 50 | n/a (replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design) |
 | CHDBImpl | 40 | n/a (in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite) |
 | CHDBRestart | 9 | n/a (database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects) |
-| CHDomainAccessImpl | 26 | read (lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)) |
+| CHDomainAccessImpl | 26 | read (lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer with the servers to ask for a domain another server keeps) |
 | CHEntryConvertImpl | 3 | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
 | CHIntentionImpl | 30 | n/a (intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions) |
 | CHIsMemberClosureImpl | 30 | checked (breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)) |
@@ -34,7 +34,7 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | CHSMessagesFileBImpl | 4 | n/a (reads the Clearinghouse message file (texts not in the reference set)) |
 | CHServerDispatcher | 39 | checked (procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)) |
 | CHServerPacketExchanger | 0 | read (expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open) |
-| CHTimeImpl | 16 | n/a (update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps) |
+| CHTimeImpl | 16 | n/a (update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo: the stamps of chs/system.rs, a time and a host, and deletions are kept) |
 | ChSvcAddOrChangeMisc | 16 | read (Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)) |
 | ChSvcAddOrChangeUser | 11 | read (Add/Change User; lastNameIndex where the last word starts, as Drongo) |
 | ChSvcAuthGlossImpl | 3 | read (Executive text for Authentication call and authentication problems) |

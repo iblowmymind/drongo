@@ -256,7 +256,7 @@ MSRestartImpl.17	DistSvcConfig	match	the service's own commands besides the Mail
 MSRestartImpl.22	DistSvcConfig	differs	a Mail Service that takes no posting from clients, set by another program on the server; an administrator does it with a limit of the operation, `policy.set`
 MSRestartImpl.19	DistSvcConfig	match	not running, stopped or started: `state`
 MSRestartImpl.27	DistSvcConfig	glue	hands the status on to the Executive
-MSRestartImpl.20	DistSvcConfig	differs	a small mail database beside a Clearinghouse whose server has no Mail Service, for its update mail; Drongo's Clearinghouse has one copy of a domain and mails no updates
+MSRestartImpl.20	DistSvcConfig	differs	a small mail database beside a Clearinghouse whose server has no Mail Service, for its update mail; Drongo's Clearinghouses mail no updates: they ask each other (server/peers.rs)
 MSRestartImpl.21	DistSvcConfig	differs	deletes the small one's files once the Clearinghouse goes too; there are none
 MSRestartImpl.18	DistSvcConfig	fixed	enters the name, address and property, then prints and logs which service it is: `register`, `begin` (test starting_the_mail_service_says_so)
 MSRestartImpl.23	DistSvcConfig	match	the Mail Service's name can be no other than its server's; there is no question that offers another
@@ -427,7 +427,7 @@ MailboxMgrImpl.35	DistSvcConfig	match	stops the list when the caller has enough;
 MailboxMgrImpl.33	DistSvcConfig	match	organization, domain and object each match their pattern: `chs::covers`
 MailboxMgrImpl.10	DistSvcConfig	match	a mailbox by name, or that there is none: `has_mailbox`
 MailboxMgrImpl.37	DistSvcConfig	glue	checks out the handle whose name matches the one looked for
-MailboxMgrImpl.11	DistSvcConfig	match	sent on when its user is served elsewhere, removed when nobody's and empty, left when the Clearinghouse can't be asked: `check_mailbox`; SDS's wait of 20 minutes for an update that has not reached a Clearinghouse copy is not needed with one copy
+MailboxMgrImpl.11	DistSvcConfig	match	sent on when its user is served elsewhere, removed when nobody's and empty, left when the Clearinghouse can't be asked: `check_mailbox`; SDS's wait of 20 minutes for an update that has not reached a Clearinghouse copy is left out: changes take a second, and a mailbox taken too early is made again with the next mail
 MailboxMgrImpl.40	DistSvcConfig	differs	a mailbox in domain CHServers goes even with mail in it; Drongo makes no mailboxes there
 MailboxMgrImpl.28	DistSvcConfig	match	the mailbox's owner, an alias of the owner or a member of the group it is named after: `Service::mailbox` in xns/mail.rs
 MailboxMgrImpl.22	DistSvcConfig	glue	does nothing in SDS, and only calls its argument in 11.2

@@ -69,6 +69,7 @@ fn clearinghouse(words: &str) -> &'static str {
         "Restore" => "Replaces this Clearinghouse's database with a copy made by Backup.",
         "Enable Manual Registration" => "Lets services be added by hand, for those that do not register themselves.",
         "Compare Databases" => "Compares this Clearinghouse with another that serves the same domains, and gives each what it lacks.",
+        "Join Network" => "Takes this server, and the domains it serves, into the network of the other servers its NetHub or Ethernet has.",
         "Add Alias" => "Gives something in the Clearinghouse a second name.",
         "Add Domain" => "Has this Clearinghouse serve a domain: a copy, if another Clearinghouse has it, or a new one.",
         "Delete Domain" => "Takes a domain off this Clearinghouse.",

@@ -138,7 +138,7 @@ CHAdminAImpl.Ask	sds14,sds12~	glue	Expands a message and asks it as a yes or no 
 CHAdminAImpl.Msg	sds14,sds12~	glue	Expands a message and shows it, as Session::say
 CHAdminAImpl.GetServerData	sds14,sds12~	differs	Hands out log, heap and server name; src/exec/chs.rs show_status reads the size of chs/config.db and the start time itself
 CHAdminAImpl.IAmAlone	sds14,sds12~	differs	Whether this server's name is the only one for its domain; Drongo is always alone
-CHAdminAImpl.DomainIsReplicated	sds14,sds12~	differs	Counts the servers of a domain in CHServers, stops at two; a domain of Drongo has one copy
+CHAdminAImpl.DomainIsReplicated	sds14,sds12~	differs	Counts the servers of a domain in CHServers, stops at two: `keepers` (chs/system.rs) lists them all
 CHAdminAImpl.EachElement	sds14,sds12~	differs	The count of DomainIsReplicated, one server at a time
 CHAdminAImpl.CHServerColdStart	sds14	differs	Refuses with 35 or 36 when already started, then opens or makes the database and offers to erase a damaged one; Drongo opens chs/config.db in Database::open and fails to start if it cannot
 CHAdminAImpl.CHServerColdStartInternal	sds14	differs	Makes the heap file, finds its own name, puts back domains missing from the database or erases what an expunge had left; a SQLite transaction leaves nothing half done
@@ -174,7 +174,7 @@ CHAdminAImpl.CrashThisMachine#2	sds14,sds12~	glue	Stops the machine after the na
 CHAdminAImpl.IHaveHisName	sds14,sds12~	differs	Compares the caller's name with this server's, for program 16 only, which Drongo does not serve
 CHAdminAImpl.IsOrg	sds14,sds12~	differs	True when the domain part is CHServers, where organizations live as objects; Drongo keeps organizations in a table of their own
 CHAdminAImpl.UseDomain	sds14	differs	Puts the domain, with this server as a member, into CHServers and logs what came of it; Drongo has one server for all its domains
-CHAdminAImpl.RemoveOrgFromService	sds14	differs	Takes the organization from this server but leaves it in CHServers for others; Drongo has no other servers, an organization goes with its last domain in delete_domain
+CHAdminAImpl.RemoveOrgFromService	sds14	differs	Takes the organization from this server but leaves it in CHServers for others; Drongo's organization goes with its last domain, when the last server stops keeping that: `stop_keeping`
 CHAdminAImpl.RemoveDomainFromService	sds14	match	Domain and organization checked, one not served is no change, else DestroyDomainLocked: chs/mod.rs delete_domain; src/exec/chs.rs delete_domain says it is not served
 CHAdminAImpl.CHServerColdFinish	sds14,sds12~	glue	Takes the monitor and calls CHServerColdFinishInternal
 CHAdminAImpl.CHServerColdFinishInternal	sds14,sds12~	glue	Unhooks the local database from the client stub, from started to not started
@@ -186,13 +186,13 @@ CHAdminAImpl.LocalDomainsOfOrg	sds14,sds12~	differs	Whether the organization has
 CHAdminAImpl.CheckOrg	sds14,sds12~	differs	The comparison of one served domain for LocalDomainsOfOrg; the COUNT in delete_domain does it
 CHAdminAImpl.EnumerateLocalDomains	sds14,sds12~	match	Goes through the served domains without those of CHServers: chs/mod.rs all_domains, where CHServers never is
 CHAdminAImpl.EachName#2	sds14,sds12~	match	Leaves out the CHServers names one at a time; all_domains reads a table that holds none
-CHAdminAImpl.StartServing	sds14,sds12~	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 (and 1501 on SDS) left out, no replication
+CHAdminAImpl.StartServing	sds14,sds12~	match	Programs 2 and 127 exported for streams and single packets, with the packet table of 2 and all of 127: xns/mod.rs exported and clearinghouse.rs EXPEDITED; 16 (and 1501 on SDS) left out: Drongo servers exchange changes over a program of their own (xns/peers.rs)
 CHAdminAImpl.StopServing	sds14,sds12~	glue	Takes the monitor and calls StopServingInternal
 CHAdminAImpl.StopServingInternal	sds14,sds12~	match	Takes the programs and the packet listener down with Authentication, the database stays open: Server::stopping leaves chs open and exported no longer names 2 and 127
 CHAdminAImpl.SuspendForBackup	sds14,sds12~	match	Copies the heap while updates wait, with a log line before and after: chs/mod.rs backup_to holds the lock during the copy, src/exec/chs.rs backup logs it
 CHAdminAImpl.ResetAndRestore	sds14,sds12~	match	Stops serving, throws the database away, opens the restored one: chs/mod.rs restore_from does it in one transaction, so the old one stays when the file is bad
 CHAdminAImpl.EachName#3	sds14,sds12~	glue	Destroys one served domain before a restore; restore_from empties the tables
-CHAdminAImpl.DBHasBeenAsleepTooLong	sds14,sds12~	differs	A server off longer than deletions are kept must copy its domains afresh; one copy per domain has nobody to copy from
+CHAdminAImpl.DBHasBeenAsleepTooLong	sds14,sds12~	differs	A server off longer than deletions are kept must copy its domains afresh; Drongo keeps every deletion, so a server is brought up to date however long it was off
 CHAdminAImpl.EachZombiedDomain	sds14,sds12~	differs	Decides for one such domain whether to keep it or mark it for copying
 CHAdminAImpl.KeepThisOutOfDateDomain	sds14,sds12~	differs	Asks another server three times whether it has the domain, keeps the old copy if none answers
 CHAdminAImpl.RegisterControls	sds14,sds12~	differs	Makes the fullness warning (80 percent) an adjustable control of program 30; Drongo's database has no fullness
@@ -202,7 +202,7 @@ CHAdminBImpl.AddDomainToServiceLocked	sds14	differs	Looks whether the domain exi
 CHAdminBImpl.ConfirmCreation	sds14,sds12~	match	A new domain is confirmed by the caller, one in an organization served nowhere twice: src/exec/chs.rs add_domain asks for the organization and for the domain
 CHAdminBImpl.ConfirmCopy	sds14	differs	Asks the other server for the domain's size and lets the caller confirm the copy with it; Drongo copies no domains, GetDomainSize itself is served (clearinghouse.rs)
 CHAdminBImpl.RefuseCHSDomainCopy	sds14,sds12~	differs	Tells that the found server cannot be copied from; no copying in Drongo
-CHAdminBImpl.CreateSiblingDomain	sds14	differs	Copies a whole domain from another Clearinghouse through program 16; Drongo keeps one copy of a domain
+CHAdminBImpl.CreateSiblingDomain	sds14	differs	Copies a whole domain from another Clearinghouse through program 16; a Drongo already holds what the other servers of its system have and only says that it now serves the domain: `add_keeper`
 CHAdminBImpl.CopyEachObject	sds14,sds12~	differs	One name of that copy, a vanished object is skipped
 CHAdminBImpl.CopyObject	sds14,sds12~	differs	Fetches one object's stored form, checks it and keeps the newer of two; Drongo stores properties in tables and fetches none
 CHAdminBImpl.MaybePause	sds14,sds12~	differs	Waits for the compactor every ten objects of a copy; nothing to compact in SQLite
@@ -213,7 +213,7 @@ CHAdminBImpl.FlushGlue	sds14,sds12~	differs	Takes this server or the new domain 
 CHAdminBImpl.AddToGlue	sds14,sds12~	differs	Makes the domain's object in CHServers, its group of servers, and puts this server in; Drongo has no CHServers domain
 CHAdminBImpl.DestroyDomainLocally	sds14,sds12~	match	Frees all objects of the domain, then the domain: chs/mod.rs delete_domain deletes objects (properties, members and keys go with them), the domain and its access lists
 CHAdminBImpl.FreeEachObject	sds14,sds12~	match	Frees one object, marks the domain as going first so a crash finishes it; the DELETE FROM objects of delete_domain
-CHAdminBImpl.DestroyDomainLocked	sds14	match	Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns of the only copy and asks, chs/mod.rs delete_domain
+CHAdminBImpl.DestroyDomainLocked	sds14	match	Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns and asks, chs/system.rs stop_keeping, which deletes the domain with the last copy
 CHAdminBImpl.EachName	sds14,sds12	differs	Counts the servers of the domain; always one in Drongo, so the warning is always given
 CHAdminBImpl.IsOrg	sds14	differs	The same test for CHServers as in CHAdminAImpl, private to this module
 CHAdminDataImpl.CHAdminDataImpl	sds14,sds12~	glue	Module start, takes the heap
@@ -228,7 +228,7 @@ CHAntiEntropyImpl.GetConversation	sds14,sds12~	glue	Takes the kept conversation 
 CHAntiEntropyImpl.FreeConversation	sds14,sds12~	glue	Keeps or ends that conversation
 CHAntiEntropyImpl.MyName	sds14,sds12~	glue	This server's name
 CHAntiEntropyImpl.ServerNameToAddr	sds14	differs	Address of another Clearinghouse from CHServers; Drongo knows no others
-CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	Fetches an object from another server and merges it; one copy per domain in Drongo
+CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
 CHAntiEntropyImpl.SnarfABlock	sds14,sds12~	glue	Writes one fetched block into the heap
 CHAntiEntropyImpl.DoMerge	sds14,sds12~	differs	Newer value wins when two copies are merged
 CHAntiEntropyImpl.DumpObjectLocked	sds14,sds12~	differs	Calls DumpObject (24 of program 16) of the other server
@@ -334,7 +334,7 @@ CHDomainAccessImpl.DetermineSize	sds14,sds12~	differs	Adds an inserted object's 
 CHDomainAccessImpl.MakeAccessKeys	sds14,sds12~	differs	Lists the entry under each of its properties; Drongo's index is the properties table itself, used by list_objects
 CHDomainAccessImpl.PropertyAdder	sds14,sds12~	differs	One key for one live property, and whether the entry is an alias; alias_of and properties rows say it in Drongo
 CHDomainAccessImpl.DetermineSize#2	sds14,sds12~	differs	Bytes of the object Insert replaces, taken off the running total; Drongo keeps no total
-CHDomainAccessImpl.Keep	sds14,sds12~	differs	Stores an object that came whole from another Clearinghouse; no replication in Drongo
+CHDomainAccessImpl.Keep	sds14,sds12~	differs	Stores an object that came whole from another Clearinghouse; Drongo's servers send each other changes (chs/system.rs)
 CHDomainAccessImpl.DetermineNewObjectSize	sds14,sds12~	differs	Bytes of the object Keep stores, for the running total; domain_size counts on demand instead
 CHDomainAccessImpl.GotOne#4	sds14,sds12	glue	Notes the entry Keep replaces
 CHDomainAccessImpl.PropertyAdder#2	sds14,sds12~	differs	Keys for live item properties of a replicated object; Keep is not needed in Drongo
@@ -411,12 +411,12 @@ CHLogImpl.LogNameArray	sds14	glue	Logs a list of names with commas between
 CHLogImpl.LogLiteralAndName	sds14,sds12~	glue	Logs a text and a name
 CHLogImpl.LogLiteral	sds14,sds12~	glue	Logs a text alone
 CHMailer.CHMailer	sds14,sds12~	glue	Module start: waits of 30 seconds and 5 minutes
-CHMailer.DontMailUpdate	sds14,sds12~	differs	Drops an update that needs no mail, a domain with one copy: always so in Drongo
+CHMailer.DontMailUpdate	sds14,sds12~	differs	Drops an update that needs no mail, a domain with one copy; Drongo mails none: the others ask for what is new (server/peers.rs)
 CHMailer.SetUpdateIntention	sds14,sds12~	differs	Marks a change as still to be mailed, so that a crash does not lose it
 CHMailer.SetIntention	sds14,sds12~	glue	Marks the object just written
 CHMailer.WhoAreYou	sds14	differs	Asks a server at an address for its name, for program 16; not served
 CHMailer.QueueMailOut	sds14,sds12~	differs	Puts an update into that queue; a change in Drongo ends with the SQLite transaction
-CHMailer.GetNextMailOut	sds14,sds12~	differs	Waits for the next update to mail to the other servers of a domain; Drongo has no other servers to tell
+CHMailer.GetNextMailOut	sds14,sds12~	differs	Waits for the next update to mail to the other servers of a domain; in Drongo the other servers wait for the next change themselves (server/peers.rs `follow`)
 CHMailer.RestartMailObjects	sds14,sds12~	differs	At a start queues the updates left unmailed
 CHMailer.EachMailOut	sds14,sds12~	differs	Checks one such update, throws a damaged one away
 CHMailer.TurnOffMailer	sds14,sds12	glue	Stops the mailer
@@ -472,7 +472,7 @@ CHObjectHandler.SkipToProperty	sds14	glue	Finds a property by number and kind; S
 CHObjectHandler.CountAliveValueProperties	sds14,sds12~	glue	Counts properties to see whether an object is empty
 CHObjectHandler.EachProperty	sds14,sds12~	glue	One property counted if it exists and is no name
 CHObjectHandler.DeliverItem	sds14	glue	Reads the words of an item; retrieve_item does it
-CHObjectHandler.Merge	sds14	differs	Merges a stored object with one from another server; Drongo has one copy
+CHObjectHandler.Merge	sds14	differs	Merges a stored object with one from another server; in Drongo each property and member has its own stamp and the later one wins, the host breaking ties (chs/system.rs)
 CHObjectHandler.DbEntryIsClearWinner	sds14,sds12~	differs	The merge when the stored object is newer in everything
 CHObjectHandler.MailedUpdateIsClearWinner	sds14	differs	The merge when the received one is newer in everything
 CHObjectHandler.ForkedPropertyReader	sds14,sds12~	glue	Reads properties in a process of its own for the merge
@@ -537,7 +537,7 @@ CHObjectHandlerGroups.ForkElementEnumerator	sds14,sds12~	glue	Reads members in a
 CHObjectHandlerGroups.Elements	sds14,sds12~	glue	Hands one member to the merge
 CHObjectHandlerGroups.Domains	sds14	glue	Goes into a domain for the merge
 CHObjectHandlerGroups.Orgs	sds14	glue	Goes into an organization for the merge
-CHObjectHandlerGroups.MergeGroups	sds14	differs	Merges two copies of a group member by member, newer state wins; one copy in Drongo
+CHObjectHandlerGroups.MergeGroups	sds14	differs	Merges two copies of a group member by member, newer state wins: so does chs/system.rs, over its own protocol
 CHObjectHandlerGroups.Sync	sds14	glue	Waits until both readers have a member
 CHObjectHandlerGroups.CompareFactoredEntries	sds14,sds12~	differs	Which of two members comes first or is newer
 CHObjectHandlerGroups.DeliverMergedMembers	sds14	differs	Gives the merged members in order, with the better spelling of the parts
@@ -576,7 +576,7 @@ CHReader.AuthenticateAndCheckAccessRights	sds14	differs	Caller on the list, then
 CHReader.ReadNameFromObject	sds14,sds12~	fixed	All three parts of the name come from the object. Drongo gave domain and organization back as the caller wrote them; now chs/mod.rs find uses name_of, test an_answer_spells_all_parts_of_a_name_as_the_object_does
 CHReader.ExtractAliasNoChecking	sds14,sds12~	match	Reads the name an alias stands for: the alias_of column read by chs/mod.rs rows
 CHReader.ExtractAlias	sds14,sds12~	differs	An alias whose object is gone is deleted on the way; chs/mod.rs delete_object takes the aliases with the object, so none is left over
-CHReader.DumpObject	sds14	differs	Whole object for another Clearinghouse's copy (program 16); Drongo keeps one copy of a domain
+CHReader.DumpObject	sds14	differs	Whole object for another Clearinghouse's copy (program 16), which Drongo does not serve
 CHReader.NewDumpObject	sds14,sds12~	differs	Argument shuffle for DumpObject, part of the same replication calls that Drongo does not serve
 CHReader.GetDomainSize	sds14	fixed	Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
 CHReader.SizeDescribe	sds14,sds12~	match	Describes the reply's one LONG CARDINAL; domain_size writes the item as [2, high, low]
@@ -612,7 +612,7 @@ CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	match	Procedure 0 gives this s
 CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	glue	Lets local clients call the dispatcher as a procedure
 CHServerDispatcher.Dispatch	sds14,sds12~	match	One case for each procedure 0 to 43; old property numbers go to CHEntryConvertImpl for 7 and 16; serve and serve_acl, 24 to 29 and 43 left out for want of replicas
 CHServerDispatcher.RealDispatch	sds14,sds12~	match	Procedure number to operation, 2 to 23 and 42, 30 to 41 by property or domain list, codes 60 to 65 as Authentication's: serve and serve_acl in xns/clearinghouse.rs, 24 to 29 and 43 being the replication's
-CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	Every so many calls takes a made-up member off CHServers to see that its other servers answer; Drongo has no other servers
+CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	Every so many calls takes a made-up member off CHServers to see that its other servers answer; Drongo's servers hear from each other all the time (server/peers.rs)
 CHServerDispatcher.SignalRemoteError	sds14,sds12~	match	Turns a result code into Courier's error with the arguments it takes; error()
 CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	match	Program 2: procedures 0 to 23, else no such procedure; the last arm of serve
 CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	Program 16: 24 to 29 and 43; not exported in Drongo
@@ -970,7 +970,7 @@ ChSvcDatabase.AddDomain	sds14,sds12~	glue	Runs the dialogue with the database's 
 ChSvcDatabase.DoAddDomain	sds14	match	Domain name, "Done." or the problem: add_domain in chs.rs
 ChSvcDatabase.Cleanup	sds14,sds12~	glue	Frees the strings of Add Domain
 ChSvcDatabase.DeleteDomain	sds14,sds12~	glue	Runs that dialogue with the signals caught
-ChSvcDatabase.DoDeleteDomain	sds14	differs	Warns of the only copy, confirms and deletes: delete_domain; SDS's protection of the last copies would refuse every deletion on a lone server
+ChSvcDatabase.DoDeleteDomain	sds14	differs	Warns of the only copy, or that there is only one other, confirms and deletes: delete_domain; SDS's protection of the last copies would refuse every deletion on a lone server
 ChSvcDatabase.DescribeTimeAndUser	sds14	differs	Layout of who announced a domain's deletion and when; Drongo deletes at once after its confirmation
 ChSvcDatabase.CleanupTimeAndUser	sds14	glue	Frees that
 ChSvcDatabase.Cleanup#2	sds14	glue	Frees the strings of Delete Domain
@@ -994,7 +994,7 @@ ChSvcDatabase.SendAttributes	sds14	glue	Heading of that mail, subject "Intention
 ChSvcDatabase.SendNote	sds14	glue	Its text
 ChSvcDatabase.ServiceCompare	sds14	fixed	Remote server by name or by network and processor number, one asked after the other; Drongo asked one line for both: compare_databases, test another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number
 ChSvcDatabase.Cleanup#4	sds14	glue	Frees the strings of Compare
-ChSvcDatabase.AddOrgAndDomainToDatabase	sds14	differs	Confirms organization and domain, and copies a domain other servers have; no other servers and no organization password in Drongo, test a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.AddOrgAndDomainToDatabase	sds14	differs	Confirms organization and domain, and copies a domain other servers have; no organization password in Drongo, tests a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed and a_domain_is_copied_to_a_server_and_taken_off_it_at_the_executive
 ChSvcDatabase.FlushOrg	sds14,sds12~	match	Takes a new organization away again when its domain fails: delete_empty_organization, test an_organization_is_not_left_behind_when_its_first_domain_is_refused_or_cannot_be_made
 ChSvcDatabase.SheKnowsTheOrgPassword	sds14,sds12~	differs	Asks the organization password; the owner decided Drongo never has one
 ChSvcDatabase.MakePassword	sds14,sds12~	differs	Makes it from the organization's name; not in Drongo
@@ -1093,7 +1093,7 @@ ChSvcShow.AliasPrintProc	sds14,sds12~	glue	Prints "Alias: X"
 ChSvcShow.ShowDomain	sds14	match	Size, administrators, servers with (UP) or (DOWN): show_domain, test a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them
 ChSvcShow.Cleanup#3	sds14,sds12~	glue	Frees the strings of Show Domain
 ChSvcShow.AdminProc	sds14,sds12~	glue	Prints an administrator of the domain eight blanks in
-ChSvcShow.EachServer	sds14	match	"name (UP)": administration; Drongo alone serves and is up when it answers
+ChSvcShow.EachServer	sds14	match	"name (UP)" or "(DOWN)" of every server that keeps the domain: administration
 ChSvcShow.ShowOrg	sds14	match	Administrators and servers of an organization: show_organization
 ChSvcShow.Cleanup#4	sds14,sds12~	glue	Frees the strings of Show Organization
 ChSvcShow.AdminProc#2	sds14,sds12~	glue	Prints an administrator of the organization
@@ -1158,18 +1158,18 @@ CHAdminAImpl.FindMyName@sds12	sds12	differs	The same calls, tested numbers and c
 CHAdminAImpl.CallerHasLocalsName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). A call from another machine under this server's own name: checks its credentials, then stops one of the two machines; there are no server to server calls here
 CHAdminAImpl.CheckForScrewedUpNameClash@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). Tells of two Clearinghouses with one name, forgets this server's name and stops the machine; Drongo would not stop for it, and never gets such calls
 CHAdminAImpl.UseDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Puts the domain, with this server as a member, into CHServers and logs what came of it; Drongo has one server for all its domains
-CHAdminAImpl.RemoveOrgFromService@sds12	sds12	differs	The same checks, then the domain destroyed, as in SDS 14. Takes the organization from this server but leaves it in CHServers for others; Drongo has no other servers, an organization goes with its last domain in delete_domain
+CHAdminAImpl.RemoveOrgFromService@sds12	sds12	differs	The same checks, then the domain destroyed, as in SDS 14. Takes the organization from this server but leaves it in CHServers for others; Drongo's organization goes with its last domain, when the last server stops keeping that: `stop_keeping`
 CHAdminAImpl.RemoveDomainFromService@sds12	sds12	match	The same checks, then the domain destroyed and the others told, as in SDS 14. Domain and organization checked, one not served is no change, else DestroyDomainLocked: chs/mod.rs delete_domain; src/exec/chs.rs delete_domain says it is not served
 CHAdminAImpl.AddDomainToServiceInternal@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 1.00). Domain and organization checked (12, 11), served already is no change, else AddDomainToServiceLocked: chs/mod.rs create_domain, which also wants the organization there first (src/exec/chs.rs add_domain makes it)
 CHAdminAImpl.AddOrgToServiceInternal@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (17 steps, order 1.00). Name checked (11 illegal organization), served already is no change, else added to CHServers and to the database: chs/mod.rs create_organization, without the CHServers copy
 CHAdminBImpl.AddDomainToServiceLocked@sds12	sds12	differs	The same steps as in SDS 14, name checked, copy found or domain created with its sibling, then told to the others. Looks whether the domain exists elsewhere, asks to make it new or to copy it from there, registers it in CHServers, undoes all on an error; Drongo makes it new in one statement (create_domain)
 CHAdminBImpl.ConfirmCopy@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Asks the other server for the domain's size and lets the caller confirm the copy with it; Drongo copies no domains, GetDomainSize itself is served (clearinghouse.rs)
-CHAdminBImpl.CreateSiblingDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Copies a whole domain from another Clearinghouse through program 16; Drongo keeps one copy of a domain
-CHAdminBImpl.DestroyDomainLocked@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (37 steps, order 1.00). Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns of the only copy and asks, chs/mod.rs delete_domain
+CHAdminBImpl.CreateSiblingDomain@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (14 steps, order 1.00). Copies a whole domain from another Clearinghouse through program 16; a Drongo already holds what the other servers of its system have and only says that it now serves the domain: `add_keeper`
+CHAdminBImpl.DestroyDomainLocked@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (37 steps, order 1.00). Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns and asks, chs/system.rs stop_keeping, which deletes the domain with the last copy
 CHAdminBImpl.IsOrg@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 1.00). The same test for CHServers as in CHAdminAImpl, private to this module
 CHAntiEntropyImpl.RegisterControls@sds12	sds12	differs	The same operations and variables of the nightly comparison registered as in SDS 14. Registers AntiEntropy as an operation and its counts for program 142
 CHAntiEntropyImpl.ServerNameToAddr@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Address of another Clearinghouse from CHServers; Drongo knows no others
-CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	differs	Fetches one object from another server and merges it, as SDS 14. Fetches an object from another server and merges it; one copy per domain in Drongo
+CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	differs	Fetches one object from another server and merges it, as SDS 14. Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
 CHAntiEntropyImpl.DoDomainWithAddress@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Compares one domain with another server's copy and logs what it fetched
 CHAntiEntropyImpl.DoDomainWithAddressInternal@sds12	sds12	differs	Compares a domain with another server object by object as SDS 14, which also says on the console when the other server is unlike its own. Lists both copies with checksums and compares name by name
 CHAntiEntropyImpl.ProcessEachObject@sds12	sds12	differs	Compares the checksum of one object with the other server's and fetches it when it differs, as SDS 14. One object that differs: fetch, send or both, by stamp
@@ -1223,7 +1223,7 @@ CHObjectHandler.CopyProperty@sds12	sds12	differs	SDS 14 also refuses time stamps
 CHObjectHandler.SkipProperty@sds12	sds12	glue	Passes over one property as SDS 14. Moves past one property
 CHObjectHandler.SkipToProperty@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Finds a property by number and kind; SELECT ... WHERE property does it
 CHObjectHandler.DeliverItem@sds12	sds12	glue	Gives the caller one property as SDS 14. Reads the words of an item; retrieve_item does it
-CHObjectHandler.Merge@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest takes the clear winner or merges the properties in the same order. Merges a stored object with one from another server; Drongo has one copy
+CHObjectHandler.Merge@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest takes the clear winner or merges the properties in the same order. Merges a stored object with one from another server; in Drongo each property and member has its own stamp and the later one wins, the host breaking ties (chs/system.rs)
 CHObjectHandler.MailedUpdateIsClearWinner@sds12	sds12	differs	Copies all the properties and counts those alive as SDS 14, whose loop is inside this procedure. The merge when the received one is newer in everything
 CHObjectHandler.Sync@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (1 steps, order 1.00). Waits until both readers have a property
 CHObjectHandler.DoIt#5@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest compares the property numbers and time stamps the same way. The merge itself: lower number first, for the same number the newer stamp, groups member by member
@@ -1235,13 +1235,13 @@ CHObjectHandlerGroups.EachDomain#3@sds12	sds12	glue	The same changes of domain a
 CHObjectHandlerGroups.EachOrg#3@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (19 steps, order 0.92). Copies an organization or goes into it
 CHObjectHandlerGroups.Domains@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). Goes into a domain for the merge
 CHObjectHandlerGroups.Orgs@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). Goes into an organization for the merge
-CHObjectHandlerGroups.MergeGroups@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Merges two copies of a group member by member, newer state wins; one copy in Drongo
+CHObjectHandlerGroups.MergeGroups@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 1.00). Merges two copies of a group member by member, newer state wins: so does chs/system.rs, over its own protocol
 CHObjectHandlerGroups.Sync@sds12	sds12	glue	Waits for the other two processes of the merge as SDS 14, which also pauses a quarter of a second after each five waits. Waits until both readers have a member
 CHObjectHandlerGroups.DeliverMergedMembers@sds12	sds12	differs	SDS 14 also refuses time stamps from the future, which SDS 12 does not: the rest compares the members' names and stamps the same way. Gives the merged members in order, with the better spelling of the parts
 CHObjectHandlerGroups.Done@sds12	sds12	glue	Ends the merge and frees its streams as SDS 14. Lets both readers end
 CHProfileImpl.GetServiceName@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (17 steps, order 1.00). Name of the Clearinghouse Service from its profile, else none: Drongo's Clearinghouse goes by the server's name
 CHReader.AuthenticateAndCheckAccessRights@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (51 steps, order 1.00). Caller on the list, then the caller's distinguished name: chs/mod.rs in_acl. An organization administrator keeps the right in a domain with its own list (administers), as the May 88 administration guide says; the code here drops it
-CHReader.DumpObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 0.96). Whole object for another Clearinghouse's copy (program 16); Drongo keeps one copy of a domain
+CHReader.DumpObject@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (12 steps, order 0.96). Whole object for another Clearinghouse's copy (program 16), which Drongo does not serve
 CHReader.GetDomainSize@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (28 steps, order 1.00). Program 127 procedure 42 was not served; now xns/clearinghouse.rs domain_size answers the bytes of a domain's objects as one long, test a_domain_tells_the_bytes_its_objects_take_as_one_long
 CHReader.LookupDistinguishedName@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (25 steps, order 1.00). First entry, alias or object, that the pattern matches, an alias followed to its object: chs/mod.rs lookup over find; reading is not checked by either, the switch for it stays off
 CHReader.LookupGroupProperty@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 0.93). An item where a group was asked is wrongType, an empty access list goes on to its default: chs/mod.rs retrieve_members and acl_or_default
@@ -1338,7 +1338,7 @@ ChSvcDatabase.DoDeleteDomain@sds12	sds12	match	Name, warning of the only copy, c
 ChSvcDatabase.Cleanup#2@sds12	sds12	glue	Frees the strings of SDS 12's Delete Domain dialogue, fewer than SDS 14's
 ChSvcDatabase.ServiceCompare@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (70 steps, order 0.99). Remote server by name or by network and processor number, one asked after the other; Drongo asked one line for both: compare_databases, test another_clearinghouse_without_a_name_is_asked_for_by_network_and_processor_number
 ChSvcDatabase.Cleanup#3@sds12	sds12	glue	Frees the strings of SDS 12's Compare dialogue
-ChSvcDatabase.AddOrgAndDomainToDatabase@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Confirms organization and domain, and copies a domain other servers have; no other servers and no organization password in Drongo, test a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.AddOrgAndDomainToDatabase@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (20 steps, order 1.00). Confirms organization and domain, and copies a domain other servers have; no organization password in Drongo, tests a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed and a_domain_is_copied_to_a_server_and_taken_off_it_at_the_executive
 ChSvcDatabase.FormatString@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Puts blanks into it, by fours
 ChSvcDatabase.StringFromBlock@sds12	sds12	differs	The same thirteen letters and digits as in SDS 14, for the organization password, which the owner decided Drongo never has
 ChSvcDelete.ChSvcDelete@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). Module start
@@ -1381,7 +1381,7 @@ ChSvcShow.ChSvcShow@sds12	sds12	glue	The same calls, tested numbers and constant
 ChSvcShow.ShowNetworkHost@sds12	sds12	match	The same details in the same order as in SDS 14, compared by text. Full name, description, addresses, authentication levels of a service, server or workstation: show in chs/show.rs
 ChSvcShow.ShowUser@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (84 steps, order 1.00). Name, description, home File Service, Mail Services, aliases: show_user, whose Home line stays when there is none
 ChSvcShow.ShowDomain@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (83 steps, order 0.99). Size, administrators, servers with (UP) or (DOWN): show_domain, test a_domain_and_an_organization_are_shown_with_who_administers_and_serves_them
-ChSvcShow.EachServer@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). "name (UP)": administration; Drongo alone serves and is up when it answers
+ChSvcShow.EachServer@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). "name (UP)" or "(DOWN)" of every server that keeps the domain: administration
 ChSvcShow.ShowOrg@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (74 steps, order 0.99). Administrators and servers of an organization: show_organization
 ChSvcShow.EachServer#2@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Prints a server of the organization
 ChSvcShow.ShowSize@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). Bytes of the objects and 5000 more in pages of 512: domain_size in show_domain

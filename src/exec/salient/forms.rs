@@ -522,6 +522,10 @@ fn clearinghouse(s: &Session, words: &str) -> Option<Form> {
         "Delete Domain" => f.add("Domain", two(""), &["Domain Name"]).confirm("Confirm deleting Domain"),
         "Delete Member" => f.add("Group", name(), &["Group"]).add("Member", name(), &["Member"]).confirm("Confirm deleting Member"),
         "Delete Moderator" => f.add("Group", name(), &["Group"]).add("Moderator", name(), &["Moderator"]).confirm("Confirm deleting Moderator"),
+        "Join Network" => f
+            .add("Administrator on that network", name(), &["Administrator on that network"])
+            .add("Password", password(), &["Password"])
+            .confirm("Confirm joining Network"),
         "List Domains" => f.add("Pattern", two(&format!("*:{}", home.organization)), &["Pattern"]),
         "List Organizations" => f.add("Pattern", hinted(20, "*", ONE_PART), &["Pattern"]),
         "List Members" | "List Moderators" | "Show Group Access" => f.add("Group", name(), &["Group"]),
