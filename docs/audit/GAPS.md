@@ -1,100 +1,51 @@
-# What is left to check (2026-12-20, updated at the end of the day)
+# What Drongo does not have
 
-**Since 2026-12-21 the measure is the function, not the module**: every function of the reference code
-has a line in [functions/](functions/README.md), with what comparing it with Drongo gave. A module
-called "checked" or "read" below has been looked at, not compared function by function.
+Everything of the original services that Drongo leaves out or does differently without meaning to. How
+much of the original code has been compared is counted in [functions/](functions/README.md); what was
+found, and every deliberate difference with its reason, is in [../COVERAGE.md](../COVERAGE.md).
 
-An honest count of how much of the reference code has been compared with Drongo, so the sweep can be
-resumed and its progress measured. The per-module lists are in
-[../coverage/services11-modules.md](../coverage/services11-modules.md),
-[../coverage/sds-programs.md](../coverage/sds-programs.md) and
-[../coverage/gvds-modules.md](../coverage/gvds-modules.md), all written from
-[../coverage/status.tsv](../coverage/status.tsv).
+## Not served
 
-## 1. COVERAGE.md rows
-
-421 table rows: 357 **done**, 17 **checked**, 13 **served**, 7 **not served**, 6 **n/a**, 3 **out of scope**,
-1 **read**, 17 headers or source descriptions.
-
-"Done" is weaker than it sounds: only about 66 of the done rows cite the reference code they were compared
-with. The other ~290 were done from the manuals (Services 10 booklets, release documents) or from
-behaviour observed with a client, and have not been held against the decompiled code. Whole groups are
-manual-only: Adobe (22 rows), RBS (12), CMS (10), External Mail Gateway (9), Communication Services
-messages (6), 850/860 (4), ITS (4).
-
-Rows that are not done or checked:
-
-| Row | State |
+| What | State |
 |---|---|
-| 16 Clearinghouse internal | not served: a real Services or SDS Clearinghouse can't be in one system with Drongo's, which use a program of their own (COVERAGE.md, Several servers) |
-| 142 Clearinghouse network management | not served (CHPolicy remote control; read) |
-| 49 Remote line monitor | not served (decoded) |
-| 50/51 Diagnostics | echo tests and counters served (`src/xns/diagnostics.rs`); no RS-232-C or dialer tests |
-| 35 TomP | not served (decoded) |
-| 30 Network Management 10-17, 31, 32 | not served |
-| Courier programs found only in records | not read |
-| Executive help for each command (`MSHelpImpl` and the other services' help files) | not served |
-| Executive broadcasts ("MS: Backup started") | not served |
-| Drawer and volume changes while the Pup services run | the Pup file servers read their folders as they start, so the services go back on the network and open transport connections drop (Filing sessions and open files stay); without Pup nothing drops |
-| Validate Desktops (Services 11.2 profile entry; "Validating User Desktops ..." at Online Volume) | not served |
-| Printers added or deleted, the ITS address and the boot profile changed | the services go back on the network, dropping open connections |
-| SDS 14 Executive differences | not followed, deliberately |
-| Copy Container, Deactivate, Display Bad Page Table, Retrieve Remote Files, Scavenge Volume | n/a |
-| List/Set/Show Software Options | out of scope (owner) |
+| Program 16, Clearinghouse internal | a real Services or SDS Clearinghouse can't be in one system with Drongo's, which use a program of their own (COVERAGE.md, Several servers) |
+| Program 142, Clearinghouse network management | remote control of the Clearinghouse's policy; decoded |
+| Program 49, remote line monitor | decoded |
+| Program 35, TomP | decoded |
+| Program 30, network management | procedures 10 to 17, 31 and 32 |
+| Programs 50 and 51, diagnostics | echo tests and counters are served (`src/xns/diagnostics.rs`); the RS-232-C and dialer tests are not |
+| Program 140, event reports | Drongo takes them as a Server Monitor and sends none of its own: the meaning of the fields is not settled |
+| Validate Desktops | the Services 11.2 profile entry, and "Validating User Desktops ..." at Online Volume |
+| Executive broadcasts | SDS tells every Executive when a backup or a printer starts or ends; Drongo tells the one who asked, and the server log |
+| Help for each Executive command | GVX's form Executives have it for the server, Clearinghouse, Mail and Print commands (`src/exec/salient/about.rs`), not for other services'; the terminal Executive shows only the list of commands |
+| "Total Pages" of a print job in progress | stays 0 until the job is done |
+| X.400 | see below |
 
-## 2. Source coverage
+Left out by choice: SNA (a TN3270 server answers in its place), and a printer's trays, manual feed, jam
+counts and 400 dots to the inch.
 
-| Source | Units | Checked | Read | Open |
-|---|---|---|---|---|
-| Services 11.2 (disassembled BCD modules) | 697 modules | 67 | 209 (+371 n/a) | 50 (on main; branches claude/audit-sweep-net and -rest close most of them) |
-| SDS 12/14 UNIX programs (functions) | 4037 functions | 736 | 188 (+3106 n/a) | 0 |
-| SDS 14 GVDS (named modules) | 197 modules, ~4300 procedures | 24 | 105 (+68 n/a) | 0 |
-| PARC Courier `.cr` | 8 specs | CHOps3, Authentication2 compared procedure by procedure; Filing5, Printing3, MailTransport5, Inbasket2, Time2, CHACLOps1 compared earlier at the argument/result level | | |
-| GlobalView 2.3 sources | client side and the Interpress interpreter | swept module by module, not function by function: [gv23-sources.md](gv23-sources.md) | | |
+## Different from the originals
 
-Services 11.2 by service (checked/total): Authentication 2/4, Boot 0/5, Clearinghouse 5/71, Clients 1/58,
-ESR 5/7, Executive 1/38, External Communication 7/127, File Service 0/18, Internetwork Routing 0/7,
-Librarian 0/15, Mail 6/51, Mail Gateway 0/37, Pilot 0/115 (mostly n/a: the Pilot kernel), Remote System
-Administration 0/8, Server 7/99, Server Monitor 2/12, Test 0/22, Time 1/3.
+- SDS lets only an enabled user start and stop services; Drongo is looser.
+- The Pup file servers read their folders as they start. When a drawer or volume changes while they run,
+  the services go back on the network and open transport connections drop; Filing sessions and open files
+  stay. Without Pup nothing drops.
+- Adding or deleting a printer, or changing the ITS address or the boot profile, also puts the services
+  back on the network and drops open connections.
 
-SDS programs: Filing p10.v5 36/1092 and p10.v4 36/1091, fsadm5 11/1008, GAP p3.v3 1/52, scsx-58adm 4/318,
-init_genesis 0/29, gvxsend 0/111, gvxdecode 0/23, xnshelper 0/313. Much of these is UNIX plumbing and will
-be n/a once looked at, but that has not been done yet.
+**Accented, Greek and Cyrillic letters.** Names, passwords and patterns compare as XChar does
+(`xns::xchar`). File names (Filing), mail and the other databases fold ASCII only. Accented text typed at
+the Executive or in the Manager is not turned into Xerox character codes, so such a name or password does
+not match the one a workstation sends.
 
-GVDS by application: Clearinghouse 7/44, Common Software 6/74, Print 0/38, SE Core 0/31, Time 1/4,
-Network Initialization 0/3, Adjust Time Tool 0/2. GVDS Mail is only a starter; SDS 14 mail is on the UNIX
-side (MailGV2Unix, not in the archives here).
+**Registering in a Clearinghouse Xerox made.** A Services server enters itself and its services in the
+Clearinghouse that serves its domain, wherever that runs, with the administrator's credentials
+(`SelfRegImpl`). Drongo servers of one system know each other's entries, keys and groups. Beside a real
+Services or SDS Clearinghouse, a Drongo must be entered there by hand, strong credentials issued there for
+it do not work, as it does not know the key, and groups kept there are not looked into.
 
-After the first sweep (Clearinghouse, Filing 5/4, Print, Time, Common Software, SE Core, Genesis), every GVDS
-module and nearly all of the Filing servers have a status. "Read" still means the behaviour was noted but not
-held to a test; a read module can still hide a difference. The open work is now the Services 11.2 modules
-and the rest of the SDS programs (fsadm5's own functions, scsx-58adm, xnshelper, gvxsend).
-
-## 3. Read but not built or tested
-
-Program 16 (CH replication), 142, 49, 35, 30 procedures 10-17/31/32,
-IRS (140) reports, LogWatch as SDS serves it
-natively (p32.v1, in no archive here), ECS port types for the later host families, the Mail Service's
-message file words.
-
-## 4. Known differences that are not deliberate
-
-Everything in section 3, plus whatever the open modules above hold: until a module is read, Drongo is not
-known to match it.
-
-Accented, Greek and Cyrillic letters: names, passwords and patterns compare as XChar does (`xns::xchar`). File
-names (Filing), mail and the other databases still fold ASCII only. Accented text typed at the Executive or in the
-manager is not turned into Xerox character codes, so such a name or password does not match the one a workstation
-sends.
-
-Registering in a Clearinghouse Xerox made: a Services server enters itself and its services in the Clearinghouse that
-serves its domain, wherever that runs, with the administrator's credentials (`SelfRegImpl`). Drongo servers of one
-system know each other's entries, keys and groups. Beside a real Services or SDS Clearinghouse, a Drongo must be
-entered there by hand, strong credentials issued there for it do not work, as it does not know the key, and groups
-kept there are not looked into.
-
-X.400: the Services 11.2 Mail Gateway also carries mail to X.400 partners (P1 and P2 over a reliable transfer,
-OSI transport and X.25) and has the operator commands for it: Add, Change, Delete, List and Show Partner, Add,
-Delete and Show Message Domain, Add, Change, Delete and Show Mail Gateway Info, Change Code Name and Observe
-Gateway Log. Drongo has the Mail Service 10.0 booklet's Foreign Gateway and Foreign Domain commands and only
-gateways between Xerox networks.
+**X.400.** The Services 11.2 Mail Gateway also carries mail to X.400 partners (P1 and P2 over a reliable
+transfer, OSI transport and X.25) and has the operator commands for it: Add, Change, Delete, List and Show
+Partner, Add, Delete and Show Message Domain, Add, Change, Delete and Show Mail Gateway Info, Change Code
+Name and Observe Gateway Log. Drongo has the Mail Service 10.0 booklet's Foreign Gateway and Foreign Domain
+commands and only gateways between Xerox networks.
