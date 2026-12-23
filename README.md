@@ -82,7 +82,7 @@ Users, groups and access lists are known on all of them, and mail goes from serv
 
 1. Set up the first server as above, and start its Clearinghouse Service. It hosts the NetHub, so everyone is off the network when it stops.
 2. Start Drongo on another prefix. In the Manager choose `Joining an existing network` (with `--executive`, answer `N` to the first question), and give the NetHub's address, a new server name and an administrator of the first server. A second Drongo on the same machine takes the next free ports, for example `localhost:3345` for the Manager; its log says which.
-3. Start the services you want on each. A server with a new domain runs its own Clearinghouse Service for it.
+3. Start the services you want on each. A server with a new domain runs its own Clearinghouse Service for it. A Boot Service's files are in a volume on its own server, which needs no File Service for them.
 4. To keep a second copy of a domain, use `Add Domain` with its name on another server that runs the Clearinghouse Service.
 
 A server that is already set up joins with `Join Network` in the Clearinghouse Service's commands or in the Manager. Server names must differ even between domains.

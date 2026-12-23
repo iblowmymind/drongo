@@ -111,6 +111,9 @@ fn follow(me: &Weak<Server>, name: &Name) {
                 continue;
             }
         };
+        // A server that turns a service on or off drops its connections, so
+        // one that had answered is asked again before it is called down.
+        let mut answered = false;
         let why = loop {
             let Some(here) = me.upgrade().and_then(|s| s.member()) else { break None };
             // It moved, or left the system.
@@ -125,6 +128,7 @@ fn follow(me: &Weak<Server>, name: &Name) {
                         s.log("Clearinghouse Service", &format!("{known} is up."));
                     }
                     wait = AGAIN.0;
+                    answered = true;
                     if let Err(e) = chs.take_up(name, &changes) {
                         break Some(Refused::Because(crate::exec::chs::problem(&e)));
                     }
@@ -134,7 +138,9 @@ fn follow(me: &Weak<Server>, name: &Name) {
         };
         c.close();
         if let Some(why) = why {
-            down(me, &known, &why);
+            if !(answered && matches!(why, Refused::Unreached(_))) {
+                down(me, &known, &why);
+            }
             std::thread::sleep(wait);
             wait = (wait * 2).min(AGAIN.1);
         }

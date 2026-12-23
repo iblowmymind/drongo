@@ -607,7 +607,7 @@ Read from Services 11.2 (`CHServerDispatcher`, `CHADC`, `CHReader`; no symbols).
 
 ### Several servers
 
-Drongo servers on one network form a Clearinghouse system, as Services' do. Checked against SDS 14's `CHAdminAImpl`, `CHAdminBImpl`, `CHTimeImpl`, `CHDomainAccessImpl`, `CHAntiEntropyImpl` and `ChSvcDatabase`, and the Services 11 Clearinghouse manual (610E09040, chapter 3). Tests: `src/server/peers/tests.rs`, all with a NetHub no server hosts. Not yet seen with a real workstation.
+Drongo servers on one network form a Clearinghouse system, as Services' do. Checked against SDS 14's `CHAdminAImpl`, `CHAdminBImpl`, `CHTimeImpl`, `CHDomainAccessImpl`, `CHAntiEntropyImpl` and `ChSvcDatabase`, and the Services 11 Clearinghouse manual (610E09040, chapter 3). Tests: `src/server/peers/tests.rs`, all with a NetHub no server hosts. What GVWin and a 6085 did with several servers is in [GUESTS.md](GUESTS.md).
 
 | Real Services | Drongo |
 |---|---|

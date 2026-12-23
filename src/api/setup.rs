@@ -77,11 +77,16 @@ const LISTENS: [&str; 3] = ["Executive Address", "Management Address", "ITS Addr
 /// How many servers of one machine find addresses by themselves.
 const ON_ONE_MACHINE: u16 = 10;
 
-/// Listen at the usual Management Address.  Another server of this machine
-/// may have it: then all of `LISTENS` move, by the same ten ports, to where
-/// nothing listens, and the profile says so.
+/// Listen at the Management Address.  Another server of this machine may
+/// have the usual one: then all of `LISTENS`, unless someone changed one,
+/// move by the same tens of ports to where nothing listens, and the
+/// profile says so.
 fn first_free(prefix: &Prefix) -> io::Result<TcpListener> {
     let usual = LISTENS.map(|e| profile::find(SERVER, e).map_or("", |e| e.default));
+    let now = LISTENS.map(|e| prefix.get_or(SERVER, e, ""));
+    if now != usual {
+        return TcpListener::bind(&now[1]);
+    }
     let mut taken = None;
     for by in (0..ON_ONE_MACHINE).map(|n| n * 10) {
         let at = usual.map(|a| moved(a, by));
@@ -113,10 +118,7 @@ fn moved(addr: &str, by: u16) -> String {
 /// Address until genesis is done.
 pub fn serve(root: &Path) -> io::Result<Setup> {
     let prefix = Prefix::open(root).map_err(io::Error::other)?;
-    let l = match prefix.get(SERVER, "Management Address") {
-        Some(addr) => TcpListener::bind(addr)?,
-        None => first_free(&prefix)?,
-    };
+    let l = first_free(&prefix)?;
     l.set_nonblocking(true)?;
     let local = l.local_addr()?;
     let token = make_token(root)?;
@@ -415,12 +417,11 @@ mod tests {
         let new = |tag: &str| {
             let d = std::env::temp_dir().join(format!("drongo-setup-ports-{tag}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&d);
-            let p = Prefix::open(&d).unwrap();
-            (first_free(&p).unwrap(), p)
+            (serve(&d).unwrap(), Prefix::open(&d).unwrap())
         };
         let (a, _) = new("one");
         let (b, p) = new("two");
-        let port = |l: &TcpListener| l.local_addr().unwrap().port();
+        let port = |s: &Setup| s.addr.port();
         assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
         assert!(port(&b) > port(&a));
         assert_eq!(LISTENS.map(|e| p.get(SERVER, e).unwrap()), [4, 5, 6].map(|n| format!("localhost:{}", port(&b) - 5 + n)));

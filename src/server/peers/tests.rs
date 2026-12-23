@@ -91,6 +91,20 @@ fn one_domains_clearinghouse_files_and_boot_service_run_on_three_servers() {
 }
 
 #[test]
+fn a_server_that_only_changes_its_services_is_not_called_down() {
+    let hub = hub();
+    let a = first("steady-a", &hub, "One:PARC:Xerox", &[Service::Clearinghouse]);
+    let b = another("steady-b", &hub, "Two:PARC:Xerox", "Blue", &[Service::File]);
+    let said = |what: &str| -> bool { a.prefix.config.lock().query_row("SELECT count(*) FROM log WHERE message LIKE ?1", [format!("{what}%")], |r| r.get::<_, i64>(0)).unwrap() > 0 };
+    soon("it is up", || said("Two:PARC:Xerox is up."));
+    b.enable_service(Service::Boot).unwrap();
+    let late = name("Late:PARC:Xerox");
+    crate::xns::add_user(&b.chs, &late, "later1", None, "").unwrap();
+    soon("its changes still come", || a.logon("Late", "later1").is_ok());
+    assert!(!said("Two:PARC:Xerox is down"));
+}
+
+#[test]
 fn clients_asking_a_server_about_another_servers_domain_are_sent_there() {
     let hub = hub();
     let parc = first("two-parc", &hub, "Phylum:PARC:Xerox", &[Service::Clearinghouse]);
