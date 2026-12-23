@@ -27,7 +27,7 @@ SCImpl.FreeProfileData	sds14,sds12~	glue	frees the profile record's strings
 SCImpl.ReadServerProfile	sds14	differs	catalogue file Server.profile: name, old name, description, key, network, Remote Execs 6, time out 30 minutes, log size 16000; Drongo's profile is `PROFILE` in config.db with Services 11.2's entries
 SCImpl.GetProfileNameEntry	sds14,sds12~	glue	takes the name out of a line of the profile
 SCImpl.GetProfileDescEntry	sds14,sds12~	glue	copies the description out of a line of the profile
-SCImpl.GetProfileServerKey	sds14	differs	the server's strong key, four words, from the profile; Drongo's server has no key of its own since it calls no other server's Authentication for itself
+SCImpl.GetProfileServerKey	sds14	differs	the server's strong key, four words, from the profile; Drongo's is in the Clearinghouse database, made when the server is registered (`register`, src/xns/mod.rs)
 SCImpl.GetProfileNetNum	sds14	glue	copies the long of the network number
 SCImpl.ServerInitProc	sds14,sds12~	differs	the first form: a new server's name and description are taken from whoever installs it; Drongo asks in `genesis` and in Change Profile
 SCImpl.ServerReInitProc	sds14,sds12~	differs	a renamed server's old entry is deleted and the new one added; Drongo takes the name from the profile, and `put_on_network` enters the new one

@@ -137,7 +137,7 @@ CHAdminAImpl.CheckForAllTrouble	sds14	differs	Tells the service state asker abou
 CHAdminAImpl.Ask	sds14,sds12~	glue	Expands a message and asks it as a yes or no question, as Session::confirm
 CHAdminAImpl.Msg	sds14,sds12~	glue	Expands a message and shows it, as Session::say
 CHAdminAImpl.GetServerData	sds14,sds12~	differs	Hands out log, heap and server name; src/exec/chs.rs show_status reads the size of chs/config.db and the start time itself
-CHAdminAImpl.IAmAlone	sds14,sds12~	differs	Whether this server's name is the only one for its domain; Drongo is always alone
+CHAdminAImpl.IAmAlone	sds14,sds12~	differs	Whether this server's name is the only one for its domain; `keepers` (chs/system.rs) lists them all, and Delete Domain asks by that
 CHAdminAImpl.DomainIsReplicated	sds14,sds12~	differs	Counts the servers of a domain in CHServers, stops at two: `keepers` (chs/system.rs) lists them all
 CHAdminAImpl.EachElement	sds14,sds12~	differs	The count of DomainIsReplicated, one server at a time
 CHAdminAImpl.CHServerColdStart	sds14	differs	Refuses with 35 or 36 when already started, then opens or makes the database and offers to erase a damaged one; Drongo opens chs/config.db in Database::open and fails to start if it cannot
@@ -147,7 +147,7 @@ CHAdminAImpl.Cleanup	sds14,sds12~	glue	Frees the names of the cold start
 CHAdminAImpl.EachDomain	sds14	differs	At a cold start puts a domain that the log knows but the database lacks back in service; Drongo keeps the two in one database
 CHAdminAImpl.CrashThisMachineAgain	sds14,sds12~	glue	Calls CrashThisMachine again if that ever comes back
 CHAdminAImpl.CrashThisMachine	sds14,sds12~	glue	Stops the machine in the debugger when the name in the profile and in the database differ
-CHAdminAImpl.EachName	sds14,sds12~	differs	At a cold start registers each served domain again in CHServers with this server's name; Drongo has no CHServers domain
+CHAdminAImpl.EachName	sds14,sds12~	differs	At a cold start registers each served domain again in CHServers with this server's name; Drongo's CHServers entries are in the same database as its domains and stay
 CHAdminAImpl.ExpungeCHServer	sds14	differs	Refuses with 35 or 36 unless not started, then erases the whole Clearinghouse; with Drongo the administrator deletes the domains, or chs/config.db
 CHAdminAImpl.ExpungeCHServerInternal	sds14,sds12~	differs	Asks, marks the profile as expunging so that a crash resumes it, takes the server's name from CHServers everywhere, deletes the files; not offered by Drongo
 CHAdminAImpl.EachDomain#2	sds14,sds12~	differs	Takes this server's name from one served domain during an expunge
@@ -210,7 +210,7 @@ CHAdminBImpl.SetTrouble	sds14,sds12~	differs	Notes a full heap during a copy; SQ
 CHAdminBImpl.EachBlock	sds14,sds12~	glue	Writes one block of a fetched object into the heap
 CHAdminBImpl.FlushNewDomain	sds14,sds12~	differs	Takes back a domain whose copy failed and logs Aborted domain addition; a failed insert of create_domain leaves nothing
 CHAdminBImpl.FlushGlue	sds14,sds12~	differs	Takes this server or the new domain out of CHServers again after a failure
-CHAdminBImpl.AddToGlue	sds14,sds12~	differs	Makes the domain's object in CHServers, its group of servers, and puts this server in; Drongo has no CHServers domain
+CHAdminBImpl.AddToGlue	sds14,sds12~	differs	Makes the domain's object in CHServers, its group of servers, and puts this server in; `add_keeper` (chs/system.rs) enters it in Drongo's database, which every server of the system takes up
 CHAdminBImpl.DestroyDomainLocally	sds14,sds12~	match	Frees all objects of the domain, then the domain: chs/mod.rs delete_domain deletes objects (properties, members and keys go with them), the domain and its access lists
 CHAdminBImpl.FreeEachObject	sds14,sds12~	match	Frees one object, marks the domain as going first so a crash finishes it; the DELETE FROM objects of delete_domain
 CHAdminBImpl.DestroyDomainLocked	sds14	match	Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns and asks, chs/system.rs stop_keeping, which deletes the domain with the last copy
@@ -556,7 +556,7 @@ CHProfileImpl.GetName	sds14,sds12~	glue	Copies the name read
 CHProfileImpl.GetServiceDesc	sds14,sds12~	differs	Description from the profile: Drongo takes the Server Description
 CHProfileImpl.GetDesc	sds14,sds12~	glue	Copies the description read
 CHProfileImpl.GetDatabaseSize	sds14,sds12~	differs	Pages the database may take; Drongo's grows with the disk
-CHProfileImpl.GetCHSName	sds14,sds12~	differs	This server's name in CHServers: Drongo has no CHServers entry of its own
+CHProfileImpl.GetCHSName	sds14,sds12~	differs	This server's name in CHServers, from the profile; `clearinghouse_name` (chs/system.rs) makes it from the server's own name
 CHProfileImpl.GetName#2	sds14,sds12~	glue	Copies that server name
 CHProfileImpl.GetExpunging	sds14,sds12~	differs	Whether an expunge was cut off and must go on; Drongo has no expunge
 CHProfileImpl.GetDatabaseHealthy	sds14,sds12~	differs	Whether the database was left in order; SQLite finds out by its log
@@ -649,7 +649,7 @@ CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	glue	copies the resul
 CHTimeImpl.CHTimeImpl	sds14	glue	Module start: log the time every two minutes, keep deletions 30 days, wait 250 ms between two stamps
 CHTimeImpl.GetCurrentTime	sds14	differs	A new stamp, an error when the clock went back or leaps; SQLite keeps the order of changes itself
 CHTimeImpl.GetTimeAfter	sds14,sds12~	differs	Waits until the clock is past a given stamp, so that the next change is newer; changes to chs/config.db need no stamps
-CHTimeImpl.CompareTimestamps	sds14,sds12~	differs	Orders two stamps by time, then by host; it decides which of two replicas wins, Drongo has no replicas
+CHTimeImpl.CompareTimestamps	sds14,sds12~	differs	Orders two stamps by time, then by host; `take_rows` (chs/system.rs) orders them the same way, for each property and member
 CHTimeImpl.CompareGMTs	sds14,sds12~	glue	Orders two times
 CHTimeImpl.CompareHosts	sds14,sds12~	glue	Orders two processor numbers word by word
 CHTimeImpl.DiscardZombie	sds14,sds12~	differs	A deletion older than 30 days may be forgotten; Drongo deletes at once, nobody has to hear of it

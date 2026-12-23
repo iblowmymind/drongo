@@ -1364,12 +1364,12 @@ StubImpl.1	ServicesBaseConfig	match	A call to one address only, no search; Remot
 StubImpl.18	ServicesBaseConfig	match	Asks a server at a given address if it is there; Remote::open says so by its result
 StubImpl.8	ServicesBaseConfig	glue	Allocates the caller's properties array
 StubImpl.20	ServicesBaseConfig	match	Hands ListDomainsServed (1) to its caller name by name; Remote.domains_served reads them all
-StubImpl.21	ServicesBaseConfig	differs	Procedure 26 of program 16, which name a server has; Drongo has no replicas to tell apart
+StubImpl.21	ServicesBaseConfig	differs	Procedure 26 of program 16, which name a server has; Drongo answers it (xns/clearinghouse/replicas.rs) and does not ask it
 StubImpl.22	ServicesBaseConfig	match	GetDomainSize (42 of program 127) by way of 25; now served by clearinghouse.rs domain_size
 StubImpl.25	ServicesBaseConfig	match	Reads GetDomainSize's item as one LONG CARDINAL; domain_size writes [2, high, low]
 StubImpl.17	ServicesBaseConfig	differs	Procedure 43 of program 16, checksum and timestamp of a domain's objects, asked of the local server; for replicas only
-StubImpl.26	ServicesBaseConfig	differs	The caller's half of 43 for a server elsewhere; Drongo compares no replicas
-StubImpl.24	ServicesBaseConfig	differs	Passes the names and checksums 43 streams to its caller; no replicas
+StubImpl.26	ServicesBaseConfig	differs	The caller's half of 43 for a server elsewhere; `Replica::described` (xns/clearinghouse/replicas.rs) asks it of Xerox's servers alone
+StubImpl.24	ServicesBaseConfig	differs	Passes the names and checksums 43 streams to its caller; `Replica::described` returns them as a list
 StubImpl.16	ServicesBaseConfig	differs	NewDumpObject (28 of program 16): objects with their timestamps, for replicas
 StubImpl.14	ServicesBaseConfig	differs	Procedure 29 of program 16, a BOOLEAN back, for replicas
 StubImpl.0	ServicesBaseConfig	glue	Module start: empty server and zone words

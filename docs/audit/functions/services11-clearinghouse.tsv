@@ -533,7 +533,7 @@ CHAdminAImpl.60	DistSvcConfig	differs	The comparison of one served domain for Lo
 CHAdminAImpl.30	DistSvcConfig	match	Goes through the served domains without those of CHServers: chs/mod.rs all_domains, where CHServers never is
 CHAdminAImpl.62	DistSvcConfig	match	Leaves out the CHServers names one at a time; all_domains reads a table that holds none
 CHAdminAImpl.41	DistSvcConfig	differs	Hands out log, heap and server name; src/exec/chs.rs show_status reads the size of chs/config.db and the start time itself
-CHAdminAImpl.42	DistSvcConfig	differs	Whether this server's name is the only one for its domain; Drongo is always alone
+CHAdminAImpl.42	DistSvcConfig	differs	Whether this server's name is the only one for its domain; `keepers` (chs/system.rs) lists them all, and Delete Domain asks by that
 CHAdminAImpl.5	DistSvcConfig	differs	Counts the servers of a domain in CHServers, stops at two: `keepers` (chs/system.rs) lists them all
 CHAdminAImpl.54	DistSvcConfig	differs	The count of DomainIsReplicated, one server at a time
 CHAdminAImpl.2	DistSvcConfig	glue	Opens the server's log file once; Drongo's log is Server::log
@@ -556,7 +556,7 @@ CHAdminAImpl.63	DistSvcConfig	glue	Does nothing, stands in for the action that t
 CHAdminAImpl.53	DistSvcConfig	differs	At a cold start puts a domain that the log knows but the database lacks back in service; Drongo keeps the two in one database
 CHAdminAImpl.65	DistSvcConfig	glue	Calls CrashThisMachine again if that ever comes back
 CHAdminAImpl.55	DistSvcConfig	glue	Stops the machine in the debugger when the name in the profile and in the database differ
-CHAdminAImpl.67	DistSvcConfig	differs	At a cold start registers each served domain again in CHServers with this server's name; Drongo has no CHServers domain
+CHAdminAImpl.67	DistSvcConfig	differs	At a cold start registers each served domain again in CHServers with this server's name; Drongo's CHServers entries are in the same database as its domains and stay
 CHAdminAImpl.14	DistSvcConfig	glue	Makes the heap file of the first size and opens it; Db::open does it for SQLite
 CHAdminAImpl.27	DistSvcConfig	glue	This machine's network address; Services.here in Drongo
 CHAdminAImpl.17	DistSvcConfig	glue	Asks how many pages to add (at least 10) and enlarges the heap; SQLite grows its file by itself
@@ -598,7 +598,7 @@ CHAdminBImpl.10	DistSvcConfig	differs	Notes a full heap during a copy; SQLite an
 CHAdminBImpl.11	DistSvcConfig	glue	Writes one block of a fetched object into the heap
 CHAdminBImpl.12	DistSvcConfig	differs	Takes back a domain whose copy failed and logs Aborted domain addition; a failed insert of create_domain leaves nothing
 CHAdminBImpl.13	DistSvcConfig	differs	Takes this server or the new domain out of CHServers again after a failure
-CHAdminBImpl.14	DistSvcConfig	differs	Makes the domain's object in CHServers, its group of servers, and puts this server in; Drongo has no CHServers domain
+CHAdminBImpl.14	DistSvcConfig	differs	Makes the domain's object in CHServers, its group of servers, and puts this server in; `add_keeper` (chs/system.rs) enters it in Drongo's database, which every server of the system takes up
 CHAdminBImpl.1	DistSvcConfig	match	Frees all objects of the domain, then the domain: chs/mod.rs delete_domain deletes objects (properties, members and keys go with them), the domain and its access lists
 CHAdminBImpl.16	DistSvcConfig	match	Frees one object, marks the domain as going first so a crash finishes it; the DELETE FROM objects of delete_domain
 CHAdminBImpl.2	DistSvcConfig	differs	The same test for CHServers as in CHAdminAImpl, private to this module
@@ -1004,7 +1004,7 @@ CHSMessagesBImpl.4	DistSvcConfig	glue	Opens the message file
 CHSMessagesBImpl.2	DistSvcConfig	glue	The built-in English messages, the same texts as ClearinghouseService.messages (compared for the commands in src/exec/chs.rs)
 CHSMessagesBImpl.3	DistSvcConfig	glue	Puts up to five values into a message
 CHSMessagesBImpl.1	DistSvcConfig	glue	Expands a message whose values are given in order, as format! does
-CHTimeImpl.2	DistSvcConfig	differs	Orders two stamps by time, then by host; it decides which of two replicas wins, Drongo has no replicas
+CHTimeImpl.2	DistSvcConfig	differs	Orders two stamps by time, then by host; `take_rows` (chs/system.rs) orders them the same way, for each property and member
 CHTimeImpl.10	DistSvcConfig	differs	Waits until the clock is past a given stamp, so that the next change is newer; changes to chs/config.db need no stamps
 CHTimeImpl.3	DistSvcConfig	glue	Orders two times
 CHTimeImpl.6	DistSvcConfig	glue	Orders two processor numbers word by word
