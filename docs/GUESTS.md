@@ -70,7 +70,7 @@ Dolphin's microcode: turn on "Hide Clearinghouse" for that workstation.
 ## Several Drongos on one NetHub
 
 Seen with GVWin 2.2 and a 6085, with the NetHub and each Drongo in a process of
-its own (2026-12-23). How it works is in COVERAGE.md, Several servers.
+its own. How it works is in COVERAGE.md, Several servers.
 
 | Layout | Seen |
 |---|---|
@@ -85,7 +85,7 @@ down (Drongo's own tests only).
 ## A real Services 11.2 server beside a Drongo
 
 Seen on an emulated 8010 with the standard Services 11.2 floppies, on the
-NetHub, with `Allow Xerox Servers` on (2026-12-23):
+NetHub, with `Allow Xerox Servers` on:
 
 - It installs, takes the time and its network number from Drongo, and is
   registered in Drongo's Clearinghouse. This works with the setting off too.
