@@ -85,6 +85,9 @@ impl From<std::io::Error> for Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// What every database says of itself.
+const META: &str = "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
+
 /// An open database: one connection, used by one thread at a time.
 pub struct Db {
     connection: Mutex<Connection>,
@@ -101,7 +104,7 @@ impl Db {
         c.pragma_update(None, "journal_mode", "WAL")?;
         c.pragma_update(None, "foreign_keys", "ON")?;
         c.busy_timeout(std::time::Duration::from_secs(5))?;
-        c.execute_batch("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
+        c.execute_batch(META)?;
         match upkeep::schema(&c)? {
             Some(v) if v > SCHEMA => return Err(Error::Newer(v)),
             _ => {
@@ -116,6 +119,7 @@ impl Db {
     pub fn memory(schema: &str) -> Result<Db> {
         let c = Connection::open_in_memory()?;
         c.create_collation(c"XEROX", crate::xns::xchar::compare)?;
+        c.execute_batch(META)?;
         c.execute_batch(schema)?;
         Ok(Db { connection: Mutex::new(c), path: None })
     }

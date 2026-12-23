@@ -128,6 +128,7 @@ fn a_database_is_put_back_when_the_server_next_starts_and_what_it_replaced_is_ke
     assert_eq!(requested(&d), Some(r));
     assert_eq!(request(&d, "sms/config.db", now_unix()).unwrap().items.len(), 2, "a second one joins the first");
     assert!(has(&s, "After") && !has(&s, "Before"), "nothing changes while it runs");
+    let copy = s.chs.counted().0;
     end(s);
 
     let s = start(&d);
@@ -135,7 +136,7 @@ fn a_database_is_put_back_when_the_server_next_starts_and_what_it_replaced_is_ke
     assert!(has(&s, "Before") && !has(&s, "After"));
     assert_eq!(s.profile("Server", "Server Description"), "New", "only the databases asked for went back");
     assert_eq!(requested(&d), None);
-    assert!(s.chs.db().restored().unwrap(), "other servers' copies must be able to tell");
+    assert_ne!(s.chs.counted().0, copy, "other servers can tell that it went back");
     assert_eq!(s.database_trouble(now_unix()), Trouble::default(), "whoever asked for it knows");
     let kept = sets::list(&d).into_iter().find(|b| b.kind == Kind::BeforeRestore).unwrap();
     assert_eq!(kept.databases.len(), 2);

@@ -18,6 +18,7 @@
 pub mod compare;
 pub mod crypto;
 pub mod search;
+pub mod system;
 pub mod workstation;
 
 use crate::prefix::secret::Sealer;
@@ -472,12 +473,12 @@ impl Database {
     }
 
     pub fn open(path: &std::path::Path, sealer: Arc<Sealer>, default: Name) -> std::result::Result<Database, crate::prefix::Error> {
-        Ok(Database { db: Db::open(path, SCHEMA)?, sealer, default })
+        Ok(Database { db: Db::open(path, &format!("{SCHEMA}{}", system::schema()))?, sealer, default })
     }
 
     pub fn memory(default: Name) -> Database {
         let key = crate::prefix::secret::random::<32>().unwrap_or([7; 32]);
-        Database { db: Db::memory(SCHEMA).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default }
+        Database { db: Db::memory(&format!("{SCHEMA}{}", system::schema())).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default }
     }
 
     /// Write the whole database to `path` (a new file), as Backup does.
@@ -500,6 +501,12 @@ impl Database {
             for table in ["organizations", "domains", "objects", "properties", "members", "acl", "keys"] {
                 t.execute(&format!("INSERT INTO main.{table} SELECT * FROM backup.{table}"), [])?;
             }
+            // Its rows are as old as they were when it was written, so what
+            // the other servers have changed since comes back from them.
+            t.execute("DELETE FROM main.stamps WHERE kind <> 's'", [])?;
+            t.execute("INSERT INTO main.stamps SELECT * FROM backup.stamps WHERE kind <> 's'", [])?;
+            t.execute("DELETE FROM main.seen", [])?;
+            t.execute("UPDATE main.system SET copy = random(), serial = MAX(serial, (SELECT MAX(serial) FROM main.stamps))", [])?;
             t.commit()
         })();
         let _ = c.execute("DETACH DATABASE backup", []);
