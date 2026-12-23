@@ -7,7 +7,8 @@
 #   TAG = nightly  replaces the nightly pre-release (and its tag) with one
 #                  of SHA, never marked Latest;
 #   TAG = vX.Y.Z   publishes that tag as a regular release marked Latest,
-#                  with the commits since the previous vX.Y.Z tag.
+#                  with the commits since the previous vX.Y.Z tag, or
+#                  "Initial release" when there is none.
 set -euo pipefail
 
 tag=$1
@@ -63,9 +64,15 @@ else
   if [ -n "$parent" ]; then
     previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$parent" 2>/dev/null || true)
   fi
-  if [ -n "$previous" ]; then heading="Changelog since $previous"; else heading="Changelog"; fi
+  if [ -n "$previous" ]; then
+    heading="Changelog since $previous"
+    changes=$(changelog "$previous")
+  else
+    heading="Changelog"
+    changes="- Initial release"
+  fi
   notes=$(printf 'Drongo %s, built from commit [%s](%s).\n\n## %s\n\n%s\n' \
-    "$version" "$short" "$commit_url" "$heading" "$(changelog "$previous")")
+    "$version" "$short" "$commit_url" "$heading" "$changes")
   gh release create "$tag" "${files[@]}" \
     --verify-tag \
     --latest \

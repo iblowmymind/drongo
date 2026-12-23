@@ -6,7 +6,7 @@ name: Release
 #   pre-release with archives built from that commit;
 # - vX.Y.Z: a tag of that form, matching the version in Cargo.toml, is
 #   tested, built and published as a regular release marked Latest, with
-#   the commits since the previous tag.
+#   the commits since the previous tag ("Initial release" for the first).
 on:
   workflow_run:
     workflows: [CI]
