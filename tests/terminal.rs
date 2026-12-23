@@ -19,7 +19,7 @@ fn new_prefix(tag: &str, flags: &str) -> String {
 
 #[test]
 fn genesis_asks_on_the_terminal_only_with_executive() {
-    const ASKS: &str = "Please enter network number";
+    const ASKS: &str = "Is this the first server on the network?";
     let plain = new_prefix("plain", "");
     assert!(plain.contains("This prefix is not set up.") && plain.contains("setup-token"), "{plain}");
     assert!(!plain.contains(ASKS), "{plain}");
