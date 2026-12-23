@@ -405,7 +405,7 @@ fn configuration(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
-/// "[<name> (Net <net>,  Processor <processor>)] *", over what is said of
+/// `[<name> (Net <net>,  Processor <processor>)] *`, over what is said of
 /// the server.
 fn bracketed(s: &Session, w: &Watched) -> String {
     let star = if s.server.sms.registered(&w.name) { "*" } else { " " };
@@ -621,7 +621,7 @@ fn unregister(server: &Server, w: &Watched, r: &Recipient, who: Option<&Who>) ->
 }
 
 /// What the Server Monitor says of a failed call (`SMS.messages`
-/// 126-149, matched to the errors by their order: the findings' Q6).
+/// 126-149, matched to the errors by their order).
 pub fn failure_text(f: &Failure) -> &'static str {
     const ESR: [&str; 7] = ["Server is already verified.", "Invalid client entity id.", "No such event recipient.", "No such client entity.", "Too many event recipients.", "Too many client entities.", "Invalid address."];
     const ACCESS: [&str; 3] = ["Credentials invalid.", "Access rights insufficient.", "Access rights indeterminate."];

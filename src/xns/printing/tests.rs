@@ -171,8 +171,8 @@ fn a_held_request_reads_held_with_no_message() {
 }
 
 /// A Formatting Print Service sends a document on with what its request
-/// asked: its target used to be told the copies alone, and printed every
-/// page once more at normal priority for the sender.
+/// asked, not the copies alone: its target prints the same pages, at the
+/// same priority, for the same sender.
 #[test]
 fn a_document_sent_on_to_a_target_keeps_what_its_request_asked() {
     let s = service("forwarded");

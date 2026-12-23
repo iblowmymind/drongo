@@ -78,7 +78,7 @@ impl Set {
     }
 }
 
-/// A manifest as [`Set::write`] writes it; none if it is anything else.  Its
+/// A manifest as `Set::write` writes it; none if it is anything else.  Its
 /// paths stay inside the prefix.
 pub fn parse(id: String, text: &[u8]) -> Option<Set> {
     let v: Value = serde_json::from_slice(text).ok()?;

@@ -486,7 +486,7 @@ fn deactivate(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-/// Run Service (NSExecDImpl entry 8): "<acronym>: Normal startup?" with Y
+/// Run Service (NSExecDImpl entry 8): `<acronym>: Normal startup?` with Y
 /// offered, "Running <1>.", what the service says and asks, "<1> run." and
 /// a blank line.
 fn run_service(s: &mut Session) -> Outcome {
@@ -741,7 +741,7 @@ fn sections() -> Vec<String> {
 }
 
 /// Show Profile (UserProfileNSExecEditorImpl entries 18 and 20): section
-/// after section, "[Server]" and a line for each value.
+/// after section, `[Server]` and a line for each value.
 fn show_profile(s: &mut Session) -> Outcome {
     let list = sections();
     while let Some(i) = s.choose("Section to be shown", &list)? {

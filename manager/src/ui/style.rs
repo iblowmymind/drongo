@@ -1,4 +1,4 @@
-//! The look every window shares (the same as Dunnock's and VSEmu's): fonts, type sizes, spacing, corner radii
+//! The look every window shares (but for the font, the same as Dunnock's): fonts, type sizes, spacing, corner radii
 //! and the colours of the light and the dark theme. Set once on the
 //! context, so each window and dialog inherits it.
 //!

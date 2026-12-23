@@ -141,8 +141,8 @@ fn servers_stop_with_the_machine() {
     assert_eq!(done.recv_timeout(Duration::from_secs(2)), Ok(true));
 }
 
-/// Each boot a requester abandoned (a reset part-way) used to stay in
-/// the table, with its copy of the boot file, for good.
+/// A boot a requester abandons (a reset part-way) holds a copy of the boot
+/// file in the table, which must not stay for good.
 #[test]
 fn an_abandoned_spp_boot_is_forgotten_when_the_requester_starts_another() {
     let dir = std::env::temp_dir().join(format!("dunnock-sppleak-{}", std::process::id()));
@@ -632,9 +632,9 @@ fn no_frame_from_the_guest_stops_the_servers() {
 }
 
 /// A requester acknowledges a boot page only while it still wants one: the
-/// 6085 microcode loader and the Pilot germ took the last page and then
-/// waited for the close, which the server sent only when asked for the
-/// page past the end, so every SPP boot stalled at its last page.
+/// 6085 microcode loader and the Pilot germ take the last page and then
+/// wait for the close.  A server that waits to be asked for the page past
+/// the end stalls them there.
 #[test]
 fn an_spp_boot_closes_right_after_its_last_page_without_being_asked() {
     let dir = std::env::temp_dir().join(format!("dunnock-sppclose-{}", std::process::id()));
@@ -772,9 +772,9 @@ fn an_spp_boot_does_not_double_the_pages_after_a_repeated_acknowledgement() {
 }
 
 /// The 8010 germ is still turning its receive buffer round when the
-/// connection's system packet arrives, so a page sent right behind it was
-/// lost and the germ asked again for ever: the netboot stalled at
-/// SimpleNetExecDlion.boot. The server now sends the system packet alone,
+/// connection's system packet arrives, so a page sent right behind it is
+/// lost and the germ asks again for ever (seen with
+/// SimpleNetExecDlion.boot).  The server sends the system packet alone,
 /// asking for an acknowledgement, and that acknowledgement pulls page 0.
 #[test]
 fn an_spp_boot_sends_no_page_until_the_requester_acknowledges_the_connection() {
@@ -803,7 +803,7 @@ fn an_spp_boot_sends_no_page_until_the_requester_acknowledges_the_connection() {
 
 /// The 6085's boot microcode (EtherInitialDove fetching MesaDaybreak.db)
 /// never acknowledges the connection's system packet: it waits for page
-/// 0, and the netboot stalled at maintenance panel 0201. When nothing has
+/// 0, at maintenance panel 0201.  When nothing has
 /// pulled page 0 a moment after the system packet, the server sends it,
 /// asking for an acknowledgement.
 #[test]
@@ -860,7 +860,7 @@ fn the_services_answer_a_frame_without_waiting_for_the_next_one() {
     echo[0..2].copy_from_slice(&[0xff, 0xff]);
     frame.extend_from_slice(&echo);
     // One at a time, as a sender waiting for each acknowledgement does:
-    // 200 answers each held until the next frame came took over a second.
+    // 200 answers each held until the next frame comes take over a second.
     let started = std::time::Instant::now();
     for _ in 0..200 {
         to_services.send(frame.clone()).unwrap();

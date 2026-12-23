@@ -716,9 +716,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
-    /// A guest that restarted and opened its connection again from the
-    /// same socket was answered Restart for ever: the server still held
-    /// the old connection's sequence numbers (and its open files).
+    /// A guest that restarts opens its connection again from the same
+    /// socket.  Held to the old connection's sequence numbers, it would be
+    /// answered Restart for ever.
     #[test]
     fn an_open_from_a_restarted_guest_starts_the_connection_over() {
         let base = std::env::temp_dir().join(format!("dunnock-leaf-reopen-{}", std::process::id()));

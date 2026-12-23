@@ -1366,8 +1366,8 @@ fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
     assert_eq!(ask("print.printer.diagnostic", json!({}), "name")["result"], Value::Null);
 }
 
-/// Only the first printer by name was once registered, and a refused name
-/// went only in the log.
+/// Every printer has an entry of its own, not only the first by name, and a
+/// refused name is told to the caller.
 #[test]
 fn every_printer_added_is_registered_as_a_print_service_and_a_deleted_one_is_not() {
     let s = server("printer-entries");

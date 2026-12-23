@@ -60,7 +60,7 @@ const SESSION_IDLE: std::time::Duration = std::time::Duration::from_secs(3000);
 const VERIFIER_AGE: i64 = 36_000;
 
 /// The attributes each procedure refuses with AttributeTypeError
-/// [disallowed] (SDS check_for_forbidden_attributes; the same in SDS 12
+/// `[disallowed]` (SDS check_for_forbidden_attributes; the same in SDS 12
 /// and 14, Filing 4 and 5).
 mod forbidden {
     use super::attributes::*;
@@ -88,9 +88,9 @@ mod forbidden {
         ORDERING, PARENT_ID, PATHNAME, POSITION, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE, SUBTREE_SIZE_LIMIT, TYPE, VERSION,
     ];
 
-    /// AttributeTypeError [disallowed] for the first attribute in `table`.
+    /// AttributeTypeError `[disallowed]` for the first attribute in `table`.
     /// One given twice is taken, as SDS does (Services 11.2 refuses it,
-    /// [duplicated]: NSFilingControlAImpl 6; so with controls and scopes).
+    /// `[duplicated]`: NSFilingControlAImpl 6; so with controls and scopes).
     pub fn check(table: &[u32], attrs: &[Attribute]) -> Result<(), super::Fail> {
         match attrs.iter().find(|a| table.contains(&a.kind)) {
             Some(a) => Err(super::Fail::AttributeType(super::Problem::Disallowed, a.kind)),
@@ -115,7 +115,7 @@ pub enum Fail {
     Range(Problem),
     Service(ServiceProblem),
     Session,
-    /// SessionError [serviceAlreadySet] (Filing 2 and 3).
+    /// SessionError `[serviceAlreadySet]` (Filing 2 and 3).
     ServiceAlreadySet,
     Space(SpaceProblem),
     Transfer(TransferProblem),
@@ -413,7 +413,7 @@ fn read_handle(r: &mut Reader) -> Result<u32, Malformed> {
 
 /// Controls as a call gives them (SDS interprete_controls): a type may
 /// come again, the last counting; a lock past exclusive, or an access
-/// type past remove (but fullAccess alone), is ControlValueError [illegal].
+/// type past remove (but fullAccess alone), is ControlValueError `[illegal]`.
 fn read_controls(version: u16, r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
     Ok(read_named_controls(version, r, Controls::default())?.map(|(c, _)| c))
 }
@@ -905,7 +905,7 @@ impl Service {
 
     /// Fail unless the session's user has every right in `need` (as
     /// `volumes::rights` bits) to `n`; one that hangs on a group nothing
-    /// is known of is AccessError [accessRightsIndeterminate] (SDS
+    /// is known of is AccessError `[accessRightsIndeterminate]` (SDS
     /// CheckAccessList).
     fn require(&self, n: &Node, session: u32, need: u8) -> Result<()> {
         let has = self.rights(n, &self.who(session));
@@ -918,7 +918,7 @@ impl Service {
 
     /// `require` through a handle: the rights its access control lets it
     /// use as well (SDS CheckEffectiveAccess: AccessError
-    /// [accessRightsInsufficient] for one it was opened without). The
+    /// `[accessRightsInsufficient]` for one it was opened without). The
     /// null handle may use every right.
     fn effective(&self, h: u32, n: &Node, session: u32, need: u8) -> Result<()> {
         let allowed = if h == 0 { crate::volumes::rights::ALL } else { self.activity.state.lock().unwrap().handles.get(&h).map_or(crate::volumes::rights::ALL, |o| o.controls.access) };
@@ -928,7 +928,7 @@ impl Service {
         self.require(n, session, need)
     }
 
-    /// AccessError [fileInUse] if another session's lock on one of `nodes`
+    /// AccessError `[fileInUse]` if another session's lock on one of `nodes`
     /// stands in the way of a call that reads them (`exclusive` false: an
     /// exclusive lock does) or changes them (any lock does): the SDS File
     /// Service takes implicit locks for each call (Acquire*ImplicitLock).
@@ -962,7 +962,7 @@ impl Service {
 
     /// Whether another session has `n`, or a file under it, open (SDS
     /// GetNbOfUses and GetNbOfSubFilesUsed, which count other sessions'
-    /// handles: AccessError [fileInUse] for Delete, Move and renames).
+    /// handles: AccessError `[fileInUse]` for Delete, Move and renames).
     fn in_use(&self, n: &Node, session: u32) -> bool {
         let st = self.activity.state.lock().unwrap();
         st.handles.values().any(|h| h.session != session && h.node.is_in(n))
@@ -972,7 +972,7 @@ impl Service {
     /// itself, past its limit: a drawer's page limit, any other's
     /// subtreeSizeLimit (SDS CheckLimit for the drawer and
     /// PropagateSubtreeChanges for every directory above, Services 11.2
-    /// ContainedFileBImpl 48: SpaceError [allocationExceeded]).  Those that
+    /// ContainedFileBImpl 48: SpaceError `[allocationExceeded]`).  Those that
     /// hold `moved` already count it.
     fn room(&self, n: &Node, more: u64, moved: Option<&Node>) -> Result<()> {
         let tree = self.tree();
@@ -1677,7 +1677,7 @@ impl Service {
 
     /// ChangeAttributes (SDS FS_ChangeAttributes): a name or version the
     /// file already has is no change; the rights each change needs; a
-    /// rename of what is open elsewhere is AccessError [fileInUse].
+    /// rename of what is open elsewhere is AccessError `[fileInUse]`.
     fn change_attributes(&self, n: &Node, h: u32, mut attrs: Vec<Attribute>, s: u32) -> Result<()> {
         use crate::volumes::rights::{OWNER, WRITE};
         let current = |k| self.attribute(n, k, None);
@@ -1770,7 +1770,7 @@ impl Service {
     /// Delete a file, and a folder with what is in it: each file under it
     /// needs write, one without it stays (with the folders holding it) and
     /// the rest go, and then the call fails with AccessError
-    /// [accessRightsInsufficient] (SDS delete_file1).
+    /// `[accessRightsInsufficient]` (SDS delete_file1).
     fn delete(&self, n: &Node, session: u32) -> Result<()> {
         if matches!(self.tree().parent(n), Some(Node::Root(_))) {
             return self.delete_drawer(n);
@@ -2756,7 +2756,7 @@ enum Applied {
 }
 
 /// A bulk data source or sink the SDS server takes: immediate only
-/// ("bulk data transfert not immediate": TransferError [aborted]).
+/// ("bulk data transfert not immediate": TransferError `[aborted]`).
 fn immediate(b: Bulk) -> Result<()> {
     match b {
         Bulk::Immediate => Ok(()),

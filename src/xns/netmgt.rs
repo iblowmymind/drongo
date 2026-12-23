@@ -25,7 +25,7 @@
 //!   server log (Show Server Log).
 //! - 21-24 (E.2-E.5): the Executive sessions, the services and their
 //!   states, whether a service of a kind runs, and who is logged on at
-//!   the Executive.  Services raises error 4 [1] when its Executive is not
+//!   the Executive.  Services raises error 4 `[1]` when its Executive is not
 //!   loaded; a Drongo server's Executive always is, so only services put
 //!   on the network without a server (Dunnock's) raise it.
 //!

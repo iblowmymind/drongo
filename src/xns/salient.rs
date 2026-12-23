@@ -14,10 +14,10 @@
 //!   server: Name, server description: STRING] → [outcome, STRING]
 //! - 2 RegisterService [handle, service: LONG (from 1), name: Name,
 //!   description: STRING] → [outcome, STRING]
-//! - 3 GetCommands [handle] → [server commands: SEQUENCE OF STRING, which
+//! - 3 GetCommands `[handle]` → [server commands: SEQUENCE OF STRING, which
 //!   can be given now: SEQUENCE OF BOOLEAN, the service's the same way,
 //!   outcome]
-//! - 4 Destroy [handle] → [outcome]
+//! - 4 Destroy `[handle]` → `[outcome]`
 //! - 5 ExecuteCommand [handle, help: BOOLEAN, server's: BOOLEAN, command:
 //!   LONG] → [items, all: BOOLEAN, confirm: STRING, how many items are to
 //!   be expected: LONG, outcome]
@@ -25,15 +25,15 @@
 //!   outcome]: what a special item was answered, which decides the items
 //!   that follow
 //! - 7 SpecialItemChanged [handle, results, result] → as 6
-//! - 8 ReturnResults [handle, results, apply: BOOLEAN] → [outcome]
+//! - 8 ReturnResults [handle, results, apply: BOOLEAN] → `[outcome]`
 //! - 9 GetVisibilities [handle, LONG] → [server commands' and service
 //!   commands' BOOLEANs, outcome], once the command given has ended
 //! - 10 Verify [handle, results] → [item: LONG, STRING, LONG, outcome]
-//! - 12 CancelCommand [handle] → [outcome]
+//! - 12 CancelCommand `[handle]` → `[outcome]`
 //!
 //! What a command says goes the other way, as calls to the workstation's
 //! program for it (`Caller::program`): 1 SendMessage [handle, text: STRING, where: LONG] →
-//! [outcome].  The workstation finds the window by the handle Connect
+//! `[outcome]`.  The workstation finds the window by the handle Connect
 //! gave it and the address the call comes from.
 
 use super::client;

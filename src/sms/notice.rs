@@ -18,7 +18,7 @@ fn span(from: i64, to: i64) -> String {
 }
 
 impl Change {
-    /// "<server> is available." or "... is unavailable.": the mail's
+    /// `<server> is available.` or "... is unavailable.": the mail's
     /// subject, and what a workstation is told at once.
     pub fn short(&self) -> String {
         let word = match self.news {
@@ -53,7 +53,7 @@ impl Change {
     }
 }
 
-/// "<name> (Net <net>,  Processor <processor>)".
+/// `<name> (Net <net>,  Processor <processor>)`.
 pub fn place(name: &str, net: u32, host: [u8; 6]) -> String {
     format!("{name} (Net {},  Processor {})", format::number(u64::from(net)), format::processor(host))
 }

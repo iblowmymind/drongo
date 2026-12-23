@@ -126,7 +126,7 @@ fn walk<C, T>(first: Vec<Addr>, mut open: impl FnMut(Addr) -> Result<C, Error>, 
 }
 
 /// Put a question to the other Clearinghouses until `ask` has its answer,
-/// as [`walk`] does.
+/// as `walk` does.
 pub fn ask_others<T>(ep: &Arc<Endpoint>, who: Option<&Who>, ask: impl FnMut(Result<&mut Remote, Error>) -> Option<T>) -> Option<T> {
     walk(find_clearinghouses(ep), |at| Remote::open(ep, at, who.cloned()), ask, Remote::elsewhere)
 }

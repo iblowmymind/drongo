@@ -1,4 +1,5 @@
-//! Serialized files (Filing's SerializedFile, version 3): a file and all
+//! Serialized files (Filing's SerializedFile, version 3, or version 2 for
+//! Filing 4): a file and all
 //! its descendants as one stream of bulk data, each node its attributes,
 //! its content as a stream of words with whether the last byte counts,
 //! and its children.  Serialize writes one; Deserialize makes the tree

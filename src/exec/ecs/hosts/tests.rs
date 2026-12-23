@@ -447,8 +447,8 @@ fn a_name_the_clearinghouse_has_for_something_else_is_refused_but_a_host_of_this
     assert!(out.contains("reports Name has been appropriated for another use\nDuplicate name.  Try again.\n"), "{out}");
 }
 
-/// Services 11.2 GateTeletype and SNALUExecImpl: a port's access group was
-/// asked for and shown, but anyone could use an asynchronous line.
+/// Services 11.2 GateTeletype and SNALUExecImpl check a port's access group
+/// for asynchronous lines as for terminals.
 #[test]
 fn a_line_and_a_terminal_with_an_access_group_are_only_for_its_members() {
     use crate::ecs::{hosts, Port};

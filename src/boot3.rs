@@ -15,7 +15,7 @@
 //! Boot files come from the Pup entries of the boot file list and from
 //! the boot folder: `<octal>.eb` (microcode and Pilot boot files in
 //! Ethernet format) or `<octal>.boot` (Alto boot files), named by a
-//! `BootDirectory` file in the format of [Indigo]<Portola>BootDirectory.txt.
+//! `BootDirectory` file in the format of `[Indigo]<Portola>BootDirectory.txt`.
 //! The loader is the folder's `BreathOfLife` file, or the built-in one.
 
 use crate::boot_service::requests::{Asker, Outcome};

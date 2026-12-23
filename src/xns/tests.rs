@@ -127,8 +127,8 @@ fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there(
     assert!(matches!(&over_courier, Outcome::Abort { error: 4, args } if args[..] == [0, 1]), "{over_courier:?}");
 }
 
-/// Online Volume refuses such a name; a volume that was online when the
-/// server started took the user's entry over.
+/// Online Volume refuses such a name; a volume that is online as the server
+/// starts must leave the entry alone too.
 #[test]
 fn a_volume_named_as_another_object_does_not_take_its_entry_over_at_start() {
     let dir = std::env::temp_dir().join(format!("drongo-xns-taken-{}", std::process::id()));

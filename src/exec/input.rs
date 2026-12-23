@@ -1,5 +1,5 @@
 //! What the Executive asks: Services 11.2's TextInputImpl.  A question is
-//! put as "<prompt>:  " with any default typed in; "?" gives its help and
+//! put as `<prompt>:  ` with any default typed in; "?" gives its help and
 //! asks again; a key it can't take flashes a `?`; and an answer it can't
 //! use is told in TextInput's words before the question comes again
 //! ("Parameter Required", "Number out of range", "Invalid Choices",

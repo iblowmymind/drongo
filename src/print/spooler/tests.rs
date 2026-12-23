@@ -166,9 +166,8 @@ fn a_test_pattern_prints_with_printing_stopped_and_is_counted() {
     assert_eq!(both(s.stat("Dover:Drongo:Xerox", Stat::Printed)), (0, 0));
 }
 
-/// The printing thread takes a document as soon as it is queued: queued
-/// before its master was written, it was now and then given up with "No
-/// such file or directory".
+/// The printing thread takes a document as soon as it is queued, so one
+/// queued before its master is written would be given up as missing.
 #[test]
 fn a_document_is_queued_only_once_its_master_is_in_the_spool() {
     let s = spooler("master-first");

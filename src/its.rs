@@ -212,8 +212,8 @@ impl Store {
         self.slots().get(n).and_then(|s| s.as_ref()).is_some_and(|s| s.ending)
     }
 
-    /// A session's event, as Set Tracing shows it: "ITS: <timestamp>:
-    /// session <n> <what>".
+    /// A session's event, as Set Tracing shows it: `ITS: <timestamp>:
+    /// session <n> <what>`.
     pub fn note(&self, n: usize, what: &str) {
         let line = format!("ITS: {}: session {n} {what}", crate::exec::format::local_date(crate::store::now_unix()));
         if self.tracer.lock().unwrap_or_else(|p| p.into_inner()).is_some() {

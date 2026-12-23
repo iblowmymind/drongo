@@ -132,8 +132,8 @@ pub fn error<'a>(p: &Packet<'a>) -> Option<(u16, Packet<'a>)> {
 mod tests {
     use super::*;
 
-    /// Star OS 5.2 never took "Show " (5 bytes) from the Executive in its
-    /// TTY window: the frame was 61 bytes long.
+    /// Star OS 5.2 drops a frame of an odd length, as "Show " (5 bytes)
+    /// from the Executive to its TTY window would be (61 bytes).
     #[test]
     fn a_packet_of_an_odd_length_goes_out_with_a_filler_byte() {
         let at = Addr { net: [0, 0, 0, 1], host: [0, 0, 0xaa, 0, 0x52, 1], socket: 5 };

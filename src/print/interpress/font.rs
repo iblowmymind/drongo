@@ -646,7 +646,7 @@ impl FontLibrary {
     ///
     /// 1. the font of that name;
     /// 2. the same face in another character code version (the raster
-    ///    font creator's second pass matches "xerox/xc*/<face>": a name
+    ///    font creator's second pass matches `xerox/xc*/<face>`: a name
     ///    in XC1-1-1 prints with the XC1-3-3 font, its codes mapped);
     /// 3. a PostScript-compatible face of the same design, in either way
     ///    (GetComparableFont);

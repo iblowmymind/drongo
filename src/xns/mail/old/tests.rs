@@ -153,8 +153,8 @@ fn version_4_server_poll_gives_one_willingness_from_version_5s() {
 
 /// ViewPoint 2.0 asks by broadcast for a Mail Service to post to, with a
 /// verifier for no server in particular, and SDS 14's `ServerPoll` and
-/// `MailPoll` never look at it: the answer came, but the log said that
-/// the workstation had been refused.
+/// `MailPoll` never look at it, so the log must not say that
+/// the workstation was refused.
 #[test]
 fn a_poll_with_a_verifier_for_no_server_is_answered_and_not_told_as_refused() {
     let s = service("poll-claim");

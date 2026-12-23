@@ -180,8 +180,8 @@ fn description(srv: &Server, name: &str) -> Option<String> {
     crate::xns::service_description(&srv.chs, &crate::chs::Name::parse(name, &crate::chs::Name::default()), crate::chs::property::PRINT_SERVICE)
 }
 
-/// The description typed when a Print Service is first run was thrown
-/// away, and each start put the bare name in its place.
+/// The description typed when a Print Service is first run stays in its
+/// Clearinghouse entry; a start puts nothing in its place.
 #[test]
 fn a_print_service_keeps_its_description_when_restarted_and_renamed() {
     let srv = server("described");
@@ -196,8 +196,8 @@ fn a_print_service_keeps_its_description_when_restarted_and_renamed() {
     assert_eq!(description(&srv, "Laser:Drongo:Xerox"), None);
 }
 
-/// SDS 14 `PSExecAImpl.RenameService` refuses the name it has already;
-/// Drongo used to say another service had it.
+/// SDS 14 `PSExecAImpl.RenameService` refuses the name it has already,
+/// and not because another service has it.
 #[test]
 fn renaming_a_print_service_to_its_own_name_says_it_is_the_same() {
     let srv = server("samename");
@@ -270,7 +270,7 @@ fn jobs_are_listed_reordered_canceled_and_deleted_as_sds_14_words_it() {
 }
 
 /// A Printing call names no printer, so each printer has an address of its
-/// own: every one's documents once came out on the first by name.
+/// own: that alone says which one a document is for.
 #[test]
 fn each_printer_is_in_the_clearinghouse_and_takes_the_documents_sent_to_its_entry() {
     use crate::xns::client::printing;

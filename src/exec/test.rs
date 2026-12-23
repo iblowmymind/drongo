@@ -111,7 +111,7 @@ fn count_line(out: &mut String, name: &str, n: u64) {
 }
 
 /// The statistics as ShowEtherStatImpl entries 2 and 6 list them: the
-/// heading "Statistics at <now><label>" and a blank line, then, with a
+/// heading `Statistics at <now><label>` and a blank line, then, with a
 /// base, how long since it and " (since <base time>)", the echo server's
 /// two counts, then each other counter only when it is not 0 (Packets
 /// Received, Words Received, the receive errors, Packets sent, Words Sent,

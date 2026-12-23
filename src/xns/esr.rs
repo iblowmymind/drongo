@@ -14,12 +14,12 @@
 //!   server's domain), else 0, whatever the caller sent; its address
 //!   becomes the caller's network and host, socket 5 (`ESRRegisterServer`
 //!   overwrites it with the connection's address; Drongo takes the
-//!   well-known Courier socket, the findings' Q2).
+//!   well-known Courier socket).
 //! - 1 Unregister [auth, entity, recipient] -> []: a caller at the
 //!   recipient's network and host needs no credentials (entry 7); any
 //!   other must authenticate and pass the membership check (else error 3
-//!   [1]), before anything is said of the recipient.
-//! - 2 ListEntities [auth] -> [verifier, SEQUENCE OF CARDINAL].
+//!   `[1]`), before anything is said of the recipient.
+//! - 2 ListEntities `[auth]` -> [verifier, SEQUENCE OF CARDINAL].
 //! - 3 ListEventTypes [auth, entity] -> [verifier, SEQUENCE OF [name:
 //!   STRING, entity, code]]: Drongo reports no events yet, so an entity
 //!   with a slot lists none.
@@ -238,7 +238,7 @@ impl Report {
 /// An IRS phone-line change (entity 2, code 101), as `SMEventsIRSImpl`
 /// entry 2 describes its 19 words.  The wire order is read; what each
 /// field means is inferred from what the Server Monitor's handler
-/// (`ServerMonitorNotify` entry 3) does with them (the findings' Q4).
+/// (`ServerMonitorNotify` entry 3) does with them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct IrsChange {
     /// Word 0: not read by the handler.

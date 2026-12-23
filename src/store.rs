@@ -727,7 +727,7 @@ mod tests {
     }
 
     /// Two connections storing one name are both told the same next
-    /// version; the second to finish used to overwrite the first.
+    /// version; the second to finish must not overwrite the first.
     #[test]
     fn stores_in_transit_together_get_versions_of_their_own() {
         let dir = std::env::temp_dir().join(format!("dunnock-store-race-{}", std::process::id()));

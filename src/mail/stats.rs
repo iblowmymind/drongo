@@ -81,7 +81,7 @@ impl Level {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
-    /// [fate][row].
+    /// By fate, then row.
     pub delays: [[u64; DELAYS.len()]; FATES.len()],
     /// Messages of up to 1, 2, 4, ... pages; the last row takes the rest.
     pub lengths: [u64; LENGTH_ROWS],

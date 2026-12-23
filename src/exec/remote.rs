@@ -662,7 +662,7 @@ fn each_local(s: &mut Session, offered: &str, mut act: impl FnMut(&mut Session, 
     Ok(())
 }
 
-/// "<name> ... " and what became of the file.
+/// `<name> ... ` and what became of the file.
 fn told(s: &mut Session, name: &str, what: &str) -> Outcome {
     s.say(&format!("{name} ... {what}")).map_err(Stop::from)
 }

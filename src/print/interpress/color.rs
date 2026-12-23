@@ -207,8 +207,7 @@ fn constant(v: Option<&Value>) -> Result<Constant, String> {
 pub fn make(model: Model, p: &[Value]) -> Result<ColorOp, String> {
     let map1 = |i: usize| p.get(i).map_or(Ok(Vec::new()), numbers);
     Ok(match model {
-        // [sWhite, sBlack, map]; Drongo took [sWhite, sBlack] before, so
-        // the map may be left out.
+        // [sWhite, sBlack, map]; the map may be left out.
         Model::GrayLinear => ColorOp::GrayLinear { white: num(p.first())?, black: num(p.get(1))?, map: map1(2)? },
         Model::GrayDensity => ColorOp::GrayDensity { white: num(p.first())?, black: num(p.get(1))?, d_black: num(p.get(2))?, map: map1(3)? },
         Model::GrayVisual => ColorOp::GrayVisual { white: num(p.first())?, black: num(p.get(1))?, map: map1(2)? },
@@ -258,7 +257,7 @@ pub fn make(model: Model, p: &[Value]) -> Result<ColorOp, String> {
     })
 }
 
-/// A color operator found by name (FINDCOLOROPERATOR), as Drongo had it:
+/// A color operator found by name (FINDCOLOROPERATOR):
 /// a gray from 0 white to 1 black, or red, green and blue from 0 to 1.
 pub fn found(name: &str) -> ColorOp {
     if name.contains("rgb") {

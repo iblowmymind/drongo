@@ -111,7 +111,7 @@ pub fn requested(root: &Path) -> Option<Request> {
     parse_request(&std::fs::read(root.join(sets::FOLDER).join(REQUEST)).ok()?)
 }
 
-/// A request as [`ask`] writes it; none if it is anything else.  The names in
+/// A request as `ask` writes it; none if it is anything else.  The names in
 /// it stay inside the prefix.
 pub fn parse_request(text: &[u8]) -> Option<Request> {
     let v: Value = serde_json::from_slice(text).ok()?;

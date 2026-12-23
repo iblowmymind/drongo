@@ -264,8 +264,8 @@ fn a_3270_session_marks_the_hosts_commands_and_takes_only_marked_read_modified_d
     assert_eq!(records.try_iter().collect::<Vec<_>>(), [vec![0x7D, 0x40, 0x40], vec![0x6D]]);
 }
 
-/// The XWS 3.2 emulator, which asks for an sdlcTerminal, dropped every
-/// command until it was given the host's BIND.
+/// The XWS 3.2 emulator, which asks for an sdlcTerminal, drops every
+/// command until it is given the host's BIND.
 #[test]
 fn an_sna_3270_session_is_active_and_bound_before_its_first_command() {
     // Version 3 says an active LU with 347B, version 2 with 370B.

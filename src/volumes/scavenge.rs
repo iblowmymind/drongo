@@ -7,7 +7,7 @@
 //! attributes in each directory's sidecar, so what can go wrong is: the
 //! volume's folder gone (Error 37, a new root), a drawer's folder gone
 //! (Error 16, its contents missing), a folder in the volume that no
-//! drawer owns (Error 17, an orphan, moved to a "Scavenge of <date>"
+//! drawer owns (Error 17, an orphan, moved to a `Scavenge of <date>`
 //! drawer made for orphans, Error 38), a sidecar line that does not
 //! parse (Error 8) or names a file that is not there (Error 31, the
 //! directory's children miscounted), a name too long for Filing (Error
@@ -127,7 +127,7 @@ impl Report {
 /// A scavenger log kept in the prefix.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Log {
-    /// Its first line, "Scavenge of <volume> <date>".
+    /// Its first line, `Scavenge of <volume> <date>`.
     pub title: String,
     pub path: PathBuf,
 }

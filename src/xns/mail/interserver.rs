@@ -287,7 +287,7 @@ impl Service {
         })
     }
 
-    /// QueryUp: version 3 [server, asker, BOOLEAN], version 2 [server];
+    /// QueryUp: version 3 [server, asker, BOOLEAN], version 2 `[server]`;
     /// TRUE when the server named is this one and it could take forwarded
     /// mail now (`DoQueryUp`).
     fn query_up(&self, r: &mut Reader, v3: bool) -> Result<Outcome, Malformed> {

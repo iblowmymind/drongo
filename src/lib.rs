@@ -27,8 +27,9 @@
 //!   users on both 3 Mb and 10 Mb Ethernet;
 //! - **XNS services** ([`xns`]): Courier over SPP on socket 5 and the
 //!   expanding ring broadcast; the Clearinghouse and Authentication, Filing
-//!   4 to 6, Printing 3 (Interpress printed as a 4045 would, kept as PDF),
-//!   MailTransport 5 and Inbasket 2, and GAP 2 and 3 for Remote System
+//!   4 to 6, Printing 3 (Interpress printed as a 4045 or a true color
+//!   printer would, kept as PDF), MailTransport 4 and 5 with Inbasket 1
+//!   and 2, and GAP 2 and 3 for Remote System
 //!   Administration and the External Communication Service's RS-232-C
 //!   ports ([`ecs`]), each line reaching a host over TCP;
 //! - **Internetwork routing** ([`irs`]): packets for other networks go

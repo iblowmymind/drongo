@@ -482,9 +482,9 @@ fn find_and_list_follow_the_scope_and_a_drawer_is_never_deleted() {
 }
 
 /// A passive or active source carries ten words after its designator
-/// (network, host, identifier); reading eight took the session's first
-/// words for its last, and the call failed on a session it could not
-/// find instead of the transfer it cannot make.
+/// (network, host, identifier).  Read as eight, it would shift the session
+/// after it, and the call would fail on a session it can't find instead of
+/// the transfer it can't make.
 #[test]
 fn a_third_party_source_is_refused_as_a_transfer_not_misread() {
     let (s, _dir) = service("passive");
@@ -823,8 +823,8 @@ fn a_file_access_list_decides_and_one_without_takes_its_directorys_default() {
 }
 
 /// SDS CheckXNSAccessRights: a folder with no default list gives its files
-/// its own access list. Drongo went on to the folder above, so files in a
-/// folder closed to others stayed open to them.
+/// its own access list.  Going on to the folder above would leave files in a
+/// folder closed to others open to them.
 #[test]
 fn a_folder_without_a_default_access_list_gives_its_files_its_own_list() {
     use crate::volumes::rights;
@@ -1699,8 +1699,8 @@ fn unifying_access_lists_marks_each_file_that_had_its_own_as_modified() {
     assert!(read_long(&value(&get_attributes(&s, 5, &sess, f, &[MODIFIED_ON]), MODIFIED_ON)).unwrap() > 5);
 }
 
-/// SDS get_default_access_list_attributes gives both lists; a folder that
-/// kept its default list went on giving it to what is made in it.
+/// SDS get_default_access_list_attributes gives both lists: a folder
+/// that kept its default list would go on giving it to what is made in it.
 #[test]
 fn unifying_access_lists_takes_a_folders_default_access_list_away_too() {
     let (s, dir) = service("unify-default");
@@ -1719,8 +1719,8 @@ fn unifying_access_lists_takes_a_folders_default_access_list_away_too() {
 }
 
 /// A file's ID is its own: SDS takes it from the host file, so no two files
-/// have one. Those of a copied folder kept the IDs of the files they were
-/// copied from, and an Open by ID could open the wrong one.
+/// have one.  A copy that kept the ID of the file it was made from could be
+/// opened in its place by an Open by ID.
 #[test]
 fn the_files_of_a_copied_folder_and_one_made_in_a_moved_files_place_have_ids_of_their_own() {
     let (s, dir) = service("own-ids");
@@ -1824,8 +1824,8 @@ fn a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_
 
 /// SDS FS_Retrieve reads the file into the stream a piece at a time, with
 /// no limit: a GlobalView workspace over the memory bound comes back whole
-/// (it was refused with SpaceError [mediumFull], which GlobalView shows as
-/// too little room on its own disk), and is never held in memory whole.
+/// and is never held in memory whole.  (GlobalView shows a refusal with
+/// SpaceError [mediumFull] as too little room on its own disk.)
 #[test]
 fn a_file_over_the_memory_bound_is_retrieved_whole_a_piece_at_a_time() {
     use crate::xns::courier::{Call, Dispatch, Session, SST_BULK};
@@ -2277,9 +2277,8 @@ fn a_pathname_is_read_as_sds_reads_it() {
 }
 
 /// The bytes of "/" and "!" are ordinary letters in other character sets
-/// (Japanese has both in many). SDS PrefixSpecialChars leaves them alone;
-/// Drongo quoted them in the pathnames it gave and split at them in those
-/// it got.
+/// (Japanese has both in many). SDS PrefixSpecialChars leaves them alone,
+/// so a pathname neither quotes them nor is split at them.
 #[test]
 fn a_name_in_another_character_set_goes_through_a_pathname_whole() {
     for name in [&b"\xff\x30\x21\x2f\x27"[..], b"\xff\xff\x00\x30\x21\x21\x2f", b"a\xff\x26\x21\xff\x00/b"] {

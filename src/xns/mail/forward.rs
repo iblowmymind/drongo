@@ -176,7 +176,7 @@ fn ask(server: &Server, them: &Name, procedure: u16, args: impl Fn(&Name) -> (Ve
 
 /// Whether a Mail Service is up and takes forwarded mail
 /// (`MSInterserverImpl.QueryUp`): version 3 [server, asker, whether the
-/// asker takes mail], or version 2 [server].
+/// asker takes mail], or version 2 `[server]`.
 fn is_up(server: &Server, name: &str) -> bool {
     let me = Name::parse(&server.name(), &Name::default());
     let results = ask(server, &Name::parse(name, &me), QUERY_UP, |them| {
