@@ -1392,3 +1392,16 @@ fn every_printer_added_is_registered_as_a_print_service_and_a_deleted_one_is_not
     assert_eq!(r["error"]["message"], "Ada:Drongo:Xerox: Clearinghouse entry appears to be in use.", "{r}");
     assert!(s.spool.printer("Ada:Drongo:Xerox").unwrap().is_none() && !registered(&s, "Ada"));
 }
+
+#[test]
+fn a_database_is_put_back_through_the_api_by_an_administrator_only() {
+    let s = server("databases");
+    let (operate, admin) = (token(&s, "Operator", Scope::Operate), token(&s, "Admin", Scope::Admin));
+    s.maintain_databases().unwrap().backup.unwrap();
+    assert_eq!(call(&s, &operate, "databases.status", Value::Null)["result"], json!({"damaged": [], "unsaved": null, "mended": []}));
+    let chs = json!({"database": "chs/config.db"});
+    assert!(call(&s, &operate, "databases.restore", chs.clone())["error"].is_object());
+    assert!(call(&s, &admin, "databases.restore", json!({"database": "../x"}))["error"].is_object());
+    assert_eq!(call(&s, &admin, "databases.restore", chs)["result"], Value::Null);
+    assert_eq!(crate::maintenance::requested(&s.prefix.root).unwrap().items[0].database.title, "Clearinghouse Service");
+}

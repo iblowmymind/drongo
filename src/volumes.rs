@@ -196,6 +196,10 @@ pub struct Volumes {
 }
 
 impl Volumes {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     /// Open `fs/config.db` under the prefix folder `root` (`fs/`).
     pub fn open(root: &Path) -> Result<Volumes> {
         std::fs::create_dir_all(root)?;
@@ -220,6 +224,20 @@ impl Volumes {
             v.ensure_desktops(&vol.name)?;
         }
         Ok(v)
+    }
+
+    /// Once the database was put back from a backup: give the drawers that
+    /// were deleted since their folders again, empty.
+    pub fn after_restore(&self) -> Result<()> {
+        if !self.db.restored()? {
+            return Ok(());
+        }
+        for v in self.volumes()? {
+            for d in self.drawers(&v.name)?.iter().filter(|d| d.host.is_none()) {
+                std::fs::create_dir_all(self.own_dir(&v.name, &d.name))?;
+            }
+        }
+        self.db.settled()
     }
 
     /// How many changes have been made to the volumes and drawers.

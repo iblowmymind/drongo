@@ -159,6 +159,12 @@ impl HostZone {
     }
 }
 
+/// The number of the day `unix` falls in, by the host's clock, days being
+/// counted from `start` seconds past midnight to the next `start`.
+pub fn day_from(start: i64, unix: i64) -> i64 {
+    (unix + host_utc_offset() - start).div_euclid(86_400)
+}
+
 /// The host's offset from UTC now, in seconds (0 where it cannot be found).
 pub fn host_utc_offset() -> i64 {
     HostZone::at(crate::store::now_unix()).east

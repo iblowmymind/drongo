@@ -361,6 +361,10 @@ pub fn ciu_slot(line: u16) -> Option<(u16, u8)> {
 }
 
 impl Ports {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
         let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA))?;

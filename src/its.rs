@@ -115,6 +115,10 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS profiles (user TEXT PRIMARY KEY
 ";
 
 impl Store {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store { db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, sessions: Mutex::default(), tracer: Mutex::default(), trace: Mutex::default() })

@@ -467,6 +467,10 @@ struct Found {
 }
 
 impl Database {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(path: &std::path::Path, sealer: Arc<Sealer>, default: Name) -> std::result::Result<Database, crate::prefix::Error> {
         Ok(Database { db: Db::open(path, SCHEMA)?, sealer, default })
     }
@@ -478,9 +482,7 @@ impl Database {
 
     /// Write the whole database to `path` (a new file), as Backup does.
     pub fn backup_to(&self, path: &std::path::Path) -> std::result::Result<(), crate::prefix::Error> {
-        let _ = std::fs::remove_file(path);
-        self.db.lock().execute("VACUUM INTO ?1", [path.to_string_lossy()])?;
-        Ok(())
+        self.db.copy_to(path)
     }
 
     /// Replace every entry with those of the database at `path` (one

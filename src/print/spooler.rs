@@ -463,6 +463,10 @@ fn switch(by: Option<String>, reason: Option<String>) -> Switch {
 }
 
 impl Spooler {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     /// Open `print/config.db` under the prefix folder `root` (`print/`).
     pub fn open(root: &Path, sealer: Arc<Sealer>) -> Result<Arc<Spooler>> {
         std::fs::create_dir_all(root)?;

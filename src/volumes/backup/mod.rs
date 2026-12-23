@@ -456,6 +456,43 @@ impl Volumes {
         r
     }
 
+    /// Forget when files that are gone were last backed up: how many.  A
+    /// file made anew at the same place is then backed up whatever its date.
+    /// A drawer whose folder is not there, as on a disk that is not mounted,
+    /// is left alone.
+    pub fn forget_gone_files(&self) -> Result<u64> {
+        let kept: Vec<(String, String, String)> = {
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT volume, drawer, path FROM backup_dates")?;
+            let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?;
+            v
+        };
+        let mut folders: std::collections::HashMap<(String, String), PathBuf> = std::collections::HashMap::new();
+        for v in self.volumes()? {
+            for d in self.drawers(&v.name)? {
+                let host = crate::xns::filing::tree::host_name(d.name.as_bytes());
+                folders.insert((v.name.to_lowercase(), host), self.drawer_dir(&v.name, &d.name));
+            }
+        }
+        let missing = |p: &Path| std::fs::metadata(p).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound);
+        let gone: Vec<_> = kept
+            .into_iter()
+            .filter(|(volume, _, path)| {
+                let (host, rest) = path.split_once('/').unwrap_or((path, ""));
+                folders.get(&(volume.to_lowercase(), host.to_string())).is_none_or(|dir| dir.is_dir() && missing(&dir.join(rest)))
+            })
+            .collect();
+        for some in gone.chunks(500) {
+            let mut c = self.db.lock();
+            let t = c.transaction()?;
+            for (volume, drawer, path) in some {
+                t.execute("DELETE FROM backup_dates WHERE volume = ?1 AND drawer = ?2 AND path = ?3", params![volume, drawer, path])?;
+            }
+            t.commit()?;
+        }
+        Ok(gone.len() as u64)
+    }
+
     fn backed_up_on(&self, t: &Target) -> Result<std::collections::HashMap<String, i64>> {
         let c = self.db.lock();
         let mut q = c.prepare("SELECT path, backed_up_on FROM backup_dates WHERE volume = ?1 AND drawer = ?2")?;

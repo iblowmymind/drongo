@@ -10,6 +10,7 @@
 //!   print/config.db    printers
 //!   print/<printer>/   fnt/ (Interpress fonts), spool/, hist/ (PDFs)
 //!   mail/  ecs/  irs/  sms/  boot/  time/  log/
+//!   backup/            copies of the databases (`crate::maintenance`)
 //! ```
 //!
 //! An empty or missing folder is initialized: the folders, the databases
@@ -19,13 +20,16 @@
 
 pub mod profile;
 pub mod secret;
+mod upkeep;
 
 use crate::catalog::Service;
+use crate::maintenance;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 pub use secret::Sealer;
+pub use upkeep::{check, copy, release};
 
 /// The folders every prefix has.
 pub const FOLDERS: [&str; 16] = ["chs", "fs", "print", "mail", "ecs", "irs", "sms", "its", "rbs", "gws", "lib", "adobe", "boot", "time", "log", "spool"];
@@ -40,6 +44,8 @@ pub enum Error {
     /// The prefix was made by a newer Drongo.
     Newer(i64),
     Key(String),
+    /// A database is not whole: what is wrong with it.
+    Damaged(String),
     /// Genesis has not named the prefix's server yet.
     NotSetUp,
 }
@@ -51,7 +57,7 @@ impl Error {
         match self {
             Error::Io(e) => matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded),
             Error::Db(e) => e.sqlite_error_code() == Some(rusqlite::ErrorCode::DiskFull),
-            Error::Newer(_) | Error::Key(_) | Error::NotSetUp => false,
+            Error::Newer(_) | Error::Key(_) | Error::Damaged(_) | Error::NotSetUp => false,
         }
     }
 }
@@ -63,6 +69,7 @@ impl std::fmt::Display for Error {
             Error::Db(e) => write!(f, "database: {e}"),
             Error::Newer(v) => write!(f, "the prefix has schema {v}; this Drongo knows up to {SCHEMA}"),
             Error::Key(e) => write!(f, "secret key: {e}"),
+            Error::Damaged(e) => write!(f, "the database is damaged: {e}"),
             Error::NotSetUp => write!(f, "the prefix is not set up: genesis has not named its server"),
         }
     }
@@ -76,35 +83,33 @@ impl From<std::io::Error> for Error {
     }
 }
 
-impl From<rusqlite::Error> for Error {
-    fn from(e: rusqlite::Error) -> Error {
-        Error::Db(e)
-    }
-}
-
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// An open database: one connection, used by one thread at a time.
-pub struct Db(Mutex<Connection>);
+pub struct Db {
+    connection: Mutex<Connection>,
+    /// Its file; none for one in memory.
+    path: Option<PathBuf>,
+}
 
 impl Db {
     /// Open (creating) `path` and bring its tables up to `schema`.
     pub fn open(path: &Path, schema: &str) -> Result<Db> {
         let c = Connection::open(path)?;
         c.create_collation(c"XEROX", crate::xns::xchar::compare)?;
+        upkeep::keep_compactable(&c)?;
         c.pragma_update(None, "journal_mode", "WAL")?;
         c.pragma_update(None, "foreign_keys", "ON")?;
         c.busy_timeout(std::time::Duration::from_secs(5))?;
         c.execute_batch("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
-        let v: Option<i64> = c.query_row("SELECT value FROM meta WHERE key = 'schema'", [], |r| r.get::<_, String>(0)).optional()?.and_then(|s| s.parse().ok());
-        match v {
+        match upkeep::schema(&c)? {
             Some(v) if v > SCHEMA => return Err(Error::Newer(v)),
             _ => {
                 c.execute_batch(schema)?;
                 c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', ?1)", params![SCHEMA.to_string()])?;
             }
         }
-        Ok(Db(Mutex::new(c)))
+        Ok(Db { connection: Mutex::new(c), path: Some(path.to_path_buf()) })
     }
 
     /// An in-memory database, for tests.
@@ -112,11 +117,11 @@ impl Db {
         let c = Connection::open_in_memory()?;
         c.create_collation(c"XEROX", crate::xns::xchar::compare)?;
         c.execute_batch(schema)?;
-        Ok(Db(Mutex::new(c)))
+        Ok(Db { connection: Mutex::new(c), path: None })
     }
 
     pub fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.0.lock().unwrap_or_else(|p| p.into_inner())
+        self.connection.lock().unwrap_or_else(|p| p.into_inner())
     }
 
     /// A service's setting (a store whose schema has `SETTINGS`).
@@ -198,16 +203,54 @@ pub struct Prefix {
 type LogWatcher = Box<dyn Fn(i64, &str, &str) + Send + Sync>;
 
 impl Prefix {
-    /// Open the prefix at `root`, initializing whatever is missing.
+    /// Open the prefix at `root`, initializing whatever is missing.  A
+    /// damaged database of the server's own is put back from its backup.
     pub fn open(root: &Path) -> Result<Prefix> {
         std::fs::create_dir_all(root)?;
         for f in FOLDERS {
             std::fs::create_dir_all(root.join(f))?;
         }
         let sealer = Sealer::load_or_create(&root.join("secret.key")).map_err(|e| Error::Key(e.to_string()))?;
-        let config = Db::open(&root.join("config.db"), CONFIG_SCHEMA)?;
-        let p = Prefix { root: root.to_path_buf(), config, sealer: std::sync::Arc::new(sealer), watcher: OnceLock::new() };
+        let sealer = std::sync::Arc::new(sealer);
+        match Prefix::with(root.to_path_buf(), sealer.clone(), OnceLock::new()) {
+            Err(why @ Error::Damaged(_)) => {
+                let done = maintenance::mend(root, why, crate::store::now_unix())?;
+                let p = Prefix::with(root.to_path_buf(), sealer, OnceLock::new())?;
+                done.tell(&p);
+                Ok(p)
+            }
+            r => r,
+        }
+    }
+
+    fn with(root: PathBuf, sealer: std::sync::Arc<Sealer>, watcher: OnceLock<LogWatcher>) -> Result<Prefix> {
+        let p = Prefix { config: Db::open(&root.join("config.db"), CONFIG_SCHEMA)?, root, sealer, watcher };
         p.defaults()?;
+        Ok(p)
+    }
+
+    /// Carry out the restore of databases that was asked for, if one was,
+    /// before a server opens them.
+    pub fn restored(self) -> Result<Prefix> {
+        if !maintenance::restore_waits(&self.root) {
+            return Ok(self);
+        }
+        self.reopened(maintenance::restore)
+    }
+
+    /// Put the last good copies of the damaged databases back, when `why`
+    /// keeps a server from starting.
+    pub fn mended(self, why: Error) -> Result<Prefix> {
+        self.reopened(|root| maintenance::mend(root, why, crate::store::now_unix()))
+    }
+
+    /// The prefix again, after `f` replaced databases; the log says how.
+    fn reopened(self, f: impl FnOnce(&Path) -> Result<maintenance::Restored>) -> Result<Prefix> {
+        let Prefix { root, config, sealer, watcher } = self;
+        drop(config);
+        let done = f(&root)?;
+        let p = Prefix::with(root, sealer, watcher)?;
+        done.tell(&p);
         Ok(p)
     }
 

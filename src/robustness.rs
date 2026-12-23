@@ -78,6 +78,8 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::xtime::parse_clock(&s);
         let _ = crate::time::Zone::parse(&s);
         let _ = crate::prefix::profile::parse_processor(&s);
+        let _ = crate::maintenance::sets::parse(String::new(), s.as_bytes());
+        let _ = crate::maintenance::parse_request(s.as_bytes());
         let _ = crate::boot_service::parse_profile(&s);
         for kind in [crate::prefix::profile::Kind::Text, crate::prefix::profile::Kind::Name, crate::prefix::profile::Kind::Network, crate::prefix::profile::Kind::Address, crate::prefix::profile::Kind::Processor, crate::prefix::profile::Kind::Offset] {
             let _ = crate::prefix::profile::check(kind, &s);

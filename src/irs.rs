@@ -274,6 +274,10 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Router {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Arc<Router>> {
         std::fs::create_dir_all(dir)?;
         let db = Db::open(&dir.join("config.db"), SCHEMA)?;

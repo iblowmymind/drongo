@@ -103,6 +103,10 @@ fn row(r: &rusqlite::Row) -> rusqlite::Result<Recipient> {
 const COLUMNS: &str = "object, domain, organization, privileged, server_object, server_domain, server_organization, seq, net, host, socket";
 
 impl Store {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> crate::prefix::Result<Store> {
         std::fs::create_dir_all(dir)?;
         Ok(Store { db: Db::open(&dir.join("config.db"), SCHEMA)? })

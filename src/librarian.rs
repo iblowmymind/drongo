@@ -141,6 +141,10 @@ pub fn name_ok(name: &str) -> bool {
 }
 
 impl Store {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store { dir: dir.to_path_buf(), db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, tracing: AtomicBool::new(true), round: Mutex::new(Round::Fresh), changing: Mutex::new(()) })
@@ -235,7 +239,7 @@ impl Store {
         Ok(())
     }
 
-    fn libjects_db(&self, name: &str) -> Result<Db, Error> {
+    pub(crate) fn libjects_db(&self, name: &str) -> Result<Db, Error> {
         Db::open(&self.file(name), LIBJECTS)
     }
 
@@ -338,8 +342,7 @@ impl Store {
     /// A database's file as one block, for a backup.
     pub fn snapshot(&self, name: &str) -> Result<Vec<u8>, Error> {
         let tmp = self.dir.join(format!("{}.backup", crate::xns::filing::tree::host_name(name.as_bytes())));
-        let _ = std::fs::remove_file(&tmp);
-        self.libjects_db(name)?.lock().execute("VACUUM INTO ?1", params![tmp.to_string_lossy()])?;
+        self.libjects_db(name)?.copy_to(&tmp)?;
         let data = std::fs::read(&tmp)?;
         let _ = std::fs::remove_file(&tmp);
         Ok(data)

@@ -93,7 +93,7 @@ fn due(p: &BackupParams, last: Option<i64>, now: i64) -> bool {
     let since = |t: i64| now - t >= i64::from(p.hours.max(1)) * 3600 - 300;
     match minute(&p.start).filter(|_| p.hours.is_multiple_of(24)) {
         Some(start) => {
-            let day = |t: i64| (t + crate::time::host_utc_offset() - start * 60).div_euclid(86_400);
+            let day = |t: i64| crate::time::day_from(start * 60, t);
             match last.filter(|l| *l >= p.set_on) {
                 Some(l) => day(now) - day(l) >= i64::from(p.hours / 24).max(1),
                 None => day(now) > day(p.set_on),

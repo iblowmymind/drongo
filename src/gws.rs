@@ -157,6 +157,10 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 impl Store {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, state: Mutex::default(), stats: Mutex::default(), worker: Mutex::default() })

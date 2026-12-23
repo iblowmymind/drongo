@@ -868,6 +868,10 @@ fn blob(fields: &[Field]) -> Vec<u8> {
 }
 
 impl Store {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store { db: Db::open(&dir.join("config.db"), &format!("{SCHEMA}{SETTINGS}"))?, clients: AtomicU32::new(0), changing: Mutex::default(), activity: Mutex::default(), locator: std::sync::OnceLock::new() })

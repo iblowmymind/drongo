@@ -28,7 +28,8 @@ use std::thread::JoinHandle;
 const MAX_SESSIONS: usize = 256;
 /// The most users remembered for one session.
 const MAX_SESSION_USERS: usize = 64;
-/// How long a shutdown waits for running backups and restores to stop.
+/// How long a shutdown waits for running backups, restores and Database
+/// Maintenance to stop.
 const BACKUP_END: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// A run service's state.
@@ -201,6 +202,8 @@ pub struct Server {
     pub salient: crate::exec::salient::Table,
     /// The File Service's backups and restores under way.
     file_backups: file_backups::Backups,
+    /// Database Maintenance.
+    pub maintenance: crate::maintenance::Maintenance,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -269,25 +272,37 @@ impl Server {
         if !crate::genesis::done(&prefix) {
             return Err(crate::prefix::Error::NotSetUp);
         }
-        let name = prefix.get_or(SERVER, "Server Name", "");
-        let default = Name::parse(&name, &Name::default());
-        let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
-        let fs = Arc::new(crate::volumes::Volumes::open(&prefix.path("fs"))?);
-        let spool = crate::print::spooler::Spooler::open(&prefix.path("print"), prefix.sealer.clone())?;
+        let stores = |prefix: &Prefix| -> Result<_, crate::prefix::Error> {
+            let name = prefix.get_or(SERVER, "Server Name", "");
+            let default = Name::parse(&name, &Name::default());
+            let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
+            let fs = Arc::new(crate::volumes::Volumes::open(&prefix.path("fs"))?);
+            let spool = crate::print::spooler::Spooler::open(&prefix.path("print"), prefix.sealer.clone())?;
+            let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
+            let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
+            let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
+            let irs = crate::irs::Router::open(&prefix.path("irs"))?;
+            let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
+            let esr = Arc::new(crate::esr::Store::open(&prefix.path("esr"))?);
+            let its = crate::its::Store::open(&prefix.path("its"))?;
+            let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
+            let gws = crate::gws::Store::open(&prefix.path("gws"))?;
+            let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
+            let librarian = Arc::new(crate::librarian::Store::open(&prefix.path("lib"))?);
+            let adobe = Arc::new(crate::adobe::Store::open(&prefix.path("adobe"))?);
+            let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
+            Ok((chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces))
+        };
+        let mut prefix = prefix.restored()?;
+        let stores = match stores(&prefix) {
+            Err(why @ crate::prefix::Error::Damaged(_)) => {
+                prefix = prefix.mended(why)?;
+                stores(&prefix)?
+            }
+            r => r?,
+        };
+        let (chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces) = stores;
         spool.run();
-        let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
-        let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
-        let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
-        let irs = crate::irs::Router::open(&prefix.path("irs"))?;
-        let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
-        let esr = Arc::new(crate::esr::Store::open(&prefix.path("esr"))?);
-        let its = crate::its::Store::open(&prefix.path("its"))?;
-        let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
-        let gws = crate::gws::Store::open(&prefix.path("gws"))?;
-        let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
-        let librarian = Arc::new(crate::librarian::Store::open(&prefix.path("lib"))?);
-        let adobe = Arc::new(crate::adobe::Store::open(&prefix.path("adobe"))?);
-        let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -314,6 +329,7 @@ impl Server {
             logwatch: Arc::default(),
             salient: Default::default(),
             file_backups: file_backups::Backups::default(),
+            maintenance: Default::default(),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
@@ -321,6 +337,7 @@ impl Server {
             me: me.clone(),
             stop: Mutex::default(),
         });
+        s.after_restore()?;
         s.cms.attach(Arc::downgrade(&s));
         s.mail.log.attach(MailLog(Arc::downgrade(&s)));
         let me = Arc::downgrade(&s);
@@ -368,8 +385,8 @@ impl Server {
 
     /// What runs by the clock: Server Monitor polls, External Mail Gateway
     /// calls, the Mail Service's automatic backups and mailbox checks, File Service backups
-    /// the Librarian's daily database backups and the Adobe Service's
-    /// accelerator updates.
+    /// the Librarian's daily database backups, the Adobe Service's
+    /// accelerator updates and Database Maintenance.
     fn keep_schedules(&self) {
         let me = self.me.clone();
         std::thread::spawn(move || loop {
@@ -395,6 +412,7 @@ impl Server {
             std::thread::sleep(std::time::Duration::from_secs(300));
             let Some(s) = me.upgrade() else { break };
             let now = now_unix();
+            s.keep_databases(now);
             if s.state(Service::Mail) == Some(Run::Started) {
                 crate::xns::mail::backup::back_up_due(&s, now);
                 crate::xns::mail::moving::check_due(&s, now);
@@ -730,14 +748,15 @@ impl Server {
         *self.stop.lock().unwrap_or_else(|p| p.into_inner()) == StopServer::Requested
     }
 
-    /// Shut the server down, before what runs it exits: running backups
-    /// and restores are told to stop and waited for a moment, the services
+    /// Shut the server down, before what runs it exits: running backups,
+    /// restores and Database Maintenance are told to stop and waited for a moment, the services
     /// leave the network and stop as Stop Service stops them.  What they keep is in the
     /// prefix already.
     pub fn shut_down(&self) {
         for b in self.file_backups() {
             self.stop_file_backup(&b.target.volume);
         }
+        self.maintenance.stop();
         let mut st = self.lock();
         if let Some(a) = st.attached.take() {
             a.end();
@@ -749,7 +768,7 @@ impl Server {
         }
         drop(st);
         let until = std::time::Instant::now() + BACKUP_END;
-        while !self.file_backups().is_empty() && std::time::Instant::now() < until {
+        while (!self.file_backups().is_empty() || self.maintenance.running().is_some()) && std::time::Instant::now() < until {
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         self.log("Server", "Server stopped.");

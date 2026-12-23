@@ -239,6 +239,10 @@ fn key(name: &str) -> String {
 }
 
 impl Monitor {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Monitor> {
         std::fs::create_dir_all(dir)?;
         Ok(Monitor { db: Db::open(&dir.join("config.db"), SCHEMA)?, records: Mutex::new(HashMap::new()) })

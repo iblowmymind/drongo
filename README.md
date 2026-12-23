@@ -84,6 +84,10 @@ journalctl -u drongo -f
 
 To put this Drongo service on an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
 
+### Database backups
+
+Every night, Drongo backs up its own databases (accounts, settings, drawers, mailboxes) to the prefix's `backup` folder. If one gets damaged, the Drongo Manager raises an alarm, and the last good copy can be put back from there. Files in drawers and mail contents are not in it: back those up with the File Service's and Mail Service's own backups.
+
 ### Installing workstation software over the network
 
 The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their scripts in one fixed place. Set it up as the Services manuals say:

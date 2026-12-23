@@ -461,6 +461,10 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS partners (name TEXT PRIMARY KEY
 pub const MAX_PARTNERS: usize = 64;
 
 impl Store {
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store {

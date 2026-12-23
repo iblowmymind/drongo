@@ -189,8 +189,7 @@ impl Store {
 
     /// Write the backup, the file `to`: the database, and the messages.
     pub fn write_backup(&self, to: &Path) -> Result<()> {
-        let _ = std::fs::remove_file(to);
-        self.db().lock().execute("VACUUM INTO ?1", [to.to_string_lossy()])?;
+        self.db().copy_to(to)?;
         let mut c = Connection::open(to)?;
         let t = c.transaction()?;
         t.execute_batch(CONTENT)?;

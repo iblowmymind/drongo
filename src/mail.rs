@@ -505,6 +505,52 @@ impl Store {
         &self.db
     }
 
+    /// Remove the folders of messages that are not in the database: the
+    /// server ended while one was being deleted.  How many went.
+    pub fn remove_stray_messages(&self) -> Result<u64> {
+        let mut gone = 0;
+        for e in std::fs::read_dir(self.root.join("msg"))?.flatten() {
+            let Some(id) = e.file_name().to_str().and_then(|n| n.parse::<i64>().ok()) else { continue };
+            if self.message(id)?.is_none() {
+                std::fs::remove_dir_all(e.path())?;
+                gone += 1;
+            }
+        }
+        Ok(gone)
+    }
+
+    /// Once the database was put back from a backup: drop the messages whose
+    /// contents went with their deletion since.  How many there were.
+    pub fn after_restore(&self) -> Result<u64> {
+        if !self.db.restored()? {
+            return Ok(0);
+        }
+        let messages: Vec<(i64, String)> = {
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT id, parts FROM messages")?;
+            let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+            v
+        };
+        let mut lost = 0;
+        for (id, parts) in messages {
+            if (0..parse_parts(&parts).len()).all(|n| self.part_file(id, n).exists()) {
+                continue;
+            }
+            {
+                let mut c = self.db.lock();
+                let t = c.transaction()?;
+                for table in ["deliveries", "gateway_queue", "forward_queue", "pending_queue"] {
+                    t.execute(&format!("DELETE FROM {table} WHERE message = ?1"), [id])?;
+                }
+                t.commit()?;
+            }
+            self.collect(id)?;
+            lost += 1;
+        }
+        self.db.settled()?;
+        Ok(lost)
+    }
+
     /// Remove a message no mailbox or queue holds.
     pub fn collect(&self, id: i64) -> Result<()> {
         let c = self.db.lock();

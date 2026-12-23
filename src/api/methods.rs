@@ -15,6 +15,7 @@ use std::sync::Arc;
 mod adobe;
 mod backups;
 mod cms;
+mod databases;
 mod files;
 mod gws;
 mod its;
@@ -145,6 +146,8 @@ pub static METHODS: &[Method] = &[
     m("services.enable", Scope::Admin, "Turn a service on {service}: activate, run and start it.", services_enable),
     m("services.disable", Scope::Admin, "Turn a service off {service}: stop it, close its context and deactivate it.", services_disable),
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
+    m("databases.status", Scope::Read, "What is wrong with the server's own databases, for an alarm: {damaged: [{title, path, copy: when the last good copy was made, waits: whether it is put back when the server next starts}], unsaved: null, or why no backup can be made and when the last was {why, last}, mended: [{title, path, copy}], those found damaged when the server started and put back}.", databases::status),
+    m("databases.restore", Scope::Admin, "Put the last good copy of a database back when the server next starts {database (its path)}.", databases::restore),
     m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
     m("chs.domains", Scope::Read, "Every organization and domain, with how many objects each holds.", lists::chs_domains),
     m("chs.search", Scope::Read, "Objects in every domain, or one, a page at a time {text? (part of a name or alias), organization?, domain?, kinds? ([\"User\", …], every one when left out), order? (name, domain, organization, kind), descending?, offset?, limit? (100)} → {total, kinds: [{kind, count}], objects}.", lists::chs_search),
