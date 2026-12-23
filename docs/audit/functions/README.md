@@ -1,20 +1,19 @@
 # Every function of the real Services code, compared with Drongo
 
-The owner's rule (2026-12-21): every decompiled function of Services 11.2, SDS 12 and SDS 14 is
-compared with Drongo, one by one; only the run-time glue is left out. These ledgers say which are done.
+Every decompiled function of Services 11.2, SDS 12 and SDS 14 has been compared with Drongo, one by one; only the
+run-time glue is left out. These ledgers give the verdict on each.
 
 - `match`: Drongo does the same (the note says where, or with which test).
 - `fixed`: it did not, and now does; the note names the test.
-- `differs`: a deliberate difference, with its reason (the owner's decisions among them:
-  organization passwords, no MakePermanent).
+- `differs`: a deliberate difference, with its reason (organization passwords and MakePermanent
+  among them).
 - `glue`: run-time only: PARC's C run-time under GVX, the Pilot and Mesa kernel, the C library, processor and
   device heads. Nothing with service behaviour in it may be glue.
-- `scope`: not compared: software options and their keys, by the owner's word, and code
+- `scope`: not compared: software options and their keys, and code
   that nothing in its program calls (`FS_marshal_*`, Filing's marshalling linked a second time into SDS 12's fsadmin5);
   the driver of the SPARCprinter; and the windows of a GlobalView desktop for a printer attached to
   it, which are the workstation's and no service's (what they check or say of a printer is compared).
-- `todo`: not compared yet. "module read" or "was n/a" is what the earlier, coarser list said
-  ([../../coverage](../../coverage)); it does not count.
+- `todo`: not compared yet; none are left. The older inventory by module is in [../../coverage](../../coverage).
 
 One line is one distinct function. `copies` are the programs or releases that hold the same code;
 `~` marks a copy made by another compiler (the same calls, branches and constants). A function whose
@@ -22,10 +21,9 @@ SDS 12 code differs from SDS 14's has its own line, `name@sds12`. In the GVDS ap
 bodies and catch phrases (`NoName_*`) count with their procedure, and the compiler's `XR_*` module code is
 left out. Services 11.2 procedures have no names: `Module.N` is entry N.
 
-A line counts as compared only when that function was compared by itself with the code named in its note. Many
-lines have the same note as others of their ledger: they were read and judged together, and the note is about the
-group. The table counts them apart ("In groups", part of Match, Fixed and Differs); `grouped FILE` lists them,
-to be compared one by one. `set` takes one function at a time.
+A line counts as compared only when that function was compared by itself with the code named in its note. Lines that
+share a note with others of their ledger were judged together; the table counts them apart ("In groups", now none) and
+`grouped FILE` lists them. `set` takes one function at a time.
 
 The functions the Courier compiler made to write and read a type (`externalize_*`, `internalize_*`, `BDTread_*`,
 `BDTwrite_*` in unix-filing) were compared by the layout each one's own code gives, taken out of the decompile by a
@@ -51,8 +49,7 @@ read for its texts, limits, errors and restart, not line by line: SQLite takes i
 which has no symbols, into readable pseudo-code; read the modules with it.
 
 `tools/audit-ledger.py` keeps the lists: `next FILE` gives the next functions, `set FILE STATUS
-FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order of work: Mail,
-Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
+FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
 **17389 of 17389 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 14812 are glue and 1375 out of scope.**

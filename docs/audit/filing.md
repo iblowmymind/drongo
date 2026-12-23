@@ -85,9 +85,10 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 ## Filing 4
 
 - Access entries carry their rights as one word, a set: read 0x10, write 0x08, owner 0x04, add 0x02, remove 0x01, 0xffff all (`convert_access_entry_4to5`, `_5to4`).
+- Serialize writes these attributes (`GetSerInterpretedAttributes`), in order: version 3 (Filing 5) 19, 23, 0, 2, 3, 16, 5, 9, 17; version 2 (Filing 4) 19, 23, 0, 2, 3, 5, 9, 16, 26, 27, 17; a directory also 1, 20, 11, 28.
 - storedSize (26), subtreeSize (27) and subtreeSizeLimit (28) are in 512-byte pages, rounded up going to Filing 4; all ones stays (`convert_attribute_size_4to5`, `_5to4`).
 
-## Deserialize, attribute by attribute (read 2026-12-20)
+## Deserialize, attribute by attribute
 
 `deserialize_main_file` (the top file) and `deserialize_file` (each file inside) build one
 sequence with `MergeAttributeSequences(dst, src)`, in which an attribute of `src` replaces
@@ -101,9 +102,5 @@ removed; type and name are read for the data file; the rest goes through
 storedSize and fileID) and `ChangeMultiAttributes`. A directory's children follow its content
 (`.XNSDirContent`); a data file with children logs it and makes none of them.
 
-Drongo did all of this except filed by and on, which no file Drongo made had: now every created
-file gets them unless given (test
-`files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept`). Done 2026-12-20 as well: a file inside the tree
-takes its index + 1 as its position beneath its other attributes, and a data file's children are
-read through and none is made (test
+Drongo does all of this (tests `files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept`,
 `files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children`).

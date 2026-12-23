@@ -1,4 +1,4 @@
-# Remote Batch Service (RBS): what the manuals say, and Drongo's plan
+# Remote Batch Service (RBS): what the manuals say, and what Drongo does
 
 No RBS code survives in Services 11.2, SDS 12 or SDS 14. Sources (text
 layers of the bitsavers PDFs in `pdf/xerox/xns_services`):
@@ -91,10 +91,11 @@ Without a port: `RBS: Failed: no RS232C port entry in profile file.`,
 Service is idle.` A non-autostarted port: `WARNING - The port is not
 dedicated to RBS, conflicts may arise`.
 
-### Show Partner, Show/Set Interpretation, List Contents, Rename Service,
+### The other commands
 
-Show Statistics: see the Maintenance Guide screens (13-29 to 13-40); the
-texts are copied word for word into `src/exec/rbs.rs`.
+Show Partner, Show and Set Interpretation, List Contents, Rename Service and
+Show Statistics: the Maintenance Guide's screens (13-29 to 13-40), word for word
+in `src/exec/rbs.rs`.
 
 ## Tasks
 
@@ -110,30 +111,22 @@ texts are copied word for word into `src/exec/rbs.rs`.
   `RBSRECEIVEDFILENAME:(<bytes>) <name>` or the JCL a comment
   `//*RBSRECEIVEDFILENAME:...`.
 
-## Drongo's plan
+## The line
 
-- The RS-232-C line is a TCP connection carrying the bisync byte stream as
-  a 2703 BSC line of the Hercules emulator does, so an emulated MVS/JES2
-  RJE line (2780/3780) is the partner. Line usage maps: dedicated and
-  automatic dialing connect out (the "phone number" is host:port), answer
-  only listens, manual dialing waits for Start.
-- BSC per IBM GA27-3004: ENQ bid, ACK0/ACK1 alternation, WACK, NAK and
-  retransmit, EOT, DLE transparency (XNS and Foreign), ETB/ETX blocks,
-  IRS records and 3780 IGS compression; no BCC, as Hercules carries it
-  (below).
-- The 860 instructions/JCL documents: an 860 parser is not known to exist;
-  Drongo reads text documents (and the text of a ViewPoint document when
-  that can be got) and says so in COVERAGE.md.
+Drongo's RS-232-C line is a TCP connection that carries BSC characters as the
+Hercules emulator's 2703 BSC adapter does, so that an emulated MVS (JES2 RJE)
+or VM (RSCS) line is a partner (`src/rbs/bsc.rs`):
 
-## The line, as Hercules carries it
+- Dedicated lines and automatic dialing connect out, the "phone number" being
+  `host:port`; answer only listens; manual dialing waits for Start.
+- BSC follows IBM GA27-3004: ENQ to bid, ACK0 and ACK1 in turn, WACK, NAK and
+  sending again, EOT, DLE transparency (XNS and Foreign), ETB and ETX blocks,
+  IRS records and 3780 IGS compression.
+- Hercules (`commadpt.c`, `README.COMMADPT`) passes the guest's bytes over the
+  connection untouched: SYNs (0x32) are dropped on read, and there is no block
+  check (BCC). A read ends at ETB, ETX, ENQ, NAK or a DLE 0x6x/0x7x sequence;
+  DLE is doubled inside DLE STX transparent text. `dial=IN` waits for a call at
+  `lport`; `dial=OUT` calls the dial digits `ip*ip*ip*ip*port`.
 
-Hercules' 2703 BSC adapter (`commadpt.c`, `README.COMMADPT`, copies in
-the container at /home/user/ref/hercules) passes the guest's bytes over a
-TCP connection untouched: no SYN padding needed (SYNs, 0x32, are dropped
-on read), no BCC (a read ends at ETB/ETX/ENQ/NAK or a DLE 0x6x/0x7x
-sequence, with nothing after it), DLE doubled inside DLE STX transparent
-text. `dial=IN` waits for a call at `lport`; `dial=OUT` calls with dial
-digits giving `ip*ip*ip*ip*port`. So Drongo's RBS line is: TCP, raw EBCDIC
-BSC characters, no BCC. Characters: SOH 01, STX 02, ETX 03, DLE 10, IGS
-1D, IRS 1E, ITB 1F, ETB 26, ESC 27, ENQ 2D, SYN 32, EOT 37, NAK 3D; DLE
-70 ACK0, DLE 61 ACK1, DLE 6B WACK, DLE 7C RVI.
+Instructions and JCL documents are read as text; no parser for 860 documents is
+known.

@@ -1,6 +1,6 @@
 # Interactive Terminal Service (ITS): what the manuals say
 
-No ITS code survives on the Services 11.2 floppies, so Drongo's ITS follows
+No ITS code survives in Services 11.2, SDS 12 or SDS 14, so Drongo's ITS follows
 the Interactive Terminal Service User Guide 10.0 (610E0290) and the ITS
 booklet (610E02890). Page references are to the user guide.
 
@@ -77,12 +77,6 @@ List Mailbox, Undelete Message.
   Directory, Move Directory, Set Current Directory, Copy File, Create File,
   Delete File, Display File, Edit File, Move File, Retrieve File, Store File,
   List File Attributes, Set XModem Options.
-
-## Printing
-
-- Print File (a File Service file), Print Local File (sent from the
-  terminal), Set Formatting Options, Set Printing Options (kept in the user
-  profile).
 - Set Current Directory: "Directory Name:" -> "Current Directory set to:
   (Franklin:West:Greatco)Publications!1/Guide to Usage!1" (kept in the
   profile).
@@ -121,6 +115,12 @@ List Mailbox, Undelete Message.
   Mail Note, Text, Unspecified): Unspecified"; 860: "Do you wish to convert
   this file from plain text to Xerox 860 format (Y/N)?"; "Ready to store
   file, start sender." (XModem receive), RETURN -> "File transferred."
+
+## Printing
+
+- Print File (a File Service file), Print Local File (sent from the
+  terminal), Set Formatting Options, Set Printing Options (kept in the user
+  profile).
 - Set Printing Options: "Printer Name:", "Message:" (banner; telecopier
   numbers between `//`), then page numbers, copies, paper size, stapling,
   two-sided (stored in the profile).
