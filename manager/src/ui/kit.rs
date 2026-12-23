@@ -135,13 +135,7 @@ impl<'a> Here<'a> {
     /// A button for a method: disabled, saying why, when the token may
     /// not call it or the server does not offer it.
     pub fn button(&self, ui: &mut egui::Ui, method: &str, text: &str) -> bool {
-        let allowed = self.allowed(method);
-        let r = ui.add_enabled(allowed == Allowed::Yes, egui::Button::new(text));
-        let r = match why_not(allowed) {
-            None => r,
-            Some(why) => r.on_disabled_hover_text(why),
-        };
-        r.clicked()
+        button(ui, self.allowed(method), text)
     }
 
     /// The same, off unless `when`.
@@ -164,6 +158,16 @@ impl<'a> Here<'a> {
     pub fn scope(&self) -> Option<Scope> {
         self.snap.whoami.as_ref().map(|w| w.scope)
     }
+}
+
+/// A button for a method that is `allowed` or not: see [`Here::button`].
+pub fn button(ui: &mut egui::Ui, allowed: Allowed, text: &str) -> bool {
+    let r = ui.add_enabled(allowed == Allowed::Yes, egui::Button::new(text));
+    let r = match why_not(allowed) {
+        None => r,
+        Some(why) => r.on_disabled_hover_text(why),
+    };
+    r.clicked()
 }
 
 /// Settings being edited in a pane, beside the server's.

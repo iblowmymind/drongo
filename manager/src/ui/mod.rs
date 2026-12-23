@@ -646,7 +646,7 @@ impl App {
         match self.view {
             View::Dashboard => pages::dashboard::show(ui, &mut self.servers, &self.alarms, &mut self.global, &mut self.view),
             View::Alarms => {
-                self.status = pages::alarms::show(ui, &self.servers, &mut self.alarms, &mut self.global, &mut self.view);
+                self.status = pages::alarms::show(ui, &self.servers, &mut self.alarms, &mut self.global, &mut self.view, &mut self.confirm);
             }
             View::Activity => self.status = pages::activity::show(ui, &self.servers, &mut self.global),
             View::Console => pages::console::show(ui, &mut self.servers, &mut self.global),

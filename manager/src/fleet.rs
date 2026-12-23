@@ -56,6 +56,7 @@ pub struct Snapshot {
     pub boot: Option<BootStatistics>,
     /// The newest boot requests, newest first.
     pub boot_requests: Option<Vec<BootRequest>>,
+    pub databases: Option<DatabaseStatus>,
     pub executives: Option<Vec<Executive>>,
     /// None when the server joins a hub or uses pcap rather than hosting.
     pub stations: Option<Vec<Station>>,
@@ -377,6 +378,7 @@ const POLL: &[&str] = &[
     "irs.routes",
     "boot.statistics",
     "boot.requests",
+    "databases.status",
     "server.executives",
     "server.stations",
     "chs.domains",
@@ -480,6 +482,7 @@ impl Worker {
                 "irs.routes" => model::parse(method, v).map(|x| s.routes = Some(x)),
                 "boot.statistics" => model::parse(method, v).map(|x| s.boot = Some(x)),
                 "boot.requests" => model::parse(method, v).map(|x| s.boot_requests = Some(x)),
+                "databases.status" => model::parse(method, v).map(|x| s.databases = Some(x)),
                 "server.executives" => model::parse(method, v).map(|x| s.executives = Some(x)),
                 "server.stations" => model::parse(method, v).map(|x| s.stations = x),
                 "chs.domains" => model::parse(method, v).map(|x| s.domains = Some(x)),

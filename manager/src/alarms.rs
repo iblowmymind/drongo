@@ -25,6 +25,9 @@ impl Severity {
     }
 }
 
+/// The key of a damaged database's alarm, before its path.
+const DAMAGED: &str = "databases.damaged:";
+
 /// A condition seen in one poll.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Condition {
@@ -37,6 +40,13 @@ pub struct Condition {
 }
 
 impl Condition {
+    /// The damaged database it is about, if it has a good copy that is not
+    /// to be put back already.
+    pub fn restorable<'a>(&self, s: &'a Snapshot) -> Option<&'a crate::model::DamagedDatabase> {
+        let path = self.key.strip_prefix(DAMAGED)?;
+        s.databases.as_ref()?.damaged.iter().find(|d| d.path == path && d.copy.is_some() && !d.waits)
+    }
+
     /// The acronym of the service it is about.
     pub fn service(&self) -> Option<&str> {
         if let Some(acronym) = self.key.strip_prefix("service:") {
@@ -126,6 +136,27 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
             CircuitState::Stopped => (Severity::Major, t!("alarm-circuit-stopped")),
         };
         add(format!("irs.circuit:{}", c.id), severity, &c.description, text);
+    }
+    if let Some(d) = &s.databases {
+        let made = crate::ui::kit::when;
+        for x in &d.damaged {
+            let text = match x.copy {
+                Some(_) if x.waits => t!("alarm-database-waits"),
+                Some(copy) => t!("alarm-database-damaged", made = made(copy)),
+                None => t!("alarm-database-lost"),
+            };
+            add(format!("{DAMAGED}{}", x.path), Severity::Critical, &x.title, text);
+        }
+        if let Some(u) = &d.unsaved {
+            let text = match u.last {
+                Some(last) => t!("alarm-databases-unsaved", made = made(last), why = &u.why),
+                None => t!("alarm-databases-never-saved", why = &u.why),
+            };
+            add("databases.unsaved".into(), Severity::Major, &server, text);
+        }
+        for x in &d.mended {
+            add(format!("databases.mended:{}", x.path), Severity::Warning, &x.title, t!("alarm-database-mended", made = made(x.copy)));
+        }
     }
     // Only the last request for a number counts: one answered clears it.
     let mut seen = Vec::new();

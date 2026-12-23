@@ -73,3 +73,20 @@ fn offline_volumes_are_counted_in_one_alarm_of_the_file_service() {
     assert_eq!(c.iter().map(|c| (c.key.as_str(), c.text.as_str())).collect::<Vec<_>>(), [("fs.volumes", "2 of 3 volumes offline")]);
     assert_eq!(c[0].service(), Some("FS"));
 }
+
+#[test]
+fn databases_raise_alarms_only_for_damage_and_backups_that_keep_failing() {
+    use crate::model::{DamagedDatabase, DatabaseStatus, MendedDatabase, Unsaved};
+    let of = |d: DatabaseStatus| Snapshot { databases: Some(d), ..Snapshot::default() };
+    assert!(conditions(&Link::Online, Some(&of(DatabaseStatus::default())), &Rules::default()).is_empty());
+    let damaged = |path: &str, copy, waits| DamagedDatabase { title: path.into(), path: path.into(), copy, waits };
+    let s = of(DatabaseStatus {
+        damaged: vec![damaged("a", Some(1), false), damaged("b", Some(1), true), damaged("c", None, false)],
+        unsaved: Some(Unsaved { why: "disk full".into(), last: None }),
+        mended: vec![MendedDatabase { title: "d".into(), path: "d".into(), copy: 1 }],
+    });
+    let c = conditions(&Link::Online, Some(&s), &Rules::default());
+    let seen: Vec<_> = c.iter().map(|c| (c.source.as_str(), c.severity, c.restorable(&s).is_some())).collect();
+    assert_eq!(seen, [("a", Severity::Critical, true), ("b", Severity::Critical, false), ("c", Severity::Critical, false), ("Server", Severity::Major, false), ("d", Severity::Warning, false)]);
+    assert_eq!(c[3].text, "Databases can't be backed up: disk full");
+}

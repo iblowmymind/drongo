@@ -41,3 +41,11 @@ alarm-boot-file-missing = { $count ->
     [2] Boot file not found, requested twice
    *[other] Boot file not found, requested { $count } times
 }
+# The server's own databases. $made is a time today, or a day such as "22 Dec".
+alarm-database-damaged = Database damaged. Last good copy: { $made }
+alarm-database-waits = Restart the server to mend its damaged database
+alarm-database-lost = Database damaged, no good copy left
+alarm-database-mended = Damaged database put back from its copy of { $made }
+# $why is the reason, such as a full disk.
+alarm-databases-unsaved = Databases not backed up since { $made }: { $why }
+alarm-databases-never-saved = Databases can't be backed up: { $why }

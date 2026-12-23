@@ -896,6 +896,42 @@ impl BootResult {
     }
 }
 
+/// `databases.status`: what is wrong with the server's own databases.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct DatabaseStatus {
+    pub damaged: Vec<DamagedDatabase>,
+    /// Set while no backup of them can be made.
+    pub unsaved: Option<Unsaved>,
+    /// Those found damaged when the server started, and put back.
+    pub mended: Vec<MendedDatabase>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct DamagedDatabase {
+    pub title: String,
+    /// What the server knows it by.
+    pub path: String,
+    /// When its last good copy was made; none if there is none.
+    pub copy: Option<i64>,
+    /// The copy is put back when the server next starts.
+    pub waits: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Unsaved {
+    pub why: String,
+    /// When the last backup was made; none if there is none.
+    pub last: Option<i64>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct MendedDatabase {
+    pub title: String,
+    pub path: String,
+    /// When the copy put back was made.
+    pub copy: i64,
+}
+
 /// `boot.requests`: a machine asked for a boot file, `count` times over.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct BootRequest {
@@ -1088,7 +1124,7 @@ pub struct Version {
 }
 
 /// The API version this manager was written for.
-pub const API_VERSION: u32 = 5;
+pub const API_VERSION: u32 = 6;
 
 /// One client session (`server.sessions`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

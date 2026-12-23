@@ -3,7 +3,7 @@
 //! Alarm thresholds live in Settings.
 
 use super::super::grid::{Col, Grid};
-use super::super::kit::{self, Sort};
+use super::super::kit::{self, Confirm, Sort};
 use super::super::{frame, widgets, Managed, View};
 use super::dashboard::{domain_choice, domain_of, page_of, severity};
 use super::log;
@@ -38,7 +38,7 @@ struct Row {
 }
 
 /// The page; what it says in the status bar.
-pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut super::Global, view: &mut View) -> Vec<String> {
+pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut super::Global, view: &mut View, confirm: &mut Option<Confirm>) -> Vec<String> {
     let s = &mut g.alarms;
     let of = |a: &Alarm| servers.iter().find(|m| m.conn.label == a.server);
     let row = |a: &Alarm, cleared| Row { server: of(a).map_or_else(|| a.server.clone(), Managed::name), alarm: a.clone(), cleared };
@@ -99,7 +99,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
         book.acknowledge(&r.alarm.server, &r.alarm.condition.key, now_unix());
     }
     if let Some(r) = chosen.and_then(|i| rows.get(i)) {
-        frame::pane(ui, frame::At::Bottom, "alarm", 190., |ui| about(ui, servers, r, view));
+        frame::pane(ui, frame::At::Bottom, "alarm", 190., |ui| about(ui, servers, r, view, confirm));
     }
     if all == 0 && s.tab == Tab::Open {
         kit::nothing(ui, &t!("alarms-page-none-open"));
@@ -146,9 +146,9 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
     vec![t!("alarms-page-status", open = all, acknowledged = acknowledged)]
 }
 
-/// The chosen alarm: what its server logged about it, and the way to the
-/// page it is about.
-fn about(ui: &mut egui::Ui, servers: &[Managed], r: &Row, view: &mut View) {
+/// The chosen alarm: what its server logged about it, the way to the page
+/// it is about, and for a damaged database the way to put it back.
+fn about(ui: &mut egui::Ui, servers: &[Managed], r: &Row, view: &mut View, confirm: &mut Option<Confirm>) {
     let c = &r.alarm.condition;
     let Some((i, m)) = servers.iter().enumerate().find(|(_, m)| m.conn.label == r.alarm.server) else { return frame::band(ui, &c.text, |_| {}) };
     let page = page_of(&r.alarm);
@@ -157,10 +157,31 @@ fn about(ui: &mut egui::Ui, servers: &[Managed], r: &Row, view: &mut View) {
             if ui.button(t!("alarms-page-open-page", page = page.label())).clicked() {
                 *view = View::Server(i, page);
             }
+            let snap = m.conn.snapshot().filter(|_| r.cleared.is_none());
+            if let Some(d) = snap.as_ref().and_then(|s| c.restorable(s)) {
+                if kit::button(ui, m.conn.can("databases.restore"), &t!("alarms-page-restore")) {
+                    *confirm = Some(restore(m, d));
+                }
+            }
         });
     });
     let service = c.service().and_then(|a| m.conn.snapshot()?.service(a).map(|s| s.name.clone())).unwrap_or_default();
     log::table(ui, "alarm-events", &events_about(&m.conn.log(), &c.source, &service), None);
+}
+
+/// The question before a damaged database's last good copy is put back.
+fn restore(m: &Managed, d: &crate::model::DamagedDatabase) -> Confirm {
+    let made = d.copy.map(kit::stamp).unwrap_or_default();
+    Confirm {
+        title: t!("alarms-page-restore-title", database = &d.title),
+        text: t!("alarms-page-restore-text", made = made),
+        button: t!("alarms-page-restore-button"),
+        destructive: true,
+        server: m.conn.label.clone(),
+        calls: vec![("databases.restore".into(), serde_json::json!({"database": d.path}))],
+        done: t!("alarms-page-restore-done", database = &d.title),
+        forget: None,
+    }
 }
 
 /// The events naming what an alarm is about; when there are none, what

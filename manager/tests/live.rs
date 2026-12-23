@@ -78,6 +78,7 @@ fn every_part_of_a_poll_parses_from_a_real_server() {
     let parts = [
         ("printers", snap.printers.is_some()),
         ("volumes", snap.volumes.is_some()),
+        ("databases", snap.databases.is_some()),
         ("mailboxes", snap.mailboxes.is_some()),
         ("ports", snap.ports.is_some()),
         ("circuits", snap.circuits.is_some()),
@@ -644,4 +645,33 @@ fn the_remote_batch_gateway_monitoring_and_adobe_pages_reads_parse_and_their_cha
     assert_eq!((x.next_submit, x.start.as_deref(), x.updates.as_str(), x.registered), (12, Some("23:00:00"), "1 - 5", true));
     assert_eq!(x.fields.get(1).map(|f| (f.kind.as_str(), f.max_length)), Some(("bounded", Some(60))));
     model::parse::<model::Text>("adobe.system.description", call(&mut c, "adobe.system.description", json!({"name": "Bugs:Drongo:Xerox"}))).unwrap();
+}
+
+#[test]
+fn a_damaged_database_raises_an_alarm_and_its_last_good_copy_is_asked_for_from_there() {
+    let (s, ep) = server("databases", Scope::Admin);
+    s.maintain_databases().unwrap().backup.unwrap();
+    // Bigger than what is read to use it, and spoiled at the end.
+    let file = s.prefix.path("sms/config.db");
+    drongo::prefix::Db::open(&file, "").unwrap().lock().execute_batch("CREATE TABLE filler AS SELECT zeroblob(400000) AS x; PRAGMA wal_checkpoint(TRUNCATE);").unwrap();
+    let mut b = std::fs::read(&file).unwrap();
+    let end = b.len() - 4096;
+    b[end..].fill(0x55);
+    std::fs::write(&file, b).unwrap();
+    assert_eq!(s.maintain_databases().unwrap().damaged.len(), 1);
+    let mut c = open(ep);
+    let mut alarm = |after: &str| {
+        c.refresh();
+        let mut found = None;
+        wait_for(after, || {
+            let snap = c.snapshot();
+            let all = alarms::conditions(&c.link(), snap.as_deref(), &Rules::default());
+            found = all.into_iter().find(|a| a.source == "Server Monitor Service" && a.text.contains(after)).map(|a| (a.severity, a.restorable(snap.as_deref().unwrap()).map(|d| d.path.clone())));
+            found.is_some()
+        });
+        found.unwrap()
+    };
+    assert_eq!(alarm("Last good copy"), (alarms::Severity::Critical, Some("sms/config.db".into())));
+    drongo::maintenance::request(&s.prefix.root, "sms/config.db", 1).unwrap();
+    assert_eq!(alarm("Restart the server"), (alarms::Severity::Critical, None));
 }

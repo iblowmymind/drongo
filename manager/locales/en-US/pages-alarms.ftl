@@ -20,3 +20,11 @@ alarms-page-tab-cleared = Cleared
 alarms-page-all-severities = All severities
 alarms-page-open-page = Open { $page }
 alarms-page-status = { $open } open, { $acknowledged } acknowledged
+
+# For a damaged database of the server's. $database is its name, such as
+# "Clearinghouse Service"; $made a date and time.
+alarms-page-restore = Put Back Last Good Copy…
+alarms-page-restore-title = Put Back { $database }
+alarms-page-restore-text = The copy of { $made } is put back when the server next starts. Changes made since then are lost.
+alarms-page-restore-button = Put Back
+alarms-page-restore-done = Restart the server to put back { $database }
