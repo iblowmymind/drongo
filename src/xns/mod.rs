@@ -238,8 +238,8 @@ fn registered_host(db: &chs::Database, n: &Name) -> Option<[u8; 6]> {
     let (_, item) = db.retrieve_item(n, property::ADDRESS_LIST).ok()?;
     let [a, b, c] = *item.get(3..6)? else { return None };
     let mut host = [0; 6];
-    for (to, w) in host.chunks_exact_mut(2).zip([a, b, c]) {
-        to.copy_from_slice(&w.to_be_bytes());
+    for (to, w) in host.as_chunks_mut().0.iter_mut().zip([a, b, c]) {
+        *to = w.to_be_bytes();
     }
     Some(host)
 }

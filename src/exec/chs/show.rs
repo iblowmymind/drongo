@@ -90,14 +90,13 @@ fn yes(b: bool) -> &'static str {
 /// The addresses of an address list: networks, processors.
 pub(super) fn addresses(item: &[u16]) -> Vec<(u32, [u8; 6])> {
     let n = usize::from(item.first().copied().unwrap_or(0));
-    let addresses = item.get(1..).unwrap_or_default().chunks_exact(6).take(n);
+    let addresses = item.get(1..).unwrap_or_default().as_chunks::<6>().0.iter().take(n);
     addresses
-        .filter_map(|a| {
-            let &[high, low, h0, h1, h2, _] = a else { return None };
+        .map(|&[high, low, h0, h1, h2, _]| {
             let [a, b] = h0.to_be_bytes();
             let [c, d] = h1.to_be_bytes();
             let [e, f] = h2.to_be_bytes();
-            Some((u32::from(high) << 16 | u32::from(low), [a, b, c, d, e, f]))
+            (u32::from(high) << 16 | u32::from(low), [a, b, c, d, e, f])
         })
         .collect()
 }

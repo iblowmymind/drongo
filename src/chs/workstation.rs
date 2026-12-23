@@ -69,7 +69,7 @@ fn workarounds(item: &[u16]) -> Vec<Workaround> {
 /// The hosts of an address list: a sequence of network (two words), host
 /// (three) and socket.
 fn hosts(item: &[u16]) -> impl Iterator<Item = [u8; 6]> + '_ {
-    item.get(1..).unwrap_or_default().chunks_exact(6).map(|a| {
+    item.get(1..).unwrap_or_default().as_chunks::<6>().0.iter().map(|a| {
         let [b0, b1] = a[2].to_be_bytes();
         let [b2, b3] = a[3].to_be_bytes();
         let [b4, b5] = a[4].to_be_bytes();

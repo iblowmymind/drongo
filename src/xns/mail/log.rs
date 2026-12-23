@@ -12,7 +12,7 @@ use crate::mail::Message;
 /// A message ID as the log has it (`MSMessageMgtImpl.AppendMsgID`): its
 /// words in octal.
 pub(super) fn id(value: &[u8]) -> String {
-    value.chunks_exact(2).map(|w| format!("{:o}", u16::from_be_bytes([w[0], w[1]]))).collect::<Vec<_>>().join("-")
+    value.as_chunks().0.iter().map(|&w| format!("{:o}", u16::from_be_bytes(w))).collect::<Vec<_>>().join("-")
 }
 
 fn message(here: &Name, m: &Message) -> String {
