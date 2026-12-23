@@ -48,7 +48,7 @@ const EXPEDITED: [u16; 5] = [0, 4, 15, 16, 26];
 /// message's type and transaction.
 const EXPEDITED_BYTES: usize = 576 - 30 - 6 - 4 - 4;
 
-/// CallError [useCourier]: what an expedited call that needs a connection
+/// CallError `[useCourier]`: what an expedited call that needs a connection
 /// gets, and one whose answer is larger than a packet (SDS 14 GVDS
 /// `CHServerPacketExchanger`: `ExpeditedCourierStubToServerMUXer`,
 /// `DispatchIt`, and `ExpeditedAccessControl` for every call of the

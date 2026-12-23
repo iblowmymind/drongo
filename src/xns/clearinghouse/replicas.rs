@@ -2,7 +2,7 @@
 //! entries of a domain two of them keep, by what each looks like and
 //! whole (Services 11.2 `CHServerDispatcher.19`, `CHAntiEntropyImpl`;
 //! SDS 14 answers the same).  Served, and asked of them, only while this
-//! system admits them ([`chs::Database::admits_xerox`]): whoever knows the
+//! system admits them (`chs::Database::admits_xerox`): whoever knows the
 //! keys built into those servers can read and change everything by it.
 
 use super::{name_bytes, stream};

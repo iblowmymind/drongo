@@ -148,7 +148,7 @@ fn addresses_item(places: &[Addr]) -> Vec<u16> {
 /// Register a server in the database, as Register Server does: its
 /// organization and domain, its object with its address and the services
 /// it offers, a strong key of its own, and what it answers for with the
-/// others of its system ([`register_shared`]).  What is there already is
+/// others of its system (`register_shared`).  What is there already is
 /// brought up to date.
 pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offered, description: &str, server_description: &str) -> chs::Result<()> {
     // AuthenticationLevelValue: simple and strong supported.

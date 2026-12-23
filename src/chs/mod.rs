@@ -96,7 +96,7 @@ pub mod property {
     pub const TCP_IP_SERVICE: u32 = 10041;
     /// Those hosts' controllers, in ibm3270HostData's layout
     /// (FujiHostSvcUtilitiesImpl entries 11 and 13 write property 60 with
-    /// CHEntries[7]).  No CHEntries file names it.
+    /// `CHEntries[7]`).  No CHEntries file names it.
     pub const FUJI_HOST_DATA: u32 = 60;
     pub const ASSOCIATED_WORKSTATION: u32 = 30005;
     pub const USER_PASSWORD: u32 = 20101;
