@@ -77,6 +77,7 @@ its own (2026-12-23). How it works is in COVERAGE.md, Several servers.
 | Two domains in two organizations, a Drongo each | View Tester of `Home:Chaos` logs on, the Directory shows both organizations, a drawer on the other server opens as a group from the first domain allows, a document is copied there and printed there, and a mail note arrives for a user of each domain |
 | One domain, its Clearinghouse on two Drongos, the first one stopped | Logon and the Directory work from the second. A desktop already open did nothing the first time, waited about 25 seconds, then went on |
 | One domain, three Drongos: only the Clearinghouse, only files, only booting | View Tester logs on, finds the file server in the Directory and copies a document there. A 6085 without a disk boots the Network Executive from the third, whose File Service is off |
+| Two domains, each Drongo on a network of its own, joined by a circuit | The second joins the first over the circuit. View Tester logs on, the Directory shows both organizations, and a drawer on the far server opens and takes a document. With the circuit stopped GVWin says "Courier error; noRouteToSystemElement"; started again, the drawer opens. Mail went across in Drongo's own test only |
 
 Not tried: other guests, and mail to a second mailbox while the first server is
 down (Drongo's own tests only).

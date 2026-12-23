@@ -616,6 +616,7 @@ Drongo servers on one network form a Clearinghouse system, as Services' do. Chec
 - A second copy of a domain answers when the first server is down, and what changed meanwhile is taken up (`a_domain_two_servers_keep_goes_on_when_one_is_down_and_is_put_right_when_it_is_back`). Files, printers and first mailboxes have no second server, as in Services; mail goes to a second mailbox while the first server is down (`mail_goes_from_server_to_server_and_to_a_second_mailbox_while_the_first_server_is_down`).
 - A server's name, without its domain, and its processor number are unique in a system. Delete of a server's entry takes it out.
 - The server that hosts the NetHub takes everybody off the network when it stops.
+- A server on another network joins the same way over a circuit of the Internetwork Routing Service, and what changed while the line was down is taken up when it is back (`two_servers_on_two_networks_joined_by_a_circuit_share_logon_files_and_mail`). A shared NetHub is the tested, faster way.
 - Xerox's servers count time in seconds, so a property or member that is changed twice within one second gets the second change stamped a second later (as `CHTimeImpl` waits for one).
 
 ### Xerox's servers beside Drongo's

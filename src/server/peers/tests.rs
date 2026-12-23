@@ -23,9 +23,13 @@ pub(in crate::server) fn hub() -> Arc<Hub> {
 
 /// The network's first server, set up as anyone sets one up.
 pub(in crate::server) fn first(tag: &str, hub: &Hub, name: &str, runs: &[Service]) -> Arc<Server> {
+    first_on(1050, tag, hub, name, runs)
+}
+
+fn first_on(network: u32, tag: &str, hub: &Hub, name: &str, runs: &[Service]) -> Arc<Server> {
     let p = prefix(tag);
     let admin = genesis::Admin { name: "Blue".into(), password: PASSWORD.into(), description: "Administrator".into() };
-    genesis::run(&p, &Genesis { network: 1050, server: name.into(), description: "The first".into(), admin, file_service: "Files".into() }).unwrap();
+    genesis::run(&p, &Genesis { network, server: name.into(), description: "The first".into(), admin, file_service: "Files".into() }).unwrap();
     p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
     p.set(NETWORK, "NetHub Address", &hub.addr.to_string()).unwrap();
     start(p, runs)
@@ -316,4 +320,66 @@ fn a_document_is_printed_on_another_servers_printer_by_its_name() {
     let memo = a.spool.document(id).unwrap().unwrap();
     crate::xns::client::printing::print(&a.client, at, &mut b"Interpress/Xerox/3.0 ".to_vec().into(), &memo).unwrap();
     assert_eq!(b.spool.documents(&printer.to_string(), false).unwrap().len(), 1);
+}
+
+#[test]
+fn two_servers_on_two_networks_joined_by_a_circuit_share_logon_files_and_mail() {
+    use crate::irs::{Circuit, State};
+    use crate::mail::routing::{Recipient, Report};
+    use crate::xns::authentication::Conversation;
+    use crate::xns::client::filing::{Filing, Identity};
+    use crate::xns::mail::routing;
+    let (here, there) = (hub(), hub());
+    let runs = [Service::Clearinghouse, Service::File, Service::Mail, Service::InternetworkRouting];
+    let a = first_on(1050, "circuit-a", &here, "One:PARC:Xerox", &runs);
+    let b = first_on(2060, "circuit-b", &there, "Two:OSBU North:Xerox", &runs);
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let line = |s: &Server, line: String| {
+        let id = s.irs.put(&Circuit { description: "Line".into(), line, ..Circuit::default() }).unwrap();
+        s.irs.start(&s.irs.circuit(id).unwrap().unwrap()).unwrap();
+        id
+    };
+    let (answering, calling) = (line(&b, format!(":{port}")), line(&a, format!("127.0.0.1:{port}")));
+    let reached = || a.irs.routes().len() == 1 && b.irs.routes().len() == 1;
+    soon("each knows the way to the other's network", reached);
+
+    let (blue, ann, bob) = (name("Blue:PARC:Xerox"), name("Ann:PARC:Xerox"), name("Bob:OSBU North:Xerox"));
+    join(&b, Admin { name: &blue, password: PASSWORD }).unwrap();
+    crate::xns::add_user(&a.chs, &ann, "secret", None, "").unwrap();
+    crate::xns::add_user(&b.chs, &bob, "secret", None, "").unwrap();
+    soon("users of either log on at both", || a.chs.check_password(&bob, "secret") && b.chs.check_password(&ann, "secret"));
+
+    let volume = name("Aqua:OSBU North:Xerox");
+    b.fs.create(&volume.to_string()).unwrap();
+    b.fs.set_state(&volume.to_string(), crate::volumes::State::Online).unwrap();
+    b.fs.add_drawer(&volume.to_string(), "Reports", &ann.to_string(), 0).unwrap();
+    b.refresh_services();
+    soon("the volume is known across the circuit", || a.chs.retrieve_item(&volume, property::FILE_SERVICE).is_ok());
+    let opens = || {
+        let (found, at) = crate::xns::client::clearinghouse::locate(&a.client, &a.chs, &volume, None)?;
+        let ticket = Conversation::own(&a.chs, &ann, &found, at.host, 0)?;
+        let mut f = Filing::logon(&a.client, at, &found, Identity::Strong(Box::new(ticket))).ok()?;
+        let got = f.open("Reports").and_then(|d| f.list(d, &[]));
+        f.logoff();
+        got.ok()
+    };
+    assert!(opens().is_some(), "a drawer opens across the circuit");
+
+    for (s, user) in [(&a, &ann), (&b, &bob)] {
+        crate::mail::registration::give(&s.mail, &s.chs, &s.full_name(), user).unwrap();
+    }
+    soon("where Bob's mailbox is, is known", || crate::mail::registration::servers_of(&a.chs, &bob).len() == 1);
+    let router = routing::Router { store: &a.mail, db: &a.chs, here: &a.full_name(), network: Some(&a.client) };
+    router.post(routing::Mail { originator: Some(&ann), return_to: Some(&ann), contents_type: 4, optional: &[], parts: &[(5, b"\0\x02Hi".to_vec().into())] }, &[Recipient { name: bob.clone(), id: 1, report: Report::NonDelivery }]).unwrap();
+    soon("a message arrives across the circuit", || {
+        crate::xns::mail::forward::send_due(&a, crate::store::now_unix() + 300);
+        b.mail.deliveries(&bob.to_string()).unwrap().len() == 1
+    });
+
+    a.irs.stop(calling);
+    soon("the line is down", || !matches!(b.irs.state(answering), State::Up { .. }));
+    a.chs.set_password(&ann, "changed").unwrap();
+    a.irs.start(&a.irs.circuit(calling).unwrap().unwrap()).unwrap();
+    soon("the line is up again", reached);
+    soon("what changed meanwhile is taken up", || b.chs.check_password(&ann, "changed"));
 }
