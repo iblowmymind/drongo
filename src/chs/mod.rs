@@ -1226,6 +1226,24 @@ impl Database {
         Some(u16::from_be_bytes(b.get(..2)?.try_into().ok()?))
     }
 
+    /// The object an Authentication Service call names, as a pattern: the
+    /// first match that has a strong key, or `pattern` as it is.  Services
+    /// 11.2 asks for credentials as `*` of a domain to learn whether any
+    /// Clearinghouse serves it (`NSExecAImpl.35`).
+    pub fn strongly_keyed(&self, pattern: &Name) -> Name {
+        let p = self.complete(pattern);
+        if !p.object.contains('*') {
+            return p;
+        }
+        self.rows(&p)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|(_, object, _)| matches(&p.object, object))
+            .map(|(_, object, _)| Name { object, ..p.clone() })
+            .find(|n| self.strong_key(n).is_some())
+            .unwrap_or(p)
+    }
+
     pub fn strong_key(&self, name: &Name) -> Option<crypto::Block> {
         let (_, _, strong) = self.key_row(name).ok()?;
         self.sealer.open(&strong?)?.try_into().ok()

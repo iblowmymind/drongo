@@ -354,8 +354,8 @@ fn conversation_key() -> Block {
 /// GetStrongCredentials: the package for `initiator`, sealed with their
 /// key, holding credentials sealed with `recipient`'s key.
 fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce: u32) -> Outcome {
-    let i = dir.db.complete(initiator);
-    let r = dir.db.complete(recipient);
+    let i = dir.db.strongly_keyed(initiator);
+    let r = dir.db.strongly_keyed(recipient);
     let Some(ikey) = dir.db.strong_key(&i) else {
         dir.counters.refusals.tell(&format!("Strong credentials for {i} to use at {r} were refused: {i} has no strong key."));
         return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator);

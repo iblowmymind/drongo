@@ -78,6 +78,22 @@ fn credentials_for_someone_without_a_strong_key_are_refused() {
     assert_eq!(call(&dir, 2, 1, &w.done()), call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator));
 }
 
+#[test]
+fn a_server_being_installed_learns_that_its_domain_is_served() {
+    // Services 11.2 asks for credentials as "*" of the domain typed for
+    // the new server: any but "no such key" says it is served.
+    let dir = directory();
+    let ask = |domain: &str| {
+        let any = Name::new("*", domain, "Xerox");
+        let mut w = Writer::default();
+        any.write(&mut w);
+        any.write(&mut w);
+        call(&dir, 2, 1, &w.long(1).done())
+    };
+    assert!(matches!(ask("Dunnock"), Outcome::Return(_)));
+    assert_eq!(ask("Nowhere"), call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator));
+}
+
 /// Credentials and verifier as a call carries them.
 fn put(w: &mut Writer, c: &Credentials) {
     match c {
