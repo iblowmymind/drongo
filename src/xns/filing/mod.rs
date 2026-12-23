@@ -1435,15 +1435,27 @@ impl Service {
                 MODIFIED_BY => meta.modified_by = Some(read_user(&a.value).map_err(|_| bad())?),
                 READ_BY => meta.read_by = Some(read_user(&a.value).map_err(|_| bad())?),
                 IS_TEMPORARY => meta.temporary = read_word(&a.value).map_err(|_| bad())? != 0,
-                ACCESS_LIST | DEFAULT_ACCESS_LIST | POSITION | ORDERING | CHILDREN_UNIQUELY_NAMED | SUBTREE_SIZE_LIMIT => {
-                    if a.kind == ORDERING {
-                        Order::from_value(&a.value).map_err(|_| bad())?;
-                    }
-                    if a.kind == POSITION && position::words(&a.value).is_none_or(|w| w.len() > position::MAX_WORDS) {
+                // Kept as read, not as sent (SDS AttrTo* and back):
+                // GlobalView drops a whole reply for a word too many.
+                CHILDREN_UNIQUELY_NAMED => {
+                    let unique = read_word(&a.value).map_err(|_| bad())? != 0;
+                    meta.extra.insert(a.kind, bool_value(unique));
+                }
+                SUBTREE_SIZE_LIMIT => {
+                    let limit = read_long(&a.value).map_err(|_| bad())?;
+                    meta.extra.insert(a.kind, long_value(limit));
+                }
+                ORDERING => {
+                    let order = Order::from_value(&a.value).map_err(|_| bad())?;
+                    meta.extra.insert(a.kind, order.value());
+                }
+                ACCESS_LIST | DEFAULT_ACCESS_LIST => {
+                    read_access_list(&a.value).map_err(|_| bad())?;
+                    meta.extra.insert(a.kind, a.value.clone());
+                }
+                POSITION => {
+                    if position::words(&a.value).is_none_or(|w| w.len() > position::MAX_WORDS) {
                         return Err(bad());
-                    }
-                    if matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST) {
-                        read_access_list(&a.value).map_err(|_| bad())?;
                     }
                     meta.extra.insert(a.kind, a.value.clone());
                 }

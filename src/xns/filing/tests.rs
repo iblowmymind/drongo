@@ -2129,6 +2129,33 @@ fn an_attribute_with_no_value_is_disallowed_and_a_wrong_one_illegal() {
 }
 
 #[test]
+fn an_attribute_sent_with_words_too_many_is_given_back_in_its_own_length() {
+    let (s, _dir) = service("attributelength");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(
+        &mut w,
+        &[
+            attr(NAME, string_value(b"Folder")),
+            attr(IS_DIRECTORY, vec![1]),
+            attr(CHILDREN_UNIQUELY_NAMED, vec![1, 0]),
+            attr(SUBTREE_SIZE_LIMIT, vec![1, 0, 7]),
+            attr(ORDERING, vec![0, NAME as u16, 1, 0, 9]),
+        ],
+    );
+    w.word(0).bytes(&sess);
+    let f = handle(s.call(5, 4, &w.done()));
+    let a = get_attributes(&s, 5, &sess, f, &[CHILDREN_UNIQUELY_NAMED, SUBTREE_SIZE_LIMIT, ORDERING]);
+    // GlobalView 2.3's Filing client takes one word, two and four, or
+    // gives up the whole reply.
+    assert_eq!(value(&a, CHILDREN_UNIQUELY_NAMED), [1]);
+    assert_eq!(value(&a, SUBTREE_SIZE_LIMIT), [1, 0]);
+    assert_eq!(value(&a, ORDERING), [0, NAME as u16, 1, 0]);
+}
+
+#[test]
 fn create_and_copy_refuse_a_null_directory_and_create_takes_its_controls_after_its_attributes() {
     let (s, _dir) = service("createorder");
     let sess = session(&s, 5);
