@@ -7,6 +7,7 @@
 //! master coordinates at the current position.
 
 use super::accents;
+use super::kanji::{self, Absent, Japanese};
 use super::printer_font::PrinterFont;
 use super::{font_vector, master, prop, seq, tokens, Class, Code, Interp, Operator, PixelArray, Result, Save, Tf, Tok, Value, Vector};
 use std::borrow::Cow;
@@ -16,7 +17,7 @@ use std::sync::OnceLock;
 
 /// The most installed fonts a printer keeps, and bytes of one.
 pub const MAX_FONTS: usize = 2000;
-pub const MAX_FONT_BYTES: usize = 8 << 20;
+pub const MAX_FONT_BYTES: usize = 32 << 20;
 
 /// A font's file without the NSInterop (PC File Access) wrapping that one
 /// copied from the GlobalView CD as it is keeps; Install Font takes it off.
@@ -42,6 +43,8 @@ pub enum Face {
     /// A printer font's bitmaps, the size nearest the one shown, and how
     /// the codes a master shows become the font's codes.
     Printer { font: Rc<PrinterFont>, map: CodeMap },
+    /// A face, and the Japanese characters it has not got itself.
+    Joined { face: Rc<Face>, japanese: Rc<Japanese> },
 }
 
 /// Which way a string is shown.
@@ -100,6 +103,9 @@ impl Face {
     /// The same characters with the alternate metrics `name`, if the font
     /// has them.
     pub(super) fn with_metrics(&self, name: &Value) -> Option<Face> {
+        if let Face::Joined { face, japanese } = self {
+            return Some(Face::Joined { face: Rc::new(face.with_metrics(name)?), japanese: japanese.clone() });
+        }
         let Face::Masks { masks, alternates: Some(alternates), t, substitute, map, .. } = self else { return None };
         let Some(Value::Vec(metrics)) = prop(alternates, name) else { return None };
         Some(Face::Masks { masks: masks.clone(), metrics: Some(Rc::new(Codes::metrics(metrics))), alternates: None, t: *t, substitute: *substitute, map: *map })
@@ -126,6 +132,22 @@ impl Face {
             Face::Operators(v) => Face::Operators(v.clone()),
             Face::Stroke(b) => Face::Stroke(*b),
             Face::Printer { font, .. } => Face::Printer { font: font.clone(), map },
+            Face::Joined { face, japanese } => Face::Joined { face: Rc::new(face.mapped(map)), japanese: japanese.clone() },
+        }
+    }
+
+    /// Whether the face itself has the character `c`.
+    fn has(&self, c: i64) -> bool {
+        match self {
+            Face::Empty => false,
+            Face::Operators(v) => usize::try_from(c - v.lower).ok().is_some_and(|i| matches!(v.items.get(i), Some(Value::Op(_)))),
+            Face::Masks { masks, metrics, map, .. } => match metrics {
+                Some(m) => matches!(m.get(map.code(c)), Some(Value::Vec(_))),
+                None => matches!(masks.get(map.code(c)), Some(Value::Op(_))),
+            },
+            Face::Stroke(b) => stroke(*b, c).is_some(),
+            Face::Printer { font, map } => u16::try_from(map.code(c)).is_ok_and(|c| font.glyph(c, 1.0).is_some()),
+            Face::Joined { face, .. } => face.has(c),
         }
     }
 
@@ -135,7 +157,20 @@ impl Face {
     pub(super) fn show(&self, me: &mut Interp, f: &super::Font, code: &Value, way: Way) -> Result<()> {
         let Value::Num(c) = code else { return master(Code::Parse, "SHOW of a character code that is not a number") };
         let c = *c as i64;
+        let em = {
+            let to_device = f.m.then(&me.st.t);
+            (to_device.a * to_device.e - to_device.b * to_device.d).abs().sqrt()
+        };
+        let dots = |(g, em): (Rc<super::printer_font::Glyph>, f64)| (f.m, g.pixel_array(em).map_or(Mark::None, Mark::Dots), Metrics::plain(c, (g.escapement.0 / em, -g.escapement.1 / em)));
         let (to_master, mark, metrics) = match self {
+            Face::Joined { face, japanese } => match u16::try_from(c).ok().filter(|_| !face.has(c)).map(|c| japanese.glyph(c, em)) {
+                Some(Ok(found)) => dots(found),
+                Some(Err(Absent::Uncoded)) => {
+                    me.report(Class::AppearanceWarning, Code::Font, "kanji are missing: the printer has Japanese fonts, but not Xerox/XC1K/Kanji, which says where in them each kanji is".into());
+                    return face.show(me, f, code, way);
+                }
+                Some(Err(Absent::Missing)) | None => return face.show(me, f, code, way),
+            },
             Face::Empty => return Ok(()),
             // Its characters say themselves where they go.
             Face::Operators(v) => {
@@ -151,11 +186,13 @@ impl Face {
                     Some(m) => matches!(m.get(c), Some(Value::Vec(_))),
                     None => matches!(masks.get(c), Some(Value::Op(_))),
                 };
-                let c = map.code(c);
-                let found = [c, *substitute].into_iter().find(|c| has(*c));
+                let own = map.code(c);
                 let to_master = t.then(&f.m);
-                match found {
+                match [own, *substitute].into_iter().find(|c| has(*c)) {
                     Some(c) => {
+                        if c != own {
+                            substituted(me);
+                        }
                         let (metrics, reference) = Metrics::of(metrics.as_deref(), c);
                         let mark = if let Some(Value::Op(op)) = masks.get(c) { Mark::Operator(op.clone(), reference) } else { Mark::None };
                         (to_master, mark, metrics)
@@ -163,22 +200,20 @@ impl Face {
                     None => (to_master, missing(me, 0.1), Metrics::missing(Correction::None)),
                 }
             }
-            Face::Printer { font, map } => {
-                let to_device = f.m.then(&me.st.t);
-                let em = (to_device.a * to_device.e - to_device.b * to_device.d).abs().sqrt();
-                let own = u16::try_from(map.code(c)).ok().and_then(|c| font.glyph(c, em));
-                match own.or_else(|| font.glyph(PRINTER_SUBSTITUTE, em)) {
-                    Some((g, em)) => (f.m, g.pixel_array(em).map_or(Mark::None, Mark::Dots), Metrics::plain(c, (g.escapement.0 / em, -g.escapement.1 / em))),
+            Face::Printer { font, map } => match u16::try_from(map.code(c)).ok().and_then(|c| font.glyph(c, em)) {
+                Some(found) => dots(found),
+                None => match font.glyph(PRINTER_SUBSTITUTE, em) {
+                    Some(found) => {
+                        substituted(me);
+                        dots(found)
+                    }
                     None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
-                }
-            }
-            Face::Stroke(b) => {
-                let letter = u16::try_from(c).ok().and_then(accents::letter);
-                match letter.or(u8::try_from(c).ok()).and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) {
-                    Some(g) => (f.m, Mark::Strokes(*b, g), Metrics::plain(c, (g.advance, 0.0))),
-                    None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
-                }
-            }
+                },
+            },
+            Face::Stroke(b) => match stroke(*b, c) {
+                Some(g) => (f.m, Mark::Strokes(*b, g), Metrics::plain(c, (g.advance, 0.0))),
+                None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
+            },
         };
         let to_device = to_master.then(&me.st.t);
         let back = match way {
@@ -215,6 +250,19 @@ impl Face {
         }
         Ok(())
     }
+}
+
+/// A built-in face's character.
+fn stroke(b: Builtin, c: i64) -> Option<&'static Glyph> {
+    let c = u16::try_from(c).ok()?;
+    let c = accents::letter(c).or(u8::try_from(c).ok())?;
+    b.glyphs().get(usize::from(c.wrapping_sub(32)))
+}
+
+/// A character is printed as its font's own mark for a missing one; the
+/// source warns before it draws that (ImagerFDTypefaceImpl.FDMask).
+fn substituted(me: &mut Interp) {
+    me.report(Class::AppearanceWarning, Code::Font, "characters that a font has not got are printed as its mark for a missing one".into());
 }
 
 /// A character neither its font nor the font's substitute has: a box, as
@@ -697,7 +745,7 @@ pub fn characters(file: &[u8]) -> Option<Vec<u16>> {
         Face::Masks { masks, .. } => Some(masks.codes().into_iter().filter(|c| matches!(masks.get(*c), Some(Value::Op(_)))).filter_map(|c| u16::try_from(c).ok()).collect()),
         Face::Operators(v) => Some((v.lower..).zip(&v.items).filter(|(_, x)| matches!(x, Value::Op(_))).filter_map(|(c, _)| u16::try_from(c).ok()).collect()),
         Face::Printer { font, .. } => Some(font.codes()),
-        Face::Empty | Face::Stroke(_) => None,
+        Face::Empty | Face::Stroke(_) | Face::Joined { .. } => None,
     }
 }
 
@@ -736,7 +784,8 @@ impl Cache {
                 undrawable.push(found.name().to_string());
                 continue;
             };
-            let f = Rc::new(face.mapped(CodeMap::between(&key, found.name())));
+            let face = face.mapped(CodeMap::between(&key, found.name()));
+            let f = Rc::new(self.joined(lib, face, found.name()));
             self.faces.insert(key, f.clone());
             let why = not_drawn(name, undrawable.first().map(String::as_str));
             let warning = match &found {
@@ -747,10 +796,20 @@ impl Cache {
             return (f, warning);
         }
         let b = Builtin::for_name(name, lib.substitution.unwrap_or(Builtin::Sans));
-        let f = Rc::new(Face::Stroke(b));
+        let f = Rc::new(self.joined(lib, Face::Stroke(b), &key));
         self.faces.insert(key, f.clone());
         let why = not_drawn(name, undrawable.first().map(String::as_str));
         (f, Some(format!("{why}: drawn with a built-in face")))
+    }
+
+    /// `face`, found as `name`, with the Japanese characters installed for it.
+    fn joined(&mut self, lib: &FontLibrary, face: Face, name: &str) -> Face {
+        let fonts = lib.fonts.keys().filter(|k| *k != name && kanji::extends(k, name));
+        let japanese: Vec<_> = fonts.filter_map(|k| if let Face::Printer { font, .. } = &*self.master(lib, k)? { Some(font.clone()) } else { None }).collect();
+        if japanese.is_empty() {
+            return face;
+        }
+        Face::Joined { face: Rc::new(face), japanese: Rc::new(Japanese { fonts: japanese, level_1: lib.fonts.get(kanji::TABLE).and_then(|t| kanji::level_1(t)) }) }
     }
 
     /// The face an installed master leaves, run once a job.

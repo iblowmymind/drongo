@@ -230,6 +230,12 @@ fn a_font_with_encrypted_masks_is_named_as_such_and_falls_back() {
 /// its square bitmap in dots).  The square sits two dots right of the
 /// origin with its bottom on the baseline, and the escapement is 20 dots.
 fn printer_font(sizes: &[(u16, u16)]) -> Vec<u8> {
+    printer_font_of(u16::from(b'A'), sizes)
+}
+
+/// The same with the character `code`.
+fn printer_font_of(code: u16, sizes: &[(u16, u16)]) -> Vec<u8> {
+    let [set, code] = code.to_be_bytes();
     let mut d = vec![0x00, 0x0c, 0x00, 0x01, 6];
     d.extend(b"OPTIMA");
     d.resize(24, 0);
@@ -251,13 +257,13 @@ fn printer_font(sizes: &[(u16, u16)]) -> Vec<u8> {
     }
     let mut at = table;
     for (s, &(micas, _)) in segments.iter().zip(sizes) {
-        d.extend([0x30, 0x0b, 0x01, 0x00, b'A', b'A']);
+        d.extend([0x30, 0x0b, 0x01, 0x00, code, code]);
         d.extend(micas.to_be_bytes());
         d.extend(5400u16.to_be_bytes());
         d.extend((at as u32 / 2).to_be_bytes());
         d.extend((s.len() as u32 / 2).to_be_bytes());
         d.extend(3000u16.to_be_bytes());
-        d.extend(0u16.to_be_bytes());
+        d.extend((u16::from(set) * 10).to_be_bytes());
         at += s.len();
     }
     d.extend([0, 0]);
@@ -295,6 +301,35 @@ fn a_printer_font_prints_with_its_own_bitmaps() {
     assert_eq!(black(p, 290, 2980, 340, 3010), 32);
     assert_eq!(black(p, 302, 2996, 306, 3000), 16);
     assert_eq!(black(p, 322, 2996, 326, 3000), 16);
+}
+
+/// A document names one font for its letters and its kanji; the kanji are
+/// in the face's XC1K fonts, a file a size.
+#[test]
+fn a_faces_japanese_characters_come_from_its_xc1k_fonts() {
+    use op::*;
+    let shown = |code: u16, table: bool| {
+        let mut lib = FontLibrary::default();
+        assert!(lib.add("Xerox/XC1-3-3/Modern", square_font()));
+        let mut install = |name: &str, code, side| assert!(lib.add(&format!("Xerox/XC1K/{name}"), printer_font_of(code, &[(423, side)])));
+        install("Modern+Japanese/12Point", 0x2421, 4);
+        install("Modern+Japanese/14Point", 0x3412, 6);
+        install("Classic+Japanese/12Point", 0x2422, 8);
+        if table {
+            assert!(lib.add("Xerox/XC1K/Kanji", format!("XC1K kanji\n{}", "3412 ".repeat(2965)).into_bytes()));
+        }
+        let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
+        let m = m.id("Xerox").id("XC1-1-1").id("Modern-Bold").n(3).op(MAKEVEC).op(FINDFONT);
+        let m = m.r(254 * 12, 720_000).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
+        let m = m.r(254, 10000).r(254, 10000).op(SETXY).codes(&[code]).op(SHOW).op(RBRACE).op(END).0;
+        let r = render(&m, &lib.with_substitution("Modern"), Medium::LETTER).unwrap();
+        (black(&r.pages[0], 302, 2980, 310, 3000), r.warnings.into_iter().filter(|w| w.contains("kanji") || w.contains("character")).collect::<Vec<_>>())
+    };
+    assert_eq!(shown(0x2421, false), (16, vec![]), "a kana");
+    assert_eq!(shown(0x3021, true), (36, vec![]), "a kanji");
+    let (_, told) = shown(0x3021, false);
+    assert!(told[0].contains("Xerox/XC1K/Kanji"), "{told:?}");
+    assert!(shown(0x2422, true).1[0].contains("printed as boxes"), "Classic's are not Modern's");
 }
 
 /// A printer font holds several sizes; a character prints with the
@@ -736,6 +771,22 @@ fn a_font_is_shown_with_the_alternate_metrics_a_master_picks() {
     let (r, warnings) = shown("wide");
     assert_eq!((ink(&r, 100, 100, 100, 100), ink(&r, 500, 100, 100, 100), warnings.len()), (10_000, 10_000, 0));
     assert_eq!(shown("narrow").1, ["page 1: master error: the font has no alternate metrics of that name"]);
+}
+
+#[test]
+fn a_character_printed_as_its_fonts_mark_for_a_missing_one_is_told() {
+    const TOLD: &str = "characters that a font has not got are printed as its mark for a missing one";
+    let shown = |text: &'static str| said(move |m| set_font(block_font(m, &[("escapementX", 1)], |m| m.id("substituteIndex").n(65))).n(100).n(100).op(op::SETXY).string(text).op(op::SHOW));
+    let (r, warnings) = shown("BA");
+    assert_eq!((ink(&r, 100, 100, 200, 100), warnings), (20_000, vec![TOLD.to_string()]));
+    assert_eq!(shown("AA").1, [""; 0]);
+}
+
+#[test]
+fn a_font_of_a_kanji_set_is_not_too_large_to_install() {
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1K/Classic", vec![0; 17 << 20]));
+    assert!(!lib.add("Xerox/XC1K/Modern", vec![0; (32 << 20) + 1]));
 }
 
 #[test]

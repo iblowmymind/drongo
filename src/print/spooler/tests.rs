@@ -524,6 +524,16 @@ fn a_printer_substitutes_the_families_of_its_fonts() {
     assert_eq!(s.families(P), ["Modern", "Classic", "Optima"]);
 }
 
+#[test]
+fn the_kanji_table_is_installed_like_a_font_and_substitutes_for_none() {
+    let s = set("kanji", |_| {});
+    let table = b"XC1K kanji\n3000";
+    assert_eq!(s.add_data_file(P, Folder::Fonts, "Xerox.XC1K.Kanji.font", table).as_deref(), Ok("Xerox.XC1K.Kanji"));
+    assert!(s.fonts(P).iter().any(|(name, _)| name == "Xerox/XC1K/Kanji"));
+    assert_eq!(s.families(P), ["Modern", "Classic"]);
+    assert!(s.add_data_file(P, Folder::Fonts, "Xerox.XC1K.Kanji.font", b"XC1 kanji").is_err());
+}
+
 /// A PNG's width and height.
 fn size(png: &[u8]) -> (u32, u32) {
     let side = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().unwrap());

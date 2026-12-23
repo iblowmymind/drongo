@@ -35,6 +35,7 @@ pub mod font;
 pub mod insert;
 pub mod instructions;
 pub mod job;
+pub mod kanji;
 pub mod path;
 pub mod pixels;
 pub mod printer_font;

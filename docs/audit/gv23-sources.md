@@ -62,6 +62,8 @@ Tests are in `src/print/interpress/tests.rs`, `job/tests.rs` and `src/xns/filing
 13. Compressed pictures whose first line is a change, or with an unusual header, are expanded.
 14. A conic whose shape is not from 0 to 1 was drawn as if it were 0 or 1; it is a master error.
 15. The File Service gave childrenUniquelyNamed, subtreeSizeLimit and ordering back with the words too many a client had sent.
+16. A character printed as its font's own mark for a missing one is told in a warning, as one printed as a box is.
+17. The Japanese fonts installed for Classic and Modern are joined to them: [COVERAGE](../COVERAGE.md), Printer fonts.
 
 ## Left different
 
@@ -76,3 +78,6 @@ Tests are in `src/print/interpress/tests.rs`, `job/tests.rs` and `src/xns/filing
   start at 0. An unusual Compressed header is put right without a warning.
 - Fonts of Interpress 2.1: a missing character leaves nothing, and SHOWBACKWARD goes forward.
 - Adaptive pictures are decoded by neither.
+- Outline fonts in Xerox's ICF form are not read, so GVWin 2.3's TypeBank fonts can't be installed.
+- A font named as one identifier with dots prints with the substitution font.
+- Known paper sizes: GVWin 2.3 has no A10, so it numbers those after it one lower. Drongo keeps Printing 3's numbers.

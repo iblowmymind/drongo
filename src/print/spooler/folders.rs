@@ -141,10 +141,11 @@ pub struct RemoteDirectory {
 pub type Fetch = Box<dyn Fn(&RemoteDirectory, &str, &str) -> Option<Vec<u8>> + Send + Sync>;
 
 /// The families in a printer's fonts ("Modern" for
-/// "Xerox/XC1-3-3/Modern-Bold-Italic"), each once.
+/// "Xerox/XC1-3-3/Modern-Bold-Italic"), each once.  Those of XC1K hold
+/// other faces' Japanese characters and substitute for none.
 fn families<'a>(fonts: impl Iterator<Item = &'a str>) -> Vec<String> {
     let mut v = vec!["Modern".to_string(), "Classic".to_string()];
-    for name in fonts {
+    for name in fonts.filter(|n| !n.to_ascii_lowercase().contains("/xc1k/")) {
         let face = name.rsplit('/').next().unwrap_or(name);
         let mut family = face;
         while let Some(f) = ["-bold", "-italic", "-oblique"].iter().find_map(|x| family.to_ascii_lowercase().ends_with(x).then(|| &family[..family.len() - x.len()])) {
@@ -354,6 +355,8 @@ pub enum FontKind {
     /// InterpressPrinterFonts printer fonts carry), drawn as
     /// `interpress::printer_font` reads it.
     Printer,
+    /// Where the kanji are in the Japanese fonts (`interpress::kanji`).
+    Kanji,
 }
 
 impl FontKind {
@@ -362,6 +365,8 @@ impl FontKind {
             Some(FontKind::Interpress)
         } else if matches!(data.get(..4), Some([0x00 | 0x10, 0x0c, 0x00, 0x01])) {
             Some(FontKind::Printer)
+        } else if interpress::kanji::is_table(data) {
+            Some(FontKind::Kanji)
         } else {
             None
         }
@@ -370,7 +375,7 @@ impl FontKind {
     fn extension(self) -> &'static str {
         match self {
             FontKind::Interpress => "ip",
-            FontKind::Printer => "font",
+            FontKind::Printer | FontKind::Kanji => "font",
         }
     }
 }
