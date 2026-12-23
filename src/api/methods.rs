@@ -528,6 +528,7 @@ fn kind(k: Kind) -> Value {
         Kind::Text => json!({"type": "text"}),
         Kind::Name => json!({"type": "name"}),
         Kind::Number { min, max } => json!({"type": "number", "min": min, "max": max}),
+        Kind::Network => json!({"type": "network"}),
         Kind::Choice(list) => json!({"type": "choice", "choices": list}),
         Kind::Address => json!({"type": "address"}),
         Kind::Processor => json!({"type": "processor"}),

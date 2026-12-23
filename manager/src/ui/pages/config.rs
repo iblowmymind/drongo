@@ -3,7 +3,7 @@
 //! applied together.
 
 use super::super::kit::{Fetch, Here};
-use super::super::{frame, style, widgets};
+use super::super::{frame, network_number, style, widgets};
 use crate::model::{Kind, ProfileEntry};
 use eframe::egui::{self, RichText};
 use serde_json::json;
@@ -30,9 +30,15 @@ pub fn check(kind: &Kind, v: &str) -> Option<String> {
             Ok(n) if (*min..=*max).contains(&n) => None,
             Ok(_) | Err(_) => Some(t!("config-check-number", min = *min, max = *max)),
         },
+        Kind::Network => network_number::read(v).err(),
         Kind::Choice { choices } => (!choices.iter().any(|c| c.eq_ignore_ascii_case(v))).then(|| t!("config-check-choice", choices = choices.join(", "))),
         Kind::Address => (!v.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok())).then(|| t!("config-check-address")),
     }
+}
+
+/// A value as the page shows it.
+fn written(kind: &Kind, value: &str) -> String {
+    if *kind == Kind::Network { network_number::settled(value) } else { value.to_string() }
 }
 
 /// Whether an entry is on the page: the processor number is not, which the
@@ -84,7 +90,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 st.edits.clear();
             } else if apply {
                 for ((section, entry), value) in std::mem::take(&mut st.edits) {
-                    here.change(t!("config-set-done", entry = &entry, value = &value), "profile.set", json!({"section": section, "entry": entry, "value": value}));
+                    let shown = entries.iter().find(|e| e.section == section && e.entry == entry).map_or_else(|| value.clone(), |e| written(&e.kind, &value));
+                    here.change(t!("config-set-done", entry = &entry, value = shown), "profile.set", json!({"section": section, "entry": entry, "value": value}));
                 }
                 st.profile.expire();
             }
@@ -126,7 +133,7 @@ fn row(ui: &mut egui::Ui, e: &ProfileEntry, may: bool, edits: &mut BTreeMap<(Str
     ui.label(name).on_hover_text(e.kind.hint());
     ui.horizontal(|ui| {
         ui.add_enabled_ui(may, |ui| entry(ui, e, edits));
-        let beside = if edited { Some(t!("config-was", value = &e.value)) } else { Some(e.default.clone()).filter(|d| !d.is_empty() && *d != e.value) };
+        let beside = if edited { Some(t!("config-was", value = written(&e.kind, &e.value))) } else { Some(&e.default).filter(|d| !d.is_empty() && **d != e.value).map(|d| written(&e.kind, d)) };
         if let Some(text) = beside {
             frame::right(ui, |ui| ui.add(egui::Label::new(RichText::new(text).color(style::secondary(ui.visuals()))).truncate()));
         }
@@ -136,7 +143,8 @@ fn row(ui: &mut egui::Ui, e: &ProfileEntry, may: bool, edits: &mut BTreeMap<(Str
 
 fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, String), String>) {
     let key = (e.section.clone(), e.entry.clone());
-    let mut v = edits.get(&key).cloned().unwrap_or_else(|| e.value.clone());
+    let now = written(&e.kind, &e.value);
+    let mut v = edits.get(&key).cloned().unwrap_or_else(|| now.clone());
     match &e.kind {
         Kind::Choice { choices } => {
             egui::ComboBox::from_id_salt(("choice", &e.section, &e.entry)).selected_text(v.clone()).width(200.).show_ui(ui, |ui| {
@@ -144,6 +152,12 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
                     ui.selectable_value(&mut v, c.clone(), c);
                 }
             });
+        }
+        Kind::Network => {
+            let r = network_number::field(ui, &mut v, |t| t.desired_width(100.)).on_hover_text(e.kind.hint());
+            if let Some(p) = Some(&v).filter(|v| **v != now).and_then(|v| network_number::problem(v, &r)) {
+                ui.label(RichText::new(p).small().color(style::error(ui.visuals())));
+            }
         }
         Kind::Number { .. } | Kind::Text | Kind::Name | Kind::Address | Kind::Processor | Kind::Offset | Kind::Zone => {
             let width = if matches!(e.kind, Kind::Number { .. }) { 100. } else { 200. };
@@ -153,7 +167,7 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
             }
         }
     }
-    if v != e.value {
+    if v != now {
         edits.insert(key, v);
     } else {
         edits.remove(&key);
@@ -170,7 +184,7 @@ mod tests {
 
     #[test]
     fn the_processor_number_is_never_on_the_page() {
-        let entries = [an("Server", "Processor Number", Kind::Processor), an("Server", "Network Number", Kind::Number { min: 1, max: 9 })];
+        let entries = [an("Server", "Processor Number", Kind::Processor), an("Server", "Network Number", Kind::Network)];
         let [left, right] = columns(&entries);
         let names: Vec<&str> = left.iter().chain(&right).flat_map(|(_, l)| l.iter().map(|e| e.entry.as_str())).collect();
         assert_eq!(names, ["Network Number"]);
@@ -189,6 +203,8 @@ mod tests {
     fn values_are_checked_by_kind_before_they_are_sent() {
         assert_eq!(check(&Kind::Number { min: 1, max: 10 }, "11"), Some("A number from 1 to 10.".into()));
         assert_eq!(check(&Kind::Number { min: 1, max: 10 }, " 7 "), None);
+        assert_eq!(check(&Kind::Network, "1-050"), None);
+        assert!(check(&Kind::Network, "0-000").is_some());
         assert!(check(&Kind::Name, "Drongo:Xerox").is_some());
         assert_eq!(check(&Kind::Name, "Drongo:Drongo:Xerox"), None);
         assert!(check(&Kind::Address, "localhost").is_some());

@@ -9,6 +9,7 @@ pub mod grid;
 pub mod icons;
 pub mod kit;
 pub mod menu;
+pub mod network_number;
 pub mod pages;
 pub mod style;
 pub mod widgets;

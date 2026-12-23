@@ -51,6 +51,7 @@ model-scope-admin-about = Also change configuration, users, volumes and tokens.
 model-kind-text = Text
 model-kind-name = A Clearinghouse name (object:domain:organization)
 model-kind-number = A number from { $min } to { $max }
+model-kind-network = A network number (as 1-050)
 # $choices is the list of choices, separated by commas.
 model-kind-choice = One of: { $choices }
 model-kind-address = A host:port address

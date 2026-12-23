@@ -3,7 +3,7 @@
 
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Here, Sort};
-use super::super::{frame, style, widgets};
+use super::super::{frame, network_number, style, widgets};
 use super::services::Health;
 use crate::model::{Circuit, CircuitState, Route, RunState};
 use eframe::egui;
@@ -57,7 +57,7 @@ impl Edit {
             full_duplex: c.full_duplex,
             line: c.line.clone(),
             phones: c.phones.iter().map(|p| p.number.as_str()).collect::<Vec<_>>().join(", "),
-            clusternet: c.clusternet.map(|n| n.to_string()).unwrap_or_default(),
+            clusternet: c.clusternet.map(|n| kit::xerox_number(u64::from(n))).unwrap_or_default(),
         }
     }
 
@@ -65,7 +65,7 @@ impl Edit {
     fn clusternet(&self) -> Option<Option<u32>> {
         match self.clusternet.trim() {
             "" => Some(None),
-            text => text.parse().ok().filter(|n| *n > 0).map(Some),
+            text => network_number::read(text).ok().map(Some),
         }
     }
 
@@ -269,7 +269,7 @@ fn form(ui: &mut egui::Ui, id: &str, e: &mut Edit) {
         } else {
             widgets::row(ui, &t!("irs-row-line"), |ui| ui.add(widgets::text_edit(&mut e.line).hint_text(t!("irs-line-hint")).desired_width(WIDE)));
         }
-        widgets::row(ui, &t!("irs-row-clusternet"), |ui| ui.add(widgets::text_edit(&mut e.clusternet).desired_width(WIDE)));
+        widgets::row(ui, &t!("irs-row-clusternet"), |ui| network_number::field(ui, &mut e.clusternet, |t| t.desired_width(WIDE)));
         widgets::row(ui, &t!("irs-row-options"), |ui| {
             ui.checkbox(&mut e.autostart, t!("irs-autostart"));
             ui.checkbox(&mut e.full_duplex, t!("irs-full-duplex"))
@@ -332,8 +332,10 @@ mod tests {
         e.phones = "stamford:4101, stamford:4102".into();
         assert!(e.complete());
         assert_eq!(e.json()["phones"][1]["number"], "stamford:4102");
-        e.clusternet = "none".into();
+        e.clusternet = "0-000".into();
         assert!(!e.complete());
+        e.clusternet = "15-000".into();
+        assert_eq!(e.json()["clusternet"], 15_000);
         e.clusternet = String::new();
         assert_eq!(e.json()["clusternet"], Value::Null);
     }

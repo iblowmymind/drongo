@@ -74,7 +74,7 @@ fn profile_changes_are_checked_as_change_profile_checks_them() {
     assert_eq!(s.network_number(), 257);
     let got = call(&s, &admin, "profile.get", json!({"section": "Server"}));
     let e = got["result"].as_array().unwrap().iter().find(|e| e["entry"] == "Network Number").unwrap().clone();
-    assert_eq!((e["value"].as_str(), e["kind"]["type"].as_str()), (Some("257"), Some("number")));
+    assert_eq!((e["value"].as_str(), e["kind"]["type"].as_str()), (Some("257"), Some("network")));
 }
 
 #[test]

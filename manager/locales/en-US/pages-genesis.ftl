@@ -12,8 +12,6 @@ genesis-admin = Name
 genesis-password = Password
 genesis-password-again = Repeat Password
 genesis-file-service = Home File Service
-# The network number as the server reads what was typed. $number is it, written the server's way.
-genesis-network-read = Read as { $number }
 genesis-set-up = Set Up Server
 genesis-setting-up = Setting up…
 

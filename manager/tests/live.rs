@@ -381,8 +381,8 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     let mut client = Client::new(Endpoint { address: address.clone(), token: setup.token.clone() });
 
     // The network number is read by the server as the user types it.
-    let n = model::parse::<model::NetworkNumber>("genesis.parseNetwork", client.call("genesis.parseNetwork", json!({"text": "1-34"})).unwrap()).unwrap();
-    assert_eq!((n.network, n.text.as_str()), (134, "0-134"), "dashes are dropped, as Services 11.2 does");
+    let n = client.call("genesis.parseNetwork", json!({"text": "1-34"})).unwrap();
+    assert_eq!((&n["network"], &n["text"]), (&json!(134), &json!("0-134")), "dashes are dropped, as Services 11.2 does");
 
     // A refused field is named, so the form can mark it.
     let mut form = drongo_manager::ui::pages::genesis::State::default();

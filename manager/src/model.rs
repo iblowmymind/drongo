@@ -1046,6 +1046,8 @@ pub enum Kind {
     Text,
     Name,
     Number { min: i64, max: i64 },
+    /// A network number, in decimal.
+    Network,
     Choice { choices: Vec<String> },
     Address,
     Processor,
@@ -1059,6 +1061,7 @@ impl Kind {
             Kind::Text => t!("model-kind-text"),
             Kind::Name => t!("model-kind-name"),
             Kind::Number { min, max } => t!("model-kind-number", min = min, max = max),
+            Kind::Network => t!("model-kind-network"),
             Kind::Choice { choices } => t!("model-kind-choice", choices = choices.join(", ")),
             Kind::Address => t!("model-kind-address"),
             Kind::Processor => t!("model-kind-processor"),
@@ -1267,15 +1270,6 @@ pub struct Genesis {
     pub server: String,
     pub network: u32,
     pub token: String,
-}
-
-/// A network number as the server reads what was typed
-/// (`genesis.parseNetwork`).
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-pub struct NetworkNumber {
-    pub network: u32,
-    /// The number written the way the server shows it.
-    pub text: String,
 }
 
 /// How a monitored server answered its last polls (`sms.servers`).

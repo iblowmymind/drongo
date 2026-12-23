@@ -11,6 +11,8 @@ pub enum Kind {
     /// A fully qualified name, `object:domain:organization`.
     Name,
     Number { min: u64, max: u64 },
+    /// A network number, dashes or not.
+    Network,
     /// One of a list, offered as numbered choices.
     Choice(&'static [&'static str]),
     /// `host:port` to listen on or dial.
@@ -48,7 +50,7 @@ const fn e(section: &'static str, entry: &'static str, default: &'static str, ki
 pub const PROFILE: &[Entry] = &[
     e(SERVER, "Server Name", "", Kind::Name),
     e(SERVER, "Server Description", "", Kind::Text),
-    e(SERVER, "Network Number", "", Kind::Number { min: 1, max: 0xffff_fffe }),
+    e(SERVER, "Network Number", "", Kind::Network),
     e(SERVER, "Processor Number", "00-00-AA-00-00-86", Kind::Processor),
     e(SERVER, "Number of Remote Execs", "4", Kind::Number { min: 0, max: 64 }),
     e(SERVER, "Local Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
@@ -105,6 +107,7 @@ pub fn check(kind: Kind, value: &str) -> Result<String, &'static str> {
             Some(n) if (min..=max).contains(&n) => Ok(n.to_string()),
             _ => Err("Invalid number."),
         },
+        Kind::Network => crate::genesis::parse_network(v).map(|n| n.to_string()),
         Kind::Choice(list) => list.iter().find(|c| c.eq_ignore_ascii_case(v)).map(|c| c.to_string()).ok_or("Invalid choice."),
         Kind::Address => {
             let ok = v.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok());
@@ -157,6 +160,8 @@ mod tests {
         assert!(check(Kind::Name, "Foxdale:OurDomain").is_err());
         assert_eq!(check(Kind::Number { min: 1, max: 9999 }, "8-056").unwrap(), "8056");
         assert!(check(Kind::Number { min: 0, max: 64 }, "65").is_err());
+        assert_eq!(check(Kind::Network, "1-50").unwrap(), "150", "read as genesis reads it");
+        assert!(check(Kind::Network, "0").is_err());
         assert_eq!(check(Kind::Choice(ATTACHMENTS), "join nethub").unwrap(), "Join NetHub");
         assert!(check(Kind::Address, "localhost").is_err());
         assert_eq!(check(Kind::Processor, "2-852-132-141").unwrap(), "00-00-AA-00-15-2D");

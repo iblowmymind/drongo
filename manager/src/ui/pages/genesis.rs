@@ -2,14 +2,13 @@
 //! SDS genesis utility does it.  Until it is done the server answers
 //! nothing but `genesis.*`, so this page stands in for all the others.
 //!
-//! The server reads every field, network number formats included; the
-//! page only checks that nothing is left empty and that the two passwords
-//! agree, and marks the field the server names when it refuses one.
+//! The page checks that nothing is left empty, that the network number is
+//! one and that the two passwords agree; the server reads the fields, and marks the field the server names when it refuses one.
 
-use crate::client::{Error, FaultKind};
+use crate::client::Error;
 use crate::fleet::Connection;
-use crate::model::{self, Genesis, NetworkNumber};
-use crate::ui::{frame, style, widgets};
+use crate::model::{self, Genesis};
+use crate::ui::{frame, network_number, style, widgets};
 use eframe::egui;
 use serde_json::json;
 
@@ -43,18 +42,6 @@ impl Field {
     }
 }
 
-/// The network number as the server reads what was typed so far.
-#[derive(Debug, Default)]
-enum Preview {
-    #[default]
-    Idle,
-    /// Asked about this text.
-    Asked { text: String, id: u64 },
-    Shown { text: String, read: Result<NetworkNumber, String> },
-    /// The server cannot read numbers ahead of `genesis.run`.
-    Unoffered,
-}
-
 /// Where the setup is.
 #[derive(Debug, Default)]
 enum Run {
@@ -75,7 +62,6 @@ pub struct State {
     pub password: String,
     pub again: String,
     pub file_service: String,
-    preview: Preview,
     run: Run,
 }
 
@@ -93,6 +79,9 @@ impl State {
         ];
         if let Some((_, id)) = empty.iter().find(|(v, _)| v.trim().is_empty()) {
             return Some(crate::i18n::text(id, None));
+        }
+        if let Err(why) = network_number::read(&self.network) {
+            return Some(why);
         }
         if self.password.is_empty() {
             return Some(t!("genesis-give-password"));
@@ -125,7 +114,6 @@ impl State {
 /// Show the setup; returns the server's answer once genesis is done.
 pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<Genesis> {
     let done = collect(conn, st);
-    preview(conn, st);
     frame::title(ui, &t!("genesis-title", server = &conn.label), |_| {});
     let marked = match &st.run {
         Run::Refused { field, .. } => *field,
@@ -138,16 +126,14 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             let bad = |f: Field| marked == Some(f);
             // Nothing is filled in for the person: the hint is an example only.
             section(ui, &t!("genesis-server-panel"), "genesis-server", |ui| {
-                field(ui, &t!("genesis-network"), &mut st.network, &t!("genesis-network-hint"), bad(Field::Network), false);
-                match &st.preview {
-                    Preview::Shown { read: Ok(n), .. } => drop(widgets::row(ui, "", |ui| widgets::quiet(ui, t!("genesis-network-read", number = &n.text)))),
-                    Preview::Shown { read: Err(why), .. } => widgets::row(ui, "", |ui| widgets::warning(ui, why)),
-                    Preview::Idle | Preview::Asked { .. } | Preview::Unoffered => {}
-                }
-                field(ui, &t!("genesis-server"), &mut st.server, "", bad(Field::Server), false);
-                field(ui, &t!("genesis-description"), &mut st.description, "", bad(Field::Description), false);
-                field(ui, &t!("genesis-domain"), &mut st.domain, "", bad(Field::Domain), false);
-                field(ui, &t!("genesis-organization"), &mut st.organization, "", bad(Field::Organization), false);
+                widgets::row(ui, &t!("genesis-network"), |ui| {
+                    let marked = marking(ui, bad(Field::Network));
+                    network_number::field(ui, &mut st.network, |t| marked(t).hint_text(t!("genesis-network-hint")).desired_width(WIDE));
+                });
+                field(ui, &t!("genesis-server"), &mut st.server, bad(Field::Server), false);
+                field(ui, &t!("genesis-description"), &mut st.description, bad(Field::Description), false);
+                field(ui, &t!("genesis-domain"), &mut st.domain, bad(Field::Domain), false);
+                field(ui, &t!("genesis-organization"), &mut st.organization, bad(Field::Organization), false);
                 let full = [st.server.trim(), st.domain.trim(), st.organization.trim()];
                 widgets::row(ui, &t!("genesis-full-name"), |ui| {
                     if full.iter().all(|p| !p.is_empty()) {
@@ -157,10 +143,10 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             });
             ui.add_space(10.);
             section(ui, &t!("genesis-admin-panel"), "genesis-admin", |ui| {
-                field(ui, &t!("genesis-admin"), &mut st.admin, "", bad(Field::Admin), false);
-                field(ui, &t!("genesis-password"), &mut st.password, "", bad(Field::Password), true);
-                field(ui, &t!("genesis-password-again"), &mut st.again, "", false, true);
-                field(ui, &t!("genesis-file-service"), &mut st.file_service, "", bad(Field::FileService), false);
+                field(ui, &t!("genesis-admin"), &mut st.admin, bad(Field::Admin), false);
+                field(ui, &t!("genesis-password"), &mut st.password, bad(Field::Password), true);
+                field(ui, &t!("genesis-password-again"), &mut st.again, false, true);
+                field(ui, &t!("genesis-file-service"), &mut st.file_service, bad(Field::FileService), false);
             });
         });
         if let Run::Refused { why, .. } = &st.run {
@@ -188,27 +174,26 @@ fn section(ui: &mut egui::Ui, title: &str, id: &str, content: impl FnOnce(&mut e
     frame::panel(ui, title, |_| {}, |ui| frame::padded(ui, |ui| widgets::form(ui, id, content)));
 }
 
-fn field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str, marked: bool, password: bool) {
+const WIDE: f32 = 380.;
+
+/// Colors a box the server refused.
+fn marking(ui: &egui::Ui, marked: bool) -> impl FnOnce(egui::TextEdit) -> egui::TextEdit {
+    let color = marked.then(|| style::error(ui.visuals()).gamma_multiply(0.25));
+    move |edit| match color {
+        Some(c) => edit.background_color(c),
+        None => edit,
+    }
+}
+
+fn field(ui: &mut egui::Ui, label: &str, value: &mut String, marked: bool, password: bool) {
     widgets::row(ui, label, |ui| {
-        let mut edit = widgets::text_edit(value).hint_text(hint).desired_width(380.).password(password);
-        if marked {
-            edit = edit.background_color(style::error(ui.visuals()).gamma_multiply(0.25));
-        }
-        ui.add(edit);
+        let marked = marking(ui, marked);
+        ui.add(marked(widgets::text_edit(value)).desired_width(WIDE).password(password));
     });
 }
 
 /// Take the answers that have come.
 fn collect(conn: &Connection, st: &mut State) -> Option<Genesis> {
-    if let Preview::Asked { text, id } = &st.preview {
-        if let Some(r) = conn.answer(*id) {
-            st.preview = match r {
-                Ok(v) => Preview::Shown { text: text.clone(), read: model::parse("genesis.parseNetwork", v) },
-                Err(Error::Fault(f)) if f.kind == FaultKind::NoMethod => Preview::Unoffered,
-                Err(e) => Preview::Shown { text: text.clone(), read: Err(e.to_string()) },
-            };
-        }
-    }
     let Run::Running(id) = st.run else { return None };
     let r = conn.answer(id)?;
     match r.map_err(|e| refusal(&e)).and_then(|v| model::parse::<Genesis>("genesis.run", v).map_err(|why| (None, why))) {
@@ -229,22 +214,6 @@ fn refusal(e: &Error) -> (Option<Field>, String) {
     match e {
         Error::Fault(f) => (f.field.as_deref().and_then(Field::from_server), f.message.clone()),
         Error::Unreachable(_) | Error::Unauthorized | Error::Protocol(_) => (None, e.to_string()),
-    }
-}
-
-/// Ask the server to read the network number whenever it changes.
-fn preview(conn: &mut Connection, st: &mut State) {
-    let text = st.network.trim().to_string();
-    let asked = match &st.preview {
-        Preview::Unoffered | Preview::Asked { .. } => return,
-        Preview::Idle => None,
-        Preview::Shown { text, .. } => Some(text.clone()),
-    };
-    if text.is_empty() {
-        st.preview = Preview::Idle;
-    } else if asked.as_deref() != Some(text.as_str()) {
-        let id = conn.ask("genesis.parseNetwork", json!({"text": text}));
-        st.preview = Preview::Asked { text, id };
     }
 }
 

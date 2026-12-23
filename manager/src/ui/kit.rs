@@ -492,7 +492,6 @@ pub fn bytes(n: f64) -> String {
     }
 }
 
-/// A count with thousands separated: "2,341".
 /// A network number as Xerox writes it: groups of three
 /// digits joined by dashes, at least two groups (1034 → "1-034",
 /// 66 → "0-066"), as the Executive shows them.
