@@ -6,7 +6,7 @@ use super::super::entries::{field, short, Browser, Scope, Takes, Wanted};
 use super::super::grid::{Col, Grid, ROW};
 use super::super::kit::{self, Fetch, Here};
 use super::super::{frame, style, widgets};
-use crate::model::{ChObject, Domain, Found, Property, Reach, Rights, Workstation};
+use crate::model::{ChObject, Domain, Found, Keeper, Property, Reach, Rights, Workstation};
 use crate::saved::{Search, Tab};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
@@ -207,6 +207,8 @@ enum Dialog {
     None,
     Add(Box<AddForm>),
     Password { password: String, again: String },
+    /// Join the other servers of the network, as an administrator there.
+    Network { name: String, password: String },
     Aliases { alias: String },
     /// Add these to a group.
     Join { names: Vec<String>, group: String },
@@ -299,6 +301,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             };
             st.dialog = Dialog::Add(Box::new(AddForm { domain, ..AddForm::default() }));
         }
+        if here.button(ui, "chs.join", &t!("chs-join-network-button")) {
+            st.dialog = Dialog::Network { name: String::new(), password: String::new() };
+        }
     });
     let domains = here.snap.domains.clone().unwrap_or_default();
     here.status.push(t!("chs-status", count = kit::count(domains.iter().map(|d| d.objects as f64).sum())));
@@ -341,17 +346,26 @@ fn tree(ui: &mut egui::Ui, here: &mut Here, st: &mut State, domains: &[Domain]) 
     let mut deleted = false;
     st.browser.tree(ui, domains, |ui, d| {
         if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
-            delete_domain(here, &format!("{}:{}", d.domain, d.organization));
+            delete_domain(here, d);
             deleted = true;
         }
     });
     st.reread |= deleted;
 }
 
-fn delete_domain(here: &mut Here, full: &str) {
+/// The servers that keep a domain, as one line.
+fn served_by(d: &Domain) -> String {
+    let one = |k: &Keeper| if k.up { short(&k.name).to_string() } else { t!("chs-server-down", server = short(&k.name)) };
+    t!("chs-served-by", servers = d.servers.iter().map(one).collect::<Vec<_>>().join(", "))
+}
+
+/// Take a domain off this server; its objects go only with the last copy.
+fn delete_domain(here: &mut Here, d: &Domain) {
+    let full = &format!("{}:{}", d.domain, d.organization);
+    let text = if d.servers.len() > 1 { t!("chs-delete-copy-text", domain = full) } else { t!("chs-delete-domain-text", domain = full) };
     here.confirm(
         &t!("chs-delete-domain-title"),
-        t!("chs-delete-domain-text", domain = full),
+        text,
         &t!("chs-delete-button"),
         true,
         t!("chs-deleted-domain", domain = full),
@@ -392,20 +406,22 @@ fn saved_searches(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 fn search_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let mut save = false;
     let mut delete = None;
+    let domains = here.snap.domains.clone().unwrap_or_default();
     st.browser.search_bar(ui, |ui, wanted| {
         let kept = !wanted.text.trim().is_empty() || wanted.tab != Tab::All || wanted.scope != Scope::Everywhere;
         save = ui.add_enabled(kept, egui::Button::new(t!("chs-save-search"))).clicked();
-        if let Scope::Domain(d, o) = &wanted.scope {
+        if let Some(d) = domains.iter().find(|d| wanted.scope == Scope::Domain(d.domain.clone(), d.organization.clone())) {
             if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
-                delete = Some(format!("{d}:{o}"));
+                delete = Some(d);
             }
+            widgets::quiet(ui, served_by(d));
         }
     });
     if save {
         st.dialog = Dialog::Save { name: String::new() };
     }
     if let Some(domain) = delete {
-        delete_domain(here, &domain);
+        delete_domain(here, domain);
         st.reread = true;
     }
 }
@@ -895,6 +911,21 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 &mut || vec![(t!("chs-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p}))],
             );
         }
+        Dialog::Network { name, password } => {
+            let send = json!({"name": name.trim(), "password": password});
+            simple(
+                here,
+                "network",
+                &t!("chs-join-network-title"),
+                &t!("chs-join-network-confirm"),
+                !name.trim().is_empty() && !password.is_empty(),
+                &mut |ui, _| {
+                    widgets::row(ui, &t!("chs-join-administrator-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
+                    widgets::row(ui, &t!("chs-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
+                },
+                &mut || vec![(t!("chs-joined-network"), "chs.join", send.clone())],
+            );
+        }
         Dialog::Aliases { alias } => {
             let volume = object.as_ref().and_then(|o| o.kind.as_deref()).is_some_and(|k| Tab::Volumes.kinds().contains(&k));
             let aliases = object.map(|o| o.aliases).unwrap_or_default();
@@ -1046,5 +1077,12 @@ mod tests {
         assert!(!e.complete(), "nothing says which machine");
         e.workarounds.clear();
         assert_eq!(e.machine(&was, "Dolphin"), Some(json!({"name": "Dolphin", "processor": null, "workarounds": []})));
+    }
+
+    #[test]
+    fn a_domain_shows_every_server_that_keeps_it_and_which_are_down() {
+        let keeper = |name: &str, up| Keeper { name: format!("{name}:CHServers:CHServers"), up };
+        let d = Domain { organization: "Xerox".into(), domain: "PARC".into(), objects: 3, servers: vec![keeper("One", true), keeper("Two", false)] };
+        assert_eq!(served_by(&d), "Served by One, Two (down)");
     }
 }

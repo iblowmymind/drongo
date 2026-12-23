@@ -68,6 +68,15 @@ pub struct Domain {
     pub domain: String,
     /// How many objects it holds, aliases not counted.
     pub objects: usize,
+    /// The servers whose Clearinghouses keep a copy of it.
+    pub servers: Vec<Keeper>,
+}
+
+/// A server that keeps a domain.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Keeper {
+    pub name: String,
+    pub up: bool,
 }
 
 /// How many objects of one kind a search found.
@@ -1299,7 +1308,7 @@ pub struct Pdf {
     pub pdf: String,
 }
 
-/// What `genesis.run` answers: the server's new name and network, and
+/// What `genesis.run` and `genesis.join` answer: the server's new name and network, and
 /// an admin token for the manager to keep in place of the setup token.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Genesis {

@@ -70,6 +70,25 @@ By default, NetHub will be used at `localhost:3333`, and a Services Executive ov
 
 ## Features 
 
+### Several servers
+
+Drongo servers on one NetHub work together as Xerox's did. Some layouts:
+
+- Two domains, each on its own server, in one organization or in two (`PARC:Xerox` and `KSP:Fuji Xerox`)
+- One domain with its services on several servers, for example one for the Clearinghouse, one for files and one for booting
+- One domain with its Clearinghouse on two servers, so that users can log on while one of them is down
+
+Users, groups and access lists are known on all of them, and mail goes from server to server.
+
+1. Set up the first server as above, and start its Clearinghouse Service. It hosts the NetHub, so everyone is off the network when it stops.
+2. Start Drongo on another prefix. In the Manager choose `Joining an existing network` (with `--executive`, answer `N` to the first question), and give the NetHub's address, a new server name and an administrator of the first server. A second Drongo on the same machine takes the next free ports, for example `localhost:3345` for the Manager; its log says which.
+3. Start the services you want on each. A server with a new domain runs its own Clearinghouse Service for it.
+4. To keep a second copy of a domain, use `Add Domain` with its name on another server that runs the Clearinghouse Service.
+
+A server that is already set up joins with `Join Network` in the Clearinghouse Service's commands or in the Manager. Server names must differ even between domains.
+
+The NetHub has no password. To let other computers in, set `NetHub Address` to `0.0.0.0:3333` on the first server, on a network you trust.
+
 ### Running as a service
 
 The Linux server archive has a sample systemd unit, `drongo.service`. It runs Drongo with the prefix in `/var/lib/drongo`:

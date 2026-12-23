@@ -14,9 +14,16 @@ use drongo_manager::alarms::{self, Rules};
 use drongo_manager::client::{Client, Endpoint, Error, FaultKind};
 use drongo_manager::fleet::{Allowed, Connection, Link};
 use drongo_manager::model::{self, RunState};
+use drongo_manager::ui::pages::genesis::{Place, State};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+
+/// Send the setup page's form.
+fn set_up(client: &mut Client, form: &State) -> Result<Value, Error> {
+    let (method, params) = form.request(form.place.unwrap());
+    client.call(method, params)
+}
 
 /// A fresh server on loopback ports of its own, and a token of `scope`.
 fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
@@ -386,7 +393,7 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     assert_eq!((&n["network"], &n["text"]), (&json!(134), &json!("0-134")), "dashes are dropped, as Services 11.2 does");
 
     // A refused field is named, so the form can mark it.
-    let mut form = drongo_manager::ui::pages::genesis::State::default();
+    let mut form = State::default();
     for (field, value) in [
         (&mut form.network, "0"),
         (&mut form.server, "Drongo"),
@@ -399,11 +406,12 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     ] {
         *field = value.into();
     }
-    let refused = client.call("genesis.run", form.params());
+    form.place = Some(Place::First);
+    let refused = set_up(&mut client, &form);
     assert!(matches!(&refused, Err(Error::Fault(f)) if f.field.as_deref() == Some("network")), "{refused:?}");
 
     form.network = "1-34".into();
-    let g = model::parse::<model::Genesis>("genesis.run", client.call("genesis.run", form.params()).unwrap()).unwrap();
+    let g = model::parse::<model::Genesis>("genesis.run", set_up(&mut client, &form).unwrap()).unwrap();
     assert_eq!((g.server.as_str(), g.network), ("Drongo:Engineering:Xerox", 134));
     assert!(!d.join("setup-token").exists(), "the setup token is gone once used");
     setup.close();

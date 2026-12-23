@@ -92,6 +92,16 @@ chs-add-object-button = Add Object…
 chs-delete-domain-button = Delete Domain…
 chs-delete-domain-title = Delete Domain
 chs-delete-domain-text = Delete the domain { $domain } and every object in it, users included? This cannot be undone.
+# When other servers keep a copy too.
+chs-delete-copy-text = Delete this server's copy of the domain { $domain }? The other servers that have it keep it.
+# $servers is the servers that keep the domain, with commas.
+chs-served-by = Served by { $servers }
+chs-server-down = { $server } (down)
+chs-join-network-button = Join Network…
+chs-join-network-title = Join Network
+chs-join-network-confirm = Join
+chs-join-administrator-label = Network Administrator
+chs-joined-network = Joined the network
 chs-delete-button = Delete
 # In the status bar: how many objects the server holds.
 chs-status = { $count } objects
