@@ -274,7 +274,7 @@ fn what_cannot_be_imaged_as_said_is_told_by_its_class() {
     let dashed = |dashes: &'static [i32]| class(&move |m| numbers(m.n(0).n(0).op(MOVETO).n(1).op(LINETOX), dashes).n(0).n(1).op(MASKDASHEDSTROKE));
     assert_eq!([dashed(&[1, 1]), dashed(&[0, 0]), dashed(&[1, -1])], [vec![], vec![Class::MasterError], vec![Class::MasterError]]);
     assert_eq!(class(&|m| m.id("Xerox").id("adaptive").n(2).op(MAKEVEC).op(FINDDECOMPRESSOR)), [Class::MasterError]);
-    assert_eq!(class(&|m| m.id("Xerox").id("no such").n(2).op(MAKEVEC).op(FINDCOLOR).op(POP)), [Class::MasterError], "not an identifier");
+    assert_eq!(class(&|m| m.id("Xerox").id("no such").n(2).op(MAKEVEC).op(FINDCOLOR).op(POP)), [Class::MasterWarning, Class::AppearanceError], "not spelled as an identifier");
     assert_eq!(class(&|m| m.id("Xerox").id("nosuch").n(2).op(MAKEVEC).op(FINDCOLOR).op(POP)), [Class::AppearanceError]);
 }
 
@@ -300,4 +300,52 @@ fn a_ccitt_4_picture_is_imaged() {
         let black = (0..d.height).flat_map(|y| (0..d.width).map(move |x| (x, y))).filter(|&(x, y)| d.get(x, y)).count();
         assert_eq!((black, ink(&copies[0][0])), (4 * 100 * 100, Some((300, 0))));
     }
+}
+
+#[test]
+fn a_shift_towards_the_binding_is_refused_with_a_warning() {
+    let back = |m: Master| m.r(-254, 100_000);
+    let (copies, printed, _) = print_with(at(asking(&[("xImageShift", &back)]), 3).op(END), &request(), &[]).unwrap();
+    assert_eq!((squares(&copies[0]), told(&printed).len()), (vec![3], 1), "{:?}", told(&printed));
+}
+
+#[test]
+fn an_outer_contents_medium_holds_over_an_inner_ones() {
+    let of = |m: Master, items: &[Item]| vector_of(m.op(CONTENTINSTRUCTIONS).op(LBRACE), items).op(RBRACE);
+    let media = |m: Master| {
+        let named = |m: Master, name: &'static str| vector_of(m, &[("mediumName", &move |m: Master| m.id("Xerox").id(name).n(2).op(MAKEVEC))]);
+        named(named(m, "usLetter"), "a4").n(2).op(MAKEVEC)
+    };
+    let first = |m: Master| m.n(0);
+    let second = |m: Master| m.n(1);
+    let m = of(asking(&[("media", &media)]), &[("pageMediaSelect", &second), ("pageOnSimplex", &second)]).op(BEGIN).op(LBRACE).op(RBRACE);
+    let m = at(of(m, &[("pageMediaSelect", &first), ("pageOnSimplex", &first)]), 1).op(END);
+    let m = at(of(m, &[("pageMediaSelect", &second)]), 2).op(END);
+    assert_eq!(copies(m, &request())[0].iter().map(|s| s.paper).collect::<Vec<_>>(), ["A4", "A4"]);
+}
+
+#[test]
+fn a_content_instruction_of_the_wrong_kind_is_its_default_not_the_outer_one() {
+    let of = |m: Master, items: &[Item]| vector_of(m.op(CONTENTINSTRUCTIONS).op(LBRACE), items).op(RBRACE);
+    let duplex = |m: Master| m.id("duplex");
+    let wrong = |m: Master| m.n(3);
+    let m = of(asking(&[]), &[("contentPlex", &duplex)]).op(BEGIN).op(LBRACE).op(RBRACE);
+    let m = at(at(of(m, &[("contentPlex", &wrong)]), 1), 2).op(END).op(END);
+    let (copies, printed, _) = print_with(m, &request(), &[]).unwrap();
+    assert_eq!((copies[0].iter().map(|s| s.plex).collect::<Vec<_>>(), told(&printed).len()), (vec![Plex::Simplex, Plex::Duplex], 1));
+}
+
+#[test]
+fn a_preamble_may_leave_a_frame_of_its_own_making() {
+    // A page that images the square its frame says.
+    let page = |m: Master| {
+        let m = m.op(LBRACE).r(254, 30_000).n(0).op(FGET).op(MUL);
+        m.r(254, 30_000).r(254, 30_000).r(254, 30_000).op(MASKRECTANGLE).op(RBRACE).op(END)
+    };
+    let preamble = |left: &dyn Fn(Master) -> Master| page(left(Master::new().op(BEGIN).op(LBRACE).n(2).n(0).op(FSET)).op(RBRACE));
+    let environment = |m: Master| numbers(m, &[]);
+    assert_eq!(squares(&copies(preamble(&environment), &request())[0]), [2], "an environment alone");
+    assert_eq!(squares(&copies(preamble(&|m| numbers(environment(m), &[5])), &request())[0]), [5]);
+    let (_, printed, _) = print_with(preamble(&|m| m.n(1).n(2).n(3)), &request(), &[]).unwrap();
+    assert_eq!(told(&printed), ["before page 1: master error: values are left on the stack"]);
 }

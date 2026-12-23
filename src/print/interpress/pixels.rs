@@ -87,8 +87,6 @@ enum Line {
 
 const START_OF_IMAGE: u8 = 0x70;
 const END_OF_IMAGE: u8 = 0x71;
-/// Lines coded from the line before them that may follow each other.
-const MAX_FROM_LAST: u32 = 15;
 
 struct Nibbles<'a> {
     words: &'a [u16],
@@ -122,7 +120,10 @@ fn line_coding(code: u8) -> Result<Option<Line>> {
 
 fn compressed(words: &[u16]) -> Result<Vec<u16>> {
     let (cell, length, data) = match words {
-        [0, cell, length, data @ ..] if *cell > 4 && *length > 0 && length % 8 == 0 => (usize::from(*cell), usize::from(*length), data),
+        // The first word says whether a line that stands by itself comes at
+        // least every sixteen.  A cell out of range is brought into it, as
+        // GVWin's interpreter does.
+        [_, cell, length, data @ ..] if *length > 0 && length % 8 == 0 => (usize::from(*cell).clamp(5, 8), usize::from(*length), data),
         _ => return wrong("a compressed pixel vector without its header"),
     };
     let mut code = Nibbles { words: data, at: 0 };
@@ -131,7 +132,6 @@ fn compressed(words: &[u16]) -> Result<Vec<u16>> {
     }
     let mut coding = line_coding(code.byte()?)?;
     let mut out: Vec<u16> = Vec::new();
-    let mut from_last = 0;
     while let Some(how) = coding {
         let start = out.len();
         if start + length > MAX_VECTOR {
@@ -146,10 +146,10 @@ fn compressed(words: &[u16]) -> Result<Vec<u16>> {
         } else {
             runs(&mut code, &mut out, start + length)?
         };
-        from_last = if how == Line::FromLast { from_last + 1 } else { 0 };
         match how {
             Line::Raw | Line::Encoded => {}
-            Line::FromLast if start < length || from_last > MAX_FROM_LAST => return wrong("a compressed line without the line it changes"),
+            // Before the first line is a blank one.
+            Line::FromLast if start == 0 => {}
             Line::FromLast => (start..start + length).for_each(|i| out[i] ^= out[i - length]),
             Line::Halftone => (start + cell..start + length).for_each(|i| out[i] ^= out[i - cell]),
         }
@@ -211,9 +211,16 @@ mod tests {
     }
 
     #[test]
+    fn a_compressed_image_may_begin_with_a_change_and_have_an_unusual_header() {
+        // Changed from a blank line, then seventeen times from the last.
+        let image = format!("0001 0004 0010 70 01 88 {} 71", "01 c0f".repeat(17));
+        let lines = samples(&image).unwrap();
+        assert_eq!((lines.len(), lines[0].as_str(), lines[1].as_str()), (18, "1000100000000000", "0111100000000000"));
+    }
+
+    #[test]
     fn a_damaged_compressed_image_is_refused() {
         for (image, why) in [
-            ("0000 0008 0010 70 01 71", "a compressed line without the line it changes"),
             ("0000 0008 0010 70 02 c5 1 71", "a compressed line longer than the image is wide"),
             ("0000 0008 0010 70 02", "a compressed pixel vector without its end"),
             ("0000 0008 0010 71", "a compressed pixel vector without its start"),

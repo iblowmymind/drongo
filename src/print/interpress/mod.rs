@@ -41,7 +41,7 @@ pub mod printer_font;
 pub mod raster;
 pub mod writer;
 
-use font::{Face, FontLibrary};
+use font::{Face, FontLibrary, Way};
 use color::{ColorOp, Constant};
 use pixels::Decompressor;
 use path::{End, Joint, Pen, Trajectory};
@@ -469,6 +469,9 @@ pub enum Ins {
     Bad(Error),
     /// A token the printer passes over, with a master warning.
     Skipped(String),
+    /// A value from a token that is not quite well formed, and what is
+    /// wrong with it.
+    Doubtful(Value, String),
 }
 
 pub type Body = Vec<Ins>;
@@ -526,6 +529,8 @@ pub mod op {
     pub const FINDOPERATOR: u16 = 116;
     pub const DOSAVESIMPLEBODY: u16 = 120;
     pub const MASKCHAR: u16 = 140;
+    /// In neither standard; SDS 14's decomposer has it.
+    pub const SHOWBACKWARD: u16 = 144;
     pub const SHOWANDFIXEDXREL: u16 = 145;
     pub const SHOWANDXREL: u16 = 146;
     pub const FINDFONT: u16 = 147;
@@ -533,6 +538,8 @@ pub mod op {
     pub const FINDDECOMPRESSOR: u16 = 149;
     pub const MAKEFONT: u16 = 150;
     pub const SETFONT: u16 = 151;
+    /// In neither standard; SDS 14's decomposer has it.
+    pub const ALTERNATEMETRICS: u16 = 152;
     pub const SETCORRECTMEASURE: u16 = 154;
     pub const SETCORRECTTOLERANCE: u16 = 155;
     pub const CORRECTMASK: u16 = 156;
@@ -590,6 +597,8 @@ pub mod op {
     pub const CURVETO: u16 = 402;
     pub const ARCTO: u16 = 403;
     pub const CONICTO: u16 = 404;
+    /// In neither standard; SDS 14's decomposer has it.
+    pub const MASKFILLPARITY: u16 = 408;
     pub const MASKFILL: u16 = 409;
     pub const MASKRECTANGLE: u16 = 410;
     pub const MASKTRAPEZOIDX: u16 = 411;
@@ -663,6 +672,8 @@ pub fn header(b: &[u8]) -> Option<(String, usize)> {
 fn tokens(b: &[u8]) -> Result<Vec<Tok>> {
     let (_, mut i) = header(b).ok_or(Error::NotInterpress)?;
     let mut out: Vec<Tok> = Vec::new();
+    // A comment is continued like any sequence, and stays a comment.
+    let mut in_comment = false;
     let short = || Error::Malformed("token runs past the end".into());
     while i < b.len() {
         let t = b[i];
@@ -690,13 +701,17 @@ fn tokens(b: &[u8]) -> Result<Vec<Tok>> {
                 };
                 let data = b.get(at..at + len).ok_or_else(short)?;
                 i = at + len;
+                if kind == seq::CONTINUED && in_comment {
+                    continue;
+                }
+                in_comment = kind == seq::COMMENT;
                 if kind == seq::CONTINUED {
                     match out.last_mut() {
                         Some(Tok::Seq(_, d)) if d.len() + data.len() <= MAX_VECTOR * 2 => d.extend_from_slice(data),
                         Some(Tok::Seq(..)) => return Err(Error::Limit("sequence")),
                         _ => out.push(Tok::Seq(kind, Vec::new())),
                     }
-                } else if kind != seq::COMMENT {
+                } else if !in_comment {
                     out.push(Tok::Seq(kind, data.to_vec()));
                 }
             }
@@ -778,14 +793,18 @@ fn literal(kind: u8, d: &[u8]) -> Result<Ins> {
         },
         seq::INTEGER => Ins::Lit(Value::Num(int_be(d))),
         seq::RATIONAL => {
-            let (n, q) = d.split_at(d.len() / 2);
-            match int_be(q) {
-                0.0 => bad("a rational with a zero denominator"),
-                q => Ins::Lit(Value::Num(int_be(n) / q)),
+            let half = d.len() / 2;
+            let value = Value::Num(int_be(&d[..half]) / int_be(&d[half..2 * half]));
+            match value {
+                Value::Num(n) if !n.is_finite() => bad("a rational with a zero denominator"),
+                value if d.len().is_multiple_of(2) => Ins::Lit(value),
+                value => Ins::Doubtful(value, "a rational of an odd length".into()),
             }
         }
-        seq::IDENTIFIER if !is_identifier(d) => bad("an identifier that is not spelled as one"),
-        seq::IDENTIFIER => Ins::Lit(Value::Id(String::from_utf8_lossy(d).to_ascii_lowercase().into())),
+        seq::IDENTIFIER => {
+            let id = Value::Id(String::from_utf8_lossy(d).to_ascii_lowercase().into());
+            if is_identifier(d) { Ins::Lit(id) } else { Ins::Doubtful(id, "an identifier that is not spelled as one".into()) }
+        }
         seq::LARGE_VECTOR => match d.split_first() {
             Some((&w, d)) if w > 0 && d.len().is_multiple_of(usize::from(w)) => {
                 if d.len() / usize::from(w) > MAX_VECTOR {
@@ -1219,6 +1238,25 @@ impl<'a> Interp<'a> {
         r
     }
 
+    /// Execute a preamble's body with DOSAVEALL, leaving its frame in
+    /// `frame`.  It may leave a frame of its own making instead and, under
+    /// it, an environment, which nothing uses: SDS 14's CallPreamble.
+    fn preamble(&mut self, b: &Body, frame: &mut Vec<Value>) -> Result<()> {
+        self.saved(Save::All, |me| me.run(b, frame))?;
+        let left = self.stack.iter().rev().take_while(|i| matches!(i, Item::V(_))).count();
+        if left == 2 {
+            let made = self.vec()?;
+            if made.lower != 0 {
+                return master(Code::Value, "a preamble's frame that does not start at 0");
+            }
+            frame.clone_from(&made.items);
+        }
+        if matches!(left, 1 | 2) {
+            self.vec()?;
+        }
+        Ok(())
+    }
+
     /// The call whose body is being executed.
     fn call_now(&self) -> Call {
         self.calls.last().copied().unwrap_or(Call::PRINTER)
@@ -1239,6 +1277,10 @@ impl<'a> Interp<'a> {
             Ins::Skipped(why) => {
                 self.report(Class::MasterWarning, Code::Parse, why.clone());
                 Ok(())
+            }
+            Ins::Doubtful(v, why) => {
+                self.report(Class::MasterWarning, Code::Value, why.clone());
+                self.push(v.clone())
             }
         }
     }
@@ -1764,10 +1806,11 @@ impl<'a> Interp<'a> {
                 let y_pixels = self.card()?;
                 let x_pixels = self.card()?;
                 let need = x_pixels.checked_mul(y_pixels).and_then(|n| n.checked_mul(per_pixel)).filter(|&n| n <= MAX_VECTOR).ok_or(Error::Limit("pixel array"))?;
-                if samples.items.len() < need {
-                    return master(Code::Value, "a pixel array with too few samples");
+                if samples.items.len() != need {
+                    self.report(Class::MasterWarning, Code::Value, format!("a pixel array of {need} samples is given {}", samples.items.len()));
                 }
-                let s: Vec<u16> = samples.items.iter().take(need).map(|v| if let Value::Num(n) = v { n.clamp(0.0, 65535.0) as u16 } else { 0 }).collect();
+                let mut s: Vec<u16> = samples.items.iter().take(need).map(|v| if let Value::Num(n) = v { n.clamp(0.0, 65535.0) as u16 } else { 0 }).collect();
+                s.resize(need, 0);
                 self.push(Value::Pixels(Rc::new(PixelArray { x_pixels, y_pixels, per_pixel, max, interleaved, m, samples: Rc::new(s) })))?;
             }
             EXTRACTPIXELARRAY => {
@@ -1900,9 +1943,9 @@ impl<'a> Interp<'a> {
                 self.push(Value::Outline(Rc::new(Outline { trajs, even_odd: o == MAKEOUTLINEODD })))?;
             }
             // Masks.
-            MASKFILL => {
+            MASKFILL | MASKFILLPARITY => {
                 let ol = self.outline()?;
-                self.paint(&self.on_page(&ol), ol.even_odd);
+                self.paint(&self.on_page(&ol), ol.even_odd || o == MASKFILLPARITY);
             }
             MASKRECTANGLE => {
                 let h = self.num()?;
@@ -1913,8 +1956,8 @@ impl<'a> Interp<'a> {
             }
             MASKTRAPEZOIDX => {
                 let x4 = self.num()?;
-                let x3 = self.num()?;
                 let y3 = self.num()?;
+                let x3 = self.num()?;
                 let x2 = self.num()?;
                 let y1 = self.num()?;
                 let x1 = self.num()?;
@@ -1927,7 +1970,7 @@ impl<'a> Interp<'a> {
                 let y2 = self.num()?;
                 let y1 = self.num()?;
                 let x1 = self.num()?;
-                self.paint_master(&[(x1, y1), (x1, y2), (x3, y4), (x3, y3)]);
+                self.paint_master(&[(x1, y1), (x1, y2), (x3, y3), (x3, y4)]);
             }
             STARTUNDERLINE => {
                 let (x, _) = self.cp()?;
@@ -2005,6 +2048,14 @@ impl<'a> Interp<'a> {
                 let f = font_of(&self.pop()?)?;
                 self.push(Value::Font(Rc::new(Font { face: f.face.clone(), m: f.m.then(&m) })))?;
             }
+            ALTERNATEMETRICS => {
+                let name = self.pop()?;
+                let f = font_of(&self.pop()?)?;
+                let Some(face) = f.face.with_metrics(&name) else {
+                    return master(Code::Font, "the font has no alternate metrics of that name");
+                };
+                self.push(Value::Font(Rc::new(Font { face: Rc::new(face), m: f.m })))?;
+            }
             SETFONT => {
                 let n = self.card()?;
                 match frame.get(n).map(font_of) {
@@ -2012,17 +2063,18 @@ impl<'a> Interp<'a> {
                     _ => return master(Code::Font, format!("SETFONT {n}: no font there")),
                 }
             }
-            SHOW => {
+            SHOW | SHOWBACKWARD => {
+                let way = if o == SHOW { Way::Forward } else { Way::Backward };
                 let v = self.vec()?;
                 for c in v.items.clone() {
-                    self.show_char(&c)?;
+                    self.show_char(&c, way)?;
                 }
             }
             SHOWANDXREL => {
                 let v = self.vec()?;
                 for (i, c) in v.items.clone().iter().enumerate() {
                     if i % 2 == 0 {
-                        self.show_char(c)?;
+                        self.show_char(c, Way::Forward)?;
                     } else if let Value::Num(n) = c {
                         self.rel(n.rem_euclid(256.0) - 128.0, 0.0);
                     }
@@ -2033,7 +2085,7 @@ impl<'a> Interp<'a> {
                 let v = self.vec()?;
                 let n = v.items.len();
                 for (i, c) in v.items.clone().iter().enumerate() {
-                    self.show_char(c)?;
+                    self.show_char(c, Way::Forward)?;
                     if i + 1 < n {
                         self.rel(x, 0.0);
                     }
@@ -2141,6 +2193,12 @@ impl<'a> Interp<'a> {
         let (dx, dy) = self.st.t.vector(x, y);
         self.st.cpx += dx;
         self.st.cpy += dy;
+    }
+
+    /// The transformation with the current position as its origin, on a
+    /// whole dot.
+    fn position(&self) -> Tf {
+        Tf { c: self.st.cpx.round(), f: self.st.cpy.round(), ..self.st.t }
     }
 
     fn cp(&self) -> Result<(f64, f64)> {
@@ -2300,10 +2358,10 @@ impl<'a> Interp<'a> {
     }
 
     /// One character of the current font at the current position.
-    fn show_char(&mut self, code: &Value) -> Result<()> {
+    fn show_char(&mut self, code: &Value, way: Way) -> Result<()> {
         let Some(f) = self.st.font.clone() else { return master(Code::Font, "SHOW without a font") };
         let face = f.face.clone();
-        self.saved(Save::NonPersistent, |me| face.show(me, &f, code))
+        self.saved(Save::NonPersistent, |me| face.show(me, &f, code, way))
     }
 }
 
@@ -2317,7 +2375,7 @@ fn imaging(o: u16) -> bool {
 /// Whether it leaves an image: one with MASK in its name, or made of one.
 fn masking(o: u16) -> bool {
     use op::*;
-    matches!(o, SHOW | MASKSTROKE | MASKCHAR..=SHOWANDXREL | MASKFILL..=MASKTRAPEZOIDY | MASKUNDERLINE | MASKSTROKECLOSED..=MASKDASHEDSTROKE | MASKPIXEL)
+    matches!(o, SHOW | MASKSTROKE | MASKCHAR..=SHOWANDXREL | MASKFILLPARITY..=MASKTRAPEZOIDY | MASKUNDERLINE | MASKSTROKECLOSED..=MASKDASHEDSTROKE | MASKPIXEL)
 }
 
 /// A font, or Interpress 2.1's: a vector of character operators.

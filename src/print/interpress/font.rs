@@ -8,7 +8,7 @@
 
 use super::accents;
 use super::printer_font::PrinterFont;
-use super::{font_vector, master, prop, seq, tokens, Class, Code, Interp, Result, Save, Tf, Tok, Value, Vector};
+use super::{font_vector, master, prop, seq, tokens, Class, Code, Interp, Operator, PixelArray, Result, Save, Tf, Tok, Value, Vector};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -33,7 +33,7 @@ pub enum Face {
     Empty,
     /// Character operators and metrics from a font description, and how
     /// the codes a master shows become the font's codes.
-    Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, t: Tf, substitute: Option<i64>, map: CodeMap },
+    Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, alternates: Option<Rc<Vector>>, t: Tf, substitute: i64, map: CodeMap },
     /// Character operators that move the position themselves, a font as
     /// Interpress 2.1 has it (XSIS 048404 §4.9.1).
     Operators(Rc<Vector>),
@@ -43,6 +43,30 @@ pub enum Face {
     /// the codes a master shows become the font's codes.
     Printer { font: Rc<PrinterFont>, map: CodeMap },
 }
+
+/// Which way a string is shown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Way {
+    Forward,
+    /// Each character before the position, which then moves back over it
+    /// (SHOWBACKWARD).
+    Backward,
+}
+
+/// What a character leaves on the page, in its font's coordinates.
+enum Mark {
+    None,
+    /// A font description's operator, its reference point.
+    Operator(Rc<Operator>, (f64, f64)),
+    Dots(PixelArray),
+    Strokes(Builtin, &'static Glyph),
+    /// For a character the font has not got: a box, `x` from the left.
+    Box { x: f64 },
+}
+
+/// The character the Xerox printer fonts have for one that is missing,
+/// 360B/312B.
+const PRINTER_SUBSTITUTE: u16 = 0xF0CA;
 
 impl Face {
     /// A face from a font description (a property vector).
@@ -54,7 +78,11 @@ impl Face {
             _ => return Face::Empty,
         };
         let metrics = match get("charactermetrics") {
-            Some(Value::Vec(v)) => Some(Rc::new(Codes::new(v, |x| matches!(x, Value::Vec(_))))),
+            Some(Value::Vec(v)) => Some(Rc::new(Codes::metrics(v))),
+            _ => None,
+        };
+        let alternates = match get("alternatecharmetrics") {
+            Some(Value::Vec(v)) => Some(v),
             _ => None,
         };
         let t = match get("transformation") {
@@ -63,10 +91,18 @@ impl Face {
         };
         // The character shown for one the font has not got.
         let substitute = match get("substituteindex") {
-            Some(Value::Num(n)) => Some(n as i64),
-            _ => None,
+            Some(Value::Num(n)) => n as i64,
+            _ => 0,
         };
-        Face::Masks { masks, metrics, t, substitute, map: CodeMap::Same }
+        Face::Masks { masks, metrics, alternates, t, substitute, map: CodeMap::Same }
+    }
+
+    /// The same characters with the alternate metrics `name`, if the font
+    /// has them.
+    pub(super) fn with_metrics(&self, name: &Value) -> Option<Face> {
+        let Face::Masks { masks, alternates: Some(alternates), t, substitute, map, .. } = self else { return None };
+        let Some(Value::Vec(metrics)) = prop(alternates, name) else { return None };
+        Some(Face::Masks { masks: masks.clone(), metrics: Some(Rc::new(Codes::metrics(metrics))), alternates: None, t: *t, substitute: *substitute, map: *map })
     }
 
     /// The face of an installed font's file; None if it is of a kind Drongo
@@ -85,7 +121,7 @@ impl Face {
     /// The same characters, shown through `map`.
     fn mapped(&self, map: CodeMap) -> Face {
         match self {
-            Face::Masks { masks, metrics, t, substitute, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), t: *t, substitute: *substitute, map },
+            Face::Masks { masks, metrics, alternates, t, substitute, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), alternates: alternates.clone(), t: *t, substitute: *substitute, map },
             Face::Empty => Face::Empty,
             Face::Operators(v) => Face::Operators(v.clone()),
             Face::Stroke(b) => Face::Stroke(*b),
@@ -96,58 +132,79 @@ impl Face {
     /// Show the character `code` with `f` at the current position, then
     /// move the position by its escapement, amplified and corrected as its
     /// metrics say (*DOCHAR, §4.9.3).
-    pub(super) fn show(&self, me: &mut Interp, f: &super::Font, code: &Value) -> Result<()> {
+    pub(super) fn show(&self, me: &mut Interp, f: &super::Font, code: &Value, way: Way) -> Result<()> {
         let Value::Num(c) = code else { return master(Code::Parse, "SHOW of a character code that is not a number") };
         let c = *c as i64;
-        let at = Tf { c: me.st.cpx.round(), f: me.st.cpy.round(), ..me.st.t };
-        let (to_master, metrics) = match self {
+        let (to_master, mark, metrics) = match self {
             Face::Empty => return Ok(()),
+            // Its characters say themselves where they go.
             Face::Operators(v) => {
-                let Some(Value::Op(op)) = usize::try_from(c - v.lower).ok().and_then(|i| v.items.get(i)) else { return missing(me) };
-                me.st.t = f.m.then(&at);
+                let Some(Value::Op(op)) = usize::try_from(c - v.lower).ok().and_then(|i| v.items.get(i)) else {
+                    me.report(Class::AppearanceWarning, Code::Font, "characters that a font has not got are left out".into());
+                    return Ok(());
+                };
+                me.st.t = f.m.then(&me.position());
                 return me.call(op, Save::None);
             }
-            Face::Masks { masks, metrics, t, substitute, map } => {
+            Face::Masks { masks, metrics, t, substitute, map, .. } => {
+                let has = |c: i64| match metrics {
+                    Some(m) => matches!(m.get(c), Some(Value::Vec(_))),
+                    None => matches!(masks.get(c), Some(Value::Op(_))),
+                };
                 let c = map.code(c);
-                let unknown = metrics.as_ref().is_some_and(|m| m.get(c).is_none());
-                let c = substitute.filter(|_| unknown).unwrap_or(c);
-                if masks.get(c).is_none() && metrics.as_ref().is_none_or(|m| m.get(c).is_none()) {
-                    return missing(me);
-                }
+                let found = [c, *substitute].into_iter().find(|c| has(*c));
                 let to_master = t.then(&f.m);
-                if let Some(Value::Op(op)) = masks.get(c).cloned() {
-                    me.st.t = to_master.then(&at);
-                    me.call(&op, Save::None)?;
+                match found {
+                    Some(c) => {
+                        let (metrics, reference) = Metrics::of(metrics.as_deref(), c);
+                        let mark = if let Some(Value::Op(op)) = masks.get(c) { Mark::Operator(op.clone(), reference) } else { Mark::None };
+                        (to_master, mark, metrics)
+                    }
+                    None => (to_master, missing(me, 0.1), Metrics::missing(Correction::None)),
                 }
-                (to_master, Metrics::of(metrics.as_deref(), c))
             }
             Face::Printer { font, map } => {
-                let to_device = f.m.then(&at);
+                let to_device = f.m.then(&me.st.t);
                 let em = (to_device.a * to_device.e - to_device.b * to_device.d).abs().sqrt();
-                let glyph = u16::try_from(map.code(c)).ok().and_then(|c| font.glyph(c, em));
-                let Some((g, font_em)) = glyph else { return missing(me) };
-                if let Some(pa) = g.pixel_array(font_em) {
-                    me.st.t = to_device;
-                    me.mask_pixel(&pa);
+                let own = u16::try_from(map.code(c)).ok().and_then(|c| font.glyph(c, em));
+                match own.or_else(|| font.glyph(PRINTER_SUBSTITUTE, em)) {
+                    Some((g, em)) => (f.m, g.pixel_array(em).map_or(Mark::None, Mark::Dots), Metrics::plain(c, (g.escapement.0 / em, -g.escapement.1 / em))),
+                    None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
                 }
-                (f.m, Metrics::plain(c, (g.escapement.0 / font_em, -g.escapement.1 / font_em)))
             }
             Face::Stroke(b) => {
                 let letter = u16::try_from(c).ok().and_then(accents::letter);
-                let Some(g) = letter.or(u8::try_from(c).ok()).and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) else {
-                    return missing(me);
-                };
-                me.st.t = f.m.then(&at);
+                match letter.or(u8::try_from(c).ok()).and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) {
+                    Some(g) => (f.m, Mark::Strokes(*b, g), Metrics::plain(c, (g.advance, 0.0))),
+                    None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
+                }
+            }
+        };
+        let to_device = to_master.then(&me.st.t);
+        let back = match way {
+            Way::Forward => (0.0, 0.0),
+            Way::Backward => to_device.vector(-metrics.escapement.0, -metrics.escapement.1),
+        };
+        let here = me.position();
+        me.st.t = to_master.then(&Tf { c: (here.c + back.0).round(), f: (here.f + back.1).round(), ..here });
+        match mark {
+            Mark::None => {}
+            Mark::Operator(op, (x, y)) => {
+                me.st.t = Tf::translate(-x, -y).then(&me.st.t);
+                me.call(&op, Save::None)?;
+            }
+            Mark::Dots(pa) => me.mask_pixel(&pa),
+            Mark::Strokes(b, g) => {
                 me.st.stroke_width = b.weight();
                 me.st.stroke_end = 2.0;
                 for s in &g.strokes {
                     me.stroke(s, false);
                 }
-                (f.m, Metrics::plain(c, (g.advance, 0.0)))
             }
-        };
-        me.st.t = to_master.then(&at);
-        let k = if metrics.amplified { me.st.amplify_space } else { 1.0 };
+            Mark::Box { x } => me.rectangle((x, 0.0), 0.4, 0.6),
+        }
+        me.st.t = to_device;
+        let k = if metrics.amplified { me.st.amplify_space } else { 1.0 } * if way == Way::Backward { -1.0 } else { 1.0 };
         let (x, y) = (metrics.escapement.0 * k, metrics.escapement.1 * k);
         // Positions are persistent: they outlive the save around SHOW.
         me.rel(x, y);
@@ -160,10 +217,11 @@ impl Face {
     }
 }
 
-/// A character its font has not got leaves nothing, and no space.
-fn missing(me: &mut Interp) -> Result<()> {
-    me.report(Class::AppearanceWarning, Code::Font, "characters that a font has not got are left out".into());
-    Ok(())
+/// A character neither its font nor the font's substitute has: a box, as
+/// SDS 14 prints it.
+fn missing(me: &mut Interp, x: f64) -> Mark {
+    me.report(Class::AppearanceWarning, Code::Font, "characters that a font has not got are printed as boxes".into());
+    Mark::Box { x }
 }
 
 /// A font description's characters by code: a vector indexed by code
@@ -187,6 +245,11 @@ impl Codes {
             return Codes::Indexed(v);
         }
         Codes::Pairs(v.items.chunks(2).filter_map(|p| if let Value::Num(c) = p[0] { Some((c as i64, p[1].clone())) } else { None }).collect())
+    }
+
+    /// A font description's characterMetrics.
+    fn metrics(v: Rc<Vector>) -> Codes {
+        Codes::new(v, |x| matches!(x, Value::Vec(_)))
     }
 
     /// The codes it holds anything for, lowest first.
@@ -228,8 +291,8 @@ struct Metrics {
 
 impl Metrics {
     /// From a font description's characterMetrics, each property by its
-    /// default if it is not there.
-    fn of(metrics: Option<&Codes>, c: i64) -> Metrics {
+    /// default if it is not there, and the point its mask is placed by.
+    fn of(metrics: Option<&Codes>, c: i64) -> (Metrics, (f64, f64)) {
         let m = metrics.and_then(|m| m.get(c));
         let get = |n: &str| match m {
             Some(Value::Vec(m)) => match prop(m, &Value::Id(n.into())) {
@@ -241,7 +304,7 @@ impl Metrics {
         let num = |n: &str| get(n).unwrap_or(0.0);
         // Interpress 2.1 has other names and other numbers for the same.
         let old = get("widthx").or(get("widthy")).is_some();
-        Metrics {
+        let metrics = Metrics {
             escapement: if old { (num("widthx"), num("widthy")) } else { (num("escapementx"), num("escapementy")) },
             amplified: num("amplified") != 0.0,
             correction: match (old, num("correction") as i64) {
@@ -249,7 +312,13 @@ impl Metrics {
                 (_, 1) => Correction::Space,
                 _ => Correction::None,
             },
-        }
+        };
+        (metrics, (num("referencex"), num("referencey")))
+    }
+
+    /// For a character the font has not got: half an em.
+    fn missing(correction: Correction) -> Metrics {
+        Metrics { escapement: (0.5, 0.0), amplified: false, correction }
     }
 
     /// For a face with widths alone: the space is its one amplifying

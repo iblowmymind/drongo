@@ -609,3 +609,124 @@ fn rolling_none_does_nothing_and_rolling_past_the_depth_is_an_error() {
     let two = with_files(&one_page(|m| m.n(7).n(1).n(2).op(op::ROLL).op(op::POP)), &[]).unwrap().warnings;
     assert_eq!(two, ["page 1: master error: ROLL past its depth"]);
 }
+
+/// What `body` prints and what is said of it, its coordinates in dots from
+/// the bottom left.
+fn said(body: impl FnOnce(Master) -> Master) -> (Raster, Vec<String>) {
+    let mut r = render(&page(body), &FontLibrary::default(), Medium::LETTER).unwrap();
+    (r.pages.remove(0), r.warnings)
+}
+
+/// The dots in the box from (`x`, `y`), `w` by `h`, from the bottom left.
+fn ink(r: &Raster, x: usize, y: usize, w: usize, h: usize) -> usize {
+    black(r, x, r.height - y - h, x + w, r.height - y)
+}
+
+#[test]
+fn a_trapezoid_takes_its_corners_in_the_standards_order_and_is_not_twisted() {
+    // 100 wide at the bottom, 300 at the top, 200 high; then on its side.
+    let (upright, _) = said(|m| [200, 100, 300, 400, 300, 100].iter().fold(m, |m, &v| m.n(v)).op(op::MASKTRAPEZOIDX));
+    let (sideways, _) = said(|m| [100, 200, 300, 300, 400, 100].iter().fold(m, |m, &v| m.n(v)).op(op::MASKTRAPEZOIDY));
+    for (r, what) in [(upright, "X"), (sideways, "Y")] {
+        let all = ink(&r, 0, 0, 600, 600);
+        assert!(all.abs_diff(40_000) < 500, "MASKTRAPEZOID{what}: {all} dots");
+        assert_eq!(ink(&r, 210, 210, 80, 80), 6400, "MASKTRAPEZOID{what} is whole in its middle");
+    }
+}
+
+#[test]
+fn a_token_not_quite_well_formed_is_taken_with_a_warning() {
+    let (r, said_so) = said(|m| rectangle(m.id("no such").op(op::POP), 100, 100, 50, 50));
+    assert_eq!((ink(&r, 100, 100, 50, 50), said_so.as_slice()), (2500, &["page 1: an identifier that is not spelled as one".to_string()][..]));
+    // 100/2 and a byte over.
+    let (r, said_so) = said(|m| m.n(100).n(100).seq(seq::RATIONAL, &[100, 2, 9]).n(50).op(op::MASKRECTANGLE));
+    assert_eq!((ink(&r, 0, 0, 600, 600), said_so.as_slice()), (2500, &["page 1: a rational of an odd length".to_string()][..]));
+}
+
+#[test]
+fn a_comments_continuation_is_part_of_the_comment() {
+    let master = page(|m| rectangle(m.id("name").seq(seq::COMMENT, b"a note").seq(seq::CONTINUED, b" going on").id("name").op(op::EQ).n(100).op(op::MUL).n(0).op(op::EXCH).n(50).n(50).op(op::MASKRECTANGLE), 0, 0, 1, 1));
+    let r = render(&master, &FontLibrary::default(), Medium::LETTER).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    // At (0, 100): the two names are the same.
+    assert_eq!(ink(&r.pages[0], 0, 100, 50, 50), 2500);
+}
+
+#[test]
+fn a_pixel_array_short_of_samples_is_imaged_without_them() {
+    use op::*;
+    let (r, said_so) = said(|m| {
+        let m = m.n(100).op(SCALE).op(CONCATT);
+        // Two by two, three samples of ones.
+        m.n(2).n(2).n(1).n(1).n(1).n(1).op(SCALE).n(1).n(1).n(1).n(3).op(MAKEVEC).op(MAKEPIXELARRAY).op(MASKPIXEL)
+    });
+    assert_eq!((ink(&r, 0, 0, 200, 200), said_so.as_slice()), (30_000, &["page 1: a pixel array of 4 samples is given 3".to_string()][..]));
+}
+
+#[test]
+fn an_outline_can_be_filled_by_parity_whatever_it_says_itself() {
+    use op::*;
+    let ring = |fill| {
+        said(|m| {
+            let square = |m: Master, at: i32, to: i32| m.n(at).n(at).op(MOVETO).n(to).op(LINETOX).n(to).op(LINETOY).n(at).op(LINETOX);
+            square(square(m, 100, 400), 200, 300).n(2).op(MAKEOUTLINE).op(fill)
+        })
+    };
+    let (whole, _) = ring(MASKFILL);
+    let (parity, warnings) = ring(MASKFILLPARITY);
+    assert_eq!((ink(&whole, 0, 0, 600, 600), ink(&parity, 0, 0, 600, 600), warnings.len()), (90_000, 80_000, 0));
+}
+
+/// Leaves a font of one character, "A", a one-em square `metrics` say more
+/// of, scaled to 100 dots.
+fn block_font(m: Master, metrics: &[(&str, i32)], more: impl FnOnce(Master) -> Master) -> Master {
+    use op::*;
+    let m = m.id("characterMasks").n(65).op(MAKESIMPLECO).op(LBRACE).n(0).n(0).n(1).n(1).op(MASKRECTANGLE).op(RBRACE).n(2).op(MAKEVEC);
+    let m = widths(m.id("characterMetrics"), metrics);
+    let m = more(m).op(COUNT).op(MAKEVEC);
+    m.op(MAKEFONT)
+}
+
+fn widths(m: Master, metrics: &[(&str, i32)]) -> Master {
+    let each = metrics.iter().fold(m.n(65), |m, (name, v)| m.id(name).n(*v));
+    each.n(metrics.len() as i32 * 2).op(op::MAKEVEC).n(2).op(op::MAKEVEC)
+}
+
+/// Sets the font on the stack, at 100 dots to the em.
+fn set_font(m: Master) -> Master {
+    use op::*;
+    m.n(100).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT)
+}
+
+#[test]
+fn a_string_shown_backward_goes_left_from_where_it_starts() {
+    let (r, warnings) = said(|m| set_font(block_font(m, &[("escapementX", 2)], |m| m)).n(900).n(100).op(op::SETXY).string("AA").op(op::SHOWBACKWARD));
+    assert_eq!(warnings, [""; 0]);
+    assert_eq!((ink(&r, 700, 100, 100, 100), ink(&r, 500, 100, 100, 100), ink(&r, 0, 0, 1200, 600)), (10_000, 10_000, 20_000));
+}
+
+#[test]
+fn a_characters_reference_point_is_put_at_the_position() {
+    let (r, _) = said(|m| set_font(block_font(m, &[("escapementX", 2), ("referenceX", 1), ("referenceY", -1)], |m| m)).n(500).n(100).op(op::SETXY).string("AA").op(op::SHOW));
+    assert_eq!((ink(&r, 400, 200, 100, 100), ink(&r, 600, 200, 100, 100), ink(&r, 0, 0, 1200, 600)), (10_000, 10_000, 20_000));
+}
+
+#[test]
+fn a_font_is_shown_with_the_alternate_metrics_a_master_picks() {
+    let shown = |name: &'static str| {
+        said(move |m| {
+            let m = block_font(m, &[("escapementX", 1)], |m| widths(m.id("alternateCharMetrics").id("wide"), &[("escapementX", 4)]).n(2).op(op::MAKEVEC));
+            set_font(m.id(name).op(op::ALTERNATEMETRICS)).n(100).n(100).op(op::SETXY).string("AA").op(op::SHOW)
+        })
+    };
+    let (r, warnings) = shown("wide");
+    assert_eq!((ink(&r, 100, 100, 100, 100), ink(&r, 500, 100, 100, 100), warnings.len()), (10_000, 10_000, 0));
+    assert_eq!(shown("narrow").1, ["page 1: master error: the font has no alternate metrics of that name"]);
+}
+
+#[test]
+fn a_character_the_font_has_not_got_is_a_box_half_an_em_wide() {
+    let (r, warnings) = said(|m| set_font(block_font(m, &[("escapementX", 1)], |m| m)).n(100).n(100).op(op::SETXY).string("BA").op(op::SHOW));
+    assert_eq!(warnings, ["characters that a font has not got are printed as boxes"]);
+    assert_eq!((ink(&r, 110, 100, 40, 60), ink(&r, 150, 100, 100, 100), ink(&r, 0, 0, 600, 600)), (2400, 10_000, 12_400));
+}

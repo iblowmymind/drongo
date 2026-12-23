@@ -149,6 +149,11 @@ fn real(v: &Value) -> Option<f64> {
     if let Value::Num(n) = v { Some(*n) } else { None }
 }
 
+/// How far an image is moved: from the binding, never towards it.
+fn shift(v: &Value) -> Option<f64> {
+    real(v).filter(|s| *s >= 0.0)
+}
+
 /// A name of one identifier, or a universal one's parts.
 fn names(v: &Value) -> Option<Vec<String>> {
     let one = |v: &Value| if let Value::Id(s) = v { Some(s.to_string()) } else { None };
@@ -319,6 +324,12 @@ impl Reader<'_> {
         }
         read
     }
+
+    /// What `get` has under `name`, `default` if it is of the wrong kind.
+    fn given<T>(&mut self, name: &str, get: impl Fn(&str) -> Option<Value>, of: impl Fn(&Value) -> Option<T>, default: T) -> Option<T> {
+        let v = get(name)?;
+        self.read(name, Some(v), of).or(Some(default))
+    }
 }
 
 impl Instructions {
@@ -360,8 +371,8 @@ impl Instructions {
             copies: r.read("copySelect", first("copyselect"), |v| Run::of(v, flag)).unwrap_or(Run(vec![(1, true)])),
             copy_names: r.read("copyName", theirs("copyname"), |v| Run::of(v, |v| if let Value::Id(s) = v { Some(s.clone()) } else { None })).unwrap_or(Run::every("null".into())),
             shift: (
-                r.read("xImageShift", theirs("ximageshift"), real).unwrap_or(0.0),
-                r.read("yImageShift", theirs("yimageshift"), real).unwrap_or(0.0),
+                r.read("xImageShift", theirs("ximageshift"), shift).unwrap_or(0.0),
+                r.read("yImageShift", theirs("yimageshift"), shift).unwrap_or(0.0),
             ),
             media,
             media_lower,
@@ -415,16 +426,18 @@ impl Instructions {
 }
 
 impl Contents {
-    /// These with those of a content inside, which come before them
-    /// (*MERGECONTENTINSTRUCTIONS).
+    /// These with those of a content inside (*MERGECONTENTINSTRUCTIONS).
+    /// The inner pages and sides come first, but the outer medium and
+    /// onSimplex, as SDS 14 has it against the standard's text.  One of the
+    /// wrong kind is its default, not what is outside.
     pub(super) fn with(&self, v: &Vector, wrong: &mut Vec<String>) -> Contents {
         let mut r = Reader { wrong };
-        let get = |name: &str| prop(v, &id(name));
+        let get = |name: &str| prop(v, &id(&name.to_ascii_lowercase()));
         Contents {
-            pages: r.read("contentPageSelect", get("contentpageselect"), |v| Run::of(v, flag)).or_else(|| self.pages.clone()),
-            plex: r.read("contentPlex", get("contentplex"), plex).or(self.plex),
-            medium: r.read("pageMediaSelect", get("pagemediaselect"), index).or(self.medium),
-            on_simplex: r.read("pageOnSimplex", get("pageonsimplex"), flag).or(self.on_simplex),
+            pages: r.given("contentPageSelect", get, |v| Run::of(v, flag), Run::every(true)).or_else(|| self.pages.clone()),
+            plex: r.given("contentPlex", get, plex, Plex::Simplex).or(self.plex),
+            medium: self.medium.or_else(|| r.given("pageMediaSelect", get, index, 0)),
+            on_simplex: self.on_simplex.or_else(|| r.given("pageOnSimplex", get, flag, true)),
         }
     }
 }

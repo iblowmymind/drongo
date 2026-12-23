@@ -181,7 +181,7 @@ impl<'a> Job<'a, '_> {
         self.ip.at = 0;
         self.ip.part = Part::Preamble;
         let mut frame = initial.clone();
-        if !protected(&mut self.ip, &b.preamble, &mut frame)? {
+        if !self.ip.guarded(|ip| ip.preamble(&b.preamble, &mut frame))? {
             // What it set in its frame is lost with it.
             frame = initial;
         }
