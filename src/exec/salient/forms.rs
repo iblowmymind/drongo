@@ -38,7 +38,7 @@ pub struct Form {
     more: Option<More>,
     /// Whether `more` has been worked out.
     opened: bool,
-    /// The question [Start] asks first; empty for none.
+    /// The question `[Start]` asks first; empty for none.
     pub confirm: &'static str,
     /// Prompts the form doesn't ask, and their answers.
     fixed: Vec<(&'static str, &'static str)>,

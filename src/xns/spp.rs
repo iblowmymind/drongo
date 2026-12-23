@@ -10,7 +10,7 @@
 //! numbers; system packets carry the next one without using it.
 //!
 //! Lost packets come back: the workstation's acknowledgements and probes
-//! name what it has, and [`super::outgoing`] sends the rest again.
+//! name what it has, and `outgoing` sends the rest again.
 
 use super::idp::{self, Addr, Packet};
 use super::outgoing::{Outgoing, Why};
