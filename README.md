@@ -17,11 +17,7 @@ Drongo is a Xerox Network Services server for modern platforms targeting Pup-bas
 | Interlisp-D, Mesa XDE, Cedar | Clearinghouse, Authentication, Filing, Printing, Mail; Pup FTP, Leaf and Grapevine |
 | Alto, Dolphin, Dorado (Alto mode) | Pup FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot |
 
-Drongo is tested with real Xerox software, from Star OS 5.2 to GVX 2.3.3: [docs/GUESTS.md](docs/GUESTS.md) lists every service tried with each, and what was not. ViewPoint 1.x was only started and logged on. Suggestions and feedback are welcome, especially on the older versions of software and non-ViewPoint software (ie. Interlisp)
-
-## Features
-
-- 
+Drongo is tested with real Xerox software, from Star OS 5.2 to GVWin 2.2, 2.3 and GVX 2.3.3. Suggestions and feedback are welcome, especially on the older versions of software and non-ViewPoint software (ie. Interlisp)
 
 ## Getting started
 
@@ -43,21 +39,19 @@ drongo <prefix>
 
 `<prefix>` is the primary data folder, it will hold all the data for this instance of Drongo.
 
-On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects. Drongo waits for it: connect the Drongo Manager to `localhost:3335` with the setup token in `<prefix>/setup-token`, or start Drongo with `--executive` to answer the questions on the terminal.
+On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects.
+Connect the Drongo Manager to `localhost:3335` with the setup token in `<prefix>/setup-token`, or start Drongo with `--executive` to answer the questions on the terminal.
 Every service is disabled by default.
+
 Remember to create the File Service (Volume!) you named in the Administrator user!
 
 By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`.
 
-The terminal shows the server log as it is written, in the same lines the Executive's Show Server Log gives; Ctrl-C stops the server. To have a Services Executive on the terminal instead:
-
-```
-drongo <prefix> --executive
-```
+## Features 
 
 ### Running as a service
 
-The Linux server archive has a sample systemd unit, `drongo.service` (in `packaging/` here). It runs Drongo as an unprivileged user of its own, with the prefix in `/var/lib/drongo`:
+The Linux server archive has a sample systemd unit, `drongo.service`. It runs Drongo with the prefix in `/var/lib/drongo`:
 
 ```
 sudo cp drongo /usr/local/bin/
@@ -67,17 +61,17 @@ sudo systemctl enable --now drongo
 journalctl -u drongo -f
 ```
 
-A new prefix waits for Genesis: connect the Drongo Manager to `localhost:3335` with the token from `sudo cat /var/lib/drongo/setup-token`. To put Drongo on an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
+To put this Drongo service on an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
 
 ### Installing workstation software over the network
 
 The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their scripts in one fixed place. Set it up as the Services manuals say:
 
 1. In the Clearinghouse Service, Add Alias `Installation Server` for your File Service, in the domain users log on to.
-2. Add the file drawers `Installation Drawer` and `VP Applications`, readable by everyone who installs.
-3. Copy the files in byte for byte. Scripts and `.list` files end their lines with CR; an Installer refuses one converted to LF with "Illegal script file".
-
-An Installer shows `*.script` and the scripts of its own machine (`.Dovescript` on a 6085, `.Dukescript` on a 6085-2, `.Dlionscript` on an 8010). Without the alias it stops at a bare `>` prompt.
+2. Add the file drawers `Installation Drawer` and `VP Applications`, and make them readable to `*:*:*`.
+3. Grab the floppies from Services 11.2's etherboot files (from [Bitsavers](https://bitsavers.org/bits/Xerox/Services/)), mount them in an emulator and put the boot files somewhere. 
+4. Import the BootService.profile and adjust the server prefix to where you put the files.
+5. Copy over a software's (ie. VP2.0, XWS3.2) network installation scripts and its files into `Installation Drawer` and `VP Applications`. 
 
 ## Supported services
 
@@ -87,15 +81,15 @@ An Installer shows `*.script` and the scripts of its own machine (`.Dovescript` 
 | Authentication | Provides simple and strong credential authentication. |
 | File Service | Implements Filing 4, 5 and 6. Provides volumes, file drawers, folders, versioning, access control/permissions, serialization, bulk transfers, backup/restore. |
 | Print Service | Implements Printing 3. Prints as a Xerox 4045 or as a true color printer. Requires Interpress printing fonts to be installed and uses them. Prints out to PDFs or a real printer. |
-| Mail Service | Implements Mail (X). All mailing related services. |
-| External Communication Service | Implements GAP. Virtual RS232C ports can be created (over Telnet) to use Terminal emulators or Chat. Host emulation: IBM 3270 (SNA and BSC), Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50. TCP hosts from VP TCP terminals. |
+| Mail Service | Implements Mail Transport 4, 5 and Inbasket 1, 2.|
+| External Communication Service | Implements GAP. Virtual RS232C ports can be created (over Telnet) to use Terminal emulators or Chat. A TCP/IP port can be created for use with VP TCP. Host emulation: IBM 3270 (SNA and BSC), Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50. |
 | Remote System Administration | Implements the Services Executive over GAP. |
 | Boot Service | Serves network boot files and addresses. |
 | Time Service | Serves Time-of-Day information. |
 | Pup | When paired with a service from above, hosts the relevant service's configuration over the Pup protocol suite (FTP/IFS, Leaf, Grapevine, EFTP, Pup boot) for the Alto, Dolphin and Dorado. |
 
 
-### Interested, untested, secondary level
+### Untested/less important services
 
 | Service | Purpose |
 |---|---|
@@ -104,7 +98,7 @@ An Installer shows `*.script` and the scripts of its own machine (`.Dovescript` 
 | Interactive Terminal Service | Mail, filing (XModem) and printing access over Telnet on port 3336. WIP. |
 | Remote Batch Service | Jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync. WIP. |
 | 850/860 Gateway Service | Dial-in mail for Xerox 850 and 860 word processors over bisync. WIP. |
-| Communications Monitoring Service | Logs what crosses one RS-232-C line (ECS ports, the RBS/GWS local port) in HEX, octal, ASCII or EBCDIC, with auto-logging to a file drawer. |
+| Communications Monitoring Service | Logs what crosses one RS-232-C line (ECS ports, the RBS/GWS local port) in HEX, octal, ASCII or EBCDIC, with auto-logging to a file drawer. WIP. |
 | Librarian Service | XDE librarian service. WIP. |
 | Adobe Service | XDE adobe service. WIP. |
 
@@ -116,9 +110,7 @@ Graphical manager console for Drongo.
 
 ### Executive
 
-The executive management interface is preserved, simulated and extended for accuracy.
-
-GlobalView can also show it as forms, in a Service Executive window. Copy *Blank Service Executive* from Basic Icons to the desktop and enter the server's name in its properties. To have the server's own icon in the Directory open the forms instead of a terminal, turn on *Advertise as Salient* for that workstation, with Change Workstation or in Drongo Manager.
+The executive management interface is preserved, simulated and extended for accuracy. Can be used with Remote System Adminstration, telnet to `localhost:3334`, from the Drongo Manager, or via the Salient SE Executive's (form-based adminstration) in GVX. (See "Advertise as Salient" in CHS)
 
 ## Behavior
 
