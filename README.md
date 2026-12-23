@@ -135,6 +135,11 @@ The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their s
 
 Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the manuals and technical documentation. See `docs` for implementation details.
 
+## Changelog
+
+**v1.0.0 (12/23/2026)**
+- Initial release
+
 ## License
 
 Drongo is licensed under the MIT license, see [LICENSE](LICENSE). 
