@@ -19,7 +19,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'docs', 'audit', 'functions')
 STATUSES = ('todo', 'match', 'fixed', 'differs', 'glue', 'scope')
 COMPARED = ('match', 'fixed', 'differs')
-GLUE_NOTES = ('C library',)
 
 
 def sparc_print(words, relocated):
@@ -189,13 +188,27 @@ UNIX = {
     'transport': ['etcxns/xnsstart', 'etcxns/tihelper', 'etcxns/courmux', 'etcxns/pexti', 'etcxns/pextim_xpe', 'etcxns/xecho_xr', 'etcxns/xpe_xr', 'etcxns/xr', 'etcxns/xs_xr', 'etcxns/spcp_tcp', 'etcxns/nulls', 'etcxns/xnshelper', 'etcxns/xnsdrv.o'],
 }
 
-def old_statuses():
-    out = {}
-    for line in open(os.path.join(HERE, '..', 'docs', 'coverage', 'status.tsv')):
-        if line.strip() and not line.startswith('#'):
-            k, s, *note = line.rstrip('\n').split('\t')
-            out[k] = (s, note[0] if note else '')
-    return out
+# Services 11.2 (sub)configurations by the service they belong to; the rest are the server's.
+SERVICES11 = {
+    'Clearinghouse': ['CHServer', 'CHExtInterface', 'Objects', 'RestartAndOrConvertDB', 'SupportUtilities', 'VMConfig', 'ClearinghouseSDF', 'CHSAnnouncer'],
+    'Authentication': ['AuthServer'],
+    'Mail': ['MSCommandConfig', 'MSTransportConfig', 'ProtocolConfig', 'MailStubConfig'],
+    'Mail Gateway': ['MailGatewayConfig', 'P1P2Config'],
+    'Server': ['LogConfig', 'RealImpl', 'StartServiceBcds', 'ClientOpsConfig', 'SelfRegConfig', 'UserProfileConfig', 'ServicesErrorConfig', 'ServicesBaseConfig', 'ServicesPFSupportConfig', 'SCSKernelConfig', 'SCSComSoftConfig', 'BWSComSoftConfig', 'MessageConfig', 'NetMgtServiceConfig', 'NetMgtClientConfig', 'IndexConfig', 'LockConfig', 'PFConfig'],
+    'External Communication': ['ECServiceConfig', 'ExternalCommunicationSDF', 'RS232CCommon', 'CIUMultiRS232CHeads', 'CIURS232CHeadsDLion'],
+    'Internetwork Routing': ['CommSvcComSoft', 'InrConfig'],
+    'Server Monitor': ['SMServiceConfig', 'ServerMonitorConfig', 'ServerMonitorSDF'],
+    'Librarian': ['LibrarianService', 'LibrarianSDF'],
+    'ESR': ['ESRConfig'],
+    'Remote System Administration': ['GreeterConfig', 'GateService', 'GateStubConfig'],
+    'Test': ['DiagnosticsConfig'],
+    'Pilot': ['BasicHeadsTriDLion', 'ServicesPilotConfig'],
+    'Executive': ['NSExecConfig', 'NSTTYConfig', 'NSRemoteExecConfig', 'NSStringConfig', 'NSStringConvertConfig'],
+    'Time': ['NSTimeServerImpl'],
+    'Clients': ['CHStub', 'AuthStub', 'Filing5Stub', 'NSFilingCommonConfig', 'NSFilingConfig', 'NSFilingDistributedConfig', 'NSFilingRemoteConfig', 'NSStubsConfig', 'CredentialsCache', 'TomStub'],
+    'File Service': ['BasicFileConfig', 'CopyVolumeConfig', 'ScavOpsConfig', 'NSVolumeSupport'],
+    'Boot': ['FloppyImpl'],
+}
 
 
 def read(path):
@@ -214,14 +227,12 @@ def write(name, rows):
 
 def scan(ref):
     os.makedirs(OUT, exist_ok=True)
-    old = old_statuses()
-    sys.path.insert(0, HERE)
 
-    def keep(name, rows, seed):
+    def keep(name, rows):
         have = read(os.path.join(OUT, name + '.tsv'))
         out = []
         for fn, copies in rows:
-            _, _, status, note = have.get(fn) or (fn, '', *seed(fn))
+            _, _, status, note = have.get(fn) or (fn, '', 'todo', '')
             out.append([fn, copies, status, note])
         write(name, out)
 
@@ -237,10 +248,7 @@ def scan(ref):
             if fs:
                 units[release] = fs
         name = re.sub('distributed-services-', '', app.lower().replace('_', '-'))
-        def seed(fn):
-            s, note = old.get(fn.split('.')[0], ('', ''))
-            return ('todo', f'module {s}: {note}' if s else '')
-        keep('gvds-' + name, [(n, ','.join(c)) for n, c in merge(units)], seed)
+        keep('gvds-' + name, [(n, ','.join(c)) for n, c in merge(units)])
 
     # GVX's own printing, which is not one of the Distributed Services: the print queue and job
     # control (`pr14core`, objects cut from the Printing CD's core) and its three applications.
@@ -248,7 +256,7 @@ def scan(ref):
     for app in ['core'] + sorted(os.listdir(printing)):
         d = os.path.join(ref, 'gvds', 'pr14core') if app == 'core' else os.path.join(printing, app)
         units[app] = [(clean(n), p) for o in sorted(os.listdir(d)) if o.endswith('.o') for n, p in by_module(elf_functions(os.path.join(d, o)))]
-    keep('gvx-printing', [(n, ','.join(c)) for n, c in merge(units)], lambda fn: ('todo', ''))
+    keep('gvx-printing', [(n, ','.join(c)) for n, c in merge(units)])
 
     for area, programs in UNIX.items():
         units = {}
@@ -258,21 +266,9 @@ def scan(ref):
                 if os.path.exists(path) and open(path, 'rb').read(2) != b'#!':
                     units[release + os.path.basename(p)] = [(n, q) for _, n, q in reader(path)]
         rows = [[n, ','.join(c)] for n, c in merge(units)]
-        def seed(fn):
-            bare = re.split('[@#]', fn)[0]
-            s, note = old.get(bare, ('', ''))
-            if s == 'checked':
-                return ('match', note)
-            if s == 'n/a' and note.startswith(GLUE_NOTES):
-                return ('glue', note)
-            return ('todo', f'was {s}: {note}' if s else '')
-        keep('unix-' + area, rows, seed)
+        keep('unix-' + area, rows)
 
-    import importlib.util
-    text = open(os.path.join(HERE, 'coverage-inventory.py')).read()
-    service = {}
-    exec(text[text.index('SERVICE = {'):text.index('\nrows = {}')], service)
-    service = service['SERVICE']
+    service = {config: s for s, configs in SERVICES11.items() for config in configs}
     found = {}
     for d in sorted(os.listdir(os.path.join(ref, 'decomp'))):
         info = os.path.join(ref, 'decomp', d, 'info.txt')
@@ -286,7 +282,7 @@ def scan(ref):
             m = re.match(r'\s+gfi\s+\d+ (\S+)(?: in (\S+))?\s+file .*entries (\d+)', line)
             if m:
                 sub = m[2] or config
-                place[m[1]] = (service.get(sub) or service.get(config) or ('Server',))[0]
+                place[m[1]] = service.get(sub) or service.get(config) or 'Server'
         module = None
         for line in open(os.path.join(ref, 'decomp', d, 'all.dis'), errors='replace'):
             m = re.match(r'-- (\S+)  \(', line)
@@ -297,10 +293,7 @@ def scan(ref):
                 area = 'xde5-adobe' if adobe else 'services11-' + place.get(module, 'Server').lower().replace(' ', '-')
                 found.setdefault(area, {}).setdefault(f'{module}.{m[1]}', set()).add(config)
     for area, fns in sorted(found.items()):
-        def seed(fn):
-            s, note = old.get(fn.split('.')[0], ('', ''))
-            return ('todo', f'module {s}: {note}' if s else '')
-        keep(area, [(n, ','.join(sorted(c))) for n, c in fns.items()], seed)
+        keep(area, [(n, ','.join(sorted(c))) for n, c in fns.items()])
 
 
 def grouped(rows):

@@ -13,7 +13,7 @@ run-time glue is left out. These ledgers give the verdict on each.
   that nothing in its program calls (`FS_marshal_*`, Filing's marshalling linked a second time into SDS 12's fsadmin5);
   the driver of the SPARCprinter; and the windows of a GlobalView desktop for a printer attached to
   it, which are the workstation's and no service's (what they check or say of a printer is compared).
-- `todo`: not compared yet; none are left. The older inventory by module is in [../../coverage](../../coverage).
+- `todo`: not compared yet; none are left.
 
 One line is one distinct function. `copies` are the programs or releases that hold the same code;
 `~` marks a copy made by another compiler (the same calls, branches and constants). A function whose
