@@ -11,6 +11,14 @@
 //! 30 seconds (and on the Ethernet, so workstations learn them too);
 //! a route not heard of for three minutes, or whose circuit goes down, is
 //! dropped.
+//!
+//! The circuits of a clusternet lead to remote workstations instead of
+//! routers (`irs/clusternet.rs`).  Together they are one network with a
+//! number of its own, on which this router finds each workstation by its
+//! host number.
+
+mod clusternet;
+mod lines;
 
 use crate::prefix::{Db, Error};
 use crate::xns::error;
@@ -18,6 +26,7 @@ use crate::xns::idp::{self, Here};
 use crate::xns::rip;
 use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
+use lines::Frames;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
@@ -79,7 +88,8 @@ pub struct Circuit {
     /// An index into SPEEDS.
     pub speed: u8,
     pub full_duplex: bool,
-    /// The clusternet the circuit belongs to, if any.
+    /// The clusternet the circuit belongs to, if any: it leads to a remote
+    /// workstation then, not to another router.
     pub clusternet: Option<u32>,
     /// Where the line goes: `host:port` to call, `:port` to answer.
     pub line: String,
@@ -181,7 +191,7 @@ pub enum State {
     Stopped,
     /// Started: calling, or waiting for a call.
     Acquired,
-    /// Connected to another router.
+    /// Connected to another router, or to a clusternet's workstation.
     Up { name: String, address: String, net: [u8; 4] },
 }
 
@@ -241,12 +251,21 @@ impl Snapshot {
 pub type Route = rip::Route<i64>;
 
 const GREETING: &[u8; 8] = b"XNS-IRS1";
-/// The largest packet a line carries.
-const MAX_FRAME: usize = 1500;
+const EVERYONE: [u8; 6] = [0xff; 6];
+
+/// What a started circuit leads to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum End {
+    Router,
+    /// A workstation on the clusternet with this number, once it has
+    /// called.
+    Workstation(rip::Net, Option<clusternet::Host>),
+}
 
 /// A started circuit's line.
 struct Live {
     state: State,
+    end: End,
     stop: Arc<AtomicBool>,
     stream: Option<TcpStream>,
 }
@@ -366,10 +385,19 @@ impl Router {
         Ok(self.circuits()?.into_iter().find(|c| c.id == id))
     }
 
-    /// Add a circuit (id 0) or replace one; its id.
+    /// The clusternet's number, once a circuit has given it one.
+    pub fn clusternet(&self) -> Option<u32> {
+        self.circuits().unwrap_or_default().iter().find_map(|c| c.clusternet)
+    }
+
+    /// Add a circuit (id 0) or replace one; its id.  A server has one
+    /// clusternet, so its number goes for all of its circuits.
     pub fn put(&self, c: &Circuit) -> Result<i64> {
         let phones: String = c.phones.iter().map(|(n, d)| format!("{}\t{}\n", n.replace(['\t', '\n'], " "), d.replace(['\t', '\n'], " "))).collect();
         let k = self.db.lock();
+        if c.clusternet.is_some() {
+            k.execute("UPDATE circuits SET clusternet = ?1 WHERE clusternet IS NOT NULL", params![c.clusternet])?;
+        }
         let p = params![c.description, c.kind.code(), c.autostart, c.speed, c.full_duplex, c.clusternet, c.line, phones];
         if c.id == 0 {
             k.execute("INSERT INTO circuits (description, kind, autostart, speed, full_duplex, clusternet, line, phones) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)", p)?;
@@ -454,6 +482,10 @@ impl Router {
         if c.kind == Kind::X25 && self.x25().ok().flatten().is_none() {
             return Err("No X.25 network has been defined.".into());
         }
+        let net = c.clusternet.map(u32::to_be_bytes);
+        if net == Some(self.here().0.net) {
+            return Err("A clusternet needs a network number of its own.".into());
+        }
         let calls = c.calls();
         let listener = if calls.is_empty() {
             let addr = if c.line.starts_with(':') { format!("0.0.0.0{}", c.line) } else { c.line.clone() };
@@ -469,7 +501,11 @@ impl Router {
             if live.contains_key(&c.id) {
                 return Err("Circuit is already started.".into());
             }
-            live.insert(c.id, Live { state: State::Acquired, stop: stop.clone(), stream: None });
+            let end = net.map_or(End::Router, |n| End::Workstation(n, None));
+            live.insert(c.id, Live { state: State::Acquired, end, stop: stop.clone(), stream: None });
+        }
+        if let Some(n) = net {
+            self.announce_tuples(&[(c.id, (n, 1))]);
         }
         self.tick_forever();
         let me = self.me.upgrade().ok_or("the router is gone")?;
@@ -483,10 +519,16 @@ impl Router {
 
     /// Stop Circuit.
     pub fn stop(&self, id: i64) {
-        if let Some(l) = lock(&self.live).remove(&id) {
+        let gone = lock(&self.live).remove(&id);
+        if let Some(l) = gone {
             l.stop.store(true, Relaxed);
             if let Some(s) = l.stream {
                 let _ = s.shutdown(std::net::Shutdown::Both);
+            }
+            if let End::Workstation(n, _) = l.end {
+                if !self.clusternets().contains(&n) {
+                    self.announce_tuples(&[(id, (n, rip::INFINITY))]);
+                }
             }
         }
         self.circuit_down(id);
@@ -494,6 +536,9 @@ impl Router {
 
     fn set_state(&self, id: i64, state: State, stream: Option<TcpStream>) {
         if let Some(l) = lock(&self.live).get_mut(&id) {
+            if let End::Workstation(_, host) = &mut l.end {
+                *host = None;
+            }
             l.state = state;
             l.stream = stream;
         }
@@ -538,7 +583,12 @@ impl Router {
                 return;
             }
             let _ = s.set_nonblocking(false);
-            let _ = self.serve(id, s, stop, &counters);
+            let end = lock(&self.live).get(&id).map(|l| l.end);
+            let _ = match end {
+                Some(End::Workstation(net, _)) => self.serve_workstation(id, net, s, stop, &counters),
+                Some(End::Router) => self.serve(id, s, stop, &counters),
+                None => return,
+            };
             self.circuit_down(id);
             self.set_state(id, State::Acquired, None);
         }
@@ -571,39 +621,75 @@ impl Router {
         self.advertise(id);
         // Reads time out now and then so a stop is noticed.
         s.set_read_timeout(Some(Duration::from_millis(500)))?;
-        let mut buf = vec![0u8; MAX_FRAME];
-        loop {
-            if stop.load(Relaxed) {
-                return Ok(());
+        let mut frames = Frames::default();
+        while !stop.load(Relaxed) {
+            if let Some(packet) = frames.next(&mut s).inspect_err(|e| if e.kind() == std::io::ErrorKind::InvalidData { counters.packets_rejected.fetch_add(1, Relaxed); })? {
+                counters.packets_received.fetch_add(1, Relaxed);
+                counters.bytes_received.fetch_add(packet.len() as u64, Relaxed);
+                self.arrived(id, &packet, counters);
             }
-            let mut len = [0u8; 2];
-            match s.read_exact(&mut len) {
-                Ok(()) => {}
-                Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => continue,
-                Err(e) => return Err(e),
-            }
-            let n = usize::from(u16::from_be_bytes(len));
-            if n > MAX_FRAME {
-                counters.packets_rejected.fetch_add(1, Relaxed);
-                return Ok(());
-            }
-            s.set_read_timeout(Some(Duration::from_secs(10)))?;
-            s.read_exact(&mut buf[..n])?;
-            s.set_read_timeout(Some(Duration::from_millis(500)))?;
-            counters.packets_received.fetch_add(1, Relaxed);
-            counters.bytes_received.fetch_add(n as u64, Relaxed);
-            self.arrived(id, &buf[..n], counters);
         }
+        Ok(())
+    }
+
+    /// Wait on a clusternet's line for its workstation, and carry packets
+    /// while it is there.  It may leave and call again on one connection.
+    fn serve_workstation(&self, id: i64, net: rip::Net, mut s: TcpStream, stop: &AtomicBool, counters: &Counters) -> std::io::Result<()> {
+        let (here, _) = self.here();
+        s.set_nodelay(true)?;
+        s.set_write_timeout(Some(Duration::from_secs(10)))?;
+        s.set_read_timeout(Some(Duration::from_millis(500)))?;
+        let address = s.peer_addr().map(|a| a.to_string()).unwrap_or_default();
+        let mut line = clusternet::Line::new(here.host);
+        let mut frames = Frames::default();
+        while !stop.load(Relaxed) {
+            let now = Instant::now();
+            let (answers, event) = match frames.next(&mut s)? {
+                Some(f) => line.hear(&f, now),
+                None => {
+                    let (due, event) = line.tick(now);
+                    (due.into_iter().collect(), event)
+                }
+            };
+            for a in &answers {
+                lines::send(&mut s, a)?;
+            }
+            match event {
+                Some(clusternet::Event::Up(host)) => {
+                    counters.connections.fetch_add(1, Relaxed);
+                    let name = format!("workstation {}", crate::prefix::profile::format_processor(host));
+                    if let Some(l) = lock(&self.live).get_mut(&id) {
+                        l.state = State::Up { name, address: address.clone(), net };
+                        l.end = End::Workstation(net, Some(host));
+                        l.stream = Some(s.try_clone()?);
+                    }
+                    self.advertise(id);
+                }
+                Some(clusternet::Event::Packet(p)) => {
+                    counters.packets_received.fetch_add(1, Relaxed);
+                    counters.bytes_received.fetch_add(p.len() as u64, Relaxed);
+                    self.arrived_from_workstation(id, net, p, counters);
+                }
+                Some(clusternet::Event::Down) => self.set_state(id, State::Acquired, None),
+                Some(clusternet::Event::Rejected) => {
+                    counters.packets_rejected.fetch_add(1, Relaxed);
+                }
+                None => {}
+            }
+        }
+        Ok(())
     }
 
     // --- Packets ---
 
     fn send(&self, id: i64, idp: &[u8]) -> bool {
-        let stream = lock(&self.live).get(&id).and_then(|l| l.stream.as_ref().and_then(|s| s.try_clone().ok()));
-        let Some(mut s) = stream else { return false };
-        let mut f = (idp.len() as u16).to_be_bytes().to_vec();
-        f.extend_from_slice(idp);
-        if s.write_all(&f).is_err() {
+        let line = lock(&self.live).get(&id).and_then(|l| Some((l.stream.as_ref()?.try_clone().ok()?, l.end)));
+        let Some((mut s, end)) = line else { return false };
+        let sent = match end {
+            End::Router => lines::send(&mut s, idp),
+            End::Workstation(..) => lines::send(&mut s, &clusternet::data(idp)),
+        };
+        if sent.is_err() {
             return false;
         }
         let c = self.counters(id);
@@ -634,7 +720,13 @@ impl Router {
             }
             return true;
         }
-        let Some(route) = lock(&self.routes).get(p.dst.net) else {
+        let circuits = if self.clusternets().contains(&p.dst.net) {
+            // A workstation that is not there now may call again, so what
+            // it misses is lost as on any network, not unreachable.
+            self.workstations(p.dst)
+        } else if let Some(route) = lock(&self.routes).get(p.dst.net) {
+            vec![route.via]
+        } else {
             if from_here {
                 return false;
             }
@@ -642,11 +734,75 @@ impl Router {
             return true;
         };
         let out = one_hop_on(idp);
-        if self.send(route.via, &out) {
-            self.forwarded_packets.fetch_add(1, Relaxed);
-            self.forwarded_bytes.fetch_add(out.len() as u64, Relaxed);
+        for id in circuits {
+            if self.send(id, &out) {
+                self.forwarded_packets.fetch_add(1, Relaxed);
+                self.forwarded_bytes.fetch_add(out.len() as u64, Relaxed);
+            }
         }
         true
+    }
+
+    /// The networks that started clusternet circuits make up.
+    fn clusternets(&self) -> Vec<rip::Net> {
+        let mut nets: Vec<rip::Net> = lock(&self.live).values().filter_map(|l| if let End::Workstation(n, _) = l.end { Some(n) } else { None }).collect();
+        nets.sort_unstable();
+        nets.dedup();
+        nets
+    }
+
+    /// The circuits whose workstations a packet to a clusternet is for.
+    fn workstations(&self, to: idp::Addr) -> Vec<i64> {
+        let is_for = |end: End| matches!(end, End::Workstation(n, Some(h)) if n == to.net && (to.host == h || to.host == EVERYONE));
+        lock(&self.live).iter().filter(|(_, l)| is_for(l.end)).map(|(id, _)| *id).collect()
+    }
+
+    /// The address this router has on a circuit.
+    fn here_on(&self, id: i64) -> Here {
+        let (here, _) = self.here();
+        match lock(&self.live).get(&id).map(|l| l.end) {
+            Some(End::Workstation(net, _)) => Here { net, ..here },
+            _ => here,
+        }
+    }
+
+    /// A packet from a workstation.  This router is the only server on a
+    /// clusternet, so what is sent to everyone there is for it, and its
+    /// services take it as sent to their own network.
+    fn arrived_from_workstation(&self, id: i64, net: rip::Net, mut pkt: Vec<u8>, counters: &Counters) {
+        let (here, _) = self.here();
+        let there = Here { net, ..here };
+        let routes: Vec<rip::Tuple> = self.table(id).into_iter().filter(|r| r.0 != net).map(|(n, delay)| (n, delay - 1)).collect();
+        if let Some(answers) = rip::answer(&pkt, there, &routes) {
+            for a in answers {
+                self.send(id, &a);
+            }
+            return;
+        }
+        let Some(p) = idp::Packet::parse(&pkt) else {
+            counters.packets_rejected.fetch_add(1, Relaxed);
+            return;
+        };
+        let near = [net, [0; 4]].contains(&p.dst.net);
+        if near && p.ptype == idp::ROUTING {
+            return;
+        }
+        let for_us = near && (p.dst.host == EVERYONE || idp::is_servers(here.host, p.dst.host));
+        let (to_everyone, from_nowhere) = (p.dst.host == EVERYONE, p.src.net == [0; 4]);
+        if for_us {
+            pkt[6..10].copy_from_slice(&here.net);
+            if to_everyone {
+                pkt[10..16].copy_from_slice(&here.host);
+            }
+        }
+        // A workstation that has only just called does not know its network.
+        if from_nowhere {
+            pkt[18..22].copy_from_slice(&net);
+        }
+        if for_us || from_nowhere {
+            sum_anew(&mut pkt);
+        }
+        self.arrived(id, &pkt, counters);
     }
 
     /// An Error Protocol packet about `idp` back to its source: onto the
@@ -695,14 +851,20 @@ impl Router {
     /// Tell a circuit the networks here: this one, and those not learned
     /// from that circuit (split horizon).
     fn advertise(&self, id: i64) {
-        let (here, _) = self.here();
-        let table: Vec<rip::Tuple> = std::iter::once((here.net, 1)).chain(self.routes().iter().filter(|r| r.via != id).map(told)).collect();
-        self.tell_circuit(id, here, &table);
+        self.tell_circuit(id, &self.table(id));
     }
 
-    fn tell_circuit(&self, id: i64, here: Here, tuples: &[rip::Tuple]) {
-        let dst = idp::Addr { net: [0; 4], host: [0xff; 6], socket: rip::SOCKET };
-        for p in rip::responses(here, dst, tuples) {
+    /// The networks a circuit is told: the ones here, and those not
+    /// learned from it.
+    fn table(&self, id: i64) -> Vec<rip::Tuple> {
+        let (here, _) = self.here();
+        let near = std::iter::once(here.net).chain(self.clusternets()).map(|n| (n, 1));
+        near.chain(self.routes().iter().filter(|r| r.via != id).map(told)).collect()
+    }
+
+    fn tell_circuit(&self, id: i64, tuples: &[rip::Tuple]) {
+        let dst = idp::Addr { net: [0; 4], host: EVERYONE, socket: rip::SOCKET };
+        for p in rip::responses(self.here_on(id), dst, tuples) {
             self.send(id, &p);
         }
     }
@@ -723,17 +885,22 @@ impl Router {
     /// local network and every circuit but their own (Services 11.2
     /// INRImpl.21).
     fn announce(&self, changed: &[Route]) {
+        self.announce_tuples(&changed.iter().map(|r| (r.via, told(r))).collect::<Vec<_>>());
+    }
+
+    /// The same for tuples, each with the circuit that leads there.
+    fn announce_tuples(&self, changed: &[(i64, rip::Tuple)]) {
         if changed.is_empty() {
             return;
         }
-        let (here, _) = self.here();
         for id in self.circuits_up() {
-            let news: Vec<rip::Tuple> = changed.iter().filter(|r| r.via != id).map(told).collect();
+            let news: Vec<rip::Tuple> = changed.iter().filter(|c| c.0 != id).map(|c| c.1).collect();
             if !news.is_empty() {
-                self.tell_circuit(id, here, &news);
+                self.tell_circuit(id, &news);
             }
         }
-        self.tell_network(here, &changed.iter().map(told).collect::<Vec<_>>());
+        let (here, _) = self.here();
+        self.tell_network(here, &changed.iter().map(|c| c.1).collect::<Vec<_>>());
     }
 
     /// Every 30 seconds while circuits run: tell each circuit and the
@@ -756,11 +923,10 @@ impl Router {
         for id in self.circuits_up() {
             self.advertise(id);
         }
-        let routes = self.routes();
-        if !routes.is_empty() {
-            let (here, _) = self.here();
-            let table: Vec<rip::Tuple> = std::iter::once((here.net, 1)).chain(routes.iter().map(told)).collect();
-            self.tell_network(here, &table);
+        // No circuit has the number 0: everything, wherever learned.
+        let table = self.table(0);
+        if table.len() > 1 {
+            self.tell_network(self.here().0, &table);
         }
     }
 }
@@ -776,7 +942,7 @@ impl crate::services::Router for Router {
     }
 
     fn routes(&self) -> Vec<([u8; 4], u16)> {
-        self.routes().iter().map(|r| (r.net, r.hops)).collect()
+        self.clusternets().into_iter().map(|n| (n, 0)).chain(self.routes().iter().map(|r| (r.net, r.hops))).collect()
     }
 
     fn attach(&self, deliver: Deliver) {
@@ -785,17 +951,21 @@ impl crate::services::Router for Router {
 }
 
 /// A packet as it goes on to the next router: one more in its hop count,
-/// and the checksum, where it carries one, made anew. That covers the
-/// filler byte after an odd length.
+/// and a new checksum. That covers the filler byte after an odd length.
 fn one_hop_on(idp: &[u8]) -> Vec<u8> {
     let mut out = idp.to_vec();
     out[4] += 1;
-    if out[..2] != [0xff; 2] {
-        let len = usize::from(u16::from_be_bytes([out[2], out[3]])).next_multiple_of(2).clamp(idp::HEADER, out.len());
-        let cs = crate::xns_checksum(&out[2..len]);
-        out[..2].copy_from_slice(&cs.to_be_bytes());
-    }
+    sum_anew(&mut out);
     out
+}
+
+/// Make a changed packet's checksum anew, where it carries one.
+fn sum_anew(pkt: &mut [u8]) {
+    if pkt[..2] != [0xff; 2] {
+        let len = usize::from(u16::from_be_bytes([pkt[2], pkt[3]])).next_multiple_of(2).clamp(idp::HEADER, pkt.len());
+        let cs = crate::xns_checksum(&pkt[2..len]);
+        pkt[..2].copy_from_slice(&cs.to_be_bytes());
+    }
 }
 
 #[cfg(test)]

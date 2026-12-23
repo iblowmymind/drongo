@@ -99,6 +99,35 @@ NetHub, with `Allow Xerox Servers` on:
 Run it with `--realtime` and Drongo's Clock Offset at -29y. `Install Service`
 is offered only after a start that is not the normal one (interrupt point 3).
 
+## A ViewPoint 2.0 workstation over a serial line
+
+VP RemoteCom is ViewPoint for a workstation away from the network: it keeps its
+own users and desktop, and reaches the servers over its RS-232-C port. Seen
+with ViewPoint 2.0 on a 6085 in Dunnock, no Ethernet, and one Drongo:
+
+- The line comes up by itself, and the workstation finds the servers.
+- View Tester logs on, a drawer opens, a document is copied there and back.
+- A mail note is sent, and New Mail fetches it.
+- With the line cut, local documents still open, and a drawer says "Cannot
+  reach the Authentication Service". When the line is back the drawer opens,
+  without logging on again.
+
+To set it up:
+
+1. In Drongo's Executive, in the Internetwork Routing Service's context, give
+   `Add Circuit`. Choose a dedicated or a manually dialed circuit, `:4070` for
+   where the line goes, and Yes to "Is this circuit part of a clusternet?".
+   The clusternet number is a network number that nothing else uses.
+2. Start the service and the circuit.
+3. Install ViewPoint with the VP RemoteCom option on, and give the 6085 no
+   Ethernet and `serial.rs232=connect:localhost:4070`. It needs a Dunnock whose
+   6085 serial port sends synchronous frames, which 1.2.0 does not.
+4. At its first start ViewPoint opens Workstation Administration, as nobody is
+   registered there yet: create a desktop for each user, with the password the
+   user has in the Clearinghouse.
+
+Mail needs the workstation's clock right, as everywhere: use `--realtime`.
+
 ## What the guests need
 
 - **Clock.** Authentication refuses credentials when the guest's clock and

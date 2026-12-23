@@ -249,3 +249,132 @@ fn a_routing_response_that_crossed_a_router_is_not_learned_from_a_circuit() {
     let nets: Vec<_> = a.irs.routes().iter().map(|r| r.net).collect();
     assert_eq!(nets, [[0, 0, 0, 9]]);
 }
+
+/// A remote workstation's end of a clusternet's line.
+struct Remote {
+    line: TcpStream,
+    frames: Frames,
+}
+
+const REMOTE: [u8; 6] = [0, 0, 0xAA, 0x20, 0x20, 0x20];
+
+impl Remote {
+    fn call(port: u16) -> Remote {
+        let line = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        line.set_read_timeout(Some(Duration::from_millis(20))).unwrap();
+        let mut r = Remote { line, frames: Frames::default() };
+        r.agree();
+        r
+    }
+
+    fn agree(&mut self) {
+        self.send(&[&[0, 10, 3, 2][..], &REMOTE, &[3, 2, 0x58]].concat());
+        assert_eq!(self.next()[..2], [0, 11]);
+        let theirs = self.next();
+        self.send(&[&[0, 11][..], &theirs[4..10]].concat());
+    }
+
+    fn send(&mut self, frame: &[u8]) {
+        lines::send(&mut self.line, frame).unwrap();
+    }
+
+    fn next(&mut self) -> Vec<u8> {
+        let end = Instant::now() + Duration::from_secs(5);
+        loop {
+            assert!(Instant::now() < end, "nothing came over the line");
+            if let Some(f) = self.frames.next(&mut self.line).unwrap() {
+                return f;
+            }
+        }
+    }
+
+    /// The next XNS packet of this type.
+    fn packet(&mut self, ptype: u8) -> Vec<u8> {
+        loop {
+            let f = self.next();
+            if f[0] == 12 && f[2 + 5] == ptype {
+                return f[2..].to_vec();
+            }
+        }
+    }
+
+    fn exchange(&mut self, to: idp::Addr, from: idp::Addr, ptype: u8, data: &[u8]) -> Vec<u8> {
+        let p = idp::build(ptype, to, from, data);
+        self.send(&clusternet::data(&p));
+        self.packet(ptype)
+    }
+}
+
+const TIME: [u8; 10] = [0, 0, 0, 9, 0, 1, 0, 2, 0, 1];
+
+#[test]
+fn a_remote_workstation_learns_its_network_and_reaches_the_servers_over_a_clusternet_circuit() {
+    let s = server("remote", "1", "00-00-AA-00-00-1A");
+    let port = free_port();
+    let id = s.irs.put(&Circuit { description: "Dial-in".into(), line: format!(":{port}"), clusternet: Some(1045), ..Circuit::default() }).unwrap();
+    s.irs.start(&s.irs.circuit(id).unwrap().unwrap()).unwrap();
+    let clusternet = 1045u32.to_be_bytes();
+    let mut ws = Remote::call(port);
+    wait_for("the workstation", || matches!(s.irs.state(id), State::Up { .. }));
+    let State::Up { name, net, .. } = s.irs.state(id) else { unreachable!() };
+    assert_eq!((name.as_str(), net), ("workstation 00-00-AA-20-20-20", clusternet));
+
+    // It asks every router on its network, which it can't name yet.
+    let nowhere = |host, socket| idp::Addr { net: [0; 4], host, socket };
+    let ask = [&[0u8, 1][..], &[0xff; 4], &[0, 16]].concat();
+    let r = ws.exchange(nowhere(EVERYONE, rip::SOCKET), nowhere(REMOTE, rip::SOCKET), idp::ROUTING, &ask);
+    let p = idp::Packet::parse(&r).unwrap();
+    assert_eq!((p.src.net, p.src.host), (clusternet, [0, 0, 0xAA, 0, 0, 0x1A]));
+    assert!(p.data.windows(6).any(|t| t == [0, 0, 0, 1, 0, 1]), "the server's network is one hop away: {:?}", p.data);
+
+    // The time, asked of everyone near and of the server on its network.
+    for to in [nowhere(EVERYONE, 8), idp::Addr { net: [0, 0, 0, 1], host: [0, 0, 0xAA, 0, 0, 0x1A], socket: 8 }] {
+        let r = ws.exchange(to, nowhere(REMOTE, 0x0BB9), idp::PEX, &TIME);
+        let p = idp::Packet::parse(&r).unwrap();
+        assert_eq!(p.dst, idp::Addr { net: clusternet, host: REMOTE, socket: 0x0BB9 });
+        assert!(crate::xns_checksum_ok(&r));
+    }
+
+    // Hanging up in order leaves the circuit waiting for the next call.
+    ws.send(&[0, 2]);
+    while ws.next() != [0, 3] {}
+    wait_for("the line to be free", || s.irs.state(id) == State::Acquired);
+    ws.agree();
+    wait_for("the workstation again", || matches!(s.irs.state(id), State::Up { .. }));
+    s.irs.stop(id);
+    assert!(crate::services::Router::routes(&*s.irs).is_empty());
+}
+
+#[test]
+fn a_clusternet_is_known_to_the_local_network_while_a_circuit_of_it_is_started() {
+    let s = server("told", "1", "00-00-AA-00-00-1B");
+    let mut st = s.attach("WS", [0, 0, 0xAA, 0, 0, 0x79]).unwrap();
+    let mut told = |delay: u8| {
+        wait_for("word of the clusternet", || {
+            std::iter::from_fn(|| st.poll()).any(|f| {
+                let p = idp::Packet::parse(&f[14..]).unwrap();
+                p.ptype == idp::ROUTING && p.data.ends_with(&[0, 0, 4, 0x15, 0, delay])
+            })
+        });
+    };
+    let id = s.irs.put(&Circuit { description: "Dial-in".into(), line: format!(":{}", free_port()), clusternet: Some(1045), ..Circuit::default() }).unwrap();
+    s.irs.start(&s.irs.circuit(id).unwrap().unwrap()).unwrap();
+    told(1);
+    s.irs.stop(id);
+    told(16);
+
+    // Its number cannot be the local network's, and is one for all.
+    let c = Circuit { description: "Second".into(), line: format!(":{}", free_port()), clusternet: Some(1), ..Circuit::default() };
+    let second = s.irs.put(&c).unwrap();
+    assert_eq!(s.irs.start(&s.irs.circuit(second).unwrap().unwrap()).unwrap_err(), "A clusternet needs a network number of its own.");
+    assert_eq!(s.irs.circuit(id).unwrap().unwrap().clusternet, Some(1));
+}
+
+#[test]
+fn a_second_circuit_of_the_clusternet_gets_its_number_without_being_asked() {
+    let s = server("second", "1", "00-00-AA-00-00-1C");
+    let out = exec(&s, "internetwork routing service\nadd circuit\n3\nn\n2\n1\n:4100\nTesting\ny\n1-045\ny\nadd circuit\n4\nn\n2\n1\n:4101\nMore\ny\ny\n");
+    assert_eq!((out.matches("Clusternet number").count(), out.matches("Circuit added to clusternet number 1-045.").count()), (1, 2), "{out}");
+    let nets: Vec<_> = s.irs.circuits().unwrap().iter().map(|c| c.clusternet).collect();
+    assert_eq!(nets, [Some(1045); 2]);
+}

@@ -1113,6 +1113,9 @@ fn irs_circuit_put(c: &Call) -> Result<Value, Fault> {
         Some(n) => x.clusternet = Some(n.as_u64().and_then(|n| u32::try_from(n).ok()).filter(|&n| n != 0).ok_or_else(|| bad("\"clusternet\" is a network number"))?),
         None => {}
     }
+    if x.kind == Kind::AutoDialed && x.clusternet.is_some() {
+        return Err(bad("an auto-dialed circuit is not part of a clusternet"));
+    }
     if x.description.is_empty() {
         return Err(bad("\"description\" is required"));
     }

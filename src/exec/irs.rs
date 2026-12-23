@@ -198,25 +198,31 @@ fn ask_circuit(s: &mut Session, kind: Kind, was: Option<&Circuit>) -> Result<Opt
                 return Ok(None);
             }
         }
-        Kind::Dedicated => {
-            c.clusternet = None;
-            if s.confirm("Is this circuit part of a clusternet?")? {
-                loop {
-                    let a = s.ask_default("Clusternet number", &was.and_then(|w| w.clusternet).map(|n| format::number(u64::from(n))).unwrap_or_default())?;
-                    match format::parse_number(&a).and_then(|n| u32::try_from(n).ok()).filter(|&n| n != 0) {
-                        Some(n) => {
-                            s.say(&format!("Circuit added to clusternet number {}.", format::number(u64::from(n))))?;
-                            c.clusternet = Some(n);
-                            break;
-                        }
-                        None => s.say("Please try again.")?,
-                    }
-                }
-            }
+        Kind::ManuallyDialed | Kind::Dedicated => {
+            c.clusternet = if s.confirm("Is this circuit part of a clusternet?")? { Some(ask_clusternet(s, was)?) } else { None };
         }
-        Kind::ManuallyDialed | Kind::X25 => {}
+        Kind::X25 => {}
     }
     Ok(s.confirm("Confirm circuit information")?.then_some(c))
+}
+
+/// The clusternet's number: asked with its first circuit, and the same for
+/// each one after (Services Installation and Setup Guide, step 14).
+fn ask_clusternet(s: &mut Session, was: Option<&Circuit>) -> Result<u32, Stop> {
+    let changing = was.is_some_and(|w| w.clusternet.is_some());
+    let known = s.server.irs.clusternet();
+    let n = loop {
+        if let (Some(n), false) = (known, changing) {
+            break n;
+        }
+        let a = s.ask_default("Clusternet number", &known.map(|n| format::number(u64::from(n))).unwrap_or_default())?;
+        match format::parse_number(&a).and_then(|n| u32::try_from(n).ok()).filter(|&n| n != 0) {
+            Some(n) => break n,
+            None => s.say("Please try again.")?,
+        }
+    };
+    s.say(&format!("Circuit added to clusternet number {}.", format::number(u64::from(n))))?;
+    Ok(n)
 }
 
 /// An X.25 SVC, as the booklet's circuit type 1 screen asks it: the

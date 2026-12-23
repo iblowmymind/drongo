@@ -61,9 +61,11 @@ impl Edit {
         }
     }
 
-    /// A clusternet's number; None when it is no number.
+    /// The clusternet's number, which an auto-dialed circuit has no part
+    /// in; None when it is no number.
     fn clusternet(&self) -> Option<Option<u32>> {
         match self.clusternet.trim() {
+            _ if self.kind == AUTO_DIALED => Some(None),
             "" => Some(None),
             text => network_number::read(text).ok().map(Some),
         }
@@ -268,8 +270,8 @@ fn form(ui: &mut egui::Ui, id: &str, e: &mut Edit) {
             widgets::row(ui, &t!("irs-row-phones"), |ui| ui.add(widgets::text_edit(&mut e.phones).hint_text(t!("irs-phones-hint")).desired_width(WIDE)));
         } else {
             widgets::row(ui, &t!("irs-row-line"), |ui| ui.add(widgets::text_edit(&mut e.line).hint_text(t!("irs-line-hint")).desired_width(WIDE)));
+            widgets::row(ui, &t!("irs-row-clusternet"), |ui| network_number::field(ui, &mut e.clusternet, |t| t.desired_width(WIDE)));
         }
-        widgets::row(ui, &t!("irs-row-clusternet"), |ui| network_number::field(ui, &mut e.clusternet, |t| t.desired_width(WIDE)));
         widgets::row(ui, &t!("irs-row-options"), |ui| {
             ui.checkbox(&mut e.autostart, t!("irs-autostart"));
             ui.checkbox(&mut e.full_duplex, t!("irs-full-duplex"))
@@ -332,10 +334,12 @@ mod tests {
         e.phones = "stamford:4101, stamford:4102".into();
         assert!(e.complete());
         assert_eq!(e.json()["phones"][1]["number"], "stamford:4102");
+        e.clusternet = "15-000".into();
+        assert_eq!(e.json()["clusternet"], Value::Null, "an auto-dialed circuit leads to a router, never to a workstation");
+        e.kind = "Manually dialed".into();
+        assert_eq!(e.json()["clusternet"], 15_000);
         e.clusternet = "0-000".into();
         assert!(!e.complete());
-        e.clusternet = "15-000".into();
-        assert_eq!(e.json()["clusternet"], 15_000);
         e.clusternet = String::new();
         assert_eq!(e.json()["clusternet"], Value::Null);
     }
