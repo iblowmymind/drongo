@@ -76,10 +76,23 @@ pub struct Sheet<'a> {
     pub detail: Detail,
 }
 
-/// A line broken after every `width` characters.
+/// A line broken between words into lines of at most `width` characters; a
+/// longer word is broken where it must be.
 fn broken(line: &str, width: usize) -> Vec<String> {
+    const SPACE: u16 = b' ' as u16;
     let codes: Vec<u16> = xchar::codes(line).collect();
-    codes.chunks(width).map(|c| xchar::text(c.iter().copied())).collect()
+    let mut rest = codes.as_slice();
+    let mut lines = Vec::new();
+    while !rest.is_empty() {
+        let space = if rest.len() > width { rest[..=width].iter().rposition(|&c| c == SPACE).filter(|&at| at > 0) } else { None };
+        let (now, later) = match space {
+            Some(at) => (&rest[..at], &rest[at + 1..]),
+            None => rest.split_at(width.min(rest.len())),
+        };
+        lines.push(xchar::text(now.iter().copied()));
+        rest = later;
+    }
+    lines
 }
 
 /// The characters of a break page's line that fit between its rules, and
@@ -350,7 +363,7 @@ mod tests {
     fn a_long_name_goes_on_below_instead_of_past_the_break_page_s_rules() {
         let name = "Message #1 from {ksp:home:chaos}<view tester>mail>active.mail;1";
         let master = break_page(&Sheet { document: name, ..sheet("", &[], Detail::Terse) }, Paper::LETTER);
-        assert!(says(&master, "Document: Message #1 from {ksp:home:chaos}<view tester>mail>") && says(&master, "active.mail;1") && !says(&master, name));
+        assert!(says(&master, "Document: Message #1 from {ksp:home:chaos}<view") && says(&master, "tester>mail>active.mail;1") && !says(&master, name));
     }
 
     #[test]
@@ -378,6 +391,16 @@ mod tests {
         let page = error_page(&Sheet { unreported: [3, 0, 0, 0, 0], ..sheet("", &many, Detail::Verbose) }, Detail::Verbose, Paper::LETTER);
         assert!(says(&page, "3 message(s) are unreported in Error-Class ME.") && says(&page, ";  49 long"));
         assert_eq!(pages_with_ink(&page), 4);
+    }
+
+    #[test]
+    fn a_long_line_is_broken_between_words() {
+        assert_eq!(broken("a font that cannot be read", 15), ["a font that", "cannot be read"]);
+        assert_eq!(broken("a font that", 11), ["a font that"], "it fits");
+        assert_eq!(broken("CG-CSOmega-Bold-PS is it", 8), ["CG-CSOme", "ga-Bold-", "PS is it"], "a word longer than a line");
+        assert!(broken("", 8).is_empty());
+        let long = [Warning { page: 1, class: Class::MasterError, code: Code::Parse, text: format!("{}cannot be read", "x ".repeat(33)) }];
+        assert!(says(&error_page(&sheet("", &long, Detail::Verbose), Detail::Verbose, Paper::LETTER), "cannot"));
     }
 
     #[test]
