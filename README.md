@@ -68,28 +68,15 @@ Remember to create the File Service (Volume!) you named in the Administrator use
 
 By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`.
 
-## Features 
+## Features
 
-### Several servers
+### Drongo Manager
 
-Drongo servers on one NetHub work together as Xerox's did. Some layouts:
+Graphical manager console for Drongo.
 
-- Two domains, each on its own server, in one organization or in two (`PARC:Xerox` and `KSP:Fuji Xerox`)
-- One domain with its services on several servers, for example one for the Clearinghouse, one for files and one for booting
-- One domain with its Clearinghouse on two servers, so that users can log on while one of them is down
+### Executive
 
-Users, groups and access lists are known on all of them, and mail goes from server to server.
-
-1. Set up the first server as above, and start its Clearinghouse Service. It hosts the NetHub, so everyone is off the network when it stops.
-2. Start Drongo on another prefix. In the Manager choose `Joining an existing network` (with `--executive`, answer `N` to the first question), and give the NetHub's address, a new server name and an administrator of the first server. A second Drongo on the same machine takes the next free ports, for example `localhost:3345` for the Manager; its log says which.
-3. Start the services you want on each. A server with a new domain runs its own Clearinghouse Service for it. A Boot Service's files are in a volume on its own server, which needs no File Service for them.
-4. To keep a second copy of a domain, use `Add Domain` with its name on another server that runs the Clearinghouse Service.
-
-A server that is already set up joins with `Join Network` in the Clearinghouse Service's commands or in the Manager. Server names must differ even between domains.
-
-Real Xerox Services servers can join too: set `Allow Xerox Servers` to `Yes` in the server's configuration (section `Clearinghouse Service`), then use `Add Domain` on the Xerox server. Anyone who knows the keys built into Xerox's servers can then pose as any user, so do it only on a network you trust. Users who are logged on have to log off and on again. It has been tried with Services 11.2.
-
-The NetHub has no password. To let other computers in, set `NetHub Address` to `0.0.0.0:3333` on the first server, on a network you trust.
+The executive management interface is preserved, simulated and extended for accuracy. Can be used with Remote System Adminstration, telnet to `localhost:3334`, from the Drongo Manager, or via the Salient SE Executive's (form-based adminstration) in GVX. (See "Advertise as Salient" in CHS)
 
 ### Running as a service
 
@@ -104,10 +91,6 @@ journalctl -u drongo -f
 ```
 
 To put this Drongo service on an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
-
-### Database backups
-
-Every night, Drongo backs up its own databases (accounts, settings, drawers, mailboxes) to the prefix's `backup` folder. If one gets damaged, the Drongo Manager raises an alarm, and the last good copy can be put back from there. Files in drawers and mail contents are not in it: back those up with the File Service's and Mail Service's own backups.
 
 ### Installing workstation software over the network
 
@@ -147,16 +130,6 @@ The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their s
 | Communications Monitoring Service | Logs what crosses one RS-232-C line (ECS ports, the RBS/GWS local port) in HEX, octal, ASCII or EBCDIC, with auto-logging to a file drawer. WIP. |
 | Librarian Service | XDE librarian service. WIP. |
 | Adobe Service | XDE adobe service. WIP. |
-
-## Features
-
-### Drongo Manager
-
-Graphical manager console for Drongo.
-
-### Executive
-
-The executive management interface is preserved, simulated and extended for accuracy. Can be used with Remote System Adminstration, telnet to `localhost:3334`, from the Drongo Manager, or via the Salient SE Executive's (form-based adminstration) in GVX. (See "Advertise as Salient" in CHS)
 
 ## Behavior
 
