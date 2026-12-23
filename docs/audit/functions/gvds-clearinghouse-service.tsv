@@ -227,7 +227,7 @@ CHAntiEntropyImpl.RegisterControls	sds14	differs	Registers AntiEntropy as an ope
 CHAntiEntropyImpl.GetConversation	sds14,sds12~	glue	Takes the kept conversation with another server, or makes one
 CHAntiEntropyImpl.FreeConversation	sds14,sds12~	glue	Keeps or ends that conversation
 CHAntiEntropyImpl.MyName	sds14,sds12~	glue	This server's name
-CHAntiEntropyImpl.ServerNameToAddr	sds14	differs	Address of another Clearinghouse from CHServers; Drongo knows no others
+CHAntiEntropyImpl.ServerNameToAddr	sds14	differs	Address of another Clearinghouse from CHServers; Drongo keeps those of its system in a table of its own (chs/system.rs), read by server/peers.rs
 CHAntiEntropyImpl.SnarfAndMergeObject	sds14	differs	Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
 CHAntiEntropyImpl.SnarfABlock	sds14,sds12~	glue	Writes one fetched block into the heap
 CHAntiEntropyImpl.DoMerge	sds14,sds12~	differs	Newer value wins when two copies are merged
@@ -339,7 +339,7 @@ CHDomainAccessImpl.DetermineNewObjectSize	sds14,sds12~	differs	Bytes of the obje
 CHDomainAccessImpl.GotOne#4	sds14,sds12	glue	Notes the entry Keep replaces
 CHDomainAccessImpl.PropertyAdder#2	sds14,sds12~	differs	Keys for live item properties of a replicated object; Keep is not needed in Drongo
 CHDomainAccessImpl.DetermineSize#3	sds14,sds12~	differs	Bytes of the object Keep replaces; nothing is replaced from outside in Drongo
-CHDomainAccessImpl.GetReturnCode	sds14,sds12~	differs	missing, noSuchObject, noSuchDomain and noSuchOrganization as check_domain and value_of give them; wrongServer (50) never, as Drongo knows no other server's domains
+CHDomainAccessImpl.GetReturnCode	sds14,sds12~	differs	missing, noSuchObject, noSuchDomain and noSuchOrganization as check_domain and value_of give them; wrongServer for a domain only other servers of the system keep, from wrong_server in xns/clearinghouse.rs
 CHDomainAccessImpl.Init	sds14,sds12~	differs	Registers the switch "Updates are mailed" to other copies; Drongo has no other copies
 CHIntentionImpl.CHIntentionImpl	sds14,sds12~	glue	Module start
 CHIntentionImpl.DescribeNameAndPassword	sds14,sds12~	glue	Layout of the server's name and password
@@ -378,8 +378,8 @@ CHIsMemberClosureImpl.MoveResultToFrontOfCache	sds14,sds12~	differs	Most recent 
 CHIsMemberClosureImpl.FindInResultCache	sds14	differs	Gives an IsMember answer up to an hour old (ten minutes when FALSE); Drongo's is always current
 CHIsMemberClosureImpl.ClearXName	sds14,sds12~	glue	Empties the three strings of a cached name
 CHIsMemberClosureImpl.UpdateResultCache	sds14	differs	Keeps the last answers (12 in 11.2) for the next question; nothing to keep in Drongo
-CHIsMemberClosureImpl.NoteAllDownDomain	sds14,sds12~	differs	Remembers for 20 minutes that no server of a member's domain answers; Drongo asks no other server
-CHIsMemberClosureImpl.IsAllDown	sds14	differs	Skips members of a domain noted down; in_group looks at local groups only, so never needed
+CHIsMemberClosureImpl.NoteAllDownDomain	sds14,sds12~	differs	Remembers for 20 minutes that no server of a member's domain answers; every Drongo holds all domains of its system, so none is asked
+CHIsMemberClosureImpl.IsAllDown	sds14	differs	Skips members of a domain noted down; in_group finds every domain of the system here, so never needed
 CHIsMemberClosureImpl.UnNoteAllDownDomain	sds14,sds12~	differs	Forgets a noted domain after 20 minutes, see NoteAllDownDomain
 CHIsMemberClosureImpl.FindInGroupTree	sds14	differs	Finds a group in the tree of groups seen earlier; in_group reads the members table instead
 CHIsMemberClosureImpl.MarkChildrenPresentInGroupTree	sds14,sds12~	differs	Notes that a group's subgroups are all in the tree of groups; no such tree in Drongo
@@ -799,7 +799,7 @@ ChSvcTop.ListObjectEnumProc	sds14,sds12~	glue	Takes one kind of List Objects int
 ChSvcTop.SortCache	sds14,sds12~	glue	Sorts the cache by its names
 ChSvcTop.FreeCommandsCache	sds14,sds12~	glue	Frees the cache's three lists
 ChSvcTop.InitCH	sds14,sds12~	match	Start of the program: database opened, conversation made, commands registered; Server::start of Drongo
-ChSvcTop.InitProcA	sds14,sds12~	differs	The service must live in CHServers:CHServers and not carry another server's name or one deleted within 30 days; Drongo's name is the one genesis was given, its database has no other server in it
+ChSvcTop.InitProcA	sds14,sds12~	differs	The service must live in CHServers:CHServers and not carry another server's name or one deleted within 30 days; Drongo's name is the one genesis was given; that it is unique in its system is up to the administrator (COVERAGE.md)
 ChSvcTop.GrowDatabase	sds14,sds12~	glue	Allows the database six pages at a time up to the profile's size; SQLite grows alone
 ChSvcTop.CheckForProductFactoring	sds14,sds12	glue	Always yes in SDS 14
 ChSvcTop.RegisterCommands	sds14	match	Add, Change, Delete, List, Show and the rest: the same commands with one "Service" for all types; COMMANDS has the 11.2 terminal's command for each type, and SDS's moderator commands
@@ -1168,7 +1168,7 @@ CHAdminBImpl.CreateSiblingDomain@sds12	sds12	differs	The same calls, tested numb
 CHAdminBImpl.DestroyDomainLocked@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (37 steps, order 1.00). Counts the copies, refuses to destroy the only one unconfirmed (the caller asks), takes it from CHServers, destroys it: src/exec/chs.rs delete_domain warns and asks, chs/system.rs stop_keeping, which deletes the domain with the last copy
 CHAdminBImpl.IsOrg@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (15 steps, order 1.00). The same test for CHServers as in CHAdminAImpl, private to this module
 CHAntiEntropyImpl.RegisterControls@sds12	sds12	differs	The same operations and variables of the nightly comparison registered as in SDS 14. Registers AntiEntropy as an operation and its counts for program 142
-CHAntiEntropyImpl.ServerNameToAddr@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Address of another Clearinghouse from CHServers; Drongo knows no others
+CHAntiEntropyImpl.ServerNameToAddr@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Address of another Clearinghouse from CHServers; Drongo keeps those of its system in a table of its own (chs/system.rs), read by server/peers.rs
 CHAntiEntropyImpl.SnarfAndMergeObject@sds12	sds12	differs	Fetches one object from another server and merges it, as SDS 14. Fetches an object from another server and merges it; `take_up` in chs/system.rs merges changes, not objects, by the later stamp
 CHAntiEntropyImpl.DoDomainWithAddress@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (8 steps, order 1.00). Compares one domain with another server's copy and logs what it fetched
 CHAntiEntropyImpl.DoDomainWithAddressInternal@sds12	sds12	differs	Compares a domain with another server object by object as SDS 14, which also says on the console when the other server is unlike its own. Lists both copies with checksums and compares name by name
@@ -1197,7 +1197,7 @@ CHIntentionImpl.Sentry@sds12	sds12	differs	The same calls, tested numbers and co
 CHIsMemberClosureImpl.StrMult@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (3 steps, order 1.00). Hash of a name part for the caches; Drongo compares names in Name::same and keeps no cache
 CHIsMemberClosureImpl.FindInResultCache@sds12	sds12	differs	The same names compared and the same times, an hour for TRUE and ten minutes for FALSE, as in SDS 14. Gives an IsMember answer up to an hour old (ten minutes when FALSE); Drongo's is always current
 CHIsMemberClosureImpl.UpdateResultCache@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (39 steps, order 1.00). Keeps the last answers (12 in 11.2) for the next question; nothing to keep in Drongo
-CHIsMemberClosureImpl.IsAllDown@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). Skips members of a domain noted down; in_group looks at local groups only, so never needed
+CHIsMemberClosureImpl.IsAllDown@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). Skips members of a domain noted down; in_group finds every domain of the system here, so never needed
 CHIsMemberClosureImpl.FindInGroupTree@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (4 steps, order 1.00). Finds a group in the tree of groups seen earlier; in_group reads the members table instead
 CHIsMemberClosureImpl.InsertNamePart@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). One part of a name in the tree of groups, organization over domain over object; not kept
 CHIsMemberClosureImpl.ThereAreWildcardsIn@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (9 steps, order 1.00). A star in any of the three parts: the test before in_group looks into a member
