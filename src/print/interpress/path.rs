@@ -18,7 +18,7 @@ enum Segment {
     Line(Point),
     /// CURVETO: a Bezier cubic's two control points and its end.
     Cubic(Point, Point, Point),
-    /// CONICTO: where the tangents meet, the end, and the shape s.
+    /// CONICTO: where the tangents meet, the end, and the shape s, from 0 to 1.
     Conic(Point, Point, f64),
 }
 
@@ -64,7 +64,7 @@ impl Trajectory {
     }
 
     pub fn conic_to(&mut self, p1: Point, p2: Point, s: f64) {
-        self.segments.push(Segment::Conic(p1, p2, s.clamp(0.0, 1.0)));
+        self.segments.push(Segment::Conic(p1, p2, s));
     }
 
     /// A circular arc through `p1` to `p2`; the whole circle on the

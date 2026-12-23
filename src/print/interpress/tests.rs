@@ -422,6 +422,20 @@ fn an_image_is_clipped_to_a_curved_outline() {
 }
 
 #[test]
+fn a_conic_whose_shape_is_not_from_0_to_1_is_a_master_error() {
+    use op::*;
+    let told = |shape: i32| {
+        let m = page(|m| m.n(0).n(0).op(MOVETO).n(100).n(100).n(200).n(0).n(shape).op(CONICTO).n(1).op(MAKEOUTLINE).op(MASKFILL));
+        render_in(Colors::Full, &m, &FontLibrary::default(), Medium::LETTER).unwrap().warnings
+    };
+    for shape in [-1, 2] {
+        let w = told(shape);
+        assert!(w.iter().any(|w| format!("{w:?}").contains("shape is not from 0 to 1")), "{shape}: {w:?}");
+    }
+    assert!([0, 1].iter().all(|&shape| told(shape).is_empty()));
+}
+
+#[test]
 fn a_rule_thinner_than_a_dot_prints_one_dot_thick() {
     use op::*;
     for tenths in 0..10 {

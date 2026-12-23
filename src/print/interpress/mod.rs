@@ -1923,6 +1923,9 @@ impl<'a> Interp<'a> {
             }
             CONICTO => {
                 let s = self.num()?;
+                if !(0.0..=1.0).contains(&s) {
+                    return master(Code::Value, "a conic whose shape is not from 0 to 1");
+                }
                 let y2 = self.num()?;
                 let x2 = self.num()?;
                 let y1 = self.num()?;
