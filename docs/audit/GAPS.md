@@ -26,12 +26,12 @@ counts and 400 dots to the inch.
 
 ## Different from the originals
 
-- SDS lets only an enabled user start and stop services; Drongo is looser.
 - The Pup file servers read their folders as they start. When a drawer or volume changes while they run,
   the services go back on the network and open transport connections drop; Filing sessions and open files
   stay. Without Pup nothing drops.
-- Adding or deleting a printer, or changing the ITS address or the boot profile, also puts the services
-  back on the network and drops open connections.
+- Starting, stopping, enabling or disabling any service, adding or deleting a printer, restoring a volume,
+  joining a network, or changing the ITS address or the boot profile puts all services back on the network
+  and drops open connections.
 
 **Accented, Greek and Cyrillic letters.** Names, passwords and patterns compare as XChar does
 (`xns::xchar`). File names (Filing), mail and the other databases fold ASCII only. Accented text typed at
