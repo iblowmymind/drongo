@@ -8,6 +8,27 @@
 Drongo is a Xerox Network Services server for modern platforms targeting Pup-based and XNS-based services for every networking-capable software Xerox ever manufactured, from the Alto to GlobalView for Windows. It aims to be as accurate and "correct" as possible, while still benefiting from modernization of the underlying service layer.
 </p>
 
+## Screenshots
+
+<details>
+<summary>Click to expand</summary>
+<p align="center">
+
+Drongo Manager: Overview
+![Drongo Manager: Overview](docs/screenshots/manager-overview.png)
+
+Drongo Manager: Print Service
+![Drongo Manager: Print Service](docs/screenshots/manager-print.png)
+
+Drongo Manager: Clearinghouse
+![Drongo Manager: Clearinghouse](docs/screenshots/manager-chs.png)
+
+Drongo Manager: File Manager
+![Drongo Manager: File Manager](docs/screenshots/manager-fm.png)
+
+</p>
+</details>
+
 ## Support
 
 | Client | Uses |
