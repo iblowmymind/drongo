@@ -72,9 +72,10 @@ pub fn in_a_packet(answer: Outcome) -> Outcome {
 }
 
 impl Name {
+    /// Parts of any length: each service says itself what a name too long
+    /// for a Clearinghouse is (illegalObjectName, noSuchRecipient).
     pub fn read(r: &mut Reader) -> Result<Name, Malformed> {
-        let mut part = |max: usize| r.string().and_then(|s| if s.chars().count() <= max { Ok(s) } else { Err(Malformed) });
-        Ok(Name { organization: part(chs::MAX_OBJECT)?, domain: part(chs::MAX_OBJECT)?, object: part(chs::MAX_OBJECT)? })
+        Ok(Name { organization: r.string()?, domain: r.string()?, object: r.string()? })
     }
 
     pub fn write(&self, w: &mut Writer) {

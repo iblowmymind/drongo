@@ -235,6 +235,11 @@ impl Router<'_> {
         if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
             return None;
         }
+        // Not asked of another Clearinghouse, whose illegalObjectName would
+        // read as one that can't say (`MSSiteCacheInternalImpl.LookUpName`).
+        if full.too_long() {
+            return Some(Invalid::NoSuchRecipient);
+        }
         let e = match self.look_anywhere(&full) {
             Look::Found(e) => e,
             Look::NoSuchName => return Some(Invalid::NoSuchRecipient),

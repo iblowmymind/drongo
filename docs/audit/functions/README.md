@@ -57,7 +57,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
 | [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 0 | 0 | 390 | 29 | 447 | 525 | 0 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 0 | 0 | 1005 | 205 | 775 | 822 | 0 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 0 | 0 | 1003 | 207 | 775 | 822 | 0 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 0 | 0 | 10 | 0 | 7 | 24 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 0 | 0 | 216 | 56 | 77 | 365 | 1 |
@@ -93,4 +93,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 33576 | 0 | 0 | 10283 | 982 | 6124 | 14812 | 1375 |
+| Total | 33576 | 0 | 0 | 10281 | 984 | 6124 | 14812 | 1375 |

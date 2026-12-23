@@ -350,6 +350,27 @@ fn a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list() {
     assert!(matches!(s.call_transport(5, 1, &w.done()), Outcome::Abort { error: 6, args } if args == [0, 1]));
 }
 
+/// `MSSiteCacheInternalImpl.LookUpName`: the call was rejected as
+/// InvalidArguments, and GVWin said "Courier error: noError".
+#[test]
+fn a_post_to_a_name_too_long_for_a_clearinghouse_says_there_is_no_such_recipient() {
+    let s = service("route-too-long");
+    let long = "x".repeat(41);
+    let mut w = Writer::default();
+    w.word(2);
+    for (id, object) in [(1, "John Smith"), (2, long.as_str())] {
+        w.word(0);
+        name(object).write(&mut w);
+        w.word(id).word(0);
+    }
+    w.long(4).long(5).word(0).bool(false).bool(true).word(0);
+    crate::xns::clearinghouse::tests::agent(&mut w, "Tom Sawyer", "fence");
+    let refused = Writer::default().word(1).word(2).word(Invalid::NoSuchRecipient as u16).done();
+    assert_eq!(s.call_transport(5, 1, &w.done()), Outcome::Abort { error: 3, args: refused });
+    let abroad = Recipient { name: Name::new("Tom Sawyer", &long, "Xerox"), ..to("Tom Sawyer", Report::Never) };
+    assert_eq!(s.router().refusal(&abroad, true), Some(Invalid::NoSuchRecipient));
+}
+
 /// Mail another server forwards for someone who is not here is taken, and
 /// its sender told.
 #[test]

@@ -218,6 +218,11 @@ impl Name {
         Name { organization, domain, object }
     }
 
+    /// Whether a part is longer than any name's in a Clearinghouse.
+    pub fn too_long(&self) -> bool {
+        [(&self.organization, MAX_ORGANIZATION), (&self.domain, MAX_DOMAIN), (&self.object, MAX_OBJECT)].iter().any(|(part, max)| part.chars().count() > *max)
+    }
+
     pub fn same(&self, o: &Name) -> bool {
         equivalent(&self.organization, &o.organization) && equivalent(&self.domain, &o.domain) && equivalent(&self.object, &o.object)
     }

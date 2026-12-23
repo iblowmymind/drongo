@@ -431,6 +431,15 @@ fn a_pattern_in_a_domain_or_organization_is_an_illegal_name() {
 }
 
 #[test]
+fn a_name_with_a_part_of_any_length_is_read_and_called_illegal() {
+    let dir = directory();
+    let look = |n: Name| call_as(&dir, 4, |w| n.write(w), "", "");
+    let long = "x".repeat(60);
+    assert_eq!(look(name(&long)), error(Error::Argument(ArgumentProblem::IllegalObjectName, Which::First)));
+    assert_eq!(look(Name::new("Tom Sawyer", &long, "Xerox")), error(Error::Argument(ArgumentProblem::IllegalDomainName, Which::First)));
+}
+
+#[test]
 fn deleting_an_object_keeps_the_access_lists_of_names_that_look_like_a_pattern_of_it() {
     let dir = directory();
     for o in ["a_b", "axb"] {
