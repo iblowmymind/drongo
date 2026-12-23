@@ -13,7 +13,7 @@ use crate::prefix::profile::{self, SERVER};
 use crate::prefix::Prefix;
 use serde_json::{json, Value};
 use std::io::{self, BufReader};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -90,7 +90,7 @@ fn first_free(prefix: &Prefix) -> io::Result<TcpListener> {
     let mut taken = None;
     for by in (0..ON_ONE_MACHINE).map(|n| n * 10) {
         let at = usual.map(|a| moved(a, by));
-        let [e, m, i] = at.each_ref().map(TcpListener::bind);
+        let [e, m, i] = at.each_ref().map(listen);
         match (e, m, i) {
             (Ok(_), Ok(m), Ok(_)) => {
                 if by > 0 {
@@ -104,6 +104,21 @@ fn first_free(prefix: &Prefix) -> io::Result<TcpListener> {
         }
     }
     Err(taken.unwrap_or_else(|| io::Error::from(io::ErrorKind::AddrInUse)))
+}
+
+/// Listen at the first address `at` stands for, if none of them is taken:
+/// `localhost` is often both `::1` and `127.0.0.1`, and a server on the one
+/// would hide a second server on the other.
+fn listen(at: impl ToSocketAddrs) -> io::Result<TcpListener> {
+    let (mut first, mut refused) = (None, None);
+    for a in at.to_socket_addrs()? {
+        match TcpListener::bind(a) {
+            Ok(l) => first = first.or(Some(l)),
+            Err(e) if e.kind() == io::ErrorKind::AddrInUse => return Err(e),
+            Err(e) => refused = Some(e),
+        }
+    }
+    first.ok_or_else(|| refused.unwrap_or_else(|| io::ErrorKind::AddrNotAvailable.into()))
 }
 
 /// `host:port`, `by` ports on.
@@ -413,6 +428,16 @@ mod tests {
     }
 
     #[test]
+    fn a_name_with_one_of_its_addresses_taken_is_taken() {
+        let port = || TcpListener::bind("127.0.0.1:0").unwrap();
+        let (free, taken) = (port().local_addr().unwrap(), port());
+        let both = [free, taken.local_addr().unwrap()];
+        assert_eq!(listen(&both[..]).unwrap_err().kind(), io::ErrorKind::AddrInUse);
+        drop(taken);
+        assert_eq!(listen(&both[..]).unwrap().local_addr().unwrap(), free);
+    }
+
+    #[test]
     fn a_second_server_on_one_machine_finds_addresses_of_its_own() {
         let new = |tag: &str| {
             let d = std::env::temp_dir().join(format!("drongo-setup-ports-{tag}-{}", std::process::id()));
@@ -423,7 +448,7 @@ mod tests {
         let (b, p) = new("two");
         let port = |s: &Setup| s.addr.port();
         assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
-        assert!(port(&b) > port(&a));
+        assert!(port(&b) > port(&a), "{} then {}", a.addr, b.addr);
         assert_eq!(LISTENS.map(|e| p.get(SERVER, e).unwrap()), [4, 5, 6].map(|n| format!("localhost:{}", port(&b) - 5 + n)));
     }
 }
