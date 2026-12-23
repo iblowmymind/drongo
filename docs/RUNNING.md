@@ -1,0 +1,48 @@
+# Running a server
+
+What to know about a running Drongo that its Manager and Executive don't say.
+Settings named here are in the Manager's Configuration page and in the
+Executive's Change Profile.
+
+## Letting other computers onto the NetHub
+
+A NetHub listens at `localhost:3333`, which only programs on the same computer
+reach. To let others in, set `NetHub Address` (section `Network`) on the server
+that hosts it to `0.0.0.0:3333`. Emulators and other Drongos then connect to
+that computer's own address, port 3333.
+
+The NetHub has no password: whoever reaches the port is on the network. Do this
+only on a network you trust.
+
+## Ports of a second Drongo on one computer
+
+| | First | Second | Third |
+|---|---|---|---|
+| Executive (Telnet) | 3334 | 3344 | 3354 |
+| Management, for the Manager | 3335 | 3345 | 3355 |
+| Interactive Terminal Service | 3336 | 3346 | 3356 |
+
+A new Drongo looks for these when it starts on a prefix that is not set up yet.
+If any of the usual three is taken, all three move up by ten, until none is
+taken, up to ten servers. What it found is kept in its profile, and its log says
+where to connect the Manager. If one of the three addresses was changed by hand,
+none of them moves.
+
+The NetHub's port does not move. A second Drongo joins the first one's NetHub;
+to host one of its own, give it another `NetHub Address`.
+
+## The nightly database backup
+
+Every night at 3:00 by the computer's clock, or a few minutes after the next
+start if Drongo was not running then, it copies its databases to a folder named
+by date and time in `<prefix>/backup`. The last seven are kept.
+
+- **In it:** the databases of the server and all its services: settings, the
+  Clearinghouse with its users and passwords, the lists of volumes, drawers and
+  mailboxes, printers, and Librarian databases.
+- **Not in it:** the files in drawers and the contents of mail. Back those up
+  with the File Service's and the Mail Service's own backups.
+
+If a database is damaged, the Manager shows an alarm, and its last good copy can
+be put back from there. If the damage keeps Drongo from starting, it puts the
+copy back by itself.
