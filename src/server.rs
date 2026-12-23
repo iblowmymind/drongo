@@ -353,6 +353,12 @@ impl Server {
             }
         }));
         let me = Arc::downgrade(&s);
+        s.filing_activity.refused.log.set(Arc::new(move |m: &str| {
+            if let Some(s) = me.upgrade() {
+                s.log_failure(Service::File.name(), m);
+            }
+        }));
+        let me = Arc::downgrade(&s);
         s.spool.set_client(
             &s.client,
             Box::new(move |m| {

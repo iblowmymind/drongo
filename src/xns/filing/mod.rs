@@ -12,6 +12,7 @@ pub mod attributes;
 pub(crate) mod local;
 pub mod pathname;
 pub mod position;
+mod refused;
 pub mod serial;
 pub mod tree;
 
@@ -742,9 +743,13 @@ impl Service {
             return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
         }
         let mut r = Reader::new(args);
-        let done = match self.serve(version, procedure, &mut r) {
+        let mut caller = None;
+        let done = match self.serve(version, procedure, &mut r, &mut caller) {
             Ok(Ok(done)) => done,
-            Ok(Err(fail)) => return fail.outcome(version),
+            Ok(Err(fail)) => {
+                self.tell_refused(version, procedure, args, caller, &fail);
+                return fail.outcome(version);
+            }
             Err(Malformed) => return Outcome::Reject(Reject::InvalidArguments),
         };
         match done {
@@ -761,16 +766,22 @@ impl Service {
                 Outcome::ReturnWithFile { source: Box::new(source), results: Vec::new(), failed }
             }
             Done::Spool(spool, then) => {
-                let me = self.clone();
-                SpoolFinish::outcome(spool, move |got| match got {
-                    Ok(spool) => match then(&me, spool) {
+                let (me, args) = (self.clone(), args.to_vec());
+                SpoolFinish::outcome(spool, move |got| {
+                    let done = match got {
+                        Ok(spool) => then(&me, spool),
+                        // SDS FS_Store: "BDT transfer aborted", and the file
+                        // is deleted (the spool goes when dropped).
+                        Err(Incomplete::Aborted) => Err(Fail::Transfer(TransferProblem::Aborted)),
+                        Err(Incomplete::DiskFull) => Err(Fail::Space(SpaceProblem::MediumFull)),
+                    };
+                    match done {
                         Ok(results) => Outcome::Return(results),
-                        Err(f) => f.outcome(version),
-                    },
-                    // SDS FS_Store: "BDT transfer aborted", and the file
-                    // is deleted (the spool goes when dropped).
-                    Err(Incomplete::Aborted) => Fail::Transfer(TransferProblem::Aborted).outcome(version),
-                    Err(Incomplete::DiskFull) => Fail::Space(SpaceProblem::MediumFull).outcome(version),
+                        Err(f) => {
+                            me.tell_refused(version, procedure, &args, caller, &f);
+                            f.outcome(version)
+                        }
+                    }
                 })
             }
         }
@@ -1194,7 +1205,8 @@ impl Service {
         }
     }
 
-    fn pathname(&self, n: &Node) -> Vec<u8> {
+    /// The names and versions from the drawer down to a file.
+    fn path_parts(&self, n: &Node) -> Vec<(Vec<u8>, u16)> {
         let mut parts = Vec::new();
         let mut at = n.clone();
         while let Some(p) = self.tree().parent(&at) {
@@ -1207,8 +1219,13 @@ impl Service {
             parts.push((meta.name.clone().unwrap_or_else(|| tree::name_of_host(&host)), meta.version.unwrap_or(1)));
             at = p;
         }
+        parts.reverse();
+        parts
+    }
+
+    fn pathname(&self, n: &Node) -> Vec<u8> {
         let mut out = Vec::new();
-        for (k, (name, version)) in parts.iter().rev().enumerate() {
+        for (k, (name, version)) in self.path_parts(n).iter().enumerate() {
             if k > 0 {
                 out.push(b'/');
             }
@@ -2101,11 +2118,13 @@ impl Service {
         Ok(())
     }
 
-    fn serve(&self, version: u16, procedure: u16, r: &mut Reader) -> Result<Result<Done>, Malformed> {
+    /// Do a call; `caller` is set to its session once that is known.
+    fn serve(&self, version: u16, procedure: u16, r: &mut Reader, caller: &mut Option<u32>) -> Result<Result<Done>, Malformed> {
         macro_rules! session {
             () => {
                 match self.session(r)? {
                     Ok(s) => {
+                        *caller = Some(s);
                         self.activity.called(s, procedure);
                         // SetService and Open look for themselves.
                         if version < 4 && !matches!(procedure, 2 | 21) {

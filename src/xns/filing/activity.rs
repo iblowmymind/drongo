@@ -83,6 +83,8 @@ pub struct Activity {
     following: Option<Following>,
     open: Mutex<BTreeMap<u32, Connection>>,
     stats: Mutex<Statistics>,
+    /// What is logged of refused calls.
+    pub refused: super::refused::Refused,
 }
 
 impl Default for Activity {
@@ -92,6 +94,7 @@ impl Default for Activity {
             following: None,
             open: Mutex::new(BTreeMap::new()),
             stats: Mutex::new(Statistics { since: crate::store::now_unix(), ..Statistics::default() }),
+            refused: super::refused::Refused::default(),
         }
     }
 }

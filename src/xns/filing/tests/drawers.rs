@@ -165,3 +165,78 @@ fn a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it() 
     returned(s.call(5, 5, &w.done()));
     assert!(v.desktops(VOLUME).is_empty());
 }
+
+/// The lines the server log is given.
+fn logged(activity: &activity::Activity) -> Arc<std::sync::Mutex<Vec<String>>> {
+    let lines = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let to = lines.clone();
+    activity.refused.log.set(Arc::new(move |l: &str| to.lock().unwrap().push(l.to_string())));
+    lines
+}
+
+#[test]
+fn a_refused_request_is_logged_with_who_asked_what_and_why_and_a_missing_file_is_not() {
+    let v = volumes("refused");
+    let (activity, s) = following(&v);
+    let lines = logged(&activity);
+    let told = || std::mem::take(&mut *lines.lock().unwrap());
+    let call = |procedure, sess: &[u8], h: u32, rest: &[u16]| {
+        let mut w = Writer::default();
+        w.long(h);
+        for r in rest {
+            w.word(*r);
+        }
+        s.call(5, procedure, &w.bytes(sess).done())
+    };
+    let sess = session(&s, 5);
+    let admin = returned(logon_as(&s, 5, "Ann Admin", "boss"));
+    let d = drawer(&s, 5, &sess);
+    let file = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Fence"))], b"whitewash");
+    aborted(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"No Such File"))]));
+    assert!(told().is_empty(), "ordinary work");
+
+    let theirs = handle(open(&s, 5, &admin, 0, &[attr(PATHNAME, string_value(b"Drawer/Fence"))]));
+    aborted(call(5, &sess, file, &[]));
+    assert_eq!(told(), ["John Smith:Dunnock:Xerox was refused deleting \"Drawer/Fence\" on Dunnock:Dunnock:Xerox: the file is in use."]);
+    returned(close(&s, 5, &admin, theirs));
+
+    // A read is refused; tried again, it is not written again.
+    v.set_access(VOLUME, "Drawer", "John Smith:Dunnock:Xerox", 0).unwrap();
+    for _ in 0..3 {
+        aborted(call(13, &sess, file, &[1]));
+    }
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Plans"))]);
+    aborted(s.call(5, 4, &w.word(0).bytes(&sess).done()));
+    // Deserialize, as GlobalView copies a document to a drawer: no name.
+    aborted(call(16, &sess, d, &[0, 0, 1]));
+    v.set_state(VOLUME, State::Open).unwrap();
+    aborted(logon(&s, 5, "secret"));
+    assert_eq!(
+        told(),
+        [
+            "John Smith:Dunnock:Xerox was refused reading \"Drawer/Fence\" on Dunnock:Dunnock:Xerox: insufficient access rights.",
+            "John Smith:Dunnock:Xerox was refused making \"Drawer/Plans\" on Dunnock:Dunnock:Xerox: insufficient access rights.",
+            "John Smith:Dunnock:Xerox was refused storing a file in \"Drawer\" on Dunnock:Dunnock:Xerox: insufficient access rights.",
+            "John Smith:Dunnock:Xerox was refused logon to \"Dunnock:Dunnock:Xerox\": no such volume is online.",
+        ]
+    );
+}
+
+#[test]
+fn a_file_too_long_for_its_drawer_is_logged_once_it_has_come() {
+    let v = volumes("refused-full");
+    let (activity, s) = following(&v);
+    let lines = logged(&activity);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let old = v.drawer(VOLUME, "Drawer").unwrap().unwrap();
+    v.change_drawer(VOLUME, "Drawer", &Drawer { page_limit: 3, ..old }).unwrap();
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Fence"))]);
+    w.word(0).word(1).bytes(&sess);
+    aborted(give_bulk(s.call(5, 12, &w.done()), &[0; 4096]));
+    assert_eq!(*lines.lock().unwrap(), ["John Smith:Dunnock:Xerox was refused storing \"Drawer/Fence\" on Dunnock:Dunnock:Xerox: the page limit is reached."]);
+}

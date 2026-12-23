@@ -83,7 +83,7 @@ pub struct Counters {
     pub refusals: Refusals,
 }
 
-/// Where refused credential checks are reported.
+/// Where what a service refused is reported, in words, for the server log.
 #[derive(Default)]
 pub struct Refusals(std::sync::Mutex<Option<Arc<dyn Fn(&str) + Send + Sync>>>);
 
