@@ -26,13 +26,29 @@ Drongo running separately. A cell says what was seen on the guest's screen.
 | IBM 3270 | passed | passed | passed | not tried | not tried | n/a | the host connects; Medley has no 3270 screen | n/a |
 | Interactive Terminal Service | not tried | not tried | not tried | not tried | not tried | passed | passed | not tried |
 | Drongo commit | 6d60f4b | c004bdc | 6d60f4b | 42965ba | 42965ba, c004bdc for the forms | 6d60f4b and later | b9fb240 | b9fb240 |
+| Logon, files, mail and print once more | 6799705 | 6799705 | 6799705 | 6799705 | 6799705 | not repeated | not repeated | not repeated |
 
 ViewPoint 1.0 starts, takes the time and logs on. The rest was not tested,
 because its NetCom disks are not at hand.
 
-GVX 2.3.3 copied an 80 MB file from a drawer to its workspace and back to the
-drawer; it came back the same (a0cb9c8). Mail and printing over 64 MB are
-tested in Drongo's own tests only.
+The repeated run had two printers on each Drongo. All five guests listed both
+in the Directory. Star, XWS and GVX printed on each of them, ViewPoint and
+GVWin on the second. The break page and the error page came out with
+the documents.
+
+**Large files.** GVX 2.3.3 (a0cb9c8) and GVWin 2.2 (6799705) each copied an
+80 MB file from a drawer to the workspace and back, unchanged. GVX mailed that
+file to itself, and the copy taken from the mail was the same too (6799705). GVWin 2.2 can't
+mail it: it stops answering before it connects to the Mail Service, though it
+mails small documents. Printing over 64 MB is tested in Drongo's own tests only.
+
+**Echo.** `Echo` in the Executive's Test context got its answers from all five
+guests on their own network, and from all but XWS (not tried) when they were
+named on a network no router knows (6799705).
+
+**A guest that goes away.** Star 5.2 stopped with a drawer connection open was
+dropped after 45 seconds. Started again, it read the drawer as if nothing had
+happened (6799705).
 
 ## Booting from the network
 
