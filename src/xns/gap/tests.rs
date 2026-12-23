@@ -106,6 +106,24 @@ fn settle(c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8
     got.into_values().collect()
 }
 
+/// `got`, and what the connection sends after it until `done`: the terminal
+/// runs on its own thread, so its answer may come with the packets a send
+/// returns, or well after them.
+fn settle_until(c: &mut Connection<Client>, now: &mut Duration, mut got: Vec<(u8, u8, Vec<u8>)>, done: impl Fn(&[(u8, u8, Vec<u8>)]) -> bool) -> Vec<(u8, u8, Vec<u8>)> {
+    for _ in 0..50 {
+        if done(&got) {
+            break;
+        }
+        got.extend(settle(c, now));
+    }
+    got
+}
+
+/// What was typed back, without the control bytes and attentions.
+fn typed(got: &[(u8, u8, Vec<u8>)]) -> Vec<u8> {
+    got.iter().filter(|g| g.1 == control::NONE && g.0 & 0x20 == 0).flat_map(|g| g.2.clone()).collect()
+}
+
 #[test]
 fn create_for_the_administrator_turns_the_connection_into_a_terminal_session() {
     let gw = Arc::new(Shouting::default());
@@ -128,16 +146,15 @@ fn create_for_the_administrator_turns_the_connection_into_a_terminal_session() {
     assert!(out.iter().any(|o| o.0 & 0x20 != 0 && o.2 == [control::MEDIUM_UP]), "medium up as an attention: {out:?}");
     assert_eq!(*gw.0.lock().unwrap(), [Gate::Executive]);
 
-    send(&mut c, 0, control::NONE, b"hi");
-    let got = settle(&mut c, &mut now);
-    let typed: Vec<u8> = got.iter().filter(|g| g.1 == control::NONE && g.0 & 0x20 == 0).flat_map(|g| g.2.clone()).collect();
-    assert_eq!(typed, b"HI");
+    let sent = send(&mut c, 0, control::NONE, b"hi");
+    let got = settle_until(&mut c, &mut now, sent, |got| typed(got).len() >= 2);
+    assert_eq!(typed(&got), b"HI");
     let out = send(&mut c, 0x20, control::NONE, &[control::ARE_YOU_THERE]);
     assert!(out.iter().any(|o| o.0 & 0x20 != 0 && o.2 == [control::I_AM_HERE]), "{out:?}");
 
     // The session ends: cleanup, then the connection's end.
-    send(&mut c, 0, control::NONE, b"q");
-    let got = settle(&mut c, &mut now);
+    let sent = send(&mut c, 0, control::NONE, b"q");
+    let got = settle_until(&mut c, &mut now, sent, |got| got.iter().any(|g| g.1 == SST_END));
     assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
     assert!(got.iter().any(|g| g.1 == SST_END), "{got:?}");
 }
