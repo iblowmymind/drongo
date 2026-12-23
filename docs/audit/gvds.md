@@ -45,6 +45,8 @@ same way.
 - Print elf2 `NSPrintImpl`; elf3 `PSExec*`, `PSCommand*`; elf6 `StatusQueueImpl`.
 - SE Core elf1 `NSExecImpl`, `SelfRegImpl`, `LogWatch`, `SendMsg`. Time elf0 `TimeServer*`.
   Network Initialization Utility elf0 `GenesisUtil*`.
+- Outside the GVDS folder: GVX's own printing (queue, spooler, Interpress interpreter, desktop windows), in
+  [functions/gvx-printing.tsv](functions/gvx-printing.tsv).
 
 ## Clearinghouse dispatcher
 

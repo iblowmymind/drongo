@@ -49,11 +49,11 @@ drop, but sends the call to a server that forwarded mail for a user who has move
 | 1 | the sender stopped |
 | 2 | forwarded mail is closed |
 | 3 | too busy |
-| 10 | the first name is another server's |
+| 10 | the server named (the first name in version 3, the second in version 2) is another |
 | 11, 12 | bad credentials, expired verifier |
 | 20 | the stream can't be read |
 | 21 | short of heap; Drongo never answers it |
-| 22, 23 | no room now for a message that long; longer than is ever taken (`MSPolicy.CheckLengthHint`) |
+| 22, 23 | no room now for a message that long; longer than is ever taken (`MSPolicy.CheckLengthHint`; for the length hint Drongo answers only 23) |
 | 30 | anything else |
 
 ### RemoteCreateMailbox
@@ -138,7 +138,8 @@ answer, or none, moves it to the pending queue. A message that the old form can'
   (`authentication::own_credentials`).
 - A server that can't be reached, or gives an answer other than 0, 3, 22 or 23, is down until it answers QueryUp; each
   server spoken to is asked every 45 minutes. Its mail is pending meanwhile, and the pending queue is read every
-  150 minutes and when a server comes up.
+  150 minutes and when a server comes up. Mail waits at most 4 hours when it is urgent, 24 normally, 36 for bulk mail
+  and 48 without a priority, and then goes back to its sender (`Store::timed_out`).
 - Different from SDS: a stream is sent once a call, where SDS tries three times.
 
 Tests: `interserver_*` and `forward_message_says_what_went_wrong` in `src/xns/mail/tests.rs`, those in

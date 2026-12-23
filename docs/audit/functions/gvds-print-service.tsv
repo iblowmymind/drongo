@@ -263,7 +263,7 @@ PSCommandBImpl.GetBreakPageFormatInfo	sds14,sds12~	fixed	Terse or verbose: `bann
 PSCommandBImpl.GetBreakPageMediumInfo	sds14,sds12~	fixed	The banner's own paper, or the document's: `banner_paper`, test `a_document_prints_on_the_paper_it_asks_for_and_its_banner_on_its_own`
 PSCommandBImpl.GetBreakPageMasterInfo	sds14,sds12~	fixed	A design from the BP folder, or none for the built in one: `banner_master`, test `a_break_page_of_the_break_pages_folder_is_printed_in_place_of_drongo_s_own`
 PSCommandBImpl.GetErrorPageEnabledInfo	sds14,sds12~	fixed	Printed or suppressed: `error_page`, test `an_error_page_follows_the_first_copy_of_a_document_with_errors_when_set`
-PSCommandBImpl.GetErrorPageFormatInfo	sds14,sds12~	fixed	Terse gives the first message of each class, verbose all: `Detail`, test `the_error_page_lists_every_trouble_or_the_first_of_each_class`
+PSCommandBImpl.GetErrorPageFormatInfo	sds14,sds12~	fixed	Terse gives the first message of each class, verbose all: `Detail`, test `the_error_page_goes_through_the_document_and_takes_like_troubles_of_a_page_together_when_terse`
 PSCommandBImpl.GetErrorPageMediumInfo	sds14,sds12~	fixed	The error page's own paper, kept with the printer: `error_paper`, test `how_a_printer_is_set_is_kept_and_what_its_model_cannot_take_is_dropped`
 PSCommandBImpl.GetCopyModeInfo	sds14,sds12~	fixed	Simplex, duplex or tumble duplex as the printer's default: `plex`, test `two_sided_every_copy_begins_a_sheet_and_the_pdf_asks_to_be_printed_so`
 PSCommandBImpl.GetOutPutModeInfo	sds14,sds12~	differs	How the engine stacks sheets; a PDF has no stacker

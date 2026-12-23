@@ -6,7 +6,7 @@ disagree, then Services 11.2, then the PARC archive and the manuals. What was fo
 | File | What it holds |
 |---|---|
 | [../COVERAGE.md](../COVERAGE.md) | every service, program and command: what the original does and what Drongo does |
-| [functions](functions/README.md) | every function of the three releases, one line each, with a verdict |
+| [functions](functions/README.md) | every function of the three releases, XDE 5.0's Adobe Service and GVX's own printing, one line each, with a verdict |
 | [GAPS.md](GAPS.md) | what Drongo does not have |
 | [filing.md](filing.md) | the SDS file servers, procedure by procedure |
 | [mail-interserver.md](mail-interserver.md) | how Mail Services pass mail to each other |
@@ -32,10 +32,12 @@ Not copied from SDS on purpose:
 
 ## What cannot be checked
 
-No code survives for 850/860 Memorywriter documents, formatting in the Formatting Print Service, SNA and X.25, or the
-Remote Batch and Interactive Terminal Services. Those follow the manuals, as do the Internetwork Routing Service's X.25
-commands; its router has code (`INRImpl`). X.400 has code in
-Services 11.2 (`MGW*`, `P1Impl`, `P2Impl`), which was read, but Drongo has no X.400.
+No code survives for 850/860 Memorywriter documents, formatting in the Formatting Print Service, the X.25 driver and
+packet layer, or the Remote Batch and Interactive Terminal Services. Those follow the manuals, as do the Internetwork
+Routing Service's X.25 commands; its router has code (`INRImpl`).
+
+Two things have code in Services 11.2 that was read, but no counterpart in Drongo: X.400 (`MGW*`, `P1Impl`, `P2Impl`) and
+SNA (`SNA*Impl` in RS232CCommon), where a TN3270 server answers instead.
 
 ## Sources
 
@@ -43,7 +45,10 @@ Services 11.2 (`MGW*`, `P1Impl`, `P2Impl`), which was read, but Drongo has no X.
   `mesatools dis`).
 - SDS 14 and GVX: bitsavers `bits/Xerox/XSoft/GVX/`. The UNIX file server is `p10.v5` and `p10.v4`, with `fsadm5`; for
   Ghidra its SPARC `unimp` words are patched to `nop` first. The GVDS applications: [gvds.md](gvds.md).
-- PARC archive Courier definitions (`.cr`): Inbasket2, MailTransport5, MailFormat3, Filing5, Printing3, CHOps3, Adobe2.
+- SDS 12: the UNIX programs are SunOS a.out, which `tools/aout2elf.py` turns into ELF. Two are stripped;
+  `tools/fsadmin5-sds12.names` and `tools/p3.v3-sds12.names` give their procedures' names.
+- PARC archive Courier definitions (`.cr`): Inbasket2, MailTransport5, MailFormat3, Filing5, Printing3, CHOps3, CHACLOps1,
+  Authentication2, Time2, Adobe2.
 - GlobalView 2.3 Mesa sources: private. Describe behaviour, quote nothing.
 
 ## Reading tips
