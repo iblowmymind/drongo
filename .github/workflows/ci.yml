@@ -105,7 +105,7 @@ jobs:
         working-directory: manager
       # The subsystem in a program's PE header: 2 has windows of its own,
       # 3 gets a console.
-      - name: The Manager opens no console window, the server keeps its console
+      - name: The Manager has an icon and no console window, the server keeps its console
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -117,3 +117,5 @@ jobs:
             Write-Output "$($p.Key): subsystem $subsystem"
             if ($subsystem -ne $p.Value) { throw "$($p.Key) must have subsystem $($p.Value)" }
           }
+          Add-Type -AssemblyName System.Drawing
+          if (-not [Drawing.Icon]::ExtractIcon((Resolve-Path 'manager/target/release/drongo-manager.exe'), 0, 32)) { throw 'the Manager has no icon' }

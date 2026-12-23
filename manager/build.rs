@@ -1,5 +1,6 @@
 //! Bundles the Fluent files: every `locales/<locale>/*.ftl` is compiled
 //! into the manager, so a new language is a new folder and nothing else.
+//! On Windows the program also gets its icon.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -9,6 +10,7 @@ fn main() {
     // compiled for another checkout must bundle this one's files.
     let Some(manifest) = std::env::var_os("CARGO_MANIFEST_DIR") else { return };
     version(Path::new(&manifest));
+    icon(Path::new(&manifest));
     let root = Path::new(&manifest).join("locales");
     println!("cargo:rerun-if-changed={}", root.display());
     let mut locales: Vec<(String, Vec<std::path::PathBuf>)> = Vec::new();
@@ -41,6 +43,17 @@ fn main() {
     let Some(dir) = std::env::var_os("OUT_DIR") else { return };
     if let Err(e) = std::fs::write(Path::new(&dir).join("locales.rs"), out) {
         println!("cargo:warning=cannot write the locale table: {e}");
+    }
+}
+
+/// The Windows program's icon (scripts/make-icons.sh), linked into the
+/// manager alone: a program that embeds it has its own.
+fn icon(manifest: &Path) {
+    let resource = manifest.join("..").join("packaging").join("icon.res");
+    println!("cargo:rerun-if-changed={}", resource.display());
+    // Microsoft's linker takes a compiled resource as it is.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        println!("cargo:rustc-link-arg-bins={}", resource.display());
     }
 }
 

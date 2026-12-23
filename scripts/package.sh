@@ -78,11 +78,13 @@ case "$platform" in
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     lipo -create manager/target/aarch64-apple-darwin/release/drongo-manager manager/target/x86_64-apple-darwin/release/drongo-manager \
       -output "$app/Contents/MacOS/drongo-manager"
+    cp packaging/icon.icns "$app/Contents/Resources/icon.icns"
     cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>drongo-manager</string>
+<key>CFBundleIconFile</key><string>icon.icns</string>
 <key>CFBundleIdentifier</key><string>io.iblowmymind.drongo-manager</string>
 <key>CFBundleName</key><string>Drongo Manager</string>
 <key>CFBundleDisplayName</key><string>Drongo Manager</string>
