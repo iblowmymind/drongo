@@ -1,28 +1,57 @@
 //! Adding a boot preset: the set of mappings a kind of machine needs, on
-//! the volume that holds its files, with the files still missing and where
+//! the folder that holds its files, with the files still missing and where
 //! each can be had.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here};
+use super::super::entries::{self, Takes};
 use super::super::{style, widgets};
 use super::boot::{chosen_or_prompt, kind_label, number_text};
 use crate::model::{BootPreset, PresetFile};
 use eframe::egui;
 use serde_json::{json, Value};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-/// Where the files of a preset or a profile are.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) enum Place {
-    /// On the volumes their paths name.
-    Named,
-    On(String),
+/// How long typing has to stop before the server is asked.
+const SETTLED: Duration = Duration::from_millis(400);
+
+/// Where the files of a preset or a profile are, as typed:
+/// `[Volume]<Drawer>Folder>`, or empty for where their own paths say.
+#[derive(Default)]
+pub(super) struct Place {
+    text: String,
+    /// What was typed last, and since when.
+    typed: Option<(String, Instant)>,
+}
+
+impl Place {
+    /// The row that asks for it.
+    pub fn row(&mut self, ui: &mut egui::Ui, here: &mut Here) {
+        widgets::row(ui, &t!("boot-preset-place"), |ui| entries::field_with(ui, here, &mut self.text, 430., Takes::Folder, "[Volume]<Drawer>Folder>"));
+        let now = self.text.trim();
+        if self.typed.as_ref().is_none_or(|(typed, _)| typed != now) {
+            self.typed = Some((now.to_string(), Instant::now()));
+            ui.ctx().request_repaint_after(SETTLED);
+        }
+    }
+
+    /// `params` with the place in them, once it is typed; `needed` when the
+    /// files' own paths do not say where they are.
+    pub fn params(&self, mut params: Value, needed: bool) -> Option<Value> {
+        let (text, since) = self.typed.as_ref()?;
+        if text.is_empty() {
+            return (!needed).then_some(params);
+        }
+        *params.get_mut("place")? = json!(text);
+        (since.elapsed() >= SETTLED).then_some(params)
+    }
 }
 
 #[derive(Default)]
 pub struct Form {
     list: Fetch<Vec<BootPreset>>,
     chosen: Option<BootPreset>,
-    place: Option<Place>,
+    place: Place,
     files: Fetch<Vec<PresetFile>>,
     /// What `files` was asked for.
     asked: Option<Value>,
@@ -36,15 +65,12 @@ impl Form {
     /// The parameters of `boot.preset.files` and `boot.preset.add`, once
     /// everything is chosen.
     fn params(&self) -> Option<Value> {
-        let id = &self.chosen.as_ref()?.id;
-        Some(match self.place.as_ref()? {
-            Place::Named => json!({"id": id}),
-            Place::On(volume) => json!({"id": id, "volume": volume}),
-        })
+        let p = self.chosen.as_ref()?;
+        self.place.params(json!({"id": p.id, "place": ""}), p.needs_volume)
     }
 
-    /// The form; its files are listed once a preset and a volume are
-    /// chosen.
+    /// The form; its files are listed once a preset is chosen and where
+    /// they are is known.
     pub fn show(&mut self, ui: &mut egui::Ui, here: &mut Here) {
         self.list.keep_fresh(here.conn, "boot.presets", json!({}), Duration::from_secs(3600));
         let Some(presets) = self.list.show(ui).cloned() else { return };
@@ -54,15 +80,12 @@ impl Form {
                 egui::ComboBox::from_id_salt("boot-preset").width(430.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
                     for p in &presets {
                         if ui.selectable_label(self.chosen.as_ref() == Some(p), title(p)).clicked() {
-                            if p.needs_volume && self.place == Some(Place::Named) {
-                                self.place = None;
-                            }
                             self.chosen = Some(p.clone());
                         }
                     }
                 });
             });
-            place_row(ui, here, &mut self.place, self.chosen.as_ref().is_none_or(|p| !p.needs_volume));
+            self.place.row(ui, here);
         });
         let Some(params) = self.params() else { return };
         if self.asked.as_ref() != Some(&params) {
@@ -85,30 +108,9 @@ impl Form {
     }
 }
 
-/// The row that asks where the files are; `named` offers the volumes in
-/// their paths.
-pub(super) fn place_row(ui: &mut egui::Ui, here: &Here, place: &mut Option<Place>, named: bool) {
-    widgets::row(ui, &t!("boot-preset-volume"), |ui| {
-        let shown = match &*place {
-            None => String::new(),
-            Some(Place::Named) => t!("boot-preset-volume-named"),
-            Some(Place::On(v)) => v.split(':').next().unwrap_or(v).to_string(),
-        };
-        egui::ComboBox::from_id_salt("boot-preset-volume").width(220.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
-            if named {
-                ui.selectable_value(place, Some(Place::Named), t!("boot-preset-volume-named"));
-            }
-            for v in here.snap.volumes.iter().flatten() {
-                ui.selectable_value(place, Some(Place::On(v.name.clone())), v.name.split(':').next().unwrap_or(&v.name));
-            }
-        });
-    });
-}
-
 pub(super) fn files_table(ui: &mut egui::Ui, files: &[PresetFile]) {
-    let headers = [t!("boot-col-type"), t!("boot-col-number"), t!("boot-col-state"), t!("boot-col-file")];
-    let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-    kit::table(ui, "boot-preset-files", &headers, None, files.len(), None, 250., |r, c, ui| {
+    let columns = [Col::new(t!("boot-col-type"), 90.), Col::new(t!("boot-col-number"), 80.), Col::new(t!("boot-col-state"), 90.), Col::rest(t!("boot-col-file"))];
+    Grid::new("boot-preset-files", &columns).fit(250.).show(ui, files.len(), |r, c, ui| {
         let Some(f) = files.get(r) else { return };
         match c {
             0 => drop(ui.label(kind_label(&f.entry.kind))),
@@ -170,6 +172,16 @@ fn missing(ui: &mut egui::Ui, files: &[PresetFile]) {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_server_is_asked_for_a_place_once_typing_stops_and_for_none_only_when_the_paths_say_it() {
+        let place = |text: &str, ago: Duration| Place { text: text.into(), typed: Instant::now().checked_sub(ago).map(|t| (text.to_string(), t)) };
+        let ask = |p: Place, needed| p.params(json!({"id": "x", "place": ""}), needed);
+        assert_eq!(ask(place("[Cyan]<Boot>", SETTLED), true), Some(json!({"id": "x", "place": "[Cyan]<Boot>"})));
+        assert_eq!(ask(place("[Cyan]<Bo", Duration::ZERO), true), None, "still typing");
+        assert_eq!(ask(place("", SETTLED), true), None);
+        assert_eq!(ask(place("", SETTLED), false), Some(json!({"id": "x", "place": ""})));
+    }
 
     #[test]
     fn missing_files_are_counted_once_by_the_place_they_can_be_had() {

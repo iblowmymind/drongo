@@ -344,7 +344,7 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
 
     // A preset's files on the volume chosen, and the preset added.
     let presets = model::parse::<Vec<model::BootPreset>>("boot.presets", call(&mut c, "boot.presets", json!({}))).unwrap();
-    let preset = json!({"id": presets.iter().find(|p| p.machine == "8010" && p.needs_volume).unwrap().id, "volume": vol});
+    let preset = json!({"id": presets.iter().find(|p| p.machine == "8010" && p.needs_volume).unwrap().id, "place": vol});
     let files = model::parse::<Vec<model::PresetFile>>("boot.preset.files", call(&mut c, "boot.preset.files", preset.clone())).unwrap();
     assert!(files.iter().all(|f| !f.entry.here && f.from.is_some() && f.replaced().is_none()), "{files:?}");
     call(&mut c, "boot.preset.add", preset);
@@ -352,7 +352,7 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     assert!(files.iter().all(|f| added.profile.iter().any(|e| e.name == f.entry.name)));
 
     // A profile's plain names are looked for on the volume given.
-    let profile = json!({"text": "Key: DLion Boot 25200007000 Nowhere.boot\nKey: DLion Germ 25200007030 <Boot>DLion.germ\n", "volume": vol});
+    let profile = json!({"text": "Key: DLion Boot 25200007000 Nowhere.boot\nKey: DLion Germ 25200007030 <Boot>DLion.germ\n", "place": vol});
     let offered = model::parse::<model::ProfileFiles>("boot.profile.files", call(&mut c, "boot.profile.files", profile.clone())).unwrap();
     assert_eq!((offered.files.len(), offered.files[0].entry.name.as_str(), offered.problems.len()), (2, "Nowhere.boot", 0));
     call(&mut c, "boot.profile.add", profile);

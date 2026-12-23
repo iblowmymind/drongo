@@ -1085,7 +1085,7 @@ pub struct Version {
 }
 
 /// The API version this manager was written for.
-pub const API_VERSION: u32 = 4;
+pub const API_VERSION: u32 = 5;
 
 /// One client session (`server.sessions`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

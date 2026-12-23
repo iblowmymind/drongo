@@ -71,13 +71,19 @@ fn add_boot_preset(s: &mut Session) -> Outcome {
     let Some(p) = crate::boot_service::presets::find(&id) else {
         return s.say(&format!("No boot preset {id}.  Use List Boot Presets.")).map_err(super::Stop::from);
     };
-    let prompt = if p.needs_volume() { "Volume" } else { "Volume (RETURN for the volumes the preset names)" };
-    let volume = s.ask(prompt)?;
-    if p.needs_volume() && volume.is_empty() {
+    let prompt = if p.needs_volume() { "Volume or [Volume]<Drawer>Folder>" } else { "Volume or [Volume]<Drawer>Folder> (RETURN for the volumes the preset names)" };
+    let place = s.ask(prompt)?;
+    if p.needs_volume() && place.is_empty() {
         return Ok(());
     }
-    let entries = p.entries(Some(volume.as_str()).filter(|v| !v.is_empty()));
     let store = crate::store::FileStore::new(s.server.fs.shares());
+    let mut entries = p.entries();
+    if !place.is_empty() {
+        let Some(place) = crate::boot_service::Place::parse(&place) else {
+            return s.say(&format!("{place} is not a volume or a folder.")).map_err(super::Stop::from);
+        };
+        entries.iter_mut().for_each(|e| e.place(&place, &store));
+    }
     s.say(&format!("{} ({}):", p.id, p.label))?;
     for e in &entries {
         let here = if crate::BootFile::resolve(&e.name, &store).is_some() { "" } else { "  (not on File Service)" };

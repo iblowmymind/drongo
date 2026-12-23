@@ -568,11 +568,6 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, mapped: &[Bo
     }
 }
 
-/// The files of a folder, each once: a boot path means the newest version.
-fn newest(list: &[FileEntry]) -> Vec<FileEntry> {
-    list.iter().filter(|e| e.is_directory || !list.iter().any(|x| !x.is_directory && x.name == e.name && x.version > e.version)).cloned().collect()
-}
-
 fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let volumes = here.snap.volumes.clone().unwrap_or_default();
     let Some(picker) = &mut st.picker else { return };
@@ -613,7 +608,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             widgets::quiet(ui, RichText::new(crumb).monospace());
         });
         ui.add_space(4.);
-        let Some(entries) = picker.list.show(ui).map(|l| newest(l.as_slice())) else { return };
+        let Some(entries) = picker.list.show(ui).map(|l| kit::newest(l)) else { return };
         let headers = [t!("boot-picker-col-name"), t!("boot-picker-col-size")];
         let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
         // Each folder's columns fit its own names.
@@ -693,14 +688,6 @@ mod tests {
     fn fs_path_formats_volume_drawer_subfolders_and_file() {
         assert_eq!(format_fs_path("Cyan:Xerox:Xerox", &["Top".into()], "AltoMesaDorado.eb"), "[Cyan]<Top>AltoMesaDorado.eb");
         assert_eq!(format_fs_path("Cyan", &["Cedar6.1".into(), "Top".into()], "DLion.germ"), "[Cyan]<Cedar6.1>Top>DLion.germ");
-    }
-
-    #[test]
-    fn a_file_with_versions_is_offered_once() {
-        let file = |name: &str, version: u32, directory: bool| json!({"name": name, "version": version, "isDirectory": directory});
-        let list: Vec<FileEntry> = crate::model::parse("fs.browse", json!([file("a", 1, false), file("a", 2, false), file("b", 1, false), file("a", 1, true)])).unwrap_or_default();
-        let shown: Vec<(String, bool)> = newest(&list).into_iter().map(|e| (e.name, e.is_directory)).collect();
-        assert_eq!(shown, [("a".into(), false), ("b".into(), false), ("a".into(), true)]);
     }
 
     #[test]

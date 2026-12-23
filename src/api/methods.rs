@@ -238,12 +238,12 @@ pub static METHODS: &[Method] = &[
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
     m("boot.requests", Scope::Read, "The boot requests heard, newest first {number?, xns?, limit? (500)}: who asked, for which number and file, and the result (sent, noMapping, fileMissing, serviceOff, failed).", boot_requests),
     m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
-    m("boot.preset.files", Scope::Read, "A preset's mappings {id, volume?} (its files on that volume, or on those it names): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
-    m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, volume?}, replacing those with the same numbers.", boot_preset_add),
-    m("boot.profile.files", Scope::Read, "What a Boot Service profile maps {text, volume?} (its files on that volume, a plain name in whichever drawer has the file, or where its own paths say) → {files, as boot.preset.files gives them, problems: [message of each line left out]}.", boot_profile_files),
-    m("boot.profile.add", Scope::Admin, "Add a Boot Service profile's mappings {text, volume?}, replacing those with the same numbers; a plain name whose file is not on the volume is left out.", boot_profile_add),
+    m("boot.preset.files", Scope::Read, "A preset's mappings {id, place?} (its files in that [Volume]<Drawer>Folder>, in their own drawers on a [Volume] alone, or where its own paths say): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
+    m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, place?}, as boot.preset.files gives them, replacing those with the same numbers.", boot_preset_add),
+    m("boot.profile.files", Scope::Read, "What a Boot Service profile maps {text, place?} (its files in that [Volume]<Drawer>Folder> or on that [Volume], a plain name wherever the file is there, or where its own paths say) → {files, as boot.preset.files gives them, problems: [message of each line left out]}.", boot_profile_files),
+    m("boot.profile.add", Scope::Admin, "Add a Boot Service profile's mappings {text, place?}, replacing those with the same numbers; a plain name whose file is not there is left out.", boot_profile_add),
     m("boot.numbers.add", Scope::Admin, "Map several File Service files at once {mappings: [{hardware, type, number, file}]}, replacing mappings with the same numbers: all of them, or none if one is wrong.", more::boot_numbers_add),
-    m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>File) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
+    m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>Folder>File, with any number of folders) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
     m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
     m("sms.server.add", Scope::Admin, "Monitor a server found in the Clearinghouse, as Add Monitored Server {name, rate? (minutes, 1-1440; 5)} -> {name, warning}.", sms::sms_server_add),
@@ -1161,20 +1161,41 @@ fn boot_presets(_: &Call) -> Result<Value, Fault> {
     Ok(crate::boot_service::presets::all().iter().map(|p| json!({"id": p.id, "machine": p.machine(), "label": p.label, "needsVolume": p.needs_volume()})).collect())
 }
 
-/// The preset `id` names, and its entries on `volume` if it is given.
-fn boot_preset(c: &Call) -> Result<(crate::boot_service::presets::Preset, Vec<crate::boot_service::Entry>), Fault> {
-    let p = crate::boot_service::presets::find(c.text("id")?).ok_or_else(|| refused("There is no such boot preset."))?;
-    let volume = c.text_or("volume", "")?;
-    if p.needs_volume() && volume.is_empty() {
-        return Err(bad("This preset needs a \"volume\" for its files."));
+/// The folder or volume `place` names, which must be there; None if it is
+/// left out.
+fn boot_place(c: &Call) -> Result<Option<crate::boot_service::Place>, Fault> {
+    let text = c.text_or("place", "")?.trim();
+    if text.is_empty() {
+        return Ok(None);
     }
-    let entries = p.entries(Some(volume).filter(|v| !v.is_empty()));
+    let place = crate::boot_service::Place::parse(text).ok_or_else(|| refused("Type a folder as [Volume]<Drawer>Folder>."))?;
+    let volumes = c.server.fs.volumes().map_err(|e| refused(e.to_string()))?;
+    let short = |v: &crate::volumes::Volume| v.name.split(':').next().is_some_and(|n| n.eq_ignore_ascii_case(&place.volume));
+    let volume = volumes.into_iter().find(short).ok_or_else(|| refused(format!("No volume {}.", place.volume)))?;
+    if let Some((drawer, folders)) = place.folders.split_first() {
+        more::fs_folder(c, &volume.name, drawer, folders.iter().map(String::as_str))?;
+    }
+    Ok(Some(place))
+}
+
+/// The preset `id` names, and its entries at `place` if it is given.
+fn boot_preset(c: &Call, store: &crate::store::FileStore) -> Result<(crate::boot_service::presets::Preset, Vec<crate::boot_service::Entry>), Fault> {
+    let p = crate::boot_service::presets::find(c.text("id")?).ok_or_else(|| refused("There is no such boot preset."))?;
+    let place = boot_place(c)?;
+    if p.needs_volume() && place.is_none() {
+        return Err(bad("This preset needs a \"place\" for its files."));
+    }
+    let mut entries = p.entries();
+    if let Some(place) = &place {
+        entries.iter_mut().for_each(|e| e.place(place, store));
+    }
     Ok((p, entries))
 }
 
 fn boot_preset_files(c: &Call) -> Result<Value, Fault> {
-    let (p, entries) = boot_preset(c)?;
-    let mut files = boot_offer(c, &entries, &crate::store::FileStore::new(c.server.fs.shares()));
+    let store = crate::store::FileStore::new(c.server.fs.shares());
+    let (p, entries) = boot_preset(c, &store)?;
+    let mut files = boot_offer(c, &entries, &store);
     for (n, v) in files.iter_mut().enumerate() {
         v["from"] = json!(p.source(n).map(|s| json!({"place": s.place, "url": s.url})));
     }
@@ -1192,13 +1213,12 @@ fn boot_offer(c: &Call, entries: &[crate::boot_service::Entry], store: &crate::s
     entries.iter().map(offer).collect()
 }
 
-/// The entries of the profile `text`, on `volume` if it is given, and the
+/// The entries of the profile `text`, at `place` if it is given, and the
 /// message of each line left out.
 fn boot_given_profile(c: &Call, store: &crate::store::FileStore) -> Result<(Vec<crate::boot_service::Entry>, Vec<String>), Fault> {
-    let volume = c.text_or("volume", "")?;
     let (mut entries, problems) = crate::boot_service::parse_profile(c.text("text")?);
-    for e in entries.iter_mut().filter(|_| !volume.is_empty()) {
-        e.place(volume, store);
+    if let Some(place) = boot_place(c)? {
+        entries.iter_mut().for_each(|e| e.place(&place, store));
     }
     Ok((entries, problems))
 }
@@ -1222,7 +1242,7 @@ fn boot_profile_add(c: &Call) -> Result<Value, Fault> {
 }
 
 fn boot_preset_add(c: &Call) -> Result<Value, Fault> {
-    let (p, entries) = boot_preset(c)?;
+    let (p, entries) = boot_preset(c, &crate::store::FileStore::new(c.server.fs.shares()))?;
     let lines: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
     c.server.boot.merge_entries(crate::boot_service::PROFILE_FILE, &lines, Some(&format!("{} ({})", p.id, p.label))).map_err(refused)?;
     c.server.reload_boot_profile();

@@ -30,3 +30,8 @@ entries-column-owner = Owner Of
 # The title of the card, and its button beside a field.
 entries-choose = Choose from Clearinghouse
 entries-close = Close
+
+# Looking for a folder on a volume, in the same card.
+entries-up = Up one level
+entries-column-size = Size
+entries-choose-folder = Choose

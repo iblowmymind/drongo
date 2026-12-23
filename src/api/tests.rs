@@ -663,7 +663,7 @@ fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_c
     let mesa = presets["result"].as_array().unwrap().iter().find(|p| p["id"] == "alto-mesa").unwrap();
     assert_eq!((mesa["machine"].as_str(), mesa["needsVolume"].as_bool()), (Some("Alto"), Some(false)));
 
-    let files = call(&s, &admin, "boot.preset.files", json!({"id": "alto-mesa", "volume": "Cyan"}));
+    let files = call(&s, &admin, "boot.preset.files", json!({"id": "alto-mesa", "place": "[Cyan]"}));
     let f = files["result"].as_array().unwrap();
     assert_eq!((f[0]["name"].as_str(), f[0]["here"].as_bool(), f[0]["now"].as_str()), (Some("[Cyan]<Murray>NetExec.boot"), Some(true), Some("[Cyan]<Murray>Old.boot")), "{files}");
     assert_eq!((f[1]["here"].as_bool(), f[1]["now"].as_str(), f[1]["from"]["place"].as_str()), (Some(false), None, Some("PARC archive, [IO]<Murray>")), "{files}");
@@ -672,10 +672,57 @@ fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_c
     let none = call(&s, &admin, "boot.preset.add", json!({"id": "8010-netexec"}));
     assert_eq!(none["error"]["code"], methods::INVALID_PARAMS, "{none}");
 
-    let r = call(&s, &admin, "boot.preset.add", json!({"id": "alto-mesa", "volume": "Cyan"}));
+    let r = call(&s, &admin, "boot.preset.add", json!({"id": "alto-mesa", "place": "[Cyan]"}));
     assert_eq!(r["result"]["mappings"], 2, "{r}");
     let names: Vec<String> = call(&s, &admin, "boot.files", Value::Null)["result"]["profile"].as_array().unwrap().iter().filter_map(|e| Some(e["name"].as_str()?.to_string())).collect();
     assert_eq!(names, ["[Cyan]<Murray>NetExec.boot", "[Cyan]<Murray>MesaNetExec.boot"]);
+}
+
+/// Rule: a place names a folder at any depth. Files are taken from it by
+/// name, from a folder below it when only that has them, and the Boot
+/// Service sends them from there.
+#[test]
+fn boot_files_are_taken_from_the_folder_typed_and_a_wrong_folder_is_said_to_be_wrong() {
+    let s = server("boot-folder");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Boot Files", "owner": "Drongo"}));
+    for (path, name) in [("Boot Files", "New"), ("Boot Files/New", "Alto"), ("Boot Files/New/Alto", "Old")] {
+        let r = call(&s, &admin, "fs.folder.add", json!({"volume": "Cyan", "path": path, "name": name}));
+        assert!(r["error"].is_null(), "{r}");
+    }
+    let put = |path: &str, name: &str| call(&s, &admin, "fs.file.put", json!({"volume": "Cyan", "path": path, "name": name, "data": methods::base64(name.as_bytes())}));
+    put("Boot Files/New/Alto", "NetExec.boot");
+    put("Boot Files/New/Alto/Old", "NetExec.boot");
+    put("Boot Files/New/Alto/Old", "MesaNetExec.boot");
+
+    let ask = |place: &str| call(&s, &admin, "boot.preset.files", json!({"id": "alto-mesa", "place": place}));
+    let names = |r: &Value| -> Vec<(String, bool)> { r["result"].as_array().unwrap_or_else(|| panic!("{r}")).iter().map(|f| (f["name"].as_str().unwrap().to_string(), f["here"] == true)).collect() };
+    let alto = "[Cyan]<Boot Files>New>Alto>";
+    let found = [(format!("{alto}NetExec.boot"), true), (format!("{alto}Old>MesaNetExec.boot"), true)];
+    assert_eq!(names(&ask("[Cyan]<Boot Files>New>Alto>")), found);
+    assert_eq!(names(&ask("[cyan]<boot files>new>alto")).iter().map(|f| f.1).collect::<Vec<_>>(), [true, true], "in any case, the last > left out");
+    put("Boot Files", "NetExec.boot");
+    assert_eq!(names(&ask("[Cyan]<Boot Files>"))[0].0, "[Cyan]<Boot Files>NetExec.boot", "the folder's own file comes first");
+
+    for (place, why) in [("[Cyan]<Boot Files>Nowhere>", "No folder Nowhere."), ("[Cyan]<Nowhere>", "No file drawer Nowhere."), ("[Nowhere]<Boot Files>", "No volume Nowhere."), ("[Cyan]Boot Files", "Type a folder as [Volume]<Drawer>Folder>."), ("[Cyan]<Boot Files>..>", "Type a folder as [Volume]<Drawer>Folder>.")] {
+        assert_eq!(ask(place)["error"]["message"], why, "{place}");
+    }
+
+    let added = call(&s, &admin, "boot.preset.add", json!({"id": "alto-mesa", "place": alto}));
+    assert_eq!(added["result"]["mappings"], 2, "{added}");
+    let text = "Key: DLion Germ 25200000030 mesanetexec.boot\n";
+    let added = call(&s, &admin, "boot.profile.add", json!({"text": text, "place": "[Cyan]<Boot Files>New>"}));
+    assert_eq!(added["result"]["mappings"], 1, "{added}");
+    let r = call(&s, &admin, "boot.number.set", json!({"hardware": "Alto", "type": "Boot", "number": 9, "file": format!("{alto}Old>NetExec.boot")}));
+    assert!(r["error"].is_null(), "{r}");
+    let store = crate::store::FileStore::new(s.fs.shares());
+    let files = s.boot.files();
+    assert_eq!(files.len(), 4);
+    for f in &files {
+        assert!(crate::BootFile::resolve(&f.file, &store).is_some_and(|p| p.is_file()), "the Boot Service can read {}", f.file);
+    }
 }
 
 /// Rule: a Services boot server's profile names plain files. On a volume
@@ -690,12 +737,12 @@ fn a_boot_profile_of_plain_names_is_mapped_to_the_files_on_the_volume_chosen() {
     call(&s, &admin, "fs.file.put", json!({"volume": "Cyan", "path": "Startup Files", "name": "DLion.germ", "data": methods::base64(b"germ")}));
     let text = "[Boot Service]\r-- the germ\rKey: DLion Germ 25200000030 dlion.germ\rKey: DLion Boot 25200000040 Missing.boot\rKey: Dove Boot 25200004040 [Old]<Dove>Net.boot\rKey: Star Boot 1 x\r";
 
-    let offered = call(&s, &admin, "boot.profile.files", json!({"text": text, "volume": "Cyan"}))["result"].clone();
+    let offered = call(&s, &admin, "boot.profile.files", json!({"text": text, "place": "Cyan"}))["result"].clone();
     let files: Vec<(&str, bool)> = offered["files"].as_array().unwrap().iter().filter_map(|f| Some((f["name"].as_str()?, f["here"].as_bool()?))).collect();
     assert_eq!(files, [("[Cyan]<Startup Files>DLion.germ", true), ("Missing.boot", false), ("[Cyan]<Dove>Net.boot", false)], "{offered}");
     assert_eq!(offered["problems"].as_array().map(Vec::len), Some(1), "the line with no such machine: {offered}");
 
-    let added = call(&s, &admin, "boot.profile.add", json!({"text": text, "volume": "Cyan"}));
+    let added = call(&s, &admin, "boot.profile.add", json!({"text": text, "place": "Cyan"}));
     assert_eq!(added["result"]["mappings"], 2, "{added}");
     let names: Vec<String> = call(&s, &admin, "boot.files", Value::Null)["result"]["profile"].as_array().unwrap().iter().filter_map(|e| Some(e["name"].as_str()?.to_string())).collect();
     assert_eq!(names, ["[Cyan]<Startup Files>DLion.germ", "[Cyan]<Dove>Net.boot"], "a mapping is always a path");

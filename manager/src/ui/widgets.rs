@@ -210,6 +210,25 @@ pub fn icon_button(ui: &mut egui::Ui, icon: Icon, selected: bool, hint: &str) ->
     response.on_hover_text(hint)
 }
 
+/// The same with a button's edge and fill, for an icon that stands by
+/// itself, as beside a field.
+pub fn icon_edge_button(ui: &mut egui::Ui, icon: Icon, hint: &str) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(28., style::CONTROL), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), hint));
+    if ui.is_rect_visible(rect) {
+        let visuals = ui.visuals();
+        let state = ui.style().interact(&response);
+        let (fill, edge, color) = if ui.is_enabled() {
+            (state.weak_bg_fill, state.bg_stroke, state.text_color())
+        } else {
+            (visuals.widgets.inactive.weak_bg_fill, visuals.widgets.noninteractive.bg_stroke, visuals.weak_text_color())
+        };
+        ui.painter().rect(rect, style::RADIUS, fill, edge, egui::StrokeKind::Inside);
+        icons::paint(ui.painter(), icon, rect.center(), 16., color);
+    }
+    response.on_hover_text(hint)
+}
+
 /// A button with an icon before its text. Without `frame` it is drawn
 /// flat until the pointer is over it (toolbars, favourites).
 pub fn icon_text_button(

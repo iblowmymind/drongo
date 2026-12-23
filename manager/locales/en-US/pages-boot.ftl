@@ -87,14 +87,13 @@ boot-add-replaces = { $number } is mapped to { $file } now and will change
 boot-add-preset = Add from Preset…
 boot-add-preset-title = Add from Preset
 boot-preset = Preset
-boot-preset-volume = Files are on
-boot-preset-volume-named = The volumes in the paths
+boot-preset-place = Files are on
 boot-preset-replaces = Now { $file }
 boot-preset-replaced = { $count ->
     [one] { $count } number is mapped to another file now and will change
    *[other] { $count } numbers are mapped to other files now and will change
 }
-boot-preset-import = Import the missing files into the drawers above with the File Manager:
+boot-preset-import = Import the missing files into the folders above with the File Manager:
 boot-preset-from = { $count ->
     [one] { $count } file from
    *[other] { $count } files from
@@ -111,8 +110,8 @@ boot-add-profile-title = Add from BootService.profile
 boot-profile-path = Path to BootService.profile
 boot-profile-pick = BootService.profile
 boot-profile-left-out = { $count ->
-    [one] { $count } file is not on this volume and is left out
-   *[other] { $count } files are not on this volume and are left out
+    [one] { $count } file is not there and is left out
+   *[other] { $count } files are not there and are left out
 }
 # The lines themselves show when the pointer is over this.
 boot-profile-problems = { $count ->

@@ -308,6 +308,11 @@ impl<T: DeserializeOwned> Fetch<T> {
     }
 }
 
+/// The files of a folder, each once: a path means the newest version.
+pub fn newest(list: &[crate::model::FileEntry]) -> Vec<crate::model::FileEntry> {
+    list.iter().filter(|e| e.is_directory || !list.iter().any(|x| !x.is_directory && x.name == e.name && x.version > e.version)).cloned().collect()
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToastKind {
     Done,
@@ -959,6 +964,14 @@ pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_file_with_versions_is_offered_once() {
+        let file = |name: &str, version: u32, directory: bool| serde_json::json!({"name": name, "version": version, "isDirectory": directory});
+        let list: Vec<crate::model::FileEntry> = crate::model::parse("fs.browse", serde_json::json!([file("a", 1, false), file("a", 2, false), file("b", 1, false), file("a", 1, true)])).unwrap_or_default();
+        let shown: Vec<(String, bool)> = super::newest(&list).into_iter().map(|e| (e.name, e.is_directory)).collect();
+        assert_eq!(shown, [("a".into(), false), ("b".into(), false), ("a".into(), true)]);
+    }
+
     /// A card holding a button, drawn for one frame with `events`: whether
     /// the button and the card each saw a click.
     fn card_with_a_button(ctx: &egui::Context, events: Vec<egui::Event>) -> (bool, bool) {

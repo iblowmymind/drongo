@@ -6,11 +6,12 @@
 use super::{bad, ch, refused, Call, Fault};
 use crate::chs::{property, Name};
 use crate::volumes::rights;
+use crate::xns::filing::tree::{Node, Tree};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering::Relaxed;
 
 /// The API's version: it goes up when a method changes shape.
-pub const API_VERSION: u32 = 4;
+pub const API_VERSION: u32 = 5;
 
 /// The largest binary payload a call carries or returns (before base64).
 pub const MAX_PAYLOAD: usize = 16 << 20;
@@ -276,8 +277,20 @@ pub fn fs_volume_delete(c: &Call) -> Result<Value, Fault> {
 
 /// fs.browse {volume, path?}: the files of a drawer's directory, with
 /// their attributes; no path lists the drawers.
+/// A folder of a drawer, and the drawer it is in.
+pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterator<Item = &'a str>) -> Result<(Tree, Node), Fault> {
+    let d = c.server.fs.drawer(volume, drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No file drawer {drawer}.")))?;
+    let t = Tree::new(vec![crate::store::Share { server: String::new(), volume: String::new(), dir: c.server.fs.drawer_dir(volume, &d.name) }]);
+    let mut node = Node::In { share: 0, rel: std::path::PathBuf::new() };
+    for p in folders {
+        let child = t.children(&node).into_iter().filter(|x| x.is_dir && x.name().eq_ignore_ascii_case(p.as_bytes())).max_by_key(|x| x.version()).ok_or_else(|| refused(format!("No folder {p}.")))?;
+        node = t.child_node(&node, &child.host).ok_or_else(|| refused(format!("No folder {p}.")))?;
+    }
+    Ok((t, node))
+}
+
 pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
-    use crate::xns::filing::tree::{Node, Tree, XEROX_EPOCH};
+    use crate::xns::filing::tree::XEROX_EPOCH;
     let volume = c.name("volume")?.to_string();
     let path = c.text_or("path", "")?;
     let mut parts = path.split('/').filter(|p| !p.is_empty());
@@ -285,13 +298,7 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
         let drawers = c.server.fs.drawers(&volume).map_err(|e| refused(e.to_string()))?;
         return Ok(Value::Array(drawers.iter().map(|d| json!({"name": d.name, "isDirectory": true, "pages": c.server.fs.pages(&volume, &d.name)})).collect()));
     };
-    let d = c.server.fs.drawer(&volume, drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No file drawer {drawer}.")))?;
-    let t = Tree::new(vec![crate::store::Share { server: String::new(), volume: String::new(), dir: c.server.fs.drawer_dir(&volume, &d.name) }]);
-    let mut node = Node::In { share: 0, rel: std::path::PathBuf::new() };
-    for p in parts {
-        let child = t.children(&node).into_iter().filter(|x| x.is_dir && x.name().eq_ignore_ascii_case(p.as_bytes())).max_by_key(|x| x.version()).ok_or_else(|| refused(format!("No folder {p}.")))?;
-        node = t.child_node(&node, &child.host).ok_or_else(|| refused(format!("No folder {p}.")))?;
-    }
+    let (t, node) = fs_folder(c, &volume, drawer, parts)?;
     let unix = |x: u32| i64::from(x) - XEROX_EPOCH;
     let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().map(|[o, d, n]| format!("{n}:{d}:{o}"));
     Ok(Value::Array(

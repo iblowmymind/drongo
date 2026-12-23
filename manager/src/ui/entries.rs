@@ -8,7 +8,7 @@ use super::icons::Icon;
 use super::kit::{self, Fetch, Here, Sort};
 use super::{frame, style, widgets};
 use crate::fleet::Connection;
-use crate::model::{Domain, Found, SearchPage};
+use crate::model::{Domain, FileEntry, Found, SearchPage};
 use crate::saved::{Search, Tab};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
@@ -337,6 +337,9 @@ pub enum Takes {
     One(Tab),
     /// A user, or anything else a group or an access list can hold.
     Member,
+    /// A folder of a volume, `[Volume]<Drawer>Folder>`: a volume from the
+    /// Clearinghouse, then a drawer and folders on it.
+    Folder,
 }
 
 impl Takes {
@@ -345,6 +348,7 @@ impl Takes {
         match self {
             Takes::One(tab) => tab,
             Takes::Member => Tab::Users,
+            Takes::Folder => Tab::Volumes,
         }
     }
 
@@ -353,6 +357,7 @@ impl Takes {
         match self {
             Takes::One(tab) => tab.kinds(),
             Takes::Member => &[],
+            Takes::Folder => Tab::Volumes.kinds(),
         }
     }
 }
@@ -361,6 +366,91 @@ impl Takes {
 struct Card {
     field: egui::Id,
     browser: Browser,
+    takes: Takes,
+    /// The folder looked in, once its volume is chosen.
+    folder: Option<Folder>,
+}
+
+/// What to do after a look into a folder.
+enum Step {
+    /// Back to the volumes.
+    Volumes,
+    Choose,
+}
+
+/// A folder of a volume being looked in.
+#[derive(Default)]
+struct Folder {
+    /// The volume's Clearinghouse name.
+    volume: String,
+    /// The drawer, then the folders in it.
+    path: Vec<String>,
+    list: Fetch<Vec<FileEntry>>,
+    asked: Option<Vec<String>>,
+}
+
+impl Folder {
+    /// The folder `text` names, if its volume is one of `volumes`.
+    fn of<'a>(text: &str, mut volumes: impl Iterator<Item = &'a str>) -> Option<Folder> {
+        let (volume, path) = text.trim().strip_prefix('[')?.split_once(']')?;
+        let volume = volumes.find(|v| short(v).eq_ignore_ascii_case(short(volume.trim())))?.to_string();
+        let path = path.trim_start_matches('<').split('>').filter(|p| !p.is_empty()).map(str::to_string).collect();
+        Some(Folder { volume, path, ..Folder::default() })
+    }
+
+    /// As the field takes it.
+    fn text(&self) -> String {
+        let folders: String = self.path.iter().map(|p| format!("{p}>")).collect();
+        let open = if self.path.is_empty() { "" } else { "<" };
+        format!("[{}]{open}{folders}", short(&self.volume))
+    }
+
+    /// The folder's own folders and files; clicking a folder goes into it.
+    fn show(&mut self, ui: &mut egui::Ui, here: &mut Here) -> Option<Step> {
+        let mut step = None;
+        if self.asked.as_ref() != Some(&self.path) {
+            self.list = Fetch::default();
+            self.asked = Some(self.path.clone());
+        }
+        self.list.keep_fresh(here.conn, "fs.browse", json!({"volume": self.volume, "path": self.path.join("/")}), Duration::from_secs(30));
+        frame::bar(ui, |ui| {
+            if widgets::icon_edge_button(ui, Icon::Up, &t!("entries-up")).clicked() && self.path.pop().is_none() {
+                step = Some(Step::Volumes);
+            }
+            ui.label(widgets::strong(ui, self.text()));
+        });
+        frame::foot(ui, "entries-folder-foot", |ui| {
+            frame::right(ui, |ui| {
+                let there = self.list.ok().is_some();
+                if ui.add_enabled(there, widgets::primary_button(ui, &t!("entries-choose-folder"), false)).clicked() {
+                    step = Some(Step::Choose);
+                }
+            });
+        });
+        if self.list.ok().is_none() {
+            frame::padded(ui, |ui| self.list.show(ui));
+            return step;
+        }
+        let rows = self.list.ok().map(|l| kit::newest(l)).unwrap_or_default();
+        let columns = [Col::rest(t!("entries-column-name")), Col::new(t!("entries-column-size"), 100.).right()];
+        let clicked = Grid::new("entries-folder", &columns).show(ui, rows.len(), |r, c, ui| {
+            let Some(e) = rows.get(r) else { return };
+            match (c, e.is_directory) {
+                (0, folder) => {
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(14., 14.), egui::Sense::hover());
+                    let (icon, name) = if folder { (Icon::Folder, widgets::strong(ui, &e.name)) } else { (Icon::File, RichText::new(&e.name).color(style::secondary(ui.visuals()))) };
+                    super::icons::paint(ui.painter(), icon, rect.center(), 14., ui.visuals().text_color());
+                    ui.label(name);
+                }
+                (_, true) => {}
+                (_, false) => drop(widgets::quiet(ui, e.size.map_or_else(String::new, |s| kit::bytes(s as f64)))),
+            }
+        });
+        if let Some(e) = clicked.row.and_then(|r| rows.get(r)).filter(|e| e.is_directory) {
+            self.path.push(e.name.clone());
+        }
+        step
+    }
 }
 
 /// The names offered to the field typed in, and the card that is open.
@@ -390,15 +480,18 @@ pub fn field_with(ui: &mut egui::Ui, here: &mut Here, text: &mut String, width: 
 impl Finder {
     fn field(&mut self, ui: &mut egui::Ui, here: &mut Here, text: &mut String, width: f32, takes: Takes, hint: &str) {
         ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 2.;
+            ui.spacing_mut().item_spacing.x = 4.;
             let r = ui.add(widgets::text_edit(text).hint_text(hint).desired_width(width));
-            let open = ui.add_enabled_ui(here.may("chs.search"), |ui| widgets::icon_button(ui, Icon::Search, false, &t!("entries-choose")).on_hover_text(t!("entries-choose"))).inner;
+            let open = ui.add_enabled_ui(here.may("chs.search"), |ui| widgets::icon_edge_button(ui, Icon::Search, &t!("entries-choose"))).inner;
             if open.clicked() {
                 self.typing = None;
                 let wanted = Wanted { tab: takes.tab(), ..Wanted::default() };
-                self.card = Some(Card { field: r.id, browser: Browser { wanted, ..Browser::default() } });
+                let folder = (takes == Takes::Folder).then(|| Folder::of(text, here.snap.volumes.iter().flatten().map(|v| v.name.as_str()))).flatten();
+                self.card = Some(Card { field: r.id, browser: Browser { wanted, ..Browser::default() }, takes, folder });
             }
-            self.offer(ui, here, &r, text, takes);
+            if takes != Takes::Folder {
+                self.offer(ui, here, &r, text, takes);
+            }
             if self.card.as_ref().is_some_and(|c| c.field == r.id) {
                 self.show_card(ui.ctx(), here, text);
             }
@@ -463,6 +556,14 @@ impl Finder {
             close = title.clicked();
             let top = ui.cursor().top();
             ui.painter().hline(ui.max_rect().x_range(), top - 0.5, style::line(ui.visuals()));
+            if let Some(folder) = &mut card.folder {
+                match folder.show(ui, here) {
+                    Some(Step::Volumes) => card.folder = None,
+                    Some(Step::Choose) => chosen = Some(folder.text()),
+                    None => {}
+                }
+                return;
+            }
             let domains = here.snap.domains.clone().unwrap_or_default();
             let b = &mut card.browser;
             frame::pane(ui, frame::At::Left, "entries-domains", 190., |ui| b.tree(ui, &domains, |_, _| {}));
@@ -475,6 +576,16 @@ impl Finder {
             b.tabs(ui);
             frame::foot(ui, "entries-foot", |ui| frame::right(ui, |ui| b.pager(ui)));
             chosen = b.list(ui, "entries-list", None, None);
+            if card.takes == Takes::Folder {
+                if let Some(volume) = chosen.take() {
+                    let folder = Folder { volume, ..Folder::default() };
+                    if here.may("fs.browse") {
+                        card.folder = Some(folder);
+                    } else {
+                        chosen = Some(folder.text());
+                    }
+                }
+            }
         });
         if let Some(n) = &chosen {
             text.clone_from(n);
@@ -496,6 +607,16 @@ mod tests {
         let found = SearchPage { kinds: kinds.map(|(kind, count)| KindCount { kind: kind.into(), count }).to_vec(), ..SearchPage::default() };
         let counts = Tab::ALL.map(|t| t.count(&found));
         assert_eq!(counts, [58, 40, 0, 0, 0, 3, 0, 3, 0]);
+    }
+
+    #[test]
+    fn a_folder_typed_is_the_one_its_card_opens_in_and_is_written_back_the_same() {
+        let volumes = ["Archive:Home:Xerox", "Cyan:Home:Xerox"];
+        for text in ["[Cyan]", "[Cyan]<Boot Files>", "[Cyan]<Boot Files>New>Alto>"] {
+            let f = Folder::of(text, volumes.into_iter()).unwrap();
+            assert_eq!((f.volume.as_str(), f.text().as_str()), ("Cyan:Home:Xerox", text));
+        }
+        assert!(Folder::of("[Nowhere]<Boot>", volumes.into_iter()).is_none() && Folder::of("Cyan", volumes.into_iter()).is_none());
     }
 
     #[test]

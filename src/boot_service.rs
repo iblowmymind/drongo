@@ -71,22 +71,80 @@ impl Entry {
         format!("Key: {} {kind} {:o} {}", self.hardware, self.number, self.name)
     }
 
-    /// Put its file on `volume`: a path keeps its drawer, and a plain name,
-    /// as in the profile of a Services boot server, becomes the path of the
-    /// file of that name on the volume. It stays plain when there is none.
-    pub fn place(&mut self, volume: &str, store: &FileStore) {
-        let volume = volume.split(':').next().unwrap_or(volume).trim();
+    /// Take its file from `place`. A file with a path keeps its drawer on a
+    /// volume alone, and is in a folder by its own name. A plain name, as
+    /// in the profile of a Services boot server, becomes the path of the
+    /// file of that name there; it stays plain when there is none.
+    pub fn place(&mut self, place: &Place, store: &FileStore) {
         let path = self.name.split_once(']').map_or(self.name.as_str(), |(_, path)| path);
-        if path.starts_with('<') {
+        let volume = &place.volume;
+        if path.starts_with('<') && place.folders.is_empty() {
             self.name = format!("[{volume}]{path}");
-            return;
+        } else if let Some(found) = place.find(path, store) {
+            self.name = found;
+        } else if let Some((_, file)) = path.rsplit_once('>') {
+            self.name = place.path(&place.folders, file);
         }
-        let anywhere = Request { comps: vec!["*".into(), path.to_string()], version: String::new() };
-        if let Some(f) = store.lookup(Some(volume), &anywhere).into_iter().find(|f| f.name.eq_ignore_ascii_case(path)) {
-            let (drawer, folders) = f.dirs.split_first().map_or(("", &[][..]), |(d, rest)| (d.as_str(), rest));
-            let folders: String = folders.iter().map(|d| format!("{d}>")).collect();
-            self.name = format!("[{volume}]<{drawer}>{folders}{}", f.name);
+    }
+}
+
+/// Where the files of a preset or a profile are: `[Volume]<Drawer>Folder>`,
+/// with any number of folders, or a volume alone.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Place {
+    pub volume: String,
+    /// The drawer, then the folders in it.
+    pub folders: Vec<String>,
+}
+
+impl Place {
+    /// From what was typed; the brackets of a volume alone and the last `>`
+    /// can be left out.
+    pub fn parse(text: &str) -> Option<Place> {
+        let text = text.trim();
+        let (volume, path) = match text.strip_prefix('[') {
+            Some(rest) => rest.split_once(']')?,
+            None => (text, ""),
+        };
+        let volume = volume.split(':').next()?.trim();
+        let path = path.trim();
+        let folders: Vec<String> = match path.strip_prefix('<') {
+            Some(p) => p.strip_suffix('>').unwrap_or(p).split('>').map(|f| f.trim().to_string()).collect(),
+            None if path.is_empty() => Vec::new(),
+            None => return None,
+        };
+        // "--" starts a comment in a profile, and the store reads the others
+        // as patterns, versions or paths of the host.
+        let usable = |n: &str| !n.is_empty() && n != "." && n != ".." && !n.contains("--") && !n.contains(['[', ']', '<', '>', '*', '#', '!', ';', '/', '\\', ':']) && !n.contains(char::is_control);
+        (usable(volume) && folders.iter().all(|f| usable(f))).then(|| Place { volume: volume.to_string(), folders })
+    }
+
+    fn path(&self, folders: &[String], file: &str) -> String {
+        let (drawer, rest) = folders.split_first().map_or(("", &[][..]), |(d, rest)| (d.as_str(), rest));
+        let rest: String = rest.iter().map(|f| format!("{f}>")).collect();
+        format!("[{}]<{drawer}>{rest}{file}", self.volume)
+    }
+
+    /// The path of the file there that `path` (`<Drawer>Folder>File`, or a
+    /// plain name) names: the one in the folder itself, or else the one
+    /// below it whose folders are most like those of `path`.
+    fn find(&self, path: &str, store: &FileStore) -> Option<String> {
+        let mut parts: Vec<&str> = path.trim_start_matches('<').split('>').collect();
+        let file = parts.pop()?;
+        let mut comps = self.folders.clone();
+        // A pattern's "*" takes in the folders below.
+        comps.push("*".into());
+        if self.folders.is_empty() {
+            comps.push(file.to_string());
         }
+        let alike = |dirs: &[String]| dirs.iter().rev().zip(parts.iter().rev()).take_while(|(a, b)| a.eq_ignore_ascii_case(b)).count();
+        let found = store.lookup(Some(&self.volume), &Request { comps, version: String::new() });
+        let found = found.into_iter().filter(|f| f.name.eq_ignore_ascii_case(file) && !f.dirs.iter().any(|d| d.contains("--")));
+        let best = found.min_by_key(|f| {
+            let below = f.dirs.len().saturating_sub(self.folders.len());
+            (below != 0, std::cmp::Reverse(alike(&f.dirs)), below)
+        })?;
+        Some(self.path(&best.dirs, &best.name))
     }
 }
 

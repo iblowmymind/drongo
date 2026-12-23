@@ -1,11 +1,11 @@
 //! Adding the mappings of a BootService.profile on this computer: the
-//! volume that holds its files, and which of them are there. The profile
+//! folder that holds its files, and which of them are there. The profile
 //! of a Services boot server gives plain file names, which the server
-//! finds on the volume chosen.
+//! finds in the folder or on the volume typed.
 
 use super::super::kit::{self, Fetch, Here};
 use super::super::{style, widgets};
-use super::boot_presets::{files_table, place_row, Place};
+use super::boot_presets::{files_table, Place};
 use crate::model::ProfileFiles;
 use eframe::egui;
 use serde_json::{json, Value};
@@ -17,7 +17,7 @@ pub struct Form {
     path: String,
     /// The profile at the path `path` had when it was read.
     read: Option<(String, Result<String, String>)>,
-    place: Option<Place>,
+    place: Place,
     files: Fetch<ProfileFiles>,
     /// What `files` was asked for.
     asked: Option<Value>,
@@ -36,10 +36,7 @@ impl Form {
 
     fn params(&self) -> Option<Value> {
         let text = self.text()?;
-        Some(match self.place.as_ref()? {
-            Place::Named => json!({"text": text}),
-            Place::On(volume) => json!({"text": text, "volume": volume}),
-        })
+        self.place.params(json!({"text": text, "place": ""}), needs_volume(text))
     }
 
     fn read(&mut self) {
@@ -50,9 +47,6 @@ impl Form {
         let file = Path::new(path);
         // A path still being typed is not yet a mistake.
         self.read = file.is_file().then(|| (path.to_string(), kit::read_file(file).map(|b| String::from_utf8_lossy(&b).into_owned())));
-        if self.place == Some(Place::Named) && self.text().is_some_and(needs_volume) {
-            self.place = None;
-        }
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, here: &mut Here) {
@@ -66,8 +60,7 @@ impl Form {
                 }
             });
             self.read();
-            let named = !self.text().is_some_and(needs_volume);
-            place_row(ui, here, &mut self.place, named);
+            self.place.row(ui, here);
         });
         if let Some((_, Err(why))) = &self.read {
             widgets::warning(ui, why);
