@@ -237,9 +237,7 @@ pub fn printer_set(c: &Call) -> Answer {
     let mut x = p.settings.clone();
     settings(c, &p, model.unwrap_or(p.model), &mut x)?;
     if let Some(m) = model {
-        sp.set_model(&p.name, m).map_err(fail)?;
-        let server = crate::chs::Name::parse(&c.server.name(), &crate::chs::Name::default());
-        let _ = crate::xns::set_print_color(&c.server.chs, &crate::chs::Name::parse(&p.name, &server), m.has_color());
+        c.server.set_printer_model(&p.name, m).map_err(fail)?;
     }
     if x != p.settings {
         sp.change(&p.name, |now| *now = x).map_err(fail)?;

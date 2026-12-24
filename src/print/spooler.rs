@@ -389,6 +389,8 @@ const ADDED: [(&str, &str, &str); 26] = [
     ("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"),
     ("printers", "number", "INTEGER NOT NULL DEFAULT 0"),
     ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"),
+    // What a printer added before there were models is; `add_printer` names
+    // a new one's.
     ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"),
     ("printers", "papers", "TEXT NOT NULL DEFAULT ''"),
     ("printers", "banner_detail", "TEXT NOT NULL DEFAULT 'verbose'"),
@@ -659,7 +661,8 @@ impl Spooler {
         Ok(self.printers()?.into_iter().find(|p| p.name.eq_ignore_ascii_case(name)))
     }
 
-    /// Add a printer (queuing and printing started); false if it exists.
+    /// Add a printer of the default model (queuing and printing started);
+    /// false if it exists.
     pub fn add_printer(&self, name: &str) -> Result<bool> {
         if self.printer(name)?.is_some() {
             return Ok(false);
@@ -668,7 +671,7 @@ impl Spooler {
             std::fs::create_dir_all(self.dir(name).join(d))?;
         }
         // A new Print Service of SDS 14 prints its error page.
-        self.db.lock().execute("INSERT INTO printers (name, error_page, number) VALUES (?1, 'verbose', (SELECT ifnull(max(number), 0) + 1 FROM printers))", [name])?;
+        self.db.lock().execute("INSERT INTO printers (name, error_page, model, number) VALUES (?1, 'verbose', ?2, (SELECT ifnull(max(number), 0) + 1 FROM printers))", params![name, Model::default().code()])?;
         self.make_folders(name)?;
         Ok(true)
     }

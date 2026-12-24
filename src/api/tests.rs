@@ -1,6 +1,7 @@
 use super::tokens::{self, Scope};
 use super::*;
 use crate::prefix::Prefix;
+use crate::print::settings::Model;
 use std::io::{Read, Write};
 
 fn server(tag: &str) -> Arc<Server> {
@@ -1335,6 +1336,7 @@ fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
     let s = server("printersettings");
     let admin = token(&s, "Admin", Scope::Admin);
     s.spool.add_printer("Laser:Drongo:Xerox").unwrap();
+    s.spool.set_model("Laser:Drongo:Xerox", Model::Laser4045).unwrap();
     let ask = |method: &str, mut p: Value, key: &str| {
         p[key] = json!("Laser:Drongo:Xerox");
         call(&s, &admin, method, p)
@@ -1385,6 +1387,14 @@ fn every_printer_added_is_registered_as_a_print_service_and_a_deleted_one_is_not
     s.stop_service(crate::catalog::Service::Print).unwrap();
     assert!(call(&s, &admin, "print.printer.add", json!({"name": "Laser"})).get("error").is_none());
     assert!(registered(&s, "Laser"));
+
+    // Each is a true color one, and its entry says it has color, until it
+    // is made a 4045.
+    let color = |s: &Arc<Server>| s.chs.retrieve_item(&crate::chs::Name::new("Laser", "Drongo", "Xerox"), crate::chs::property::PRINT_SERVICE_EXTENDED_SUPPORT).is_ok();
+    let model = |s: &Arc<Server>| s.spool.printer("Laser:Drongo:Xerox").unwrap().unwrap().model;
+    assert_eq!((model(&s), color(&s)), (Model::TrueColor, true));
+    assert!(call(&s, &admin, "print.printer.set", json!({"name": "Laser", "model": "4045"})).get("error").is_none());
+    assert_eq!((model(&s), color(&s)), (Model::Laser4045, false));
 
     // A user's name is not taken over, and the caller is told.
     crate::xns::add_user(&s.chs, &crate::chs::Name::new("Ada", "Drongo", "Xerox"), "secret", None, "Ada").unwrap();

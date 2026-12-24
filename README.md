@@ -109,7 +109,7 @@ The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their s
 | Clearinghouse | Keeps objects (users, groups, services, workstations, locations...) |
 | Authentication | Provides simple and strong credential authentication. |
 | File Service | Implements Filing 4, 5 and 6. Provides volumes, file drawers, folders, versioning, access control/permissions, serialization, bulk transfers, backup/restore. |
-| Print Service | Implements Printing 3. Prints as a Xerox 4045 or as a true color printer. Requires Interpress printing fonts to be installed and uses them. Prints out to PDFs or a real printer. |
+| Print Service | Implements Printing 3. Prints as a true color printer (the default) or as a Xerox 4045. Requires Interpress printing fonts to be installed and uses them. Prints out to PDFs or a real printer. |
 | Mail Service | Implements Mail Transport 4, 5 and Inbasket 1, 2.|
 | External Communication Service | Implements GAP. Virtual RS232C ports can be created (over Telnet) to use Terminal emulators or Chat. A TCP/IP port can be created for use with VP TCP. Host emulation: IBM 3270 (SNA and BSC), Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50. |
 | Remote System Administration | Implements the Services Executive over GAP. |

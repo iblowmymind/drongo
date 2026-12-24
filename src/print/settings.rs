@@ -183,15 +183,16 @@ pub enum OnRun {
     Wait,
 }
 
-/// The printer a Print Service prints on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The printer a Print Service prints on.  The default is what a printer
+/// is when it is added, wherever it is added.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Model {
-    /// Black only, on the 4045's bitmap mode (as before printers had a
-    /// model).
+    /// Black only, on the 4045's bitmap mode.
     Laser4045,
     /// Every color a master asks for.  The model is Drongo's own; full
     /// color Interpress printers existed (Pro Illustrator's manual lists
     /// the Versatec 2700 Color Printer).
+    #[default]
     TrueColor,
 }
 

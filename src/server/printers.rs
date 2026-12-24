@@ -5,6 +5,7 @@
 use super::Server;
 use crate::chs::{property, Name};
 use crate::exec::selfreg::Refused;
+use crate::print::settings::Model;
 
 /// Why a printer was not added.
 #[derive(Debug)]
@@ -56,6 +57,16 @@ impl Server {
         if !description.is_empty() {
             crate::xns::enter_service(&self.chs, n, at, property::PRINT_SERVICE, description)?;
         }
+        crate::xns::set_print_color(&self.chs, n, Model::default().has_color())
+    }
+
+    /// Make a printer another model, and say in its Clearinghouse entry
+    /// whether it has color.
+    pub fn set_printer_model(&self, name: &str, model: Model) -> Result<(), crate::prefix::Error> {
+        self.spool.set_model(name, model)?;
+        let me = Name::parse(&self.name(), &Name::default());
+        // Set again when the services are next made, if it fails.
+        let _ = crate::xns::set_print_color(&self.chs, &Name::parse(name, &me), model.has_color());
         Ok(())
     }
 

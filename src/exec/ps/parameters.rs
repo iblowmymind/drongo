@@ -104,11 +104,9 @@ fn choose_model(s: &mut Session, p: &Printer) -> Outcome {
     let items: Vec<String> = Model::ALL.iter().map(|m| m.text().to_string()).collect();
     let Some(i) = s.choose("Select printer", &items)? else { return Ok(()) };
     let m = Model::ALL[i];
-    if let Err(e) = s.server.spool.set_model(&p.name, m) {
+    if let Err(e) = s.server.set_printer_model(&p.name, m) {
         return problem(s, e);
     }
-    let server = crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default());
-    let _ = crate::xns::set_print_color(&s.server.chs, &crate::chs::Name::parse(&p.name, &server), m.has_color());
     s.say(&format!("Printer: {}", m.text())).map_err(Stop::from)
 }
 

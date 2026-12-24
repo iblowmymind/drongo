@@ -210,7 +210,7 @@ pub static METHODS: &[Method] = &[
     m("print.printer.directory", Scope::Admin, "Where a printer looks for files it lacks {name, path? (a File Service directory; empty: nowhere), user?, password? (left out: the one it has)}.", print::printer_directory),
     m("print.printer.target", Scope::Admin, "Make a printer send its documents to another Print Service {name, target (a Clearinghouse name or network address; empty: print them itself)} -> {reached}.", print::printer_target),
     m("print.printer.diagnostic", Scope::Operate, "Test a printer's interface {name}.", print::printer_diagnostic),
-    m("print.printer.add", Scope::Admin, "Add a printer {name}.", print::printer_add),
+    m("print.printer.add", Scope::Admin, "Add a printer {name}. It is a true color one until print.printer.set gives it another model.", print::printer_add),
     m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", print::printer_delete),
     m("print.statistics", Scope::Read, "A printer's counts since the last reset, since the server started and in all {printer}.", print::statistics),
     m("print.statistics.reset", Scope::Operate, "Set a printer's counts back to zero, the totals kept {printer}.", print::statistics_reset),

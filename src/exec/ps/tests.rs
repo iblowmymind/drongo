@@ -108,7 +108,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     let hub = target.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
     let fps = server_on("fps", "00-00-AA-00-00-2A", Some(&hub));
     // The target prints nothing, so the forwarded document stays queued there.
-    session(&target, "print\rstop printing\rTest\rset parameters\r1\r3\r3\r");
+    session(&target, "print\rstop printing\rTest\rset parameters\r1\r7\r3\r");
     let out = session(&fps, "print\rset target print service\r1.0AA00002BH\rshow status\r");
     assert!(out.contains("Enter Clearinghouse name or network address:  1.0AA00002BH\nDone."), "{out}");
     assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0\nPaper size = A4\nTwo-sided copy = available\nStapling = unavailable\n"), "{out}");
@@ -209,9 +209,9 @@ fn renaming_a_print_service_to_its_own_name_says_it_is_the_same() {
 #[test]
 fn interpress_parameters_are_asked_in_order_and_shown_in_the_service_profile() {
     let srv = server("parameters");
-    // Classic; A4 (the third of the 4045's papers); printed per copy,
+    // Classic; A4 (the seventh paper); printed per copy,
     // terse, on the document's paper; error page suppressed; Local Only.
-    let out = session(&srv, "print\rchange interpress parameters\r2\r3\r1\r2\r1\r1\r2\r1\rchange service profile\rn\rshow service profile\r");
+    let out = session(&srv, "print\rchange interpress parameters\r2\r7\r1\r2\r1\r1\r2\r1\rchange service profile\rn\rshow service profile\r");
     assert!(out.contains("Interpress parameters changed."), "{out}");
     assert!(out.contains("The service will not start after running."), "{out}");
     assert!(out.contains("Substitution Font = Classic\nSubstitution Medium = A4\n"), "{out}");
@@ -225,7 +225,7 @@ fn a_remote_directory_with_a_wrong_password_is_refused_and_the_other_parameters_
     srv.chs.create_object(&user).unwrap();
     srv.chs.set_password(&user, "Fence").unwrap();
     // Classic; A4; no break page and no error page; Remote Alternate.
-    let set = |who: &str| session(&srv, &format!("print\rchange interpress parameters\r2\r3\r2\r2\r2\r(Files)Fonts\r{who}\rshow service profile\r"));
+    let set = |who: &str| session(&srv, &format!("print\rchange interpress parameters\r2\r7\r2\r2\r2\r(Files)Fonts\r{who}\rshow service profile\r"));
     let before = srv.spool.printers().unwrap().remove(0);
     for (who, why) in [
         ("Tom\rwrong", "the password is invalid."),

@@ -205,12 +205,9 @@ fn blue_square() -> Vec<u8> {
 }
 
 #[test]
-fn a_true_color_printer_keeps_its_model_and_prints_its_history_in_color() {
+fn a_new_printer_is_a_true_color_one_and_prints_its_history_in_color() {
     let s = spooler("color");
     s.add_printer("Iris:Drongo:Xerox").unwrap();
-    // A printer is a 4045 until it is set otherwise.
-    assert_eq!(s.printer("Iris:Drongo:Xerox").unwrap().unwrap().model, Model::Laser4045);
-    s.set_model("Iris:Drongo:Xerox", Model::TrueColor).unwrap();
     assert_eq!(s.printer("Iris:Drongo:Xerox").unwrap().unwrap().model, Model::TrueColor);
     let id = s.submit("Iris:Drongo:Xerox", &blue_square(), "Square", "Tom Sawyer:Drongo:Xerox", 1).unwrap();
     s.print(&s.document(id).unwrap().unwrap()).unwrap();
@@ -221,6 +218,29 @@ fn a_true_color_printer_keeps_its_model_and_prints_its_history_in_color() {
     assert!(pages_in(&pdf, 2));
     let images = |space: &[u8]| pdf.windows(space.len()).filter(|w| w == &space).count();
     assert_eq!((images(b"/DeviceGray"), images(b"/DeviceRGB")), (1, 1));
+}
+
+#[test]
+fn a_printer_that_was_there_already_keeps_its_model() {
+    let d = std::env::temp_dir().join(format!("drongo-models-kept-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let model = |s: &Spooler, n: &str| s.printer(n).unwrap().unwrap().model;
+    let s = Spooler::open(&d, sealer()).unwrap();
+    for n in ["Dover:D:O", "Iris:D:O"] {
+        s.add_printer(n).unwrap();
+    }
+    s.set_model("Dover:D:O", Model::Laser4045).unwrap();
+    drop(s);
+    let s = Spooler::open(&d, sealer()).unwrap();
+    assert_eq!((model(&s, "Dover:D:O"), model(&s, "Iris:D:O")), (Model::Laser4045, Model::TrueColor));
+    // One from before printers had models was a 4045.
+    s.db().lock().execute("ALTER TABLE printers DROP COLUMN model", []).unwrap();
+    drop(s);
+    let s = Spooler::open(&d, sealer()).unwrap();
+    assert_eq!(model(&s, "Iris:D:O"), Model::Laser4045);
+    s.add_printer("Siena:D:O").unwrap();
+    assert_eq!(model(&s, "Siena:D:O"), Model::TrueColor);
+    let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
@@ -346,6 +366,7 @@ fn how_a_printer_is_set_is_kept_and_what_its_model_cannot_take_is_dropped() {
         x.on_run = OnRun::Wait;
         x.substitution = "Classic".into();
     });
+    s.set_model(P, Model::Laser4045).unwrap();
     let p = s.printer(P).unwrap().unwrap();
     assert_eq!(p.papers(), [Paper::A4, Paper::LEGAL], "the 4045 takes no A0");
     let x = &p.settings;
