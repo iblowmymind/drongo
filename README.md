@@ -137,6 +137,10 @@ Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the ma
 
 ## Changelog
 
+**v1.0.1 (12/24/2026)**
+- Add app icon to Drongo Manager (on macOS and Windows)
+- Fix console window opening with Drongo Manager on Windows
+
 **v1.0.0 (12/23/2026)**
 - Initial release
 
