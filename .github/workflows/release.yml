@@ -3,7 +3,7 @@ name: Release
 # Two kinds of release:
 #
 # - nightly: every push to main whose CI passes replaces the "nightly"
-#   pre-release with archives built from that commit;
+#   pre-release with files built from that commit;
 # - vX.Y.Z: a tag of that form, matching the version in Cargo.toml, is
 #   tested, built and published as a regular release marked Latest, with
 #   the commits since the previous tag ("Initial release" for the first).

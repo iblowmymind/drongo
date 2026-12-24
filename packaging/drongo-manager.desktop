@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Drongo Manager
+Comment=Management console for Drongo servers
+Exec=drongo-manager
+Icon=drongo-manager
+Categories=System;
+Terminal=false
+StartupWMClass=drongo-manager

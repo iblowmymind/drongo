@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Build the release archives for one platform into dist/:
+# Build the release files for one platform into dist/:
 #
 #   drongo-server-LABEL-PLATFORM.tar.gz    drongo (drongo.exe on Windows), with
 #                                          drongo.service on Linux
-#   drongo-manager-LABEL-PLATFORM.tar.gz   drongo-manager (drongo-manager.exe),
-#                                          or Drongo Manager.app on macOS
+#   drongo-manager-LABEL-PLATFORM.tar.gz   drongo-manager.exe on Windows,
+#                                          Drongo Manager.app on macOS
+#   drongo-manager-LABEL-PLATFORM.AppImage the Manager on Linux, with its icon
+#                                          and menu entry
 #
 # Usage: scripts/package.sh PLATFORM LABEL [VERSION]
 #   PLATFORM  linux-x86_64, linux-arm64, macos-universal or windows-x86_64
-#   LABEL     the archives' version: nightly-<commit> or X.Y.Z
+#   LABEL     the files' version: nightly-<commit> or X.Y.Z
 #   VERSION   the Manager app's version on macOS: nightly.<commit> or X.Y.Z
 #             (default: LABEL)
 #
@@ -53,15 +55,37 @@ linux_on() {
   fi
 }
 
+# The Manager as an AppImage, packed by linuxdeploy (LINUXDEPLOY names a
+# copy to use instead of downloading it).
+appimage() {
+  local arch tool
+  arch=$(uname -m)
+  tool=${LINUXDEPLOY:-$root/target/package/linuxdeploy-$arch.AppImage}
+  if [ ! -f "$tool" ]; then
+    curl --fail --location --retry 3 -o "$tool.part" \
+      "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-$arch.AppImage"
+    mv "$tool.part" "$tool"
+    chmod +x "$tool"
+  fi
+  # A build machine need not have FUSE: the tool unpacks itself instead.
+  APPIMAGE_EXTRACT_AND_RUN=1 ARCH=$arch LDAI_OUTPUT=$1 "$tool" \
+    --appdir "$stage/manager" \
+    --executable manager/target/release/drongo-manager \
+    --desktop-file packaging/drongo-manager.desktop \
+    --icon-file manager/src/ui/icon-256.png --icon-filename drongo-manager \
+    --output appimage
+}
+
+manager=$dist/drongo-manager-$label-$platform.tar.gz
 case "$platform" in
   linux-x86_64 | linux-arm64)
     if [ "$platform" = linux-x86_64 ]; then linux_on x86_64; else linux_on aarch64; fi
     build
     cp target/release/drongo "$stage/server/drongo"
     cp packaging/drongo.service "$stage/server/drongo.service"
-    cp manager/target/release/drongo-manager "$stage/manager/drongo-manager"
     server_files=(drongo drongo.service)
-    manager_files=(drongo-manager)
+    manager=$dist/drongo-manager-$label-$platform.AppImage
+    appimage "$manager"
     ;;
 
   macos-universal)
@@ -123,9 +147,14 @@ esac
 
 # tar keeps the executable bit and the app bundle's layout; Windows 10 and
 # later open .tar.gz with tar or File Explorer.
-tar -czf "$dist/drongo-server-$label-$platform.tar.gz" -C "$stage/server" "${server_files[@]}"
-tar -czf "$dist/drongo-manager-$label-$platform.tar.gz" -C "$stage/manager" "${manager_files[@]}"
-for f in "$dist/drongo-server-$label-$platform.tar.gz" "$dist/drongo-manager-$label-$platform.tar.gz"; do
-  echo "Built $f:"
-  tar -tzvf "$f"
-done
+server=$dist/drongo-server-$label-$platform.tar.gz
+tar -czf "$server" -C "$stage/server" "${server_files[@]}"
+echo "Built $server:"
+tar -tzvf "$server"
+if [[ $manager == *.tar.gz ]]; then
+  tar -czf "$manager" -C "$stage/manager" "${manager_files[@]}"
+  echo "Built $manager:"
+  tar -tzvf "$manager"
+else
+  echo "Built $manager"
+fi

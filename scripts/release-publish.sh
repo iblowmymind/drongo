@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish a GitHub release of the archives in DIST, for the Release
+# Publish a GitHub release of the files in DIST, for the Release
 # workflow.  Needs gh with GH_TOKEN and GH_REPO, and the history with tags
 # (actions/checkout with fetch-depth: 0).
 #
@@ -22,9 +22,9 @@ commit_url="$server/$repo/commit/$sha"
 short=$(git rev-parse --short=7 "$sha")
 
 shopt -s nullglob
-files=("$dist"/*.tar.gz)
+files=("$dist"/*.tar.gz "$dist"/*.AppImage)
 if [ ${#files[@]} -ne 8 ]; then
-  echo "::error::Expected 8 archives (server and manager for 4 platforms), found ${#files[@]}"
+  echo "::error::Expected 8 files (server and manager for 4 platforms), found ${#files[@]}"
   ls -l "$dist" || true
   exit 1
 fi

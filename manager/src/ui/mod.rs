@@ -36,14 +36,23 @@ pub struct Launch {
     pub settings: Option<PathBuf>,
 }
 
+/// The window's Wayland app id and X11 class.  Linux desktops find the
+/// window's name and icon by it, in packaging/drongo-manager.desktop.
+const APP_ID: &str = "drongo-manager";
+
+/// The manager's own window.
+fn viewport() -> egui::ViewportBuilder {
+    let viewport = egui::ViewportBuilder::default().with_app_id(APP_ID).with_title(t!("app-title")).with_inner_size([1280.0, 800.0]).with_min_inner_size([900.0, 560.0]);
+    #[cfg(target_os = "macos")]
+    let icon = egui::IconData::default();
+    #[cfg(not(target_os = "macos"))]
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("icon-256.png")).unwrap_or_default();
+    viewport.with_icon(icon)
+}
+
 /// Open the manager; returns when it is closed.
 pub fn run(launch: Launch) -> Result<(), String> {
-    let viewport = egui::ViewportBuilder::default().with_title(t!("app-title")).with_inner_size([1280.0, 800.0]).with_min_inner_size([900.0, 560.0]);
-    #[cfg(target_os = "macos")]
-    let viewport = viewport.with_icon(egui::IconData::default());
-    #[cfg(not(target_os = "macos"))]
-    let viewport = viewport.with_icon(eframe::icon_data::from_png_bytes(include_bytes!("icon-256.png")).unwrap_or_default());
-    let options = eframe::NativeOptions { viewport, ..Default::default() };
+    let options = eframe::NativeOptions { viewport: viewport(), ..Default::default() };
     eframe::run_native(&t!("app-title"), options, Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, launch))))).map_err(|e| t!("app-no-window", error = e.to_string()))
 }
 
@@ -928,6 +937,13 @@ mod tests {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))), ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| app.show(ui));
         out.textures_delta.clear();
+    }
+
+    #[test]
+    fn linux_desktops_find_the_windows_icon_by_its_menu_entry() {
+        let entry = include_str!("../../../packaging/drongo-manager.desktop");
+        let id = viewport().app_id.unwrap_or_default();
+        assert!(entry.lines().any(|l| l.strip_prefix("StartupWMClass=") == Some(&id)), "the menu entry does not name the window's app id, {id:?}");
     }
 
     #[test]
