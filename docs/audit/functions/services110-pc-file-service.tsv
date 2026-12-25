@@ -1,379 +1,379 @@
 # function	copies	status	note
-PCFileServiceMsgImpl.0	PCFileServiceConfig	todo	
-PCFileServiceMsgImpl.2	PCFileServiceConfig	todo	
-PCFileServiceMsgImpl.1	PCFileServiceConfig	todo	
-PCFileServiceMsgImpl.4	PCFileServiceConfig	todo	
-PCFileServiceMsgImpl.3	PCFileServiceConfig	todo	
-PCFileCommandImpl.14	PCFileServiceConfig	todo	
-PCFileCommandImpl.1	PCFileServiceConfig	todo	
-PCFileCommandImpl.6	PCFileServiceConfig	todo	
-PCFileCommandImpl.23	PCFileServiceConfig	todo	
-PCFileCommandImpl.2	PCFileServiceConfig	todo	
-PCFileCommandImpl.25	PCFileServiceConfig	todo	
-PCFileCommandImpl.4	PCFileServiceConfig	todo	
-PCFileCommandImpl.5	PCFileServiceConfig	todo	
-PCFileCommandImpl.10	PCFileServiceConfig	todo	
-PCFileCommandImpl.22	PCFileServiceConfig	todo	
-PCFileCommandImpl.3	PCFileServiceConfig	todo	
-PCFileCommandImpl.16	PCFileServiceConfig	todo	
-PCFileCommandImpl.8	PCFileServiceConfig	todo	
-PCFileCommandImpl.26	PCFileServiceConfig	todo	
-PCFileCommandImpl.18	PCFileServiceConfig	todo	
-PCFileCommandImpl.27	PCFileServiceConfig	todo	
-PCFileCommandImpl.21	PCFileServiceConfig	todo	
-PCFileCommandImpl.9	PCFileServiceConfig	todo	
-PCFileCommandImpl.24	PCFileServiceConfig	todo	
-PCFileCommandImpl.20	PCFileServiceConfig	todo	
-PCFileCommandImpl.11	PCFileServiceConfig	todo	
-PCFileCommandImpl.19	PCFileServiceConfig	todo	
-PCFileCommandImpl.15	PCFileServiceConfig	todo	
-PCFileCommandImpl.13	PCFileServiceConfig	todo	
-PCFileCommandImpl.0	PCFileServiceConfig	todo	
-PCFileCommandImpl.12	PCFileServiceConfig	todo	
-PCFileCommandImpl.7	PCFileServiceConfig	todo	
-PCFileCommandImpl.17	PCFileServiceConfig	todo	
-PCFileControlImpl.2	PCFileServiceConfig	todo	
-PCFileControlImpl.13	PCFileServiceConfig	todo	
-PCFileControlImpl.1	PCFileServiceConfig	todo	
-PCFileControlImpl.5	PCFileServiceConfig	todo	
-PCFileControlImpl.10	PCFileServiceConfig	todo	
-PCFileControlImpl.3	PCFileServiceConfig	todo	
-PCFileControlImpl.9	PCFileServiceConfig	todo	
-PCFileControlImpl.0	PCFileServiceConfig	todo	
-PCFileControlImpl.4	PCFileServiceConfig	todo	
-PCFileControlImpl.12	PCFileServiceConfig	todo	
-PCFileControlImpl.6	PCFileServiceConfig	todo	
-PCFileControlImpl.11	PCFileServiceConfig	todo	
-PCFileControlImpl.14	PCFileServiceConfig	todo	
-PCFileControlImpl.7	PCFileServiceConfig	todo	
-PCFileControlImpl.8	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.1	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.2	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.6	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.3	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.4	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.5	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.27	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.8	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.24	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.38	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.11	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.39	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.40	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.13	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.46	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.23	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.41	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.30	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.14	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.31	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.47	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.21	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.45	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.9	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.43	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.35	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.36	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.7	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.19	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.33	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.15	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.16	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.18	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.22	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.29	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.17	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.10	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.20	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.12	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.28	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.37	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.42	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.25	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.26	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.44	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.0	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.34	PCFileServiceConfig	todo	
-PCFileTTYExecAImpl.32	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.2	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.6	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.1	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.3	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.9	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.5	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.4	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.7	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.8	PCFileServiceConfig	todo	
-PCFileTTYExecBImpl.0	PCFileServiceConfig	todo	
-PCProtocolDataFileImpl.0	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.5	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.3	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.4	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.9	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.10	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.6	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.11	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.1	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.14	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.15	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.7	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.12	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.8	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.13	PCFileOpsConfig	todo	
-PCProtocolDataFileImpl.2	PCFileOpsConfig	todo	
-PCFileLockImpl.2	PCFileOpsConfig	todo	
-PCFileLockImpl.3	PCFileOpsConfig	todo	
-PCFileLockImpl.10	PCFileOpsConfig	todo	
-PCFileLockImpl.8	PCFileOpsConfig	todo	
-PCFileLockImpl.12	PCFileOpsConfig	todo	
-PCFileLockImpl.1	PCFileOpsConfig	todo	
-PCFileLockImpl.6	PCFileOpsConfig	todo	
-PCFileLockImpl.14	PCFileOpsConfig	todo	
-PCFileLockImpl.7	PCFileOpsConfig	todo	
-PCFileLockImpl.9	PCFileOpsConfig	todo	
-PCFileLockImpl.4	PCFileOpsConfig	todo	
-PCFileLockImpl.11	PCFileOpsConfig	todo	
-PCFileLockImpl.0	PCFileOpsConfig	todo	
-PCFileLockImpl.5	PCFileOpsConfig	todo	
-PCFileLockImpl.13	PCFileOpsConfig	todo	
-PCFileOpsAImpl.8	PCFileOpsConfig	todo	
-PCFileOpsAImpl.7	PCFileOpsConfig	todo	
-PCFileOpsAImpl.17	PCFileOpsConfig	todo	
-PCFileOpsAImpl.15	PCFileOpsConfig	todo	
-PCFileOpsAImpl.19	PCFileOpsConfig	todo	
-PCFileOpsAImpl.16	PCFileOpsConfig	todo	
-PCFileOpsAImpl.9	PCFileOpsConfig	todo	
-PCFileOpsAImpl.2	PCFileOpsConfig	todo	
-PCFileOpsAImpl.11	PCFileOpsConfig	todo	
-PCFileOpsAImpl.18	PCFileOpsConfig	todo	
-PCFileOpsAImpl.4	PCFileOpsConfig	todo	
-PCFileOpsAImpl.3	PCFileOpsConfig	todo	
-PCFileOpsAImpl.14	PCFileOpsConfig	todo	
-PCFileOpsAImpl.12	PCFileOpsConfig	todo	
-PCFileOpsAImpl.5	PCFileOpsConfig	todo	
-PCFileOpsAImpl.6	PCFileOpsConfig	todo	
-PCFileOpsAImpl.13	PCFileOpsConfig	todo	
-PCFileOpsAImpl.1	PCFileOpsConfig	todo	
-PCFileOpsAImpl.10	PCFileOpsConfig	todo	
-PCFileOpsAImpl.0	PCFileOpsConfig	todo	
-PCFileOpsBImpl.16	PCFileOpsConfig	todo	
-PCFileOpsBImpl.1	PCFileOpsConfig	todo	
-PCFileOpsBImpl.6	PCFileOpsConfig	todo	
-PCFileOpsBImpl.7	PCFileOpsConfig	todo	
-PCFileOpsBImpl.12	PCFileOpsConfig	todo	
-PCFileOpsBImpl.11	PCFileOpsConfig	todo	
-PCFileOpsBImpl.3	PCFileOpsConfig	todo	
-PCFileOpsBImpl.4	PCFileOpsConfig	todo	
-PCFileOpsBImpl.2	PCFileOpsConfig	todo	
-PCFileOpsBImpl.14	PCFileOpsConfig	todo	
-PCFileOpsBImpl.17	PCFileOpsConfig	todo	
-PCFileOpsBImpl.9	PCFileOpsConfig	todo	
-PCFileOpsBImpl.5	PCFileOpsConfig	todo	
-PCFileOpsBImpl.15	PCFileOpsConfig	todo	
-PCFileOpsBImpl.8	PCFileOpsConfig	todo	
-PCFileOpsBImpl.10	PCFileOpsConfig	todo	
-PCFileOpsBImpl.0	PCFileOpsConfig	todo	
-PCFileOpsBImpl.18	PCFileOpsConfig	todo	
-PCFileOpsBImpl.13	PCFileOpsConfig	todo	
-PCFileOpsCImpl.3	PCFileOpsConfig	todo	
-PCFileOpsCImpl.8	PCFileOpsConfig	todo	
-PCFileOpsCImpl.10	PCFileOpsConfig	todo	
-PCFileOpsCImpl.15	PCFileOpsConfig	todo	
-PCFileOpsCImpl.12	PCFileOpsConfig	todo	
-PCFileOpsCImpl.13	PCFileOpsConfig	todo	
-PCFileOpsCImpl.14	PCFileOpsConfig	todo	
-PCFileOpsCImpl.6	PCFileOpsConfig	todo	
-PCFileOpsCImpl.1	PCFileOpsConfig	todo	
-PCFileOpsCImpl.4	PCFileOpsConfig	todo	
-PCFileOpsCImpl.9	PCFileOpsConfig	todo	
-PCFileOpsCImpl.16	PCFileOpsConfig	todo	
-PCFileOpsCImpl.11	PCFileOpsConfig	todo	
-PCFileOpsCImpl.2	PCFileOpsConfig	todo	
-PCFileOpsCImpl.7	PCFileOpsConfig	todo	
-PCFileOpsCImpl.5	PCFileOpsConfig	todo	
-PCFileOpsCImpl.0	PCFileOpsConfig	todo	
-OurNetworkStreamImpl.2	PCProtocolConfig	todo	
-OurNetworkStreamImpl.1	PCProtocolConfig	todo	
-OurNetworkStreamImpl.3	PCProtocolConfig	todo	
-OurNetworkStreamImpl.4	PCProtocolConfig	todo	
-OurNetworkStreamImpl.0	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.9	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.3	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.17	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.5	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.8	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.16	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.11	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.1	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.4	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.6	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.12	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.2	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.0	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.15	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.7	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.14	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.13	PCProtocolConfig	todo	
-PCProtocolSessionServerImpl.10	PCProtocolConfig	todo	
-PCProtocolSessionClientImpl.0	PCProtocolConfig	todo	
-PCProtocolSessionClientImpl.1	PCProtocolConfig	todo	
-PCProtocolSessionClientImpl.3	PCProtocolConfig	todo	
-PCProtocolSessionClientImpl.4	PCProtocolConfig	todo	
-PCProtocolSessionClientImpl.2	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.0	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.9	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.7	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.6	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.3	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.2	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.10	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.4	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.8	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.5	PCProtocolConfig	todo	
-PCProtocolMessageClientImpl.1	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.24	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.13	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.17	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.1	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.25	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.11	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.22	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.21	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.19	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.14	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.8	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.2	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.9	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.5	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.20	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.4	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.7	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.10	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.18	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.16	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.12	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.0	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.3	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.6	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.23	PCProtocolConfig	todo	
-PCProtocolMessageServerAImpl.15	PCProtocolConfig	todo	
-PCProtocolMessageServerBImpl.1	PCProtocolConfig	todo	
-PCProtocolMessageServerBImpl.0	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.4	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.3	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.12	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.2	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.1	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.11	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.5	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.6	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.13	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.10	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.9	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.14	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.0	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.8	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.7	PCProtocolConfig	todo	
-PCProtocolDataObjectImpl.15	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.2	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.11	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.4	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.3	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.1	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.13	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.5	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.6	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.7	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.12	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.9	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.0	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.10	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.14	PCProtocolConfig	todo	
-OneWordHandleManagerImpl.8	PCProtocolConfig	todo	
-PCProtocolDataImpl.39	PCProtocolConfig	todo	
-PCProtocolDataImpl.72	PCProtocolConfig	todo	
-PCProtocolDataImpl.21	PCProtocolConfig	todo	
-PCProtocolDataImpl.27	PCProtocolConfig	todo	
-PCProtocolDataImpl.11	PCProtocolConfig	todo	
-PCProtocolDataImpl.47	PCProtocolConfig	todo	
-PCProtocolDataImpl.2	PCProtocolConfig	todo	
-PCProtocolDataImpl.66	PCProtocolConfig	todo	
-PCProtocolDataImpl.67	PCProtocolConfig	todo	
-PCProtocolDataImpl.9	PCProtocolConfig	todo	
-PCProtocolDataImpl.60	PCProtocolConfig	todo	
-PCProtocolDataImpl.61	PCProtocolConfig	todo	
-PCProtocolDataImpl.31	PCProtocolConfig	todo	
-PCProtocolDataImpl.10	PCProtocolConfig	todo	
-PCProtocolDataImpl.70	PCProtocolConfig	todo	
-PCProtocolDataImpl.33	PCProtocolConfig	todo	
-PCProtocolDataImpl.73	PCProtocolConfig	todo	
-PCProtocolDataImpl.37	PCProtocolConfig	todo	
-PCProtocolDataImpl.26	PCProtocolConfig	todo	
-PCProtocolDataImpl.53	PCProtocolConfig	todo	
-PCProtocolDataImpl.44	PCProtocolConfig	todo	
-PCProtocolDataImpl.38	PCProtocolConfig	todo	
-PCProtocolDataImpl.36	PCProtocolConfig	todo	
-PCProtocolDataImpl.19	PCProtocolConfig	todo	
-PCProtocolDataImpl.42	PCProtocolConfig	todo	
-PCProtocolDataImpl.20	PCProtocolConfig	todo	
-PCProtocolDataImpl.28	PCProtocolConfig	todo	
-PCProtocolDataImpl.56	PCProtocolConfig	todo	
-PCProtocolDataImpl.57	PCProtocolConfig	todo	
-PCProtocolDataImpl.43	PCProtocolConfig	todo	
-PCProtocolDataImpl.24	PCProtocolConfig	todo	
-PCProtocolDataImpl.59	PCProtocolConfig	todo	
-PCProtocolDataImpl.40	PCProtocolConfig	todo	
-PCProtocolDataImpl.4	PCProtocolConfig	todo	
-PCProtocolDataImpl.68	PCProtocolConfig	todo	
-PCProtocolDataImpl.69	PCProtocolConfig	todo	
-PCProtocolDataImpl.14	PCProtocolConfig	todo	
-PCProtocolDataImpl.16	PCProtocolConfig	todo	
-PCProtocolDataImpl.48	PCProtocolConfig	todo	
-PCProtocolDataImpl.17	PCProtocolConfig	todo	
-PCProtocolDataImpl.12	PCProtocolConfig	todo	
-PCProtocolDataImpl.49	PCProtocolConfig	todo	
-PCProtocolDataImpl.6	PCProtocolConfig	todo	
-PCProtocolDataImpl.23	PCProtocolConfig	todo	
-PCProtocolDataImpl.41	PCProtocolConfig	todo	
-PCProtocolDataImpl.18	PCProtocolConfig	todo	
-PCProtocolDataImpl.62	PCProtocolConfig	todo	
-PCProtocolDataImpl.45	PCProtocolConfig	todo	
-PCProtocolDataImpl.55	PCProtocolConfig	todo	
-PCProtocolDataImpl.46	PCProtocolConfig	todo	
-PCProtocolDataImpl.3	PCProtocolConfig	todo	
-PCProtocolDataImpl.7	PCProtocolConfig	todo	
-PCProtocolDataImpl.30	PCProtocolConfig	todo	
-PCProtocolDataImpl.5	PCProtocolConfig	todo	
-PCProtocolDataImpl.22	PCProtocolConfig	todo	
-PCProtocolDataImpl.50	PCProtocolConfig	todo	
-PCProtocolDataImpl.51	PCProtocolConfig	todo	
-PCProtocolDataImpl.25	PCProtocolConfig	todo	
-PCProtocolDataImpl.34	PCProtocolConfig	todo	
-PCProtocolDataImpl.15	PCProtocolConfig	todo	
-PCProtocolDataImpl.1	PCProtocolConfig	todo	
-PCProtocolDataImpl.32	PCProtocolConfig	todo	
-PCProtocolDataImpl.52	PCProtocolConfig	todo	
-PCProtocolDataImpl.71	PCProtocolConfig	todo	
-PCProtocolDataImpl.54	PCProtocolConfig	todo	
-PCProtocolDataImpl.13	PCProtocolConfig	todo	
-PCProtocolDataImpl.0	PCProtocolConfig	todo	
-PCProtocolDataImpl.29	PCProtocolConfig	todo	
-PCProtocolDataImpl.58	PCProtocolConfig	todo	
-PCProtocolDataImpl.8	PCProtocolConfig	todo	
-PCProtocolDataImpl.35	PCProtocolConfig	todo	
-PCProtocolDataImpl.63	PCProtocolConfig	todo	
-PCProtocolDataImpl.64	PCProtocolConfig	todo	
-PCProtocolDataImpl.65	PCProtocolConfig	todo	
-PCProtocolControlImpl.1	PCProtocolConfig	todo	
-PCProtocolControlImpl.4	PCProtocolConfig	todo	
-PCProtocolControlImpl.3	PCProtocolConfig	todo	
-PCProtocolControlImpl.10	PCProtocolConfig	todo	
-PCProtocolControlImpl.8	PCProtocolConfig	todo	
-PCProtocolControlImpl.9	PCProtocolConfig	todo	
-PCProtocolControlImpl.0	PCProtocolConfig	todo	
-PCProtocolControlImpl.6	PCProtocolConfig	todo	
-PCProtocolControlImpl.7	PCProtocolConfig	todo	
-PCProtocolControlImpl.2	PCProtocolConfig	todo	
-PCProtocolControlImpl.5	PCProtocolConfig	todo	
-PCFileSDFImpl.0	PCFileSDF	todo	
-PCFileSDFImpl.1	PCFileSDF	todo	
+PCFileServiceMsgImpl.0	PCFileServiceConfig	glue	loads the texts
+PCFileServiceMsgImpl.2	PCFileServiceConfig	glue	reads PCFileService.messages
+PCFileServiceMsgImpl.1	PCFileServiceConfig	glue	the 137 texts built in, used when the file is missing
+PCFileServiceMsgImpl.4	PCFileServiceConfig	glue	gives the texts up and loads them again
+PCFileServiceMsgImpl.3	PCFileServiceConfig	glue	gives the texts to the others
+PCFileCommandImpl.14	PCFileServiceConfig	glue	List Net Shares: passes the terminal's procedure on
+PCFileCommandImpl.1	PCFileServiceConfig	differs	a stored net share as it is written: name, pathname, password, volume and rights; Drongo has no PC File Service
+PCFileCommandImpl.6	PCFileServiceConfig	glue	is the name in the profile another than the one in use
+PCFileCommandImpl.23	PCFileServiceConfig	glue	body: compares the profile's name with the one in use
+PCFileCommandImpl.2	PCFileServiceConfig	glue	the stored name of the service
+PCFileCommandImpl.25	PCFileServiceConfig	glue	body: copies the name from the profile
+PCFileCommandImpl.4	PCFileServiceConfig	differs	stores a new name in the profile; Drongo has no PC File Service
+PCFileCommandImpl.5	PCFileServiceConfig	differs	asks for a name when the one given is in use, and claims it; Drongo has no PC File Service
+PCFileCommandImpl.10	PCFileServiceConfig	differs	puts the service on the network: name, each stored share of each volume, number of sessions; Drongo has no PC File Service
+PCFileCommandImpl.22	PCFileServiceConfig	glue	body: puts one stored share on the network, and tells of one that is there
+PCFileCommandImpl.3	PCFileServiceConfig	glue	sets the state
+PCFileCommandImpl.16	PCFileServiceConfig	differs	stops: no new sessions, ends or waits for those there are, state stopped; Drongo has no PC File Service
+PCFileCommandImpl.8	PCFileServiceConfig	differs	Add Net Share: refused when stored already, else added and written to the volume's stable storage; Drongo has no PC File Service
+PCFileCommandImpl.26	PCFileServiceConfig	glue	body: is a share of this name stored
+PCFileCommandImpl.18	PCFileServiceConfig	differs	Change Net Share: changed on the network and written again in stable storage; Drongo has no PC File Service
+PCFileCommandImpl.27	PCFileServiceConfig	glue	body: finds the volume and pathname of a share to change
+PCFileCommandImpl.21	PCFileServiceConfig	glue	body: finds the stored share to change
+PCFileCommandImpl.9	PCFileServiceConfig	differs	Remove Net Share: taken from the network, then from stable storage; Drongo has no PC File Service
+PCFileCommandImpl.24	PCFileServiceConfig	glue	body: finds the stored share to remove
+PCFileCommandImpl.20	PCFileServiceConfig	glue	body: finds the volume of a share to remove
+PCFileCommandImpl.11	PCFileServiceConfig	differs	Close File, with errors for no such file and one that is not open; Drongo has no PC File Service
+PCFileCommandImpl.19	PCFileServiceConfig	glue	looks a share up for the terminal
+PCFileCommandImpl.15	PCFileServiceConfig	glue	List Open Files: passes the terminal's procedure on
+PCFileCommandImpl.13	PCFileServiceConfig	glue	List Active Users: passes the terminal's procedure on
+PCFileCommandImpl.0	PCFileServiceConfig	glue	sets the state to stopped
+PCFileCommandImpl.12	PCFileServiceConfig	differs	expunge: deletes the stored shares of each open volume, and the profile; Drongo has no PC File Service
+PCFileCommandImpl.7	PCFileServiceConfig	glue	always yes: a record of the profile is taken
+PCFileCommandImpl.17	PCFileServiceConfig	differs	starts: opens the volumes when the File Service has not, checks and claims the name; Drongo has no PC File Service
+PCFileControlImpl.2	PCFileServiceConfig	differs	starting: the two lines it prints, then each stored net share is added; one that is already there is named; Drongo has no PC File Service
+PCFileControlImpl.13	PCFileServiceConfig	glue	stop: passes on whether to wait
+PCFileControlImpl.1	PCFileServiceConfig	differs	asks for a new name when another machine has the service's; Drongo has no PC File Service
+PCFileControlImpl.5	PCFileServiceConfig	differs	asks for the greatest number of sessions, 1 to 20, and stores it in the service's profile; Drongo has no PC File Service
+PCFileControlImpl.10	PCFileServiceConfig	glue	nothing to do before a start
+PCFileControlImpl.3	PCFileServiceConfig	glue	gives the service's name to who asks
+PCFileControlImpl.9	PCFileServiceConfig	glue	gives the state of the service
+PCFileControlImpl.0	PCFileServiceConfig	glue	registers the service with the Executive
+PCFileControlImpl.4	PCFileServiceConfig	differs	registers the service under PC File Service and PCFS, with its commands and network management; Drongo has no PC File Service
+PCFileControlImpl.12	PCFileServiceConfig	differs	the start command: the software option, the volumes, the name, then running or not started; Drongo has no PC File Service
+PCFileControlImpl.6	PCFileServiceConfig	differs	expunge: warns that the net shares go, asks, deletes them and says that it is done; Drongo has no PC File Service
+PCFileControlImpl.11	PCFileServiceConfig	glue	makes the profile's entries
+PCFileControlImpl.14	PCFileServiceConfig	glue	writes the first profile: name not given, sessions not given
+PCFileControlImpl.7	PCFileServiceConfig	differs	is the stored name of the service there and allowed; Drongo has no PC File Service
+PCFileControlImpl.8	PCFileServiceConfig	glue	nothing to do when the terminal changes
+PCFileTTYExecAImpl.1	PCFileServiceConfig	glue	a text by its number
+PCFileTTYExecAImpl.2	PCFileServiceConfig	differs	asks for a string until all its characters are allowed; Drongo has no PC File Service
+PCFileTTYExecAImpl.6	PCFileServiceConfig	differs	asks for the rights: Read, Write, both, Write and Create, or all three; Drongo has no PC File Service
+PCFileTTYExecAImpl.3	PCFileServiceConfig	differs	turns / into \\ and small letters into capitals; Drongo has no PC File Service
+PCFileTTYExecAImpl.4	PCFileServiceConfig	differs	is this a PC pathname: up to 128 characters, each part a PC name; Drongo has no PC File Service
+PCFileTTYExecAImpl.5	PCFileServiceConfig	differs	is this a PC name: up to 8 characters, a point and up to 3; Drongo has no PC File Service
+PCFileTTYExecAImpl.27	PCFileServiceConfig	differs	turns a Xerox pathname into a PC pathname without versions; Drongo has no PC File Service
+PCFileTTYExecAImpl.8	PCFileServiceConfig	differs	characters of a PC name, for what the operator types; Drongo has no PC File Service
+PCFileTTYExecAImpl.24	PCFileServiceConfig	differs	Add Net Share: volume, pathname that must be a folder, network name, password and rights, confirmed; asks for another; Drongo has no PC File Service
+PCFileTTYExecAImpl.38	PCFileServiceConfig	glue	end of Add Net Share: frees what it holds
+PCFileTTYExecAImpl.11	PCFileServiceConfig	differs	Change Net Share: name, new password and rights, confirmed; Drongo has no PC File Service
+PCFileTTYExecAImpl.39	PCFileServiceConfig	glue	end of Change Net Share: frees three strings
+PCFileTTYExecAImpl.40	PCFileServiceConfig	glue	body: password and rights of the share to change
+PCFileTTYExecAImpl.13	PCFileServiceConfig	differs	List Net Shares: all or one by name, else that the list is empty or has no such name; Drongo has no PC File Service
+PCFileTTYExecAImpl.46	PCFileServiceConfig	differs	one net share: name, volume, pathname, rights and users, or None; Drongo has no PC File Service
+PCFileTTYExecAImpl.23	PCFileServiceConfig	differs	Remove Net Share: confirmed, asks again when it is in use, then done or not deleted; Drongo has no PC File Service
+PCFileTTYExecAImpl.41	PCFileServiceConfig	glue	end of Remove Net Share: frees the name
+PCFileTTYExecAImpl.30	PCFileServiceConfig	glue	does a folder exist, and may it be read
+PCFileTTYExecAImpl.14	PCFileServiceConfig	differs	the network name: the pathname itself when it is a PC pathname and the operator picks it, else a short name typed; Drongo has no PC File Service
+PCFileTTYExecAImpl.31	PCFileServiceConfig	differs	Close File: pathname on a volume; an error when it is not there or not open; Drongo has no PC File Service
+PCFileTTYExecAImpl.47	PCFileServiceConfig	glue	end of Close File: frees the pathname
+PCFileTTYExecAImpl.21	PCFileServiceConfig	differs	List Open Files, or that none is open; Drongo has no PC File Service
+PCFileTTYExecAImpl.45	PCFileServiceConfig	differs	one open file: pathname, volume, folder, number of locks and users; Drongo has no PC File Service
+PCFileTTYExecAImpl.9	PCFileServiceConfig	differs	Show Name Translation: a name typed, a path that exists, or the paths that a PC name can stand for, with its warnings; Drongo has no PC File Service
+PCFileTTYExecAImpl.43	PCFileServiceConfig	glue	end of Show Name Translation: frees what it holds
+PCFileTTYExecAImpl.35	PCFileServiceConfig	glue	body: opens the folder of the share found
+PCFileTTYExecAImpl.36	PCFileServiceConfig	glue	body: prints one matching path, after a heading
+PCFileTTYExecAImpl.7	PCFileServiceConfig	glue	joins two parts of a pathname with \\
+PCFileTTYExecAImpl.19	PCFileServiceConfig	glue	version number of one part of a translated path
+PCFileTTYExecAImpl.33	PCFileServiceConfig	glue	joins two parts of a pathname with /
+PCFileTTYExecAImpl.15	PCFileServiceConfig	differs	the backup command shared with the File Service: number 0 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.16	PCFileServiceConfig	differs	the backup command shared with the File Service: number 1 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.18	PCFileServiceConfig	differs	the backup command shared with the File Service: number 2 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.22	PCFileServiceConfig	differs	the backup command shared with the File Service: number 3 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.29	PCFileServiceConfig	differs	the backup command shared with the File Service: number 4 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.17	PCFileServiceConfig	differs	the backup command shared with the File Service that needs no logon: number 5 of the shared list; Drongo has no PC File Service
+PCFileTTYExecAImpl.10	PCFileServiceConfig	differs	the backup command shared with the File Service: number 8 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.20	PCFileServiceConfig	differs	the backup command shared with the File Service: number 9 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.12	PCFileServiceConfig	differs	the backup command shared with the File Service: number 6 of the shared list, for this service; Drongo has no PC File Service
+PCFileTTYExecAImpl.28	PCFileServiceConfig	differs	Show Activity: who is connected and since when, or that nobody is; Drongo has no PC File Service
+PCFileTTYExecAImpl.37	PCFileServiceConfig	differs	the heading of Show Activity, with the columns at 25 and 50; Drongo has no PC File Service
+PCFileTTYExecAImpl.42	PCFileServiceConfig	differs	a line of Show Activity: user, since when, last used; Drongo has no PC File Service
+PCFileTTYExecAImpl.25	PCFileServiceConfig	differs	Reset Statistics: all volumes or one, confirmed; Drongo has no PC File Service
+PCFileTTYExecAImpl.26	PCFileServiceConfig	differs	Show Statistics: sessions with their shortest, longest and average length, then seven kinds of operation, for all volumes or one; Drongo has no PC File Service
+PCFileTTYExecAImpl.44	PCFileServiceConfig	glue	end of Show Statistics: frees what it holds
+PCFileTTYExecAImpl.0	PCFileServiceConfig	glue	takes the heap, the texts and the time counting began
+PCFileTTYExecAImpl.34	PCFileServiceConfig	glue	the 22 commands of the service with their procedures
+PCFileTTYExecAImpl.32	PCFileServiceConfig	glue	gives the texts up
+PCFileTTYExecBImpl.2	PCFileServiceConfig	differs	Add Directory: asks for a pathname in Xerox form, refuses one that exists or has no parent folder, asks for the page limit and makes the folder; Drongo has no PC File Service
+PCFileTTYExecBImpl.6	PCFileServiceConfig	glue	end of List Directory: frees the four strings
+PCFileTTYExecBImpl.1	PCFileServiceConfig	glue	parts a pathname into parent and last name
+PCFileTTYExecBImpl.3	PCFileServiceConfig	differs	Delete Directory: warns when it is not empty or is offered to the network, asks, and deletes it; Drongo has no PC File Service
+PCFileTTYExecBImpl.9	PCFileServiceConfig	glue	body: does an offered pathname lie in the folder to delete
+PCFileTTYExecBImpl.5	PCFileServiceConfig	glue	end of Delete Directory: frees what it holds
+PCFileTTYExecBImpl.4	PCFileServiceConfig	differs	List Directory: name, version, size in bytes, created and modified, for a pattern; the number of files at the end; Drongo has no PC File Service
+PCFileTTYExecBImpl.7	PCFileServiceConfig	differs	a line of List Directory, with the columns at 25, 35 and 51; <Directory> in place of a size; Drongo has no PC File Service
+PCFileTTYExecBImpl.8	PCFileServiceConfig	glue	end of List Directory: closes the folders
+PCFileTTYExecBImpl.0	PCFileServiceConfig	glue	takes the heap
+PCProtocolDataFileImpl.0	PCFileOpsConfig	glue	nothing but its frame
+PCProtocolDataFileImpl.5	PCFileOpsConfig	differs	adds a net share of a folder on a volume, for the service; Drongo has no PC File Service
+PCProtocolDataFileImpl.3	PCFileOpsConfig	glue	renames the service
+PCProtocolDataFileImpl.4	PCFileOpsConfig	differs	pauses the service or lets it go on; Drongo has no PC File Service
+PCProtocolDataFileImpl.9	PCFileOpsConfig	glue	removes the share found
+PCProtocolDataFileImpl.10	PCFileOpsConfig	glue	takes the session found
+PCProtocolDataFileImpl.6	PCFileOpsConfig	differs	removes a net share by name; an error when there is none; Drongo has no PC File Service
+PCProtocolDataFileImpl.11	PCFileOpsConfig	glue	body of the removal: compares names
+PCProtocolDataFileImpl.1	PCFileOpsConfig	differs	takes the service's name on the network; Drongo has no PC File Service
+PCProtocolDataFileImpl.14	PCFileOpsConfig	glue	counts a listed share
+PCProtocolDataFileImpl.15	PCFileOpsConfig	glue	counts a listed session
+PCProtocolDataFileImpl.7	PCFileOpsConfig	differs	lists net shares for the operator; Drongo has no PC File Service
+PCProtocolDataFileImpl.12	PCFileOpsConfig	glue	body of the list of shares: hands one on
+PCProtocolDataFileImpl.8	PCFileOpsConfig	differs	lists who is connected and since when; Drongo has no PC File Service
+PCProtocolDataFileImpl.13	PCFileOpsConfig	glue	body of the list of sessions: hands one on
+PCProtocolDataFileImpl.2	PCFileOpsConfig	glue	gives the service's name up
+PCFileLockImpl.2	PCFileOpsConfig	glue	frees an open file: its handles, locks and users
+PCFileLockImpl.3	PCFileOpsConfig	differs	adds a user to an open file, made anew for the first; Drongo has no PC File Service
+PCFileLockImpl.10	PCFileOpsConfig	glue	body: one more use by a session and by a PC
+PCFileLockImpl.8	PCFileOpsConfig	glue	body: finds the user's place in an open file
+PCFileLockImpl.12	PCFileOpsConfig	glue	body: fills in a new open file
+PCFileLockImpl.1	PCFileOpsConfig	differs	checks how a file is opened against how others have it: compatible mode only from one PC, else deny all, write, read or none; Drongo has no PC File Service
+PCFileLockImpl.6	PCFileOpsConfig	differs	closes a file for one user, with the locks they hold; Drongo has no PC File Service
+PCFileLockImpl.14	PCFileOpsConfig	glue	body: one use less, and the open file goes with the last
+PCFileLockImpl.7	PCFileOpsConfig	differs	locks a range of bytes; refused when any part is locked by another; Drongo has no PC File Service
+PCFileLockImpl.9	PCFileOpsConfig	differs	body: refuses an empty range and one that overlaps, and says whether it is the asker's own; Drongo has no PC File Service
+PCFileLockImpl.4	PCFileOpsConfig	differs	unlocks a range, which must be the very one that was locked; Drongo has no PC File Service
+PCFileLockImpl.11	PCFileOpsConfig	differs	body: finds the range to unlock, by its place, PC and process, else not locked or not theirs; Drongo has no PC File Service
+PCFileLockImpl.0	PCFileOpsConfig	glue	makes the table of open files
+PCFileLockImpl.5	PCFileOpsConfig	differs	how many ranges of a file are locked; Drongo has no PC File Service
+PCFileLockImpl.13	PCFileOpsConfig	glue	body: counts the ranges
+PCFileOpsAImpl.8	PCFileOpsConfig	differs	a file's attributes, time and length; Drongo has no PC File Service
+PCFileOpsAImpl.7	PCFileOpsConfig	differs	does one command for a connection: finds the PC's record, runs it, and answers; Drongo has no PC File Service
+PCFileOpsAImpl.17	PCFileOpsConfig	glue	after a command: closes what it opened
+PCFileOpsAImpl.15	PCFileOpsConfig	differs	the file commands: open, create, close, flush, delete, rename, attributes, read, write, lock, unlock, temporary, new, check path, process end, seek, disk space and search; each error with its class and code; Drongo has no PC File Service
+PCFileOpsAImpl.19	PCFileOpsConfig	differs	body: finds a file the same PC already has open in the compatible mode; Drongo has no PC File Service
+PCFileOpsAImpl.16	PCFileOpsConfig	glue	after a write: takes the rest of the data, cuts the file back, lets the lock go
+PCFileOpsAImpl.9	PCFileOpsConfig	differs	may this command be used with the rights of the share: reading, or writing and creating; Drongo has no PC File Service
+PCFileOpsAImpl.2	PCFileOpsConfig	differs	a file's PC attributes, kept as an attribute of the file; none when never set; Drongo has no PC File Service
+PCFileOpsAImpl.11	PCFileOpsConfig	differs	closes every file of a PC's process that ended; Drongo has no PC File Service
+PCFileOpsAImpl.18	PCFileOpsConfig	glue	body: closes one file of the process
+PCFileOpsAImpl.4	PCFileOpsConfig	differs	closes a file for a PC, and sets its time when the PC gave one; Drongo has no PC File Service
+PCFileOpsAImpl.3	PCFileOpsConfig	differs	reads or writes bytes of a file through a window of whole pages, in one of two sizes; Drongo has no PC File Service
+PCFileOpsAImpl.14	PCFileOpsConfig	differs	room on the disk: the smallest page limit above the folder, else the volume; Drongo has no PC File Service
+PCFileOpsAImpl.12	PCFileOpsConfig	differs	makes, removes or checks a folder; Drongo has no PC File Service
+PCFileOpsAImpl.5	PCFileOpsConfig	differs	makes a file: new or in place of the old one, or a temporary one; the type comes from the name; Drongo has no PC File Service
+PCFileOpsAImpl.6	PCFileOpsConfig	differs	makes a folder with the PC's user as owner; Drongo has no PC File Service
+PCFileOpsAImpl.13	PCFileOpsConfig	differs	deletes a folder, only when nothing is in it; Drongo has no PC File Service
+PCFileOpsAImpl.1	PCFileOpsConfig	differs	a name for a temporary file, from the time; Drongo has no PC File Service
+PCFileOpsAImpl.10	PCFileOpsConfig	differs	file type by the letters after the point: TXT, 860, IP, SDC, SRF, SSS, COM and EXE; Drongo has no PC File Service
+PCFileOpsAImpl.0	PCFileOpsConfig	glue	makes its heap and buffers, and takes the file commands
+PCFileOpsBImpl.16	PCFileOpsConfig	differs	opens what a PC pathname names, a file or a folder; Drongo has no PC File Service
+PCFileOpsBImpl.1	PCFileOpsConfig	differs	follows a PC pathname down the folders: the very name first, then each file whose translated name is the same; Drongo has no PC File Service
+PCFileOpsBImpl.6	PCFileOpsConfig	differs	translates a Xerox name into 8 and 3 characters: letters left out that a PC cannot have, a hash of the rest and the version's last two digits after the point; Drongo has no PC File Service
+PCFileOpsBImpl.7	PCFileOpsConfig	glue	gives one matching pathname to the client, with room for longer ones
+PCFileOpsBImpl.12	PCFileOpsConfig	differs	does the name need no translation: ends in a point and three digits; Drongo has no PC File Service
+PCFileOpsBImpl.11	PCFileOpsConfig	differs	may this file be used by the PC: has it an entry, and is it a folder; Drongo has no PC File Service
+PCFileOpsBImpl.3	PCFileOpsConfig	differs	body: takes a file whose translated name fits, and goes on below it or keeps it; Drongo has no PC File Service
+PCFileOpsBImpl.4	PCFileOpsConfig	differs	does the PC name fit this file: the same letters, or the same translated name; Drongo has no PC File Service
+PCFileOpsBImpl.2	PCFileOpsConfig	glue	is this character of set 0 allowed in a PC name
+PCFileOpsBImpl.14	PCFileOpsConfig	differs	makes the new name for a rename with * and ? in it; Drongo has no PC File Service
+PCFileOpsBImpl.17	PCFileOpsConfig	differs	does a name fit a pattern with * and ?, a missing ending as an empty one; Drongo has no PC File Service
+PCFileOpsBImpl.9	PCFileOpsConfig	differs	parts a PC name into 8 and 3 characters, with an error for more points or characters; Drongo has no PC File Service
+PCFileOpsBImpl.5	PCFileOpsConfig	glue	a run of ? in a pattern
+PCFileOpsBImpl.15	PCFileOpsConfig	differs	translated name of a file; an error when nothing is left of it; Drongo has no PC File Service
+PCFileOpsBImpl.8	PCFileOpsConfig	glue	how many ? follow
+PCFileOpsBImpl.10	PCFileOpsConfig	glue	makes a string longer
+PCFileOpsBImpl.0	PCFileOpsConfig	glue	the patterns *.* and ????????.???
+PCFileOpsBImpl.18	PCFileOpsConfig	differs	all the paths a translated name can stand for, for Show Name Translation; Drongo has no PC File Service
+PCFileOpsBImpl.13	PCFileOpsConfig	differs	parts a pathname at each \\; Drongo has no PC File Service
+PCFileOpsCImpl.3	PCFileOpsConfig	differs	a pathname from the root in parts of 8 and 3 characters; . is passed over and .. goes back; Drongo has no PC File Service
+PCFileOpsCImpl.8	PCFileOpsConfig	glue	where the last / of a name is
+PCFileOpsCImpl.10	PCFileOpsConfig	differs	deletes or renames files, by name or by pattern; Drongo has no PC File Service
+PCFileOpsCImpl.15	PCFileOpsConfig	differs	body: renames, or moves to another folder; refused when the new name is there; Drongo has no PC File Service
+PCFileOpsCImpl.12	PCFileOpsConfig	differs	body: parts the first pathname, an error when it is empty; Drongo has no PC File Service
+PCFileOpsCImpl.13	PCFileOpsConfig	glue	body: opens the folder with the right to change it
+PCFileOpsCImpl.14	PCFileOpsConfig	differs	body: deletes or renames one file that fits; a file marked read only is kept; Drongo has no PC File Service
+PCFileOpsCImpl.6	PCFileOpsConfig	glue	has a name * or ? in it
+PCFileOpsCImpl.1	PCFileOpsConfig	differs	hidden, system and folder files are left out unless the PC asks for them; Drongo has no PC File Service
+PCFileOpsCImpl.4	PCFileOpsConfig	glue	is a pattern only ?
+PCFileOpsCImpl.9	PCFileOpsConfig	differs	a search: the volume's label, . and .., then files that fit, as many as asked and at most 16 KB; goes on where the last one ended; Drongo has no PC File Service
+PCFileOpsCImpl.16	PCFileOpsConfig	glue	end of a search: frees its entries
+PCFileOpsCImpl.11	PCFileOpsConfig	differs	body of a search: skips to where it was, compares the translated name, and remembers the file; Drongo has no PC File Service
+PCFileOpsCImpl.2	PCFileOpsConfig	differs	one directory entry with the name in 8 and 3 characters, filled with blanks; Drongo has no PC File Service
+PCFileOpsCImpl.7	PCFileOpsConfig	glue	a name from its 11 characters
+PCFileOpsCImpl.5	PCFileOpsConfig	differs	a Xerox time as the PC's date and time words, two seconds a step; Drongo has no PC File Service
+PCFileOpsCImpl.0	PCFileOpsConfig	glue	nothing but its frame
+OurNetworkStreamImpl.2	PCProtocolConfig	glue	makes a listener on a socket
+OurNetworkStreamImpl.1	PCProtocolConfig	glue	puts a packet at the end of the listener's queue
+OurNetworkStreamImpl.3	PCProtocolConfig	glue	takes a connection request and answers it with a socket of its own
+OurNetworkStreamImpl.4	PCProtocolConfig	glue	waits for the next request
+OurNetworkStreamImpl.0	PCProtocolConfig	glue	nothing but its frame
+PCProtocolSessionServerImpl.9	PCProtocolConfig	glue	ends a connection
+PCProtocolSessionServerImpl.3	PCProtocolConfig	differs	listens on socket 80 and gives each PC that calls to a process of its own; Drongo has no PC File Service
+PCProtocolSessionServerImpl.17	PCProtocolConfig	glue	takes the call that waits longest
+PCProtocolSessionServerImpl.5	PCProtocolConfig	differs	answers another machine that wants a name we hold; Drongo has no PC File Service
+PCProtocolSessionServerImpl.8	PCProtocolConfig	differs	answers a PC that calls one of our names; Drongo has no PC File Service
+PCProtocolSessionServerImpl.16	PCProtocolConfig	glue	fills in the two names of a call
+PCProtocolSessionServerImpl.11	PCProtocolConfig	differs	claims a name: capital letters, filled with blanks to 15 characters, refused when another machine has it; Drongo has no PC File Service
+PCProtocolSessionServerImpl.1	PCProtocolConfig	glue	is this name one of ours
+PCProtocolSessionServerImpl.4	PCProtocolConfig	differs	asks the network whether a name is taken, by broadcasts of packet type 83; Drongo has no PC File Service
+PCProtocolSessionServerImpl.6	PCProtocolConfig	glue	adds a name, and starts the two processes that answer for names
+PCProtocolSessionServerImpl.12	PCProtocolConfig	glue	gives a name up
+PCProtocolSessionServerImpl.2	PCProtocolConfig	differs	the kinds of name a machine takes: 0, 3, 5 and 32 in the last byte; Drongo has no PC File Service
+PCProtocolSessionServerImpl.0	PCProtocolConfig	glue	sets its tables up
+PCProtocolSessionServerImpl.15	PCProtocolConfig	glue	begins to listen
+PCProtocolSessionServerImpl.7	PCProtocolConfig	glue	this machine's address
+PCProtocolSessionServerImpl.14	PCProtocolConfig	glue	sets whether names are answered for
+PCProtocolSessionServerImpl.13	PCProtocolConfig	glue	sets whether calls are taken
+PCProtocolSessionServerImpl.10	PCProtocolConfig	glue	stops listening
+PCProtocolSessionClientImpl.0	PCProtocolConfig	glue	nothing but its frame
+PCProtocolSessionClientImpl.1	PCProtocolConfig	glue	makes a packet's buffer
+PCProtocolSessionClientImpl.3	PCProtocolConfig	differs	opens a stream to socket 80 of the server found; Drongo has no PC File Service
+PCProtocolSessionClientImpl.4	PCProtocolConfig	differs	calls a server by name: a broadcast of packet type 85 with both 16-byte names, answered with address and connection; Drongo has no PC File Service
+PCProtocolSessionClientImpl.2	PCProtocolConfig	glue	sends a packet and waits for its answer, up to 540 bytes
+PCProtocolMessageClientImpl.0	PCProtocolConfig	glue	nothing but its frame
+PCProtocolMessageClientImpl.9	PCProtocolConfig	differs	reads a whole answer; Drongo has no PC File Service
+PCProtocolMessageClientImpl.7	PCProtocolConfig	differs	reads an answer's parameter words, and checks how many there are; Drongo has no PC File Service
+PCProtocolMessageClientImpl.6	PCProtocolConfig	differs	reads directory entries of 43 bytes that a server sent; Drongo has no PC File Service
+PCProtocolMessageClientImpl.3	PCProtocolConfig	differs	reads the jobs in a server's print queue, 28 bytes each; Drongo has no PC File Service
+PCProtocolMessageClientImpl.2	PCProtocolConfig	differs	reads a server's list of print queues, 80 bytes each; Drongo has no PC File Service
+PCProtocolMessageClientImpl.10	PCProtocolConfig	differs	writes a whole request; Drongo has no PC File Service
+PCProtocolMessageClientImpl.4	PCProtocolConfig	differs	how many bytes follow the words of a request; Drongo has no PC File Service
+PCProtocolMessageClientImpl.8	PCProtocolConfig	differs	writes a request's parameter words; Drongo has no PC File Service
+PCProtocolMessageClientImpl.5	PCProtocolConfig	differs	how many parameter words a request has: 0, 3 or more by its command; Drongo has no PC File Service
+PCProtocolMessageClientImpl.1	PCProtocolConfig	glue	reads a long number, low byte first, for the client's side
+PCProtocolMessageServerAImpl.24	PCProtocolConfig	differs	reads a whole request; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.13	PCProtocolConfig	differs	reads the header, and refuses one that does not begin with FFH and SMB; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.17	PCProtocolConfig	differs	reads a request's parameter words, and checks how many there are; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.1	PCProtocolConfig	differs	reads a string after its type byte, no longer than allowed; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.25	PCProtocolConfig	differs	writes a whole answer; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.11	PCProtocolConfig	differs	writes the 32-byte header, FFH and SMB first; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.22	PCProtocolConfig	differs	writes an answer's parameter words; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.21	PCProtocolConfig	differs	writes how many bytes follow; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.19	PCProtocolConfig	differs	how many bytes follow the words of an answer; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.14	PCProtocolConfig	differs	how many parameter words an answer has, by its command; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.8	PCProtocolConfig	differs	turns a Xerox time into the PC's seconds since 1970, in local time; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.2	PCProtocolConfig	differs	reads the type byte and length of a data block; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.9	PCProtocolConfig	differs	turns the PC's seconds since 1970 into a Xerox time; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.5	PCProtocolConfig	differs	writes the type byte and length of a data block; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.20	PCProtocolConfig	differs	writes a string after its type byte; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.4	PCProtocolConfig	glue	fills a string up to its fixed length
+PCProtocolMessageServerAImpl.7	PCProtocolConfig	glue	reads a long number, low byte first
+PCProtocolMessageServerAImpl.10	PCProtocolConfig	differs	reads the list of dialects a PC offers; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.18	PCProtocolConfig	differs	reads the place where a search goes on; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.16	PCProtocolConfig	differs	writes directory entries, 43 bytes each: name in 8 and 3 characters, attributes, time and size; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.12	PCProtocolConfig	differs	writes the 21-byte place where a search goes on; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.0	PCProtocolConfig	glue	nothing but its frame
+PCProtocolMessageServerAImpl.3	PCProtocolConfig	differs	tells the extended commands under FFH apart; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.6	PCProtocolConfig	glue	reads a string of fixed length, up to its zero byte
+PCProtocolMessageServerAImpl.23	PCProtocolConfig	differs	writes the jobs in a print queue, 28 bytes each; Drongo has no PC File Service
+PCProtocolMessageServerAImpl.15	PCProtocolConfig	differs	writes the list of print queues, 80 bytes each; Drongo has no PC File Service
+PCProtocolMessageServerBImpl.1	PCProtocolConfig	glue	frees what a request or an answer holds
+PCProtocolMessageServerBImpl.0	PCProtocolConfig	glue	nothing but its frame
+PCProtocolDataObjectImpl.4	PCProtocolConfig	glue	goes through the records with a table held
+PCProtocolDataObjectImpl.3	PCProtocolConfig	glue	goes through the records of a table
+PCProtocolDataObjectImpl.12	PCProtocolConfig	glue	body of the walk: frees the record picked
+PCProtocolDataObjectImpl.2	PCProtocolConfig	glue	enters a table, many to read or one to change
+PCProtocolDataObjectImpl.1	PCProtocolConfig	glue	leaves a table
+PCProtocolDataObjectImpl.11	PCProtocolConfig	glue	changes one record by name
+PCProtocolDataObjectImpl.5	PCProtocolConfig	glue	looks a record up and calls a procedure with it
+PCProtocolDataObjectImpl.6	PCProtocolConfig	glue	adds a record, refused when its name is there
+PCProtocolDataObjectImpl.13	PCProtocolConfig	glue	body of the walk: finds one name
+PCProtocolDataObjectImpl.10	PCProtocolConfig	glue	deletes one record by name
+PCProtocolDataObjectImpl.9	PCProtocolConfig	glue	deletes the records a procedure picks
+PCProtocolDataObjectImpl.14	PCProtocolConfig	glue	body of the walk: calls the client for each
+PCProtocolDataObjectImpl.0	PCProtocolConfig	glue	nothing but its frame
+PCProtocolDataObjectImpl.8	PCProtocolConfig	glue	makes an empty table
+PCProtocolDataObjectImpl.7	PCProtocolConfig	glue	frees a table and all in it
+PCProtocolDataObjectImpl.15	PCProtocolConfig	glue	body of the walk: unlinks the record picked
+OneWordHandleManagerImpl.2	PCProtocolConfig	glue	makes the table longer by its step, up to its limit
+OneWordHandleManagerImpl.11	PCProtocolConfig	glue	takes a new handle and storage for its record
+OneWordHandleManagerImpl.4	PCProtocolConfig	glue	finds a free place
+OneWordHandleManagerImpl.3	PCProtocolConfig	glue	gives a place its next serial number
+OneWordHandleManagerImpl.1	PCProtocolConfig	glue	finds a handle's place, or says that it is not in the table
+OneWordHandleManagerImpl.13	PCProtocolConfig	glue	record of a handle
+OneWordHandleManagerImpl.5	PCProtocolConfig	glue	counts serial numbers round
+OneWordHandleManagerImpl.6	PCProtocolConfig	glue	makes a table with a size, a step and a limit
+OneWordHandleManagerImpl.7	PCProtocolConfig	glue	frees a table, its records too when asked
+OneWordHandleManagerImpl.12	PCProtocolConfig	glue	gives a handle and its record back
+OneWordHandleManagerImpl.9	PCProtocolConfig	glue	calls a procedure for each handle in use
+OneWordHandleManagerImpl.0	PCProtocolConfig	glue	starts empty
+OneWordHandleManagerImpl.10	PCProtocolConfig	glue	gives the client's data of a table
+OneWordHandleManagerImpl.14	PCProtocolConfig	glue	sets the record of a handle
+OneWordHandleManagerImpl.8	PCProtocolConfig	glue	gives the client's word of a table
+PCProtocolDataImpl.39	PCProtocolConfig	differs	file and rights that belong to an open file's number; Drongo has no PC File Service
+PCProtocolDataImpl.72	PCProtocolConfig	glue	body: finds the open file that belongs to a number
+PCProtocolDataImpl.21	PCProtocolConfig	glue	frees a list of names, of the operator's lists
+PCProtocolDataImpl.27	PCProtocolConfig	differs	counts one operation by its command, for the volume and for all; Drongo has no PC File Service
+PCProtocolDataImpl.11	PCProtocolConfig	differs	closes a file for all who have it open, by its pathname; an error when nobody has; Drongo has no PC File Service
+PCProtocolDataImpl.47	PCProtocolConfig	differs	body: matches an open file by its identity, and refuses while it is locked by another; Drongo has no PC File Service
+PCProtocolDataImpl.2	PCProtocolConfig	differs	disconnects a PC from a net share, by its number; Drongo has no PC File Service
+PCProtocolDataImpl.66	PCProtocolConfig	glue	body: finds the user of a share, and the volume for the count
+PCProtocolDataImpl.67	PCProtocolConfig	glue	body: one use of a share less
+PCProtocolDataImpl.9	PCProtocolConfig	differs	ends a connection to a share: its folder, searches and open files are closed and its number freed; Drongo has no PC File Service
+PCProtocolDataImpl.60	PCProtocolConfig	glue	body: closes each open file of a connection
+PCProtocolDataImpl.61	PCProtocolConfig	glue	body: ends each search of a connection
+PCProtocolDataImpl.31	PCProtocolConfig	differs	gives an opened file its number: a file with its sharing mode, a new print job, or a list of print jobs; Drongo has no PC File Service
+PCProtocolDataImpl.10	PCProtocolConfig	differs	closes an open file: its locks go, or the print job ends, or the job's list closes; Drongo has no PC File Service
+PCProtocolDataImpl.70	PCProtocolConfig	glue	body: tells the other side that its print job ended
+PCProtocolDataImpl.33	PCProtocolConfig	differs	moves the place in an open file that belongs to its number, forward by a count; Drongo has no PC File Service
+PCProtocolDataImpl.73	PCProtocolConfig	differs	body: a seek from the beginning, from where it is, or from the end of the file; Drongo has no PC File Service
+PCProtocolDataImpl.37	PCProtocolConfig	glue	are two pathnames the same, part by part
+PCProtocolDataImpl.26	PCProtocolConfig	differs	connects a PC to a net share: name and password are checked and a number given; Drongo has no PC File Service
+PCProtocolDataImpl.53	PCProtocolConfig	differs	body: checks the password as text, opens the shared folder and counts the use; Drongo has no PC File Service
+PCProtocolDataImpl.44	PCProtocolConfig	glue	body: counts one more use of a share by this PC
+PCProtocolDataImpl.38	PCProtocolConfig	glue	looks a PC's process up, to see that it is there
+PCProtocolDataImpl.36	PCProtocolConfig	glue	makes room for the files a search remembers
+PCProtocolDataImpl.19	PCProtocolConfig	differs	finds or makes the number a PC's process is known by; Drongo has no PC File Service
+PCProtocolDataImpl.42	PCProtocolConfig	glue	body: is this the process looked for
+PCProtocolDataImpl.20	PCProtocolConfig	glue	copies a list of names
+PCProtocolDataImpl.28	PCProtocolConfig	differs	opens a session for a calling PC; an error when the called name is not ours; Drongo has no PC File Service
+PCProtocolDataImpl.56	PCProtocolConfig	glue	body: is the share used by the called side
+PCProtocolDataImpl.57	PCProtocolConfig	differs	body: makes the session, logging the service itself on for a PC, whose user is never asked for; Drongo has no PC File Service
+PCProtocolDataImpl.43	PCProtocolConfig	glue	body: fills in a new session, for a PC that calls or one that is called
+PCProtocolDataImpl.24	PCProtocolConfig	differs	ends a PC's session by its name; Drongo has no PC File Service
+PCProtocolDataImpl.59	PCProtocolConfig	glue	body: ends a session and counts its length
+PCProtocolDataImpl.40	PCProtocolConfig	glue	body: ends the session found
+PCProtocolDataImpl.4	PCProtocolConfig	differs	ends a session: disconnects each share, then logs the service off or tells the other side; Drongo has no PC File Service
+PCProtocolDataImpl.68	PCProtocolConfig	glue	body: disconnects each share of a session
+PCProtocolDataImpl.69	PCProtocolConfig	glue	body: tells the other side that the session ended
+PCProtocolDataImpl.14	PCProtocolConfig	differs	counts a session's length into shortest, longest, sum and average; Drongo has no PC File Service
+PCProtocolDataImpl.16	PCProtocolConfig	differs	renames the machine; Drongo has no PC File Service
+PCProtocolDataImpl.48	PCProtocolConfig	differs	body: claims the new machine name in all its kinds, then gives the old one up; Drongo has no PC File Service
+PCProtocolDataImpl.17	PCProtocolConfig	differs	adds a net share of a folder with its password and rights; Drongo has no PC File Service
+PCProtocolDataImpl.12	PCProtocolConfig	differs	adds a net share to the table, refused when the name is taken; Drongo has no PC File Service
+PCProtocolDataImpl.49	PCProtocolConfig	glue	body: fills in a new net share, of a folder or of the service's own kind
+PCProtocolDataImpl.6	PCProtocolConfig	glue	name of a volume, for messages
+PCProtocolDataImpl.23	PCProtocolConfig	differs	gives a net share another name; Drongo has no PC File Service
+PCProtocolDataImpl.41	PCProtocolConfig	glue	body: puts the new name of a share in its record, unless the share is the service's own
+PCProtocolDataImpl.18	PCProtocolConfig	differs	lists the net shares with who uses each; Drongo has no PC File Service
+PCProtocolDataImpl.62	PCProtocolConfig	glue	body: gives the list of shares to the operator, and frees it
+PCProtocolDataImpl.45	PCProtocolConfig	glue	body: copies a share for the operator's list
+PCProtocolDataImpl.55	PCProtocolConfig	glue	body: names of those who use a share
+PCProtocolDataImpl.46	PCProtocolConfig	glue	body: copies the name of a PC that uses a share
+PCProtocolDataImpl.3	PCProtocolConfig	glue	frees a list of names
+PCProtocolDataImpl.7	PCProtocolConfig	glue	makes a list of names five longer
+PCProtocolDataImpl.30	PCProtocolConfig	differs	clears the counts of one volume or of all; Drongo has no PC File Service
+PCProtocolDataImpl.5	PCProtocolConfig	glue	clears every count of every volume
+PCProtocolDataImpl.22	PCProtocolConfig	differs	lists the open files with locks and users; Drongo has no PC File Service
+PCProtocolDataImpl.50	PCProtocolConfig	glue	body: gives the list of open files to the operator, and frees it
+PCProtocolDataImpl.51	PCProtocolConfig	glue	body: copies an open file with its users
+PCProtocolDataImpl.25	PCProtocolConfig	glue	passes its error on; the tool shows only the disassembly, which has two instructions
+PCProtocolDataImpl.34	PCProtocolConfig	differs	are all characters of a PC name allowed; Drongo has no PC File Service
+PCProtocolDataImpl.15	PCProtocolConfig	differs	is this character allowed in a PC file name: capitals and small letters, digits and 20 signs; Drongo has no PC File Service
+PCProtocolDataImpl.1	PCProtocolConfig	differs	opens a volume with its first net share and closes it with the last; Drongo has no PC File Service
+PCProtocolDataImpl.32	PCProtocolConfig	differs	pauses the machine name or lets it go on; Drongo has no PC File Service
+PCProtocolDataImpl.52	PCProtocolConfig	differs	body: pauses, ending the sessions when asked, or goes on; an error when that is how it already is; Drongo has no PC File Service
+PCProtocolDataImpl.71	PCProtocolConfig	glue	body: looks for a share in use by any session
+PCProtocolDataImpl.54	PCProtocolConfig	glue	body: disconnects a share from under its users, when the operator said yes
+PCProtocolDataImpl.13	PCProtocolConfig	differs	frees a net share: refused while in use unless the operator goes on, then the volume counts one less; Drongo has no PC File Service
+PCProtocolDataImpl.0	PCProtocolConfig	glue	makes the tables of machine names, net shares and sessions, and clears the counts
+PCProtocolDataImpl.29	PCProtocolConfig	differs	takes a machine name for the service; Drongo has no PC File Service
+PCProtocolDataImpl.58	PCProtocolConfig	differs	body: claims a new machine name in all its kinds, or gives back those it got; Drongo has no PC File Service
+PCProtocolDataImpl.8	PCProtocolConfig	glue	ends a search and frees the files it remembers
+PCProtocolDataImpl.35	PCProtocolConfig	differs	gives a machine name up; Drongo has no PC File Service
+PCProtocolDataImpl.63	PCProtocolConfig	glue	body: gives up each kind of a name, its shares and sessions
+PCProtocolDataImpl.64	PCProtocolConfig	glue	body: ends each session of a name
+PCProtocolDataImpl.65	PCProtocolConfig	glue	body: frees each share of a name
+PCProtocolControlImpl.1	PCProtocolConfig	differs	the commands that make a connection: negotiate (72H), connect to a net share by server, share and password (70H) and disconnect (71H), each error turned into the protocol's class and code; Drongo has no PC File Service
+PCProtocolControlImpl.4	PCProtocolConfig	differs	parts \\server\share into its two names; Drongo has no PC File Service
+PCProtocolControlImpl.3	PCProtocolConfig	differs	one PC's session: reads a command, has it done and answers, until the PC goes away; Drongo has no PC File Service
+PCProtocolControlImpl.10	PCProtocolConfig	glue	ends a session and its records
+PCProtocolControlImpl.8	PCProtocolConfig	glue	runs a command with the PC's record held
+PCProtocolControlImpl.9	PCProtocolConfig	differs	sends a command on by its number: 0 to 18, 80H and 81H to files, C0H to C3H and FFH to print, all others unknown; Drongo has no PC File Service
+PCProtocolControlImpl.0	PCProtocolConfig	glue	keeps the procedures the other parts set
+PCProtocolControlImpl.6	PCProtocolConfig	glue	sets who takes file commands
+PCProtocolControlImpl.7	PCProtocolConfig	glue	sets who takes print commands
+PCProtocolControlImpl.2	PCProtocolConfig	differs	the messenger's commands, D0H to D7H, all answered as not supported; Drongo has no PC File Service
+PCProtocolControlImpl.5	PCProtocolConfig	glue	sets who takes messages
+PCFileSDFImpl.0	PCFileSDF	glue	starts by registering itself
+PCFileSDFImpl.1	PCFileSDF	differs	tells Services the name of the service and the file to run, PCProtocolConfig.bcd; Drongo has no PC File Service
