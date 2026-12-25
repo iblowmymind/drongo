@@ -47,7 +47,7 @@ impl Http {
 
 impl Wire for Http {
     fn ask(&mut self, id: u64, call: Call) {
-        let file = matches!(call, Call::Method("files.download" | "files.upload" | "files.copy" | "files.move" | "mail.attachment", _));
+        let file = matches!(call, Call::Method("files.download" | "files.upload" | "files.copy" | "files.move" | "mail.attachment" | "print.copy", _));
         self.next += 1;
         let lane = if file { Some(&self.files) } else { self.lanes.get(self.next % LANES) };
         if let Some(lane) = lane {
