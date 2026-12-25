@@ -30,6 +30,7 @@ mod place;
 pub mod reading;
 mod screen_font;
 mod shape;
+mod sheets;
 pub mod store;
 mod stroke;
 mod symbols;

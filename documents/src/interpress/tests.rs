@@ -136,3 +136,29 @@ fn a_tables_own_border_is_as_wide_as_its_look_says() {
     let widths = |border| lines(&made::bordered_within_a_line(border), &[WIDTH])[1..2].to_vec();
     assert_eq!([widths(0), widths(THREE_POINTS)], [["35 15 "], ["105 15 "]]);
 }
+
+/// Where the lines below a long table's rows and headings are on each
+/// sheet, from the top border on.
+fn sheets(document: &[u8]) -> Vec<Vec<String>> {
+    const PAGE: &str = "90 ";
+    let mut sheets = Vec::new();
+    for line in lines(document, &[PAGE, " MOVETO"]) {
+        match line.strip_prefix("0 ").and_then(|line| line.strip_suffix(" MOVETO")) {
+            _ if line == PAGE => sheets.push(Vec::new()),
+            Some(y) => sheets.last_mut().unwrap().push(y.to_string()),
+            None => {}
+        }
+    }
+    sheets
+}
+
+#[test]
+fn a_table_longer_than_its_paper_goes_on_with_its_heading_on_the_next_sheet() {
+    // A row's line, the heading's, and the border's above, below and left.
+    assert_eq!(sheets(&made::long_table(false)), [["1234", "705", "352", "1763", "352"]; 3]);
+}
+
+#[test]
+fn rows_take_the_room_of_a_heading_that_is_not_repeated() {
+    assert_eq!(sheets(&made::long_table(true)), [vec!["1234", "705", "352", "1763", "352"], vec!["881", "1411", "352", "1940", "352"], vec!["352", "881", "352"]]);
+}

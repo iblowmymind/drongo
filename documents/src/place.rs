@@ -7,13 +7,14 @@ use super::grid::Grid;
 use super::illustration::Artist;
 use super::image::Framed;
 use super::shape::{Point, Shape};
+use super::sheets::Part;
 use super::stroke::{Area, Direction, Pattern, Stroke};
 use super::zone::{Content, Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
 use std::collections::HashSet;
 
 /// Deeper than this no editor nests a page.
-const DEEPEST: usize = 64;
+pub(super) const DEEPEST: usize = 64;
 
 /// A block of text on a page: where its window is and what it shows.
 #[derive(Debug, Clone, Copy)]
@@ -141,9 +142,11 @@ pub(super) struct Placing<'a> {
     /// The nodes placed so far: one that comes up again is in a ring of links.
     seen: HashSet<Ref>,
     /// Each with the area nothing of it leaves.
-    items: Vec<(Item, Area)>,
+    pub items: Vec<(Item, Area)>,
     /// The frame whose contents are being placed.
     clip: Area,
+    /// What is shown of the table being placed, if not all.
+    pub part: Option<Part>,
 }
 
 fn damaged() -> DocumentError {
@@ -153,9 +156,42 @@ fn damaged() -> DocumentError {
 impl<'a> Placing<'a> {
     /// The things on a page, each at its place.
     pub fn page(zone: &'a Zone, layout: &'a Layout<'a>, page: Node<'a>, size: Size) -> Result<Vec<(Item, Area)>> {
-        let mut placing = Placing { zone, layout, seen: HashSet::new(), items: Vec::new(), clip: Area { x: 0, y: 0, width: size.width, height: size.height } };
+        let mut placing = Placing::new(zone, layout, size);
         placing.flow(page, 0, 0, Flow::Down, DEEPEST)?;
         Ok(placing.items)
+    }
+
+    pub fn new(zone: &'a Zone, layout: &'a Layout<'a>, size: Size) -> Placing<'a> {
+        Placing { zone, layout, seen: HashSet::new(), items: Vec::new(), clip: Area { x: 0, y: 0, width: size.width, height: size.height }, part: None }
+    }
+
+    /// The first column of a page with text or frames, and where they begin.
+    pub fn column(&self, page: Node<'a>) -> Result<Option<(Node<'a>, i32, i32)>> {
+        let (mut node, mut x, mut y) = (page, 0, 0);
+        for _ in 0..DEEPEST {
+            let across = node.kind == Kind::List && self.lists_columns(node)?;
+            let mut inner = None;
+            for part in self.beside(node)? {
+                match part.kind {
+                    Kind::List | Kind::Column => {
+                        inner = Some(part);
+                        break;
+                    }
+                    Kind::Anchored => return Ok(Some((node, x, y))),
+                    Kind::Text if node.kind != Kind::Page => return Ok(Some((node, x, y))),
+                    _ if across => x += part.size()?.width,
+                    _ => y += part.size()?.height,
+                }
+            }
+            let Some(inner) = inner else { return Ok(None) };
+            node = inner;
+        }
+        Err(damaged())
+    }
+
+    /// How much lower the table being placed is without the rows left out.
+    fn hidden(&self) -> i32 {
+        self.part.as_ref().map_or(0, |part| part.hidden)
     }
 
     fn node(&mut self, at: Ref) -> Result<Node<'a>> {
@@ -202,20 +238,7 @@ impl<'a> Placing<'a> {
             // of a list across is given height first.
             let inside = if child.kind == Kind::List && self.lists_columns(child)? { Flow::Across } else { Flow::Down };
             match child.kind {
-                Kind::Text => self.text(child, x, y)?,
-                Kind::Anchored => {
-                    // A frame wider than its column is cut off at the margins.
-                    let Size { width, height } = child.size()?;
-                    let [left, right] = [child.points(10)?, child.points(11)?];
-                    self.within(Area { x: x + left, y, width: width - left - right, height }, |placing| {
-                        for frame in placing.children(child)? {
-                            placing.add(Item::Begins);
-                            placing.shape(frame, x, y, Inside::Text, deeper)?;
-                            placing.add(Item::Ends);
-                        }
-                        Ok(())
-                    })?;
-                }
+                Kind::Text | Kind::Anchored => self.put(child, x, y, deeper)?,
                 Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
                 Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Table | Kind::TableColumn
                 | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Label | Kind::Picture | Kind::Other(_) => {}
@@ -225,8 +248,7 @@ impl<'a> Placing<'a> {
                     let Size { width, height } = child.size()?;
                     Size { width: height, height: width }
                 }
-                (Kind::Text, _) => self.layout.fitted(Block::read(child, x, y)?)?.size,
-                _ => child.size()?,
+                _ => self.size(child)?,
             };
             match flow {
                 Flow::Down => y += size.height,
@@ -234,6 +256,30 @@ impl<'a> Placing<'a> {
             }
         }
         Ok(())
+    }
+
+    /// The size of what stands in a column.
+    pub fn size(&self, node: Node<'_>) -> Result<Size> {
+        if node.kind == Kind::Text { Ok(self.layout.fitted(Block::read(node, 0, 0)?)?.size) } else { node.size() }
+    }
+
+    /// Places a text or the frames at an anchor in a column.
+    pub fn put(&mut self, node: Node<'a>, x: i32, y: i32, depth: usize) -> Result<()> {
+        if node.kind == Kind::Text {
+            return self.text(node, x, y);
+        }
+        // A frame wider than its column is cut off at the margins.
+        let Size { width, height } = node.size()?;
+        let [left, right] = [node.points(10)?, node.points(11)?];
+        let down = if self.part.is_some() { self.clip } else { Area { x, y, width, height } };
+        self.within(Area { x: x + left, y: down.y, width: width - left - right, height: down.height }, |placing| {
+            for frame in placing.children(node)? {
+                placing.add(Item::Begins);
+                placing.shape(frame, x, y, Inside::Text, depth)?;
+                placing.add(Item::Ends);
+            }
+            Ok(())
+        })
     }
 
     /// If a new page or column begins after a block: it is the last of its
@@ -260,7 +306,7 @@ impl<'a> Placing<'a> {
         Ok(self.layout.text.anchors(node.at) > frames)
     }
 
-    fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
+    pub fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
         let in_frame = matches!(node.link(0)?.map(|above| self.zone.node(above)).transpose()?, Some(above) if above.kind == Kind::TextFrame);
         let block = Block { breaks: self.breaks(node)?, in_frame, ..self.layout.fitted(Block::read(node, x, y)?)? };
         let area = Area { x: block.x, width: block.size.width, ..self.clip };
@@ -319,7 +365,15 @@ impl<'a> Placing<'a> {
                 for table in self.beside(node)? {
                     size.height += self.grown(table)?;
                 }
+                size.height -= self.hidden();
+                let captions = self.items.len();
                 let (area, border) = self.frame(node, size, x, y, inside)?;
+                // On several sheets the border's lines above and below stand
+                // on the frame's edges.
+                let border = border.map(|border| if self.part.is_some() { border.higher() } else { border });
+                // On several sheets what is in the table comes before its
+                // captions and its lines.
+                let captions = if self.part.is_some() { self.items.split_off(captions) } else { Vec::new() };
                 let color = node.word(22)?;
                 let bordered = border.filter(|_| inside == Inside::Text);
                 self.within(area, |placing| {
@@ -330,7 +384,7 @@ impl<'a> Placing<'a> {
                         const SIDES: u16 = 0xFFF0;
                         const DOTTED: u16 = 0x6DB0;
                         let mut size = table.size()?;
-                        size.height += placing.grown(table)?;
+                        size.height += placing.grown(table)? - placing.hidden();
                         let (x, y) = (area.x + (area.width - size.width).max(0) / 2, area.y + (area.height - size.height).max(0) / 2);
                         let look = table.word(8)?;
                         // A dotted border goes around the table's.
@@ -376,6 +430,7 @@ impl<'a> Placing<'a> {
                         let (outer, within) = (placing.clip, edge.within(placing.clip));
                         let mut lines: Vec<_> = lines.lines.into_iter().map(|(_, rule)| (Item::Rule(rule), within)).collect();
                         lines.splice(after..after, own.map(|own| (Item::Border(own), outer)));
+                        let begin = if placing.part.is_some() { placing.items.len() } else { begin };
                         placing.items.splice(begin..begin, lines);
                         // Within a dotted border both last corners are there.
                         let corners = if border.is_none() { 0 } else { 2 * aside };
@@ -385,6 +440,7 @@ impl<'a> Placing<'a> {
                     }
                     Ok(())
                 })?;
+                self.items.extend(captions);
                 self.border(border);
             }
             Kind::Framed(content) => {
@@ -473,14 +529,17 @@ impl<'a> Placing<'a> {
         let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
         let looks = Looks::read(node, looks)?;
         let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole: Area { x, y, width, height } });
-        if let Some(color) = looks.background {
+        // White paper stays as it is below a table on several sheets.
+        const WHITE: u16 = 0;
+        if let Some(color) = looks.background.filter(|&color| self.part.is_none() || color != WHITE) {
             self.add(Item::Background { area, border, color });
         }
+        let (above, below) = self.part.as_ref().map_or((true, true), |part| (part.above, part.below));
         for (text, x, y) in [
             (captions.texts[0], x, area.y),
             (captions.texts[1], x + width - captions.right, area.y),
-            (captions.texts[2], area.x, y),
-            (captions.texts[3], area.x, y + height - captions.bottom),
+            (captions.texts[2].filter(|_| above), area.x, y),
+            (captions.texts[3].filter(|_| below), area.x, y + height - captions.bottom),
         ] {
             if let Some(text) = text {
                 let block = self.node(text)?;
@@ -531,8 +590,17 @@ impl<'a> Placing<'a> {
                 Kind::TableColumn => {
                     // The column all others are divided from shows no heading,
                     // only the room for it.
+                    let (items, lines) = (self.items.len(), table.lines.len());
                     for columns in self.children(part)?.into_iter().filter(|c| c.kind == Kind::Columns) {
                         self.columns(columns, x, y + part.size()?.height - Self::high(columns)?, table, depth)?;
+                    }
+                    if self.part.as_ref().is_some_and(|part| !part.heading) {
+                        // The lines between the columns begin with the rows.
+                        self.items.truncate(items);
+                        let below = table.lines.split_off(lines).into_iter().filter(|(layer, _)| *layer == Layer::Columns);
+                        let len = table.bottom - y;
+                        table.lines.extend(below.map(|(layer, rule)| (layer, Rule { y, len, ..rule })));
+                        continue;
                     }
                     y += part.size()?.height;
                     table.line(Layer::Header, Self::stroke(node, 10, table.color)?, (x, y), Direction::Across, width);
@@ -584,13 +652,12 @@ impl<'a> Placing<'a> {
     fn rows(&mut self, node: Node<'a>, x: i32, y: i32, width: i32, table: &mut Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         let rows = self.children(node)?;
-        let count = rows.len();
+        let shown = self.part.as_ref().filter(|part| part.list == node.at).map_or(0..rows.len(), |part| part.rows.clone());
         let mut y = y;
-        for (i, row) in rows.into_iter().enumerate() {
-            let [above, below] = row.bytes(8)?;
-            let height = self.row_height(row)?;
-            let next = y + above + height + below;
-            if i + 1 < count {
+        for (i, row) in rows.into_iter().enumerate().skip(shown.start).take(shown.len()) {
+            let [above, _] = row.bytes(8)?;
+            let next = y + self.row_with_margins(row)?;
+            if i + 1 < shown.end {
                 table.line(Layer::Rows, Self::stroke(row, 8, table.color)?, (x, next), Direction::Across, width);
             }
             self.row(row, y + above, table, deeper)?;
@@ -602,7 +669,7 @@ impl<'a> Placing<'a> {
     /// The nodes under a node, looked at before they are placed. One that
     /// names another node above it ends them, so that each is looked at only
     /// for its own.
-    fn beside(&self, above: Node<'_>) -> Result<Vec<Node<'a>>> {
+    pub fn beside(&self, above: Node<'_>) -> Result<Vec<Node<'a>>> {
         const MOST: usize = 10_000;
         let mut nodes = Vec::new();
         let mut next = above.child()?;
@@ -628,6 +695,11 @@ impl<'a> Placing<'a> {
             return Ok(stored);
         }
         cells.into_iter().try_fold(0, |highest, cell| Ok(highest.max(self.layout.measured(&Block::read(cell, 0, 0)?)?)))
+    }
+
+    pub fn row_with_margins(&self, row: Node<'a>) -> Result<i32> {
+        let [above, below] = row.bytes(8)?;
+        Ok(above + self.row_height(row)? + below)
     }
 
     /// How much higher a table is than it was stored, by its rows.

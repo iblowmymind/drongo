@@ -14,10 +14,11 @@ mod tests;
 mod typeface;
 
 use super::layout::{shown, Layout, Line, Role};
-use super::place::{Block, Item, Placing};
+use super::place::{Block, Item};
+use super::sheets::{sheets, Sheet};
 use super::text::{Style, Underline};
 use super::stroke::Area;
-use super::{Document, Framed, Held, Resources, Result};
+use super::{Document, Framed, Held, Resources, Result, Size};
 use press::{Correct, Press};
 
 /// What a master says of itself, and which pages it has.
@@ -39,44 +40,53 @@ impl Document {
         let mut press = Press::new(printing.name, printing.sender, self.text.styles.iter().map(|s| s.face));
         for n in 0..self.pages() {
             let size = self.page_size(n)?;
-            press.page(size.width, size.height);
-            let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
-            for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
-                if clip.is_empty() {
-                    continue;
-                }
-                match item {
-                    // A block without any height does not even give a place.
-                    Item::Text(block) if block.size.height == 0 => {}
-                    Item::Text(block) if block.area().within(clip).is_empty() => {}
-                    Item::Text(block) => {
-                        press.text(&block, &layout)?;
-                    }
-                    Item::Begins => press.above(true),
-                    Item::Ends => press.above(false),
-                    Item::Background { area, border, color } => press.background(area, border, clip, self.text.gray(color)),
-                    Item::Caption(area) => press.caption(area),
-                    Item::Border(border) => press.border(&border, clip),
-                    Item::Rule(rule) => press.table_rule(&rule, clip),
-                    Item::Shape { shape, x, y } => press.shape(&shape, (x, y), clip, &|n| self.text.gray(n)),
-                    Item::Image(framed) => {
-                        if let Some(standing) = self.images.find(framed) {
-                            press.image(&standing, self.text.gray(framed.color));
-                        }
-                    }
-                    Item::Illustration { area, drawn } => press.illustration(area, &mut |imager| {
-                        let corner = imager.corner();
-                        self.illustrations.print(imager, corner, drawn, &mut |press, held| {
-                            // What is not there leaves its place empty.
-                            let _ = self.print_held(press, &layout, held, clip);
-                        });
-                    }),
-                    Item::Corner(..) | Item::Grid(..) => {}
-                }
+            let layout = |further: usize| Layout::new(&self.text, resources, (usize::from(self.pages[n].number) + further).to_string(), self.zone.is_older());
+            let first = layout(0);
+            let (size, sheets) = sheets(&self.zone, &first, self.page(n)?, size)?;
+            for (further, sheet) in sheets.into_iter().enumerate() {
+                self.print_sheet(&mut press, &layout(further), size, sheet)?;
             }
-            press.end_page();
         }
         Ok(press.finish())
+    }
+
+    fn print_sheet(&self, press: &mut Press, layout: &Layout<'_>, size: Size, sheet: Sheet) -> Result<()> {
+        press.page(size.width, size.height);
+        for (item, clip) in sheet {
+            if clip.is_empty() {
+                continue;
+            }
+            match item {
+                // A block without any height does not even give a place.
+                Item::Text(block) if block.size.height == 0 => {}
+                Item::Text(block) if block.area().within(clip).is_empty() => {}
+                Item::Text(block) => {
+                    press.text(&block, layout)?;
+                }
+                Item::Begins => press.above(true),
+                Item::Ends => press.above(false),
+                Item::Background { area, border, color } => press.background(area, border, clip, self.text.gray(color)),
+                Item::Caption(area) => press.caption(area),
+                Item::Border(border) => press.border(&border, clip),
+                Item::Rule(rule) => press.table_rule(&rule, clip),
+                Item::Shape { shape, x, y } => press.shape(&shape, (x, y), clip, &|n| self.text.gray(n)),
+                Item::Image(framed) => {
+                    if let Some(standing) = self.images.find(framed) {
+                        press.image(&standing, self.text.gray(framed.color));
+                    }
+                }
+                Item::Illustration { area, drawn } => press.illustration(area, &mut |imager| {
+                    let corner = imager.corner();
+                    self.illustrations.print(imager, corner, drawn, &mut |press, held| {
+                        // What is not there leaves its place empty.
+                        let _ = self.print_held(press, layout, held, clip);
+                    });
+                }),
+                Item::Corner(..) | Item::Grid(..) => {}
+            }
+        }
+        press.end_page();
+        Ok(())
     }
 
     /// Prints a text or a picture in an illustration.

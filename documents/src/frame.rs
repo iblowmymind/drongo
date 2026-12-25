@@ -41,6 +41,13 @@ impl Border {
         if self.stroke.pattern == Pattern::Double { 3 * self.stroke.width } else { self.stroke.width }
     }
 
+    /// The same with half of its lines above and below its area.
+    pub fn higher(self) -> Border {
+        let half = self.thickness() / 2;
+        let more = |area: Area| Area { y: area.y - half, height: area.height + 2 * half, ..area };
+        Border { area: more(self.area), whole: more(self.whole), ..self }
+    }
+
     /// The rectangles it is on the screen.
     pub fn areas(&self) -> Vec<Area> {
         let line = match (self.inside, self.edge) {

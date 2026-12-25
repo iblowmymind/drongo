@@ -206,6 +206,45 @@ pub(crate) mod made {
         table_of("", true, 0, false, (80, 1 << 12), THIN, [0, above, below])
     }
 
+    /// A table with a heading of 10 points and six rows of 15 on a page 120
+    /// high, 10 below its top, for a paper of 70 with 10 left free above and
+    /// below. The first row says "ab". `once` is for a heading that is
+    /// above the first rows alone.
+    pub fn long_table(once: bool) -> Vec<u8> {
+        const REPEATED: u16 = 1 << 6;
+        let mut tree = Tree::new();
+        let heading = tree.node(47, &[0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 10, 0, 0, 0, 0, 0, 0, 0, 0, THIN]);
+        let column = tree.node(46, &[0, 0, 0, 0, 80, 10, heading, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, THIN]);
+        let columns = tree.node(48, &[0, 0, 0, 0, 10, 80, column, 0, 0, 0, 0]);
+        let cell = tree.node(50, &[0, 0, 0, 0, 1, 0, 0, 0, 0, 80, 12, 0, 0, 0, 0, 0, column, 0]);
+        let mut held = vec![(columns, column), (column, heading)];
+        let mut row = 0;
+        let mut rows = Vec::new();
+        for first in [0, 0, 0, 0, 0, cell] {
+            row = tree.node(49, &[0, row, 0, 0, 15, 80, first, 0, 0, THIN]);
+            rows.push(row);
+        }
+        held.push((row, cell));
+        let list = tree.node(51, &[0, 0, 0, 0, 80, 90, row]);
+        held.extend(rows.iter().map(|&row| (list, row)));
+        let whole = tree.node(46, &[0, list, 0, 0, 80, 10, columns]);
+        let table = tree.node(44, &[0, 0, 0, 0, 80, 100, whole, 0, THIN, if once { 0 } else { REPEATED }, 0, THIN]);
+        let frame = tree.node(45, &[0, 0, 0, 0, 0, 0, 80, 100, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 1, NONE, 1, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        let body = tree.node(2, &[0, 0, 0, 0, 100, 100, anchor]);
+        let top = tree.node(3, &[0, body, 0, 0, 120, 10, 0]);
+        let paper = tree.node(0, &[0, 0, 0, 120, 70, 0, 0, 0, 10, 10]);
+        let style = tree.node(0, &[0, 0, paper]);
+        let page = tree.node(6, &[0, 0, 0, 0, 120, 120, top, 0, 0, 0, 0, 0, style]);
+        held.extend([(whole, columns), (table, whole), (table, list), (frame, table), (anchor, frame), (body, anchor), (page, top), (page, body)]);
+        for (above, node) in held {
+            const HEAD: usize = 2;
+            tree.0[usize::from(node >> 3) + HEAD] = above;
+        }
+        tree.0[5] = tree.node(0, &[0, 0, 0, 0, 0, 0, 1, 0, page, 7]);
+        with_text(tree.0, cell, "|ab", LEFT, 1)
+    }
+
     fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16, [room, above, below]: [u16; 3]) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
