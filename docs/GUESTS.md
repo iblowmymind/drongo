@@ -162,6 +162,29 @@ The Mail Service's first run needs a start that is not normal, too, and
 Service prints nothing until its fonts are installed (the Required Fonts
 floppy) and `Start Printing` is given.
 
+## A real Services 11.0 Mail Gateway calling Drongo's
+
+Seen with Services 11.0 on an emulated 8010 whose RS-232-C port reaches
+Drongo's gateway over TCP. The real server has the domain `PARC:Xerox`, with a
+Drongo beside it that holds the mailbox; the other Drongo has `Home:Chaos`.
+
+- Each calls the other. A note, a 7 KB note, one for two recipients and one
+  with a 60 KB file arrive whole in the mailboxes on both sides.
+- Of a recipient that does not exist the sender hears, also when it is the real
+  server that says so.
+
+To set it up:
+
+1. On the 8010, a Dunnock with the synchronous serial port, a q2040 disk, and
+   `serial.rs232=connect:localhost:4072`. The clock is as for Services 11.2.
+2. On the server, `Add Foreign Gateway` with any number and a calling interval,
+   and `Add Foreign Domain`.
+3. In Drongo's Mail Service the same, with `:4072` as the local gateway number.
+   For Drongo to call the server, give the port `listen:4071` instead, and that
+   address as the foreign gateway's number.
+
+The server calls when mail waits, at most every 15 minutes.
+
 ## A ViewPoint 2.0 workstation over a serial line
 
 VP RemoteCom is ViewPoint for a workstation away from the network: it keeps its

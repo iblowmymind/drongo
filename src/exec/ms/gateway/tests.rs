@@ -107,7 +107,7 @@ fn a_gateway_that_does_not_answer_keeps_the_mail_and_says_why() {
 #[test]
 fn a_message_the_foreign_gateway_refuses_does_not_hold_up_the_others() {
     use crate::mail::gateway::{call, Interval};
-    use std::io::{Read, Write};
+    use crate::mail::gateway::call::{Call, Verdict};
     let a = server("refuses");
     let far = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let phone = far.local_addr().unwrap().to_string();
@@ -116,14 +116,13 @@ fn a_message_the_foreign_gateway_refuses_does_not_hold_up_the_others() {
     let post = |to: &str| a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec().into())], &[crate::mail::routing::Destination::Gateway(to.into())]).unwrap();
     let (first, second) = (post("Jim:Far:Xerox"), post("Bob:Far:Xerox"));
     let answering = std::thread::spawn(move || {
-        let (mut c, _) = far.accept().unwrap();
-        c.read_exact(&mut [0; 8]).unwrap();
-        for answer in [b"N", b"A"] {
-            let mut n = [0; 4];
-            c.read_exact(&mut n).unwrap();
-            c.read_exact(&mut vec![0; u32::from_be_bytes(n) as usize]).unwrap();
-            c.write_all(answer).unwrap();
+        let mut line = Call::answering(far.accept().unwrap().0).unwrap();
+        assert!(line.answer(std::time::Instant::now() + std::time::Duration::from_secs(20)).unwrap());
+        for (verdict, last) in [(Verdict::Refused, false), (Verdict::Taken, true)] {
+            assert_eq!(line.piece().unwrap().map(|p| p.last), Some(last));
+            line.tell(verdict).unwrap();
         }
+        assert_eq!(line.piece().unwrap(), None);
     });
     assert_eq!(call(&a, &phone), Ok(1));
     answering.join().unwrap();

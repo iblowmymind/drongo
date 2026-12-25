@@ -11,26 +11,34 @@
 //! this way; the commands are Services 11.0's.  A message the foreign
 //! gateway refuses, or that waits when a calling interval ends without a
 //! call that got through, goes to the pending queue, from where it comes
-//! back until its delivery time is over.  A phone number that starts with `!` names a gateway reached over the
-//! internetwork, in Services' own protocol (`xns::mail::gateway`).
-//! Drongo's lines are TCP: any other phone number is a `host:port`, where
-//! two Drongo gateways exchange messages in Drongo's own framing (below).
-//! The X.400 half of the Services 11.2 gateway isn't here.
+//! back until its delivery time is over.  A phone number that starts with
+//! `!` names a gateway reached over the internetwork
+//! (`xns::mail::gateway`).  Any other is a `host:port`, as Drongo's lines
+//! are TCP like an emulated server's RS-232-C port.  What crosses them is
+//! the Services protocol: `link` carries the packets, `call` the messages
+//! and `xns::mail::foreign` has their form.  The X.400 half of the Services
+//! 11.2 gateway isn't here.
 
+pub mod call;
+mod link;
 pub mod registration;
 
 use super::routing::{Recipient, Report, PENDING_WAIT};
-use super::{Body, Message, Result, Store};
+use super::{Message, Result, Store};
 use crate::chs::Name;
 use crate::server::Server;
-use crate::xns::courier::FileSource;
+use crate::xns::mail::foreign;
+use crate::xns::mail::gateway::unserved;
+use crate::xns::mail::interserver::Forwarded;
+use crate::xns::mail::report::Reason;
 use crate::xns::mail::routing::{Mail, Router};
 use rusqlite::{params, OptionalExtension};
-use std::io::{Read, Write};
+use call::{Call, Form, Verdict};
+use std::io::ErrorKind;
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::sync::{Arc, Mutex, Weak};
+use std::time::{Duration, Instant};
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS gateway (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -58,14 +66,10 @@ CREATE TABLE IF NOT EXISTS gateway_queue (
 /// internetwork instead.
 pub const NETWORK_MARK: char = '!';
 
-/// The greeting a call opens with.
-const GREETING: &[u8] = b"XNS-MGW2";
-/// The answer to a message: taken, or refused and to be tried again.
-const TAKEN: u8 = b'A';
-const REFUSED: u8 = b'N';
-/// The most messages one call carries, and recipients of one message.
+/// The most messages one call carries.
 const MAX_PER_CALL: usize = 500;
-const MAX_RECIPIENTS: usize = 1000;
+/// The most lines open to this gateway at once.
+const MAX_LINES: usize = 16;
 /// How often the gateway calls while mail waits in a calling interval.
 pub const RETRY: i64 = 15 * 60;
 const MINUTES_A_DAY: u32 = 24 * 60;
@@ -472,6 +476,16 @@ pub fn call(server: &Server, phone: &str) -> std::result::Result<usize, String> 
     r
 }
 
+/// A failure in the words of Show Foreign Gateway.
+fn words(e: &std::io::Error) -> String {
+    match e.kind() {
+        ErrorKind::TimedOut => "Connection timed out".into(),
+        ErrorKind::ConnectionRefused => "Connection rejected".into(),
+        ErrorKind::InvalidData => "Protocol error".into(),
+        _ => "Link failed".into(),
+    }
+}
+
 fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> {
     let m = &server.mail;
     if let Some(name) = phone.strip_prefix(NETWORK_MARK) {
@@ -479,128 +493,63 @@ fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> 
     }
     let dial = crate::rbs::run::dial_address(phone).ok_or("Invalid address")?;
     let addr = std::net::ToSocketAddrs::to_socket_addrs(dial.as_str()).ok().and_then(|mut a| a.next()).ok_or("Invalid address")?;
-    let mut line = TcpStream::connect_timeout(&addr, Duration::from_secs(30)).map_err(|_| "Connection rejected")?;
-    let _ = line.set_read_timeout(Some(Duration::from_secs(120)));
-    line.write_all(GREETING).map_err(|_| "Link failed")?;
+    let line = TcpStream::connect_timeout(&addr, Duration::from_secs(30)).map_err(|_| "Connection rejected")?;
+    let own = m.local_gateway().map(|(number, _)| number).unwrap_or_default();
+    let mut call = Call::place(line, &own).map_err(|e| words(&e))?;
+    let trouble = |_| "Unexpected problem.";
+    let (waiting, too_complex): (Vec<_>, Vec<_>) = m.waiting(phone).map_err(trouble)?.into_iter().partition(|w| call.form() == Form::New || foreign::has_old_form(&w.message));
+    let here = Name::parse(&server.name(), &Name::default());
+    let router = Router { store: m, db: &server.chs, here: &here, network: None };
+    for w in too_complex {
+        router.give_up(&w.message, &w.to, Reason::TooComplex).map_err(trouble)?;
+        m.sent(phone, w.message.id).map_err(trouble)?;
+    }
+    let (waiting, served): (Vec<_>, Vec<_>) = waiting.into_iter().partition(|w| call.form() == Form::New || !unserved(&w.message, &w.to).is_empty());
+    for w in served {
+        m.sent(phone, w.message.id).map_err(trouble)?;
+    }
     let mut sent = 0;
-    for w in m.waiting(phone).map_err(|_| "Unexpected problem.")? {
-        let msg = &w.message;
-        let size = send(&mut line, msg, &w.to, &|n| m.content(msg, &[n]).map_err(std::io::Error::other)).map_err(|_| "Link failed")?;
-        let mut ack = [0u8; 1];
-        line.read_exact(&mut ack).map_err(|_| "Connection timed out")?;
-        match ack[0] {
-            TAKEN => {}
-            REFUSED => {
-                m.refused(phone, &w, crate::store::now_unix() + PENDING_WAIT).map_err(|_| "Mail Service database full")?;
-                server.log_failure("Mail Service", &format!("XNS message refused by {phone}"));
-                continue;
-            }
-            _ => return Err("Protocol error".into()),
+    for (n, w) in waiting.iter().enumerate() {
+        let id = w.message.id;
+        let (verdict, size) = send(server, &mut call, w, n + 1 == waiting.len()).map_err(|e| words(&e))?;
+        if verdict == Verdict::Refused {
+            m.refused(phone, w, crate::store::now_unix() + PENDING_WAIT).map_err(|_| "Mail Service database full")?;
+            server.log_failure("Mail Service", &format!("XNS message refused by {phone}"));
+            continue;
         }
         m.gateway.count_sent(size);
-        m.sent(phone, msg.id).map_err(|_| "Mail Service database full")?;
+        m.sent(phone, id).map_err(|_| "Mail Service database full")?;
         server.log("Mail Service", &format!("XNS message sent to {phone}"));
         sent += 1;
     }
-    let _ = line.write_all(&0u32.to_be_bytes());
+    call.close();
     Ok(sent)
 }
 
-fn put_str(out: &mut Vec<u8>, s: &[u8]) {
-    let n = s.len().min(u16::MAX as usize);
-    out.extend_from_slice(&(n as u16).to_be_bytes());
-    out.extend_from_slice(&s[..n]);
-}
-
-/// A message on the line, after its length: originator, contents type, the
-/// optional envelope, the recipients (number, report wanted, name), then
-/// each body part (type, length, bytes), read as the line takes it.  The
-/// length.
-fn send(line: &mut impl Write, m: &Message, to: &[Recipient], part: &dyn Fn(usize) -> std::io::Result<FileSource>) -> std::io::Result<u64> {
-    let mut head = Vec::new();
-    put_str(&mut head, m.originator.as_bytes());
-    head.extend_from_slice(&m.contents_type.to_be_bytes());
-    head.extend_from_slice(&(m.optional.len() as u32).to_be_bytes());
-    head.extend_from_slice(&m.optional);
-    head.extend_from_slice(&(to.len() as u16).to_be_bytes());
-    for r in to {
-        head.extend_from_slice(&r.id.to_be_bytes());
-        head.extend_from_slice(&(r.report as u16).to_be_bytes());
-        put_str(&mut head, r.name.to_string().as_bytes());
+/// Send a message on a call: what became of it, and its bytes.
+fn send(server: &Server, call: &mut Call, w: &Waiting, last: bool) -> std::io::Result<(Verdict, u64)> {
+    let m = &server.mail;
+    let me = Name::parse(&server.name(), &Name::default());
+    let unread = std::io::Error::other;
+    let form = call.form();
+    let mut line = call.message(last);
+    if form == Form::Old {
+        let parts = (0..w.message.parts.len()).map(|n| m.part(&w.message, n)).collect::<Result<_>>().map_err(unread)?;
+        let whole = foreign::old(&server.chs, &me, &w.message, &w.to, parts);
+        line.write(&whole)?;
+        return Ok((line.finish()?, whole.len() as u64));
     }
-    head.extend_from_slice(&(m.parts.len() as u16).to_be_bytes());
-    let size = head.len() as u64 + m.parts.iter().map(|p| 8 + u64::from(p.1)).sum::<u64>();
-    line.write_all(&u32::try_from(size).map_err(std::io::Error::other)?.to_be_bytes())?;
-    line.write_all(&head)?;
-    for (n, (kind, len)) in m.parts.iter().enumerate() {
-        let mut from = part(n)?;
-        if from.len() != u64::from(*len) {
-            return Err(std::io::ErrorKind::InvalidData.into());
-        }
-        line.write_all(&kind.to_be_bytes())?;
-        line.write_all(&len.to_be_bytes())?;
-        loop {
-            let (piece, last) = from.read_piece(64 * 1024)?;
-            line.write_all(&piece)?;
-            if last {
-                break;
-            }
+    let head = foreign::head(&me, &w.message, &w.to);
+    let mut content = m.content(&w.message, &[]).map_err(unread)?;
+    let size = head.len() as u64 + content.len();
+    line.write(&head)?;
+    loop {
+        let (piece, end) = content.read_piece(64 * 1024)?;
+        line.write(&piece)?;
+        if end {
+            return Ok((line.finish()?, size));
         }
     }
-    Ok(size)
-}
-
-/// The most bytes of one field before the body parts.
-const MAX_FIELD: u64 = 8 << 20;
-
-/// A message received on the line.
-#[derive(Debug)]
-pub struct Incoming {
-    pub originator: String,
-    pub contents_type: u32,
-    pub optional: Vec<u8>,
-    pub to: Vec<Recipient>,
-    pub parts: Vec<(u32, Body)>,
-}
-
-/// Read one message's frame; None if it is malformed.
-pub fn decode(b: &Body) -> Option<Incoming> {
-    let at = std::cell::Cell::new(0);
-    let next = |n: u64| -> Option<Body> {
-        let s = b.slice(at.get(), n)?;
-        at.set(at.get() + n);
-        Some(s)
-    };
-    let take = |n: usize| next(Some(n as u64).filter(|n| *n <= MAX_FIELD)?)?.read().ok();
-    let word = |s: Vec<u8>| u16::from_be_bytes([s[0], s[1]]);
-    let long = |s: Vec<u8>| u32::from_be_bytes([s[0], s[1], s[2], s[3]]);
-    let n = usize::from(word(take(2)?));
-    let originator = String::from_utf8_lossy(&take(n)?).into_owned();
-    let contents_type = long(take(4)?);
-    let n = long(take(4)?) as usize;
-    let optional = take(n)?;
-    let count = usize::from(word(take(2)?));
-    if count > MAX_RECIPIENTS {
-        return None;
-    }
-    let mut to = Vec::with_capacity(count);
-    for _ in 0..count {
-        let id = word(take(2)?);
-        let report = Report::from_word(word(take(2)?));
-        let n = usize::from(word(take(2)?));
-        to.push(Recipient { name: Name::parse(&String::from_utf8_lossy(&take(n)?), &Name::default()), id, report });
-    }
-    let count = usize::from(word(take(2)?));
-    if count > super::MAX_PARTS {
-        return None;
-    }
-    let mut parts = Vec::with_capacity(count);
-    for _ in 0..count {
-        let t = long(take(4)?);
-        let n = long(take(4)?);
-        parts.push((t, next(u64::from(n))?));
-    }
-    Some(Incoming { originator, contents_type, optional, to, parts })
 }
 
 /// Answer calls from foreign gateways at the local gateway number while
@@ -618,12 +567,17 @@ pub fn listen(server: &Arc<Server>) {
     *lock(&m.gateway.listening) = Some(stop.clone());
     let me = Arc::downgrade(server);
     std::thread::spawn(move || {
+        let open = Arc::new(());
         while !stop.load(Ordering::SeqCst) {
             match l.accept() {
-                Ok((c, _)) => {
-                    let Some(s) = me.upgrade() else { break };
-                    std::thread::spawn(move || answer(&s, c));
+                Ok((c, _)) if Arc::strong_count(&open) <= MAX_LINES => {
+                    let (me, stop, open) = (me.clone(), stop.clone(), open.clone());
+                    std::thread::spawn(move || {
+                        let _open = open;
+                        let _ = answer(&me, c, &stop);
+                    });
                 }
+                Ok(_) => {}
                 Err(_) => std::thread::sleep(Duration::from_millis(200)),
             }
         }
@@ -636,53 +590,62 @@ pub fn stop_listening(m: &Store) {
     }
 }
 
-/// One call from a foreign gateway: each message is delivered to the
-/// mailboxes here its recipients have, and acknowledged.
-fn answer(server: &Server, mut c: TcpStream) {
-    let _ = c.set_nonblocking(false);
-    let _ = c.set_read_timeout(Some(Duration::from_secs(120)));
-    let mut hello = [0u8; GREETING.len()];
-    if c.read_exact(&mut hello).is_err() || hello != GREETING {
-        return;
+/// Answer the calls that come on a line, which an emulated server's port
+/// keeps open between them.
+fn answer(server: &Weak<Server>, line: TcpStream, stop: &AtomicBool) -> std::io::Result<()> {
+    let mut call = Call::answering(line)?;
+    while !stop.load(Ordering::SeqCst) {
+        if !call.answer(Instant::now() + Duration::from_secs(1))? {
+            continue;
+        }
+        let Some(server) = server.upgrade() else { break };
+        if let Err(e) = take_messages(&server, &mut call) {
+            server.log_failure("Mail Service", &format!("XNS Mail Gateway connection failure: {}", words(&e)));
+        }
+        call.hang_up()?;
     }
+    Ok(())
+}
+
+/// Deliver each message of a call to the mailboxes here its recipients
+/// have, and tell the caller so.
+fn take_messages(server: &Server, call: &mut Call) -> std::io::Result<()> {
+    let m = &server.mail;
     for _ in 0..MAX_PER_CALL {
-        let mut n = [0u8; 4];
-        if c.read_exact(&mut n).is_err() {
-            return;
-        }
-        let n = u64::from(u32::from_be_bytes(n));
-        if n == 0 || n > super::MAX_MESSAGE + MAX_FIELD {
-            return;
-        }
-        let Ok(mut frame) = server.mail.receive() else { return };
-        if !std::io::copy(&mut (&mut c).take(n), &mut frame).is_ok_and(|got| got == n) || frame.close().is_err() {
-            return;
-        }
-        let msg = decode(&frame.into());
-        let taken = msg.as_ref().is_some_and(|msg| deliver(server, msg).is_ok());
-        if let Some(msg) = msg.filter(|_| taken) {
-            server.log("Mail Service", &format!("XNS message received from {}", msg.originator));
-            server.mail.gateway.count_received(n);
-        }
-        if c.write_all(&[if taken { TAKEN } else { REFUSED }]).is_err() {
-            return;
-        }
+        let read = foreign::read(call.form(), &mut || call.piece(), || m.receive().map_err(std::io::Error::other));
+        let failure = match read {
+            Ok(None) => return Ok(()),
+            Ok(Some(msg)) => match deliver(server, &msg) {
+                Ok(()) => {
+                    server.log("Mail Service", &format!("XNS message received from {}", msg.sender()));
+                    m.gateway.count_received(msg.parts.iter().map(|p| p.1.len()).sum());
+                    call.tell(Verdict::Taken)?;
+                    continue;
+                }
+                Err(e) => format!("XNS message from {} refused: {e}", msg.sender()),
+            },
+            Err(e) if matches!(e.kind(), ErrorKind::TimedOut | ErrorKind::ConnectionAborted | ErrorKind::ConnectionReset | ErrorKind::UnexpectedEof | ErrorKind::BrokenPipe) => return Err(e),
+            Err(e) => format!("XNS message refused: {}", words(&e)),
+        };
+        server.log_failure("Mail Service", &failure);
+        call.tell(Verdict::Refused)?;
     }
+    Ok(())
 }
 
 /// Deliver a message from a foreign gateway as any other, its sender
 /// hearing of recipients it can't have, which those reached only through a
 /// gateway are.
-fn deliver(server: &Server, msg: &Incoming) -> Result<()> {
+fn deliver(server: &Server, msg: &Forwarded) -> Result<()> {
     let here = Name::parse(&server.name(), &Name::default());
-    let from = Name::parse(&msg.originator, &here);
+    let return_to = msg.return_to.as_ref().or(msg.originator.as_ref());
     let router = Router { store: &server.mail, db: &server.chs, here: &here, network: None };
-    let mut routes = router.routes(Some(&from), &msg.to);
+    let mut routes = router.routes(return_to, &msg.to);
     routes.refuse_gateways();
     if routes.to.is_empty() {
-        server.log_failure("Mail Service", &format!("There are no new recipients in this XNS message ({})", msg.originator));
+        server.log_failure("Mail Service", &format!("There are no new recipients in this XNS message ({})", msg.sender()));
     }
-    router.send_routed(Mail { originator: Some(&from), return_to: Some(&from), contents_type: msg.contents_type, optional: &msg.optional, parts: &msg.parts }, routes).map(|_| ())
+    router.send_routed(Mail { originator: msg.originator.as_ref(), return_to, contents_type: msg.contents_type, optional: &msg.optional, parts: &msg.parts }, routes).map(|_| ())
 }
 
 #[cfg(test)]

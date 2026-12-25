@@ -39,7 +39,7 @@ const REFUSED: u8 = 2;
 pub(super) const SERVED: u32 = 8;
 /// The most names a message is for (`MGWQueueMgmtImpl`), and the most bytes
 /// of them and the envelope.
-const MAX_NAMES: u16 = 10_000;
+pub(super) const MAX_NAMES: u16 = 10_000;
 const MAX_HEAD: usize = 1 << 20;
 /// How long the answer to a message may take.
 const ANSWER: Duration = Duration::from_millis(54_464);
@@ -106,13 +106,16 @@ pub(super) fn served_from_old(value: &[u8]) -> Result<Vec<u8>, Malformed> {
     Ok(w.done())
 }
 
-/// What goes before a message's contents: the names it is for, without
-/// those served already, and its old envelope, which says that these now
-/// are; none if nobody is left.
-fn head(me: &Name, m: &Message, to: &[Recipient], size: usize) -> Option<Vec<u8>> {
+/// Those of `to` that no gateway has sent the message to yet.
+pub fn unserved(m: &Message, to: &[Recipient]) -> Vec<Name> {
     let served = served(&m.optional);
-    let new: Vec<Name> = to.iter().map(|r| r.name.clone()).filter(|n| !served.iter().any(|s| s.same(n))).take(MAX_NAMES.into()).collect();
-    (!new.is_empty()).then(|| [name_list(&new), envelope(me, m, size, &new)].concat())
+    to.iter().map(|r| r.name.clone()).filter(|n| !served.iter().any(|s| s.same(n))).take(MAX_NAMES.into()).collect()
+}
+
+/// What goes before a message's contents: the names it is for, and its old
+/// envelope, which says that these now are served.
+pub(super) fn head(me: &Name, m: &Message, new: &[Name], size: usize) -> Vec<u8> {
+    [name_list(new), envelope(me, m, size, new)].concat()
 }
 
 /// A message's old envelope as Mail Services see it: with those a gateway
@@ -189,14 +192,15 @@ pub fn transfer(server: &Server, phone: &str, text: &str) -> Result<usize, Strin
             router.give_up(msg, &w.to, Reason::TooComplex).and_then(|()| m.sent(phone, msg.id)).map_err(full)?;
             continue;
         }
-        let parts: Vec<Vec<u8>> = (0..msg.parts.len()).map(|n| m.part(msg, n)).collect::<Result<_, _>>().map_err(trouble)?;
-        let content = old::content(&server.chs, msg, parts).file;
-        let Some(mut bytes) = head(&me, msg, &w.to, content.len()) else {
+        let new = unserved(msg, &w.to);
+        if new.is_empty() {
             m.log.write(|| log::all_served(&id));
             m.sent(phone, msg.id).map_err(full)?;
             continue;
-        };
-        bytes.extend_from_slice(&content);
+        }
+        let parts: Vec<Vec<u8>> = (0..msg.parts.len()).map(|n| m.part(msg, n)).collect::<Result<_, _>>().map_err(trouble)?;
+        let content = old::content(&server.chs, msg, parts).file;
+        let bytes = [head(&me, msg, &new, content.len()), content].concat();
         let line = match &mut call {
             Some(c) => c,
             none => none.insert(Call::open(server, phone, at)?),
@@ -227,8 +231,7 @@ pub(crate) fn read_head(b: &[u8]) -> Result<Head, Malformed> {
     let r = &mut Reader::new(b);
     let to = read_name_list(r)?;
     let envelope = interserver::read_old_envelope(r)?;
-    let size = envelope.iter().find(|(kind, _)| *kind == interserver::OLD_CONTENTS_SIZE).ok_or(Malformed)?;
-    let size = Reader::new(&size.1).long()? as usize;
+    let size = interserver::old_size(&envelope)? as usize;
     Ok(Head { to, envelope, size, start: b.len() - r.rest().len() })
 }
 

@@ -18,7 +18,7 @@
 //! host number.
 
 mod clusternet;
-mod lines;
+pub mod lines;
 
 use crate::prefix::{Db, Error};
 use crate::xns::error;

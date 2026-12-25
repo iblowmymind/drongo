@@ -63,20 +63,20 @@ const MAILBOX_SITES: u16 = 2;
 /// A MessageID's length in words (`DescribeMessageID`: ten bytes).
 const MESSAGE_ID_WORDS: usize = 5;
 /// The most items of version 2's old encoded list (`DescribeOldEncodedList`).
-const OLD_ENVELOPE_ITEMS: usize = 500;
+pub(super) const OLD_ENVELOPE_ITEMS: u16 = 500;
 /// The old envelope's items used here (`DecodeVariantEnvelope` variant 0).
 const OLD_CONTENTS_TYPE: u32 = 2;
-pub(super) const OLD_CONTENTS_SIZE: u32 = 3;
+const OLD_CONTENTS_SIZE: u32 = 3;
 const OLD_ORIGINATOR: u32 = 4;
 
 /// An old encoded list (`DescribeOldEncodedList`): items of a LONG type and
 /// a value.
 pub(super) fn read_old_envelope(r: &mut Reader) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
-    let n = usize::from(r.word()?);
-    if n > OLD_ENVELOPE_ITEMS {
-        return Err(Malformed);
-    }
-    (0..n).map(|_| Ok((r.long()?, r.words()?.iter().flat_map(|w| w.to_be_bytes()).collect()))).collect()
+    (0..r.count(OLD_ENVELOPE_ITEMS)?).map(|_| old_item(r)).collect()
+}
+
+pub(super) fn old_item(r: &mut Reader) -> Result<(u32, Vec<u8>), Malformed> {
+    Ok((r.long()?, r.words()?.iter().flat_map(|w| w.to_be_bytes()).collect()))
 }
 
 /// Whether a procedure goes over the Packet Exchange on the mail socket
@@ -115,81 +115,125 @@ pub(super) struct Arrival {
 /// come before its content.
 const MAX_HEAD: u64 = 8 << 20;
 
-/// A forwarded message as read from its stream.
-struct Forwarded {
-    to: Vec<Recipient>,
-    originator: Option<Name>,
-    return_to: Option<Name>,
-    contents_type: u32,
-    optional: Vec<u8>,
-    parts: Vec<(u32, Body)>,
+/// A message as read from another Mail Service or its Mail Gateway.
+#[derive(Debug)]
+pub struct Forwarded {
+    pub to: Vec<Recipient>,
+    pub originator: Option<Name>,
+    pub return_to: Option<Name>,
+    pub contents_type: u32,
+    pub optional: Vec<u8>,
+    pub parts: Vec<(u32, Body)>,
 }
 
-/// Read version 3's stream: `SLName`s ([tag, Recipient, then by the tag an
-/// RName, a LONG or an enumeration]) up to one whose recipient's name is
-/// empty, then the encoded envelope (MailTransport's [type, value] items,
-/// `EncodeVariantEnvelope`), then the content, which the envelope's table
-/// of contents cuts into body parts.
+impl Forwarded {
+    /// Who sent it, for the log.
+    pub fn sender(&self) -> String {
+        self.originator.as_ref().map_or_else(|| "nobody".into(), Name::to_string)
+    }
+}
+
+/// Read an `SLName`: a tag, a Recipient, then by the tag an RName, a LONG,
+/// an enumeration or nothing (`MSQueueImpl` entry 14).  None for one whose
+/// name is no Clearinghouse name.
+pub(super) fn read_sl_name(r: &mut Reader) -> Result<Option<Recipient>, Malformed> {
+    let tag = r.word()?;
+    let who = RName::read(r)?.addressee();
+    let (id, report) = (r.word()?, Report::from_word(r.word()?));
+    match tag {
+        0 => {
+            super::read_rname(r)?;
+        }
+        1 => {
+            r.long()?;
+        }
+        2 => {
+            r.word()?;
+        }
+        3 => {}
+        _ => return Err(Malformed),
+    }
+    Ok(who.map(|name| Recipient { name, id, report }))
+}
+
+/// What an encoded envelope (MailTransport's [type, value] items,
+/// `EncodeVariantEnvelope`) says of the message.
+pub(super) struct Envelope {
+    pub originator: Option<Name>,
+    pub return_to: Option<Name>,
+    pub contents_type: u32,
+    /// Its table of contents: each body part's type and length.
+    pub contents: Vec<(u32, u32)>,
+    pub optional: Vec<(u32, Vec<u8>)>,
+}
+
+impl Default for Envelope {
+    fn default() -> Envelope {
+        Envelope { originator: None, return_to: None, contents_type: crate::mail::heading::STANDARD_MESSAGE, contents: Vec::new(), optional: Vec::new() }
+    }
+}
+
+impl Envelope {
+    /// Take an item of type `kind`.
+    pub fn take(&mut self, kind: u32, value: &[u16]) -> Result<(), Malformed> {
+        let v: Vec<u8> = value.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let mut vr = Reader::new(&v);
+        match kind {
+            4 => {}
+            2 => self.contents_type = vr.long()?,
+            3 => {
+                for _ in 0..vr.count(super::MAX_PARTS)? {
+                    self.contents.push((vr.long()?, vr.long()?));
+                }
+            }
+            5 => self.originator = super::read_rname(&mut vr)?,
+            super::routing::RETURN_TO => self.return_to = super::read_rname(&mut vr)?,
+            _ => self.optional.push((kind, v)),
+        }
+        Ok(())
+    }
+
+    /// Cut the content into body parts as the table of contents says.
+    pub fn parts(&self, content: &Body) -> Result<Vec<(u32, Body)>, Malformed> {
+        let mut at = 0;
+        let cut = |&(t, n): &(u32, u32)| {
+            let part = content.slice(at, u64::from(n)).ok_or(Malformed)?;
+            at += u64::from(n);
+            Ok((t, part))
+        };
+        self.contents.iter().map(cut).collect()
+    }
+}
+
+/// Read version 3's stream: `SLName`s up to one whose recipient's name is
+/// empty, then the encoded envelope, then the content, which the
+/// envelope's table of contents cuts into body parts.
 fn read_forwarded(data: &Body) -> Result<Forwarded, Malformed> {
     let head = data.slice(0, data.len().min(MAX_HEAD)).and_then(|h| h.read().ok()).ok_or(Malformed)?;
     let r = &mut Reader::new(&head);
     let mut names = Vec::new();
     loop {
-        let tag = r.word()?;
-        let who = RName::read(r)?.addressee();
-        let (id, report) = (r.word()?, Report::from_word(r.word()?));
-        match tag {
-            0 => {
-                super::read_rname(r)?;
-            }
-            1 => {
-                r.long()?;
-            }
-            2 => {
-                r.word()?;
-            }
-            _ => return Err(Malformed),
-        }
-        match who {
-            Some(n) if n.object.is_empty() && n.domain.is_empty() && n.organization.is_empty() => break,
-            Some(name) => names.push(Recipient { name, id, report }),
+        match read_sl_name(r)? {
+            Some(n) if n.name == Name::default() => break,
+            Some(n) => names.push(n),
             None => {}
         }
         if names.len() > crate::mail::MAX_MAILBOXES {
             return Err(Malformed);
         }
     }
-    let (mut originator, mut return_to, mut contents_type, mut toc, mut optional) = (None, None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
+    let mut envelope = Envelope::default();
     for _ in 0..r.count(super::MAX_ITEMS)? {
-        let (kind, v) = (r.long()?, r.words()?);
-        let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
-        let mut vr = Reader::new(&v);
-        match kind {
-            4 => {}
-            2 => contents_type = vr.long()?,
-            3 => {
-                for _ in 0..vr.count(super::MAX_PARTS)? {
-                    toc.push((vr.long()?, u64::from(vr.long()?)));
-                }
-            }
-            5 => originator = super::read_rname(&mut vr)?,
-            super::routing::RETURN_TO => return_to = super::read_rname(&mut vr)?,
-            _ => optional.push((kind, v)),
-        }
+        envelope.take(r.long()?, &r.words()?)?;
     }
     let start = (head.len() - r.rest().len()) as u64;
     let content = data.slice(start, data.len() - start).ok_or(Malformed)?;
     // What another Mail Service tells this one is no body parts.
-    if contents_type == registration::MAILBOX_UPDATE && toc.is_empty() {
-        toc.push((0, content.len()));
+    if envelope.contents_type == registration::MAILBOX_UPDATE && envelope.contents.is_empty() {
+        envelope.contents.push((0, content.len().try_into().map_err(|_| Malformed)?));
     }
-    let mut parts = Vec::new();
-    let mut at = 0;
-    for (t, n) in toc {
-        parts.push((t, content.slice(at, n).ok_or(Malformed)?));
-        at += n;
-    }
-    Ok(Forwarded { to: names, originator, return_to, contents_type, optional: super::sequence(&optional), parts })
+    let parts = envelope.parts(&content)?;
+    Ok(Forwarded { to: names, originator: envelope.originator, return_to: envelope.return_to, contents_type: envelope.contents_type, optional: super::sequence(&envelope.optional), parts })
 }
 
 /// Read version 2's stream (`MSInterserverBC`'s `SendData` and `CopyData`):
@@ -218,16 +262,26 @@ fn read_forwarded_old(data: &Body) -> Result<Forwarded, Malformed> {
         if names.len() >= crate::mail::MAX_MAILBOXES {
             return Err(Malformed);
         }
-        names.push(Recipient { name: Name::read(nr)?, id: names.len() as u16, report: Report::NonDelivery });
+        names.push(old_recipient(nr, names.len())?);
     }
     let r = &mut Reader::new(rest);
     let envelope = read_old_envelope(r)?;
     from_old(names, &envelope, r.rest())
 }
 
-/// A message from its old envelope and contents
-/// (`OldEnvelopeAndContentsToNew`).
-fn from_old(to: Vec<Recipient>, envelope: &[(u32, Vec<u8>)], content: &[u8]) -> Result<Forwarded, Malformed> {
+/// The recipient after `before` others, as the old form names one: by the
+/// name alone.
+pub(super) fn old_recipient(r: &mut Reader, before: usize) -> Result<Recipient, Malformed> {
+    Ok(Recipient { name: Name::read(r)?, id: before as u16, report: Report::NonDelivery })
+}
+
+/// How long an old envelope says the content after it is.
+pub(super) fn old_size(envelope: &[(u32, Vec<u8>)]) -> Result<u32, Malformed> {
+    envelope.iter().find(|(kind, _)| *kind == OLD_CONTENTS_SIZE).map_or(Err(Malformed), |(_, v)| Reader::new(v).long())
+}
+
+/// A message in the old form as a new one (`OldEnvelopeAndContentsToNew`).
+pub(super) fn from_old(to: Vec<Recipient>, envelope: &[(u32, Vec<u8>)], content: &[u8]) -> Result<Forwarded, Malformed> {
     let (mut originator, mut return_to, mut contents_type) = (Name::default(), None, old::OLD_STANDARD_MESSAGE);
     let mut optional = Vec::new();
     for (kind, v) in envelope {

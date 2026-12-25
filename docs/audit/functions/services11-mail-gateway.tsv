@@ -374,8 +374,8 @@ MGWDescriptionsImpl.2	DistSvcConfig	differs	An X.400 session address, 11 words; 
 MGWDescriptionsImpl.12	DistSvcConfig	glue	The two times of the settings
 MGWDescriptionsImpl.1	DistSvcConfig	differs	An X.25 number, 37 words; no X.25 in Drongo
 MGWXNSQueueMgtImpl.0	DistSvcConfig	glue	Start: counts at 0
-MGWXNSQueueMgtImpl.10	DistSvcConfig	differs	Reads the mark at a message's start, error 16 when it isn't the expected one; Drongo's own framing begins a call with `GREETING`
-MGWXNSQueueMgtImpl.11	DistSvcConfig	differs	Writes the mark at a message's start; `GREETING` once a call
+MGWXNSQueueMgtImpl.10	DistSvcConfig	match	Reads the mark at a message's start, error 16 when it isn't the expected one: `foreign::read` refuses the message
+MGWXNSQueueMgtImpl.11	DistSvcConfig	match	Writes the mark at a message's start: `foreign::head`
 MGWXNSQueueMgtImpl.12	DistSvcConfig	glue	Makes a chain link for a recipient
 MGWXNSQueueMgtImpl.9	DistSvcConfig	match	Describes the servers a mail went through, at most 1000: a list of that length is refused, `decode` refuses more than `MAX_RECIPIENTS`
 MGWXNSQueueMgtImpl.14	DistSvcConfig	match	Describes the recipients, at most 1000: `MAX_RECIPIENTS`
@@ -399,12 +399,12 @@ MGWXNSQueueReaderImpl.19	DistSvcConfig	glue	Of arriving: reads from the line, no
 MGWXNSQueueReaderImpl.20	DistSvcConfig	glue	Of arriving: gives each recipient to the envelope
 MGWXNSQueueReaderImpl.6	DistSvcConfig	match	The process that takes calls: message after message until the caller ends, then the line is given back and the statistics noted: `answer`
 MGWXNSQueueReaderImpl.21	DistSvcConfig	glue	Of the process: closes the call and frees its state
-MGWXNSQueueReaderImpl.5	DistSvcConfig	differs	A mail arrives over the line: the mark, recipients, contents, then to the queue; `answer` and `deliver` with Drongo's framing
+MGWXNSQueueReaderImpl.5	DistSvcConfig	match	Reads a mail off the line in the same form, the contents as long as the envelope says: `foreign::read`
 MGWXNSQueueReaderImpl.17	DistSvcConfig	fixed	A partner is gone: its queued mail goes to the pending queue, so that its senders hear of it; Drongo dropped it silently: `gateway_to_pending` (a_gateway_that_does_not_answer_keeps_the_mail_and_says_why)
 MGWXNSQueueReaderImpl.12	DistSvcConfig	glue	At the start: looks at the queue for each telephone partner
 MGWXNSQueueReaderImpl.24	DistSvcConfig	glue	Of the start: whether mail waits for this partner, and starts its calls
 MGWXNSQueueReaderImpl.16	DistSvcConfig	fixed	Calls a partner and sends all its messages; one refused, or left at the interval's end, goes to the pending queue; Drongo stopped at a refused one each time: `call`, `transfer`, `refused` (a_message_the_foreign_gateway_refuses_does_not_hold_up_the_others)
-MGWXNSQueueReaderImpl.4	DistSvcConfig	match	Sends one queued mail over the line and waits for the answer: 16 good, else the reason: `transfer`; Drongo sends over TCP in its own framing, `encode`
+MGWXNSQueueReaderImpl.4	DistSvcConfig	match	Sends one queued mail over the line, mark, recipients, envelope and contents, and waits for the answer: `gateway::send` and `foreign::head`
 MGWXNSQueueReaderImpl.22	DistSvcConfig	match	Of sending: reads the contents off the disk and writes them to the line: `transfer`
 MGWXNSQueueReaderImpl.15	DistSvcConfig	glue	The value of a mail's report option
 MGWXNSQueueReaderImpl.1	DistSvcConfig	glue	Frees the recipients of a mail
@@ -416,54 +416,54 @@ MGWXNSQueueReaderImpl.3	DistSvcConfig	glue	Counts a received message for the par
 MGWXNSQueueReaderImpl.23	DistSvcConfig	match	Of counting: finds the partner and adds message and bytes: `messages_received` and `bytes_received`
 MGWXNSQueueReaderImpl.2	DistSvcConfig	glue	Waits at most a minute for the start's end
 MGWStreamImpl.0	DistSvcConfig	glue	Start: buffers, limits and the state closed
-MGWStreamImpl.32	DistSvcConfig	glue	Notes why the line ended and wakes who waits
-MGWStreamImpl.5	DistSvcConfig	match	The line was lost: all who wait are woken and hear it; `read_exact` returns an error then
+MGWStreamImpl.32	DistSvcConfig	match	Places a call: dials, sets up HDLC, says its number and what it can do, takes the answer 1, 2 or 4 and sends an empty frame: `Call::place`
+MGWStreamImpl.5	DistSvcConfig	match	The line was lost: all who wait are woken and hear it; `Link` returns an error then
 MGWStreamImpl.2	DistSvcConfig	glue	Closes the line: ends its process and gives the port back
 MGWStreamImpl.44	DistSvcConfig	glue	Of closing: takes the line down when it was up
-MGWStreamImpl.10	DistSvcConfig	match	Ends a call: tells the other side, gives back buffers, waits for the next: `answer` returns at the length 0
+MGWStreamImpl.10	DistSvcConfig	match	Ends a call: tells the other side, gives back buffers, waits for the next: `Call::hang_up`
 MGWStreamImpl.36	DistSvcConfig	match	Waits for a call and makes the stream for it, within 50 s: `listen` gives each caller to `answer`
 MGWStreamImpl.15	DistSvcConfig	match	The two processes that wait for a call, one for the telephone line, one for the network: the thread of `listen`
 MGWStreamImpl.14	DistSvcConfig	glue	A process that waits for a call over the network instead of a telephone
 MGWStreamImpl.43	DistSvcConfig	glue	Of the network: takes a caller if none is on the telephone line
-MGWStreamImpl.22	DistSvcConfig	match	Waits on the telephone line for a caller: sets the modem, answers the ring, looks at the first frame: `listen` and the greeting in `answer`
+MGWStreamImpl.22	DistSvcConfig	match	Waits on the telephone line for a caller: sets the modem, answers the ring, looks at the first frame: `listen`, `Call::answer`
 MGWStreamImpl.45	DistSvcConfig	glue	Of the ring: takes the port if no network caller has it
 MGWStreamImpl.46	DistSvcConfig	glue	Of the ring: whether the modem has found a carrier
-MGWStreamImpl.31	DistSvcConfig	match	Whether a first frame is the gateway's hello of four bytes: `GREETING`
+MGWStreamImpl.31	DistSvcConfig	match	Whether a first frame is the gateway's hello of four bytes: `HELLO`
 MGWStreamImpl.13	DistSvcConfig	match	Listens again after a call when the gateway is still open: `listen`
 MGWStreamImpl.8	DistSvcConfig	glue	Ends the processes that wait for a call
 MGWStreamImpl.12	DistSvcConfig	glue	Waits for the listening processes and joins them
-MGWStreamImpl.38	DistSvcConfig	glue	Sends with or without the end mark, by the kind of line
+MGWStreamImpl.38	DistSvcConfig	match	Answers a message, taken or refused, and passes over the rest of a refused one: `Call::tell`
 MGWStreamImpl.42	DistSvcConfig	glue	Of sending: frees what was read before
-MGWStreamImpl.34	DistSvcConfig	glue	Reads a block without waiting for its end
-MGWStreamImpl.9	DistSvcConfig	match	Reads one byte, the next buffer's when this one is empty: `decode`
-MGWStreamImpl.6	DistSvcConfig	match	Writes one byte: a byte of `encode`
-MGWStreamImpl.28	DistSvcConfig	match	Reads a word, high byte first: `from_be_bytes` in `decode`
-MGWStreamImpl.16	DistSvcConfig	match	Writes a word, high byte first: `to_be_bytes` in `encode`
-MGWStreamImpl.11	DistSvcConfig	match	Reads a block, past the end of a buffer, and knows where a message ends: the length before each in `answer`
-MGWStreamImpl.26	DistSvcConfig	match	Writes a block over buffers: `write_all` in `transfer`
+MGWStreamImpl.34	DistSvcConfig	match	Waits for the answer to a message and sends an empty frame: `Sending::finish`
+MGWStreamImpl.9	DistSvcConfig	match	Reads one byte, the next buffer's when this one is empty: `foreign::Pieces`
+MGWStreamImpl.6	DistSvcConfig	match	Writes one byte: `Sending::write`
+MGWStreamImpl.28	DistSvcConfig	match	Reads a word, high byte first: `Reader::word`
+MGWStreamImpl.16	DistSvcConfig	match	Writes a word, high byte first: `Writer::word`
+MGWStreamImpl.11	DistSvcConfig	match	Reads a block, past the end of a buffer: `foreign::Pieces::content`
+MGWStreamImpl.26	DistSvcConfig	match	Writes a block over buffers of 566 bytes: `Sending::write`
 MGWStreamImpl.29	DistSvcConfig	glue	Stream call: set options, passed on or refused
 MGWStreamImpl.27	DistSvcConfig	glue	Stream call: set kind, passed on or refused
 MGWStreamImpl.25	DistSvcConfig	glue	Stream call: get kind, passed on or refused
-MGWStreamImpl.23	DistSvcConfig	match	Stream call: close, ending the call: dropping the connection in `answer`
+MGWStreamImpl.23	DistSvcConfig	match	Stream call: close, ending the call: `Call::close`
 MGWStreamImpl.20	DistSvcConfig	glue	Stream call: get access, passed on or refused
 MGWStreamImpl.30	DistSvcConfig	glue	Stream call: set time limit, passed on or refused
-MGWStreamImpl.21	DistSvcConfig	match	Ends a message with a mark, sending what is left: the length ahead of each message in `transfer`
+MGWStreamImpl.21	DistSvcConfig	match	Ends a message, sending what is left with the word that says whether another follows: `Sending::finish`
 MGWStreamImpl.24	DistSvcConfig	glue	Stream call: get time limit, passed on or refused
 MGWStreamImpl.17	DistSvcConfig	glue	Stream call: get position, passed on or refused
 MGWStreamImpl.18	DistSvcConfig	glue	Stream call: set position, passed on or refused
 MGWStreamImpl.7	DistSvcConfig	glue	Gives the next buffer to who reads
-MGWStreamImpl.1	DistSvcConfig	match	Takes the next filled buffer off the line, waiting until one comes or the line ends: `read_exact` with its time limit
-MGWStreamImpl.4	DistSvcConfig	glue	A buffer has come: a mark in it ends a message, else it joins the queue
-MGWStreamImpl.3	DistSvcConfig	match	Sends the buffer with what is in it: `write_all`
+MGWStreamImpl.1	DistSvcConfig	match	Takes the next filled buffer off the line, waiting until one comes or the line ends: `Link::receive`
+MGWStreamImpl.4	DistSvcConfig	match	A buffer has come: a refusal while sending, or the rest of what was refused, which is passed over: `first_received`, `Call::tell`
+MGWStreamImpl.3	DistSvcConfig	match	Sends the buffer with what is in it: `Sending::flush`
 MGWStreamImpl.19	DistSvcConfig	glue	Adds up the line's 24 counts
 MGWStreamImpl.33	DistSvcConfig	glue	Gives the state, the other side's number and the time
 MGWStreamImpl.40	DistSvcConfig	glue	Gives the 52 counts of the line
 MGWStreamImpl.37	DistSvcConfig	match	Stops waiting for calls: `stop_listening`
-MGWStreamImpl.41	DistSvcConfig	match	Places a call: number and dialer, dials, waits for the line, hello, 21 kinds of failure: `transfer`, with a TCP connection
+MGWStreamImpl.41	DistSvcConfig	glue	Sets the port, the dialer and the number, and opens the stream's buffers and its network listener
 MGWStreamImpl.39	DistSvcConfig	match	Gives up the line and its network listener for good: `stop_listening`
 MGWStreamImpl.35	DistSvcConfig	glue	Sets the procedure to be told of statistics
 MGWXNSBCImpl.0	DistSvcConfig	glue	Start: the longest wait and the zone
-MGWXNSBCImpl.10	DistSvcConfig	fixed	Reads a mail in the old form, which an older gateway and any reached over the internetwork sends; Drongo took none: `gateway::Incoming` (mail_for_a_gateway_reached_over_the_internetwork_goes_there_in_one_connection)
+MGWXNSBCImpl.10	DistSvcConfig	fixed	Reads a mail in the old form, which an older gateway and any reached over the internetwork sends; Drongo took none: `gateway::Incoming` (mail_for_a_gateway_reached_over_the_internetwork_goes_there_in_one_connection), and on a line `foreign::read` with `Form::Old`
 MGWXNSBCImpl.14	DistSvcConfig	glue	Of reading: frees what was read and gives up
 MGWXNSBCImpl.11	DistSvcConfig	glue	Of reading: takes at most the length said from the line
 MGWXNSBCImpl.19	DistSvcConfig	glue	Of reading: one byte, or the end of the line
@@ -471,7 +471,7 @@ MGWXNSBCImpl.15	DistSvcConfig	glue	Of reading: two bytes as one word
 MGWXNSBCImpl.16	DistSvcConfig	glue	Of reading: how many of the three recipient lists are there
 MGWXNSBCImpl.17	DistSvcConfig	glue	Of reading: gives each recipient on
 MGWXNSBCImpl.18	DistSvcConfig	glue	Of reading: makes the envelope from the sender
-MGWXNSBCImpl.9	DistSvcConfig	fixed	Writes a mail in the old form to an older gateway and any reached over the internetwork; Drongo had only its own framing over TCP: `gateway::transfer` (mail_for_a_gateway_reached_over_the_internetwork_goes_there_in_one_connection)
+MGWXNSBCImpl.9	DistSvcConfig	fixed	Writes a mail in the old form to an older gateway and any reached over the internetwork; Drongo had only its own framing over TCP: `gateway::transfer` (mail_for_a_gateway_reached_over_the_internetwork_goes_there_in_one_connection), and on a line `foreign::old`
 MGWXNSBCImpl.12	DistSvcConfig	glue	Of writing: frees what was made
 MGWXNSBCImpl.7	DistSvcConfig	glue	Copies a stream to the disk
 MGWXNSBCImpl.3	DistSvcConfig	glue	Turns a mail's kind of contents into the sender it has

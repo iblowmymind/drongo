@@ -1195,7 +1195,7 @@ MSInterserverImpl.LogBad	sds14,sds12~	match	"Illegal mail input request from hos
 MSInterserverImpl.LogReceived	sds14,sds12~	glue	calls the next one with no count of recipients
 MSInterserverImpl.LogReceivedInternal	sds14	match	"Received", the message ID, the server, the bytes and the priority in words: `log::received` (test the_log_says_what_other_mail_services_forward)
 MSInterserverImpl.Call	sds14	differs	QueryUp and SendCacheFlush go by Packet Exchange first and over a connection when that fails; Drongo always opens the connection, `ask`; no other procedure differs
-MSInterserverImpl.DoesRemoteWantOldVersion	sds14,sds12~	match	version 2 is used when the range offered holds 2 and not 3: `wants_old_version`
+MSInterserverImpl.DoesRemoteWantOldVersion	sds14,sds12~	fixed	Version 2 is used when the range offered holds 2: Drongo asked for one that starts at 2, so mail to a Services 11.0 server (1 and 2) was never forwarded: `wants_old_version`
 MSInterserverImpl.NewVerifier	sds14,sds12~	match	fresh credentials and verifier for each call that carries them, ForwardMessage and RemoteCreateMailbox: `own_credentials` through `peer`
 MSInterserverImpl.Dispatcher	sds14,sds12~	match	version 3's four procedures and version 2's three, each with its own arguments and results: `call_interserver` (test interserver_query_up_answers_for_this_mail_service_only)
 MSInterserverImpl.ExpeditedDispatcher	sds14,sds12~	match	the same procedures from a Packet Exchange packet on the mail socket: `expedited` and `call_interserver` (test a_mail_service_answers_interserver_query_up_on_the_mail_socket)

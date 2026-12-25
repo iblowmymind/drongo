@@ -41,6 +41,27 @@ fn temp(tag: &str) -> std::path::PathBuf {
     d
 }
 
+/// A message from another Mail Gateway with some of its bytes changed, in
+/// packets of any size.
+fn gateway_message(random: &mut Random, db: &crate::chs::Database) {
+    use crate::mail::{gateway::call::{Form, Piece}, Message};
+    let m = Message { clock_offset: 0, id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![0, 0], parts: vec![(0, 3)] };
+    let me = crate::chs::Name::new("Mail", "Drongo", "Xerox");
+    let to = ["Jim:Far:Xerox".into()];
+    let (form, mut bytes) = if random.next().is_multiple_of(2) {
+        (Form::New, [&crate::xns::mail::foreign::head(&me, &m, &to)[..], b"abc"].concat())
+    } else {
+        (Form::Old, crate::xns::mail::foreign::old(db, &me, &m, &to, vec![b"abc".to_vec()]))
+    };
+    for _ in 0..random.next() % 4 {
+        let at = random.next() as usize % bytes.len();
+        bytes[at] = random.next() as u8;
+    }
+    let mut pieces = bytes.chunks(1 + random.next() as usize % 566);
+    let mut next = || Ok(pieces.next().map(|b| Piece { bytes: b.to_vec(), last: false }));
+    let _ = crate::xns::mail::foreign::read(form, &mut next, || crate::xns::spool::Spool::create(&std::env::temp_dir()));
+}
+
 /// A finished bulk transfer, for calls that receive one.
 fn finish(o: Outcome, random: &mut Random) {
     if matches!(o, Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_)) {
@@ -51,6 +72,7 @@ fn finish(o: Outcome, random: &mut Random) {
 
 #[test]
 fn text_parsers_refuse_what_they_cannot_read() {
+    let db = crate::chs::Database::memory(crate::chs::Name::default());
     let mut random = Random(0x243f_6a88_85a3_08d3);
     let alphabet: Vec<char> = "abzAZ09 =.,:;[]<>!*#-_+/\\'\"()\n\r\t\0@^|~éß€ 12345yYmMdDhHsS%".chars().collect();
     for _ in 0..8000 {
@@ -101,9 +123,9 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::gws::parse_poll(&s);
         let _ = crate::gws::identifies(s.as_bytes());
         let _ = crate::cms::Profile::parse(&s);
-        let _ = crate::mail::gateway::decode(&s.as_bytes().to_vec().into());
         let _ = crate::xns::mail::gateway::read_head(s.as_bytes());
         let _ = crate::xns::mail::gateway::read_head(&random.bytes(300));
+        gateway_message(&mut random, &db);
         let _ = crate::cms::shown(s.as_bytes(), crate::cms::Format::Ascii);
         let _ = crate::exec::ps::parse_address(&s);
         let _ = crate::greeter::choice(&s);
@@ -159,7 +181,7 @@ fn pcs_messages_of_any_content_are_answered_or_end_the_connection() {
                 bytes.extend(paths[random.next() as usize % paths.len()]);
                 bytes.push(0);
             }
-            if random.next() % 2 == 0 {
+            if random.next().is_multiple_of(2) {
                 let length = [0, 21, 5][random.next() as usize % 3];
                 let key = random.bytes(length);
                 bytes.extend([5, key.len() as u8, 0]);

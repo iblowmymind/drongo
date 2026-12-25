@@ -62,12 +62,12 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**19602 of 19602 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 19213 are glue and 2576 out of scope.**
+**19605 of 19605 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 19210 are glue and 2576 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
 | [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 0 | 0 | 390 | 29 | 447 | 525 | 0 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 0 | 0 | 1003 | 209 | 773 | 822 | 0 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 0 | 0 | 1002 | 210 | 773 | 822 | 0 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 0 | 0 | 10 | 0 | 7 | 24 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 0 | 0 | 216 | 56 | 77 | 365 | 1 |
@@ -85,7 +85,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services11-file-service](services11-file-service.tsv) | 414 | 0 | 0 | 162 | 1 | 174 | 77 | 0 |
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 0 | 0 | 25 | 1 | 7 | 88 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 0 | 0 | 181 | 37 | 10 | 172 | 0 |
-| [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 0 | 0 | 76 | 23 | 459 | 559 | 0 |
+| [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 0 | 0 | 82 | 23 | 456 | 556 | 0 |
 | [services11-mail](services11-mail.tsv) | 1454 | 0 | 0 | 639 | 99 | 240 | 476 | 0 |
 | [services11-pilot](services11-pilot.tsv) | 2443 | 0 | 0 | 177 | 10 | 51 | 2205 | 0 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 0 | 0 | 47 | 18 | 3 | 69 | 0 |
@@ -118,4 +118,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 41391 | 0 | 0 | 11735 | 1100 | 6767 | 19213 | 2576 |
+| Total | 41391 | 0 | 0 | 11740 | 1101 | 6764 | 19210 | 2576 |

@@ -88,7 +88,7 @@ fn a_name_nobody_knows_is_no_gateway() {
 fn a_damaged_head_is_refused_without_a_panic() {
     let m = Message { clock_offset: 0, id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: Vec::new(), parts: vec![(5, 4)] };
     let me = Name::new("A", "Drongo", "Xerox");
-    let b = head(&me, &m, &[JIM.into()], 1234).unwrap();
+    let b = head(&me, &m, &[Name::new("Jim", "Far", "Xerox")], 1234);
     let h = read_head(&b).unwrap();
     assert_eq!((h.to, h.size, h.start), (vec![Name::new("Jim", "Far", "Xerox")], 1234, b.len()));
     for n in 0..b.len() {

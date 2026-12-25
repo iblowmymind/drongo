@@ -877,6 +877,7 @@ impl Service {
 }
 
 pub mod backup;
+pub mod foreign;
 pub mod forward;
 pub mod gateway;
 pub mod interserver;
