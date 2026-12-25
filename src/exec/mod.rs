@@ -27,6 +27,7 @@
 //! The words, prompts and messages are those of Services 10 and 11 (the
 //! manuals and the messages in the Services 11.2 software).
 
+pub mod addresses;
 pub mod bs;
 pub mod chs;
 pub mod cms;
@@ -438,6 +439,7 @@ impl<'a> Session<'a> {
             .chain(sms::COMMANDS)
             .chain(sds::COMMANDS)
             .chain(its::COMMANDS)
+            .chain(addresses::COMMANDS)
             .chain(rbs::COMMANDS)
             .chain(gws::COMMANDS)
             .chain(cms::COMMANDS)

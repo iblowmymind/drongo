@@ -1,18 +1,13 @@
-//! The web client's methods: whether and where it is served, how it looks
-//! to everyone, and the screen fonts its documents are drawn with.
+//! The web client's methods: how it looks to everyone, and the screen fonts
+//! its documents are drawn with.
 
 use super::more::payload;
 use super::{bad, base64, refused, Call, Fault};
-use crate::client::http::Door;
 use crate::client::store::{Appearance, Picture, Refused, MAX_FONTS};
-use crate::prefix::profile::{self, Kind, SERVER};
 use serde_json::{json, Value};
 use xerox_documents::store::{Content, Pictures, StoreError};
 
 type Answer = Result<Value, Fault>;
-
-/// The profile entry with its address.
-const ADDRESS: &str = "Web Client Address";
 
 fn said(r: Refused) -> Fault {
     match r {
@@ -30,38 +25,10 @@ pub fn status(c: &Call) -> Answer {
     let web = &c.server.web;
     let mut v = web.appearance().json();
     if let Some(o) = v.as_object_mut() {
-        o.insert("on".into(), json!(web.on()));
-        o.insert("address".into(), json!(c.server.profile(SERVER, ADDRESS)));
-        o.insert("listening".into(), json!(c.server.web_door.at().map(|a| a.to_string())));
         o.insert("logo".into(), json!(web.picture_stamp(Picture::Logo)));
         o.insert("background".into(), json!(web.picture_stamp(Picture::Background)));
     }
     Ok(v)
-}
-
-pub fn serve(c: &Call) -> Answer {
-    if let Some(address) = c.params.get("address") {
-        let address = profile::check(Kind::Address, address.as_str().unwrap_or_default()).map_err(bad)?;
-        let entry = profile::entries(SERVER).find(|e| e.entry == ADDRESS).ok_or_else(|| refused("There is no address."))?;
-        let was = c.server.profile(SERVER, ADDRESS);
-        if address != was {
-            c.server.set_profile(entry, &address).map_err(refused)?;
-            if let (true, Err(e)) = (c.server.web.on(), Door::open(c.server)) {
-                // Where it was it is reached again.
-                c.server.set_profile(entry, &was).map_err(refused)?;
-                let _ = Door::open(c.server);
-                return Err(refused(format!("The web client can't be reached at {address} ({e}).")));
-            }
-        }
-    }
-    if let Some(on) = c.flag("on")? {
-        c.server.web.set_on(on).map_err(said)?;
-        if let Err(e) = Door::open(c.server) {
-            c.server.web.set_on(false).map_err(said)?;
-            return Err(refused(format!("The web client can't be reached at its address ({e}).")));
-        }
-    }
-    status(c)
 }
 
 pub fn appearance_set(c: &Call) -> Answer {

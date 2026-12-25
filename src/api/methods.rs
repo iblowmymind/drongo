@@ -13,6 +13,7 @@ use crate::web::sessions::Session;
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
+mod addresses;
 mod adobe;
 mod backups;
 mod cms;
@@ -154,6 +155,8 @@ pub static METHODS: &[Method] = &[
     m("services.deactivate", Scope::Admin, "Take a service off the active list {service}.", services_deactivate),
     m("services.enable", Scope::Admin, "Turn a service on {service}: activate, run and start it.", services_enable),
     m("services.disable", Scope::Admin, "Turn a service off {service}: stop it, close its context and deactivate it.", services_disable),
+    m("services.addresses", Scope::Read, "Where a service people reach over HTTP answers {service} -> [{entry, addresses: [{address, at (where it is reached), error (why it is not); neither while it is stopped}]}].", addresses::list),
+    m("services.addresses.set", Scope::Admin, "Move a service people reach over HTTP {service, entry? (Addresses), addresses: [host:port]}: at once, if every address can be had, else nothing changes.", addresses::set),
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
     m("databases.status", Scope::Read, "What is wrong with the server's own databases, for an alarm: {damaged: [{title, path, copy: when the last good copy was made, waits: whether it is put back when the server next starts}], unsaved: null, or why no backup can be made and when the last was {why, last}, mended: [{title, path, copy}], those found damaged when the server started and put back}.", databases::status),
     m("databases.restore", Scope::Admin, "Put the last good copy of a database back when the server next starts {database (its path)}.", databases::restore),
@@ -235,8 +238,7 @@ pub static METHODS: &[Method] = &[
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
     m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
     m("mail.messages", Scope::Read, "A mailbox's message envelopes {mailbox}.", more::mail_messages),
-    m("webClient.status", Scope::Read, "The web client {on, address, listening (where it is reached, or null), name (shown in place of the server's), theme (default, gray, teal, green, plum, brick, or {light, dark}: {bar, background, accent, icons}), logo, background (stamps that change with the pictures, or null)}.", web_client::status),
-    m("webClient.serve", Scope::Admin, "Turn the web client on or off, or move it to another address {on?, address?}.", web_client::serve),
+    m("webClient.status", Scope::Read, "How the web client looks {name (shown in place of the server's), theme (default, gray, teal, green, plum, brick, or {light, dark}: {bar, background, accent, icons}), logo, background (stamps that change with the pictures, or null)}.", web_client::status),
     m("webClient.appearance.set", Scope::Admin, "Set the name and the colors everyone sees in the web client {name?, theme?}; one left out goes back to the server's own.", web_client::appearance_set),
     m("webClient.picture", Scope::Read, "The web client's logo or the picture behind its home page {which: logo | background} -> {data (base64) or null}.", web_client::picture),
     m("webClient.picture.set", Scope::Admin, "Set the web client's logo or background, a PNG or JPEG picture {which: logo | background, data (base64), or null for none}.", web_client::picture_set),
@@ -552,6 +554,7 @@ fn kind(k: Kind) -> Value {
         Kind::Network => json!({"type": "network"}),
         Kind::Choice(list) => json!({"type": "choice", "choices": list}),
         Kind::Address => json!({"type": "address"}),
+        Kind::Addresses => json!({"type": "addresses"}),
         Kind::Processor => json!({"type": "processor"}),
         Kind::Offset => json!({"type": "offset"}),
         Kind::Zone => json!({"type": "zone"}),

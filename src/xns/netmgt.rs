@@ -88,7 +88,8 @@ fn registered(s: Service) -> (u16, u32) {
         | Service::RemoteBatch
         | Service::Gateway
         | Service::CommunicationsMonitoring
-        | Service::Pup => (UNREGISTERED, 0),
+        | Service::Pup
+        | Service::Web => (UNREGISTERED, 0),
     }
 }
 

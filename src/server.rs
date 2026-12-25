@@ -21,8 +21,10 @@ use crate::xns::gap::{Caller, Gate, Refusal, Terminal};
 use crate::services::{Account, Services};
 use crate::store::{now_unix, Share};
 use crate::time::ClockOffset;
+use crate::web::door::Door;
 use std::collections::BTreeMap;
 use std::io;
+use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::thread::JoinHandle;
@@ -190,7 +192,8 @@ pub struct Server {
     /// The web client's appearance and its people's preferences (`web/`).
     pub web: crate::client::store::Store,
     /// Where the web client is reached.
-    pub web_door: crate::client::http::Door,
+    /// Where the Web Service is reached.
+    web_door: Door,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -237,6 +240,15 @@ pub enum StopServer {
     NotHere,
     Allowed,
     Requested,
+}
+
+/// An address of a service people reach over HTTP.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Address {
+    pub address: String,
+    /// Where it is reached, or why it is not; None while the service is
+    /// stopped.
+    pub at: Option<Result<SocketAddr, String>>,
 }
 
 /// A failure to run, start or stop a service.
@@ -556,7 +568,29 @@ impl Server {
         if profile::is_system_wide(e.section, e.entry) {
             return self.chs.admit_xerox(value == profile::NO_YES[1]).map_err(|e| crate::exec::chs::problem(&e));
         }
+        // Where a started service can't go, its entry doesn't say it is.
+        if let Some(door) = self.door(e.section, e.entry) {
+            door.move_to(&profile::addresses(value))?;
+        }
         self.prefix.set(e.section, e.entry, value).map_err(|e| e.to_string())
+    }
+
+    /// What answers at the addresses of a profile entry.
+    fn door(&self, section: &str, entry: &str) -> Option<&Door> {
+        (section.eq_ignore_ascii_case(profile::WEB) && entry.eq_ignore_ascii_case(profile::ADDRESSES)).then_some(&self.web_door)
+    }
+
+    /// The addresses of a service people reach over HTTP, by profile entry.
+    pub fn addresses(&self, s: Service) -> Vec<(&'static str, Vec<Address>)> {
+        let entries = profile::entries(s.name()).filter(|e| e.kind == profile::Kind::Addresses);
+        entries
+            .map(|e| {
+                let reached = self.door(e.section, e.entry).map(Door::reached).unwrap_or_default();
+                let at = |a: &String| reached.iter().find(|r| r.address == *a).map(|r| r.at.clone());
+                let all = profile::addresses(&self.profile(e.section, e.entry));
+                (e.entry, all.into_iter().map(|a| Address { at: at(&a), address: a }).collect())
+            })
+            .collect()
     }
 
     pub fn name(&self) -> String {
@@ -929,7 +963,17 @@ impl Server {
                     self.gws.start(&me);
                 }
             }
-            _ => {}
+            Service::Web => {
+                let Some(me) = self.me.upgrade() else { return };
+                let addresses = profile::addresses(&self.profile(profile::WEB, profile::ADDRESSES));
+                for r in self.web_door.open("client", &addresses, crate::client::http::app(&me)) {
+                    match r.at {
+                        Ok(at) => self.log(s.name(), &format!("Reached at http://{at}.")),
+                        Err(why) => self.log_failure(s.name(), &format!("Not reached at {}: {why}", r.address)),
+                    }
+                }
+            }
+            Service::Clearinghouse | Service::File | Service::Time | Service::Pup => {}
         }
     }
 
@@ -958,6 +1002,9 @@ impl Server {
         }
         if s == Service::ExternalCommunication {
             self.ecs.stop_listening();
+        }
+        if s == Service::Web {
+            self.web_door.close();
         }
         if s == Service::RemoteBatch {
             // The worker takes the server's lock: it is not waited for.

@@ -396,6 +396,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Save Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Scavenge | yes | yes |  | checked against NSFileSupportAImpl entries 24, 9 and 25: "Select Volume" only when there are several, "Normal scavenge?" with Y offered, what will be done, "Confirm", each stage with "done", "<n> files found.", the time it took, and "See scavenger log for problems found." only when there are some; test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Drongo checks its own volumes; logs in fs/scavenger/ |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
+| Set Addresses |  |  |  | done (Drongo's own: Web Service) |
 | Set Authentication Level |  | yes |  | checked (Services 11.2 LibServControl 33) |
 | Set Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 16; SDS 14 MSBackupImpl.SetParameters; Mail and File Service) |
 | Set Backup Path |  | yes |  | checked (Services 11.2 LibServControl 39) |
@@ -421,6 +422,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Tracing | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; ITS context) |
 | Set Writers |  | yes |  | checked (Services 11.2 LibServControl 37) |
 | Show Accelerator Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 29) |
+| Show Addresses |  |  |  | done (Drongo's own: Web Service) |
 | Show Active Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Show Activity | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 24; SDS 14 FSShowActivity) |
 | Show Backstop Log |  | yes |  | checked (Services 11.2 ServerCmdsImpl 24) |
@@ -1055,6 +1057,14 @@ Every Services 11.2 server runs `NetMgtServiceConfig` (ServicesBaseConfig, insid
 - The updater: an AR a client announced is read five minutes later unless the client says it is stored; the operator's ARs are read at once. When none is ready and it is between the start and stop times, the round goes on over every AR again and again (AdobeQueueImpl 15 and 18). The server's timer reads up to 50 ARs a time.
 - AR files: `Field: value`, two CRs after a value, `'` before a quote mark, a colon or a CR within one (AdobeSetUpdateImpl 3 and 19). A file not written so is read as far as it goes, where the service gives up.
 - Drongo keeps a system, its accelerators and its update list in `adobe/config.db`, not in the files of AdobeFolder; a backup has files of those names in Drongo's own form, the next submit number among them. Unchecked against a real XDE Adobe tool.
+
+### Web Service
+
+Drongo's own; no Xerox service is like it, so there is nothing to compare it with.
+
+- Run, started, stopped and put on the active list as the other services are; off until an administrator enables it. It registers nothing in the Clearinghouse, and Network Management lists it with no kind of its own.
+- It answers at each of the profile's `Addresses` (section `Web Service`, default `localhost:3338`). Set Addresses, the profile and `services.addresses.set` move it while it runs: all the addresses can be had, or nothing changes. At its start one that can't be had is logged, and the others work.
+- Stopping it logs everyone off. Moving it does not.
 
 ### Server, Executive and clients
 

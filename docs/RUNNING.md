@@ -37,6 +37,17 @@ ssh -L 3337:localhost:3337 user@server
 and open `http://localhost:3337`. For regular use, put a web server with HTTPS in
 front, passing requests on to `localhost:3337` with the `Host` header unchanged.
 
+## Files, mail and printing in a browser
+
+The Web Service is for people on the network without a Xerox workstation. Enable
+it on the Drongo Manager's Web Service page, and they log on at
+`http://localhost:3338` with their Clearinghouse name and password.
+
+It is reached only from the server's own computer until it is given another
+address, on its page or with Set Addresses. `0.0.0.0:3338` is every address of
+the computer. It speaks plain HTTP too, so on a network others can listen to,
+keep it on `localhost` behind a web server with HTTPS.
+
 ## Ports of a second Drongo on one computer
 
 | | First | Second | Third |
@@ -45,7 +56,7 @@ front, passing requests on to `localhost:3337` with the `Host` header unchanged.
 | Management, for the Manager | 3335 | 3345 | 3355 |
 | Interactive Terminal Service | 3336 | 3346 | 3356 |
 | Web Manager | 3337 | 3347 | 3357 |
-| Web client | 3338 | 3348 | 3358 |
+| Web Service | 3338 | 3348 | 3358 |
 
 A new Drongo looks for these when it starts on a prefix that is not set up yet.
 If any of the usual five is taken, all five move up by ten, until none is

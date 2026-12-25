@@ -30,10 +30,13 @@ pub enum Service {
     /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
     /// and time lookup, EFTP boot.
     Pup,
+    /// The web client: files, mail and printing in a browser, for people
+    /// without a Xerox workstation.
+    Web,
 }
 
 impl Service {
-    pub const ALL: [Service; 16] = [
+    pub const ALL: [Service; 17] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -50,6 +53,7 @@ impl Service {
         Service::Librarian,
         Service::Adobe,
         Service::Pup,
+        Service::Web,
     ];
 
     pub const fn name(self) -> &'static str {
@@ -70,6 +74,7 @@ impl Service {
             Service::Librarian => "Librarian Service",
             Service::Adobe => "Adobe Service",
             Service::Pup => "Pup Service",
+            Service::Web => "Web Service",
         }
     }
 
@@ -92,6 +97,7 @@ impl Service {
             Service::Librarian => "LS",
             Service::Adobe => "Adobe",
             Service::Pup => "PUP",
+            Service::Web => "WS",
         }
     }
 

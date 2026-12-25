@@ -76,8 +76,8 @@ const ON_ONE_MACHINE: u16 = 10;
 /// someone changed one, move by the same tens of ports to where nothing
 /// listens, and the profile says so.
 fn first_free(prefix: &Prefix) -> io::Result<(TcpListener, Option<TcpListener>)> {
-    let usual = LISTENS.map(|e| profile::find(SERVER, e).map_or("", |e| e.default));
-    let now = LISTENS.map(|e| prefix.get_or(SERVER, e, ""));
+    let usual = LISTENS.map(|(s, e)| profile::find(s, e).map_or("", |e| e.default));
+    let now = LISTENS.map(|(s, e)| prefix.get_or(s, e, ""));
     let [_, management, _, web, _] = &now;
     if now != usual {
         return Ok((TcpListener::bind(management)?, TcpListener::bind(web).ok()));
@@ -89,12 +89,12 @@ fn first_free(prefix: &Prefix) -> io::Result<(TcpListener, Option<TcpListener>)>
         match at.iter().map(listen).collect::<io::Result<Vec<_>>>() {
             Ok(all) => {
                 if by > 0 {
-                    for (entry, a) in LISTENS.iter().zip(&at) {
-                        prefix.set(SERVER, entry, a).map_err(io::Error::other)?;
+                    for ((section, entry), a) in LISTENS.iter().zip(&at) {
+                        prefix.set(section, entry, a).map_err(io::Error::other)?;
                     }
                 }
                 let mut found = LISTENS.iter().zip(all);
-                let mut take = |name: &str| found.find(|(entry, _)| **entry == name).map(|(_, l)| l);
+                let mut take = |name: &str| found.find(|((_, entry), _)| *entry == name).map(|(_, l)| l);
                 return Ok((take("Management Address").ok_or(io::ErrorKind::NotFound)?, take("Web Manager Address")));
             }
             Err(e) => taken = Some(e),
@@ -438,6 +438,6 @@ mod tests {
         let port = |s: &Setup| s.addr.port();
         assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
         assert!(port(&b) > port(&a), "{} then {}", a.addr, b.addr);
-        assert_eq!(LISTENS.map(|e| p.get(SERVER, e).unwrap()), [4, 5, 6, 7, 8].map(|n| format!("localhost:{}", port(&b) - 5 + n)));
+        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [4, 5, 6, 7, 8].map(|n| format!("localhost:{}", port(&b) - 5 + n)));
     }
 }

@@ -187,15 +187,6 @@ impl Store {
         Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, dir: dir.into(), fonts: xerox_documents::store::Store::open(&dir.join("fonts"))?, missing: Mutex::default(), coming: Mutex::default() })
     }
 
-    /// Whether the client is served.
-    pub fn on(&self) -> bool {
-        self.db.setting("off").is_none()
-    }
-
-    pub fn set_on(&self, on: bool) -> Result<(), Refused> {
-        self.db.set_setting("off", (!on).then_some("off")).map_err(|_| Refused::Failed)
-    }
-
     /// Remember what a document lacked, for the Manager's page.
     pub fn note_missing(&self, fonts: Vec<Missing>) {
         let mut all = self.missing.lock().unwrap_or_else(PoisonError::into_inner);

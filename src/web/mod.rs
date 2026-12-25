@@ -3,6 +3,7 @@
 //!
 //! - `http`: requests and answers.
 //! - `sessions`: who is logged on, by cookie, and slowing down guesses.
+//! - `door`: the addresses of a service that is started and stopped.
 //! - `call`: requests to another server.
 //! - `page`: the files of the web Manager and the web client, built into the
 //!   program.
@@ -18,13 +19,14 @@
 //!   unless someone changes it; beyond that a proxy with TLS goes in front.
 
 pub mod call;
+pub mod door;
 pub mod http;
 pub mod page;
 pub mod sessions;
 
 use http::{Answer, Request, Status};
 use std::io::{self, BufReader};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -60,7 +62,11 @@ impl Drop for Listening {
         let Some(thread) = self.thread.take() else { return };
         self.stopped.store(true, Ordering::SeqCst);
         // The listener waits for a connection: this is one.
-        if TcpStream::connect(self.addr).is_ok() {
+        let mut at = self.addr;
+        if at.ip().is_unspecified() {
+            at.set_ip(if at.is_ipv4() { Ipv4Addr::LOCALHOST.into() } else { Ipv6Addr::LOCALHOST.into() });
+        }
+        if TcpStream::connect(at).is_ok() {
             let _ = thread.join();
         }
     }
@@ -109,10 +115,14 @@ fn connection(app: &dyn App, conn: TcpStream, stop: &AtomicBool) -> io::Result<(
             Ok(None) => return Ok(()),
             Err(bad) => return Answer::refusal(bad.status(), bad.status().1).send(&mut w, true, false),
         };
-        let (closes, bare) = (head.closes() || stop.load(Ordering::SeqCst), head.method == "HEAD");
+        // Kept open since before the app was stopped: no longer answered.
+        if stop.load(Ordering::SeqCst) {
+            return Ok(());
+        }
+        let (closes, bare) = (head.closes(), head.method == "HEAD");
         let mut req = Request::new(head, from, &mut r);
         let answer = if req.head.is_foreign() { Answer::refusal(Status::FORBIDDEN, "This request is from another site.") } else { app.answer(&mut req)? };
-        let close = !req.finish()? || closes;
+        let close = !req.finish()? || closes || stop.load(Ordering::SeqCst);
         answer.send(&mut w, close, bare)?;
         if close {
             return Ok(());

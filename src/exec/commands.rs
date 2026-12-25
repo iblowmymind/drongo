@@ -537,6 +537,7 @@ fn begin(s: &mut Session, svc: Service) -> Outcome {
             s.say(&format!("Mail Service name is {}.", s.server.name()))?;
             s.say("Mail Service started.").map_err(Stop::from)
         }
+        Service::Web => super::addresses::show(s, svc),
         _ => Ok(()),
     }
 }
@@ -813,7 +814,7 @@ fn change_profile(s: &mut Session) -> Outcome {
                 s.say(&why)?;
             } else {
                 changed = true;
-                if profile::LISTENS.contains(&e.entry) && !later.contains(&e.entry) {
+                if profile::LISTENS.contains(&(e.section, e.entry)) && e.kind == Kind::Address && !later.contains(&e.entry) {
                     later.push(e.entry);
                 }
             }

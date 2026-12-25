@@ -9,8 +9,8 @@ fn server(tag: &str) -> Arc<Server> {
     let p = Prefix::open(&d).unwrap();
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    for entry in crate::prefix::profile::LISTENS {
-        p.set(crate::prefix::profile::SERVER, entry, "127.0.0.1:0").unwrap();
+    for (section, entry) in crate::prefix::profile::LISTENS {
+        p.set(section, entry, "127.0.0.1:0").unwrap();
     }
     Server::start(p).unwrap()
 }
@@ -94,20 +94,30 @@ fn a_caller_calls_only_what_their_scope_allows_and_changes_are_logged_under_thei
 }
 
 #[test]
-fn the_web_client_is_moved_and_turned_off_while_the_server_runs_and_stays_where_it_was_if_it_cannot_move() {
-    let s = server("api-web-client");
+fn the_web_service_is_moved_and_stopped_while_the_server_runs_and_stays_where_it_was_if_it_cannot_move() {
+    let s = server("api-web-service");
     let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p));
-    let reached = |v: &Value| std::net::TcpStream::connect(v["listening"].as_str().unwrap()).is_ok();
-    let on = ok("webClient.serve", json!({"on": true, "address": "127.0.0.1:0"})).unwrap();
-    assert!(reached(&on));
+    let set = |all: &[&str]| ok("services.addresses.set", json!({"service": "WS", "addresses": all}));
+    let free = || std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
+    let answers = |a: &str| std::net::TcpStream::connect(a).is_ok();
+    let (a, b) = (free(), free());
+    let both = set(&[&a, &b]).unwrap();
+    assert_eq!(both, json!([{"entry": "Addresses", "addresses": [{"address": a, "at": a, "error": null}, {"address": b, "at": b, "error": null}]}]));
+    assert!(answers(&a) && answers(&b));
     let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    assert!(ok("webClient.serve", json!({"address": taken.local_addr().unwrap().to_string()})).is_err());
-    let still = ok("webClient.status", json!({})).unwrap();
-    assert!(still["address"] == "127.0.0.1:0" && reached(&still));
-    let off = ok("webClient.serve", json!({"on": false})).unwrap();
-    assert!(off["on"] == false && off["listening"].is_null());
-    assert!(std::net::TcpStream::connect(still["listening"].as_str().unwrap()).is_err());
-    assert!(answered(call(&s, &caller("Ada", Scope::Operate), "webClient.serve", json!({"on": true}))).is_err());
+    assert!(set(&[&taken.local_addr().unwrap().to_string()]).is_err());
+    assert_eq!(ok("services.addresses", json!({"service": "Web Service"})).unwrap(), both);
+    assert!(answers(&a) && answers(&b));
+    ok("services.stop", json!({"service": "WS"})).unwrap();
+    assert!(!answers(&a) && !answers(&b));
+    assert_eq!(set(&[&b]).unwrap()[0]["addresses"], json!([{"address": b, "at": null, "error": null}]), "kept for its next start");
+    ok("services.start", json!({"service": "WS"})).unwrap();
+    assert!(!answers(&a) && answers(&b));
+    // The Services Executive and the configuration page change the same entry.
+    ok("profile.set", json!({"section": "Web Service", "entry": "Addresses", "value": a})).unwrap();
+    assert!(answers(&a) && !answers(&b));
+    assert!(ok("services.addresses.set", json!({"service": "FS", "addresses": [a]})).is_err());
+    assert!(answered(call(&s, &caller("Ada", Scope::Operate), "services.addresses.set", json!({"service": "WS", "addresses": [a]}))).is_err());
 }
 
 #[test]

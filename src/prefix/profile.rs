@@ -17,6 +17,9 @@ pub enum Kind {
     Choice(&'static [&'static str]),
     /// `host:port` to listen on or dial.
     Address,
+    /// One or more `host:port` to listen on, separated by commas; the host
+    /// `0.0.0.0` is every address of this computer.
+    Addresses,
     /// A 48-bit processor (host) number.
     Processor,
     /// A clock offset (`-40y+2d-3h`), or nothing.
@@ -34,13 +37,19 @@ pub struct Entry {
 }
 
 pub const SERVER: &str = "Server";
-/// The entries read only when the server starts: the addresses it listens
-/// on for people.
-pub const LISTENS: [&str; 5] = ["Executive Address", "Management Address", "ITS Address", "Web Manager Address", "Web Client Address"];
+/// The section of a service people reach over HTTP is named as the service
+/// is, and this is the entry that says where.
+pub const ADDRESSES: &str = "Addresses";
+/// The most addresses one entry holds.
+const MAX_ADDRESSES: usize = 16;
+/// Where the server listens for people, by section and entry.  Those that
+/// hold one address are read only when it starts.
+pub const LISTENS: [(&str, &str); 5] = [(SERVER, "Executive Address"), (SERVER, "Management Address"), (SERVER, "ITS Address"), (SERVER, "Web Manager Address"), (WEB, ADDRESSES)];
 pub const NETWORK: &str = "Network";
 pub const TIME: &str = "Time Service";
 pub const PUP: &str = "Pup Service";
 pub const CHS: &str = "Clearinghouse Service";
+pub const WEB: &str = "Web Service";
 
 /// Whether Xerox's own servers may be Clearinghouse servers of this
 /// server's network (chs/stored.rs).
@@ -70,7 +79,6 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Management Address", "localhost:3335", Kind::Address),
     e(SERVER, "ITS Address", "localhost:3336", Kind::Address),
     e(SERVER, "Web Manager Address", "localhost:3337", Kind::Address),
-    e(SERVER, "Web Client Address", "localhost:3338", Kind::Address),
     // A user or a group who may run services, and one who may only look.
     e(SERVER, "Management Operators", "", Kind::Text),
     e(SERVER, "Management Viewers", "", Kind::Text),
@@ -84,6 +92,7 @@ pub const PROFILE: &[Entry] = &[
     e(TIME, "Daylight Savings End", "0", Kind::Number { min: 0, max: 366 }),
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
+    e(WEB, ADDRESSES, "localhost:3338", Kind::Addresses),
 ];
 
 /// The known entry `section`/`entry`, by any case.
@@ -118,6 +127,15 @@ pub fn entries(section: &str) -> impl Iterator<Item = &'static Entry> + '_ {
     PROFILE.iter().filter(move |e| e.section.eq_ignore_ascii_case(section))
 }
 
+fn is_address(v: &str) -> bool {
+    v.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok())
+}
+
+/// The addresses a `Kind::Addresses` entry holds.
+pub fn addresses(value: &str) -> Vec<String> {
+    value.split(',').map(str::trim).filter(|a| !a.is_empty()).map(str::to_string).collect()
+}
+
 /// `value` as `kind` holds it, or why it can't be.
 pub fn check(kind: Kind, value: &str) -> Result<String, &'static str> {
     let v = value.trim();
@@ -138,8 +156,23 @@ pub fn check(kind: Kind, value: &str) -> Result<String, &'static str> {
         Kind::Network => crate::genesis::parse_network(v).map(|n| n.to_string()),
         Kind::Choice(list) => list.iter().find(|c| c.eq_ignore_ascii_case(v)).map(|c| c.to_string()).ok_or("Invalid choice."),
         Kind::Address => {
-            let ok = v.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok());
-            if ok { Ok(v.to_string()) } else { Err("Address must be host:port.") }
+            if is_address(v) { Ok(v.to_string()) } else { Err("Address must be host:port.") }
+        }
+        Kind::Addresses => {
+            let mut all: Vec<&str> = Vec::new();
+            for a in v.split(',').map(str::trim).filter(|a| !a.is_empty()) {
+                if !is_address(a) {
+                    return Err("Each address must be host:port.");
+                }
+                if !all.contains(&a) {
+                    all.push(a);
+                }
+            }
+            match all.len() {
+                0 => Err("There must be an address."),
+                1..=MAX_ADDRESSES => Ok(all.join(", ")),
+                _ => Err("There are too many addresses."),
+            }
         }
         Kind::Processor => parse_processor(v).map(format_processor).ok_or("Invalid processor number."),
         Kind::Offset => {
@@ -192,6 +225,9 @@ mod tests {
         assert!(check(Kind::Network, "0").is_err());
         assert_eq!(check(Kind::Choice(ATTACHMENTS), "join nethub").unwrap(), "Join NetHub");
         assert!(check(Kind::Address, "localhost").is_err());
+        assert_eq!(check(Kind::Addresses, "localhost:80 ,0.0.0.0:3338,, localhost:80").as_deref(), Ok("localhost:80, 0.0.0.0:3338"));
+        assert!(check(Kind::Addresses, " , ").is_err() && check(Kind::Addresses, "localhost:80, kestrel").is_err());
+        assert!(check(Kind::Addresses, &vec!["a:1"; 40].iter().enumerate().map(|(i, _)| format!("a:{i}")).collect::<Vec<_>>().join(",")).is_err());
         assert_eq!(check(Kind::Processor, "2-852-132-141").unwrap(), "00-00-AA-00-15-2D");
         assert_eq!(parse_processor("00-00-aa-00-00-86"), Some([0, 0, 0xaa, 0, 0, 0x86]));
         assert!(check(Kind::Offset, "-40y").is_ok() && check(Kind::Offset, "soon").is_err());

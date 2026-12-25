@@ -434,6 +434,7 @@ pub fn for_tests(p: &Prefix) {
     const NAME: &str = "Drongo:Drongo:Xerox";
     p.set(SERVER, "Network Number", "1").unwrap();
     p.set(SERVER, "Server Name", NAME).unwrap();
+    p.set(profile::WEB, profile::ADDRESSES, "127.0.0.1:0").unwrap();
     let volumes = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
     volumes.create(NAME).unwrap();
     volumes.set_state(NAME, crate::volumes::State::Online).unwrap();
