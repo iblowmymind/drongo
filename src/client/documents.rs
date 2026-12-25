@@ -5,15 +5,16 @@
 //! Pages leave here as pictures and text as text, so nothing in a file can
 //! do anything where it is shown.
 
-use super::files::{self, Place};
-use super::{mail, Client};
+use super::files::{self, Entry, Kind, Place};
+use super::{mail, print, Client};
 use crate::print::spooler::{picture, NoPreview};
 use crate::xns::filing::attributes::T_TEXT;
 use xerox_documents::{xchar, Document, DocumentError, View};
 
 /// The file types a document has.
 const DOCUMENT: u32 = 4353;
-const INTERPRESS: u32 = 4361;
+pub(super) const INTERPRESS: u32 = 4361;
+const BOOKS: [u32; 2] = [4444, 5640];
 /// The most text shown, in bytes.
 const MAX_TEXT: usize = 1 << 20;
 /// The width of a small picture, in pixels at least.
@@ -24,6 +25,7 @@ const SMALL: usize = 360;
 pub enum Problem {
     File(files::Problem),
     Mail(mail::Problem),
+    Print(print::Problem),
     /// Nothing here draws files of its type.
     UnknownType,
     Damaged,
@@ -39,6 +41,12 @@ impl From<files::Problem> for Problem {
 impl From<mail::Problem> for Problem {
     fn from(p: mail::Problem) -> Problem {
         Problem::Mail(p)
+    }
+}
+
+impl From<print::Problem> for Problem {
+    fn from(p: print::Problem) -> Problem {
+        Problem::Print(p)
     }
 }
 
@@ -63,9 +71,21 @@ pub enum Which {
 /// How a file is shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Opened {
-    /// This many pages, and the first's width and height in points.
-    Pages { count: usize, size: (usize, usize) },
+    /// The width and the height of each page, in points.
+    Pages { sizes: Vec<PageSize>, prints: bool },
     Text(String),
+    /// What it holds, in order.
+    Book(Vec<Chapter>),
+}
+
+/// A width and a height, in points.
+pub type PageSize = (usize, usize);
+
+/// A document of a book; `sizes` is empty if it cannot be shown.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Chapter {
+    pub entry: Entry,
+    pub sizes: Vec<PageSize>,
 }
 
 /// A picture of a page, counted from 1.
@@ -77,7 +97,7 @@ pub struct Page {
 
 impl Client {
     /// The content of what is opened, and its type.
-    fn content(&self, which: &Which) -> Result<(u32, Vec<u8>)> {
+    pub(super) fn content(&self, which: &Which) -> Result<(u32, Vec<u8>)> {
         match which {
             Which::File(place) => {
                 let (entry, source) = self.files().read(place)?;
@@ -95,16 +115,29 @@ impl Client {
     }
 
     pub fn open(&self, which: &Which) -> Result<Opened> {
+        if let Which::File(place) = which {
+            let e = self.files().find_entry(place)?;
+            if e.kind == Kind::Folder {
+                if !BOOKS.contains(&e.file_type) {
+                    return Err(Problem::UnknownType);
+                }
+                let sizes = |key: &str| match self.open(&Which::File(place.child(key))) {
+                    Ok(Opened::Pages { sizes, .. }) => sizes,
+                    Ok(Opened::Text(_) | Opened::Book(_)) | Err(_) => Vec::new(),
+                };
+                return Ok(Opened::Book(self.files().chapters(place)?.into_iter().map(|entry| Chapter { sizes: sizes(&entry.key), entry }).collect()));
+            }
+        }
         let (kind, bytes) = self.content(which)?;
         match kind {
             DOCUMENT => {
                 let d = Document::open(&bytes)?;
-                let size = d.page_size(0)?;
-                Ok(Opened::Pages { count: d.pages(), size: (size.width.unsigned_abs() as usize, size.height.unsigned_abs() as usize) })
+                let sizes = (0..d.pages()).map(|n| d.page_size(n).map(|s| (s.width.unsigned_abs() as usize, s.height.unsigned_abs() as usize))).collect::<std::result::Result<_, _>>()?;
+                Ok(Opened::Pages { sizes, prints: false })
             }
             INTERPRESS => {
                 let first = self.server.spool.preview_master(&bytes, 1)?;
-                Ok(Opened::Pages { count: first.pages, size: (612, 792) })
+                Ok(Opened::Pages { sizes: vec![(612, 792); first.pages], prints: true })
             }
             T_TEXT => {
                 let shown = bytes.get(..MAX_TEXT).unwrap_or(&bytes);

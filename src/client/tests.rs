@@ -1,4 +1,4 @@
-use super::files::{Kind, Place, Problem};
+use super::files::{Change, Kind, Place, Problem};
 use super::*;
 use crate::catalog::Service;
 use crate::chs::{AccessList, Scope};
@@ -57,6 +57,10 @@ fn put(c: &Client, place: &Place, file: &str, data: &[u8]) -> files::Result<Stri
     Ok(f.store(up, file, T_TEXT)?.key)
 }
 
+fn renamed(name: &str, version: u16) -> Change {
+    Change { name: Some(name.into()), version: Some(version), ..Change::default() }
+}
+
 fn text(c: &Client, place: &Place) -> files::Result<Vec<u8>> {
     c.files().read(place).map(|(_, source)| source.whole())
 }
@@ -76,7 +80,7 @@ fn a_person_reads_and_changes_only_what_the_access_list_lets_them_with_the_file_
     assert_eq!(text(&huck, &fence().child("None")).unwrap_err(), Problem::NotAllowed);
     assert_eq!(put(&becky, &fence(), "Mine", b"").unwrap_err(), Problem::NotAllowed);
     assert_eq!(becky.files().add_folder(&fence(), "Mine").unwrap_err(), Problem::NotAllowed);
-    assert_eq!(becky.files().rename(&memo, "Mine", 1).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(becky.files().change(&memo, &renamed("Mine", 1)).unwrap_err(), Problem::NotAllowed);
     assert_eq!(becky.files().delete(&memo).unwrap_err(), Problem::NotAllowed);
     assert_eq!(tom.files().list(&fence()).unwrap().len(), 1);
     ann.files().delete(&memo).unwrap();
@@ -108,9 +112,13 @@ fn a_name_stored_again_is_its_next_version_and_details_say_who_did_what() {
     let d = tom.files().details(&second).unwrap();
     assert_eq!((d.created_by, d.read.and_then(|(_, by)| by)), (Some(name("Tom")), Some(name("Becky"))));
     assert!((crate::store::now_unix() - d.created).abs() < 60, "{}", d.created);
-    assert_eq!(tom.files().rename(&second, "Memo", 1).unwrap_err(), Problem::NameTaken);
-    tom.files().rename(&second, "Letter", 1).unwrap();
+    assert_eq!(tom.files().change(&second, &renamed("Memo", 1)).unwrap_err(), Problem::NameTaken);
+    tom.files().change(&second, &renamed("Letter", 1)).unwrap();
     assert_eq!(tom.files().list(&fence()).unwrap().iter().filter(|e| e.name == "Letter").count(), 1);
+    let letter = tom.files().list(&fence()).unwrap().into_iter().find(|e| e.name == "Letter").unwrap();
+    let is = tom.files().change(&fence().child(&letter.key), &Change { file_type: Some(DOCUMENT), created: Some(500_000_000), ..Change::default() }).unwrap();
+    let d = tom.files().details(&fence().child(&is.key)).unwrap();
+    assert_eq!((is.name.as_str(), is.version, d.entry.file_type, d.created), ("Letter", 1, DOCUMENT, 500_000_000));
     for bad in ["", "  ", "a\nb", &"x".repeat(101)] {
         assert_eq!(put(&tom, &fence(), bad, b"").unwrap_err(), Problem::BadName);
     }
@@ -187,7 +195,7 @@ fn a_stored_desktop_opens_for_its_owner_and_nothing_in_it_changes() {
     text(&tom, &report).unwrap();
     assert_eq!(tom.files().details(&report).unwrap().read, None);
     assert_eq!(put(&tom, &desktop, "More", b"").unwrap_err(), Problem::NotAllowed);
-    assert_eq!(tom.files().rename(&report, "Other", 1).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().change(&report, &renamed("Other", 1)).unwrap_err(), Problem::NotAllowed);
     assert_eq!(tom.files().delete(&report).unwrap_err(), Problem::NotAllowed);
     assert_eq!(tom.files().relocate(&report, &fence()).unwrap_err(), Problem::NotAllowed);
     tom.files().copy(&report, &fence()).unwrap();
@@ -310,4 +318,45 @@ fn wrapping_gives_nothing_the_access_list_keeps_from_the_person_and_stores_only_
     assert_eq!(becky.files().unwrap(&fence(), &file).unwrap_err(), Problem::NotAllowed);
     assert_eq!(tom.files().unwrap(&Place::volume(VOLUME).child(DESKTOPS), &file).unwrap_err(), Problem::NotAllowed);
     assert_eq!(tom.files().unwrap(&fence(), &file).unwrap().version, 2);
+}
+
+#[test]
+fn a_desktops_icons_tell_where_the_workstation_left_them() {
+    let s = server("places");
+    s.fs.ensure_desktops(VOLUME).unwrap();
+    store_desktop(&s, ["Xerox", "Drongo", "Tom"], "Tom:Drongo:Xerox");
+    let service = crate::exec::remote::filing_over(&s, Tree::new(Vec::new())).with_activity(s.filing_activity.clone());
+    let tree = service.tree();
+    let root = tree.roots().next().unwrap();
+    let desktops = tree.child_node(&root, DESKTOPS).unwrap();
+    let host = tree.children(&desktops)[0].host.clone();
+    let desktop = tree.child_node(&desktops, &host).unwrap();
+    let local = Local::new(service, As::Server, 0);
+    let attrs = [(fa::NAME, fa::string_value(b"Memo")), (fa::TYPE, fa::long_value(DOCUMENT)), (4403, vec![5 * 72 + 9, 2 * 72 + 7])].map(|(kind, value)| Attribute { kind, value });
+    local.store(&desktop, &attrs, None).unwrap();
+    let tom = client(&s, "Tom");
+    let mut at: Vec<_> = tom.files().list(&tom.files().desktop().unwrap()).unwrap().into_iter().map(|e| (e.name, e.at)).collect();
+    at.sort();
+    assert_eq!(at, [("Memo".to_string(), Some((5, 2))), ("Report".to_string(), None)]);
+}
+
+#[test]
+fn an_interpress_master_is_printed_as_told_and_only_by_who_may_read_it() {
+    let s = server("printing");
+    let [tom, huck] = ["Tom", "Huck"].map(|w| client(&s, w));
+    let f = tom.files();
+    let store = |n: &str, t: u32| {
+        let mut up = f.upload(&fence()).unwrap();
+        up.write(b"Interpress/Xerox/3.0 ").unwrap();
+        documents::Which::File(fence().child(&f.store(up, n, t).unwrap().key))
+    };
+    let (master, memo) = (store("Master", documents::INTERPRESS), store("Memo", T_TEXT));
+    let how = print::How { printer: VOLUME.into(), copies: 3, pages: Some((2, 4)), paper: None, two_sided: Some(true) };
+    let id = tom.print(&master, "Master", &how).unwrap();
+    let queue = tom.documents().unwrap().queue;
+    assert_eq!(queue.iter().map(|d| (d.id, d.name.as_str(), d.sender.as_str())).collect::<Vec<_>>(), [(id, "Master", "Tom:Drongo:Xerox")]);
+    assert_eq!(tom.print(&memo, "Memo", &how).unwrap_err(), documents::Problem::UnknownType);
+    assert_eq!(huck.print(&master, "Master", &how).unwrap_err(), documents::Problem::File(Problem::NotAllowed));
+    let nowhere = print::How { printer: "None:Drongo:Xerox".into(), ..how };
+    assert_eq!(tom.print(&master, "Master", &nowhere).unwrap_err(), documents::Problem::Print(print::Problem::NotFound));
 }

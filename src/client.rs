@@ -54,4 +54,9 @@ impl Client {
     fn unix(&self, xerox: u32) -> i64 {
         i64::from(xerox) - self.server.clock_offset() - XEROX_EPOCH
     }
+
+    /// The other way round.
+    fn xerox(&self, unix: i64) -> u32 {
+        u32::try_from(unix.saturating_add(self.server.clock_offset() + XEROX_EPOCH).max(0)).unwrap_or(u32::MAX)
+    }
 }

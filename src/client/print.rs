@@ -7,7 +7,9 @@
 
 use super::Client;
 use crate::chs::Name;
-use crate::print::spooler::{Document, NoPreview, Preview, Release};
+use super::documents::{self, Which};
+use crate::print::spooler::{Document, NoPreview, Options, Preview, Release, Submitted};
+use crate::print::Paper;
 
 /// Why something was not done.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,6 +18,7 @@ pub enum Problem {
     WrongPassword,
     /// It no longer waits, or is not held.
     TooLate,
+    QueueFull,
     Failed,
 }
 
@@ -30,9 +33,53 @@ pub struct Documents {
     pub history: Vec<Document>,
 }
 
+/// A printer, and what it has in its trays.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Printer {
+    pub name: String,
+    pub papers: Vec<Paper>,
+}
+
+/// How something is printed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct How {
+    pub printer: String,
+    pub copies: u32,
+    /// The first and the last; all when none.
+    pub pages: Option<(u16, u16)>,
+    /// The document's own when none.
+    pub paper: Option<Paper>,
+    pub two_sided: Option<bool>,
+}
+
 impl Client {
-    pub fn printers(&self) -> Result<Vec<String>> {
-        Ok(self.server.spool.printers().map_err(|_| Problem::Failed)?.into_iter().map(|p| p.name).collect())
+    pub fn printers(&self) -> Result<Vec<Printer>> {
+        let all = self.server.spool.printers().map_err(|_| Problem::Failed)?;
+        Ok(all
+            .into_iter()
+            .map(|p| {
+                let mut papers = vec![p.settings.paper];
+                papers.extend(p.settings.papers.iter().copied().filter(|x| *x != p.settings.paper));
+                Printer { name: p.name, papers }
+            })
+            .collect())
+    }
+
+    /// Queue a file, or one attached to a letter: the document's ID.
+    pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<i64> {
+        let (kind, master) = self.content(which)?;
+        if kind != documents::INTERPRESS {
+            return Err(documents::Problem::UnknownType);
+        }
+        if !self.printers()?.iter().any(|p| p.name == how.printer) {
+            return Err(Problem::NotFound.into());
+        }
+        let options = Options { pages: how.pages, two_sided: how.two_sided, paper: how.paper, ..Options::default() };
+        match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &self.user.to_string(), Some(how.copies), &options) {
+            Ok(Submitted::Queued(id)) => Ok(id),
+            Ok(Submitted::QueueFull) => Err(Problem::QueueFull.into()),
+            Err(_) => Err(Problem::Failed.into()),
+        }
     }
 
     /// Whether a document is the person's.  A sender given without a
@@ -46,7 +93,7 @@ impl Client {
         let all = self.administers();
         let mut out = Documents::default();
         for p in self.printers()? {
-            let of = |done| self.server.spool.documents(&p, done).map_err(|_| Problem::Failed);
+            let of = |done| self.server.spool.documents(&p.name, done).map_err(|_| Problem::Failed);
             let mine = |d: &Document| all || self.sent(d);
             out.queue.extend(of(false)?.into_iter().filter(mine));
             out.history.extend(of(true)?.into_iter().filter(|d| d.status.is_final() && mine(d)));

@@ -5,13 +5,14 @@
 //! A refusal's message is the problem's code ("notAllowed"), never words:
 //! the client says it in the person's language.
 
-use super::files::{self, Details, Entry, Files, Kind, Place};
+use super::files::{self, Change, Details, Entry, Files, Kind, Place};
 use super::store::{Picture, Refused, Store};
 use super::documents::{self, Opened, Which};
 use super::{mail, print, Client};
 use crate::api::methods::{base64, unbase64, Fault, INVALID_PARAMS, MAX_PAYLOAD, NO_METHOD, REFUSED};
 use crate::chs::Name;
 use crate::pcfa::Item;
+use crate::print::Paper;
 use crate::print::spooler::{Document, NoPreview, Status};
 use serde_json::{json, Value};
 
@@ -65,6 +66,7 @@ impl From<print::Problem> for Fault {
             print::Problem::NotFound => "notFound",
             print::Problem::WrongPassword => "wrongPassword",
             print::Problem::TooLate => "tooLate",
+            print::Problem::QueueFull => "queueFull",
             print::Problem::Failed => "failed",
         })
     }
@@ -75,6 +77,7 @@ impl From<documents::Problem> for Fault {
         match p {
             documents::Problem::File(p) => p.into(),
             documents::Problem::Mail(p) => p.into(),
+            documents::Problem::Print(p) => p.into(),
             documents::Problem::UnknownType => refused("unknownType"),
             documents::Problem::Damaged => refused("damaged"),
             documents::Problem::NoSuchPage => refused("notFound"),
@@ -172,7 +175,7 @@ fn entry(e: &Entry) -> Value {
         Kind::Folder => "folder",
         Kind::File => "file",
     };
-    json!({"key": e.key, "name": e.name, "version": e.version, "kind": kind, "type": e.file_type, "size": e.size, "modified": e.modified})
+    json!({"key": e.key, "name": e.name, "version": e.version, "kind": kind, "type": e.file_type, "size": e.size, "modified": e.modified, "at": e.at})
 }
 
 fn entries(list: &[Entry]) -> Value {
@@ -241,7 +244,7 @@ const METHODS: &[Method] = &[
     Method { name: "files.download", run: download_file },
     Method { name: "files.upload", run: upload },
     Method { name: "files.addFolder", run: |c, p| Ok(entry(&c.files().add_folder(&p.place("place")?, p.text("name")?)?)) },
-    Method { name: "files.rename", run: |c, p| done(c.files().rename(&p.place("place")?, p.text("name")?, p.fits("version")?)) },
+    Method { name: "files.change", run: change_file },
     Method { name: "files.delete", run: |c, p| done(c.files().delete(&p.place("place")?)) },
     Method { name: "files.copy", run: |c, p| moved(p, |from, into| c.files().copy(from, into)) },
     Method { name: "files.move", run: |c, p| moved(p, |from, into| c.files().relocate(from, into)) },
@@ -253,13 +256,25 @@ const METHODS: &[Method] = &[
         let v = c.page(&p.which()?, p.fits("page")?, p.0.get("small").and_then(Value::as_bool).unwrap_or(false))?;
         Ok(json!({"page": v.page, "pages": v.pages, "png": base64(&v.png)}))
     } },
-    Method { name: "print.printers", run: |c, _| Ok(json!(c.printers()?)) },
+    Method { name: "print.printers", run: |c, _| Ok(c.printers()?.iter().map(|p| json!({"name": p.name, "papers": p.papers.iter().map(Paper::code).collect::<Vec<_>>()})).collect()) },
+    Method { name: "document.print", run: print_document },
     Method { name: "print.documents", run: documents },
     Method { name: "print.preview", run: preview },
     Method { name: "print.copy", run: |c, p| part(p, "", &c.printed(p.fits("id")?)?) },
     Method { name: "print.cancel", run: |c, p| Ok(c.cancel(p.fits("id")?).map(|()| Value::Null)?) },
     Method { name: "print.release", run: |c, p| Ok(c.release(p.fits("id")?, p.text("password")?).map(|()| Value::Null)?) },
 ];
+
+fn change_file(c: &Client, p: &Params) -> Answer {
+    let given = |key: &str| p.0.get(key).is_some_and(|v| !v.is_null());
+    let to = Change {
+        name: given("name").then(|| p.text("name").map(str::to_string)).transpose()?,
+        version: given("version").then(|| p.fits("version")).transpose()?,
+        file_type: given("type").then(|| p.fits("type")).transpose()?,
+        created: given("created").then(|| p.fits("created")).transpose()?,
+    };
+    Ok(entry(&c.files().change(&p.place("place")?, &to)?))
+}
 
 fn done(r: files::Result<()>) -> Answer {
     Ok(r.map(|()| Value::Null)?)
@@ -306,9 +321,22 @@ fn upload(c: &Client, p: &Params) -> Answer {
 
 fn open_document(c: &Client, p: &Params) -> Answer {
     Ok(match c.open(&p.which()?)? {
-        Opened::Pages { count, size } => json!({"pages": count, "width": size.0, "height": size.1}),
+        Opened::Pages { sizes, prints } => json!({"pages": sizes, "prints": prints}),
+        Opened::Book(chapters) => json!({"book": chapters.iter().map(|c| json!({"entry": entry(&c.entry), "pages": c.sizes})).collect::<Vec<_>>()}),
         Opened::Text(text) => json!({"text": text}),
     })
+}
+
+fn print_document(c: &Client, p: &Params) -> Answer {
+    let given = |key: &str| p.0.get(key).is_some_and(|v| !v.is_null());
+    let how = print::How {
+        printer: p.text("printer")?.into(),
+        copies: p.fits("copies")?,
+        pages: given("first").then(|| Ok::<_, Fault>((p.fits("first")?, p.fits("last")?))).transpose()?,
+        paper: given("paper").then(|| Paper::parse(p.text("paper")?).ok_or_else(|| bad("\"paper\" is no paper's name"))).transpose()?,
+        two_sided: given("sides").then(|| p.text("sides").map(|s| s == "two")).transpose()?,
+    };
+    Ok(json!({"id": c.print(&p.which()?, p.text("name")?, &how)?}))
 }
 
 fn summary(s: &mail::Summary) -> Value {

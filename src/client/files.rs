@@ -8,10 +8,17 @@ use crate::volumes::DESKTOPS;
 use crate::xns::courier::FileSource;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::local::{As, Local};
-use crate::xns::filing::serial;
+use crate::xns::filing::{position, serial};
 use crate::xns::filing::tree::{Child, Node, Tree, User};
 use crate::xns::filing::{AccessProblem, Fail, HandleProblem, InsertionProblem, SpaceProblem};
 use crate::xns::spool::Spool;
+use std::collections::HashMap;
+
+/// The attribute GlobalView keeps an icon's place in: how far it is from
+/// the left and the top of the desktop, in pixels, two words.
+const ICON_PLACE: u32 = 4403;
+/// The width and the height an icon has there.
+const ICON_CELL: u16 = 72;
 
 /// The longest name a file has, in bytes.
 pub const MAX_NAME: usize = 100;
@@ -58,6 +65,8 @@ pub struct Entry {
     pub size: u64,
     /// Seconds since 1970.
     pub modified: i64,
+    /// Where its icon last stood on a desktop: the column and the row.
+    pub at: Option<(u16, u16)>,
 }
 
 /// What the Inspector shows besides.
@@ -71,6 +80,15 @@ pub struct Details {
     pub read: Option<(i64, Option<Name>)>,
     /// The person's rights to it (`volumes::rights` bits).
     pub rights: u8,
+}
+
+/// What a person changes of a file; None stays as it is.
+#[derive(Clone, Debug, Default)]
+pub struct Change {
+    pub name: Option<String>,
+    pub version: Option<u16>,
+    pub file_type: Option<u32>,
+    pub created: Option<i64>,
 }
 
 /// A volume's drawer as its list shows it.
@@ -202,7 +220,36 @@ impl Files<'_> {
             file_type: long(fa::TYPE),
             size: if c.is_dir { 0 } else { c.size },
             modified: self.client.unix(long(fa::MODIFIED_ON)),
+            at: self.local.attribute(n, ICON_PLACE, Some(c)).and_then(|v| Some((v.first()? / ICON_CELL, v.get(1)? / ICON_CELL))),
         }
+    }
+
+    pub fn find_entry(&self, place: &Place) -> Result<Entry> {
+        let (n, c) = self.find(place)?;
+        let c = c.ok_or(Problem::NotFound)?;
+        self.local.may_see(&n)?;
+        Ok(self.entry(&n, &c))
+    }
+
+    /// What a book holds, in its own order: the newest version of each.
+    /// The workstation keeps the order as Filing positions.
+    pub fn chapters(&self, place: &Place) -> Result<Vec<Entry>> {
+        let (dir, _) = self.find(place)?;
+        let tree = self.local.tree();
+        let mut all = Vec::new();
+        for e in self.list(place)? {
+            let child = tree.children(&dir).into_iter().find(|c| c.host == e.key);
+            let stands = tree.child_node(&dir, &e.key).and_then(|n| self.local.attribute(&n, fa::POSITION, child.as_ref()));
+            all.push((stands.and_then(|v| position::words(&v).map(<[u16]>::to_vec)), e));
+        }
+        let newest: HashMap<String, u16> = all.iter().fold(HashMap::new(), |mut m, (_, e)| {
+            let v = m.entry(e.name.to_lowercase()).or_default();
+            *v = e.version.max(*v);
+            m
+        });
+        all.retain(|(_, e)| newest.get(&e.name.to_lowercase()) == Some(&e.version));
+        all.sort_by(|(a, _), (b, _)| a.cmp(b));
+        Ok(all.into_iter().map(|(_, e)| e).collect())
     }
 
     /// Every drawer of a volume, also those the person has no access to, as
@@ -332,10 +379,24 @@ impl Files<'_> {
         self.made(&n)
     }
 
-    /// Give the file at `place` another name and version.
-    pub fn rename(&self, place: &Place, name: &str, version: u16) -> Result<()> {
-        let (n, _) = self.changing(place)?;
-        Ok(self.local.change(&n, vec![named(name)?, Attribute { kind: fa::VERSION, value: vec![version] }])?)
+    /// Change what is given of the file at `place`, and how it is then.
+    pub fn change(&self, place: &Place, to: &Change) -> Result<Entry> {
+        let (n, was) = self.changing(place)?;
+        let was = was.map(|c| self.entry(&n, &c)).ok_or(Problem::NotFound)?;
+        let mut attrs = Vec::new();
+        if let Some(name) = &to.name {
+            attrs.push(named(name)?);
+        }
+        attrs.extend(to.version.map(|v| Attribute { kind: fa::VERSION, value: vec![v] }));
+        attrs.extend(to.file_type.map(|t| Attribute { kind: fa::TYPE, value: fa::long_value(t) }));
+        attrs.extend(to.created.map(|t| Attribute { kind: fa::CREATED_ON, value: fa::long_value(self.client.xerox(t)) }));
+        self.local.change(&n, attrs)?;
+        // Its key is another once its name or version is.
+        let name = to.name.as_deref().map_or(was.name.as_str(), str::trim);
+        let mut folder = place.clone();
+        folder.path.pop();
+        let all = if folder.path.is_empty() { vec![self.made(&n)?] } else { self.list(&folder)? };
+        all.into_iter().find(|e| e.name == name && e.version == to.version.unwrap_or(was.version)).ok_or(Problem::NotFound)
     }
 
     pub fn delete(&self, place: &Place) -> Result<()> {
