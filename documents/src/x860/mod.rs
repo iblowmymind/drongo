@@ -8,16 +8,18 @@ mod code;
 mod draw;
 mod format;
 mod line;
+mod reading;
 mod sheet;
 mod wheel;
 
 #[cfg(test)]
 pub(super) mod tests;
 
+use super::reading::Line;
 use super::{DocumentError, Picture, Result, Size};
 use code::Codes;
 use format::Format;
-use line::{Cell, Rule, Setter, Shown};
+use line::Setter;
 use sheet::{aside, Sheet, Sheets};
 
 /// From one line to the next in single spacing, in 1/48 inch.
@@ -77,47 +79,38 @@ impl Document {
         Ok(Size { width, height: sheet.page.paper * INCH / 6 })
     }
 
-    /// The characters and lines of page `n`.
-    fn set(&self, n: usize) -> Result<(Vec<Cell>, Vec<Rule>)> {
+    /// Page `n` with everything in its place, in the order it is read.
+    fn set(&self, n: usize) -> Result<Setter<'_>> {
         let sheet = self.sheet(n)?;
         let format = self.format(sheet);
         let mut setter = Setter::new(format, sheet.number.unwrap_or_default());
-        if sheet.number.is_some() {
-            let page = &sheet.page;
-            for (line, y) in aside(&page.header, page.head()).into_iter().chain(aside(&page.trailer, page.tail())) {
-                setter.line(line, y, format, None);
-            }
+        let page = &sheet.page;
+        let (header, trailer) = match sheet.number {
+            Some(_) => (aside(&page.header, page.head()), aside(&page.trailer, page.tail())),
+            None => Default::default(),
+        };
+        for (line, y) in header {
+            setter.line(line, y, format, None);
         }
         let Sheets { codes, formats, .. } = &self.text;
         for line in &sheet.lines {
             setter.line(&codes[line.codes.clone()], line.y, &formats[line.format], codes.get(line.codes.end));
         }
-        Ok((setter.cells, setter.rules))
+        for (line, y) in trailer {
+            setter.line(line, y, format, None);
+        }
+        Ok(setter)
     }
 
     /// Page `n`, from 0, as the 860 prints it, 120 pixels to the inch.
     pub fn draw(&self, n: usize) -> Result<Picture> {
-        let (cells, rules) = self.set(n)?;
+        let Setter { cells, rules, .. } = self.set(n)?;
         Ok(draw::page(self.page_size(n)?, &cells, &rules))
     }
 
-    /// The text of page `n`, line by line.
-    pub fn text(&self, n: usize) -> Result<String> {
-        let mut text = String::new();
-        let (cells, _) = self.set(n)?;
-        for (at, cell) in cells.iter().enumerate() {
-            if let Some(before) = at.checked_sub(1).map(|n| &cells[n]) {
-                if (cell.y - before.y).abs() >= LINE {
-                    text.push('\n');
-                } else if cell.x > before.x + before.width {
-                    text.push('\t');
-                }
-            }
-            match cell.shown {
-                Shown::Character(c) => text.push(c),
-                Shown::Space | Shown::CodedSpace => text.push(' '),
-            }
-        }
-        Ok(text)
+    /// The text of page `n`, from 0, where `draw` shows it.
+    pub fn text(&self, n: usize) -> Result<Vec<Line>> {
+        let Setter { cells, lines, .. } = self.set(n)?;
+        Ok(lines.into_iter().flat_map(|line| reading::lines(&cells[line])).collect())
     }
 }

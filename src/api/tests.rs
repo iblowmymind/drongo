@@ -559,6 +559,13 @@ fn a_file_of_a_volume_or_one_that_is_sent_is_opened_to_look_at() {
     assert_eq!(sent["result"]["picture"], json!([3, 2]), "{sent}");
     let page = ask("fs.preview.page", json!({"id": sent["result"]["id"], "page": 1}));
     assert_eq!(unbase64(page["result"]["png"].as_str().unwrap()).unwrap(), png);
+
+    // A document of the Xerox 860, as it files it.
+    let page = b"\x900`@\xFD1@LAT\xFD3H\xFD4XJ@K@@@\xFD8@p@pHP@@@@\xFD9@@@@\xFB\xFC\xFB\xFC\xFD\x90Dear Becky,\x97";
+    let sent = ask("fs.file.preview", json!({"data": base64(page), "type": 5120}));
+    let text = ask("fs.preview.text", json!({"id": sent["result"]["id"], "page": 1}));
+    assert_eq!(text["result"]["texts"][0][0]["text"], "Dear Becky,", "{text}");
+
     assert_eq!(refused(ask("fs.file.preview", json!({"data": base64(&[0, 1, 2]), "type": 4353}))), "The file is damaged.");
     assert!(refused(ask("fs.preview.page", json!({"id": "x", "page": 1}))).contains("Open it again"));
 }

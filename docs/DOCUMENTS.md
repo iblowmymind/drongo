@@ -131,6 +131,8 @@ A page is drawn as it prints, 120 pixels to the inch: each character where the 8
 | Codes that stop the printer for something to be typed in | nothing is left out, but the 860 goes on on a new sheet |
 | Paper width | not in a document: the narrowest of 8½, 11 and 14 inches that holds the right margin |
 
+A page's text can be found, selected and copied, in the order header, text, trailer. A tab begins a new piece of text. The characters typed with CODE that are known are ¢, ©, ¼ and ½; one that is not known is read as U+FFFD, as it is drawn as a gray box.
+
 Kinds of 860 files, by the names in its software:
 
 | Kind | File type | Shown |

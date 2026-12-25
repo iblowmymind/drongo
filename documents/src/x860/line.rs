@@ -3,6 +3,7 @@
 use super::code::{Code, End, Mark};
 use super::format::{Format, Pitch, Stop, Tab};
 use super::wheel::{self, UNKNOWN};
+use std::ops::Range;
 
 /// Where a tab goes that has no stop left: the end of the carriage.
 const CARRIAGE: i32 = 1584;
@@ -35,7 +36,7 @@ pub(super) struct Cell {
 /// An underline.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Rule {
-    pub x: std::ops::Range<i32>,
+    pub x: Range<i32>,
     pub y: i32,
 }
 
@@ -110,6 +111,8 @@ pub(super) struct Setter<'a> {
     marks: Marks,
     underlines: usize,
     pub cells: Vec<Cell>,
+    /// The cells of each line.
+    pub lines: Vec<Range<usize>>,
     pub rules: Vec<Rule>,
 }
 
@@ -126,6 +129,7 @@ impl<'a> Setter<'a> {
             marks: Marks::default(),
             underlines: 0,
             cells: Vec::new(),
+            lines: Vec::new(),
             rules: Vec::new(),
         }
     }
@@ -154,6 +158,7 @@ impl<'a> Setter<'a> {
         }
         self.place();
         self.underline(first);
+        self.lines.push(first..self.cells.len());
     }
 
     fn take(&mut self, code: &Code, after: &std::slice::Iter<'_, Code>) {

@@ -4,6 +4,7 @@ use super::super::DocumentError;
 use super::code::Code;
 use super::*;
 use format::{Pitch, Stop};
+use line::{Rule, Shown};
 use made::{format, page, Made, PLAIN, PROPORTIONAL, TEN, TWELVE};
 
 pub(in super::super) mod made {
@@ -69,7 +70,7 @@ fn lines(bytes: &[u8], n: usize) -> Vec<String> {
     let cell = f64::from(document.format(document.sheet(n).unwrap()).cell);
     let mut lines: Vec<(i32, Vec<String>)> = Vec::new();
     let mut end = 0;
-    for c in document.set(n).unwrap().0 {
+    for c in document.set(n).unwrap().cells {
         let Shown::Character(shown) = c.shown else { continue };
         if lines.last().is_none_or(|l| l.0 != c.y) {
             lines.push((c.y, Vec::new()));
@@ -124,8 +125,8 @@ fn a_page_end_begins_a_page_with_its_number_in_the_header() {
     let made = Made { header: b"Draft \x88\x97", trailer: b"One\x97Two", number: 4, ..PLAIN };
     let bytes = page(made, b"a\x94b\x95");
     assert_eq!(Document::open(&bytes).unwrap().pages(), 3);
-    assert_eq!(lines(&bytes, 0), ["7| 10:Draft 16:4", "59| 10:One", "60| 10:Two", "9| 10:a"]);
-    assert_eq!(lines(&bytes, 1), ["7| 10:Draft 16:5", "59| 10:One", "60| 10:Two", "9| 10:b"]);
+    assert_eq!(lines(&bytes, 0), ["7| 10:Draft 16:4", "9| 10:a", "59| 10:One", "60| 10:Two"]);
+    assert_eq!(lines(&bytes, 1), ["7| 10:Draft 16:5", "9| 10:b", "59| 10:One", "60| 10:Two"]);
     assert_eq!(lines(&bytes, 2).len(), 3);
 }
 
@@ -178,8 +179,7 @@ fn a_heading_is_centered_in_each_column_of_numbers() {
 #[test]
 fn a_column_is_ruled_off_once_or_twice() {
     let bytes = page(Made { tabs: COLUMNS, ..PLAIN }, b"\x991\x89\x992\x89\x89\x97");
-    let (_, rules) = Document::open(&bytes).unwrap().set(0).unwrap();
-    assert_eq!(rules, [Rule { x: 240..360, y: 56 }, Rule { x: 480..660, y: 56 }, Rule { x: 480..660, y: 58 }]);
+    assert_eq!(Document::open(&bytes).unwrap().set(0).unwrap().rules, [Rule { x: 240..360, y: 56 }, Rule { x: 480..660, y: 56 }, Rule { x: 480..660, y: 58 }]);
 }
 
 #[test]
@@ -203,7 +203,8 @@ fn a_line_that_is_a_little_too_long_has_narrower_spaces() {
 #[test]
 fn marks_end_with_their_line_and_an_underline_goes_on_through_tabs() {
     let bytes = page(Made { tabs: &[(20, false)], ..PLAIN }, b"\x84ab\x99c\x85\x82d\x83\x80e\x97f\x97");
-    let (cells, rules) = Document::open(&bytes).unwrap().set(0).unwrap();
+    let document = Document::open(&bytes).unwrap();
+    let Setter { cells, rules, .. } = document.set(0).unwrap();
     assert_eq!(rules, [Rule { x: 120..252, y: 56 }]);
     assert_eq!(cells.iter().map(|c| (c.marks.bold, c.marks.overstruck)).collect::<Vec<_>>(), [(false, false), (false, false), (false, false), (true, false), (false, true), (false, false)]);
 }
@@ -241,10 +242,53 @@ fn a_wide_line_gets_wide_paper() {
     assert_eq!([size(84, TEN), size(100, TEN), size(130, TEN)], [612, 792, 1008]);
 }
 
+/// The text of a made page.
+fn text(m: Made, bytes: &[u8]) -> Vec<Line> {
+    Document::open(&page(m, bytes)).unwrap().text(0).unwrap()
+}
+
+/// The texts alone.
+fn words(m: Made, bytes: &[u8]) -> Vec<String> {
+    text(m, bytes).into_iter().map(|l| l.text).collect()
+}
+
 #[test]
-fn a_files_text_can_be_read() {
-    let bytes = page(Made { tabs: COLUMNS, ..PLAIN }, b"To be\x99filed\x97soon\x97");
-    assert_eq!(Document::open(&bytes).unwrap().text(0).unwrap(), "To be\tfiled\nsoon");
+fn a_pages_text_is_read_where_it_is_drawn() {
+    // Ten characters to the inch are 7.2 points each; the paper's top margin
+    // is an inch.
+    let lines = text(Made { tabs: COLUMNS, ..PLAIN }, b"To\xA0be \x99filed\x97soon\x97");
+    assert_eq!(lines.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["To be", "filed", "soon"]);
+    assert_eq!(lines[0].at, (72.0, 81.0));
+    assert_eq!(lines[0].ends, [7.2, 14.4, 21.6, 28.8, 36.0]);
+    assert_eq!((lines[1].at, lines[2].at), ((144.0, 81.0), (72.0, 93.0)));
+}
+
+#[test]
+fn a_page_is_read_from_its_header_to_its_trailer() {
+    assert_eq!(words(Made { header: b"Memo\x97", trailer: b"Page \x88", ..PLAIN }, b"Text\x97"), ["Memo", "Text", "Page 1"]);
+}
+
+#[test]
+fn a_number_stays_with_the_word_before_it_if_its_column_moves_it_by_no_more_than_a_space() {
+    let read = |column| text(Made { tabs: &[(20, false), (column, true)], ..PLAIN }, b"\x99Page 1\x97");
+    assert_eq!(read(26).iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Page 1"]);
+    let moved = read(27);
+    assert_eq!((moved.len(), moved[0].text.as_str(), moved[0].ends.as_slice()), (1, "Page 1", &[7.2, 14.4, 21.6, 36.0, 43.2, 50.4][..]));
+    assert_eq!(read(29).iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Page", "1"]);
+}
+
+#[test]
+fn raised_and_overstruck_characters_are_read_in_their_line() {
+    let lines = text(PLAIN, b"x\x9D2\x9C a\x9F/b\x97");
+    assert_eq!(lines.len(), 1);
+    assert_eq!((lines[0].text.as_str(), lines[0].ends.as_slice()), ("x2 a/b", &[7.2, 14.4, 21.6, 28.8, 28.8, 36.0][..]));
+}
+
+#[test]
+fn special_characters_are_read_as_unicode() {
+    let coded = |c: u8| c | 0x80;
+    let bytes = [b'`', coded(b'4'), coded(b';'), coded(b'='), coded(b'A')];
+    assert_eq!(words(PLAIN, &bytes), ["¢©¼½\u{FFFD}"]);
 }
 
 #[test]

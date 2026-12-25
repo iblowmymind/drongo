@@ -6,13 +6,13 @@ use super::wheel::{self, HEIGHT, WIDTH};
 use super::LINE;
 
 /// Pixels to the inch: one for each step of the printer's carriage.
-const RESOLUTION: i32 = 120;
-const POINTS: i32 = 72;
+pub(super) const RESOLUTION: i32 = 120;
+pub(super) const POINTS: i32 = 72;
 /// The dots above the foot of a character without a tail.
 const ABOVE: i32 = 14;
 
-/// The pixel row of a place down the paper, in 1/48 inch.
-fn row(y: i32) -> i32 {
+/// The pixel row under the characters at a place down the paper, in 1/48 inch.
+pub(super) fn row(y: i32) -> i32 {
     // A line is 20 pixels; its characters stand a little above its foot.
     y * RESOLUTION / (6 * LINE) - 5
 }

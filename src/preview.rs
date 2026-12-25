@@ -342,7 +342,7 @@ impl Contents {
             }
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
-                Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |_| Vec::new())
+                Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |n| d.text(n - 1).unwrap_or_default())
             }
             Kind::Interpress => {
                 let (sizes, mut texts): (Vec<_>, Vec<_>) = server.spool.master_texts(&self.data)?.into_iter().unzip();
