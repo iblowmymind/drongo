@@ -153,9 +153,12 @@ fn file_type(label: &str) -> Option<u64> {
 /// A date of the manifest (`13-Jun-1986 17:55:50 PDT`), in seconds since
 /// 1970 and within what a Xerox date holds.
 ///
-/// The archive's listings (years of four digits) give standard time an
-/// hour early, except between the first Sunday of April and the last of
-/// October; dates from DF files (years of two) are right.
+/// Years of two digits are right as written, and so parc-mirror.py writes
+/// them.  Its older manifests copied the archive's listings (years of four
+/// digits), which give standard time an hour early, except between the
+/// first Sunday of April and the last of October.  That is close, not
+/// exact: files from the oldest tapes are an hour early in April too, and
+/// some discs' by eight hours, but a manifest doesn't say which those are.
 fn date(text: &str) -> Option<i64> {
     let mut parts = text.split_whitespace();
     let (day, time, zone) = (parts.next()?, parts.next()?, parts.next()?);
@@ -172,7 +175,7 @@ fn date(text: &str) -> Option<i64> {
         _ => return None,
     };
     let unix = Offset::constant(hours).to_timestamp(local).ok()?.as_second();
-    let early = listed && zone == "PST" && !in_summer(local);
+    let early = listed && (1950..2000).contains(&year) && zone == "PST" && !in_summer(local);
     Some((unix + if early { 3600 } else { 0 }).clamp(*TIMES.start(), *TIMES.end()))
 }
 
@@ -225,6 +228,10 @@ mod tests {
         assert_eq!(at("02-Jul-86 13:16:20 PDT"), 520_719_380);
         assert_eq!(at("26-Oct-1986 00:59:59 PST"), at("26-Oct-86 00:59:59 PST"));
         assert_eq!(at("26-Oct-1986 01:00:00 PST"), at("26-Oct-86 02:00:00 PST"));
+        // As parc-mirror.py writes a summer date, and one outside the years
+        // the archive's files are from.
+        assert_eq!(at("02-Jul-86 12:16:20 PST"), 520_719_380);
+        assert_eq!(at("01-Jan-2011 00:00:00 PST"), at("01-Jan-2011 08:00:00 GMT"));
         assert_eq!((at("01-Jan-1900 00:00:00 GMT"), at("01-Jan-2068 00:00:00 GMT")), (*TIMES.start(), *TIMES.end()));
     }
 
