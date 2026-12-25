@@ -14,6 +14,17 @@ pub struct Me {
 }
 
 impl Me {
+    /// `name` as it is short for this person: without the domain where it
+    /// is their own, as a workstation shows it.
+    pub fn familiar<'a>(&self, name: &'a str) -> &'a str {
+        match name.split_once(':') {
+            Some((object, rest)) if rest.eq_ignore_ascii_case(&format!("{}:{}", self.domain, self.organization)) => object,
+            Some(_) | None => name,
+        }
+    }
+}
+
+impl Me {
     pub fn full(&self) -> String {
         format!("{}:{}:{}", self.name, self.domain, self.organization)
     }
@@ -53,7 +64,8 @@ pub struct Entry {
     pub file_type: u32,
     pub size: u64,
     pub modified: i64,
-    /// Where a stored desktop's icon stands: column and row.
+    /// Where a stored desktop's icon stands: the column from the right and the
+    /// row from the bottom.
     #[serde(default)]
     pub at: Option<(u16, u16)>,
 }
@@ -309,6 +321,14 @@ mod tests {
     fn the_rights_are_the_servers_own_bits() {
         use drongo::volumes::rights as r;
         assert_eq!([Rights::READ, Rights::WRITE, Rights::OWNER, Rights::ADD, Rights::REMOVE], [r::READ, r::WRITE, r::OWNER, r::ADD, r::REMOVE]);
+    }
+
+    #[test]
+    fn a_name_is_short_only_in_the_persons_own_domain() {
+        let me = Me { name: "Tobias Renn".into(), domain: "Port Averil".into(), organization: "Quillfeather".into(), ..Me::default() };
+        assert_eq!(me.familiar("Maud Ekwall:Port Averil:Quillfeather"), "Maud Ekwall");
+        assert_eq!(me.familiar("Maud Ekwall:Central:Quillfeather"), "Maud Ekwall:Central:Quillfeather");
+        assert_eq!(me.familiar("Maud Ekwall"), "Maud Ekwall");
     }
 
     #[test]

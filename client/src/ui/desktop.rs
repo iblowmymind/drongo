@@ -139,17 +139,18 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, phone: bool) -> Opt
     asked
 }
 
-/// Where each icon stands, in columns and rows.  Those the workstation
+/// Where each icon stands, in columns and rows from the left and the top;
+/// they come counted from the right and the bottom.  Those the workstation
 /// gave no place, and those whose place is taken, follow in what is free.
 /// A column or a row nobody stands in is left out when there are more than
 /// `columns` that fit.
 fn places(all: &[Option<(u16, u16)>], columns: usize) -> Vec<(usize, usize)> {
     let mut taken = BTreeSet::new();
     let mut at: Vec<Option<(usize, usize)>> = all.iter().map(|p| p.map(|(c, r)| (usize::from(c), usize::from(r))).filter(|p| taken.insert(*p))).collect();
-    let left = at.iter().flatten().map(|p| p.0).min().unwrap_or(0);
-    let top = at.iter().flatten().map(|p| p.1).min().unwrap_or(0);
-    let mut wide = at.iter().flatten().map(|p| p.0 - left + 1).max().unwrap_or(0);
-    at.iter_mut().flatten().for_each(|p| *p = (p.0 - left, p.1 - top));
+    let left = at.iter().flatten().map(|p| p.0).max().unwrap_or(0);
+    let top = at.iter().flatten().map(|p| p.1).max().unwrap_or(0);
+    at.iter_mut().flatten().for_each(|p| *p = (left - p.0, top - p.1));
+    let mut wide = at.iter().flatten().map(|p| p.0 + 1).max().unwrap_or(0);
     while wide > columns.max(1) {
         let used: BTreeSet<usize> = at.iter().flatten().map(|p| p.0).collect();
         // From the right: what stands together at the left stays so.
@@ -305,12 +306,12 @@ mod tests {
     #[test]
     fn icons_stand_where_the_workstation_left_them() {
         let at = [Some((3, 2)), Some((5, 2)), None, Some((3, 4)), Some((3, 2))];
-        assert_eq!(places(&at, 10), [(0, 0), (2, 0), (1, 0), (0, 2), (3, 0)]);
+        assert_eq!(places(&at, 10), [(2, 2), (0, 2), (0, 0), (2, 0), (1, 0)]);
     }
 
     #[test]
     fn empty_columns_go_when_the_window_is_too_narrow_and_no_icon_ever_does() {
-        let at = [Some((0, 0)), Some((1, 0)), Some((8, 0)), Some((9, 1))];
+        let at = [Some((9, 1)), Some((8, 1)), Some((1, 1)), Some((0, 0))];
         assert_eq!(places(&at, 10), [(0, 0), (1, 0), (8, 0), (9, 1)]);
         assert_eq!(places(&at, 5), [(0, 0), (1, 0), (3, 0), (4, 1)]);
         assert_eq!(places(&at, 2), [(0, 0), (1, 0), (2, 0), (3, 1)], "then it scrolls");

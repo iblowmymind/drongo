@@ -377,7 +377,7 @@ impl Pane {
     fn list(&mut self, ui: &mut egui::Ui, here: &Here, around: &Around, items: &[Item], drawers: bool) -> Option<(usize, Click)> {
         let phone = narrow(ui.ctx());
         let columns: Vec<Col> = match (drawers, phone, around.two) {
-            (true, false, _) => vec![Col::rest(t!("files-name")), Col::new(t!("files-size"), 110.), Col::new(t!("files-owner"), if around.two { 170. } else { 280. }), Col::new(t!("files-access"), if around.two { 100. } else { 170. })],
+            (true, false, _) => vec![Col::rest(t!("files-name")), Col::new(t!("files-size"), if around.two { 86. } else { 110. }), Col::new(t!("files-owner"), if around.two { 120. } else { 280. }), Col::new(t!("files-access"), if around.two { 100. } else { 170. })],
             (_, true, _) => vec![Col::rest(t!("files-name")), Col::new(t!("files-size"), if drawers { 96. } else { 76. })],
             (false, false, _) => vec![Col::rest(t!("files-name")), Col::new(t!("files-size"), 72.), Col::new(t!("files-type"), if around.two { 108. } else { 150. }), Col::new(t!("files-version"), if around.two { 40. } else { 44. }), Col::new(t!("files-modified"), if around.two { 76. } else { 84. })],
         };
@@ -403,7 +403,7 @@ impl Pane {
             }
             let words = match (&i.drawer, c) {
                 (Some((_, pages, _)), 1) => super::pages(*pages),
-                (Some((owner, _, _)), 2) => owner.clone(),
+                (Some((owner, _, _)), 2) => here.me.familiar(owner).to_string(),
                 (Some((_, _, rights)), 3) => access(*rights),
                 (None, 1) if i.entry.kind == EntryKind::Folder => "—".into(),
                 (None, 1) => kit::bytes(i.entry.size as f64),

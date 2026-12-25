@@ -426,6 +426,12 @@ pub fn write(it: &Item, fallback: &User) -> Vec<u8> {
     w.done()
 }
 
+/// The attributes of a serialized file itself, every one it has there.
+pub fn attributes(data: &[u8]) -> Option<Vec<Attribute>> {
+    let mut rest = data.get(4..)?;
+    In { r: &mut rest }.attributes().ok()
+}
+
 /// What is directly inside a serialized folder, each a serialized file of
 /// the same version with every attribute it has there.
 pub fn children(data: &[u8]) -> Option<Vec<Vec<u8>>> {

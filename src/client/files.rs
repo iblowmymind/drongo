@@ -1,10 +1,12 @@
 //! The File Manager's work: listing, reading, storing, changing, copying
 //! and deleting files, and finding the person's stored desktop.
 
+use super::desktop::{self, Held, DESKTOP};
 use super::Client;
 use crate::chs::Name;
 use crate::pcfa::{self, Item};
-use crate::volumes::DESKTOPS;
+use crate::mail::old::attr::NOTE;
+use crate::volumes::{rights, DESKTOPS};
 use crate::xns::courier::FileSource;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::local::{As, Local};
@@ -14,11 +16,16 @@ use crate::xns::filing::{AccessProblem, Fail, HandleProblem, InsertionProblem, S
 use crate::xns::spool::Spool;
 use std::collections::HashMap;
 
-/// The attribute GlobalView keeps an icon's place in: how far it is from
-/// the left and the top of the desktop, in pixels, two words.
+/// The attribute GlobalView keeps an icon's place in: how far its left is
+/// from the right of the desktop and its top from the bottom, in pixels,
+/// two words.
 const ICON_PLACE: u32 = 4403;
 /// The width and the height an icon has there.
 const ICON_CELL: u16 = 72;
+
+/// A mail note put on a desktop or in a drawer: a file without content,
+/// whose words are an attribute.
+pub const MAIL_NOTE: u32 = 4;
 
 /// The longest name a file has, in bytes.
 pub const MAX_NAME: usize = 100;
@@ -65,7 +72,8 @@ pub struct Entry {
     pub size: u64,
     /// Seconds since 1970.
     pub modified: i64,
-    /// Where its icon last stood on a desktop: the column and the row.
+    /// Where its icon last stood on a desktop: the column from the right and
+    /// the row from the bottom.
     pub at: Option<(u16, u16)>,
 }
 
@@ -189,7 +197,18 @@ impl Files<'_> {
     }
 
     /// The file at `place` and its entry in its folder (None for a volume).
+    /// Rule: the File Service lets every workstation read the Desktops
+    /// directory, so that anyone can store and retrieve a desktop; here a
+    /// person's desktop is theirs alone.
     fn find(&self, place: &Place) -> Result<(Node, Option<Child>)> {
+        let mine = |d: Place| d.volume.eq_ignore_ascii_case(&place.volume) && place.path.starts_with(&d.path);
+        if in_desktops(place) && !self.desktop().is_some_and(mine) {
+            return Err(Problem::NotAllowed);
+        }
+        self.find_any(place)
+    }
+
+    fn find_any(&self, place: &Place) -> Result<(Node, Option<Child>)> {
         let tree = self.local.tree();
         let named = |v: &u16| tree.volumes.get(usize::from(*v)).is_some_and(|n| n.eq_ignore_ascii_case(&place.volume));
         let volume = tree.online().into_iter().find(named).ok_or(Problem::NotFound)?;
@@ -220,11 +239,44 @@ impl Files<'_> {
             file_type: long(fa::TYPE),
             size: if c.is_dir { 0 } else { c.size },
             modified: self.client.unix(long(fa::MODIFIED_ON)),
-            at: self.local.attribute(n, ICON_PLACE, Some(c)).and_then(|v| Some((v.first()? / ICON_CELL, v.get(1)? / ICON_CELL))),
+            at: self.local.attribute(n, ICON_PLACE, Some(c)).and_then(|v| icon_place(&v)),
         }
     }
 
+    /// What `place` is within a desktop that is one file; None if it is
+    /// anywhere else.
+    fn held(&self, place: &Place) -> Result<Option<Held>> {
+        let [first, desktop, within @ ..] = place.path.as_slice() else { return Ok(None) };
+        if !in_desktops(place) {
+            return Ok(None);
+        }
+        let (n, c) = self.find(&Place::volume(&place.volume).child(first).child(desktop))?;
+        if c.is_none_or(|c| c.is_dir) {
+            return Ok(None);
+        }
+        let all = Held::desktop(desktop, self.local.content(&n)?)?;
+        within.iter().try_fold(all, |h, key| h.child(key)).map(Some)
+    }
+
+    fn held_entry(&self, h: &Held) -> Result<Entry> {
+        let of = h.attributes()?;
+        let folder = desktop::value(&of, fa::IS_DIRECTORY).and_then(|v| v.first()) == Some(&1);
+        Ok(Entry {
+            key: h.key.clone(),
+            name: desktop::value(&of, fa::NAME).and_then(|v| fa::read_string(v).ok()).map(|n| String::from_utf8_lossy(&n).into_owned()).unwrap_or_default(),
+            version: desktop::value(&of, fa::VERSION).and_then(|v| v.first()).copied().unwrap_or(1),
+            kind: if folder { Kind::Folder } else { Kind::File },
+            file_type: desktop::long(&of, fa::TYPE),
+            size: if folder { 0 } else { h.item()?.data.len() as u64 },
+            modified: self.client.unix(desktop::long(&of, fa::MODIFIED_ON)),
+            at: desktop::value(&of, ICON_PLACE).and_then(icon_place),
+        })
+    }
+
     pub fn find_entry(&self, place: &Place) -> Result<Entry> {
+        if let Some(h) = self.held(place)? {
+            return self.held_entry(&h);
+        }
         let (n, c) = self.find(place)?;
         let c = c.ok_or(Problem::NotFound)?;
         self.local.may_see(&n)?;
@@ -234,6 +286,10 @@ impl Files<'_> {
     /// What a book holds, in its own order: the newest version of each.
     /// The workstation keeps the order as Filing positions.
     pub fn chapters(&self, place: &Place) -> Result<Vec<Entry>> {
+        // A serialized book has its files in order.
+        if self.held(place)?.is_some() {
+            return self.list(place);
+        }
         let (dir, _) = self.find(place)?;
         let tree = self.local.tree();
         let mut all = Vec::new();
@@ -270,6 +326,9 @@ impl Files<'_> {
 
     /// What is in the drawer or folder at `place`.
     pub fn list(&self, place: &Place) -> Result<Vec<Entry>> {
+        if let Some(h) = self.held(place)? {
+            return h.within()?.iter().map(|h| self.held_entry(h)).collect();
+        }
         let (dir, _) = self.find(place)?;
         self.local.may_read(&dir)?;
         let tree = self.local.tree();
@@ -280,15 +339,22 @@ impl Files<'_> {
     }
 
     pub fn details(&self, place: &Place) -> Result<Details> {
+        let who = |v: &[u16]| {
+            let [organization, domain, object] = fa::read_user(v).ok()?;
+            Some(Name { organization, domain, object }).filter(|n| !n.object.trim().is_empty())
+        };
+        if let Some(h) = self.held(place)? {
+            let of = h.attributes()?;
+            let by = |kind| desktop::value(&of, kind).and_then(who);
+            let created = self.client.unix(desktop::long(&of, fa::CREATED_ON));
+            return Ok(Details { entry: self.held_entry(&h)?, created, created_by: by(fa::CREATED_BY), modified_by: by(fa::MODIFIED_BY), read: None, rights: rights::READ });
+        }
         let (n, c) = self.find(place)?;
         let c = c.ok_or(Problem::NotFound)?;
         self.local.may_see(&n)?;
         let get = |kind| self.local.attribute(&n, kind, Some(&c));
         let time = |kind| get(kind).and_then(|v| fa::read_long(&v).ok()).filter(|t| *t != 0).map(|t| self.client.unix(t));
-        let by = |kind| {
-            let [organization, domain, object] = get(kind).and_then(|v| fa::read_user(&v).ok())?;
-            Some(Name { organization, domain, object }).filter(|n| !n.object.trim().is_empty())
-        };
+        let by = |kind| get(kind).and_then(|v| who(&v));
         Ok(Details {
             entry: self.entry(&n, &c),
             created: time(fa::CREATED_ON).unwrap_or(0),
@@ -303,9 +369,17 @@ impl Files<'_> {
     /// book's own.  It is marked read as a workstation's Retrieve does, but
     /// not in a stored desktop, which stays as the workstation left it.
     pub fn read(&self, place: &Place) -> Result<(Entry, FileSource)> {
+        if let Some(h) = self.held(place)? {
+            let (e, data) = (self.held_entry(&h)?, h.item()?.data);
+            let note = (e.file_type == MAIL_NOTE).then(|| h.attributes().ok().and_then(|of| note(desktop::value(&of, NOTE)?))).flatten();
+            return Ok((e, note.unwrap_or(data).into()));
+        }
         let (n, c) = self.find(place)?;
         let c = c.ok_or(Problem::NotFound)?;
-        let source = self.local.content(&n)?;
+        let mut source = self.local.content(&n)?;
+        if c.meta.file_type == Some(MAIL_NOTE) {
+            source = self.local.attribute(&n, NOTE, Some(&c)).and_then(|v| note(&v)).map_or(source, FileSource::from);
+        }
         if !in_desktops(place) {
             self.local.mark_read(&n);
         }
@@ -316,6 +390,9 @@ impl Files<'_> {
     /// [`Client::wrapped`].  Rule: if anything in it may not be read, none
     /// of it is given.
     pub fn whole(&self, place: &Place) -> Result<Item> {
+        if let Some(h) = self.held(place)? {
+            return h.item();
+        }
         let (n, c) = self.find(place)?;
         c.ok_or(Problem::NotFound)?;
         self.local.may_read(&n)?;
@@ -405,9 +482,13 @@ impl Files<'_> {
     }
 
     pub fn copy(&self, from: &Place, into: &Place) -> Result<Entry> {
+        let held = self.held(from)?;
+        let (dir, _) = self.changing(into)?;
+        if let Some(h) = held {
+            return self.made(&self.local.deserialize(&dir, &[], h.serialized())?);
+        }
         let (n, c) = self.find(from)?;
         c.ok_or(Problem::NotFound)?;
-        let (dir, _) = self.changing(into)?;
         self.made(&self.local.copy(&n, &dir)?)
     }
 
@@ -428,12 +509,14 @@ impl Files<'_> {
         let me = self.client.user();
         self.volumes().into_iter().find_map(|volume| {
             let desktops = Place::volume(&volume).child(DESKTOPS);
-            let (dir, _) = self.find(&desktops).ok()?;
-            let mine = tree.children(&dir).into_iter().find(|c| {
+            let (dir, _) = self.find_any(&desktops).ok()?;
+            let mine = tree.children(&dir).into_iter().filter(|c| {
                 let name = String::from_utf8_lossy(&c.name()).into_owned();
                 let stored_by_me = || c.meta.created_by.as_ref().is_some_and(|[o, d, n]| Name::new(n, d, o).same(me));
-                c.is_dir && Name::parse(&name, me).same(me) && (name.matches(':').count() == 2 || stored_by_me())
-            })?;
+                let desktop = c.is_dir || tree.child_node(&dir, &c.host).is_some_and(|n| self.local.attribute(&n, fa::TYPE, Some(c)).and_then(|v| fa::read_long(&v).ok()) == Some(DESKTOP));
+                desktop && Name::parse(&name, me).same(me) && (name.matches(':').count() == 2 || stored_by_me())
+            });
+            let mine = mine.max_by_key(Child::version)?;
             Some(desktops.child(&mine.host))
         })
     }
@@ -453,6 +536,15 @@ impl Files<'_> {
         let c = tree.children(&dir).into_iter().find(|c| tree.child_node(&dir, &c.host).as_ref() == Some(n)).ok_or(Problem::NotFound)?;
         Ok(self.entry(n, &c))
     }
+}
+
+/// The words of a mail note.
+fn note(v: &[u16]) -> Option<Vec<u8>> {
+    fa::read_string(v).ok().filter(|n| !n.is_empty())
+}
+
+fn icon_place(v: &[u16]) -> Option<(u16, u16)> {
+    Some((v.first()? / ICON_CELL, v.get(1)? / ICON_CELL))
 }
 
 fn in_desktops(place: &Place) -> bool {

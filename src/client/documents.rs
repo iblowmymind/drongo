@@ -105,7 +105,8 @@ impl Client {
                     return Err(files::Problem::TooLarge.into());
                 }
                 let bytes = source.read_all(files::MAX_WRAPPED as usize).ok_or(files::Problem::Failed)?;
-                Ok((entry.file_type, bytes))
+                let kind = if entry.file_type == files::MAIL_NOTE && !bytes.is_empty() { T_TEXT } else { entry.file_type };
+                Ok((kind, bytes))
             }
             Which::Attached { letter, part } => {
                 let item = self.attachment(*letter, *part)?;
@@ -141,8 +142,8 @@ impl Client {
                 Ok(Opened::Pages { sizes: vec![(612, 792); first.pages], prints: true })
             }
             T_TEXT => {
-                let shown = bytes.get(..MAX_TEXT).unwrap_or(&bytes);
-                Ok(Opened::Text(xchar::text(xchar::letters(shown)).replace("\r\n", "\n").replace('\r', "\n")))
+                let shown: String = bytes.get(..MAX_TEXT).unwrap_or(&bytes).iter().map(|b| char::from(*b)).collect();
+                Ok(Opened::Text(xchar::text(xchar::codes(&shown)).replace("\r\n", "\n").replace('\r', "\n")))
             }
             _ => Err(Problem::UnknownType),
         }

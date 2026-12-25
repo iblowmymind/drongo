@@ -200,7 +200,62 @@ fn a_stored_desktop_opens_for_its_owner_and_nothing_in_it_changes() {
     assert_eq!(tom.files().relocate(&report, &fence()).unwrap_err(), Problem::NotAllowed);
     tom.files().copy(&report, &fence()).unwrap();
     assert_eq!(tom.files().list(&desktop).unwrap(), before);
-    assert_eq!(client(&s, "Becky").files().desktop(), None);
+    let becky = client(&s, "Becky");
+    assert_eq!(becky.files().desktop(), None);
+    for place in [&report, &desktop, &Place::volume(VOLUME).child(DESKTOPS)] {
+        assert_eq!(becky.files().list(place).unwrap_err(), Problem::NotAllowed);
+        assert_eq!(becky.files().details(place).unwrap_err(), Problem::NotAllowed);
+        assert_eq!(becky.files().copy(place, &fence()).unwrap_err(), Problem::NotAllowed);
+    }
+}
+
+/// A serialized file with these attributes and what is in it, as version 2
+/// has it.
+fn serial_two(attrs: &[(u32, Vec<u16>)], data: &[u8], within: &[Vec<u8>]) -> Vec<u8> {
+    let mut w = Writer::default();
+    fa::write_sequence(&mut w, &attrs.iter().map(|(kind, value)| Attribute { kind: *kind, value: value.clone() }).collect::<Vec<_>>());
+    crate::xns::filing::serial::write_stream(&mut w, &fa::words(data));
+    w.bool(data.len().is_multiple_of(2)).word(within.len() as u16);
+    [w.done(), within.concat()].concat()
+}
+
+/// GlobalView 2.x stores a desktop so at logoff with "Move to File
+/// Service" (seen in GVWin 2.1).
+#[test]
+fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
+    let s = server("one-file-desktop");
+    s.fs.ensure_desktops(VOLUME).unwrap();
+    let named = |n: &str, t: u32, dir: bool| vec![(fa::NAME, fa::string_value(n.as_bytes())), (fa::TYPE, fa::long_value(t)), (fa::IS_DIRECTORY, fa::bool_value(dir))];
+    let at = |mut a: Vec<(u32, Vec<u16>)>, x: u16, y: u16| {
+        a.push((4403, vec![x, y]));
+        a
+    };
+    let note = [at(named("Re: Fence", files::MAIL_NOTE, false), 96, 81), vec![(4687, fa::string_value(b"Paint it."))]].concat();
+    let kit = serial_two(&at(named("Kit", 1, true), 240, 153), b"", &[serial_two(&named("Brush", T_TEXT, false), b"thin", &[])]);
+    let all = serial_two(&named("Tom:Drongo:Xerox", 4352, true), b"", &[serial_two(&note, b"", &[]), kit]);
+    let service = crate::exec::remote::filing_over(&s, Tree::new(Vec::new())).with_activity(s.filing_activity.clone());
+    let tree = service.tree();
+    let desktops = tree.child_node(&tree.roots().next().unwrap(), DESKTOPS).unwrap();
+    let local = Local::new(service, As::User(["Xerox", "Drongo", "Tom"].map(String::from)), 0);
+    let mut spool = local.receive(&desktops).unwrap();
+    spool.write(&[&[0, 0, 0, 2][..], &all].concat()).unwrap();
+    local.store(&desktops, &[Attribute { kind: fa::NAME, value: fa::string_value(b"Tom:Drongo:Xerox") }, Attribute { kind: fa::TYPE, value: fa::long_value(4352) }], Some(spool)).unwrap();
+
+    let tom = client(&s, "Tom");
+    let desktop = tom.files().desktop().unwrap();
+    let icons = tom.files().list(&desktop).unwrap();
+    assert_eq!(icons.iter().map(|e| (e.name.as_str(), e.kind, e.at)).collect::<Vec<_>>(), [("Re: Fence", files::Kind::File, Some((1, 1))), ("Kit", files::Kind::Folder, Some((3, 2)))]);
+    let documents::Opened::Text(words) = tom.open(&documents::Which::File(desktop.child("0"))).unwrap() else { panic!() };
+    assert_eq!(words, "Paint it.");
+    let kit = desktop.child("1");
+    let brush = kit.child(&tom.files().list(&kit).unwrap()[0].key);
+    assert_eq!(text(&tom, &brush).unwrap(), b"thin");
+    assert_eq!(tom.files().details(&brush).unwrap().entry.name, "Brush");
+    assert_eq!(tom.files().delete(&brush).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().list(&desktop.child("7")).unwrap_err(), Problem::NotFound);
+    let copied = tom.files().copy(&kit, &fence()).unwrap();
+    assert_eq!(tom.files().list(&fence().child(&copied.key)).unwrap()[0].name, "Brush");
+    assert_eq!(client(&s, "Becky").files().list(&desktop).unwrap_err(), Problem::NotAllowed);
 }
 
 /// A serialized file named `n`.
