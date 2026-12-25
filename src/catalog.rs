@@ -111,8 +111,8 @@ impl Service {
         }
     }
 
-    /// Whether it is active in a new prefix.  An administrator starts each
-    /// of the others, from the Manager.
+    /// Whether it is active in a new prefix.  Genesis enables the
+    /// Clearinghouse Service, an administrator each of the others.
     pub fn starts_active(self) -> bool {
         self == Service::Manager
     }

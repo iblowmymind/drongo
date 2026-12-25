@@ -74,7 +74,7 @@ The first run is Genesis, which creates the domain, the server and its administr
 1. Open `http://localhost:3335` in a browser, or connect the Drongo Manager to `localhost:3335`. To use the terminal instead, start Drongo with `--executive`.
 2. Log on with the temporary user and password Drongo prints, and set up the server.
 3. Log on as the new administrator.
-4. Enable the services you want. Only the Manager Service is enabled at first.
+4. Enable the services you want. Only the Clearinghouse Service and the Manager Service are enabled at first.
 5. Create the File Service (volume) you named for the administrator.
 
 | Address | |

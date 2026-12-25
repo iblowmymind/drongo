@@ -183,6 +183,16 @@ fn a_server_joins_only_with_an_administrators_password_and_a_name_of_its_own() {
 }
 
 #[test]
+fn a_server_that_joins_with_a_new_domain_is_its_clearinghouse_and_one_that_shares_a_domain_is_not() {
+    let hub = hub();
+    let _a = first("keeper-a", &hub, "One:PARC:Xerox", &[]);
+    let shares = another("keeper-b", &hub, "Two:PARC:Xerox", "Blue", &[]);
+    assert_eq!(shares.prefix.active(), [Service::Manager]);
+    let keeps = another("keeper-c", &hub, "Fuji:KSP:Fuji Xerox", "Blue:PARC:Xerox", &[]);
+    assert_eq!(keeps.prefix.active(), [Service::Clearinghouse, Service::Manager]);
+}
+
+#[test]
 fn a_server_already_set_up_joins_a_network_and_brings_its_domain() {
     let hub = hub();
     let a = first("late-a", &hub, "One:PARC:Xerox", &[Service::Clearinghouse]);

@@ -9,15 +9,19 @@
 //! server's domain, with a password and a home File Service.  It makes
 //! the organization and domain, registers the administrator with that
 //! home File Service, and puts them on both access lists.  It makes no
-//! volume, printer or anything else, and starts no service: as on a new
-//! Services server, an administrator sets each up.
+//! volume, printer or anything else.  It enables the Clearinghouse
+//! Service, which other machines ask for every name; an administrator sets
+//! up and enables the rest, as on a new Services server.
 //!
 //! Only the first server of a network goes through genesis.  Another one
 //! joins it ([`join`]): an administrator's name and password there let it
 //! in, and the domains, users and services known there are known to it.
+//! Its Clearinghouse Service is enabled only if its domain is new, which no
+//! other server then answers for.
 
 use crate::chs::stored::Clock;
 use crate::chs::system::Member;
+use crate::catalog::Service;
 use crate::chs::{self, Name, Scope};
 use crate::exec::{self, term::Term, Echo, Stop};
 use crate::prefix::profile::{self, NETWORK, SERVER, TIME};
@@ -182,6 +186,7 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
     // picks one rather than asking.
     set("Processor Number", &profile::format_processor(random_processor()))?;
     set("Server Description", g.description.trim())?;
+    p.set_active(Service::Clearinghouse, true).map_err(|e| failed(&e))?;
     // The name goes last: it is what marks genesis done.
     set("Server Name", &server.to_string())?;
     p.log("Genesis", &format!("{server} on network {}; administrator {admin}", exec::format::number(u64::from(g.network))));
@@ -298,6 +303,7 @@ pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
             db.set_acl(&Scope::Organization(server.organization.clone()), chs::AccessList::Administrators, &admin, true).map_err(ch)?;
         }
         db.add_keeper(&server.organization, &server.domain, &server).map_err(ch)?;
+        p.set_active(Service::Clearinghouse, true).map_err(|e| failed(&e))?;
     }
     set(NETWORK, "Attachment", "Join NetHub")?;
     set(NETWORK, "NetHub Address", &g.hub)?;
@@ -459,7 +465,7 @@ pub fn for_tests(p: &Prefix) {
     volumes.create(NAME).unwrap();
     volumes.set_state(NAME, crate::volumes::State::Online).unwrap();
     crate::print::spooler::Spooler::open(&p.path("print"), p.sealer.clone()).unwrap().add_printer(NAME).unwrap();
-    for s in crate::catalog::Service::ALL {
+    for s in Service::ALL {
         p.set_active(s, true).unwrap();
     }
 }
@@ -514,7 +520,7 @@ mod tests {
         assert!(db.administers(&admin, "OurOrg", "OurDomain"));
         let v = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
         assert!(v.volumes().unwrap().is_empty(), "the home File Service is named, not made: an administrator creates volumes");
-        assert_eq!(p.active(), [crate::catalog::Service::Manager], "an administrator starts every other service");
+        assert_eq!(p.active(), [Service::Clearinghouse, Service::Manager], "an administrator enables every other service");
         assert_eq!(run(&p, &sample()).unwrap_err().reason, "Genesis has already been done on this prefix.");
     }
 
