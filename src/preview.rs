@@ -22,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Document, DocumentError, Picture, Size, View};
+use xerox_documents::{x860, Document, DocumentError, Picture, Size, View, ATTRIBUTE};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -261,24 +261,30 @@ fn drawn(p: &Picture, small: bool) -> Vec<u8> {
 pub struct Contents {
     kind: Kind,
     data: Vec<u8>,
+    /// What a document's software keeps beside it, in [`ATTRIBUTE`].
+    beside: Vec<u16>,
 }
 
 impl Contents {
     /// Of a file of this type; one wrapped for PC File Access is what is in
-    /// it.
-    pub fn of(file_type: u32, data: Vec<u8>) -> Result<Contents> {
-        let (file_type, data) = match pcfa::parse(&data) {
+    /// it. `kept` is the value of the file's [`ATTRIBUTE`], if it has one.
+    pub fn of(file_type: u32, data: Vec<u8>, kept: Option<Vec<u16>>) -> Result<Contents> {
+        let (file_type, data, kept) = match pcfa::parse(&data) {
             Ok(item) if item.is_dir => return Err(Problem::UnknownType),
-            Ok(item) => (item.file_type, item.data),
-            Err(_) => (file_type, data),
+            Ok(mut item) => (item.file_type, item.data, item.extended.remove(&ATTRIBUTE)),
+            Err(_) => (file_type, data, kept),
         };
-        Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data })
+        Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data, beside: kept.unwrap_or_default() })
+    }
+
+    fn document(&self) -> Result<Document> {
+        Ok(Document::open(&self.data)?.with_attribute(&self.beside))
     }
 
     pub fn open(&self, server: &Server) -> Result<Opened> {
         match self.kind {
             Kind::Document => {
-                let d = Document::open(&self.data)?;
+                let d = self.document()?;
                 server.web.note_missing(d.missing(&server.web.fonts.resources()));
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
             }
@@ -314,7 +320,7 @@ impl Contents {
     pub fn page(&self, server: &Server, page: usize, small: bool) -> Result<Page> {
         match self.kind {
             Kind::Document => {
-                let d = Document::open(&self.data)?;
+                let d = self.document()?;
                 let p = d.draw(index(page)?, &server.web.fonts.resources(), View::Printed)?;
                 Ok(Page { page, pages: d.pages(), png: drawn(&p, small) })
             }
@@ -337,8 +343,8 @@ impl Contents {
         let points = |(w, h): PageSize| (w as f32, h as f32);
         let texts = match self.kind {
             Kind::Document => {
-                let d = Document::open(&self.data)?;
-                Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |_| Vec::new())
+                let d = self.document()?;
+                Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |n| d.text(n - 1, &server.web.fonts.resources()).unwrap_or_default())
             }
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;

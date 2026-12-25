@@ -7,6 +7,7 @@ use crate::preview::{self, Contents, Page, PageSize};
 use crate::print::text::Texts;
 use crate::xns::xchar;
 use xerox_documents::icon::Dot;
+use xerox_documents::ATTRIBUTE;
 
 /// Books and shared books of ViewPoint and of GlobalView, and the shared
 /// ones as they stand in a drawer.
@@ -105,11 +106,11 @@ impl Client {
                     return Err(files::Problem::TooLarge.into());
                 }
                 let bytes = source.read_all(files::MAX_WRAPPED as usize).ok_or(files::Problem::Failed)?;
-                Contents::of(entry.file_type, bytes)?
+                Contents::of(entry.file_type, bytes, self.files().attribute(place, ATTRIBUTE))?
             }
             Which::Attached { letter, part } => {
-                let item = self.attachment(*letter, *part)?;
-                Contents::of(item.file_type, item.data)?
+                let mut item = self.attachment(*letter, *part)?;
+                Contents::of(item.file_type, item.data, item.extended.remove(&ATTRIBUTE))?
             }
         })
     }

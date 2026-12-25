@@ -24,6 +24,7 @@ use crate::xns::filing::tree::{Child, Meta, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
+use xerox_documents::ATTRIBUTE;
 
 /// A drawer opened for the browser: its tree and the drawer's node.
 struct Drawer {
@@ -219,9 +220,9 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
 /// fs.file.preview {volume, path} or {data, type?}: open a file to look at.
 /// It is kept as it is now, for fs.preview.page.
 pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
-    let (file_type, data) = if c.params.get("data").is_some() {
+    let (file_type, data, kept) = if c.params.get("data").is_some() {
         let file_type = c.number("type")?.map(|t| u32::try_from(t).map_err(|_| bad("\"type\" is too large"))).transpose()?;
-        (file_type, payload(c, "data")?)
+        (file_type, payload(c, "data")?, None)
     } else {
         let (d, parts) = open(c)?;
         let (_, entry) = walk(&d, &parts)?;
@@ -230,10 +231,10 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
             return Err(refused(Problem::TooLarge.to_string()));
         }
         let data = std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&entry.name()))))?;
-        (entry.meta.file_type, data)
+        (entry.meta.file_type, data, entry.meta.extra.get(&ATTRIBUTE).cloned())
     };
     let not = |p: Problem| refused(p.to_string());
-    let contents = Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), data).map_err(not)?;
+    let contents = Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), data, kept).map_err(not)?;
     let mut answer = contents.open(c.server).map_err(not)?.json();
     let id = c.server.previews.add(contents).map_err(|e| refused(e.to_string()))?;
     answer["id"] = json!(id);

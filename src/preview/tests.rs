@@ -62,9 +62,17 @@ fn an_860s_page_is_drawn_whole_and_small() {
 #[test]
 fn a_file_wrapped_for_pc_file_access_is_shown_as_what_is_in_it() {
     let item = pcfa::Item { name: b"Memo".to_vec(), file_type: T_TEXT, data: b"Dear Becky,\r".to_vec(), ..pcfa::Item::default() };
-    assert_eq!(Contents::of(0, pcfa::write(&item, 0)).unwrap().kind, Kind::Text);
+    assert_eq!(Contents::of(0, pcfa::write(&item, 0), None).unwrap().kind, Kind::Text);
     let folder = pcfa::Item { is_dir: true, file_type: 1, children: vec![item.clone()], data: Vec::new(), ..item };
-    assert_eq!(Contents::of(0, pcfa::write(&folder, 0)).err(), Some(Problem::UnknownType));
+    assert_eq!(Contents::of(0, pcfa::write(&folder, 0), None).err(), Some(Problem::UnknownType));
+}
+
+#[test]
+fn how_a_wrapped_document_is_shown_comes_with_it() {
+    let extended = [(ATTRIBUTE, vec![7, 8])].into();
+    let item = pcfa::Item { name: b"Memo".to_vec(), file_type: DOCUMENT, extended, ..pcfa::Item::default() };
+    assert_eq!(Contents::of(0, pcfa::write(&item, 0), None).unwrap().beside, [7, 8]);
+    assert_eq!(Contents::of(DOCUMENT, vec![1], Some(vec![9])).unwrap().beside, [9]);
 }
 
 #[test]
@@ -95,7 +103,7 @@ fn damaged_and_cut_files_are_refused_and_never_panic() {
 #[test]
 fn the_files_opened_longest_ago_are_let_go() {
     let kept = Kept::default();
-    let add = |n: usize| kept.add(Contents { kind: Kind::Text, data: vec![b'x'; n] }).unwrap();
+    let add = |n: usize| kept.add(Contents { kind: Kind::Text, data: vec![b'x'; n], beside: Vec::new() }).unwrap();
     let first = add(1);
     let second = add(1);
     let more: Vec<String> = (2..MOST_KEPT).map(|_| add(1)).collect();

@@ -414,6 +414,15 @@ impl Files<'_> {
         Ok((self.entry(&n, &c), source))
     }
 
+    /// The value of an attribute that the file's own software keeps.
+    pub fn attribute(&self, place: &Place, kind: u32) -> Option<Vec<u16>> {
+        if let Some(h) = self.held(place).ok()? {
+            return desktop::value(&h.attributes().ok()?, kind).map(<[u16]>::to_vec);
+        }
+        let (n, c) = self.find(place).ok()?;
+        self.local.attribute(&n, kind, c.as_ref())
+    }
+
     /// The file or folder at `place` with everything in it, for
     /// [`Client::wrapped`].  Rule: if anything in it may not be read, none
     /// of it is given.
