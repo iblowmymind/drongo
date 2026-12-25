@@ -1,0 +1,51 @@
+[package]
+name = "drongo-client"
+# No version of its own: what it shows is the manager library's, which is Drongo's.
+edition = "2021"
+license = "MIT"
+description = "Drongo Client: files, documents, mail and printing on a Drongo server, for people without a Xerox workstation"
+repository = "https://github.com/iblowmymind/drongo"
+
+# No workspace, for the manager's reasons (../manager/Cargo.toml).
+
+build = "build.rs"
+
+[lib]
+name = "drongo_client"
+
+[[bin]]
+name = "drongo-client"
+path = "src/main.rs"
+
+[dependencies]
+# The look, the icons, the tables and the words' plumbing are the manager's.
+drongo-manager = { path = "../manager" }
+drongo = { path = ".." }
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "links", "x11", "wayland"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The pictures of pages the server draws, and the brand's own.
+png = "0.18"
+jpeg-decoder = { version = "0.3", default-features = false }
+# The icons are SVG files, drawn at the size they are shown.
+resvg = { version = "0.51", default-features = false }
+
+[dev-dependencies]
+fluent-syntax = "0.12"
+
+[lints.rust]
+unused_must_use = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+# As the manager's: nothing panics on what a server sends.
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+allow_attributes_without_reason = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"

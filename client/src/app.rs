@@ -1,0 +1,253 @@
+//! The window: the log on page until someone is logged on, then the pages.
+
+use crate::art::{Gallery, Sent};
+use crate::link::{Ask, BrandPicture, Call, Link, Problem, Wire};
+use crate::model::{Jobs, Light, Me, Preferences, Printer, Summary};
+use crate::theme::{self, Brand, Look, Theme};
+use crate::transfers::Transfers;
+use crate::ui::{self, Page};
+use drongo_manager::host;
+use drongo_manager::saved::Appearance;
+use drongo_manager::ui::kit::{self, Toast, ToastKind};
+use drongo_manager::ui::style;
+use eframe::egui;
+use serde_json::Value;
+use std::path::{Path, PathBuf};
+
+/// Makes the connection to a server's address.
+pub type Connect = Box<dyn Fn(&egui::Context, &str) -> Box<dyn Wire>>;
+
+/// How long the lists of mail and of printing are shown before they are
+/// asked for again, in seconds; those of printing while something prints.
+const LISTS: f64 = 20.;
+const PRINTING: f64 = 3.;
+
+/// What the program starts with.
+pub struct Launch {
+    pub connect: Connect,
+    pub address: String,
+    pub server: Server,
+}
+
+/// Who says which server.
+pub enum Server {
+    /// A page is a server's already.
+    Fixed,
+    /// The person, at log on; the last one is kept in this file.
+    Asked { kept: Option<PathBuf> },
+}
+
+/// The server logged on to last.
+pub fn kept_address(file: &Path) -> Option<String> {
+    let text = String::from_utf8(host::kept(file).ok()??).ok()?;
+    Some(text.trim().to_string()).filter(|t| !t.is_empty())
+}
+
+/// The program's name, on its window.
+pub fn title() -> String {
+    crate::words::install();
+    t!("app-client")
+}
+
+#[cfg(not(target_family = "wasm"))]
+pub fn viewport() -> egui::ViewportBuilder {
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("ui/icon-256.png")).unwrap_or_default();
+    egui::ViewportBuilder::default().with_app_id("drongo-client").with_title(title()).with_inner_size([1280., 800.]).with_min_inner_size([360., 480.]).with_icon(icon)
+}
+
+impl Launch {
+    /// The address for the log on page to ask for.
+    fn asked(&self) -> Option<String> {
+        match self.server {
+            Server::Fixed => None,
+            Server::Asked { .. } => Some(self.address.clone()),
+        }
+    }
+}
+
+/// What several pages show.
+#[derive(Default)]
+pub struct Feeds {
+    pub inbox: Ask<Vec<Summary>>,
+    pub jobs: Ask<Jobs>,
+    pub printers: Ask<Vec<Printer>>,
+}
+
+impl Feeds {
+    fn fresh(&mut self, link: &mut Link) {
+        self.inbox.fresh(link, LISTS, "mail.inbox", || Value::Null);
+        let printing = self.jobs.ok().is_some_and(|j| !j.queue.is_empty());
+        self.jobs.fresh(link, if printing { PRINTING } else { LISTS }, "print.documents", || Value::Null);
+        self.printers.fresh(link, 60., "print.printers", || Value::Null);
+    }
+
+    pub fn new_mail(&self) -> usize {
+        self.inbox.ok().map_or(0, |l| l.iter().filter(|s| s.new).count())
+    }
+}
+
+/// Someone at work.
+pub struct Session {
+    pub me: Ask<Me>,
+    prefs: Ask<Option<Preferences>>,
+    /// As set now, and as the server has them.
+    pub set: Preferences,
+    saved: Preferences,
+    saving: Ask<Value>,
+    pub feeds: Feeds,
+    pub transfers: Transfers,
+    pub page: Page,
+    pub pages: ui::Pages,
+}
+
+impl Session {
+    fn new(link: &mut Link) -> Session {
+        let mut me = Ask::default();
+        me.method(link, "me", Value::Null);
+        let mut prefs = Ask::default();
+        prefs.method(link, "preferences.get", Value::Null);
+        Session { me, prefs, set: Preferences::default(), saved: Preferences::default(), saving: Ask::default(), feeds: Feeds::default(), transfers: Transfers::default(), page: Page::Home, pages: ui::Pages::default() }
+    }
+
+    fn follow(&mut self, link: &mut Link) {
+        self.me.poll(link);
+        if self.prefs.poll(link) {
+            if let Some(p) = self.prefs.ok().and_then(Clone::clone) {
+                self.saved = p.clone();
+                self.set = p;
+            }
+        }
+        self.saving.poll(link);
+        // Not before what was kept is here, or it would be written over.
+        if self.prefs.ok().is_some() && self.set != self.saved && !self.saving.waiting() {
+            if let Ok(v) = serde_json::to_value(&self.set) {
+                self.saving.method(link, "preferences.set", v);
+                self.saved = self.set.clone();
+            }
+        }
+        self.feeds.fresh(link);
+        self.transfers.work(link);
+    }
+}
+
+enum Phase {
+    LogOn(ui::logon::State),
+    In(Box<Session>),
+}
+
+pub struct App {
+    launch: Launch,
+    link: Link,
+    brand: Ask<Brand>,
+    gallery: Gallery,
+    phase: Phase,
+    /// The colors the controls have now.
+    tinted: Theme,
+    toasts: Vec<Toast>,
+    /// The server did not answer, and the person was told.
+    told_down: bool,
+}
+
+impl App {
+    pub fn new(ctx: &egui::Context, launch: Launch) -> App {
+        crate::words::install();
+        style::install(ctx);
+        let link = Link::new((launch.connect)(ctx, &launch.address));
+        let state = ui::logon::State::new(launch.asked());
+        App { launch, link, brand: Ask::default(), gallery: Gallery::default(), phase: Phase::LogOn(state), tinted: Theme::Default, toasts: Vec::new(), told_down: false }
+    }
+
+    /// The page shown.
+    pub fn page(&self) -> Option<&Page> {
+        match &self.phase {
+            Phase::LogOn(_) => None,
+            Phase::In(s) => Some(&s.page),
+        }
+    }
+
+    /// Whether nothing is on its way.
+    pub fn settled(&self) -> bool {
+        let moving = match &self.phase {
+            Phase::LogOn(_) => false,
+            Phase::In(s) => s.transfers.busy(),
+        };
+        !self.link.busy() && !moving
+    }
+
+    /// Draw the window in `root` and handle what happened since the last
+    /// frame.
+    pub fn show(&mut self, root: &mut egui::Ui) {
+        let ctx = root.ctx().clone();
+        self.link.collect(ctx.input(|i| i.time));
+        self.gallery.collect(&ctx, &mut self.link);
+        self.brand.poll(&mut self.link);
+        if self.brand.value.is_none() && !self.brand.waiting() {
+            self.brand.send(&mut self.link, Call::Appearance);
+        }
+        let brand = self.brand.ok().cloned().unwrap_or_default();
+        if brand.theme != self.tinted {
+            self.tinted = brand.theme;
+            style::tint(&ctx, theme::tints(brand.theme));
+        }
+        let look = Look::new(brand.theme, root.visuals());
+        for (which, stamp) in [(BrandPicture::Logo, &brand.logo), (BrandPicture::Background, &brand.background)] {
+            if let Some(stamp) = stamp {
+                self.gallery.get(&mut self.link, &Sent::Brand(which, stamp.clone()));
+            }
+        }
+        if std::mem::take(&mut self.link.ended) {
+            if let Phase::In(s) = &self.phase {
+                let name = s.me.ok().map(|m| m.name.clone()).unwrap_or_default();
+                self.phase = Phase::LogOn(ui::logon::State::ended(self.launch.asked(), name));
+                self.gallery = Gallery::default();
+            }
+        }
+        match &mut self.phase {
+            Phase::LogOn(state) => match ui::logon::show(root, &mut self.link, &mut self.gallery, &look, &brand, state) {
+                Some(ui::logon::Did::LoggedOn) => {
+                    if let Server::Asked { kept: Some(file) } = &self.launch.server {
+                        if let Err(e) = host::keep(file, self.launch.address.as_bytes()) {
+                            self.toasts.push(Toast::new(ToastKind::Error, t!("app-not-kept", why = e.to_string())));
+                        }
+                    }
+                    self.phase = Phase::In(Box::new(Session::new(&mut self.link)));
+                    self.brand = Ask::default();
+                }
+                Some(ui::logon::Did::Server(address)) => {
+                    self.link = Link::new((self.launch.connect)(&ctx, &address));
+                    self.launch.address = address;
+                    self.brand = Ask::default();
+                    self.gallery = Gallery::default();
+                }
+                None => {}
+            },
+            Phase::In(s) => {
+                s.follow(&mut self.link);
+                let light = match s.set.light {
+                    Light::System => Appearance::System,
+                    Light::Light => Appearance::Light,
+                    Light::Dark => Appearance::Dark,
+                };
+                style::set_appearance(&ctx, light);
+                let off = ui::show(root, &mut self.link, &mut self.gallery, &mut self.toasts, &look, &brand, s);
+                if off {
+                    Ask::<Value>::default().send(&mut self.link, Call::LogOff);
+                    self.phase = Phase::LogOn(ui::logon::State::new(self.launch.asked()));
+                    self.gallery = Gallery::default();
+                }
+            }
+        }
+        if self.link.down && !self.told_down {
+            self.toasts.push(Toast::new(ToastKind::Error, Problem::Unreachable.words()));
+        }
+        self.told_down = self.link.down;
+        kit::toasts(&ctx, &mut self.toasts);
+        ctx.request_repaint_after(std::time::Duration::from_secs(1));
+    }
+}
+
+impl eframe::App for App {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.show(root);
+    }
+}
