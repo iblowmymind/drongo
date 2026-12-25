@@ -1,586 +1,586 @@
 # function	copies	status	note
-BitmapFnsImpl.2	IPKernelConfig	todo	
-BitmapFnsImpl.5	IPKernelConfig	todo	
-BitmapFnsImpl.7	IPKernelConfig	todo	
-BitmapFnsImpl.8	IPKernelConfig	todo	
-BitmapFnsImpl.10	IPKernelConfig	todo	
-BitmapFnsImpl.6	IPKernelConfig	todo	
-BitmapFnsImpl.4	IPKernelConfig	todo	
-BitmapFnsImpl.3	IPKernelConfig	todo	
-BitmapFnsImpl.1	IPKernelConfig	todo	
-BitmapFnsImpl.9	IPKernelConfig	todo	
-BitmapFnsImpl.0	IPKernelConfig	todo	
-BitOpsAImpl.2	IPKernelConfig	todo	
-BitOpsAImpl.5	IPKernelConfig	todo	
-BitOpsAImpl.4	IPKernelConfig	todo	
-BitOpsAImpl.6	IPKernelConfig	todo	
-BitOpsAImpl.1	IPKernelConfig	todo	
-BitOpsAImpl.8	IPKernelConfig	todo	
-BitOpsAImpl.9	IPKernelConfig	todo	
-BitOpsAImpl.10	IPKernelConfig	todo	
-BitOpsAImpl.11	IPKernelConfig	todo	
-BitOpsAImpl.12	IPKernelConfig	todo	
-BitOpsAImpl.7	IPKernelConfig	todo	
-BitOpsAImpl.0	IPKernelConfig	todo	
-BitOpsAImpl.3	IPKernelConfig	todo	
-BitOpsBImpl.7	IPKernelConfig	todo	
-BitOpsBImpl.10	IPKernelConfig	todo	
-BitOpsBImpl.8	IPKernelConfig	todo	
-BitOpsBImpl.1	IPKernelConfig	todo	
-BitOpsBImpl.6	IPKernelConfig	todo	
-BitOpsBImpl.3	IPKernelConfig	todo	
-BitOpsBImpl.4	IPKernelConfig	todo	
-BitOpsBImpl.2	IPKernelConfig	todo	
-BitOpsBImpl.9	IPKernelConfig	todo	
-BitOpsBImpl.0	IPKernelConfig	todo	
-BitOpsBImpl.5	IPKernelConfig	todo	
-FastBitmapImpl.0	IPKernelConfig	todo	
-FastBitmapImpl.3	IPKernelConfig	todo	
-FastBitmapImpl.1	IPKernelConfig	todo	
-FastBitmapImpl.2	IPKernelConfig	todo	
-NoticeImpl.1	IPKernelConfig	todo	
-NoticeImpl.12	IPKernelConfig	todo	
-NoticeImpl.3	IPKernelConfig	todo	
-NoticeImpl.4	IPKernelConfig	todo	
-NoticeImpl.9	IPKernelConfig	todo	
-NoticeImpl.13	IPKernelConfig	todo	
-NoticeImpl.6	IPKernelConfig	todo	
-NoticeImpl.21	IPKernelConfig	todo	
-NoticeImpl.20	IPKernelConfig	todo	
-NoticeImpl.11	IPKernelConfig	todo	
-NoticeImpl.5	IPKernelConfig	todo	
-NoticeImpl.14	IPKernelConfig	todo	
-NoticeImpl.10	IPKernelConfig	todo	
-NoticeImpl.2	IPKernelConfig	todo	
-NoticeImpl.15	IPKernelConfig	todo	
-NoticeImpl.7	IPKernelConfig	todo	
-NoticeImpl.8	IPKernelConfig	todo	
-NoticeImpl.18	IPKernelConfig	todo	
-NoticeImpl.17	IPKernelConfig	todo	
-NoticeImpl.19	IPKernelConfig	todo	
-NoticeImpl.16	IPKernelConfig	todo	
-NoticeImpl.0	IPKernelConfig	todo	
-RationalsEtcImpl.5	IPKernelConfig	todo	
-RationalsEtcImpl.1	IPKernelConfig	todo	
-RationalsEtcImpl.4	IPKernelConfig	todo	
-RationalsEtcImpl.7	IPKernelConfig	todo	
-RationalsEtcImpl.2	IPKernelConfig	todo	
-RationalsEtcImpl.25	IPKernelConfig	todo	
-RationalsEtcImpl.21	IPKernelConfig	todo	
-RationalsEtcImpl.3	IPKernelConfig	todo	
-RationalsEtcImpl.23	IPKernelConfig	todo	
-RationalsEtcImpl.18	IPKernelConfig	todo	
-RationalsEtcImpl.20	IPKernelConfig	todo	
-RationalsEtcImpl.6	IPKernelConfig	todo	
-RationalsEtcImpl.22	IPKernelConfig	todo	
-RationalsEtcImpl.8	IPKernelConfig	todo	
-RationalsEtcImpl.12	IPKernelConfig	todo	
-RationalsEtcImpl.9	IPKernelConfig	todo	
-RationalsEtcImpl.13	IPKernelConfig	todo	
-RationalsEtcImpl.10	IPKernelConfig	todo	
-RationalsEtcImpl.14	IPKernelConfig	todo	
-RationalsEtcImpl.11	IPKernelConfig	todo	
-RationalsEtcImpl.24	IPKernelConfig	todo	
-RationalsEtcImpl.19	IPKernelConfig	todo	
-RationalsEtcImpl.17	IPKernelConfig	todo	
-RationalsEtcImpl.15	IPKernelConfig	todo	
-RationalsEtcImpl.16	IPKernelConfig	todo	
-RationalsEtcImpl.0	IPKernelConfig	todo	
-StackImpl.11	IPKernelConfig	todo	
-StackImpl.22	IPKernelConfig	todo	
-StackImpl.19	IPKernelConfig	todo	
-StackImpl.6	IPKernelConfig	todo	
-StackImpl.38	IPKernelConfig	todo	
-StackImpl.12	IPKernelConfig	todo	
-StackImpl.7	IPKernelConfig	todo	
-StackImpl.15	IPKernelConfig	todo	
-StackImpl.5	IPKernelConfig	todo	
-StackImpl.26	IPKernelConfig	todo	
-StackImpl.13	IPKernelConfig	todo	
-StackImpl.2	IPKernelConfig	todo	
-StackImpl.37	IPKernelConfig	todo	
-StackImpl.10	IPKernelConfig	todo	
-StackImpl.3	IPKernelConfig	todo	
-StackImpl.8	IPKernelConfig	todo	
-StackImpl.39	IPKernelConfig	todo	
-StackImpl.14	IPKernelConfig	todo	
-StackImpl.23	IPKernelConfig	todo	
-StackImpl.16	IPKernelConfig	todo	
-StackImpl.17	IPKernelConfig	todo	
-StackImpl.18	IPKernelConfig	todo	
-StackImpl.21	IPKernelConfig	todo	
-StackImpl.32	IPKernelConfig	todo	
-StackImpl.28	IPKernelConfig	todo	
-StackImpl.24	IPKernelConfig	todo	
-StackImpl.25	IPKernelConfig	todo	
-StackImpl.33	IPKernelConfig	todo	
-StackImpl.34	IPKernelConfig	todo	
-StackImpl.35	IPKernelConfig	todo	
-StackImpl.1	IPKernelConfig	todo	
-StackImpl.4	IPKernelConfig	todo	
-StackImpl.20	IPKernelConfig	todo	
-StackImpl.29	IPKernelConfig	todo	
-StackImpl.30	IPKernelConfig	todo	
-StackImpl.31	IPKernelConfig	todo	
-StackImpl.36	IPKernelConfig	todo	
-StackImpl.9	IPKernelConfig	todo	
-StackImpl.27	IPKernelConfig	todo	
-StackImpl.0	IPKernelConfig	todo	
-DecomposeImpl.14	IPKernelConfig	todo	
-DecomposeImpl.17	IPKernelConfig	todo	
-DecomposeImpl.10	IPKernelConfig	todo	
-DecomposeImpl.8	IPKernelConfig	todo	
-DecomposeImpl.7	IPKernelConfig	todo	
-DecomposeImpl.4	IPKernelConfig	todo	
-DecomposeImpl.11	IPKernelConfig	todo	
-DecomposeImpl.12	IPKernelConfig	todo	
-DecomposeImpl.1	IPKernelConfig	todo	
-DecomposeImpl.3	IPKernelConfig	todo	
-DecomposeImpl.9	IPKernelConfig	todo	
-DecomposeImpl.15	IPKernelConfig	todo	
-DecomposeImpl.18	IPKernelConfig	todo	
-DecomposeImpl.23	IPKernelConfig	todo	
-DecomposeImpl.13	IPKernelConfig	todo	
-DecomposeImpl.24	IPKernelConfig	todo	
-DecomposeImpl.21	IPKernelConfig	todo	
-DecomposeImpl.16	IPKernelConfig	todo	
-DecomposeImpl.22	IPKernelConfig	todo	
-DecomposeImpl.5	IPKernelConfig	todo	
-DecomposeImpl.6	IPKernelConfig	todo	
-DecomposeImpl.2	IPKernelConfig	todo	
-DecomposeImpl.0	IPKernelConfig	todo	
-DecomposeImpl.19	IPKernelConfig	todo	
-DecomposeImpl.20	IPKernelConfig	todo	
-DecomposeSpaceImpl.2	IPKernelConfig	todo	
-DecomposeSpaceImpl.5	IPKernelConfig	todo	
-DecomposeSpaceImpl.4	IPKernelConfig	todo	
-DecomposeSpaceImpl.1	IPKernelConfig	todo	
-DecomposeSpaceImpl.3	IPKernelConfig	todo	
-DecomposeSpaceImpl.7	IPKernelConfig	todo	
-DecomposeSpaceImpl.10	IPKernelConfig	todo	
-DecomposeSpaceImpl.0	IPKernelConfig	todo	
-DecomposeSpaceImpl.6	IPKernelConfig	todo	
-DecomposeSpaceImpl.8	IPKernelConfig	todo	
-DecomposeSpaceImpl.9	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.5	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.11	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.1	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.9	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.6	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.7	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.8	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.10	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.4	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.0	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.2	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.3	IPKernelConfig	todo	
-DecomposerEnvironmentImpl.12	IPKernelConfig	todo	
-DecomposerMsgsImpl.0	IPKernelConfig	todo	
-DecomposerMsgsImpl.2	IPKernelConfig	todo	
-DecomposerMsgsImpl.1	IPKernelConfig	todo	
-DecomposerMsgsImpl.3	IPKernelConfig	todo	
-FontDictionaryAImpl.16	IPKernelConfig	todo	
-FontDictionaryAImpl.21	IPKernelConfig	todo	
-FontDictionaryAImpl.15	IPKernelConfig	todo	
-FontDictionaryAImpl.1	IPKernelConfig	todo	
-FontDictionaryAImpl.18	IPKernelConfig	todo	
-FontDictionaryAImpl.3	IPKernelConfig	todo	
-FontDictionaryAImpl.29	IPKernelConfig	todo	
-FontDictionaryAImpl.11	IPKernelConfig	todo	
-FontDictionaryAImpl.7	IPKernelConfig	todo	
-FontDictionaryAImpl.27	IPKernelConfig	todo	
-FontDictionaryAImpl.2	IPKernelConfig	todo	
-FontDictionaryAImpl.6	IPKernelConfig	todo	
-FontDictionaryAImpl.22	IPKernelConfig	todo	
-FontDictionaryAImpl.20	IPKernelConfig	todo	
-FontDictionaryAImpl.13	IPKernelConfig	todo	
-FontDictionaryAImpl.10	IPKernelConfig	todo	
-FontDictionaryAImpl.31	IPKernelConfig	todo	
-FontDictionaryAImpl.28	IPKernelConfig	todo	
-FontDictionaryAImpl.8	IPKernelConfig	todo	
-FontDictionaryAImpl.30	IPKernelConfig	todo	
-FontDictionaryAImpl.33	IPKernelConfig	todo	
-FontDictionaryAImpl.12	IPKernelConfig	todo	
-FontDictionaryAImpl.23	IPKernelConfig	todo	
-FontDictionaryAImpl.5	IPKernelConfig	todo	
-FontDictionaryAImpl.26	IPKernelConfig	todo	
-FontDictionaryAImpl.24	IPKernelConfig	todo	
-FontDictionaryAImpl.9	IPKernelConfig	todo	
-FontDictionaryAImpl.34	IPKernelConfig	todo	
-FontDictionaryAImpl.19	IPKernelConfig	todo	
-FontDictionaryAImpl.4	IPKernelConfig	todo	
-FontDictionaryAImpl.14	IPKernelConfig	todo	
-FontDictionaryAImpl.25	IPKernelConfig	todo	
-FontDictionaryAImpl.32	IPKernelConfig	todo	
-FontDictionaryAImpl.0	IPKernelConfig	todo	
-FontDictionaryAImpl.17	IPKernelConfig	todo	
-FontDictionaryBImpl.4	IPKernelConfig	todo	
-FontDictionaryBImpl.1	IPKernelConfig	todo	
-FontDictionaryBImpl.8	IPKernelConfig	todo	
-FontDictionaryBImpl.5	IPKernelConfig	todo	
-FontDictionaryBImpl.6	IPKernelConfig	todo	
-FontDictionaryBImpl.7	IPKernelConfig	todo	
-FontDictionaryBImpl.2	IPKernelConfig	todo	
-FontDictionaryBImpl.3	IPKernelConfig	todo	
-FontDictionaryBImpl.0	IPKernelConfig	todo	
-FontDictionaryCImpl.4	IPKernelConfig	todo	
-FontDictionaryCImpl.10	IPKernelConfig	todo	
-FontDictionaryCImpl.3	IPKernelConfig	todo	
-FontDictionaryCImpl.11	IPKernelConfig	todo	
-FontDictionaryCImpl.2	IPKernelConfig	todo	
-FontDictionaryCImpl.14	IPKernelConfig	todo	
-FontDictionaryCImpl.5	IPKernelConfig	todo	
-FontDictionaryCImpl.16	IPKernelConfig	todo	
-FontDictionaryCImpl.12	IPKernelConfig	todo	
-FontDictionaryCImpl.6	IPKernelConfig	todo	
-FontDictionaryCImpl.15	IPKernelConfig	todo	
-FontDictionaryCImpl.8	IPKernelConfig	todo	
-FontDictionaryCImpl.13	IPKernelConfig	todo	
-FontDictionaryCImpl.0	IPKernelConfig	todo	
-FontDictionaryCImpl.1	IPKernelConfig	todo	
-FontDictionaryCImpl.7	IPKernelConfig	todo	
-FontDictionaryCImpl.9	IPKernelConfig	todo	
-FontEditorImpl.6	IPKernelConfig	todo	
-FontEditorImpl.4	IPKernelConfig	todo	
-FontEditorImpl.5	IPKernelConfig	todo	
-FontEditorImpl.9	IPKernelConfig	todo	
-FontEditorImpl.11	IPKernelConfig	todo	
-FontEditorImpl.3	IPKernelConfig	todo	
-FontEditorImpl.24	IPKernelConfig	todo	
-FontEditorImpl.10	IPKernelConfig	todo	
-FontEditorImpl.12	IPKernelConfig	todo	
-FontEditorImpl.22	IPKernelConfig	todo	
-FontEditorImpl.21	IPKernelConfig	todo	
-FontEditorImpl.1	IPKernelConfig	todo	
-FontEditorImpl.2	IPKernelConfig	todo	
-FontEditorImpl.15	IPKernelConfig	todo	
-FontEditorImpl.13	IPKernelConfig	todo	
-FontEditorImpl.14	IPKernelConfig	todo	
-FontEditorImpl.17	IPKernelConfig	todo	
-FontEditorImpl.7	IPKernelConfig	todo	
-FontEditorImpl.8	IPKernelConfig	todo	
-FontEditorImpl.18	IPKernelConfig	todo	
-FontEditorImpl.16	IPKernelConfig	todo	
-FontEditorImpl.23	IPKernelConfig	todo	
-FontEditorImpl.19	IPKernelConfig	todo	
-FontEditorImpl.0	IPKernelConfig	todo	
-FontEditorImpl.20	IPKernelConfig	todo	
-FontRasterImpl.1	IPKernelConfig	todo	
-FontRasterImpl.0	IPKernelConfig	todo	
-FontConverterImpl.0	IPKernelConfig	todo	
-FontConverterImpl.18	IPKernelConfig	todo	
-FontConverterImpl.1	IPKernelConfig	todo	
-FontConverterImpl.7	IPKernelConfig	todo	
-FontConverterImpl.19	IPKernelConfig	todo	
-FontConverterImpl.16	IPKernelConfig	todo	
-FontConverterImpl.2	IPKernelConfig	todo	
-FontConverterImpl.3	IPKernelConfig	todo	
-FontConverterImpl.6	IPKernelConfig	todo	
-FontConverterImpl.13	IPKernelConfig	todo	
-FontConverterImpl.17	IPKernelConfig	todo	
-FontConverterImpl.15	IPKernelConfig	todo	
-FontConverterImpl.4	IPKernelConfig	todo	
-FontConverterImpl.11	IPKernelConfig	todo	
-FontConverterImpl.9	IPKernelConfig	todo	
-FontConverterImpl.5	IPKernelConfig	todo	
-FontConverterImpl.12	IPKernelConfig	todo	
-FontConverterImpl.14	IPKernelConfig	todo	
-FontConverterImpl.8	IPKernelConfig	todo	
-FontConverterImpl.10	IPKernelConfig	todo	
-PreProcessImpl.2	IPKernelConfig	todo	
-PreProcessImpl.1	IPKernelConfig	todo	
-PreProcessImpl.13	IPKernelConfig	todo	
-PreProcessImpl.4	IPKernelConfig	todo	
-PreProcessImpl.3	IPKernelConfig	todo	
-PreProcessImpl.6	IPKernelConfig	todo	
-PreProcessImpl.5	IPKernelConfig	todo	
-PreProcessImpl.9	IPKernelConfig	todo	
-PreProcessImpl.8	IPKernelConfig	todo	
-PreProcessImpl.7	IPKernelConfig	todo	
-PreProcessImpl.10	IPKernelConfig	todo	
-PreProcessImpl.0	IPKernelConfig	todo	
-PreProcessImpl.12	IPKernelConfig	todo	
-PreProcessImpl.11	IPKernelConfig	todo	
-GrDecompAImpl.10	IPKernelConfig	todo	
-GrDecompAImpl.7	IPKernelConfig	todo	
-GrDecompAImpl.15	IPKernelConfig	todo	
-GrDecompAImpl.20	IPKernelConfig	todo	
-GrDecompAImpl.24	IPKernelConfig	todo	
-GrDecompAImpl.12	IPKernelConfig	todo	
-GrDecompAImpl.22	IPKernelConfig	todo	
-GrDecompAImpl.28	IPKernelConfig	todo	
-GrDecompAImpl.14	IPKernelConfig	todo	
-GrDecompAImpl.13	IPKernelConfig	todo	
-GrDecompAImpl.17	IPKernelConfig	todo	
-GrDecompAImpl.19	IPKernelConfig	todo	
-GrDecompAImpl.9	IPKernelConfig	todo	
-GrDecompAImpl.2	IPKernelConfig	todo	
-GrDecompAImpl.1	IPKernelConfig	todo	
-GrDecompAImpl.3	IPKernelConfig	todo	
-GrDecompAImpl.18	IPKernelConfig	todo	
-GrDecompAImpl.6	IPKernelConfig	todo	
-GrDecompAImpl.21	IPKernelConfig	todo	
-GrDecompAImpl.5	IPKernelConfig	todo	
-GrDecompAImpl.16	IPKernelConfig	todo	
-GrDecompAImpl.30	IPKernelConfig	todo	
-GrDecompAImpl.11	IPKernelConfig	todo	
-GrDecompAImpl.8	IPKernelConfig	todo	
-GrDecompAImpl.25	IPKernelConfig	todo	
-GrDecompAImpl.26	IPKernelConfig	todo	
-GrDecompAImpl.27	IPKernelConfig	todo	
-GrDecompAImpl.4	IPKernelConfig	todo	
-GrDecompAImpl.29	IPKernelConfig	todo	
-GrDecompAImpl.23	IPKernelConfig	todo	
-GrDecompAImpl.0	IPKernelConfig	todo	
-GrDecompBImpl.3	IPKernelConfig	todo	
-GrDecompBImpl.2	IPKernelConfig	todo	
-GrDecompBImpl.1	IPKernelConfig	todo	
-GrDecompBImpl.0	IPKernelConfig	todo	
-GrDecompCImpl.1	IPKernelConfig	todo	
-GrDecompCImpl.15	IPKernelConfig	todo	
-GrDecompCImpl.12	IPKernelConfig	todo	
-GrDecompCImpl.3	IPKernelConfig	todo	
-GrDecompCImpl.8	IPKernelConfig	todo	
-GrDecompCImpl.7	IPKernelConfig	todo	
-GrDecompCImpl.9	IPKernelConfig	todo	
-GrDecompCImpl.5	IPKernelConfig	todo	
-GrDecompCImpl.2	IPKernelConfig	todo	
-GrDecompCImpl.6	IPKernelConfig	todo	
-GrDecompCImpl.14	IPKernelConfig	todo	
-GrDecompCImpl.11	IPKernelConfig	todo	
-GrDecompCImpl.10	IPKernelConfig	todo	
-GrDecompCImpl.4	IPKernelConfig	todo	
-GrDecompCImpl.13	IPKernelConfig	todo	
-GrDecompCImpl.0	IPKernelConfig	todo	
-PixelArrayImpl.3	IPKernelConfig	todo	
-PixelArrayImpl.1	IPKernelConfig	todo	
-PixelArrayImpl.5	IPKernelConfig	todo	
-PixelArrayImpl.6	IPKernelConfig	todo	
-PixelArrayImpl.7	IPKernelConfig	todo	
-PixelArrayImpl.2	IPKernelConfig	todo	
-PixelArrayImpl.4	IPKernelConfig	todo	
-PixelArrayImpl.8	IPKernelConfig	todo	
-PixelArrayImpl.9	IPKernelConfig	todo	
-PixelArrayImpl.0	IPKernelConfig	todo	
-PolygonAImpl.17	IPKernelConfig	todo	
-PolygonAImpl.14	IPKernelConfig	todo	
-PolygonAImpl.15	IPKernelConfig	todo	
-PolygonAImpl.16	IPKernelConfig	todo	
-PolygonAImpl.23	IPKernelConfig	todo	
-PolygonAImpl.5	IPKernelConfig	todo	
-PolygonAImpl.13	IPKernelConfig	todo	
-PolygonAImpl.19	IPKernelConfig	todo	
-PolygonAImpl.20	IPKernelConfig	todo	
-PolygonAImpl.21	IPKernelConfig	todo	
-PolygonAImpl.22	IPKernelConfig	todo	
-PolygonAImpl.6	IPKernelConfig	todo	
-PolygonAImpl.7	IPKernelConfig	todo	
-PolygonAImpl.4	IPKernelConfig	todo	
-PolygonAImpl.1	IPKernelConfig	todo	
-PolygonAImpl.11	IPKernelConfig	todo	
-PolygonAImpl.24	IPKernelConfig	todo	
-PolygonAImpl.25	IPKernelConfig	todo	
-PolygonAImpl.26	IPKernelConfig	todo	
-PolygonAImpl.12	IPKernelConfig	todo	
-PolygonAImpl.2	IPKernelConfig	todo	
-PolygonAImpl.18	IPKernelConfig	todo	
-PolygonAImpl.8	IPKernelConfig	todo	
-PolygonAImpl.3	IPKernelConfig	todo	
-PolygonAImpl.10	IPKernelConfig	todo	
-PolygonAImpl.9	IPKernelConfig	todo	
-PolygonAImpl.0	IPKernelConfig	todo	
-PolygonBImpl.7	IPKernelConfig	todo	
-PolygonBImpl.11	IPKernelConfig	todo	
-PolygonBImpl.12	IPKernelConfig	todo	
-PolygonBImpl.10	IPKernelConfig	todo	
-PolygonBImpl.24	IPKernelConfig	todo	
-PolygonBImpl.25	IPKernelConfig	todo	
-PolygonBImpl.13	IPKernelConfig	todo	
-PolygonBImpl.14	IPKernelConfig	todo	
-PolygonBImpl.15	IPKernelConfig	todo	
-PolygonBImpl.16	IPKernelConfig	todo	
-PolygonBImpl.17	IPKernelConfig	todo	
-PolygonBImpl.18	IPKernelConfig	todo	
-PolygonBImpl.19	IPKernelConfig	todo	
-PolygonBImpl.20	IPKernelConfig	todo	
-PolygonBImpl.21	IPKernelConfig	todo	
-PolygonBImpl.22	IPKernelConfig	todo	
-PolygonBImpl.23	IPKernelConfig	todo	
-PolygonBImpl.2	IPKernelConfig	todo	
-PolygonBImpl.3	IPKernelConfig	todo	
-PolygonBImpl.1	IPKernelConfig	todo	
-PolygonBImpl.6	IPKernelConfig	todo	
-PolygonBImpl.8	IPKernelConfig	todo	
-PolygonBImpl.4	IPKernelConfig	todo	
-PolygonBImpl.5	IPKernelConfig	todo	
-PolygonBImpl.9	IPKernelConfig	todo	
-PolygonBImpl.0	IPKernelConfig	todo	
-PolygonCImpl.2	IPKernelConfig	todo	
-PolygonCImpl.3	IPKernelConfig	todo	
-PolygonCImpl.6	IPKernelConfig	todo	
-PolygonCImpl.4	IPKernelConfig	todo	
-PolygonCImpl.5	IPKernelConfig	todo	
-PolygonCImpl.12	IPKernelConfig	todo	
-PolygonCImpl.7	IPKernelConfig	todo	
-PolygonCImpl.8	IPKernelConfig	todo	
-PolygonCImpl.9	IPKernelConfig	todo	
-PolygonCImpl.10	IPKernelConfig	todo	
-PolygonCImpl.11	IPKernelConfig	todo	
-PolygonCImpl.1	IPKernelConfig	todo	
-PolygonCImpl.0	IPKernelConfig	todo	
-SemanticsDevelopmentImpl.0	IPKernelConfig	todo	
-SemanticsDevelopmentImpl.3	IPKernelConfig	todo	
-SemanticsDevelopmentImpl.2	IPKernelConfig	todo	
-SemanticsDevelopmentImpl.1	IPKernelConfig	todo	
-SemanticsDriverAImpl.1	IPKernelConfig	todo	
-SemanticsDriverAImpl.6	IPKernelConfig	todo	
-SemanticsDriverAImpl.3	IPKernelConfig	todo	
-SemanticsDriverAImpl.2	IPKernelConfig	todo	
-SemanticsDriverAImpl.11	IPKernelConfig	todo	
-SemanticsDriverAImpl.8	IPKernelConfig	todo	
-SemanticsDriverAImpl.4	IPKernelConfig	todo	
-SemanticsDriverAImpl.7	IPKernelConfig	todo	
-SemanticsDriverAImpl.5	IPKernelConfig	todo	
-SemanticsDriverAImpl.12	IPKernelConfig	todo	
-SemanticsDriverAImpl.9	IPKernelConfig	todo	
-SemanticsDriverAImpl.10	IPKernelConfig	todo	
-SemanticsDriverAImpl.0	IPKernelConfig	todo	
-SemanticsDriverAImpl.13	IPKernelConfig	todo	
-SemanticsDriverBImpl.1	IPKernelConfig	todo	
-SemanticsDriverBImpl.2	IPKernelConfig	todo	
-SemanticsDriverBImpl.3	IPKernelConfig	todo	
-SemanticsDriverBImpl.4	IPKernelConfig	todo	
-SemanticsDriverBImpl.5	IPKernelConfig	todo	
-SemanticsDriverBImpl.6	IPKernelConfig	todo	
-SemanticsDriverBImpl.7	IPKernelConfig	todo	
-SemanticsDriverBImpl.8	IPKernelConfig	todo	
-SemanticsDriverBImpl.12	IPKernelConfig	todo	
-SemanticsDriverBImpl.13	IPKernelConfig	todo	
-SemanticsDriverBImpl.9	IPKernelConfig	todo	
-SemanticsDriverBImpl.10	IPKernelConfig	todo	
-SemanticsDriverBImpl.11	IPKernelConfig	todo	
-SemanticsDriverBImpl.0	IPKernelConfig	todo	
-SemanticsFrameImpl.3	IPKernelConfig	todo	
-SemanticsFrameImpl.2	IPKernelConfig	todo	
-SemanticsFrameImpl.6	IPKernelConfig	todo	
-SemanticsFrameImpl.7	IPKernelConfig	todo	
-SemanticsFrameImpl.1	IPKernelConfig	todo	
-SemanticsFrameImpl.4	IPKernelConfig	todo	
-SemanticsFrameImpl.5	IPKernelConfig	todo	
-SemanticsFrameImpl.0	IPKernelConfig	todo	
-SemanticsInitializeImpl.0	IPKernelConfig	todo	
-SemanticsInitializeImpl.1	IPKernelConfig	todo	
-SemanticsMacrosImpl.2	IPKernelConfig	todo	
-SemanticsMacrosImpl.6	IPKernelConfig	todo	
-SemanticsMacrosImpl.1	IPKernelConfig	todo	
-SemanticsMacrosImpl.3	IPKernelConfig	todo	
-SemanticsMacrosImpl.4	IPKernelConfig	todo	
-SemanticsMacrosImpl.5	IPKernelConfig	todo	
-SemanticsMacrosImpl.0	IPKernelConfig	todo	
-SemanticsPoolsImpl.8	IPKernelConfig	todo	
-SemanticsPoolsImpl.4	IPKernelConfig	todo	
-SemanticsPoolsImpl.1	IPKernelConfig	todo	
-SemanticsPoolsImpl.5	IPKernelConfig	todo	
-SemanticsPoolsImpl.6	IPKernelConfig	todo	
-SemanticsPoolsImpl.9	IPKernelConfig	todo	
-SemanticsPoolsImpl.7	IPKernelConfig	todo	
-SemanticsPoolsImpl.2	IPKernelConfig	todo	
-SemanticsPoolsImpl.3	IPKernelConfig	todo	
-SemanticsPoolsImpl.10	IPKernelConfig	todo	
-SemanticsPoolsImpl.11	IPKernelConfig	todo	
-SemanticsPoolsImpl.12	IPKernelConfig	todo	
-SemanticsPoolsImpl.13	IPKernelConfig	todo	
-SemanticsPoolsImpl.14	IPKernelConfig	todo	
-SemanticsPoolsImpl.0	IPKernelConfig	todo	
-SemanticsTextImpl.14	IPKernelConfig	todo	
-SemanticsTextImpl.11	IPKernelConfig	todo	
-SemanticsTextImpl.2	IPKernelConfig	todo	
-SemanticsTextImpl.15	IPKernelConfig	todo	
-SemanticsTextImpl.8	IPKernelConfig	todo	
-SemanticsTextImpl.9	IPKernelConfig	todo	
-SemanticsTextImpl.5	IPKernelConfig	todo	
-SemanticsTextImpl.4	IPKernelConfig	todo	
-SemanticsTextImpl.10	IPKernelConfig	todo	
-SemanticsTextImpl.1	IPKernelConfig	todo	
-SemanticsTextImpl.3	IPKernelConfig	todo	
-SemanticsTextImpl.13	IPKernelConfig	todo	
-SemanticsTextImpl.7	IPKernelConfig	todo	
-SemanticsTextImpl.6	IPKernelConfig	todo	
-SemanticsTextImpl.12	IPKernelConfig	todo	
-SemanticsTextImpl.0	IPKernelConfig	todo	
-SemanticsVectorsImpl.9	IPKernelConfig	todo	
-SemanticsVectorsImpl.1	IPKernelConfig	todo	
-SemanticsVectorsImpl.3	IPKernelConfig	todo	
-SemanticsVectorsImpl.6	IPKernelConfig	todo	
-SemanticsVectorsImpl.11	IPKernelConfig	todo	
-SemanticsVectorsImpl.4	IPKernelConfig	todo	
-SemanticsVectorsImpl.5	IPKernelConfig	todo	
-SemanticsVectorsImpl.7	IPKernelConfig	todo	
-SemanticsVectorsImpl.2	IPKernelConfig	todo	
-SemanticsVectorsImpl.8	IPKernelConfig	todo	
-SemanticsVectorsImpl.10	IPKernelConfig	todo	
-SemanticsVectorsImpl.12	IPKernelConfig	todo	
-SemanticsVectorsImpl.0	IPKernelConfig	todo	
-SemanticsXYImpl.7	IPKernelConfig	todo	
-SemanticsXYImpl.15	IPKernelConfig	todo	
-SemanticsXYImpl.24	IPKernelConfig	todo	
-SemanticsXYImpl.1	IPKernelConfig	todo	
-SemanticsXYImpl.20	IPKernelConfig	todo	
-SemanticsXYImpl.21	IPKernelConfig	todo	
-SemanticsXYImpl.22	IPKernelConfig	todo	
-SemanticsXYImpl.5	IPKernelConfig	todo	
-SemanticsXYImpl.4	IPKernelConfig	todo	
-SemanticsXYImpl.17	IPKernelConfig	todo	
-SemanticsXYImpl.2	IPKernelConfig	todo	
-SemanticsXYImpl.6	IPKernelConfig	todo	
-SemanticsXYImpl.10	IPKernelConfig	todo	
-SemanticsXYImpl.8	IPKernelConfig	todo	
-SemanticsXYImpl.9	IPKernelConfig	todo	
-SemanticsXYImpl.16	IPKernelConfig	todo	
-SemanticsXYImpl.3	IPKernelConfig	todo	
-SemanticsXYImpl.11	IPKernelConfig	todo	
-SemanticsXYImpl.12	IPKernelConfig	todo	
-SemanticsXYImpl.13	IPKernelConfig	todo	
-SemanticsXYImpl.14	IPKernelConfig	todo	
-SemanticsXYImpl.18	IPKernelConfig	todo	
-SemanticsXYImpl.19	IPKernelConfig	todo	
-SemanticsXYImpl.23	IPKernelConfig	todo	
-SemanticsXYImpl.25	IPKernelConfig	todo	
-SemanticsXYImpl.0	IPKernelConfig	todo	
-FEPSSemanticsImpl.0	IPKernelConfig	todo	
-FEPSSemanticsImpl.18	IPKernelConfig	todo	
-FEPSSemanticsImpl.2	IPKernelConfig	todo	
-FEPSSemanticsImpl.8	IPKernelConfig	todo	
-FEPSSemanticsImpl.9	IPKernelConfig	todo	
-FEPSSemanticsImpl.3	IPKernelConfig	todo	
-FEPSSemanticsImpl.23	IPKernelConfig	todo	
-FEPSSemanticsImpl.24	IPKernelConfig	todo	
-FEPSSemanticsImpl.25	IPKernelConfig	todo	
-FEPSSemanticsImpl.20	IPKernelConfig	todo	
-FEPSSemanticsImpl.27	IPKernelConfig	todo	
-FEPSSemanticsImpl.36	IPKernelConfig	todo	
-FEPSSemanticsImpl.21	IPKernelConfig	todo	
-FEPSSemanticsImpl.28	IPKernelConfig	todo	
-FEPSSemanticsImpl.35	IPKernelConfig	todo	
-FEPSSemanticsImpl.29	IPKernelConfig	todo	
-FEPSSemanticsImpl.30	IPKernelConfig	todo	
-FEPSSemanticsImpl.31	IPKernelConfig	todo	
-FEPSSemanticsImpl.32	IPKernelConfig	todo	
-FEPSSemanticsImpl.33	IPKernelConfig	todo	
-FEPSSemanticsImpl.34	IPKernelConfig	todo	
-FEPSSemanticsImpl.26	IPKernelConfig	todo	
-FEPSSemanticsImpl.4	IPKernelConfig	todo	
-FEPSSemanticsImpl.15	IPKernelConfig	todo	
-FEPSSemanticsImpl.6	IPKernelConfig	todo	
-FEPSSemanticsImpl.16	IPKernelConfig	todo	
-FEPSSemanticsImpl.17	IPKernelConfig	todo	
-FEPSSemanticsImpl.22	IPKernelConfig	todo	
-FEPSSemanticsImpl.11	IPKernelConfig	todo	
-FEPSSemanticsImpl.13	IPKernelConfig	todo	
-FEPSSemanticsImpl.12	IPKernelConfig	todo	
-FEPSSemanticsImpl.14	IPKernelConfig	todo	
-FEPSSemanticsImpl.19	IPKernelConfig	todo	
-FEPSSemanticsImpl.7	IPKernelConfig	todo	
-FEPSSemanticsImpl.10	IPKernelConfig	todo	
-FEPSSemanticsImpl.5	IPKernelConfig	todo	
-FEPSSemanticsImpl.1	IPKernelConfig	todo	
+BitmapFnsImpl.2	IPKernelConfig	glue	so many places spread evenly over a length
+BitmapFnsImpl.5	IPKernelConfig	match	one line of a bitmap into a line or column of another for a quarter turn, half turn or mirroring: the same inverse, which turns too
+BitmapFnsImpl.7	IPKernelConfig	match	a whole bitmap turned: `mask_pixel` for one that turns
+BitmapFnsImpl.8	IPKernelConfig	glue	a record of which way to turn
+BitmapFnsImpl.10	IPKernelConfig	glue	frees the record of the turn
+BitmapFnsImpl.6	IPKernelConfig	match	a whole bitmap at another scale, fewer lines by leaving some out: `mask_pixel` for a transformation that scales
+BitmapFnsImpl.4	IPKernelConfig	match	readies the scale of a bitmap along and across: the inverse transformation in `mask_pixel`
+BitmapFnsImpl.3	IPKernelConfig	match	one line of a bitmap at another scale, repeated for the lines it covers: `stamp`, which asks each dot of the page for its own
+BitmapFnsImpl.1	IPKernelConfig	glue	a table of each byte's dots at a whole scale
+BitmapFnsImpl.9	IPKernelConfig	glue	does nothing
+BitmapFnsImpl.0	IPKernelConfig	glue	module start: a heap
+BitOpsAImpl.2	IPKernelConfig	glue	bits in memory: the bit so many further on
+BitOpsAImpl.5	IPKernelConfig	glue	bits in memory: the bit so many further on, for long distances
+BitOpsAImpl.4	IPKernelConfig	glue	bits in memory: ones into a run of bits
+BitOpsAImpl.6	IPKernelConfig	glue	bits in memory: zeros into a run of bits
+BitOpsAImpl.1	IPKernelConfig	glue	bits in memory: one value into a run of bits of a line
+BitOpsAImpl.8	IPKernelConfig	glue	bits in memory: copies a run of bits
+BitOpsAImpl.9	IPKernelConfig	glue	bits in memory: copies a run of bits by one of four rules
+BitOpsAImpl.10	IPKernelConfig	glue	bits in memory: a value into each line of a rectangle
+BitOpsAImpl.11	IPKernelConfig	glue	bits in memory: ones along a slanted band of lines
+BitOpsAImpl.12	IPKernelConfig	glue	bits in memory: a pattern along a slanted band of lines
+BitOpsAImpl.7	IPKernelConfig	glue	bits in memory: shifts a long number either way
+BitOpsAImpl.0	IPKernelConfig	glue	bits in memory: module start: masks of 16 bits
+BitOpsAImpl.3	IPKernelConfig	glue	bits in memory: makes the masks and the tables of runs in a byte
+BitOpsBImpl.7	IPKernelConfig	glue	bits in memory: how many zeros follow from a bit
+BitOpsBImpl.10	IPKernelConfig	glue	bits in memory: how many ones follow from a bit
+BitOpsBImpl.8	IPKernelConfig	glue	bits in memory: copies a rectangle by instruction or by program
+BitOpsBImpl.1	IPKernelConfig	glue	bits in memory: a word that begins inside another
+BitOpsBImpl.6	IPKernelConfig	glue	bits in memory: does the missing instruction and goes on after it
+BitOpsBImpl.3	IPKernelConfig	glue	bits in memory: the copying instruction done by program, line after line
+BitOpsBImpl.4	IPKernelConfig	glue	bits in memory: a word repeated along a run of bits
+BitOpsBImpl.2	IPKernelConfig	glue	bits in memory: a run of bits by one of four rules without the instruction
+BitOpsBImpl.9	IPKernelConfig	glue	bits in memory: the bit so many further on
+BitOpsBImpl.0	IPKernelConfig	glue	bits in memory: module start: whether the machine copies by itself
+BitOpsBImpl.5	IPKernelConfig	glue	bits in memory: puts itself in place of an instruction that is missing
+FastBitmapImpl.0	IPKernelConfig	glue	module start: its masks
+FastBitmapImpl.3	IPKernelConfig	match	a bitmap turned a quarter, any other turn by the general one, angles taken to the nearest quarter: `mask_pixel`, which turns by any angle
+FastBitmapImpl.1	IPKernelConfig	glue	a word's ones into the column for each
+FastBitmapImpl.2	IPKernelConfig	glue	makes the masks
+NoticeImpl.1	IPKernelConfig	match	counts a job's troubles: `report` with `unreported`
+NoticeImpl.12	IPKernelConfig	glue	frees a job's notices
+NoticeImpl.3	IPKernelConfig	match	whether a name starts with another, whatever the case: eq_ignore_ascii_case in Version's `of`
+NoticeImpl.4	IPKernelConfig	differs	a font's name without its Xerox and version, for a notice; Drongo gives the whole name in `find`, which tells a missing version from a missing face
+NoticeImpl.9	IPKernelConfig	match	once a job: character so and so is not in the font: `substituted` and `missing`, which tell it once for the font without the code
+NoticeImpl.13	IPKernelConfig	match	once a job: "insert file not found": Ins::Bad with Code::File, "file ... is not on the printer"
+NoticeImpl.6	IPKernelConfig	differs	once a job: "image off paper at" so many inches and cm, by the paper of the engine; Drongo clips and says nothing, as SDS 14 does
+NoticeImpl.21	IPKernelConfig	glue	a number of hundredths with its period
+NoticeImpl.20	IPKernelConfig	glue	a product divided, in long numbers
+NoticeImpl.11	IPKernelConfig	differs	once a job: the font has no characters of the size or rotation asked for; Drongo scales the nearest size and turns them, so has nothing to say
+NoticeImpl.5	IPKernelConfig	glue	copies a text
+NoticeImpl.14	IPKernelConfig	glue	frees the memory for notices
+NoticeImpl.10	IPKernelConfig	match	once a job: one font in place of another, by name: the Substitution warning of `find`
+NoticeImpl.2	IPKernelConfig	match	a notice of a class, page and reason, "<1> (page <2>): <3><4>.": Display of Warning
+NoticeImpl.15	IPKernelConfig	match	font troubles: none installed, no set 0, rotation, font broken: Code::Font
+NoticeImpl.7	IPKernelConfig	match	arithmetic too large, unexpected data, bad first values: Code::Value in `report`
+NoticeImpl.8	IPKernelConfig	glue	"not enough disk space" while a job is imaged
+NoticeImpl.18	IPKernelConfig	glue	"not enough virtual memory space"
+NoticeImpl.17	IPKernelConfig	differs	what the printer has no room for: fonts, grays, overlapping grays; Drongo has no such limits, and tells its own by Error::Limit
+NoticeImpl.19	IPKernelConfig	match	what is not done: operator, variable, rotation, encoding of a sequence: Code::Function
+NoticeImpl.16	IPKernelConfig	match	master errors: stack, type, malformed, header: Code::Parse and Code::Value
+NoticeImpl.0	IPKernelConfig	glue	makes the memory for notices
+RationalsEtcImpl.5	IPKernelConfig	match	multiplies, a zero giving zero: `*` in Tf's `point` and `then`
+RationalsEtcImpl.1	IPKernelConfig	glue	normalizes a number to 16 bits and an exponent; Drongo's numbers are f64
+RationalsEtcImpl.4	IPKernelConfig	match	divides, dividing by zero an error: op DIV and its "division by zero"
+RationalsEtcImpl.7	IPKernelConfig	match	adds; one far smaller than the other is lost here after 15 bits, in `point` after 53
+RationalsEtcImpl.2	IPKernelConfig	match	subtracts, by adding the opposite: `-` on f64 in op SUB and the transformations
+RationalsEtcImpl.25	IPKernelConfig	match	a number from a long, losing what is past 15 bits; f64 holds every long exactly
+RationalsEtcImpl.21	IPKernelConfig	match	a number from two long integers with their signs, 0 below the line an error: the rational token in `literal`
+RationalsEtcImpl.3	IPKernelConfig	glue	the leading bit of 32
+RationalsEtcImpl.23	IPKernelConfig	match	multiplies and rounds, for a distance in dots: Tf's `vector` and `round`
+RationalsEtcImpl.18	IPKernelConfig	match	divides and rounds to a whole number, called by nothing: `/` and `round`
+RationalsEtcImpl.20	IPKernelConfig	match	a number from two short integers, a rational of the master: `literal` divides them
+RationalsEtcImpl.6	IPKernelConfig	glue	the leading bit of 16
+RationalsEtcImpl.22	IPKernelConfig	match	a long times a number, rounded, too large an error: escapement times size in Tf's `vector`
+RationalsEtcImpl.8	IPKernelConfig	match	whether a number has a fraction: `fract` in `card`
+RationalsEtcImpl.12	IPKernelConfig	match	the remainder from the lower integer: op MOD, `a - b * (a / b).floor()`; nothing calls it here
+RationalsEtcImpl.9	IPKernelConfig	differs	the next lower integer, made by rounding first and taking one off only below 0; op FLOOR gives the true one. Only this module's own remainder uses it
+RationalsEtcImpl.13	IPKernelConfig	differs	the remainder from the nearest integer; op REM takes it toward zero, as the standard has it. Nothing calls this one
+RationalsEtcImpl.10	IPKernelConfig	match	the nearest integer, a half away from zero, written out again wherever a position is rounded: `round` in op TRANS and `position`
+RationalsEtcImpl.14	IPKernelConfig	match	the opposite: op NEG
+RationalsEtcImpl.11	IPKernelConfig	match	a number without its sign: op ABS
+RationalsEtcImpl.24	IPKernelConfig	match	the next higher integer, called by nothing: op CEILING
+RationalsEtcImpl.19	IPKernelConfig	glue	the integer after a number, used by nothing in this configuration
+RationalsEtcImpl.17	IPKernelConfig	match	greater or equal, the difference not below 0: op GE
+RationalsEtcImpl.15	IPKernelConfig	match	greater than, by the sign of the difference: op GT
+RationalsEtcImpl.16	IPKernelConfig	match	equal, two zeros of any exponent included: op EQ on numbers
+RationalsEtcImpl.0	IPKernelConfig	glue	module start, empty
+StackImpl.11	IPKernelConfig	match	pops anything but a mark: `pop`, which leaves the mark and reports "stack underflow at a mark"
+StackImpl.22	IPKernelConfig	match	pops a plain vector only: `vec` before a name's parts are read by `name_of`
+StackImpl.19	IPKernelConfig	match	pops an identifier and refuses another type: Value::Id in the name of an instruction, `call` on Operator::Ask
+StackImpl.6	IPKernelConfig	differs	pops an integer of 32 bits and rounds a number with a fraction; `card` refuses a fraction, as SDS 14's PopCardinal takes only integers, and `num` keeps it whole
+StackImpl.38	IPKernelConfig	differs	pops an integer of 16 bits, rounding: imager variables' numbers; `iget` and `iset` take a whole index and keep a value's fraction
+StackImpl.12	IPKernelConfig	differs	pops the integer for a coordinate, whole units only; `num` keeps the fraction of a coordinate, as SDS 14's PopReal does
+StackImpl.7	IPKernelConfig	differs	pops a count and refuses one below 0 or over 32767; `card` refuses below 0 and allows the million elements a long vector of the 3.0 standard may have
+StackImpl.15	IPKernelConfig	match	pops a transformation, held as six numbers or as six packed ones: `tf`, which has one form
+StackImpl.5	IPKernelConfig	match	pushes any value, making room: `push`, whose limit is MAX_STACK values where this one's is memory
+StackImpl.26	IPKernelConfig	match	pushes a font: `push` of Value::Font
+StackImpl.13	IPKernelConfig	match	pops a font and refuses another type: `font_of`
+StackImpl.2	IPKernelConfig	match	finds the value so many places down and says the stack is empty past its bottom: indexing the Vec in `pop` and `take`, "stack underflow"
+StackImpl.37	IPKernelConfig	match	the error of taking from an empty stack: `pop` on None
+StackImpl.10	IPKernelConfig	match	pops a vector of any of its forms and refuses anything else: `vec`; packed and plain vectors are one type in Drongo
+StackImpl.3	IPKernelConfig	differs	the next number of a packed run of 8, 16 or 32 bits with its sign, or a rational; Drongo's packed vectors are read once into numbers when the master is parsed (`literal`, `int_be`) and never from the stack
+StackImpl.8	IPKernelConfig	differs	pops a packed number as an integer of 32 bits, rounding a rational; nothing in the interpreter calls it from outside, `card` takes any whole number
+StackImpl.39	IPKernelConfig	glue	the bytes of a packed number for its neighbour Proc8
+StackImpl.14	IPKernelConfig	match	pops a 32 bit number that may not be below 0: the test for below 0 in `card`
+StackImpl.23	IPKernelConfig	match	pops a number, kept with its fraction: `num`; to 16 bits here, to 53 in Drongo
+StackImpl.16	IPKernelConfig	match	pops the mark a page's operators run under: Item::Mark taken by `unmark`
+StackImpl.17	IPKernelConfig	differs	pops the count of a long vector as 16 bits: `card` has no 16 bit limit
+StackImpl.18	IPKernelConfig	differs	pops a number of pixels as 16 bits, so a side over 65535 is refused; op MAKEPIXELARRAY takes it and limits the whole array by MAX_VECTOR
+StackImpl.21	IPKernelConfig	match	pushes an integer: `push` of Value::Num
+StackImpl.32	IPKernelConfig	match	pushes a number with a fraction: `push` of Value::Num, one type with integers
+StackImpl.28	IPKernelConfig	match	pushes a transformation: `push` of Value::T
+StackImpl.24	IPKernelConfig	match	pushes a color: `push` of Value::Color
+StackImpl.25	IPKernelConfig	match	pops a color and refuses another type: the Value::Color arm of `iset` 13
+StackImpl.33	IPKernelConfig	match	POP: one value, a mark is an error: op POP
+StackImpl.34	IPKernelConfig	differs	COPY: the top so many again; this one copies through a mark without a word, op COPY takes values only, as SDS 14's Copy counts from the mark
+StackImpl.35	IPKernelConfig	match	DUP: the top value again: op DUP
+StackImpl.1	IPKernelConfig	glue	copies memory upward onto itself, a piece at a time
+StackImpl.4	IPKernelConfig	glue	moves the stack to memory twice as large and says overflow past 256 pages more
+StackImpl.20	IPKernelConfig	glue	pushes a value whose record is longer than the part in hand
+StackImpl.29	IPKernelConfig	glue	puts a saved stack back in one piece
+StackImpl.30	IPKernelConfig	glue	copies part of the stack out to memory
+StackImpl.31	IPKernelConfig	glue	puts a value inside the vector on top without lifting it off
+StackImpl.36	IPKernelConfig	match	EXCH: the ROLL of two by one: op EXCH
+StackImpl.9	IPKernelConfig	match	ROLL's movement: the depth values with the first so many put on top: `rotate_left` in op ROLL
+StackImpl.27	IPKernelConfig	match	ROLL: pops first and depth, first more than depth is an error: op ROLL; both let depth equal first
+StackImpl.0	IPKernelConfig	glue	module start: the first 256 pages of memory for the stack, the empty stack at their end
+DecomposeImpl.14	IPKernelConfig	glue	waits for the next job to read
+DecomposeImpl.17	IPKernelConfig	glue	puts a job last in the queue to be read
+DecomposeImpl.10	IPKernelConfig	glue	waits for the next job to image
+DecomposeImpl.8	IPKernelConfig	glue	makes the records of a job, 1 copy, first page to last
+DecomposeImpl.7	IPKernelConfig	glue	frees a page image the caller has done with
+DecomposeImpl.4	IPKernelConfig	glue	a job is read and waits to be imaged
+DecomposeImpl.11	IPKernelConfig	glue	no, a job is not to go on after its disk is full
+DecomposeImpl.12	IPKernelConfig	match	reads the skeleton of each new job ahead of the imaging, a broken one told as malformed or unsupported header: `read` in interpress/job.rs
+DecomposeImpl.1	IPKernelConfig	match	runs one part of a job and makes a notice of whatever goes wrong in it: `guarded` with `reported`; after a full disk it asks whether to go on, which Drongo has no use for
+DecomposeImpl.3	IPKernelConfig	glue	a new page image for a job
+DecomposeImpl.9	IPKernelConfig	match	images the pages in the order the engine asks for, a new block's preamble carried out first: `block` and `page` in interpress/job.rs image each page once and the Side list puts them in order
+DecomposeImpl.15	IPKernelConfig	match	takes jobs to be imaged one after another: opens the master, images it, and tells of a job with troubles its own way at the end: the worker of print/spooler.rs
+DecomposeImpl.18	IPKernelConfig	differs	while a job is imaged says "dataLossWarning" for fonts, characters and image off paper and "otherWarning" for the rest; Drongo's warnings go in whole to its log and error page: Printed's warnings
+DecomposeImpl.23	IPKernelConfig	glue	stops the interpreter and frees its memory
+DecomposeImpl.13	IPKernelConfig	match	images the pages chosen from first to last, or last to first for an engine that stacks face up: the pages of `chosen` and `placing`; a PDF needs no reversed order
+DecomposeImpl.24	IPKernelConfig	glue	frees a page image left over at the end of a job
+DecomposeImpl.21	IPKernelConfig	glue	before fonts change: no job may be under way
+DecomposeImpl.16	IPKernelConfig	match	the face that takes the place of one not installed: `with_substitution`
+DecomposeImpl.22	IPKernelConfig	glue	after fonts changed: no job may be under way
+DecomposeImpl.5	IPKernelConfig	glue	frees a job's page table and memory
+DecomposeImpl.6	IPKernelConfig	glue	frees a page image and the job's engine part
+DecomposeImpl.2	IPKernelConfig	glue	a job is through: its memory freed, its owner told
+DecomposeImpl.0	IPKernelConfig	glue	module start: no job, no client
+DecomposeImpl.19	IPKernelConfig	glue	starts the interpreter and its two processes for an engine; the decompiler leaves it out, read in the disassembly
+DecomposeImpl.20	IPKernelConfig	glue	keeps the two callers for pages out of order
+DecomposeSpaceImpl.2	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.5	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.4	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.1	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.3	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.7	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.10	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.0	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.6	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.8	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposeSpaceImpl.9	IPKernelConfig	glue	memory for page images, in a file mapped into it
+DecomposerEnvironmentImpl.5	IPKernelConfig	glue	a new page image of an engine
+DecomposerEnvironmentImpl.11	IPKernelConfig	glue	frees a page image
+DecomposerEnvironmentImpl.1	IPKernelConfig	match	how far a font's size may differ: 1 in 100, 6 at 254 dots an inch; Drongo takes the nearest size and scales it: `glyph` in printer_font.rs
+DecomposerEnvironmentImpl.9	IPKernelConfig	glue	adds an engine's part to a job
+DecomposerEnvironmentImpl.6	IPKernelConfig	glue	clears a page image
+DecomposerEnvironmentImpl.7	IPKernelConfig	glue	does nothing
+DecomposerEnvironmentImpl.8	IPKernelConfig	match	the page's size in dots by its paper, at most 4096 across; Drongo has no such limit but MAX_DOTS: w and h in `image` of interpress/job.rs
+DecomposerEnvironmentImpl.10	IPKernelConfig	glue	frees an engine's part of a job
+DecomposerEnvironmentImpl.4	IPKernelConfig	differs	the paper's place on the engine's page, by engine and paper; Drongo's page is the paper itself: `image` in interpress/job.rs
+DecomposerEnvironmentImpl.0	IPKernelConfig	glue	module start: no engine
+DecomposerEnvironmentImpl.2	IPKernelConfig	match	an engine's dots to a mica, by which font sizes are found: 300, 304.8, 200 or 720 to the inch: the em in dots, `show` in font.rs
+DecomposerEnvironmentImpl.3	IPKernelConfig	glue	chooses the imaging routines of an engine
+DecomposerEnvironmentImpl.12	IPKernelConfig	match	dots to the metre of each engine: 11811 at 300 to the inch, 12000 for engine 2, 7700 by 8037 for engines 3 and 4: `dpi`; Drongo has the 300 of the printers its clients know
+DecomposerMsgsImpl.0	IPKernelConfig	glue	module start: the texts of the interpreter's notices
+DecomposerMsgsImpl.2	IPKernelConfig	glue	the 65 texts in the program
+DecomposerMsgsImpl.1	IPKernelConfig	glue	opens the file of texts, else takes those in the program
+DecomposerMsgsImpl.3	IPKernelConfig	glue	frees the texts
+FontDictionaryAImpl.16	IPKernelConfig	match	a font's records of a character set: the segment by its set in `glyph`
+FontDictionaryAImpl.21	IPKernelConfig	glue	how often the fonts have changed
+FontDictionaryAImpl.15	IPKernelConfig	match	a character's record by its code, one outside the first and last an error: `glyph`
+FontDictionaryAImpl.1	IPKernelConfig	match	the characters' records of one set, size and rotation, read out of the file: `read` in printer_font.rs
+FontDictionaryAImpl.18	IPKernelConfig	match	a font by name and points for a page the printer makes itself: points by 635/18 micas: MICAS_PER_INCH in `glyph`; Drongo's own pages are masters with a font as any other
+FontDictionaryAImpl.3	IPKernelConfig	match	a font for a job by its name: one in use, else its file with a list of its segments; one not installed is told and another taken: `find` of the Cache
+FontDictionaryAImpl.29	IPKernelConfig	match	notes one segment of a font's file: a Segment pushed in `parse` of printer_font.rs
+FontDictionaryAImpl.11	IPKernelConfig	match	an installed font's own spelling of a name: `name` of Found
+FontDictionaryAImpl.7	IPKernelConfig	match	which face stands in: the family chosen, else Modern, with Bold and Italic as the name asked for has them: Builtin's `for_name`
+FontDictionaryAImpl.27	IPKernelConfig	match	the family that stands in with Bold and Italic, and without the one it has not got: `candidates`
+FontDictionaryAImpl.2	IPKernelConfig	match	an installed font's file by its name, whatever the case: `resolve`
+FontDictionaryAImpl.6	IPKernelConfig	match	a font in use by its name: the Cache's map by `key`
+FontDictionaryAImpl.22	IPKernelConfig	glue	an empty font record for a cache no Services has
+FontDictionaryAImpl.20	IPKernelConfig	match	sets the family that stands in and forgets which fonts had one: `with_substitution`
+FontDictionaryAImpl.13	IPKernelConfig	glue	readies every installed font ahead of the jobs
+FontDictionaryAImpl.10	IPKernelConfig	match	takes Xerox and the code version, OIS, XC82-0-0, XC1-n-n or XC1K, off a font's name and puts hyphens for spaces: `key` and `parts`
+FontDictionaryAImpl.31	IPKernelConfig	glue	takes the start off a name
+FontDictionaryAImpl.28	IPKernelConfig	match	spaces of a name to hyphens: `key`
+FontDictionaryAImpl.8	IPKernelConfig	match	lists every file of the font folder: `load_dir`
+FontDictionaryAImpl.30	IPKernelConfig	match	a file of the folder: a font never installed gets its bitmap sizes, then its name is kept: `add`, which reads a font of either kind
+FontDictionaryAImpl.33	IPKernelConfig	match	a file's name with spaces, periods and > as one space each: `key`, by the same three ways of naming
+FontDictionaryAImpl.12	IPKernelConfig	glue	frees every font
+FontDictionaryAImpl.23	IPKernelConfig	match	after a font is installed or removed reads the folder anew: `load_dir`
+FontDictionaryAImpl.5	IPKernelConfig	glue	takes a set's records out of the list of those kept
+FontDictionaryAImpl.26	IPKernelConfig	differs	whether records are of a size, within 2 micas, a rotation and set; Drongo takes the nearest size and scales it, as SDS 14 does
+FontDictionaryAImpl.24	IPKernelConfig	match	whether records are of a rotation and set: the match on set in `glyph`
+FontDictionaryAImpl.9	IPKernelConfig	match	gets the records for a font's size and rotation, those of set 0 first: `glyph` in printer_font.rs with its cache
+FontDictionaryAImpl.34	IPKernelConfig	differs	finds each set of a font in the size and rotation asked for, else it "does not contain" them; Drongo scales and turns
+FontDictionaryAImpl.19	IPKernelConfig	match	the bytes of a character's bitmap by its rotation, 0 for none; Drongo tells one that is not there by its sides below 0: `read`
+FontDictionaryAImpl.4	IPKernelConfig	glue	a job is done with a font: its records go, its name and segments stay for the next
+FontDictionaryAImpl.14	IPKernelConfig	match	the code version of a name: XC1-, XC82, XC1K, OIS or none: Version's `of`, where XC1K is a set of kanji fonts of its own (kanji.rs)
+FontDictionaryAImpl.25	IPKernelConfig	glue	the end of a word in a name
+FontDictionaryAImpl.32	IPKernelConfig	match	whether the second word of a name starts so, whatever the case: `parts`
+FontDictionaryAImpl.0	IPKernelConfig	glue	module start: no fonts
+FontDictionaryAImpl.17	IPKernelConfig	match	starts the fonts, Modern the one that stands in at first: FontLibrary's default
+FontDictionaryBImpl.4	IPKernelConfig	match	a segment: size, rotation, set or resolution over 5000B as set 0, first and last code, where its records and bitmaps are: `parse` and Segment, test `a_resolution_in_place_of_a_character_set_is_set_0`
+FontDictionaryBImpl.1	IPKernelConfig	match	the next segment's entry of the index, passing over others to the end: the loop over types in `parse` of printer_font.rs
+FontDictionaryBImpl.8	IPKernelConfig	match	how many segments a file has: the Vec in `parse`
+FontDictionaryBImpl.5	IPKernelConfig	match	goes through the segments of a file: `parse`
+FontDictionaryBImpl.6	IPKernelConfig	match	whether a font was never installed, its style below 250: `parse`, for which both are alike
+FontDictionaryBImpl.7	IPKernelConfig	match	installs a font: style 250 and the bitmap sizes; Drongo leaves the file as it came: `add`
+FontDictionaryBImpl.2	IPKernelConfig	match	installing writes each bitmap's size over the fraction across the line: `read`, which never reads that word
+FontDictionaryBImpl.3	IPKernelConfig	differs	the entry nearest a size within 2 micas of the same rotation and set; `glyph` has no such limit
+FontDictionaryBImpl.0	IPKernelConfig	glue	module start: how much of a font's file is its index
+FontDictionaryCImpl.4	IPKernelConfig	glue	fonts in memory: maps part of a file
+FontDictionaryCImpl.10	IPKernelConfig	glue	fonts in memory: unmaps part of a file unless it is the shared one
+FontDictionaryCImpl.3	IPKernelConfig	glue	fonts in memory: takes memory
+FontDictionaryCImpl.11	IPKernelConfig	glue	fonts in memory: memory for a text
+FontDictionaryCImpl.2	IPKernelConfig	glue	fonts in memory: frees memory
+FontDictionaryCImpl.14	IPKernelConfig	glue	whether a name ends with another, whatever the case
+FontDictionaryCImpl.5	IPKernelConfig	glue	fonts in memory: the end of a word in a name
+FontDictionaryCImpl.16	IPKernelConfig	match	whether a name has a word between spaces or hyphens, Bold or Italic: `for_name`
+FontDictionaryCImpl.12	IPKernelConfig	glue	fonts in memory: frees address space
+FontDictionaryCImpl.6	IPKernelConfig	glue	fonts in memory: frees address space
+FontDictionaryCImpl.15	IPKernelConfig	glue	fonts in memory: maps an empty space
+FontDictionaryCImpl.8	IPKernelConfig	glue	fonts in memory: unmaps part of a file
+FontDictionaryCImpl.13	IPKernelConfig	glue	whether a name starts with another, whatever the case
+FontDictionaryCImpl.0	IPKernelConfig	glue	module start, empty
+FontDictionaryCImpl.1	IPKernelConfig	glue	fonts in memory: address space for a font
+FontDictionaryCImpl.7	IPKernelConfig	glue	fonts in memory: address space for nine pages
+FontDictionaryCImpl.9	IPKernelConfig	glue	fonts in memory: makes the memory
+FontEditorImpl.6	IPKernelConfig	match	a set's records for the new size and rotation, set after set: `glyph` with the em it was found at, by which `show` scales
+FontEditorImpl.4	IPKernelConfig	match	from one rotation to another, mirrored ones among them, as a turn: Rotation with the transformation in `show`
+FontEditorImpl.5	IPKernelConfig	differs	how many times a size goes into the one asked for, whole numbers only; Drongo scales by any ratio
+FontEditorImpl.9	IPKernelConfig	match	a character's record turned: escapement and box by each of the eighths: Tf's `vector` on the escapement and `point` on the box
+FontEditorImpl.11	IPKernelConfig	match	a character's record times a whole number: the em by which `show` divides the escapement
+FontEditorImpl.3	IPKernelConfig	differs	the segment to make a missing size of: right size, else half of it, right rotation or not; Drongo takes the nearest of all sizes
+FontEditorImpl.24	IPKernelConfig	differs	makes the sets a font lacks in a size from others of its sizes and rotations; Drongo needs none made ahead: each character is scaled when shown
+FontEditorImpl.10	IPKernelConfig	match	the same for a set of a single character: no case of its own in `read`
+FontEditorImpl.12	IPKernelConfig	match	the same for a set of a single character, times a whole number: likewise the em in `glyph`
+FontEditorImpl.22	IPKernelConfig	glue	does nothing
+FontEditorImpl.21	IPKernelConfig	glue	does nothing
+FontEditorImpl.1	IPKernelConfig	match	a character's bitmap turned by one of seven eighths, its bits by the way for each: `show_char`, which turns the pixel array by the transformation and reads each dot back, for any angle
+FontEditorImpl.2	IPKernelConfig	match	a quarter turn, four ways of the same: the inverse in `mask_pixel` at 90 degrees
+FontEditorImpl.15	IPKernelConfig	match	a half turn: the inverse at 180 degrees
+FontEditorImpl.13	IPKernelConfig	match	mirrored along the line: the inverse in `mask_pixel` for a scale below 0 in x
+FontEditorImpl.14	IPKernelConfig	match	a half turn mirrored: the inverse for a scale below 0 in y
+FontEditorImpl.17	IPKernelConfig	match	mirrored and turned a quarter: the inverse of such a transformation in `stamp`
+FontEditorImpl.7	IPKernelConfig	match	three quarters turn: the inverse in `mask_pixel` at 270 degrees
+FontEditorImpl.8	IPKernelConfig	match	mirrored and turned three quarters: the same inverse where the transformation mirrors
+FontEditorImpl.18	IPKernelConfig	match	readies the page for a character made larger: `stamp` paints it straight on the page
+FontEditorImpl.16	IPKernelConfig	match	each dot made a square of so many: a scaled pixel array in `stamp`
+FontEditorImpl.23	IPKernelConfig	match	turns, then enlarges a character as its set says: `show` with font, em and page in one transformation
+FontEditorImpl.19	IPKernelConfig	match	a quarter turn and larger in one go: one transformation for both, `then`
+FontEditorImpl.0	IPKernelConfig	glue	module start: no set edited
+FontEditorImpl.20	IPKernelConfig	glue	memory for a character while it is turned
+FontRasterImpl.1	IPKernelConfig	match	copies a set's bitmaps to a band's memory, each with its words a line and lines in one word before it: the head read by `read` in printer_font.rs
+FontRasterImpl.0	IPKernelConfig	glue	module start, empty
+FontConverterImpl.0	IPKernelConfig	glue	module start: 300 to the inch, a character of at most 3 inches a side
+FontConverterImpl.18	IPKernelConfig	glue	turning a font file: makes the buffers or tells the disk is full
+FontConverterImpl.1	IPKernelConfig	glue	turning a font file: memory for a set of buffers
+FontConverterImpl.7	IPKernelConfig	glue	turning a font file: frees the buffers
+FontConverterImpl.19	IPKernelConfig	match	turns a whole font for the engines of the other direction: head 12 or 10014B, each index entry, each character: `read` turns a character when it is drawn, by the rotation the segment has; heads as `is_printer_font` takes them
+FontConverterImpl.16	IPKernelConfig	glue	turning a font file: clears the counts
+FontConverterImpl.2	IPKernelConfig	glue	turning a font file: reads words of the old font
+FontConverterImpl.3	IPKernelConfig	glue	turning a font file: writes words of the new font
+FontConverterImpl.6	IPKernelConfig	match	a segment's records and offsets turned one after another: `glyph` for each code
+FontConverterImpl.13	IPKernelConfig	glue	turning a font file: goes on to a place in the old font
+FontConverterImpl.17	IPKernelConfig	glue	turning a font file: does nothing
+FontConverterImpl.15	IPKernelConfig	glue	turning a font file: how much larger the new font is, for the log
+FontConverterImpl.4	IPKernelConfig	match	the two words of a long number in Mesa's order: `long` in printer_font.rs reads the file's
+FontConverterImpl.11	IPKernelConfig	glue	turning a font file: does nothing
+FontConverterImpl.9	IPKernelConfig	match	a character's record and bitmap by its offset, a width of -1 or an offset of -1 for one not there: `read` returns None
+FontConverterImpl.5	IPKernelConfig	glue	turning a font file: a long number in the file's order
+FontConverterImpl.12	IPKernelConfig	glue	turning a font file: does nothing
+FontConverterImpl.14	IPKernelConfig	match	a character turned a quarter: its escapement's two parts change places, its box is moved and its bitmap turned: the Rotation arms of `read`, test `a_font_drawn_upright_or_turned_gives_the_same_character`
+FontConverterImpl.8	IPKernelConfig	glue	a character copied as it is, or white for black
+FontConverterImpl.10	IPKernelConfig	glue	turning a font file: clears the last word of each scan line
+PreProcessImpl.2	IPKernelConfig	match	the next token's one or two bytes, of the skeleton: `tokens`
+PreProcessImpl.1	IPKernelConfig	match	whether a master starts with a header and where its tokens then start: `header`
+PreProcessImpl.13	IPKernelConfig	match	a version of digits, a period, digits and a space after the header: the search for the space in `header`
+PreProcessImpl.4	IPKernelConfig	match	passes over a sequence, past the end of the master malformed: the check "token runs past the end"
+PreProcessImpl.3	IPKernelConfig	match	passes over a body to its closing brace, counting those in it; END in it is malformed: `body` of the Parser
+PreProcessImpl.6	IPKernelConfig	differs	goes back over up to a few bytes at the end of the file to its END, else malformed; Drongo reads the skeleton from the front and what follows the END is let be: `parse`
+PreProcessImpl.5	IPKernelConfig	match	from the blocks and pages found makes a table of where each preamble and page starts; no pages at all is malformed: Block and Node, where a master without pages prints none and says so in the caller
+PreProcessImpl.9	IPKernelConfig	glue	walks the page table without doing a thing
+PreProcessImpl.8	IPKernelConfig	glue	walks a list of pages without doing a thing
+PreProcessImpl.7	IPKernelConfig	match	the skeleton: BEGIN, preamble, then pages or blocks, to the END of the first: `block` of the Parser; the 3.0 printing instructions before it: `parse`
+PreProcessImpl.10	IPKernelConfig	match	opens the master and takes headers 2.1, 2.2, 3.0, 2.0, 1.0 or any n.m of Interpress/Xerox, else "unsupported file header": `header`, which takes any version, and Error::NotInterpress
+PreProcessImpl.0	IPKernelConfig	glue	module start, empty
+PreProcessImpl.12	IPKernelConfig	glue	frees the memory for page tables
+PreProcessImpl.11	IPKernelConfig	glue	makes the memory for page tables
+GrDecompAImpl.10	IPKernelConfig	match	the last point of a trajectory taken off and transformed: `on_page`
+GrDecompAImpl.7	IPKernelConfig	match	the next point other than the one before: `flat` repeats none
+GrDecompAImpl.15	IPKernelConfig	match	the next point of an outline in dots: `on_page`
+GrDecompAImpl.20	IPKernelConfig	match	MASKRECTANGLE: two corners transformed, put in order: `rectangle`
+GrDecompAImpl.24	IPKernelConfig	match	MASKTRAPEZOIDX: two sides along x at their own y: the like in `paint_master`
+GrDecompAImpl.12	IPKernelConfig	match	a trapezoid with two sides along an axis: a rectangle when all four are, else a polygon: `paint_master`
+GrDecompAImpl.22	IPKernelConfig	match	MASKTRAPEZOIDY: two sides along y at their own x: `paint_master` with its four corners
+GrDecompAImpl.28	IPKernelConfig	match	MASKFILL: each trajectory with three points or more filled by its winding; Drongo fills them as one outline, so that one within another wound the other way leaves a hole: `fill`, test `overlapping_polygons_of_one_outline_are_painted_whole`
+GrDecompAImpl.14	IPKernelConfig	glue	memory for a polygon
+GrDecompAImpl.13	IPKernelConfig	match	drops a last point that is the first again: `fill`, whose closing edge has then no height
+GrDecompAImpl.17	IPKernelConfig	glue	frees a polygon
+GrDecompAImpl.19	IPKernelConfig	differs	MASKSTROKE: pieces from point to point with the ends on the first and last, ends left off where a stroke is shorter than half its width, joints as round or square ends; Drongo joins by strokeJoint, as Interpress 3.0 has it
+GrDecompAImpl.9	IPKernelConfig	differs	the stroke's width in dots each way, rounded, one of 0 drawing nothing; Drongo draws a dot, as SDS 14 does
+GrDecompAImpl.2	IPKernelConfig	match	a round end: `disc` in Pen's `stroke`
+GrDecompAImpl.1	IPKernelConfig	match	one piece of a stroke: along an axis a rectangle, else a broadened piece, with square, butt or round ends: Pen's `stroke`, one polygon a piece
+GrDecompAImpl.3	IPKernelConfig	match	a point by the current transformation: Tf's `point`
+GrDecompAImpl.18	IPKernelConfig	match	a vector by the current transformation: Tf's `vector`
+GrDecompAImpl.6	IPKernelConfig	differs	a round dot as eight sides; Drongo's `disc` has as many sides as its size asks for
+GrDecompAImpl.21	IPKernelConfig	match	MASKVECTOR: one piece with the stroke's width and ends, a round one with a dot at its end: `stroke` with two points
+GrDecompAImpl.5	IPKernelConfig	match	a rectangle of dots cut to the page or band and painted: `rectangle` with the Clip of the page
+GrDecompAImpl.16	IPKernelConfig	match	a slanted piece as a polygon of four corners: half the width across the piece on each side, the width taken along each axis: Pen's `stroke`
+GrDecompAImpl.30	IPKernelConfig	glue	a square root by ten steps
+GrDecompAImpl.11	IPKernelConfig	match	whether two numbers are equal: the comparison of points in `flat`
+GrDecompAImpl.8	IPKernelConfig	match	whether two points are the same in both directions: the test in `flat`
+GrDecompAImpl.25	IPKernelConfig	match	MAKEOUTLINE: how many trajectories, left in place for MASKFILL: `traj` for each into an Outline
+GrDecompAImpl.26	IPKernelConfig	match	MOVETO: begins a trajectory of one point: Trajectory in `op`
+GrDecompAImpl.27	IPKernelConfig	match	LINETO: a new point: `extend` with a line
+GrDecompAImpl.4	IPKernelConfig	match	a point added to the trajectory on the stack, any other thing there an error: `extend`
+GrDecompAImpl.29	IPKernelConfig	match	LINETOX: a new x with the last point's y: likewise `extend`
+GrDecompAImpl.23	IPKernelConfig	match	LINETOY: the last point's x with a new y: `extend`
+GrDecompAImpl.0	IPKernelConfig	glue	module start: which way the engine scans
+GrDecompBImpl.3	IPKernelConfig	match	a stroke by the line font from its lower end, cut into whole pieces: likewise `stroke`, cut to the page by `fill`
+GrDecompBImpl.2	IPKernelConfig	glue	which piece of the line font goes on in this direction
+GrDecompBImpl.1	IPKernelConfig	match	a stroke from the pieces of a font of short lines, the longest that fits first: Pen's `stroke` gives the same line as one polygon
+GrDecompBImpl.0	IPKernelConfig	glue	module start, empty
+GrDecompCImpl.1	IPKernelConfig	match	how many dots of one color follow in a line of a pixel array: `mask_pixel`, which asks for each dot
+GrDecompCImpl.15	IPKernelConfig	match	MAKEPIXELARRAY: six things of the stack as one: PixelArray in `op`
+GrDecompCImpl.12	IPKernelConfig	match	MAKEGRAY: a color on the stack from a fraction: Color's `gray`
+GrDecompCImpl.3	IPKernelConfig	glue	the narrowest step of a table of places
+GrDecompCImpl.8	IPKernelConfig	match	how many of a line's places are on the page: `bounded` in raster.rs
+GrDecompCImpl.7	IPKernelConfig	match	a pixel array eight dots at a time with a font of the 256 bytes made for its scale, cut at the page: likewise `mask_pixel` with the Clip
+GrDecompCImpl.9	IPKernelConfig	glue	makes that font: each byte's dots broadened to the scale
+GrDecompCImpl.5	IPKernelConfig	glue	passes over so many bits of a line
+GrDecompCImpl.2	IPKernelConfig	match	a rectangle of dots unless it has no width or height: `fill` paints nothing without an area
+GrDecompCImpl.6	IPKernelConfig	match	a pixel array as one rectangle for each run, its lines along either axis: `mask_pixel`
+GrDecompCImpl.14	IPKernelConfig	match	MASKPIXEL: nothing for an array without dots, else painted with the current color: `mask_pixel`
+GrDecompCImpl.11	IPKernelConfig	differs	MAKESAMPLEDBLACK: the pixel array laid over a tile of 16 by 16 dots, clear or not; Drongo keeps the array and repeats it at its own size: `tiled`, test `a_sampled_color_tiles_the_page_and_its_clear_pixels_leave_it_alone`
+GrDecompCImpl.10	IPKernelConfig	glue	whether a tile is all black
+GrDecompCImpl.4	IPKernelConfig	differs	a gray in thousandths, over 1 an error, to 33 levels in tiles of 4 by 4 with a pattern of its own; Drongo's `covered` has 64 levels in tiles of 8 by 8
+GrDecompCImpl.13	IPKernelConfig	match	SETGRAY: the same as the current color: `color` with set
+GrDecompCImpl.0	IPKernelConfig	glue	module start: tables of runs of bits in a byte
+PixelArrayImpl.3	IPKernelConfig	match	pops a value that must be of one type: `pixels`
+PixelArrayImpl.1	IPKernelConfig	differs	the next power of two, for the sides of a piece of a halftone; Drongo tiles by the pixels' own size: `tiled`
+PixelArrayImpl.5	IPKernelConfig	match	the next scan line, of bits, of a compressed image or of plain numbers, not 0 being black: `packed`, `compressed` and `sample`
+PixelArrayImpl.6	IPKernelConfig	glue	closes an array
+PixelArrayImpl.7	IPKernelConfig	glue	makes one value of the top so many, for an array and a font's
+PixelArrayImpl.2	IPKernelConfig	glue	does nothing
+PixelArrayImpl.4	IPKernelConfig	match	readies an array: its transformation, 1 bit a sample and the scan line's length must fit a packed one's head, a compressed one opened, and each scan line's place in dots, an array that starts where the last ended joined to it: MAKEPIXELARRAY's checks, `apply` in pixels.rs and `mask_pixel`, which finds each dot's pixel from the dot and so leaves no seam
+PixelArrayImpl.8	IPKernelConfig	glue	a word of a sequence that may start on an odd byte
+PixelArrayImpl.9	IPKernelConfig	differs	moves a tile that starts below 0 up by whole tiles; `tiled` takes the remainder for any place
+PixelArrayImpl.0	IPKernelConfig	glue	module start: where the last array ended
+PolygonAImpl.17	IPKernelConfig	glue	whether to cut to the page
+PolygonAImpl.14	IPKernelConfig	glue	whether to look for edges that cross
+PolygonAImpl.15	IPKernelConfig	match	where a page starts for a polygon: the lower sides of Clip's `page`
+PolygonAImpl.16	IPKernelConfig	match	fills a polygon: cut to the page, crossings found, then between two lines of corners the trapezoids where the winding is not 0, or odd by the other rule: `fill` with even_odd; Drongo takes the dots whose centres are inside
+PolygonAImpl.23	IPKernelConfig	match	where an edge is at the end of a trapezoid, the rest of it kept: the edge from top to bottom in `fill`
+PolygonAImpl.5	IPKernelConfig	glue	sorts corners
+PolygonAImpl.13	IPKernelConfig	glue	adds a corner to edges that pass one on the same line
+PolygonAImpl.19	IPKernelConfig	glue	memory for corners of one line
+PolygonAImpl.20	IPKernelConfig	glue	frees corners of one line
+PolygonAImpl.21	IPKernelConfig	glue	whether one corner is before another on its line
+PolygonAImpl.22	IPKernelConfig	glue	whether an edge goes on past a line, its place there kept
+PolygonAImpl.6	IPKernelConfig	glue	memory for a list of corners
+PolygonAImpl.7	IPKernelConfig	glue	frees the edges of some lines
+PolygonAImpl.4	IPKernelConfig	glue	frees a list of corners
+PolygonAImpl.1	IPKernelConfig	match	where an edge crosses a line, rounded: the crossing in `fill`
+PolygonAImpl.11	IPKernelConfig	glue	corners in the order of their lines, with the edges that start on each
+PolygonAImpl.24	IPKernelConfig	glue	a list of a polygon's corners
+PolygonAImpl.25	IPKernelConfig	glue	the lines on which there are corners
+PolygonAImpl.26	IPKernelConfig	glue	whether one corner is before another by line, then along it
+PolygonAImpl.12	IPKernelConfig	glue	memory for the list of lines
+PolygonAImpl.2	IPKernelConfig	glue	puts the rest of an edge into the list for a later line
+PolygonAImpl.18	IPKernelConfig	glue	an edge put into a list or at its head
+PolygonAImpl.8	IPKernelConfig	glue	memory for a line's edges
+PolygonAImpl.3	IPKernelConfig	glue	puts an edge in its order across the line
+PolygonAImpl.10	IPKernelConfig	glue	frees a line's edges
+PolygonAImpl.9	IPKernelConfig	glue	frees the list of lines
+PolygonAImpl.0	IPKernelConfig	glue	module start: the whole page
+PolygonBImpl.7	IPKernelConfig	match	finds every two edges that cross and makes a corner of each crossing, by which the winding comes out right: the winding summed for each line in `fill`
+PolygonBImpl.11	IPKernelConfig	glue	memory for those lists
+PolygonBImpl.12	IPKernelConfig	glue	frees those lists
+PolygonBImpl.10	IPKernelConfig	glue	an empty list of crossings for each edge
+PolygonBImpl.24	IPKernelConfig	glue	empties the lists of crossings
+PolygonBImpl.25	IPKernelConfig	glue	memory for the polygon with its crossings
+PolygonBImpl.13	IPKernelConfig	glue	a new polygon of the corners with the crossings between them, in order along each edge
+PolygonBImpl.14	IPKernelConfig	glue	memory for the corners already passed
+PolygonBImpl.15	IPKernelConfig	glue	frees the corners already passed
+PolygonBImpl.16	IPKernelConfig	glue	ties the corners of a loop to each other
+PolygonBImpl.17	IPKernelConfig	glue	order along an edge that goes up and right
+PolygonBImpl.18	IPKernelConfig	glue	order along an edge that goes up and left
+PolygonBImpl.19	IPKernelConfig	glue	order along an edge that goes down and right
+PolygonBImpl.20	IPKernelConfig	glue	order along an edge that goes down and left
+PolygonBImpl.21	IPKernelConfig	glue	memory for the edges' equations
+PolygonBImpl.22	IPKernelConfig	glue	frees the edges' equations
+PolygonBImpl.23	IPKernelConfig	glue	each edge's equation, exact when it fits in a word
+PolygonBImpl.2	IPKernelConfig	glue	memory for a list of crossings
+PolygonBImpl.3	IPKernelConfig	glue	frees a list of crossings
+PolygonBImpl.1	IPKernelConfig	glue	memory for a polygon of so many corners
+PolygonBImpl.6	IPKernelConfig	glue	frees a polygon
+PolygonBImpl.8	IPKernelConfig	glue	copies a polygon, its corners the way round they were
+PolygonBImpl.4	IPKernelConfig	match	where two edges cross, by their equations, rounded to a dot: not needed by `fill`, which orders the crossings of every line of dots anew
+PolygonBImpl.5	IPKernelConfig	glue	sorts crossings
+PolygonBImpl.9	IPKernelConfig	match	a polygon of four corners, a stroke's piece, as at most three trapezoids, by the whole filling when part of it is off the page: `fill` for one of four corners
+PolygonBImpl.0	IPKernelConfig	glue	module start, its heap
+PolygonCImpl.2	IPKernelConfig	match	cuts a polygon at the page's two sides across the lines, nothing if none of it is left: `fill` between clip's x0 and x1
+PolygonCImpl.3	IPKernelConfig	glue	frees the corners made at a side
+PolygonCImpl.6	IPKernelConfig	match	where edges pass a side and how many corners there will be: the same cut by max and min of a span in `fill`
+PolygonCImpl.4	IPKernelConfig	match	joins the corners at a side two by two along it: the span between two edges, in `fill` cut off at the side
+PolygonCImpl.5	IPKernelConfig	glue	memory for marks
+PolygonCImpl.12	IPKernelConfig	glue	frees the marks
+PolygonCImpl.7	IPKernelConfig	glue	the other way of each tie between corners
+PolygonCImpl.8	IPKernelConfig	glue	order of corners along a side
+PolygonCImpl.9	IPKernelConfig	glue	the cut polygon from the corners left and those at its sides
+PolygonCImpl.10	IPKernelConfig	glue	ties the corners of one loop
+PolygonCImpl.11	IPKernelConfig	glue	goes round each loop once and takes its corners
+PolygonCImpl.1	IPKernelConfig	match	a polygon's first and last line: ymin and ymax in `fill`
+PolygonCImpl.0	IPKernelConfig	glue	module start: the heap
+SemanticsDevelopmentImpl.0	IPKernelConfig	glue	module start: the names of the types for the trace
+SemanticsDevelopmentImpl.3	IPKernelConfig	glue	a remark in the developers' trace
+SemanticsDevelopmentImpl.2	IPKernelConfig	glue	a line of the developers' trace: where in the master, position, operator or value
+SemanticsDevelopmentImpl.1	IPKernelConfig	glue	an operator's name for the developers' trace; the numbers are the standard's, as Drongo's module `op` has them
+SemanticsDriverAImpl.1	IPKernelConfig	match	the next token of one or two bytes: the split by its top three bits in `tokens`
+SemanticsDriverAImpl.6	IPKernelConfig	match	CORRECT, MAKESIMPLECO and DOSAVESIMPLEBODY take the body after them: BODY_OPS and `body_op`
+SemanticsDriverAImpl.3	IPKernelConfig	match	the next token of a CORRECT body, told as number, operator or sequence: Tok
+SemanticsDriverAImpl.2	IPKernelConfig	match	passes over a sequence by its length of one or three bytes: `at + len` in `tokens`
+SemanticsDriverAImpl.11	IPKernelConfig	match	BEGIN in the middle of a body is an error: `body` of the parser takes no BEGIN
+SemanticsDriverAImpl.8	IPKernelConfig	match	END in the middle of a body is an error: `expect` when the skeleton is parsed
+SemanticsDriverAImpl.4	IPKernelConfig	match	goes on to the end of a page that failed, counting its braces: `protected` drops the rest of the body, whose end the parser knows
+SemanticsDriverAImpl.7	IPKernelConfig	match	after a master error drops the stack to the mark of this body and goes on after the UNMARK0 that answers it: `unwind` and `execute`
+SemanticsDriverAImpl.5	IPKernelConfig	match	before each page: no CORRECT, no saved level, no frame left over: the start Imager and copied frame of `image` in interpress/job.rs
+SemanticsDriverAImpl.12	IPKernelConfig	match	carries out one token: pushes a value, calls an operator, an unknown one reported: `instruction`
+SemanticsDriverAImpl.9	IPKernelConfig	match	the preamble: from an empty stack and the first imager variables to its frame, kept for every page: `preamble`
+SemanticsDriverAImpl.10	IPKernelConfig	match	a page: the preamble's frame, the paper's transformation, position 0, its operators one by one, then the sheet to the engine: `page` and `image` in interpress/job.rs
+SemanticsDriverAImpl.0	IPKernelConfig	glue	module start: no token in hand
+SemanticsDriverAImpl.13	IPKernelConfig	glue	makes the operator table for an engine
+SemanticsDriverBImpl.1	IPKernelConfig	glue	what to do at the next closing brace, and which variables to put back there
+SemanticsDriverBImpl.2	IPKernelConfig	match	an opening brace: a level is saved and the body gets a number: `calls` in `run`
+SemanticsDriverBImpl.3	IPKernelConfig	match	a closing brace: what the body was for is done, the level put back: the return from `run` in `saved`
+SemanticsDriverBImpl.4	IPKernelConfig	match	NOP: op NOP
+SemanticsDriverBImpl.5	IPKernelConfig	differs	MARK puts the body's mark on top and takes no count; op MARK takes the count of values above it, as the standard has it
+SemanticsDriverBImpl.6	IPKernelConfig	differs	UNMARK takes a mark off, of whatever body, and is in no table; op UNMARK takes a count and only this body's
+SemanticsDriverBImpl.7	IPKernelConfig	match	UNMARK0: the top must be the mark of this very body, else it stays and is an error: `unmark`
+SemanticsDriverBImpl.8	IPKernelConfig	match	COUNT: the values above the topmost mark: op COUNT
+SemanticsDriverBImpl.12	IPKernelConfig	glue	finds the memory of one kind a job has
+SemanticsDriverBImpl.13	IPKernelConfig	glue	adds memory of one kind to a job
+SemanticsDriverBImpl.9	IPKernelConfig	match	a job starts: empty stack, first imager variables, the engine told how large its pages are: `run` in interpress/job.rs
+SemanticsDriverBImpl.10	IPKernelConfig	glue	tells the engine the job's pages are done
+SemanticsDriverBImpl.11	IPKernelConfig	glue	frees a job's fonts, colors, frames and notices
+SemanticsDriverBImpl.0	IPKernelConfig	glue	module start: no job, no color, no stroke
+SemanticsFrameImpl.3	IPKernelConfig	match	FSET: any value but a mark at 0 to 49: op FSET
+SemanticsFrameImpl.2	IPKernelConfig	differs	FGET: an index over 49 or a place never set is an error; op FGET gives 0 for one never set, as the standard starts a frame with zeros
+SemanticsFrameImpl.6	IPKernelConfig	glue	does nothing
+SemanticsFrameImpl.7	IPKernelConfig	glue	does nothing
+SemanticsFrameImpl.1	IPKernelConfig	glue	frees a frame's values
+SemanticsFrameImpl.4	IPKernelConfig	match	a page starts with its own copy of the preamble's frame: `page` in interpress/job.rs clones the frame
+SemanticsFrameImpl.5	IPKernelConfig	glue	does nothing
+SemanticsFrameImpl.0	IPKernelConfig	match	module start: 50 empty places in a frame: TOP_FRAME
+SemanticsInitializeImpl.0	IPKernelConfig	glue	module start, empty
+SemanticsInitializeImpl.1	IPKernelConfig	match	the table of operators, 57 of them, op numbers as the standard's; the match of `op` has these and 45 more: the arithmetic, tests, IFs, curves, clipping and color that Services 11 has not got
+SemanticsMacrosImpl.2	IPKernelConfig	differs	the other operator made of a body, also only said to be missing; the same arm of `body_op`
+SemanticsMacrosImpl.6	IPKernelConfig	differs	sequenceInsertFile: tells which file the master wants inserted and stops with an error, for it never inserts one; Drongo inserts a file its printer has (interpress/insert.rs) and says the same only of one it has not
+SemanticsMacrosImpl.1	IPKernelConfig	differs	MAKESIMPLECO is not carried out, a warning says so; `body_op` arm MAKESIMPLECO makes the operator, as the standard and SDS 14 do
+SemanticsMacrosImpl.3	IPKernelConfig	differs	DO only says it is not there; op DO calls the operator
+SemanticsMacrosImpl.4	IPKernelConfig	differs	DOSAVE only says it is not there; op DOSAVE calls and puts back all but the persistent variables
+SemanticsMacrosImpl.5	IPKernelConfig	differs	DOSAVEALL only says it is not there; op DOSAVEALL calls and puts back everything
+SemanticsMacrosImpl.0	IPKernelConfig	glue	module start, empty
+SemanticsPoolsImpl.8	IPKernelConfig	match	enters a level: `before` in `saved`
+SemanticsPoolsImpl.4	IPKernelConfig	match	keeps every imager variable: the clone of the Imager in `saved`
+SemanticsPoolsImpl.1	IPKernelConfig	match	puts back all but the current position and the measure: `restore_non_persistent`
+SemanticsPoolsImpl.5	IPKernelConfig	match	leaves a level the way it was entered, none an error: `saved` cannot leave without entering
+SemanticsPoolsImpl.6	IPKernelConfig	match	the mark of the level now open: `call_now`
+SemanticsPoolsImpl.9	IPKernelConfig	match	whether a level is open: depth above 0 in `saved`
+SemanticsPoolsImpl.7	IPKernelConfig	match	leaves a level that must be of a given kind: the match on Save in `saved`
+SemanticsPoolsImpl.2	IPKernelConfig	glue	puts back only where the marks stood
+SemanticsPoolsImpl.3	IPKernelConfig	match	puts back every imager variable: Save::All in `saved`
+SemanticsPoolsImpl.10	IPKernelConfig	match	a job that ends with a level open is told and cleared: each page starts from the Imager kept by `image` in interpress/job.rs
+SemanticsPoolsImpl.11	IPKernelConfig	match	a page's first imager variables: black, no correction, half the space to shrink, the page's transformation: Imager's `new`
+SemanticsPoolsImpl.12	IPKernelConfig	match	the medium's and field's size in metres and the transformation of a page of that paper at that resolution, by a table of 32 papers: `image` in interpress/job.rs with Medium's `paper` and `dpi`
+SemanticsPoolsImpl.13	IPKernelConfig	differs	IGET of 4 to 22, position and measure an error; `iget` gives 0 to 3 and 23 and 24 as well, as the 3.0 standard has them
+SemanticsPoolsImpl.14	IPKernelConfig	differs	ISET of 4 to 22, the medium's size and the field among them; `iset` refuses those six, which the standard has only read, and takes 0 to 3, 23 and 24
+SemanticsPoolsImpl.0	IPKernelConfig	glue	module start: no level saved
+SemanticsTextImpl.14	IPKernelConfig	glue	CORRECT's list is empty and it is off
+SemanticsTextImpl.11	IPKernelConfig	fixed	SHOW: codes of the font's version of the standard, 356B/55B also as the hyphen of set 0, the font's mark for a missing character, space amplified, and space, kana and kanji to be corrected; Drongo had only the space corrected and did not know the codes of 1982: `show` in font.rs with CodeMap; tests `kana_and_kanji_take_their_share_of_what_fills_a_line` and `a_master_in_the_character_codes_of_1982_prints_its_own_letters`
+SemanticsTextImpl.2	IPKernelConfig	match	a character's escapement, its two parts in dots and 65536ths, the one along the line when the font lies on its side: `read` in printer_font.rs
+SemanticsTextImpl.15	IPKernelConfig	match	CORRECT's start: where the line starts, nothing collected: the first `pass` in `correct`; this one keeps at most 511 characters and spaces, Drongo any number
+SemanticsTextImpl.8	IPKernelConfig	match	SETCORRECTTOLERANCE: y on top, x below: op SETCORRECTTOLERANCE
+SemanticsTextImpl.9	IPKernelConfig	match	SETCORRECTMEASURE: through the transformation, in dots: op SETCORRECTMEASURE
+SemanticsTextImpl.5	IPKernelConfig	match	SPACE: moves along the line and may be corrected: op SPACE
+SemanticsTextImpl.4	IPKernelConfig	differs	CORRECT's end: within the tolerance the text stands and the position goes to the measure; spaces take the difference by their widths, at most half when they shrink, gaps between masks the rest: `correct`. In one setting of the machine a line stretched past all its spaces also moves its letters apart; `correct` lets the spaces grow, as the standard has it
+SemanticsTextImpl.10	IPKernelConfig	match	STARTUNDERLINE: x of the current position in the master's units: op STARTUNDERLINE
+SemanticsTextImpl.1	IPKernelConfig	match	an underline along x: from the lesser end, so thick, so far under the line: op MASKUNDERLINE
+SemanticsTextImpl.3	IPKernelConfig	match	an underline along y: `rectangle` turned by the transformation in op MASKUNDERLINE
+SemanticsTextImpl.13	IPKernelConfig	match	MASKUNDERLINE: from the x started at to the current one, so far down, so thick; in CORRECT it moves with its text, for which Drongo runs the body again with the corrected positions: op MASKUNDERLINE
+SemanticsTextImpl.7	IPKernelConfig	match	FINDFONT: the name of three parts, found among the job's and the printer's fonts, else a like one with a warning, else an error: op FINDFONT with Cache's `find`
+SemanticsTextImpl.6	IPKernelConfig	match	MODIFYFONT: the font's transformation, then this one: op MODIFYFONT
+SemanticsTextImpl.12	IPKernelConfig	match	SETFONT: the font in a place of the frame: op SETFONT
+SemanticsTextImpl.0	IPKernelConfig	match	module start: no font, no measure, and which character sets take a share of a line as spaces do: 2, 44B, 45B, 60B to 176B, 241B to 324B: `is_ideographic`, all but set 2, which holds no character of the standard
+SemanticsVectorsImpl.9	IPKernelConfig	match	the next element: a string's code with its change of character set after 255, a bit of a scan line padded to 32, or a number: `decode_string` and `packed`
+SemanticsVectorsImpl.1	IPKernelConfig	match	reading past the end of a vector: the length check of op MAKEPIXELARRAY
+SemanticsVectorsImpl.3	IPKernelConfig	match	the value of one integer in a packed vector: `int_be`
+SemanticsVectorsImpl.6	IPKernelConfig	match	the element at an index between the bounds, else an error: op GET
+SemanticsVectorsImpl.11	IPKernelConfig	glue	lifts the head off a plain vector to leave its values on the stack
+SemanticsVectorsImpl.4	IPKernelConfig	differs	starts reading a vector from its first element, a packed one of an unknown form refused; Drongo reads a vector when it is parsed, so `vec` has nothing to start
+SemanticsVectorsImpl.5	IPKernelConfig	match	whether a vector has another element: the end of `items` in the loops over a vector
+SemanticsVectorsImpl.7	IPKernelConfig	match	MAKEVEC: a count, bounds from 0: op MAKEVEC
+SemanticsVectorsImpl.2	IPKernelConfig	match	makes a vector of the top so many values with its lower bound: `take` in op MAKEVEC and MAKEVECLU
+SemanticsVectorsImpl.8	IPKernelConfig	match	MAKEVECLU: upper and lower bound, then the values: op MAKEVECLU
+SemanticsVectorsImpl.10	IPKernelConfig	match	the bounds of the vector on top, a packed one's by its bytes: op SHAPE
+SemanticsVectorsImpl.12	IPKernelConfig	glue	puts one value more into the vector on top
+SemanticsVectorsImpl.0	IPKernelConfig	glue	module start, empty
+SemanticsXYImpl.7	IPKernelConfig	differs	a point with fractions on the page, to the nearest dot; `on_page` keeps the fraction and `fill` paints the dots whose centres are inside
+SemanticsXYImpl.15	IPKernelConfig	differs	a distance with fractions on the page, to the nearest dot; Tf's `vector` keeps the fraction
+SemanticsXYImpl.24	IPKernelConfig	match	SETXREL: y does not move in the master's units: op SETXREL
+SemanticsXYImpl.1	IPKernelConfig	match	puts the current position where a point of the master falls, kept to a 65536th of a dot: Tf's `point` in op SETXY
+SemanticsXYImpl.20	IPKernelConfig	match	SETXY: y on top, x below: op SETXY
+SemanticsXYImpl.21	IPKernelConfig	glue	sets x alone from the last y given, an operator the standard has not got
+SemanticsXYImpl.22	IPKernelConfig	glue	sets y alone from the last x given, an operator the standard has not got
+SemanticsXYImpl.5	IPKernelConfig	match	one transformation after another, six products and sums: `then`
+SemanticsXYImpl.4	IPKernelConfig	differs	says which of eight upright ways a transformation lies and refuses one that does not turn by a quarter; Drongo needs no such class, Tf takes any
+SemanticsXYImpl.17	IPKernelConfig	differs	a point in whole units on the page, to the nearest dot; `rectangle` keeps the fraction and gives a side at least a dot
+SemanticsXYImpl.2	IPKernelConfig	differs	a distance of the master rounded to whole dots, so relative moves add up errors of half a dot; `rel` keeps the fraction, as SDS 14 does
+SemanticsXYImpl.6	IPKernelConfig	match	a point of the master in 65536ths of a dot: Tf's `point`
+SemanticsXYImpl.10	IPKernelConfig	match	a distance of the master in 65536ths of a dot: `rel`
+SemanticsXYImpl.8	IPKernelConfig	differs	GETCP: the current position in the master's units by dividing out one axis each; `cp` by the inverse of any transformation
+SemanticsXYImpl.9	IPKernelConfig	match	CONCAT: the lower after the upper: op CONCAT
+SemanticsXYImpl.16	IPKernelConfig	match	CONCATT: takes a transformation and puts it first: op CONCATT
+SemanticsXYImpl.3	IPKernelConfig	match	puts a transformation before the current one: Tf's `then` in op CONCATT
+SemanticsXYImpl.11	IPKernelConfig	match	SCALE: one number for both axes: op SCALE
+SemanticsXYImpl.12	IPKernelConfig	match	SCALE2: y on top, x below: op SCALE2
+SemanticsXYImpl.13	IPKernelConfig	differs	ROTATE by 0, 90, 180 or 270 after rounding, any other angle an error; op ROTATE turns by any, as SDS 14 does
+SemanticsXYImpl.14	IPKernelConfig	match	TRANSLATE: y on top, x below: op TRANSLATE
+SemanticsXYImpl.18	IPKernelConfig	differs	TRANS: the origin at the dot the current position is in; op TRANS takes the nearest dot, as the standard says
+SemanticsXYImpl.19	IPKernelConfig	match	MOVE: the origin at the current position with its fraction: op MOVE
+SemanticsXYImpl.23	IPKernelConfig	match	SETXYREL: both distances through the transformation: op SETXYREL
+SemanticsXYImpl.25	IPKernelConfig	match	SETYREL: x does not move in the master's units: op SETYREL
+SemanticsXYImpl.0	IPKernelConfig	glue	module start: the numbers 1 and -1, no transformation yet
+FEPSSemanticsImpl.0	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: module start, empty
+FEPSSemanticsImpl.18	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: CORRECT begun, told to the formatter
+FEPSSemanticsImpl.2	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: DOSAVESIMPLEBODY told to the formatter
+FEPSSemanticsImpl.8	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: FINDFONT, the name also told to the formatter
+FEPSSemanticsImpl.9	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: GETCP told to the formatter
+FEPSSemanticsImpl.3	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: an opening brace told to the formatter
+FEPSSemanticsImpl.23	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: LINETO told to the formatter
+FEPSSemanticsImpl.24	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: LINETOX told to the formatter
+FEPSSemanticsImpl.25	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: LINETOY told to the formatter
+FEPSSemanticsImpl.20	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MAKEGRAY told to the formatter
+FEPSSemanticsImpl.27	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MAKEOUTLINE told to the formatter
+FEPSSemanticsImpl.36	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MAKEPIXELARRAY told to the formatter
+FEPSSemanticsImpl.21	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MAKESAMPLEDBLACK told to the formatter
+FEPSSemanticsImpl.28	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKFILL told to the formatter
+FEPSSemanticsImpl.35	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKPIXEL told to the formatter
+FEPSSemanticsImpl.29	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKRECTANGLE told to the formatter
+FEPSSemanticsImpl.30	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKSTROKE told to the formatter
+FEPSSemanticsImpl.31	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKTRAPEZOIDX told to the formatter
+FEPSSemanticsImpl.32	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKTRAPEZOIDY told to the formatter
+FEPSSemanticsImpl.33	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKUNDERLINE told to the formatter with its height and depth
+FEPSSemanticsImpl.34	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MASKVECTOR told to the formatter
+FEPSSemanticsImpl.26	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MOVETO told to the formatter
+FEPSSemanticsImpl.4	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: a closing brace told to the formatter
+FEPSSemanticsImpl.15	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: ROTATE told to the formatter
+FEPSSemanticsImpl.6	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: tells the formatter of a file to insert, with its place turned upright
+FEPSSemanticsImpl.16	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETCORRECTMEASURE, upright
+FEPSSemanticsImpl.17	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETCORRECTTOLERANCE, upright
+FEPSSemanticsImpl.22	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETGRAY told to the formatter
+FEPSSemanticsImpl.11	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETXREL as a distance along the line
+FEPSSemanticsImpl.13	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETXYREL as upright distances
+FEPSSemanticsImpl.12	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETXY as an upright position
+FEPSSemanticsImpl.14	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SETYREL as a distance across the line
+FEPSSemanticsImpl.19	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: SHOW as a string with its font name and size for the formatter
+FEPSSemanticsImpl.7	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: STARTUNDERLINE told to the formatter
+FEPSSemanticsImpl.10	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: ISET, the text and correction variables also told to the formatter
+FEPSSemanticsImpl.5	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: MAKEVEC as it is
+FEPSSemanticsImpl.1	IPKernelConfig	scope	engine kind 13, the front end of a Xerox 9700 (feps9700), whose half FEPSPageImage is on none of the disks; the operators go to it in place of an image: the quarter turn as degrees
