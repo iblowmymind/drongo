@@ -315,11 +315,7 @@ impl Press {
                 self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, clip), 0);
             }
             (Edge::Table, _) => {
-                // Half of the line may leave the frame, of one point the whole
-                // at its right and bottom.
-                let half = stroke.width / 2;
-                let clip = Area { x: clip.x - half, y: clip.y - half, width: clip.width + stroke.width, height: clip.height + stroke.width };
-                let pen = Pen::new(stroke.width, stroke.pattern, clip);
+                let pen = Pen::new(stroke.width, stroke.pattern, whole);
                 let Area { x, y, width, height } = area;
                 let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + width, y }]);
                 let [right, left] = [x + width, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);

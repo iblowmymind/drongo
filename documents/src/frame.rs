@@ -31,7 +31,7 @@ pub(super) struct Border {
     pub inside: Inside,
     /// What it goes around.
     pub area: Area,
-    /// The frame with its captions.
+    /// The frame with its captions; for a table, where its lines may print.
     pub whole: Area,
 }
 

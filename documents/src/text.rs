@@ -427,12 +427,17 @@ impl Text {
 
     /// What a block's first paragraph has in the blocks before it.
     pub fn before(&self, block: Ref) -> &[Item] {
-        let end = self.blocks.get(&block).copied().unwrap_or(0);
-        let begins = |i: &Item| matches!(i, Item::Character { code: NEW_PARAGRAPH, .. });
-        if self.block(block).iter().find(|i| matches!(i, Item::Character { .. })).is_none_or(begins) {
-            return &[];
+        match self.block(block).iter().find(|i| matches!(i, Item::Character { .. })) {
+            None | Some(Item::Character { code: NEW_PARAGRAPH, .. }) => &[],
+            Some(_) => self.last_paragraph(block),
         }
-        &self.items[self.items[..end].iter().rposition(begins).unwrap_or(end)..end]
+    }
+
+    /// The last paragraph that begins before a block.
+    pub fn last_paragraph(&self, block: Ref) -> &[Item] {
+        let end = self.blocks.get(&block).copied().unwrap_or(0);
+        let begin = self.items[..end].iter().rposition(|i| matches!(i, Item::Character { code: NEW_PARAGRAPH, .. }));
+        &self.items[begin.unwrap_or(end)..end]
     }
 
     /// The last character of the block before, if a block begins with marks

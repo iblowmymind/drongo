@@ -120,10 +120,10 @@ impl Style {
 }
 
 impl Press {
-    /// A frame's text prints only the lines that begin no lower than its block ends.
+    /// A frame's text prints lines until one ends below its block.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
         let bottom = if block.in_frame { block.y + block.size.height } else { i32::MAX };
-        for line in layout.block(block)?.iter().take_while(|line| line.rows.start <= bottom) {
+        for line in layout.block(block)?.iter().take_while(|line| line.top <= bottom) {
             self.line(line, block.x);
         }
         Ok(())
@@ -132,7 +132,7 @@ impl Press {
     fn line(&mut self, line: &Line<'_>, left: i32) {
         let x = micas(left);
         let paper = &line.paper;
-        self.place(x + paper.begin, micas(line.baseline));
+        self.place(x + paper.shift + paper.begin, micas(line.baseline));
         let after = line.characters.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         self.characters(line, 0..after, left);
         match paper.width {
@@ -158,7 +158,7 @@ impl Press {
                 if dots {
                     self.leader(first.from, first.x - left + first.width, x, micas(line.baseline));
                 }
-                self.ruled(&first.style, |press| press.place(x + first.paper, micas(line.baseline)));
+                self.ruled(&first.style, |press| press.place(x + line.paper.shift + first.paper, micas(line.baseline)));
                 next += 1;
                 continue;
             }

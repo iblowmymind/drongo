@@ -76,6 +76,8 @@ pub(super) struct Line<'a> {
     pub baseline: i32,
     /// The rows the line has to itself; what is higher or lower is cut off.
     pub rows: std::ops::Range<i32>,
+    /// Where it begins with the space before its paragraph.
+    pub top: i32,
     pub paper: Paper,
 }
 
@@ -84,6 +86,8 @@ pub(super) struct Line<'a> {
 pub(super) struct Paper {
     /// Micas from the block's left edge to where the line begins.
     pub begin: i32,
+    /// How far the paragraph moves it from there.
+    pub shift: i32,
     /// Micas the line is wide, if the printer is to fit it.
     pub width: Option<i32>,
     /// How much wider than usual its spaces are, as a ratio.
@@ -209,7 +213,8 @@ impl<'a> Layout<'a> {
         let marks = lines.is_empty() && matches!(own, [Item::Mark(_), ..]);
         if let Some(Item::Character { style, paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
-            let mut line = Self::empty(block, paragraph, block.y + block.top, None, if own.len() == 1 { End::Full } else { End::Ended });
+            let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at)))? } else { None };
+            let mut line = Self::empty(block, paragraph, block.y + block.top, hung, if own.len() == 1 { End::Full } else { End::Ended });
             // Only a single mark has the look of the text before it.
             let style = if own.len() == 1 { usize::from(*style) } else { 0 };
             line.paper.looks.extend(self.text.styles.get(style).map(|style| self.look(style, 0, false)));
@@ -274,12 +279,13 @@ impl<'a> Layout<'a> {
             Self::align(&mut line, paragraph, limits.right, end);
             let dots = self.dots(&line);
             line.extend(dots);
+            let top = y;
             if first {
                 y += paragraph.before;
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), paper });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), top, paper });
             y += height;
             if leaves {
                 let open = !block.breaks && next == text.len();
@@ -299,7 +305,7 @@ impl<'a> Layout<'a> {
             let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
             match lines.first_mut() {
                 Some(line) => line.paper.looks.splice(0..0, looks).for_each(drop),
-                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, paper: Paper { looks, ..Paper::default() } }),
+                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, top: y, paper: Paper { looks, ..Paper::default() } }),
             }
         }
         Ok(Laid { lines, height })
@@ -310,7 +316,7 @@ impl<'a> Layout<'a> {
         let limits = block.limits(paragraph);
         let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
         let height = paragraph.line_height;
-        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, top: y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
     }
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {
@@ -339,12 +345,11 @@ impl<'a> Layout<'a> {
         let spread = paragraph.justified && end == End::Full && spaces > 0;
         let wide = last - after + if spread { extra } else { 0 };
         Paper {
-            begin: first + if begin > 0 { 0 } else {
-                match paragraph.alignment {
-                    Alignment::Left => 0,
-                    Alignment::Center => (extra.max(0) / 2 - 1).max(0),
-                    Alignment::Right => (extra - 1).max(0),
-                }
+            begin: first,
+            shift: match paragraph.alignment {
+                Alignment::Left => 0,
+                Alignment::Center => (extra.max(0) / 2 - 1).max(0),
+                Alignment::Right => (extra - 1).max(0),
             },
             width: (paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right).then_some(wide),
             spaces: if spread { (spaces + extra, spaces) } else { (1, 1) },

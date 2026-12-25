@@ -336,14 +336,6 @@ impl<'a> Placing<'a> {
                         // A dotted border goes around the table's.
                         let aside = i32::from(look & (WITH_FRAME | SIDES) == DOTTED);
                         let edge = Area { x: x + aside, y: y + aside, width: size.width - 3 * aside, height: size.height - 3 * aside };
-                        let own = if look & WITH_FRAME == 0 {
-                            // Without lines of its own a table has thin ones.
-                            let width = if look & SIDES != 0 && border.is_none() { node.points(20)? } else { 1 };
-                            let stroke = Stroke { width, pattern: Pattern::Solid, color };
-                            Some(Border { stroke, edge: Edge::Table, inside: Inside::Frame, area: edge, whole: edge })
-                        } else {
-                            None
-                        };
                         // Thin lines leave the frame's first line free, too.
                         let framed = bordered.map(|border| {
                             const DOUBLE: u16 = 4;
@@ -353,6 +345,27 @@ impl<'a> Placing<'a> {
                             let Area { x, y, width, height } = border.area;
                             Area { x: x + free, y: y + free, width: width - 1 - free, height: height - 1 - free }
                         });
+                        let own = if look & WITH_FRAME == 0 {
+                            // Without lines of its own a table has thin ones.
+                            let width = match border {
+                                _ if aside > 0 || look & SIDES == 0 => 1,
+                                Some(_) => i32::from(look >> 13) + 1,
+                                None => node.points(20)?,
+                            };
+                            let stroke = Stroke { width, pattern: Pattern::Solid, color };
+                            // Half of the line may leave the frame, of one point
+                            // the whole at its right and bottom.
+                            let whole = match framed {
+                                Some(area) => Area { width: area.width + 1, height: area.height + 1, ..area },
+                                None => {
+                                    let Area { x, y, width: across, height } = placing.clip;
+                                    Area { x: x - width / 2, y: y - width / 2, width: across + width, height: height + width }
+                                }
+                            };
+                            Some(Border { stroke, edge: Edge::Table, inside: Inside::Frame, area: edge, whole })
+                        } else {
+                            None
+                        };
                         let begin = placing.items.len();
                         let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new() };
                         placing.within(edge, |placing| placing.table(table, x, y, &mut lines, deeper))?;
