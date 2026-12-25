@@ -204,7 +204,7 @@ impl<'a> Layout<'a> {
             lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height) });
             y += height;
             // A new line at the end of a paragraph leaves an empty one.
-            if last && next.checked_sub(1).is_some_and(|i| i > at && text[i].code == NEW_LINE) {
+            if last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE) {
                 lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
                 y += height;
             }
@@ -375,7 +375,9 @@ impl<'a> Layout<'a> {
                     let line = Self::trimmed(line, 2);
                     let end = at - (fitted - line.len());
                     let spaces = text[end..].iter().take(2).take_while(|c| c.code == SPACE).count();
-                    return Ok((line, end + spaces, End::Full));
+                    // So is a new line right after them.
+                    let new_line = usize::from(text.get(end + spaces).is_some_and(|c| c.code == NEW_LINE));
+                    return Ok((line, end + spaces + new_line, End::Full));
                 }
                 if let Some(Fold { count, next, hyphen }) = self.divide(text, begin, fold, &ends, paragraph, limit).or(fold) {
                     line.truncate(count);

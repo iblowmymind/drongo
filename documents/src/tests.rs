@@ -818,6 +818,20 @@ fn a_new_line_at_the_beginning_of_a_block_leaves_no_line_unless_its_paragraph_en
 }
 
 #[test]
+fn every_new_line_at_the_end_of_a_paragraph_leaves_an_empty_line() {
+    let last = |content| inked(&document(content, LEFT, 1)).into_iter().next_back().map(|(y, ..)| y).unwrap();
+    let [one, two, three] = ["|ab;|cd", "|ab;;|cd", "|ab;;;|cd"].map(last);
+    assert!(one < two);
+    assert_eq!(two - one, three - two);
+}
+
+#[test]
+fn a_new_line_after_the_spaces_that_end_a_full_line_goes_with_it() {
+    let last = |content| inked(&document(content, CENTERED, 1)).into_iter().next_back().map(|(y, ..)| y).unwrap();
+    assert_eq!(last("|abcdefghij  ;kl"), last("|abcdefghij  kl"));
+}
+
+#[test]
 fn a_paragraph_tab_has_the_further_lines_begin_at_its_stop() {
     let lines = drawn(&document("|a>bcd efg hij", LEFT, 1), &[pictures(1, 10, TEN)]);
     // Its stop is a right one, so the text before it ends there.
