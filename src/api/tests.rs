@@ -24,6 +24,47 @@ fn call(s: &Arc<Server>, c: &Caller, method: &str, params: Value) -> Value {
     serde_json::from_str(&rpc(s, c, body.as_bytes()).unwrap()).unwrap()
 }
 
+#[test]
+fn the_manager_service_moves_and_stops_under_whoever_asks_and_they_stay_logged_on() {
+    let s = server("moves");
+    user(&s, "Ada Byron", true);
+    let first = reached(&s).unwrap();
+    let mut c = Client::new(first);
+    assert_eq!(c.log_on("Ada Byron", "engine").0, 200);
+    let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+    let (status, moved) = c.call("services.addresses.set", json!({"service": "MGR", "addresses": [free.to_string()]}));
+    assert_eq!((status, &moved["result"][0]["addresses"][0]["at"]), (200, &json!(free.to_string())), "{moved}");
+    assert!(std::net::TcpStream::connect(first).is_err());
+    c.at = free;
+    assert_eq!(c.call("services.stop", json!({"service": "MGR"})).0, 200, "the same session, and its request is answered");
+    assert!(std::net::TcpStream::connect(free).is_err() && reached(&s).is_err());
+    s.start_service(crate::catalog::Service::Manager).unwrap();
+    assert_eq!((reached(&s), c.call("system.info", Value::Null).0), (Ok(free), 200));
+}
+
+#[test]
+fn a_server_held_at_the_interrupt_is_told_to_proceed_by_the_manager() {
+    let d = std::env::temp_dir().join(format!("drongo-api-held-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let s = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
+    let mut c = Client { cookie: Some(session(&s, "Manager", Scope::Admin).unwrap()), ..Client::new(reached(&s).unwrap()) };
+    let ran = c.call("executive.run", json!({"input": "proceed\n"}));
+    assert!(!s.held() && s.contexts().len() > 1, "{ran:?}");
+}
+
+#[test]
+fn a_server_nobody_keeps_ends_though_its_services_are_reached() {
+    let s = server("ends");
+    let (at, web) = (reached(&s).unwrap(), s.addresses(crate::catalog::Service::Web));
+    assert!(matches!(&web[0].1[0].at, Some(Ok(_))), "{web:?}");
+    drop(s);
+    let gone = |at: SocketAddr| (0..100).any(|_| { std::thread::sleep(Duration::from_millis(50)); std::net::TcpStream::connect(at).is_err() });
+    assert!(gone(at));
+}
+
 /// The result, or the refusal.
 fn answered(v: Value) -> Result<Value, Value> {
     v.get("result").cloned().ok_or_else(|| v["error"].clone())
@@ -323,22 +364,21 @@ fn an_administrator_logs_on_with_name_and_password_and_nobody_else_gets_in() {
     let s = server("logon");
     user(&s, "Ada", true);
     user(&s, "Bob", false);
-    for at in [serve(&s).unwrap(), serve_page(&s).unwrap()] {
-        let mut c = Client::new(at);
-        assert_eq!(c.call("server.info", Value::Null), (401, json!({"server": "Drongo:Drongo:Xerox", "message": "Nobody is logged on."})));
-        let (status, wrong) = c.log_on("Ada", "wrong");
-        assert_eq!(status, 401);
-        assert_eq!(c.log_on("Nobody", "engine"), (401, wrong), "which of the two was wrong is not told");
-        let (status, why) = c.log_on("Bob", "engine");
-        assert_eq!((status, why["message"].as_str()), (403, Some("Bob:Drongo:Xerox is not an administrator of this server.")));
-        assert_eq!((c.post("/logon", "{}").0, c.cookie.as_ref()), (401, None));
-        assert_eq!(c.log_on("ada", "engine"), (200, json!({"name": "Ada:Drongo:Xerox"})));
-        let (_, r) = c.call("system.whoami", Value::Null);
-        assert_eq!((&r["result"]["name"], &r["result"]["scope"]), (&json!("Ada:Drongo:Xerox"), &json!("admin")), "{r}");
-        let mut again = Client { cookie: c.cookie.clone(), ..Client::new(at) };
-        assert_eq!(c.post("/logoff", "{}").0, 204);
-        assert_eq!((c.cookie.as_ref(), again.call("server.info", Value::Null).0), (None, 401), "the cookie opens nothing any more");
-    }
+    let at = reached(&s).unwrap();
+    let mut c = Client::new(at);
+    assert_eq!(c.call("server.info", Value::Null), (401, json!({"server": "Drongo:Drongo:Xerox", "message": "Nobody is logged on."})));
+    let (status, wrong) = c.log_on("Ada", "wrong");
+    assert_eq!(status, 401);
+    assert_eq!(c.log_on("Nobody", "engine"), (401, wrong), "which of the two was wrong is not told");
+    let (status, why) = c.log_on("Bob", "engine");
+    assert_eq!((status, why["message"].as_str()), (403, Some("Bob:Drongo:Xerox is not an administrator of this server.")));
+    assert_eq!((c.post("/logon", "{}").0, c.cookie.as_ref()), (401, None));
+    assert_eq!(c.log_on("ada", "engine"), (200, json!({"name": "Ada:Drongo:Xerox"})));
+    let (_, r) = c.call("system.whoami", Value::Null);
+    assert_eq!((&r["result"]["name"], &r["result"]["scope"]), (&json!("Ada:Drongo:Xerox"), &json!("admin")), "{r}");
+    let mut again = Client { cookie: c.cookie.clone(), ..Client::new(at) };
+    assert_eq!(c.post("/logoff", "{}").0, 204);
+    assert_eq!((c.cookie.as_ref(), again.call("server.info", Value::Null).0), (None, 401), "the cookie opens nothing any more");
     let log = call(&s, &caller("Reader", Scope::Read), "server.log", json!({"limit": 100})).to_string();
     assert!(log.contains("Ada:Drongo:Xerox logged on (127.0.0.1).") && !log.contains("engine") && !log.contains("Nobody"), "{log}");
 }
@@ -347,7 +387,7 @@ fn an_administrator_logs_on_with_name_and_password_and_nobody_else_gets_in() {
 fn a_computer_that_guesses_passwords_waits_even_for_the_right_one() {
     let s = server("guesses");
     user(&s, "Ada", true);
-    let mut c = Client::new(serve(&s).unwrap());
+    let mut c = Client::new(reached(&s).unwrap());
     for _ in 0..4 {
         c.log_on("Ada", "wrong");
     }
@@ -361,7 +401,7 @@ fn taking_someone_off_the_list_ends_what_they_may_do_at_once() {
     // Without any administrator everyone may do everything, as in genesis.
     user(&s, "Cay", true);
     user(&s, "Bob", false);
-    let mut c = Client::new(serve(&s).unwrap());
+    let mut c = Client::new(reached(&s).unwrap());
     c.log_on("Ada", "engine");
     assert_eq!(c.call("server.info", Value::Null).0, 200);
     let scope = crate::chs::Scope::Domain(ada.organization.clone(), ada.domain.clone());
@@ -378,7 +418,7 @@ fn taking_someone_off_the_list_ends_what_they_may_do_at_once() {
 fn an_administrator_sees_who_is_logged_on_and_logs_them_off() {
     let s = server("sessions");
     user(&s, "Ada", true);
-    let at = serve(&s).unwrap();
+    let at = reached(&s).unwrap();
     let (mut here, mut there) = (Client::new(at), Client { cookie: Some(session(&s, "Dunnock", Scope::Admin).unwrap()), ..Client::new(at) });
     here.log_on("Ada", "engine");
     let (_, r) = here.call("sessions.list", Value::Null);
@@ -397,7 +437,7 @@ fn a_page_reaches_another_server_through_its_own_and_logs_on_there() {
     user(&home, "Vic", false);
     user(&far, "Bea", true);
     home.prefix.set(crate::prefix::profile::SERVER, "Management Viewers", "Vic").unwrap();
-    let mut c = Client { to: Some(serve(&far).unwrap()), ..Client::new(serve_page(&home).unwrap()) };
+    let mut c = Client { to: Some(reached(&far).unwrap()), ..Client::new(reached(&home).unwrap()) };
     assert_eq!(c.log_on("Bea", "engine").0, 401, "not before the page's own server knows who it is");
     let to = c.to.take();
     c.log_on("Ada", "engine");
@@ -715,7 +755,7 @@ fn a_file_of_several_megabytes_goes_over_http_as_the_payload_limit_allows() {
     call(&s, &admin, "fs.volume.create", json!({"name": "BigVol"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "BigVol", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "BigVol", "name": "Boot", "owner": "Drongo"}));
-    let addr = serve(&s).unwrap();
+    let addr = reached(&s).unwrap();
     let data = vec![0x5a_u8; 3 << 20];
     let body = json!({"jsonrpc": "2.0", "id": 1, "method": "fs.file.put", "params": {"volume": "BigVol", "path": "Boot", "name": "Big.boot", "data": methods::base64(&data)}}).to_string();
     let mut c = Client { cookie: Some(session(&s, "Big", Scope::Admin).unwrap()), ..Client::new(addr) };

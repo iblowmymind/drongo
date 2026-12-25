@@ -10,7 +10,9 @@ const fn cmd(words: &'static str, service: Service, access: Access, run: fn(&mut
 }
 
 pub static COMMANDS: &[Command] = &[
+    cmd("Set Addresses", Service::Manager, Access::Enabled, |s| set(s, Service::Manager)),
     cmd("Set Addresses", Service::Web, Access::Enabled, |s| set(s, Service::Web)),
+    cmd("Show Addresses", Service::Manager, Access::Anyone, |s| show(s, Service::Manager)),
     cmd("Show Addresses", Service::Web, Access::Anyone, |s| show(s, Service::Web)),
 ];
 

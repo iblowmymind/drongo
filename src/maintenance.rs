@@ -226,6 +226,7 @@ impl Server {
             (service(Service::CommunicationsMonitoring), self.cms.db()),
             (service(Service::Librarian), self.librarian.db()),
             (service(Service::Adobe), self.adobe.db()),
+            (service(Service::Web), self.web.db()),
         ] {
             f(&database(title, db.path()), Ok(db));
         }

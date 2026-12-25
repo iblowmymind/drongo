@@ -89,7 +89,8 @@ fn registered(s: Service) -> (u16, u32) {
         | Service::Gateway
         | Service::CommunicationsMonitoring
         | Service::Pup
-        | Service::Web => (UNREGISTERED, 0),
+        | Service::Web
+        | Service::Manager => (UNREGISTERED, 0),
     }
 }
 

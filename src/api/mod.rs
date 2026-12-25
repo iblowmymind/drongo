@@ -1,7 +1,6 @@
-//! The management API: JSON-RPC 2.0 over HTTP at the profile's
-//! Management Address (`POST /rpc`), for the Drongo Manager and other
-//! management tools.  The web Manager's address answers the same, and has
-//! the web Manager's page besides.
+//! The Manager Service: the management API, JSON-RPC 2.0 over HTTP
+//! (`POST /rpc`), for the Drongo Manager and other management tools, and
+//! the web Manager's page.  Each of its addresses answers the same.
 //!
 //! `POST /logon` {name, password} opens a session, kept as a cookie, for a
 //! user of the Clearinghouse who has a part in running the server
@@ -11,7 +10,7 @@
 //! written to the server log under the user's name.
 //!
 //! A page can only call the server it is from.  For another Drongo it
-//! names that one's Management Address with `X-Drongo-Server`, and an
+//! names that one's address with `X-Drongo-Server`, and an
 //! administrator's request is passed on; the session there is kept here.
 
 pub mod caller;
@@ -22,13 +21,14 @@ pub mod terminal;
 use crate::server::Server;
 use crate::web::http::{Answer, Request, Status};
 use crate::web::sessions::{credentials, Guesses, Session, Sessions, IDLE_HEADER, MAX_LOGON};
-use crate::web::{self, call, page, App};
+use crate::web::door::Door;
+use crate::web::{call, page, App};
 use caller::{Caller, Person, Scope, Who};
 use methods::Fault;
 use serde_json::{json, Value};
 use std::io;
-use std::net::{SocketAddr, TcpListener};
-use std::sync::{Arc, PoisonError};
+use std::net::SocketAddr;
+use std::sync::{Arc, PoisonError, Weak};
 use std::time::Duration;
 
 /// The most calls in one batch.
@@ -47,40 +47,41 @@ const ELSEWHERE: Duration = Duration::from_secs(600);
 pub struct Management {
     sessions: Sessions<Person>,
     guesses: Guesses,
+    pub(crate) door: Door,
 }
 
 impl Default for Management {
     fn default() -> Management {
-        Management { sessions: Sessions::new(COOKIE), guesses: Guesses::default() }
+        Management { sessions: Sessions::new(COOKIE), guesses: Guesses::default(), door: Door::default() }
     }
-}
-
-/// Which address answers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum At {
-    Management,
-    /// The web Manager's.
-    Web,
 }
 
 struct Api {
     server: Arc<Server>,
-    at: At,
 }
 
-/// Listen at the profile's Management Address.
-pub fn serve(server: &Arc<Server>) -> io::Result<SocketAddr> {
-    listen(server, "Management Address", At::Management)
+/// What the server's door has.  It doesn't keep the server.
+struct Behind(Weak<Server>);
+
+impl App for Behind {
+    fn answer(&self, req: &mut Request) -> io::Result<Answer> {
+        let server = self.0.upgrade().ok_or(io::ErrorKind::ConnectionAborted)?;
+        Api { server }.answer(req)
+    }
 }
 
-/// Serve the web Manager at the profile's Web Manager Address.
-pub fn serve_page(server: &Arc<Server>) -> io::Result<SocketAddr> {
-    listen(server, "Web Manager Address", At::Web)
+/// What the Manager Service answers with.
+pub(crate) fn app(server: &Arc<Server>) -> Arc<dyn App> {
+    Arc::new(Behind(Arc::downgrade(server)))
 }
 
-fn listen(server: &Arc<Server>, entry: &str, at: At) -> io::Result<SocketAddr> {
-    let l = TcpListener::bind(server.profile(crate::prefix::profile::SERVER, entry))?;
-    Ok(web::serve("management", l, Arc::new(Api { server: server.clone(), at }))?.forever())
+/// Where the Manager Service of `server` is reached, once it runs.
+pub fn reached(server: &Server) -> Result<SocketAddr, String> {
+    let all = server.management.door.reached();
+    match all.iter().find_map(|r| r.at.as_ref().ok()) {
+        Some(at) => Ok(*at),
+        None => Err(all.into_iter().find_map(|r| r.at.err()).unwrap_or_else(|| "it is stopped".into())),
+    }
 }
 
 /// A session for the program that runs `server`, as what `COOKIE` holds.
@@ -88,7 +89,7 @@ pub fn session(server: &Server, program: &str, scope: Scope) -> io::Result<Strin
     server.management.sessions.open_for_program(Person::new(Who::Program(program.into(), scope)), program)
 }
 
-impl App for Api {
+impl Api {
     fn answer(&self, req: &mut Request) -> io::Result<Answer> {
         let path = req.head.path.split('?').next().unwrap_or_default().to_string();
         Ok(match (req.head.method.as_str(), path.as_str()) {
@@ -105,9 +106,8 @@ impl App for Api {
                     Err(bad) => Answer::json(bad.status(), &error(Value::Null, &Fault::new(methods::INVALID_REQUEST, bad.status().1))),
                 }
             }
-            ("GET" | "HEAD", _) if self.at == At::Web => page::manager(&req.head),
-            ("GET" | "HEAD", "/") => Answer::json(Status::OK, &json!({"service": "Drongo management", "version": env!("CARGO_PKG_VERSION"), "rpc": "/rpc"})),
-            (_, "/" | "/rpc" | "/logon" | "/logoff") => Answer::refusal(Status::NOT_ALLOWED, "Method not allowed."),
+            ("GET" | "HEAD", _) => page::manager(&req.head),
+            (_, "/rpc" | "/logon" | "/logoff") => Answer::refusal(Status::NOT_ALLOWED, "Method not allowed."),
             _ => Answer::refusal(Status::NOT_FOUND, "Not found."),
         })
     }
@@ -198,7 +198,7 @@ impl Api {
     /// Pass a request on to the server at `address`, and its answer back,
     /// but for the session there, which stays with the one here.
     fn elsewhere(&self, req: &Request, session: &Session<Person>, caller: &Caller, address: &str, path: &str, body: &[u8]) -> Answer {
-        if self.at != At::Web || caller.scope < Scope::Admin {
+        if caller.scope < Scope::Admin {
             return Answer::refusal(Status::FORBIDDEN, "Only an administrator of this server can reach another one through it.");
         }
         let kept = || session.person.elsewhere.lock().unwrap_or_else(PoisonError::into_inner);

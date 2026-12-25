@@ -435,6 +435,7 @@ pub fn for_tests(p: &Prefix) {
     p.set(SERVER, "Network Number", "1").unwrap();
     p.set(SERVER, "Server Name", NAME).unwrap();
     p.set(profile::WEB, profile::ADDRESSES, "127.0.0.1:0").unwrap();
+    p.set(profile::MANAGER, profile::ADDRESSES, "127.0.0.1:0").unwrap();
     let volumes = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
     volumes.create(NAME).unwrap();
     volumes.set_state(NAME, crate::volumes::State::Online).unwrap();
@@ -494,7 +495,7 @@ mod tests {
         assert!(db.administers(&admin, "OurOrg", "OurDomain"));
         let v = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
         assert!(v.volumes().unwrap().is_empty(), "the home File Service is named, not made: an administrator creates volumes");
-        assert!(p.active().is_empty(), "every service is off until an administrator starts it");
+        assert_eq!(p.active(), [crate::catalog::Service::Manager], "an administrator starts every other service");
         assert_eq!(run(&p, &sample()).unwrap_err().reason, "Genesis has already been done on this prefix.");
     }
 

@@ -26,9 +26,14 @@ A log on ends after 30 minutes with the Manager closed, or 12 hours untouched.
 
 ## The Manager from another computer
 
-The Manager's addresses, `localhost:3335` and `localhost:3337`, are reached only
-from the same computer. They speak plain HTTP, so anyone on the network between
-could read the passwords. From another computer, use an SSH tunnel:
+The Manager Service answers at `localhost:3335` and `localhost:3337`, which are
+reached only from the server's own computer. Both serve the Manager as a program
+and in a browser. Its page in the Manager, or Set Addresses in the Executive's
+Manager Service context, changes them at once. `0.0.0.0:3337` is every address of
+the computer.
+
+It speaks plain HTTP, so on another address anyone on the network between could
+read the passwords. An SSH tunnel is safe:
 
 ```
 ssh -L 3337:localhost:3337 user@server
@@ -36,6 +41,16 @@ ssh -L 3337:localhost:3337 user@server
 
 and open `http://localhost:3337`. For regular use, put a web server with HTTPS in
 front, passing requests on to `localhost:3337` with the `Host` header unchanged.
+
+## The Manager is not reached
+
+If the Manager Service was stopped, disabled or given an address you can't reach,
+use the Executive: `telnet localhost 3334` on the server's computer, or start
+Drongo with `--executive`. Log on, then Enable.
+
+- After Stop Service: Start Service.
+- After it was disabled: Activate Service, then Run Service.
+- For its addresses: Manager Service, then Set Addresses.
 
 ## Files, mail and printing in a browser
 
@@ -53,9 +68,8 @@ keep it on `localhost` behind a web server with HTTPS.
 | | First | Second | Third |
 |---|---|---|---|
 | Executive (Telnet) | 3334 | 3344 | 3354 |
-| Management, for the Manager | 3335 | 3345 | 3355 |
+| Manager Service | 3335, 3337 | 3345, 3347 | 3355, 3357 |
 | Interactive Terminal Service | 3336 | 3346 | 3356 |
-| Web Manager | 3337 | 3347 | 3357 |
 | Web Service | 3338 | 3348 | 3358 |
 
 A new Drongo looks for these when it starts on a prefix that is not set up yet.

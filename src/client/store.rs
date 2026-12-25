@@ -182,6 +182,10 @@ pub struct Store {
 }
 
 impl Store {
+    pub fn db(&self) -> &Db {
+        &self.db
+    }
+
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
         Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, dir: dir.into(), fonts: xerox_documents::store::Store::open(&dir.join("fonts"))?, missing: Mutex::default(), coming: Mutex::default() })

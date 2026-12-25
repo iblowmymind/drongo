@@ -380,7 +380,7 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     let d = std::env::temp_dir().join(format!("drongo-manager-live-genesis-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
-    p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
+    p.set(drongo::prefix::profile::MANAGER, "Addresses", "127.0.0.1:0").unwrap();
     drop(p);
     let setup = drongo::api::setup::serve(&d).unwrap();
     let address = setup.addr.to_string();
@@ -421,11 +421,10 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     // The server starts on the same address, and the temporary user's
     // session is not one of its own.
     let p = Prefix::open(&d).unwrap();
-    p.set(drongo::prefix::profile::SERVER, "Management Address", &address).unwrap();
+    p.set(drongo::prefix::profile::MANAGER, "Addresses", &address).unwrap();
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
-    let s = Server::start(p).unwrap();
-    drongo::api::serve(&s).unwrap();
+    let _s = Server::start(p).unwrap();
     wait_for("the manager to reach the started server", || matches!(c.link(), Link::LoggedOff(_)));
     c.log_on("Alice Ames", "secret");
     wait_for("the administrator's log on", || c.link() == Link::Online && c.snapshot().is_some_and(|s| s.whoami.is_some()));

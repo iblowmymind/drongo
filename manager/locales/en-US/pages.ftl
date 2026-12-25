@@ -14,6 +14,7 @@ pages-boot = Boot Service
 pages-server-monitor = Server Monitor
 pages-interactive-terminal = Interactive Terminal
 pages-librarian = Librarian
+pages-manager = Manager Service
 pages-remote-batch = Remote Batch
 pages-gateway = 850/860 Gateway
 pages-comms-monitoring = Comms Monitoring

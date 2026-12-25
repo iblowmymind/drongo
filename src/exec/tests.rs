@@ -138,7 +138,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Change, Copy, "), "{out}");
-    assert!(out.contains(" Start, Stop,\n        Store, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n") && out.ends_with("Mail, Print, Pup, Remote, Server, Test, Time, Web\n>"), "{out}");
+    assert!(out.contains(" Start, Stop,\n        Store, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n") && out.ends_with("Mail, Manager, Print, Pup, Remote, Server, Test, Time, Web\n>"), "{out}");
     // A line of all 80 columns is wrapped by the terminal as well, and
     // leaves a blank one (seen in GlobalView for UNIX).
     assert!(out.lines().all(|l| l.len() < 80), "{out}");
@@ -218,24 +218,24 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
 #[test]
 fn change_profile_walks_sections_and_entries_and_checks_values() {
     let srv = server("profile");
-    let sections = "        Section to be changed\n        1    Clearinghouse Service\n        2    Network\n        3    Pup Service\n        4    Server\n        5    Time Service\n        6    Web Service\n        Enter choice number: ";
-    let out = session(&srv, "change profile\r4\r2\rOur server\r5\r99\r3\r\r\r", false);
+    let sections = "        Section to be changed\n        1    Clearinghouse Service\n        2    Manager Service\n        3    Network\n        4    Pup Service\n        5    Server\n        6    Time Service\n        7    Web Service\n        Enter choice number: ";
+    let out = session(&srv, "change profile\r5\r2\rOur server\r5\r99\r3\r\r\r", false);
     assert!(out.contains(sections), "{out}");
     assert!(out.contains("Server Description:  Our server\n"), "{out}");
     assert!(out.contains("Number of Remote Execs:  99\nInvalid number.\nNumber of Remote Execs:  3\n"), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "Our server");
     assert_eq!(srv.profile("Server", "Number of Remote Execs"), "3");
-    let out = session(&srv, "show profile\r4\r\r", false);
+    let out = session(&srv, "show profile\r5\r\r", false);
     assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 3\n") && out.contains("Network Number: 0-001\n"), "{out}");
-    assert!(out.contains("\nActive Service: Clearinghouse Service\n") && out.contains("Web Service\nNumber of Remote Execs: "), "{out}");
+    assert!(out.contains("\nActive Service: Clearinghouse Service\n") && out.contains("Manager Service\nNumber of Remote Execs: "), "{out}");
     // UserProfileNSExecEditorImpl entry 19: the value is offered; rubbed
     // out, the entry has none.
-    let out = session(&srv, "change profile\r4\r2\r\r2\r\x18\r\r\r", false);
+    let out = session(&srv, "change profile\r5\r2\r\r2\r\x18\r\r\r", false);
     assert!(out.contains("Server Description:  Our server\n") && !out.contains("No changes made."), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "");
-    assert!(!session(&srv, "show profile\r4\r\r", false).contains("Server Description"), "an entry without a value is not shown");
-    let out = session(&srv, "change profile\r4\r9\rlocalhost:4335\r\r\r", false);
-    assert!(out.contains("The new Management Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
+    assert!(!session(&srv, "show profile\r5\r\r", false).contains("Server Description"), "an entry without a value is not shown");
+    let out = session(&srv, "change profile\r5\r9\rlocalhost:4335\r\r\r", false);
+    assert!(out.contains("The new ITS Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
 }
 
 #[test]
@@ -272,9 +272,9 @@ fn letting_xeroxs_servers_join_says_what_it_risks_and_asks_first() {
 #[test]
 fn questions_and_choices_are_laid_out_as_textinput_puts_them_and_question_mark_asks_again() {
     let srv = server("textinput");
-    let list = "        Section to be changed\n        1    Clearinghouse Service\n        2    Network\n        3    Pup Service\n        4    Server\n        5    Time Service\n        6    Web Service\n";
+    let list = "        Section to be changed\n        1    Clearinghouse Service\n        2    Manager Service\n        3    Network\n        4    Pup Service\n        5    Server\n        6    Time Service\n        7    Web Service\n";
     let out = session(&srv, "change profile\r9\r?\x03", false);
-    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 6\n        Enter choice number: ?\n{list}        Enter choice number: ");
+    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 7\n        Enter choice number: ?\n{list}        Enter choice number: ");
     assert!(out.contains(&want), "{out}");
     let out = session(&srv, "logon\rTo?m\r\x03", false);
     assert!(out.contains("User name:  To?\nUser name:  m\n"), "a question mark ends the line and asks again: {out:?}");
@@ -476,7 +476,7 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
-    assert!(srv.contexts().is_empty(), "nothing runs before Proceed");
+    assert_eq!(srv.contexts(), [Service::Manager], "nothing else runs before Proceed");
     assert!(!srv.spool.printers().unwrap().is_empty());
     // Before the interrupt is left, Expunge Service lists every service.
     let out = session(&srv, "expunge service\r3\ry\ry\r", false);

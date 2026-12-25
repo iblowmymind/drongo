@@ -26,6 +26,7 @@ pub mod librarian;
 pub mod log;
 pub mod logon;
 pub mod mail;
+pub mod manager;
 pub mod network;
 pub mod overview;
 pub mod preferences;
@@ -64,6 +65,7 @@ pub enum Page {
     Gateway,
     CommsMonitoring,
     Adobe,
+    Manager,
     Network,
     Configuration,
     Executive,
@@ -72,7 +74,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 22] = [
+    pub const ALL: [Page; 23] = [
         Page::Overview,
         Page::Services,
         Page::Clearinghouse,
@@ -90,6 +92,7 @@ impl Page {
         Page::Gateway,
         Page::CommsMonitoring,
         Page::Adobe,
+        Page::Manager,
         Page::Network,
         Page::Configuration,
         Page::Executive,
@@ -116,6 +119,7 @@ impl Page {
             Page::Gateway => t!("pages-gateway"),
             Page::CommsMonitoring => t!("pages-comms-monitoring"),
             Page::Adobe => t!("pages-adobe"),
+            Page::Manager => t!("pages-manager"),
             Page::Network => t!("pages-network"),
             Page::Configuration => t!("pages-configuration"),
             Page::Executive => t!("pages-executive"),
@@ -143,6 +147,7 @@ impl Page {
             Page::Gateway => Icon::Mail,
             Page::CommsMonitoring => Icon::Search,
             Page::Adobe => Icon::Check,
+            Page::Manager => Icon::Gear,
             Page::Network => Icon::Activity,
             Page::Configuration => Icon::Gear,
             Page::Executive => Icon::Desktop,
@@ -169,6 +174,7 @@ impl Page {
             Page::Gateway => Some("GWS"),
             Page::CommsMonitoring => Some("CMS"),
             Page::Adobe => Some("Adobe"),
+            Page::Manager => Some(manager::SERVICE),
             Page::Overview | Page::Services | Page::Network | Page::Configuration | Page::Executive | Page::Log | Page::Security => None,
         }
     }
@@ -210,6 +216,7 @@ pub struct ServerPages {
     pub gws: gws::State,
     pub cms: cms::State,
     pub adobe: adobe::State,
+    pub manager: manager::State,
     pub network: network::State,
     pub config: config::State,
     pub executive: executive::State,
@@ -251,6 +258,7 @@ fn draw(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
         Page::Gateway => gws::show(ui, here, &mut s.gws),
         Page::CommsMonitoring => cms::show(ui, here, &mut s.cms),
         Page::Adobe => adobe::show(ui, here, &mut s.adobe),
+        Page::Manager => manager::show(ui, here, &mut s.manager),
         Page::Network => network::show(ui, here, &mut s.network),
         Page::Configuration => config::show(ui, here, &mut s.config),
         Page::Executive => executive::show(ui, here, &mut s.executive),

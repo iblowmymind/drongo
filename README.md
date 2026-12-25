@@ -136,6 +136,7 @@ Restore an archive on the Drongo Manager's Backup page, or with Restore File Sys
 | Time Service | Serves Time-of-Day information. |
 | Pup | When paired with a service from above, hosts the relevant service's configuration over the Pup protocol suite (FTP/IFS, Leaf, Grapevine, EFTP, Pup boot) for the Alto, Dolphin and Dorado. |
 | Web Service | File Manager, Desktop, Mail Manager and Print Manager in a browser, for people without Xerox software, at `http://localhost:3338`. |
+| Manager Service | Serves the Drongo Manager, as a program and in a browser. |
 
 ### Untested/less important services
 

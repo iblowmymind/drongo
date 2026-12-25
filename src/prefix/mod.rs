@@ -261,8 +261,7 @@ impl Prefix {
             c.execute("INSERT OR IGNORE INTO profile (section, entry, value) VALUES (?1, ?2, ?3)", params![e.section, e.entry, e.default])?;
         }
         for s in Service::ALL {
-            // Every service starts off: an administrator starts each one.
-            c.execute("INSERT OR IGNORE INTO services (name, active) VALUES (?1, 0)", params![s.name()])?;
+            c.execute("INSERT OR IGNORE INTO services (name, active) VALUES (?1, ?2)", params![s.name(), i64::from(s.starts_active())])?;
         }
         Ok(())
     }
@@ -395,7 +394,7 @@ mod tests {
         }
         assert!(d.join("config.db").is_file() && d.join("secret.key").is_file());
         assert_eq!(p.get("Server", "Server Name").as_deref(), Some(""), "genesis names the server");
-        assert!(p.active().is_empty(), "every service starts off");
+        assert_eq!(p.active(), [Service::Manager], "every other service starts off");
     }
 
     #[test]

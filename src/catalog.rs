@@ -33,10 +33,12 @@ pub enum Service {
     /// The web client: files, mail and printing in a browser, for people
     /// without a Xerox workstation.
     Web,
+    /// The management API and the web Manager.
+    Manager,
 }
 
 impl Service {
-    pub const ALL: [Service; 17] = [
+    pub const ALL: [Service; 18] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -54,6 +56,7 @@ impl Service {
         Service::Adobe,
         Service::Pup,
         Service::Web,
+        Service::Manager,
     ];
 
     pub const fn name(self) -> &'static str {
@@ -75,6 +78,7 @@ impl Service {
             Service::Adobe => "Adobe Service",
             Service::Pup => "Pup Service",
             Service::Web => "Web Service",
+            Service::Manager => "Manager Service",
         }
     }
 
@@ -98,7 +102,14 @@ impl Service {
             Service::Adobe => "Adobe",
             Service::Pup => "PUP",
             Service::Web => "WS",
+            Service::Manager => "MGR",
         }
+    }
+
+    /// Whether it is active in a new prefix.  An administrator starts each
+    /// of the others, from the Manager.
+    pub fn starts_active(self) -> bool {
+        self == Service::Manager
     }
 
     pub fn parse(name: &str) -> Option<Service> {

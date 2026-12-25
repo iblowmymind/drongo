@@ -178,7 +178,10 @@ fn toolbar(ui: &mut egui::Ui, here: &mut Here, chosen: Option<&Service>) {
     if disables {
         here.confirm(
             &t!("services-disable-title"),
-            t!("services-disable-text", name = &s.name),
+            match s.acronym.as_str() {
+                super::manager::SERVICE => t!("manager-disable-text"),
+                _ => t!("services-disable-text", name = &s.name),
+            },
             &t!("services-disable"),
             true,
             t!("services-disabled-done", name = &s.name),
@@ -203,7 +206,11 @@ fn start_method(s: &Service) -> &'static str {
 }
 
 fn stop(here: &mut Here, s: &Service) {
-    here.change(t!("services-stopped-done", name = &s.name), "services.stop", json!({"service": s.acronym}));
+    let (done, params) = (t!("services-stopped-done", name = &s.name), json!({"service": s.acronym}));
+    match s.acronym.as_str() {
+        super::manager::SERVICE => here.confirm(&t!("manager-stop-title"), t!("manager-stop-text"), &t!("services-stop"), true, done, vec![("services.stop", params)]),
+        _ => here.change(done, "services.stop", params),
+    }
 }
 
 fn start(here: &mut Here, s: &Service) {

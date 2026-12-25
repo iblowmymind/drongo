@@ -44,12 +44,13 @@ pub const ADDRESSES: &str = "Addresses";
 const MAX_ADDRESSES: usize = 16;
 /// Where the server listens for people, by section and entry.  Those that
 /// hold one address are read only when it starts.
-pub const LISTENS: [(&str, &str); 5] = [(SERVER, "Executive Address"), (SERVER, "Management Address"), (SERVER, "ITS Address"), (SERVER, "Web Manager Address"), (WEB, ADDRESSES)];
+pub const LISTENS: [(&str, &str); 4] = [(SERVER, "Executive Address"), (SERVER, "ITS Address"), (MANAGER, ADDRESSES), (WEB, ADDRESSES)];
 pub const NETWORK: &str = "Network";
 pub const TIME: &str = "Time Service";
 pub const PUP: &str = "Pup Service";
 pub const CHS: &str = "Clearinghouse Service";
 pub const WEB: &str = "Web Service";
+pub const MANAGER: &str = "Manager Service";
 
 /// Whether Xerox's own servers may be Clearinghouse servers of this
 /// server's network (chs/stored.rs).
@@ -76,9 +77,7 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Local Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Remote Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Executive Address", "localhost:3334", Kind::Address),
-    e(SERVER, "Management Address", "localhost:3335", Kind::Address),
     e(SERVER, "ITS Address", "localhost:3336", Kind::Address),
-    e(SERVER, "Web Manager Address", "localhost:3337", Kind::Address),
     // A user or a group who may run services, and one who may only look.
     e(SERVER, "Management Operators", "", Kind::Text),
     e(SERVER, "Management Viewers", "", Kind::Text),
@@ -93,6 +92,7 @@ pub const PROFILE: &[Entry] = &[
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
     e(WEB, ADDRESSES, "localhost:3338", Kind::Addresses),
+    e(MANAGER, ADDRESSES, "localhost:3335, localhost:3337", Kind::Addresses),
 ];
 
 /// The known entry `section`/`entry`, by any case.

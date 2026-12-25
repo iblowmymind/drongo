@@ -155,7 +155,7 @@ fn a_print_service_run_with_no_printer_is_named_first_and_its_printer_made_under
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start(p).unwrap();
     assert!(srv.spool.printers().unwrap().is_empty(), "a new server has no printer");
-    assert!(srv.contexts().is_empty(), "and runs no service");
+    assert_eq!(srv.contexts(), [crate::catalog::Service::Manager], "and runs no other service");
     let out = session(&srv, "run service\r3\r\rLaser\rSecond floor\ry\r");
     assert!(out.contains("PS: Normal startup? (Y/N):  Y\nRunning Print Service.\n        Service name and description unknown.\n"), "{out}");
     assert!(out.contains("Validating Clearinghouse entry for: Laser:Drongo:Xerox\n        Done\nPrint Service run.\n\n>"), "{out}");

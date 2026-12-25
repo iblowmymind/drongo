@@ -10,7 +10,7 @@ use std::process::{Command, Stdio};
 fn new_prefix(tag: &str, flags: &str) -> String {
     let d = std::env::temp_dir().join(format!("drongo-terminal-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    Prefix::open(&d).unwrap().set("Server", "Management Address", "127.0.0.1:0").unwrap();
+    Prefix::open(&d).unwrap().set("Manager Service", "Addresses", "127.0.0.1:0").unwrap();
     let cmd = format!("timeout --foreground -s TERM 2 '{}' '{}' {flags}", env!("CARGO_BIN_EXE_drongo"), d.display());
     let o = Command::new("script").args(["-qec", &cmd, "/dev/null"]).stdin(Stdio::null()).output().unwrap();
     let _ = std::fs::remove_dir_all(&d);

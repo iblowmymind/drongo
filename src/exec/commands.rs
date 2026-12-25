@@ -537,7 +537,7 @@ fn begin(s: &mut Session, svc: Service) -> Outcome {
             s.say(&format!("Mail Service name is {}.", s.server.name()))?;
             s.say("Mail Service started.").map_err(Stop::from)
         }
-        Service::Web => super::addresses::show(s, svc),
+        Service::Web | Service::Manager => super::addresses::show(s, svc),
         _ => Ok(()),
     }
 }
@@ -608,7 +608,9 @@ fn unload_service(s: &mut Session) -> Outcome {
 /// service has been run; "Installing <1>..." and "done"; then
 /// "<1>: Activate?" with Y offered, or "<1>: Already activated.".
 fn install_service(s: &mut Session) -> Outcome {
-    if !s.server.contexts().is_empty() {
+    // The Manager Service, which answers at the interrupt too, is no part
+    // of Services.
+    if s.server.contexts().iter().any(|x| *x != Service::Manager) {
         for line in ["Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services."] {
             s.indented(line)?;
         }

@@ -1,9 +1,9 @@
 //! `drongo <prefix>`: run a Drongo server on a prefix folder, initializing
 //! it if it is empty and waiting for genesis if it is new.  The server
 //! attaches to its Ethernet as the profile says (by default it hosts a
-//! NetHub at localhost:3333), runs its active services, takes remote
-//! Executives at the profile's Executive Address and management API calls
-//! at its Management Address, and serves the web Manager at its own.
+//! NetHub at localhost:3333), runs its active services, the Manager Service
+//! among them, and takes remote Executives at the profile's Executive
+//! Address.
 //!
 //! What it prints is its server log, as Show Server Log gives it
 //! ([`events`]), and it never reads the terminal, so it runs as a service
@@ -197,8 +197,6 @@ fn announce(server: &Arc<Server>) {
     };
     at("Executive", "telnet ", server.serve_executives());
     at("Interactive Terminal Service", "telnet ", server.serve_its());
-    at("Management", "http://", drongo::api::serve(server));
-    at("Web Manager", "http://", drongo::api::serve_page(server));
 }
 
 /// The server's own Executive, on the process's terminal.

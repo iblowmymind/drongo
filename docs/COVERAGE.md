@@ -1066,6 +1066,14 @@ Drongo's own; no Xerox service is like it, so there is nothing to compare it wit
 - It answers at each of the profile's `Addresses` (section `Web Service`, default `localhost:3338`). Set Addresses, the profile and `services.addresses.set` move it while it runs: all the addresses can be had, or nothing changes. At its start one that can't be had is logged, and the others work.
 - Stopping it logs everyone off. Moving it does not.
 
+### Manager Service
+
+Drongo's own as well: the management API and the web Manager. No Courier program is behind it.
+
+- The only service active in a new prefix, as the others are started from the Manager. It also runs at the interrupt before running services, where Proceed can be given in the Manager's Executive; Install Service does not count it among the services that have been run.
+- It answers at each of its `Addresses` (section `Manager Service`, default `localhost:3335, localhost:3337`), as the Web Service does at its own.
+- Moving it logs nobody off. A request that stops or moves it is still answered.
+
 ### Server, Executive and clients
 
 - SDS 14 GVDS SE Core (named) is the GlobalView-hosted Services Environment, not Services 11.2's terminal Executive. Its Executive is form-based: commands fill forms of items (`NSDeviceDescription`: password, strings, names, booleans, integer, text, choice, choices, yes/no, timed yes/no, time, XName, network number, host number, path, real; `NSUtility`, `TextIOImpl` GetChoice ... GetYesNo, PutMessage, BroadcastMessage, AbortCommand), and a device draws them: a GlobalView window, or the UNIX `setty` program for terminals, which talks to the SE over Courier program 1420 versions 1-2 (`NSDeviceServerStubImpl`, exported by `StartRemoteSE` as "NSDevice"; procedures 0 Connect, 1 Create, 2 RegisterService, 3 GetCommands, 4 Destroy, 5 ExecuteCommand, 6 ReturnSpecialResult, 7 SpecialItemChanged, 8 ReturnResults, 9 GetVisibilities, 10 Verify, 12 CancelCommand, others NoSuchProcedure; the password item travels encrypted, `DescryptPasswd`). So a terminal's prompts on SDS are drawn by `setty`, which is not in GVDS; Drongo's terminal Executive follows Services 11.2's NSExec (see Executive command line), deliberately. Drongo serves program 1420 too (`src/xns/salient.rs`, `src/exec/salient.rs`; see Services Environment Executives), and every function of SE Core was compared with it. It differs in: a changed special item makes the items after it anew instead of running the command again; no items for dates, times, reals and paths; no message to every Executive.

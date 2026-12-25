@@ -399,6 +399,10 @@ impl Server {
             st.attached_with = s.network_settings();
             if !st.held {
                 s.run_active(&mut st);
+            } else if s.prefix.active().contains(&Service::Manager) {
+                // Proceed can be given in the Manager's Executive.
+                s.starting(Service::Manager, ServiceStartup::Normal);
+                st.run.insert(Service::Manager, Run::Started);
             }
             s.put_on_network(&mut st);
         }
@@ -577,7 +581,14 @@ impl Server {
 
     /// What answers at the addresses of a profile entry.
     fn door(&self, section: &str, entry: &str) -> Option<&Door> {
-        (section.eq_ignore_ascii_case(profile::WEB) && entry.eq_ignore_ascii_case(profile::ADDRESSES)).then_some(&self.web_door)
+        if !entry.eq_ignore_ascii_case(profile::ADDRESSES) {
+            return None;
+        }
+        match Service::parse(section)? {
+            Service::Web => Some(&self.web_door),
+            Service::Manager => Some(&self.management.door),
+            _ => None,
+        }
     }
 
     /// The addresses of a service people reach over HTTP, by profile entry.
@@ -965,15 +976,23 @@ impl Server {
             }
             Service::Web => {
                 let Some(me) = self.me.upgrade() else { return };
-                let addresses = profile::addresses(&self.profile(profile::WEB, profile::ADDRESSES));
-                for r in self.web_door.open("client", &addresses, crate::client::http::app(&me)) {
-                    match r.at {
-                        Ok(at) => self.log(s.name(), &format!("Reached at http://{at}.")),
-                        Err(why) => self.log_failure(s.name(), &format!("Not reached at {}: {why}", r.address)),
-                    }
-                }
+                self.answer_at(s, &self.web_door, "client", crate::client::http::app(&me));
+            }
+            Service::Manager => {
+                let Some(me) = self.me.upgrade() else { return };
+                self.answer_at(s, &self.management.door, "management", crate::api::app(&me));
             }
             Service::Clearinghouse | Service::File | Service::Time | Service::Pup => {}
+        }
+    }
+
+    /// Open a service's door at its addresses, and log where it is reached.
+    fn answer_at(&self, s: Service, door: &Door, name: &'static str, app: Arc<dyn crate::web::App>) {
+        for r in door.open(name, &profile::addresses(&self.profile(s.name(), profile::ADDRESSES)), app) {
+            match r.at {
+                Ok(at) => self.log(s.name(), &format!("Reached at http://{at}.")),
+                Err(why) => self.log_failure(s.name(), &format!("Not reached at {}: {why}", r.address)),
+            }
         }
     }
 
@@ -1005,6 +1024,9 @@ impl Server {
         }
         if s == Service::Web {
             self.web_door.close();
+        }
+        if s == Service::Manager {
+            self.management.door.close();
         }
         if s == Service::RemoteBatch {
             // The worker takes the server's lock: it is not waited for.

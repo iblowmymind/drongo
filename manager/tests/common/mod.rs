@@ -16,7 +16,7 @@ pub fn server(tag: &str, scope: Scope) -> (Arc<Server>, String, String) {
     p.set(drongo::prefix::profile::SERVER, "Network Number", "1").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Server Name", "Drongo:Drongo:Xerox").unwrap();
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
+    p.set(drongo::prefix::profile::MANAGER, "Addresses", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
     // Set up as an administrator would: a new prefix has no volume or
     // printer and runs no service.
@@ -28,7 +28,7 @@ pub fn server(tag: &str, scope: Scope) -> (Arc<Server>, String, String) {
         p.set_active(svc, true).unwrap();
     }
     let s = Server::start(p).unwrap();
-    let addr = drongo::api::serve(&s).unwrap();
+    let addr = drongo::api::reached(&s).unwrap();
     let session = drongo::api::session(&s, "manager", scope).unwrap();
     (s, addr.to_string(), session)
 }

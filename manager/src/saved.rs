@@ -11,7 +11,7 @@ use std::path::Path;
 pub struct SavedServer {
     /// What the manager calls it.
     pub label: String,
-    /// `host:port` of its Management Address.
+    /// `host:port` of its Manager Service.
     pub address: String,
     /// Who last logged on, for the log on's Name field.
     #[serde(default)]

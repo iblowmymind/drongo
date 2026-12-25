@@ -30,7 +30,7 @@ fn patience(method: &str) -> Duration {
 /// Where a server is, and the session with it, which every copy shares.
 #[derive(Clone, Debug)]
 pub struct Endpoint {
-    /// `host:port`, as the server's Management Address.
+    /// `host:port`, one of its Manager Service's addresses.
     pub address: String,
     /// The cookie its sessions are kept as; a browser sees to that itself.
     #[cfg_attr(target_family = "wasm", expect(dead_code, reason = "the browser keeps the cookies"))]

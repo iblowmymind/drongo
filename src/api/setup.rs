@@ -7,9 +7,9 @@
 //! the administrator it was given, or one of the network it joined, logs
 //! on next.
 
-use super::{error, methods, At, COOKIE};
+use super::{error, methods, COOKIE};
 use crate::genesis::{self, Admin, Genesis, Join};
-use crate::prefix::profile::{self, LISTENS, SERVER};
+use crate::prefix::profile::{self, ADDRESSES, LISTENS, MANAGER, SERVER};
 use crate::prefix::Prefix;
 use crate::web::http::{Answer, Request, Status};
 use crate::web::sessions::{credentials, Guesses, Sessions, MAX_LOGON};
@@ -29,10 +29,10 @@ pub const USER: &str = "setup";
 
 /// The setup API, listening, until it is dropped.
 pub struct Setup {
-    /// The Management Address.
+    /// Where it answers.
     pub addr: SocketAddr,
-    /// The web Manager's address, unless something else has it.
-    pub web: Option<SocketAddr>,
+    /// Where else it does; the same if nowhere.
+    pub web: SocketAddr,
     /// The temporary user's password.
     pub password: String,
     setting: Arc<Setting>,
@@ -71,31 +71,33 @@ fn make_password() -> io::Result<String> {
 /// How many servers of one machine find addresses by themselves.
 const ON_ONE_MACHINE: u16 = 10;
 
-/// Listen at the Management Address and the web Manager's.  Another server
-/// of this machine may have the usual ones: then all of `LISTENS`, unless
-/// someone changed one, move by the same tens of ports to where nothing
-/// listens, and the profile says so.
-fn first_free(prefix: &Prefix) -> io::Result<(TcpListener, Option<TcpListener>)> {
-    let usual = LISTENS.map(|(s, e)| profile::find(s, e).map_or("", |e| e.default));
-    let now = LISTENS.map(|(s, e)| prefix.get_or(s, e, ""));
-    let [_, management, _, web, _] = &now;
+/// Listen at the Manager Service's addresses.  Another server of this
+/// machine may have the usual ones: then all of `LISTENS`, unless someone
+/// changed one, move by the same tens of ports to where nothing listens,
+/// and the profile says so.
+fn first_free(prefix: &Prefix) -> io::Result<Vec<TcpListener>> {
+    let usual = LISTENS.map(|(section, entry)| profile::find(section, entry).map_or("", |e| e.default));
+    let now = LISTENS.map(|(section, entry)| prefix.get_or(section, entry, ""));
     if now != usual {
-        return Ok((TcpListener::bind(management)?, TcpListener::bind(web).ok()));
+        let (open, taken): (Vec<_>, Vec<_>) = profile::addresses(&prefix.get_or(MANAGER, ADDRESSES, "")).iter().map(TcpListener::bind).partition(Result::is_ok);
+        let open: Vec<TcpListener> = open.into_iter().flatten().collect();
+        return match taken.into_iter().find_map(Result::err) {
+            Some(e) if open.is_empty() => Err(e),
+            _ => Ok(open),
+        };
     }
     let mut taken = None;
     for by in (0..ON_ONE_MACHINE).map(|n| n * 10) {
-        let at = usual.map(|a| moved(a, by));
+        let at = usual.map(|list| profile::addresses(list).iter().map(|a| moved(a, by)).collect::<Vec<_>>());
         // Kept until all are known to be free.
-        match at.iter().map(listen).collect::<io::Result<Vec<_>>>() {
+        match at.iter().map(|list| list.iter().map(listen).collect::<io::Result<Vec<_>>>()).collect::<io::Result<Vec<_>>>() {
             Ok(all) => {
                 if by > 0 {
-                    for ((section, entry), a) in LISTENS.iter().zip(&at) {
-                        prefix.set(section, entry, a).map_err(io::Error::other)?;
+                    for ((section, entry), list) in LISTENS.iter().zip(&at) {
+                        prefix.set(section, entry, &list.join(", ")).map_err(io::Error::other)?;
                     }
                 }
-                let mut found = LISTENS.iter().zip(all);
-                let mut take = |name: &str| found.find(|((_, entry), _)| *entry == name).map(|(_, l)| l);
-                return Ok((take("Management Address").ok_or(io::ErrorKind::NotFound)?, take("Web Manager Address")));
+                return Ok(LISTENS.iter().zip(all).find(|((section, _), _)| *section == MANAGER).map(|(_, open)| open).unwrap_or_default());
             }
             Err(e) => taken = Some(e),
         }
@@ -126,20 +128,19 @@ fn moved(addr: &str, by: u16) -> String {
     }
 }
 
-/// Serve the setup API for the prefix at `root` at its Management Address
-/// and the web Manager's.
+/// Serve the setup API and the web Manager for the prefix at `root` at its
+/// Manager Service's addresses.
 pub fn serve(root: &Path) -> io::Result<Setup> {
     let prefix = Prefix::open(root).map_err(io::Error::other)?;
-    let (management, page) = first_free(&prefix)?;
+    let open = first_free(&prefix)?;
     let password = make_password()?;
     let setting = Arc::new(Setting { prefix, password: password.clone(), sessions: Sessions::new(COOKIE), guesses: Guesses::default(), done: AtomicBool::new(false), lock: std::sync::Mutex::new(()) });
-    let at = |l, at| web::serve("setup", l, Arc::new(Api { setting: setting.clone(), at }));
-    let management = at(management, At::Management)?;
-    let page = page.map(|l| at(l, At::Web)).transpose()?;
-    Ok(Setup { addr: management.addr, web: page.as_ref().map(|p| p.addr), password, setting, _listening: std::iter::once(management).chain(page).collect() })
+    let listening = open.into_iter().map(|l| web::serve("setup", l, Arc::new(Api(setting.clone())))).collect::<io::Result<Vec<_>>>()?;
+    let at = |l: Option<&Listening>| l.map(|l| l.addr).ok_or(io::ErrorKind::AddrNotAvailable);
+    Ok(Setup { addr: at(listening.first())?, web: at(listening.last())?, password, setting, _listening: listening })
 }
 
-/// What both addresses share.
+/// What its addresses share.
 struct Setting {
     prefix: Prefix,
     password: String,
@@ -150,14 +151,11 @@ struct Setting {
     lock: std::sync::Mutex<()>,
 }
 
-struct Api {
-    setting: Arc<Setting>,
-    at: At,
-}
+struct Api(Arc<Setting>);
 
 impl App for Api {
     fn answer(&self, req: &mut Request) -> io::Result<Answer> {
-        let s = &*self.setting;
+        let s = &*self.0;
         if s.done.load(Ordering::SeqCst) {
             // What was asked is for the server that comes next: closing
             // the connection has it asked again.
@@ -179,8 +177,7 @@ impl App for Api {
                 Ok(body) => Answer::json(Status::OK, &s.call(&body)),
                 Err(bad) => Answer::refusal(bad.status(), bad.status().1),
             },
-            ("GET" | "HEAD", _) if self.at == At::Web => page::manager(&req.head),
-            ("GET" | "HEAD", "/") => Answer::json(Status::OK, &json!({"service": "Drongo management", "version": env!("CARGO_PKG_VERSION"), "rpc": "/rpc", "setUp": false})),
+            ("GET" | "HEAD", _) => page::manager(&req.head),
             _ => Answer::refusal(Status::NOT_FOUND, "Not found."),
         })
     }
@@ -359,7 +356,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("drongo-setup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let p = Prefix::open(&d).unwrap();
-        p.set(SERVER, "Management Address", "127.0.0.1:0").unwrap();
+        p.set(MANAGER, ADDRESSES, "127.0.0.1:0").unwrap();
         drop(p);
         let s = serve(&d).unwrap();
         assert_eq!(s.password.len(), 14, "{}", s.password);
@@ -393,7 +390,7 @@ mod tests {
             let d = std::env::temp_dir().join(format!("drongo-setup-join-{tag}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&d);
             let p = Prefix::open(&d).unwrap();
-            p.set(SERVER, "Management Address", "127.0.0.1:0").unwrap();
+            p.set(MANAGER, ADDRESSES, "127.0.0.1:0").unwrap();
             (d, p)
         };
         let (_, p) = prefix("first");
@@ -438,6 +435,7 @@ mod tests {
         let port = |s: &Setup| s.addr.port();
         assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
         assert!(port(&b) > port(&a), "{} then {}", a.addr, b.addr);
-        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [4, 5, 6, 7, 8].map(|n| format!("localhost:{}", port(&b) - 5 + n)));
+        let on = |n: u16| format!("localhost:{}", port(&b) - 5 + n);
+        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [on(4), on(6), format!("{}, {}", on(5), on(7)), on(8)]);
     }
 }

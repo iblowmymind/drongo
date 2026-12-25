@@ -25,7 +25,7 @@ pub fn run(prefix: &Prefix, tty: Option<&Tty>, stop: &AtomicBool) -> Result<End,
         println!("User: {USER}\nPassword: {}", s.password);
     }
     if let (Err(e), None) = (&setup, tty) {
-        return Err(format!("not set up, and the management address is not listening ({e})"));
+        return Err(format!("not set up, and the Manager Service is not reached ({e})"));
     }
     let end = std::thread::scope(|scope| {
         let dialog = tty.map(|t| {
@@ -67,15 +67,12 @@ pub fn run(prefix: &Prefix, tty: Option<&Tty>, stop: &AtomicBool) -> Result<End,
 /// What the log says a new prefix waits for.  The password is not in it:
 /// the log is kept.
 fn waiting(terminal: bool, setup: &std::io::Result<Setup>) -> String {
-    let say = |s: &Setup| match s.web {
-        Some(web) => format!("This prefix is not set up. Open http://{web} in a browser or connect the Drongo Manager to {}", s.addr),
-        None => format!("This prefix is not set up. Connect the Drongo Manager to {}", s.addr),
-    };
+    let say = |s: &Setup| format!("This prefix is not set up. Open http://{} in a browser or connect the Drongo Manager to {}", s.web, s.addr);
     match (setup, terminal) {
         (Ok(s), false) => format!("{} (or use Drongo with the --executive switch)", say(s)),
         (Ok(s), true) => format!("{}, or answer the questions here.", say(s)),
-        (Err(e), false) => format!("This prefix is not set up, and the management address is not listening ({e}): use Drongo with the --executive switch."),
-        (Err(e), true) => format!("This prefix is not set up, and the management address is not listening ({e}): answer the questions here."),
+        (Err(e), false) => format!("This prefix is not set up, and the Manager Service is not reached ({e}): use Drongo with the --executive switch."),
+        (Err(e), true) => format!("This prefix is not set up, and the Manager Service is not reached ({e}): answer the questions here."),
     }
 }
 
@@ -87,9 +84,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("drongo-wait-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let p = Prefix::open(&d).unwrap();
-        for entry in ["Management Address", "Web Manager Address"] {
-            p.set("Server", entry, "127.0.0.1:0").unwrap();
-        }
+        p.set("Manager Service", "Addresses", "127.0.0.1:0").unwrap();
         p
     }
 

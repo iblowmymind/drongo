@@ -15,7 +15,7 @@ use crate::web::sessions::{credentials, Guesses, Sessions, MAX_LOGON};
 use crate::web::{page, App};
 use serde_json::{json, Value};
 use std::io;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 /// The cookie of a client's session.
 pub const COOKIE: &str = "drongo-client";
@@ -24,16 +24,30 @@ const MAX_OPEN: usize = 4 * 1024;
 
 struct People {
     server: Arc<Server>,
-    sessions: Sessions<Name>,
-    guesses: Guesses,
+    sessions: Arc<Sessions<Name>>,
+    guesses: Arc<Guesses>,
+}
+
+/// What the server's door has.  It doesn't keep the server.
+struct Behind {
+    server: Weak<Server>,
+    sessions: Arc<Sessions<Name>>,
+    guesses: Arc<Guesses>,
+}
+
+impl App for Behind {
+    fn answer(&self, req: &mut Request) -> io::Result<Answer> {
+        let server = self.server.upgrade().ok_or(io::ErrorKind::ConnectionAborted)?;
+        People { server, sessions: self.sessions.clone(), guesses: self.guesses.clone() }.answer(req)
+    }
 }
 
 /// What the Web Service serves, with nobody logged on.
 pub fn app(server: &Arc<Server>) -> Arc<dyn App> {
-    Arc::new(People { server: server.clone(), sessions: Sessions::new(COOKIE), guesses: Guesses::default() })
+    Arc::new(Behind { server: Arc::downgrade(server), sessions: Arc::new(Sessions::new(COOKIE)), guesses: Arc::default() })
 }
 
-impl App for People {
+impl People {
     fn answer(&self, req: &mut Request) -> io::Result<Answer> {
         let path = req.head.path.split('?').next().unwrap_or_default().to_string();
         Ok(match (req.head.method.as_str(), path.as_str()) {
