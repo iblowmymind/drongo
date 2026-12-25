@@ -64,6 +64,25 @@ fn root(v: i64) -> i64 {
     root
 }
 
+/// A solid line up to this width is one pixel wide.
+const THIN: i64 = ONE + ONE / 4;
+
+/// What the imager has for the sharpness of a quarter of a circle.
+const QUARTER: f32 = 27146.0 / ONE as f32;
+
+/// The width a line is drawn with. A narrow one is a whole number of pixels wide.
+fn whole(width: i64) -> i64 {
+    const NARROW: i64 = 3 * ONE;
+    if width < NARROW { (i64::from(round(width)) * ONE).max(ONE) } else { width }
+}
+
+/// The pixels from one on that are whole steps away from a place.
+fn evenly(place: f32, step: f32, from: i32, len: i32) -> impl Iterator<Item = i32> {
+    let place = place.clamp(-FARTHEST, FARTHEST);
+    let first = ((from as f32 - place) / step).ceil() as i32;
+    (first..).map(move |n| (place + n as f32 * step).floor() as i32).take_while(move |&at| at < from + len)
+}
+
 /// The nearest whole pixel.
 fn round(v: i64) -> i32 {
     ((v + ONE / 2) >> 16) as i32
@@ -287,14 +306,29 @@ impl Pen<'_> {
     /// the one its point is in.
     pub fn grid(&mut self, [x, y]: [f32; 2], step: [f32; 2]) {
         let shown = self.picture.shown();
-        let along = |corner: i32, at: f32, step: f32, from: i32, len: i32| {
-            let begin = corner as f32 + at.clamp(-FARTHEST, FARTHEST);
-            let first = ((from as f32 - begin) / step).ceil() as i32;
-            (first..).map(move |n| (begin + n as f32 * step).floor() as i32).take_while(move |&at| at < from + len)
-        };
-        for y in along(self.origin.1, y, step[1], shown.y, shown.height) {
-            for x in along(self.origin.0, x, step[0], shown.x, shown.width) {
+        let [x, y] = [self.origin.0 as f32 + x, self.origin.1 as f32 + y];
+        for y in evenly(y, step[1], shown.y, shown.height) {
+            for x in evenly(x, step[0], shown.x, shown.width) {
                 self.picture.turn(x, y);
+            }
+        }
+    }
+
+    /// Turns around the pixels of the two lines of a grid that go through a
+    /// place.
+    pub fn axes(&mut self, [x, y]: [f32; 2], step: [f32; 2]) {
+        let shown = self.picture.shown();
+        let [x, y] = [self.origin.0 as f32 + x, self.origin.1 as f32 + y];
+        let row = y.floor() as i32;
+        if (shown.y..shown.y + shown.height).contains(&row) {
+            for at in evenly(x, step[0], shown.x, shown.width) {
+                self.picture.turn(at, row);
+            }
+        }
+        let column = x.floor() as i32;
+        if (shown.x..shown.x + shown.width).contains(&column) {
+            for at in evenly(y, step[1], shown.y, shown.height).filter(|&at| at != row) {
+                self.picture.turn(column, at);
             }
         }
     }
@@ -374,8 +408,6 @@ impl Pen<'_> {
 
     /// Draws along a path.
     pub fn stroke(&mut self, path: &Path, line: Line<'_>, paint: Paint) {
-        /// A line up to this width is one pixel wide.
-        const THIN: i64 = ONE + ONE / 4;
         let width = fixed(line.width);
         if width <= THIN && line.dashes.is_empty() && matches!(paint, Paint::Solid(_)) {
             for ends in path.corners(Grain::Thin).windows(2) {
@@ -392,12 +424,16 @@ impl Pen<'_> {
         }
     }
 
-    /// A round dot.
-    pub fn dot(&mut self, at: Spot, width: f32, paint: Paint) {
-        let half = fixed(width) / 2;
-        let place = |x: i64, y: i64| Spot { x: at.x + x * half, y: at.y + y * half };
-        let steps = [(1, 1, 1, 0), (1, -1, 0, -1), (-1, -1, -1, 0), (-1, 1, 0, 1)].map(|(a, b, x, y)| Step::Conic(place(a, b), place(x, y), CIRCLE));
-        self.fill(&[Path { start: place(0, 1), steps: steps.to_vec(), closed: true }], paint);
+    /// The round end of a line whose other end is not round: a line that ends
+    /// where it begins. Of a thin one nothing shows.
+    pub fn end(&mut self, at: Spot, width: f32, paint: Paint) {
+        let width = fixed(width);
+        if width > THIN || !matches!(paint, Paint::Solid(_)) {
+            let half = whole(width) / 2;
+            let place = |x: i64, y: i64| Spot { x: at.x + x * half, y: at.y + y * half };
+            let steps = [(1, 1, 1, 0), (1, -1, 0, -1), (-1, -1, -1, 0), (-1, 1, 0, 1)].map(|(a, b, x, y)| Step::Conic(place(a, b), place(x, y), QUARTER));
+            self.fill(&[Path { start: place(0, 1), steps: steps.to_vec(), closed: true }], paint);
+        }
     }
 
     /// A straight line of one pixel.
@@ -431,11 +467,9 @@ impl Pen<'_> {
 
     /// Lines of some width through corners, one after another.
     fn wide(&mut self, corners: &[Spot], closed: bool, width: i64, Line { cap, join, .. }: Line<'_>, paint: Paint) {
-        /// Below this a line's width is a whole number of pixels.
-        const NARROW: i64 = 3 * ONE;
         /// Below this it is counted along the rows or the columns.
         const SQUARED: i64 = 4 * ONE;
-        let width = if width < NARROW { (i64::from(round(width)) * ONE).max(ONE) } else { width };
+        let width = whole(width);
         let half = |way: Spot| Spot { x: times(way.x / 2, width), y: times(way.y / 2, width) };
         let beside = |direction: Spot| {
             let side = direction.across().scaled(width);
@@ -608,8 +642,6 @@ fn corner([before, after]: [Spot; 2], [side, other]: [Spot; 2], turns: i64) -> S
 
 /// The round end of a line, from one side of it to the other.
 fn half_round(at: Spot, side: Spot, reach: Spot) -> [Step; 2] {
-    /// What the imager has for the sharpness of a quarter of a circle.
-    const QUARTER: f32 = 27146.0 / ONE as f32;
     let tip = at.plus(reach);
     [Step::Conic(tip.plus(side), tip, QUARTER), Step::Conic(tip.minus(side), at.minus(side), QUARTER)]
 }

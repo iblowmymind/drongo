@@ -1,6 +1,7 @@
 //! Breaks a block's text into lines and gives every character its place,
 //! as the workstation does: whether a character still fits is decided by
 //! its width on paper, where it stands by its width on the screen.
+use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
@@ -12,11 +13,17 @@ const SPACE: u16 = 0x20;
 const HYPHEN: u16 = 0x2D;
 /// Shows, as a hyphen, only at the end of a line.
 const SOFT_HYPHEN: u16 = 0xEF23;
-/// What the keyboard's hyphen is shown and measured by.
 /// What stands around the contents of a field.
 const FIELD_BEGIN: u16 = 0x8E;
 const FIELD_END: u16 = 0x8F;
+/// Marks that show only with the document's structure.
+const MARK: u16 = 0x87;
+const FIRST_DIRECTION: u16 = 0xE0FC;
+const LAST_DIRECTION: u16 = 0xE0FE;
+/// A hyphen no line ends at.
+const FAST_HYPHEN: u16 = 0xEF22;
 const POINT: u16 = 0x2E;
+/// What the keyboard's hyphen is shown and measured by.
 const SHOWN_HYPHEN: u16 = 0x213E;
 
 /// A character at its place.
@@ -132,7 +139,7 @@ struct Along {
 struct Stop {
     kind: TabKind,
     at: Along,
-    /// Where the tab was reached.
+    /// Where the tab was reached, or the first of several in a row.
     from: Along,
     /// Where the text after it begins.
     text: Along,
@@ -154,10 +161,11 @@ impl Stop {
     }
 }
 
-/// The keyboard's hyphen and dollar are shown by other characters.
+/// The keyboard's hyphen and dollar are shown by other characters, and so is
+/// the hyphen no line ends at.
 fn shown(code: u16) -> u16 {
     match code {
-        HYPHEN => SHOWN_HYPHEN,
+        HYPHEN | FAST_HYPHEN => SHOWN_HYPHEN,
         0x24 => 0xA4,
         other => other,
     }
@@ -204,13 +212,15 @@ impl<'a> Layout<'a> {
             let (mut line, next, mut end) = self.line(&text, at, paragraph, limits, &mut hung)?;
             // A block counts one line more than its text fills when only an
             // anchor is left for its last line.
-            let anchors_follow = lines.len() + 2 == block.lines;
+            let anchors_follow = lines.len() + 2 == block.lines && self.text.ends_with_anchor(block.at) && text.last().is_some_and(|c| c.code != NEW_LINE);
             let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
                 end = if self.text.after(block.at) == Some(NEW_LINE) { End::Ended } else { End::Full };
                 self.hyphened(&mut line, text.last(), self.text.after(block.at));
-                line = Self::trimmed(line, 2);
+                if end == End::Full {
+                    line = Self::trimmed(line, 2);
+                }
             }
             if text.get(next).is_some_and(|c| c.code == NEW_PARAGRAPH) {
                 hung = None;
@@ -380,23 +390,27 @@ impl<'a> Layout<'a> {
                 NEW_PARAGRAPH => return Ok((line, at, End::Ended)),
                 NEW_LINE => return Ok((line, at + 1, End::Ended)),
                 TAB | PARAGRAPH_TAB => {
+                    // Of tabs right after one another the last one's text can
+                    // begin where the first was reached.
+                    let mut from = None;
                     if let Some(passed) = stop.filter(|s| s.first == line.len()) {
                         now = passed.at;
+                        from = Some(passed.from);
                     }
                     let (mut next, dots) = Self::tab(paragraph, column, now);
                     if code == PARAGRAPH_TAB && hung.is_none_or(|h| h.mica < next.1.mica) {
                         *hung = Some(next.1);
                     }
                     // Where the whole line moves, a tab is as wide as its mark.
-                    const MARK: i32 = 9;
+                    const SHOWN: i32 = 9;
                     if paragraph.alignment != Alignment::Left {
-                        next = (TabKind::Left, Along { mica: now.mica + micas(MARK), pixel: now.pixel + MARK });
+                        next = (TabKind::Left, Along { mica: now.mica + micas(SHOWN), pixel: now.pixel + SHOWN });
                     }
                     let width = next.1.pixel - now.pixel;
                     let (glyph, raised) = self.glyph(&style, SPACE);
                     line.push(Placed { x: now.pixel, width, paper: next.1.mica, glyph, style, raised, role: Role::Tab { dots } });
                     ends.push((at, now.mica));
-                    stop = Some(Stop { kind: next.0, at: next.1, from: now, text: now, first: line.len() });
+                    stop = Some(Stop { kind: next.0, at: next.1, from: from.unwrap_or(now), text: now, first: line.len() });
                     if next.0 == TabKind::Left {
                         now = next.1;
                     }
@@ -404,11 +418,11 @@ impl<'a> Layout<'a> {
                     fold = Some(Fold { count: line.len(), next: at, hyphen: None });
                     continue;
                 }
-                FIELD_BEGIN | FIELD_END => {
+                FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION => {
                     at += 1;
                     continue;
                 }
-                POINT if stop.as_ref().is_some_and(|s| s.kind == TabKind::Decimal) => {
+                _ if stop.as_ref().is_some_and(|s| s.kind == TabKind::Decimal) && Self::number_ends(text, at) => {
                     if let Some(passed) = stop.take().filter(|s| s.first == line.len()) {
                         now = passed.at;
                     }
@@ -417,7 +431,8 @@ impl<'a> Layout<'a> {
             }
             if code == SOFT_HYPHEN {
                 at += 1;
-                if now.mica + self.hyphen(&style) <= limit && !line.is_empty() {
+                let ends = text.get(at).is_none_or(|next| breaks::may_end_between(code, next.code));
+                if ends && now.mica + self.hyphen(&style) <= limit && !line.is_empty() {
                     fold = Some(Fold { count: line.len(), next: at, hyphen: Some(style) });
                 }
                 continue;
@@ -463,7 +478,7 @@ impl<'a> Layout<'a> {
                 now = Self::follow(stop, &mut line, now);
             }
             at += 1;
-            if code == SPACE || code == HYPHEN {
+            if code == SPACE || text.get(at).is_some_and(|next| breaks::may_end_between(code, next.code)) {
                 fold = Some(Fold { count: line.len(), next: at, hyphen: None });
             }
         }
@@ -528,6 +543,12 @@ impl<'a> Layout<'a> {
         ((TabKind::Left, along(edge + ((now.mica - edge) / each + 1) * each)), paragraph.default_dots)
     }
 
+    /// If a number ends before a character, or its whole part does.
+    fn number_ends(text: &[Character], at: usize) -> bool {
+        let digit = |at: Option<usize>| at.and_then(|at| text.get(at)).is_some_and(|c| (0x30..=0x39).contains(&c.code));
+        text[at].code == POINT || !digit(Some(at)) && digit(at.checked_sub(1)) && !digit(Some(at + 1))
+    }
+
     /// Moves the text after a tab to its stop, and says where it ends.
     fn follow(stop: &mut Stop, line: &mut [Placed<'a>], now: Along) -> Along {
         let wide = Along { mica: now.mica - stop.text.mica, pixel: now.pixel - stop.text.pixel };
@@ -536,16 +557,20 @@ impl<'a> Layout<'a> {
             TabKind::Center => Along { mica: wide.mica / 2, pixel: wide.pixel / 2 },
             TabKind::Right | TabKind::Decimal => wide,
         };
-        let begin = Along {
-            mica: (stop.at.mica - before.mica).max(stop.from.mica),
-            pixel: (stop.at.pixel - before.pixel).max(points(stop.from.mica)),
+        let room = stop.at.mica - stop.from.mica;
+        let begin = if before.mica <= room {
+            Along { mica: stop.at.mica - before.mica, pixel: (stop.at.pixel - before.pixel).max(0) }
+        } else if stop.kind == TabKind::Center {
+            Along { mica: stop.from.mica, pixel: stop.at.pixel - points(room * 2) / 2 }
+        } else {
+            Along { mica: stop.from.mica, pixel: points(stop.from.mica) }
         };
         for c in &mut line[stop.first..] {
             c.x += begin.pixel - stop.text.pixel;
             c.paper += begin.mica - stop.text.mica;
         }
         if let Some(tab) = stop.first.checked_sub(1).and_then(|at| line.get_mut(at)) {
-            tab.width = begin.pixel - stop.from.pixel;
+            tab.width = begin.pixel - tab.x;
         }
         stop.text = begin;
         Along { mica: begin.mica + wide.mica, pixel: begin.pixel + wide.pixel }

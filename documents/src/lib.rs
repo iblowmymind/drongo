@@ -6,6 +6,7 @@
 //! the tree of pages and blocks (`zone`), segment 1 the text with its
 //! styles (`text`).
 
+mod breaks;
 mod draw;
 mod extract;
 mod family;

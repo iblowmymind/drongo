@@ -424,6 +424,11 @@ impl Text {
         matches!(next, Some(&Item::Character { code, .. }) if code != NEW_PARAGRAPH)
     }
 
+    /// If the last thing in a block is what an anchored frame hangs on.
+    pub fn ends_with_anchor(&self, block: Ref) -> bool {
+        matches!(self.divided(block).0, [.., Item::Mark])
+    }
+
     /// A block's text, and all that comes after it.
     fn divided(&self, block: Ref) -> (&[Item], &[Item]) {
         let rest = self.blocks.get(&block).map_or(&[][..], |&at| &self.items[at..]);

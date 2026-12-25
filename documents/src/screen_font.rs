@@ -167,7 +167,7 @@ fn segment(words: &[u16], at: usize) -> Result<(Vec<Option<usize>>, usize)> {
 }
 
 impl ScreenFonts {
-    /// Adds the fonts of a file, and says how many. The last one added of a
+    /// Adds the fonts of a file, and says how many. The first one added of a
     /// face and character set is shown, but pictures come before widths alone.
     pub fn add(&mut self, bytes: &[u8]) -> Result<usize> {
         let words = words(bytes);
@@ -199,7 +199,7 @@ impl ScreenFonts {
         let count = found.len();
         for (face, set, here) in found {
             let kept = self.sets.entry((face, set)).or_insert(here);
-            if (kept.kind, here.kind) != (Kind::Pictures, Kind::Widths) {
+            if (kept.kind, here.kind) == (Kind::Widths, Kind::Pictures) {
                 *kept = here;
             }
             let sizes = self.sizes.entry(face.of_size(0)).or_default();

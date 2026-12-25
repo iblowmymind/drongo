@@ -297,6 +297,8 @@ pub(crate) mod made {
         /// Shown, but what is drawn does not keep to it.
         Loose,
         Shown,
+        /// Its two axes alone, with steps too small for a grid.
+        Axes,
     }
 
     /// A drawing of Pro Illustrator, in a segment of any number.
@@ -312,14 +314,16 @@ pub(crate) mod made {
         let zone = tree.page(anchor);
 
         const MICAS_IN_A_POINT: f32 = 2540.0 / 72.0;
-        let mut words = vec![0; 42];
+        let mut words = vec![0; 46];
         words[24..26].copy_from_slice(&reals(&[MICAS_IN_A_POINT]));
         words[28..40].copy_from_slice(&reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0]));
-        words[4..8].copy_from_slice(&reals(&[10.0, 10.0]));
+        let step = if grid == Grid::Axes { 1.0 } else { 10.0 };
+        words[4..8].copy_from_slice(&reals(&[step, step]));
+        words[44] = if grid == Grid::Axes { 0x4000 } else { 0 };
         words[22] = match grid {
             Grid::None | Grid::Hidden => 0,
             Grid::Loose => 0x80,
-            Grid::Shown => 0xC80,
+            Grid::Shown | Grid::Axes => 0xC80,
         };
         words[40] = if grid == Grid::None { 4 } else { 1 };
         let mut last = 0;
@@ -434,6 +438,15 @@ pub(crate) mod made {
     /// below it holds.
     pub fn flowing(content: &str, lines: u16, next: &str) -> Vec<u8> {
         divided(content, lines, 0, &[], next)
+    }
+
+    /// The same where the upper block ends with an anchor.
+    pub fn flowing_with_an_anchor(content: &str, lines: u16, next: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let block = tree.node(53, &[0, below, 0, 0, lines, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let runs = [(BLOCK, block, Vec::new()), (CHARACTERS, 1, text(content)), (MARK, 1, vec![0x11]), (BLOCK, below, Vec::new()), (CHARACTERS, 1, text(next))];
+        with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
     }
 
     /// The same with a mark at the beginning of the block below.
@@ -773,7 +786,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{flowing, flowing_from_a_stop, flowing_to_a_mark, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{flowing, flowing_from_a_stop, flowing_with_an_anchor, flowing_to_a_mark, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -855,6 +868,25 @@ fn at_least_two_letters_stay_on_each_side_of_a_hyphen() {
 fn text_after_a_right_tab_ends_at_its_stop() {
     let lines = drawn(&document("|a/bc", LEFT, 1), &[pictures(1, 10, TEN)]);
     assert_eq!(lines, [vec![10, 39, 49]]);
+}
+
+#[test]
+fn text_too_wide_for_its_tab_begins_where_the_tab_was_reached() {
+    let lines = drawn(&document("|ab/cdef", LEFT, 1), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines, [vec![10, 20, 29, 39, 49, 59]]);
+}
+
+#[test]
+fn a_number_without_a_point_ends_at_a_decimal_tab_whatever_comes_after() {
+    let lines = drawn(&styled(&[(1, "|/12 : 5")], DECIMAL_TAB, [0; 4]), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines, [vec![39, 49, 69, 89]]);
+}
+
+#[test]
+fn a_line_ends_after_a_hyphen_unless_the_next_character_begins_no_line() {
+    let lines = |text| drawn(&document(text, LEFT, 1), &[pictures(1, 10, TEN)]).iter().map(Vec::len).collect::<Vec<_>>();
+    assert_eq!(lines("|ab cde-fghi"), [6, 4]);
+    assert_eq!(lines("|ab cde-)ghi"), [2, 8]);
 }
 
 #[test]
@@ -988,9 +1020,11 @@ fn a_word_divided_between_two_blocks_gets_its_hyphen() {
 
 #[test]
 fn the_last_line_of_a_block_is_spread_when_only_an_anchor_is_left_for_the_next() {
-    let first = |lines| drawn(&flowing("|ab cd ", lines, "|ef"), &[pictures(1, 10, TEN)]).remove(0);
-    assert_eq!(first(1), [10, 20, 40, 50]);
-    assert_eq!(first(2), [10, 20, 90, 100]);
+    let first = |document: &[u8]| drawn(document, &[pictures(1, 10, TEN)]).remove(0);
+    assert_eq!(first(&flowing_with_an_anchor("|ab cd ", 1, "|ef")), [10, 20, 40, 50]);
+    assert_eq!(first(&flowing_with_an_anchor("|ab cd ", 2, "|ef")), [10, 20, 90, 100]);
+    assert_eq!(first(&flowing("|ab cd ", 2, "|ef")), [10, 20, 40, 50]);
+    assert_eq!(first(&flowing_with_an_anchor("|ab cd;", 2, "|ef")), [10, 20, 40, 50]);
 }
 
 #[test]
@@ -1494,6 +1528,16 @@ fn the_dots_of_a_drawings_grid_turn_what_they_stand_on() {
         let hidden = draw(&[square(made::BLACK)], grid);
         assert!(!dark(&hidden, 90, 30) && dark(&hidden, 30, 40));
     }
+}
+
+#[test]
+fn the_axes_of_a_grid_have_a_dot_every_four_pixels_at_least() {
+    let axes = Document::open(&made::illustration(4, &[], made::Grid::Axes)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+    let dark = |x: i32, y: i32| axes.pixels[(y * axes.size.width + x) as usize] == [0; 3];
+    // They cross at 88 of the frame's 100 points and 44 of its 59 from below.
+    let row: Vec<i32> = (60..108).filter(|&x| dark(x, 25)).collect();
+    assert_eq!(row, (0..12).map(|n| 62 + 4 * n).collect::<Vec<_>>());
+    assert_eq!((20..60).filter(|&y| dark(98, y)).collect::<Vec<_>>(), (0..10).map(|n| 21 + 4 * n).collect::<Vec<_>>());
 }
 
 #[test]

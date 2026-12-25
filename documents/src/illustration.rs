@@ -367,13 +367,15 @@ impl Illustrations {
 
 impl Drawing<'_, '_> {
     /// The dots of the grid, which turn what they stand on around, and the
-    /// pin in its middle.
+    /// pin in its middle. A grid can be shown as its two axes alone, which
+    /// have a place of their own.
     fn grid(&mut self) -> Result<()> {
         const SHOWN: u16 = 0x80;
         const STYLE: u16 = 0x7F;
         const DOTS: u16 = 0;
         /// Whether what is drawn is drawn to the dots, across or down.
         const HOLDS: u16 = 0xC00;
+        const AXES: u16 = 0x4000;
         const NO_GRID: u16 = 4;
         const SIZE: f32 = 12.0;
         const ROWS: [u16; 12] = [0x1800, 0x3800, 0x7C00, 0xFE00, 0xFFE0, 0x3FE0, 0x1FC0, 0x0F80, 0x0FC0, 0x0EE0, 0x0C70, 0x0030];
@@ -384,8 +386,14 @@ impl Drawing<'_, '_> {
             let step = self.record.place(4)?;
             let step = [step.x, step.y].map(|step| step * self.view.scale);
             let looks = self.record.word(22)?;
-            if looks & (SHOWN | STYLE) == SHOWN | DOTS && looks & HOLDS != 0 && step.iter().all(|&step| step >= CLOSEST) {
-                self.pen.grid([x, y], step);
+            if looks & (SHOWN | STYLE) == SHOWN | DOTS {
+                if self.record.word(44)? & AXES != 0 {
+                    let far = self.record.place(32)?;
+                    let middle = self.view.at(Place { x: far.x * 0.88, y: far.y * 0.75 });
+                    self.pen.axes(middle, step.map(|step| if step < CLOSEST { 4.0 } else { step }));
+                } else if looks & HOLDS != 0 && step.iter().all(|&step| step >= CLOSEST) {
+                    self.pen.grid([x, y], step);
+                }
             }
             self.pen.turned(x - SIZE, y - SIZE, &ROWS);
         }
@@ -620,7 +628,7 @@ impl Drawing<'_, '_> {
         for i in 0..2 {
             if looks[i].look == 2 {
                 let ink = self.ink(dark);
-                self.pen.dot(ends[i], width, ink);
+                self.pen.end(ends[i], width, ink);
             } else if let Some(tip) = tip(looks[i].look) {
                 let size = self.tip_size(looks[i]);
                 let forms = tip.forms.iter().map(|form| outline(form, |x, y| ends[i].on(out[i], x * size, y * size)));
