@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 mod backup;
 mod listing;
 mod scavenge;
-pub use backup::{archive_file, contents as backup_contents, manifest as backup_manifest, Destination, Existing, Found, Increment, Listed, Manifest, Medium, Params as BackupParams, Place, Progress, Restore, Stopped, Target, Verdict, MAX_CYCLE};
+pub use backup::{archive_file, contents as backup_contents, manifest as backup_manifest, put_file, DATA as BACKUP_DATA, Destination, Existing, Found, Increment, Listed, Manifest, Medium, Params as BackupParams, Place, Progress, Restore, Sink, Stopped, Target, Verdict, MAX_CYCLE};
 mod usage;
 pub use listing::{Entries, Grant, Summary, EVERYONE};
 pub use scavenge::{read_log, Fault, Log, Problem, Report};

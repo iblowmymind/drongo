@@ -1,6 +1,5 @@
 //! What a download of the PARC archive records about its files
-//! (`MANIFEST.tsv` and `dircase.tsv`, as Drongo's `scripts/parc-mirror.py`
-//! writes them), to give the files when they are imported.
+//! (`MANIFEST.tsv` and `dircase.tsv`), to give the files when they are imported.
 //!
 //! - `MANIFEST.tsv` has a line a file: its path under the folder
 //!   (`top/DLion.germ!9`), type, size, creation date, author, size again,
@@ -155,9 +154,8 @@ fn file_type(label: &str) -> Option<u64> {
 /// A date of the manifest (`13-Jun-1986 17:55:50 PDT`), in seconds since
 /// 1970 and within what a Xerox date holds.
 ///
-/// Years of two digits are right as written, and so parc-mirror.py writes
-/// them.  Its older manifests copied the archive's listings (years of four
-/// digits), which give standard time an hour early, except between the
+/// Years of two digits are right as written.  Those of four digits are
+/// copied from the archive's listings, which give standard time an hour early, except between the
 /// first Sunday of April and the last of October.  That is close, not
 /// exact: files from the oldest tapes are an hour early in April too, and
 /// some discs' by eight hours, but a manifest doesn't say which those are.
@@ -232,7 +230,7 @@ mod tests {
         assert_eq!(at("02-Jul-86 13:16:20 PDT"), 520_719_380);
         assert_eq!(at("26-Oct-1986 00:59:59 PST"), at("26-Oct-86 00:59:59 PST"));
         assert_eq!(at("26-Oct-1986 01:00:00 PST"), at("26-Oct-86 02:00:00 PST"));
-        // As parc-mirror.py writes a summer date, and one outside the years
+        // A summer date in standard time, and one outside the years
         // the archive's files are from.
         assert_eq!(at("02-Jul-86 12:16:20 PST"), 520_719_380);
         assert_eq!(at("01-Jan-2011 00:00:00 PST"), at("01-Jan-2011 08:00:00 GMT"));

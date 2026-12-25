@@ -767,6 +767,36 @@ pub struct Backups {
     pub running: Vec<BackupRun>,
     /// The last restore, since the server started.
     pub restored: Option<Restored>,
+    /// The last mirror of the PARC archive, since the server started.
+    pub mirror: Option<Mirror>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MirrorStage {
+    /// Looking its paths up in the museum's lists.
+    Finding,
+    Downloading,
+    Restoring,
+    Ended,
+    /// Before anything was restored; `Mirror::problem` says why.
+    Failed,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Mirror {
+    pub id: u64,
+    pub stage: MirrorStage,
+    pub problem: Option<String>,
+    pub bytes: u64,
+    pub all_bytes: u64,
+}
+
+/// `fs.mirror.start`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub struct MirrorStarted {
+    pub id: u64,
 }
 
 /// A backup schedule, or parameters kept for backups started by hand.
@@ -1180,7 +1210,7 @@ pub struct Version {
 }
 
 /// The API version this manager was written for.
-pub const API_VERSION: u32 = 8;
+pub const API_VERSION: u32 = 9;
 
 /// One client session (`server.sessions`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

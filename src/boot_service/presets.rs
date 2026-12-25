@@ -1,7 +1,6 @@
 //! Boot presets: the boot files each kind of machine needs, numbered as
 //! Portola's BootDirectory and the BootFileNumbers interfaces number them
-//! (`presets/boot-presets.txt`, which `scripts/parc-mirror.py` also
-//! reads to fetch the files).  Add Boot Preset writes a preset's files
+//! (`presets/boot-presets.txt`).  Add Boot Preset writes a preset's files
 //! into the Boot Service profile as `Key:` entries.
 //!
 //! The catalogue is blocks separated by a blank line: `id label`, then a
@@ -87,6 +86,25 @@ impl Preset {
             ("viewboard3-", "ViewBoard III"),
         ];
         MACHINES.iter().find(|(prefix, _)| self.id.starts_with(prefix)).map_or(self.id, |(_, name)| name)
+    }
+
+    /// The paths that Mirror from PARC Archive takes for the preset's files
+    /// that the archive has, and for what they fetch once they run.
+    pub fn parc_paths(&self) -> Vec<String> {
+        // NewOs.boot and NewUserDisk.cm fetch Alto programs over Pup FTP,
+        // and Othello installs the disk's boot files after AlphaMesa boots.
+        let more = match self.id {
+            "1132-lisp" | "1100-alto" => ["EXECUTIVE.RUN", "FTP.RUN", "SYSFONT.AL", "INSTALLSWAT.RUN", "SYS.ERRORS", "CreateFile.run"].map(|f| format!("[_CD8_]<alto>{f}")).to_vec(),
+            "1100-klamath" => ["D0.germ", "InitialPilotD0.eb", "CoPilotD0.boot", "TajoD0.boot"].map(|f| format!("[_CD8_]<portola>Klamath>{f}")).to_vec(),
+            _ => Vec::new(),
+        };
+        let mut paths: Vec<String> = Vec::new();
+        for path in self.files.iter().map(|f| f.file.clone()).filter(|f| f.starts_with('[')).chain(more) {
+            if !paths.contains(&path) {
+                paths.push(path);
+            }
+        }
+        paths
     }
 
     /// Whether some of its files name no volume, so one must be chosen.

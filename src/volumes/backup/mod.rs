@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 mod restore;
 mod store;
 pub use restore::{Existing, Found, Restore, Verdict};
-pub use store::{contents, manifest, Listed, Manifest, Place};
+pub use store::{contents, manifest, put_file, Listed, Manifest, Place, Sink, DATA};
 
 pub const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS backup_jobs (

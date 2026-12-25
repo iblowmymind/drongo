@@ -5,11 +5,14 @@
 //! too.  Both run in the background; `fs.backup.list` follows them.
 
 use super::{bad, refused, Call, Fault};
+use crate::parc::Site;
 use crate::server::file_backups::{minute, Kind};
+use crate::server::parc_mirror::Stage;
 use crate::volumes::{backup_manifest, BackupParams, Destination, Existing, Increment, Medium, Place, State, Target, MAX_CYCLE};
 use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// The volume and drawer of a call, as they are named on the server.
 fn target(c: &Call) -> Result<Target, Fault> {
@@ -78,7 +81,35 @@ pub(super) fn fs_backup_list(c: &Call) -> Result<Value, Fault> {
         .collect();
     let restored = s.last_restore().map(|r| json!({"volume": r.volume, "from": r.from, "finished": r.finished, "files": r.files, "problem": r.problem}));
     let increments: Vec<Value> = s.fs.increments("").iter().map(|i| increment(c, i)).collect();
-    Ok(json!({"jobs": jobs, "increments": increments, "running": running, "restored": restored}))
+    Ok(json!({"jobs": jobs, "increments": increments, "running": running, "restored": restored, "mirror": mirror(c)}))
+}
+
+/// Mirror from PARC Archive, the one under way or the last.
+fn mirror(c: &Call) -> Value {
+    let Some(m) = c.server.parc_mirror() else { return Value::Null };
+    let (stage, problem) = match m.stage() {
+        Stage::Finding => ("finding", None),
+        Stage::Downloading => ("downloading", None),
+        Stage::Restoring(_) => ("restoring", None),
+        Stage::Ended => ("ended", None),
+        Stage::Failed(why) => ("failed", Some(why)),
+    };
+    json!({
+        "id": m.id, "stage": stage, "problem": problem, "bytes": m.progress.bytes.load(Ordering::Relaxed), "allBytes": m.totals.bytes.load(Ordering::Relaxed),
+    })
+}
+
+pub(super) fn fs_mirror_start(c: &Call) -> Result<Value, Fault> {
+    let volume = match c.text_or("volume", "")?.trim() {
+        "" => None,
+        _ => Some(open_volume(c)?),
+    };
+    let id = c.server.start_parc_mirror(Arc::new(Site::new()), c.text("paths")?, volume, existing(c)?).map_err(refused)?;
+    Ok(json!({"id": id}))
+}
+
+pub(super) fn fs_mirror_stop(c: &Call) -> Result<Value, Fault> {
+    if c.server.cancel_parc_mirror() { Ok(Value::Null) } else { Err(refused("Nothing is being mirrored.")) }
 }
 
 pub(super) fn fs_backup_start(c: &Call) -> Result<Value, Fault> {
@@ -201,14 +232,18 @@ pub(super) fn fs_backup_inspect(c: &Call) -> Result<Value, Fault> {
     }))
 }
 
+fn existing(c: &Call) -> Result<Existing, Fault> {
+    match c.text("existing")? {
+        "newer" => Ok(Existing::KeepNewer),
+        "overwrite" => Ok(Existing::Overwrite),
+        "version" => Ok(Existing::NewVersion),
+        _ => Err(bad("\"existing\" is newer, overwrite or version")),
+    }
+}
+
 pub(super) fn fs_restore(c: &Call) -> Result<Value, Fault> {
     let volume = open_volume(c)?;
-    let existing = match c.text("existing")? {
-        "newer" => Existing::KeepNewer,
-        "overwrite" => Existing::Overwrite,
-        "version" => Existing::NewVersion,
-        _ => return Err(bad("\"existing\" is newer, overwrite or version")),
-    };
+    let existing = existing(c)?;
     let places = places(c)?;
     for p in &places {
         read(p)?;

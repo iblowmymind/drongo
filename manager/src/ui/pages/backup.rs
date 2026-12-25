@@ -7,7 +7,7 @@ use super::super::kit::{self, Fetch, Here};
 use super::super::{frame, style, widgets};
 use super::boot::chosen_or_prompt;
 use crate::fleet::now_unix;
-use crate::model::{BackupContents, BackupJob, BackupKind, BackupMade, Backups, DrawerLine, Volume};
+use crate::model::{BackupContents, BackupJob, BackupKind, BackupMade, Backups, DrawerLine, Mirror, MirrorStage, MirrorStarted, Volume};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -87,6 +87,23 @@ impl Unit {
     }
 }
 
+/// Mirror from PARC Archive, while its dialog is open.
+#[derive(Default)]
+struct MirrorForm {
+    paths: String,
+    /// Whether it was on screen: the field has the keys from the start.
+    shown: bool,
+    started: Fetch<MirrorStarted>,
+}
+
+impl MirrorForm {
+    /// The mirror it started, or found under way.
+    fn mirror<'a>(&self, list: &'a Backups) -> Option<&'a Mirror> {
+        let id = self.started.ok()?.id;
+        list.mirror.as_ref().filter(|m| m.id == id)
+    }
+}
+
 /// A schedule being made or changed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Schedule {
@@ -161,6 +178,7 @@ pub struct State {
     /// The chosen backup.
     made: Option<i64>,
     schedule: Option<Schedule>,
+    mirror: Option<MirrorForm>,
 }
 
 fn target_of(volume: &str, drawer: &str) -> Target {
@@ -193,7 +211,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         st.reread = false;
         st.list.expire();
     }
-    let running = st.list.ok().is_some_and(|l| !l.running.is_empty());
+    let running = st.mirror.is_some() || st.list.ok().is_some_and(|l| !l.running.is_empty() || mirroring(l).is_some());
     st.list.keep_fresh(here.conn, "fs.backup.list", Value::Null, Duration::from_secs(if running { 1 } else { 5 }));
     let Some(list) = st.list.ok().cloned() else {
         frame::padded(ui, |ui| {
@@ -212,6 +230,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         made(ui, here, st, &list);
     });
     schedule_dialog(ui.ctx(), here, st, volumes);
+    mirror_dialog(ui.ctx(), here, st, &list);
+}
+
+/// The mirror whose files are being downloaded.
+fn mirroring(list: &Backups) -> Option<&Mirror> {
+    list.mirror.as_ref().filter(|m| matches!(m.stage, MirrorStage::Finding | MirrorStage::Downloading))
 }
 
 /// What runs now, each with Stop.
@@ -235,6 +259,28 @@ fn progress(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &Backups) 
             }
         });
     }
+    // One that another Manager started, or this one before it was closed.
+    if let Some(m) = mirroring(list).filter(|_| st.mirror.is_none()) {
+        ui.horizontal(|ui| {
+            ui.spinner();
+            ui.label(widgets::strong(ui, t!("backup-mirror-running")));
+            if m.stage == MirrorStage::Downloading {
+                widgets::quiet(ui, downloaded(m));
+            }
+            if here.button(ui, "fs.mirror.stop", &t!("backup-stop")) {
+                cancel_mirror(here);
+                st.reread = true;
+            }
+        });
+    }
+}
+
+fn downloaded(m: &Mirror) -> String {
+    t!("backup-mirror-downloaded", done = kit::bytes(m.bytes as f64), all = kit::bytes(m.all_bytes as f64))
+}
+
+fn cancel_mirror(here: &mut Here) {
+    here.change(t!("backup-mirror-stopped"), "fs.mirror.stop", Value::Null);
 }
 
 /// The drawers of the volume last chosen in a target.
@@ -355,6 +401,8 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
         widgets::row(ui, &t!("backup-restore-row-volume"), |ui| {
             let shown = f.volume.as_deref().map(|v| v.split(':').next().unwrap_or(v).to_string()).unwrap_or_default();
             egui::ComboBox::from_id_salt("restore-volume").width(260.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
+                // None again: a mirror then goes to the volumes named as PARC's.
+                ui.selectable_value(&mut f.volume, None, chosen_or_prompt("", String::new()));
                 for v in volumes {
                     ui.selectable_value(&mut f.volume, Some(v.name.clone()), v.name.split(':').next().unwrap_or(&v.name));
                 }
@@ -394,14 +442,22 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
                 }
             }
         });
-        if let Some(r) = &list.restored {
-            let volume = r.volume.split(':').next().unwrap_or(&r.volume);
-            match &r.problem {
-                None => kit::state(ui, Some(style::ok(ui.visuals())), &t!("backup-restore-done", count = r.files, volume = volume, ago = kit::ago(r.finished, now_unix()))),
-                Some(why) => kit::state(ui, Some(style::error(ui.visuals())), &t!("backup-restore-ended", count = r.files, why = why)),
-            }
+        if here.button_when(ui, mirroring(list).is_none(), "fs.mirror.start", &t!("backup-mirror-button")) {
+            st.mirror = Some(MirrorForm::default());
         }
     });
+    if let Some(r) = &list.restored {
+        let volume = r.volume.split(':').next().unwrap_or(&r.volume);
+        match &r.problem {
+            // A mirror may name many volumes.
+            None => drop(ui.horizontal_top(|ui| {
+                kit::lamp(ui, Some(style::ok(ui.visuals())));
+                ui.add(egui::Label::new(t!("backup-restore-done", count = r.files, volume = volume, ago = kit::ago(r.finished, now_unix()))).wrap());
+            })),
+            // It may be long: it names a file and a folder.
+            Some(why) => widgets::warning(ui, &t!("backup-restore-ended", count = r.files, why = why)),
+        }
+    }
 }
 
 /// What an archive holds.
@@ -555,6 +611,61 @@ fn made(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &Backups) {
     }
     if restore {
         st.restore = RestoreForm { path: i.to.clone(), ..RestoreForm::default() };
+    }
+}
+
+fn mirror_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, list: &Backups) {
+    let Some(f) = &mut st.mirror else { return };
+    if f.started.poll(here.conn) {
+        st.list.expire();
+    }
+    let mirror = f.mirror(list);
+    // Until the list has the mirror just started, it is as one that begins.
+    let working = f.started.loading() || f.started.ok().is_some() && mirror.is_none_or(|m| matches!(m.stage, MirrorStage::Finding | MirrorStage::Downloading));
+    let mut open = true;
+    let mut decision = None;
+    let opened = !std::mem::replace(&mut f.shown, true);
+    widgets::dialog(&t!("backup-mirror-title"), &mut open).default_width(480.).show(ctx, |ui| {
+        widgets::form(ui, "backup-mirror", |ui| {
+            widgets::row(ui, &t!("backup-mirror-row-paths"), |ui| {
+                let paths = ui.add_enabled(!working, widgets::text_edit(&mut f.paths).hint_text(t!("backup-mirror-example")).desired_width(380.));
+                if opened {
+                    paths.request_focus();
+                }
+            });
+        });
+        if working {
+            if let Some(m) = mirror.filter(|m| m.stage == MirrorStage::Downloading) {
+                ui.add(egui::ProgressBar::new(m.bytes as f32 / m.all_bytes.max(1) as f32).corner_radius(style::RADIUS).text(downloaded(m)));
+            } else {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(t!("backup-mirror-finding"));
+                });
+            }
+        } else if let Some(why) = mirror.and_then(|m| m.problem.as_ref()) {
+            widgets::warning(ui, why);
+        } else if f.started.ok().is_none() && !f.paths.is_empty() {
+            f.started.failure(ui);
+        }
+        ui.add_space(style::GAP);
+        decision = widgets::dialog_buttons(ui, &t!("backup-mirror-start"), !working && !f.paths.trim().is_empty(), false);
+    });
+    if decision == Some(true) {
+        let volume = st.restore.volume.as_deref().unwrap_or_default();
+        f.started = Fetch::default();
+        f.started.change(here.conn, t!("backup-mirror-started"), "fs.mirror.start", json!({"paths": f.paths, "volume": volume, "existing": st.restore.existing.api()}));
+        return;
+    }
+    let restoring = mirror.is_some_and(|m| matches!(m.stage, MirrorStage::Restoring | MirrorStage::Ended));
+    if decision.is_some() || !open {
+        if working {
+            cancel_mirror(here);
+            st.reread = true;
+        }
+        st.mirror = None;
+    } else if restoring {
+        st.mirror = None;
     }
 }
 

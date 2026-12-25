@@ -310,6 +310,13 @@ impl<T: DeserializeOwned> Fetch<T> {
         self.value.as_ref().and_then(|r| r.as_ref().ok())
     }
 
+    /// Show a failure, if that is what came.
+    pub fn failure(&self, ui: &mut egui::Ui) {
+        if let Some(Err(e)) = &self.value {
+            widgets::warning(ui, e);
+        }
+    }
+
     /// Show a failure, or a spinner while nothing has come; the value
     /// when it is there.
     pub fn show(&self, ui: &mut egui::Ui) -> Option<&T> {

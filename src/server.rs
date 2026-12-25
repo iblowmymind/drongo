@@ -7,6 +7,7 @@
 //! the services read, puts a fresh set of services on the network.
 
 pub mod file_backups;
+pub mod parc_mirror;
 pub mod peers;
 mod replicas;
 
@@ -215,6 +216,7 @@ pub struct Server {
     pub salient: crate::exec::salient::Table,
     /// The File Service's backups and restores under way.
     file_backups: file_backups::Backups,
+    parc_mirrors: parc_mirror::Mirrors,
     /// Database Maintenance.
     pub maintenance: crate::maintenance::Maintenance,
     /// The other servers of the Clearinghouse system.
@@ -360,6 +362,7 @@ impl Server {
             logwatch: Arc::default(),
             salient: Default::default(),
             file_backups: file_backups::Backups::default(),
+            parc_mirrors: parc_mirror::Mirrors::default(),
             maintenance: Default::default(),
             peers: peers::Peers::default(),
             started: now_unix(),
@@ -849,6 +852,7 @@ impl Server {
     /// leave the network and stop as Stop Service stops them.  What they keep is in the
     /// prefix already.
     pub fn shut_down(&self) {
+        self.end_parc_mirror();
         for b in self.file_backups() {
             self.stop_file_backup(&b.target.volume);
         }

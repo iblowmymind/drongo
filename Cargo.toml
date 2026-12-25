@@ -43,6 +43,7 @@ libloading = "0.8"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8"
 signal-hook = { version = "0.4", default-features = false }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 getrandom = { version = "0.3", features = ["wasm_js"] }

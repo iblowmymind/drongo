@@ -80,6 +80,7 @@ pub mod net;
 pub mod prefix;
 pub mod pcfa;
 pub mod print;
+pub mod parc;
 mod pup_telnet;
 pub mod server;
 pub mod services;

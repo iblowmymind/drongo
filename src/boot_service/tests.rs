@@ -64,3 +64,15 @@ fn any_text_as_a_profile_is_read_without_panicking() {
     }
     assert_eq!(parse_profile("Key: DLion Boot 7777777777777777777 X").0.len(), 0);
 }
+
+/// Rule: what a preset needs of the PARC archive can be mirrored as it is.
+#[test]
+fn the_parc_archive_paths_of_every_preset_are_ones_the_mirror_takes() {
+    for p in presets::all() {
+        let paths = p.parc_paths();
+        assert_eq!(paths.is_empty(), p.files.iter().all(|f| f.file.starts_with('<')), "{}", p.id);
+        assert!(paths.is_empty() || crate::parc::Wanted::parse(&paths.join(", ")).is_ok(), "{paths:?}");
+    }
+    let alto = presets::find("1100-alto").unwrap().parc_paths();
+    assert!(alto.contains(&"[_CD8_]<alto>EXECUTIVE.RUN".to_string()), "what NewOs.boot fetches");
+}

@@ -124,15 +124,17 @@ For the network Installers (InstallerNSDove, Duke, DLion, TriDLion):
 
 ### Files from the Xerox PARC archive
 
-`scripts/parc-mirror.py` (Python 3.9 or later) fetches files of the Computer History Museum's [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/) as File Service backup archives.
+In the Drongo Manager, File Service → Backup & Restore → Mirror from PARC Archive… downloads files of the Computer History Museum's [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/) and restores them. Its paths are separated by commas:
 
-```
-python3 scripts/parc-mirror.py -o archives cyan/cedar6.1    # a file drawer
-python3 scripts/parc-mirror.py -o archives cyan             # a volume
-python3 scripts/parc-mirror.py -o archives --everything     # all 18 volumes
-```
+| Path | Files |
+|---|---|
+| `*` | Everything (203,394 files, 4.7 GB) |
+| `[IO]` | A volume |
+| `[IO]<Murray>` | A file drawer, or a folder, with everything in it |
+| `[IO]<Murray>DMT.boot` | A file |
+| `[Cyan]<Cedar6.1>Top>*.germ` | The files of a folder whose names match |
 
-Restore an archive on the Drongo Manager's Backup page, or with Restore File System. Everything is 203,394 files, 4.7 GB before compression.
+They go to the volume chosen in To volume, or without one to the volumes of the same names.
 
 ## Supported services
 

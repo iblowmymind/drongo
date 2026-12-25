@@ -248,19 +248,29 @@ impl Server {
     /// from backups, newest first, in the background; Err says why not.
     pub fn start_file_restore(&self, volume: &str, places: Vec<Place>, from: String, container: &str, existing: Existing) -> Result<(), String> {
         let held = self.hold_volume(Target::volume(volume), Kind::Restore)?;
-        self.file_backups.lock().restored = None;
+        self.set_last_restore(None);
         let container = container.to_string();
         std::thread::spawn(move || {
-            let s = held.server.clone();
-            let volume = &held.run.target.volume;
-            let mut restore = Restore::new(&s.fs, volume, &container, existing);
-            let r = places.iter().try_for_each(|p| restore.from(p, &held.run.progress, &mut |_| Verdict::Restore).map(drop));
-            let files = restore.files;
-            let problem = r.err().map(|e| e.to_string());
-            s.restored(volume, &from, files, problem.as_deref());
-            s.file_backups.lock().restored = Some(Restored { volume: volume.clone(), from, finished: now_unix(), files, problem });
+            let r = held.server.restore_held(&held, &places, &from, &container, existing);
+            held.server.set_last_restore(Some(r));
         });
         Ok(())
+    }
+
+    /// Restore onto a volume that is held, and log how it went.
+    pub(super) fn restore_held(&self, held: &Held, places: &[Place], from: &str, container: &str, existing: Existing) -> Restored {
+        let volume = &held.run.target.volume;
+        let mut restore = Restore::new(&self.fs, volume, container, existing);
+        let r = places.iter().try_for_each(|p| restore.from(p, &held.run.progress, &mut |_| Verdict::Restore).map(drop));
+        let files = restore.files;
+        let problem = r.err().map(|e| e.to_string());
+        self.restored(volume, from, files, problem.as_deref());
+        Restored { volume: volume.clone(), from: from.into(), finished: now_unix(), files, problem }
+    }
+
+    /// Note how a restore went; none as one begins.
+    pub(super) fn set_last_restore(&self, r: Option<Restored>) {
+        self.file_backups.lock().restored = r;
     }
 
     /// Note a restore in the log, and serve drawers it brought back.

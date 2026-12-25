@@ -7,10 +7,10 @@
 //! Service recorded as its creator, if it did.  Files can be stored (as the next
 //! version, `name!n`) and deleted.
 //!
-//! No file in a folder changes how the rest of it is read.  A download of
-//! the PARC archive (`scripts/parc-mirror.py`) records its files' facts in
-//! `MANIFEST.tsv` and `dircase.tsv`; the Manager applies them when the files
-//! are imported, and here they are files like any other.
+//! No file in a folder changes how the rest of it is read.  A folder
+//! copied from the PARC archive may tell its files' facts in `MANIFEST.tsv`
+//! and `dircase.tsv`; the Manager applies them when the files are imported,
+//! and here they are files like any other.
 
 use crate::xns::filing::hold::hold;
 use crate::xns::filing::tree::{change_sidecar, split_version, SIDECAR};

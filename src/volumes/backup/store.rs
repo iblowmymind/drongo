@@ -26,7 +26,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 pub const MANIFEST: &str = "Backup.json";
 const INDEX: &str = "Files.txt";
 /// The folder of a rigid disk increment its files are in.
-const DATA: &str = "Data";
+pub const DATA: &str = "Data";
 /// The most bytes of a manifest or an attributes file read.
 const MAX_SMALL: u64 = 16 << 20;
 /// The most bytes of an index read.

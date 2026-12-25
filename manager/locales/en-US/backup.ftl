@@ -69,6 +69,20 @@ backup-restore-ended = { $count ->
    *[other] Ended after { $count } files: { $why }
 }
 
+## Mirroring from the PARC archive
+
+backup-mirror-button = Mirror from PARC Archive…
+backup-mirror-title = Mirror from PARC Archive
+backup-mirror-row-paths = Paths
+backup-mirror-example = [IO]<Murray>, [Cyan]<Cedar6.1>Top>*.germ
+backup-mirror-start = Mirror
+backup-mirror-started = Started mirroring from the PARC archive
+backup-mirror-finding = Looking up the paths…
+# $done and $all are sizes, as 1.5 MB.
+backup-mirror-downloaded = { $done } of { $all }
+backup-mirror-running = Downloading from the PARC archive
+backup-mirror-stopped = Cancelled the mirror from the PARC archive
+
 ## Schedules
 
 backup-schedules = Schedules
