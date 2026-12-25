@@ -41,6 +41,8 @@ The `services110-*` ledgers hold what Services 11.0's own disks have and 11.2 la
 The two disk diagnostics ledgers are the Rigid Disk Diagnostics 8.0 and 7.0, stand-alone programs for the 8000's own
 disks. They are compared with Dunnock's 8010 instead: `match` there means that its disk controller, drives or floppy
 drive behave as the function expects.
+The two boot loader ledgers are Pilot's germs of the 8000, for its own disks and network, and the few functions that
+the germs without a network or with the Trident controller have otherwise.
 
 SDS 12's administration program `fsadmin5` is stripped. `tools/fsadmin5-sds12.names` gives its procedures' names,
 found by order, instructions, calls and texts from SDS 12's p10.v5 and SDS 14's fsadm5; a few helpers without a
@@ -60,7 +62,7 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**19586 of 19586 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 18958 are glue and 2576 out of scope.**
+**19602 of 19602 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 19213 are glue and 2576 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -91,9 +93,11 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 436 | 53 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 0 | 0 | 44 | 53 | 77 | 53 | 87 |
 | [services11-time](services11-time.tsv) | 61 | 0 | 0 | 3 | 2 | 41 | 15 | 0 |
+| [services110-boot-loader](services110-boot-loader.tsv) | 132 | 0 | 0 | 8 | 0 | 0 | 124 | 0 |
 | [services110-clearinghouse-and-mail](services110-clearinghouse-and-mail.tsv) | 1130 | 0 | 0 | 367 | 67 | 318 | 378 | 0 |
 | [services110-communication](services110-communication.tsv) | 88 | 0 | 0 | 6 | 1 | 14 | 67 | 0 |
 | [services110-disk-diagnostics](services110-disk-diagnostics.tsv) | 1381 | 0 | 0 | 101 | 0 | 0 | 1097 | 183 |
+| [services110-earlier-boot-loader](services110-earlier-boot-loader.tsv) | 139 | 0 | 0 | 8 | 0 | 0 | 131 | 0 |
 | [services110-earlier-disk-diagnostics](services110-earlier-disk-diagnostics.tsv) | 1521 | 0 | 0 | 101 | 0 | 0 | 1241 | 179 |
 | [services110-esr](services110-esr.tsv) | 12 | 0 | 0 | 6 | 1 | 3 | 2 | 0 |
 | [services110-file-service](services110-file-service.tsv) | 1065 | 0 | 0 | 198 | 35 | 74 | 297 | 461 |
@@ -114,4 +118,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 41120 | 0 | 0 | 11719 | 1100 | 6767 | 18958 | 2576 |
+| Total | 41391 | 0 | 0 | 11735 | 1100 | 6767 | 19213 | 2576 |

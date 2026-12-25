@@ -1,0 +1,133 @@
+# function	copies	status	note
+ProcessorHeadDLion.3	NetworkGerm	glue	A processor or device head; but for addresses the same as ProcessorHeadDLion.13 of Services 11.2
+ProcessorHeadDLion.5	NetworkGerm	glue	The trap procedures of the start and the processor number taken from its block; the table of traps is the loader's own
+ProcessorHeadDLion.6	NetworkGerm	glue	A processor or device head; but for addresses the same as ProcessorHeadDLion.6 of Services 11.2
+ProcessorHeadDLion.7	NetworkGerm	glue	A processor or device head; but for addresses the same as ProcessorHeadDLion.7 of Services 11.2
+SA4000HeadDLion.1	NetworkGerm	glue	A processor or device head; the same instructions as M0220.1 of RigidDiskDiagnostics
+SA4000HeadDLion.2	NetworkGerm	glue	Writes the controller's control register to wake its microcode
+SA4000HeadDLion.3	NetworkGerm	glue	Finds the kind of drive by its status bits: 28 sectors on 202 cylinders, or 16 with 256, 512 or 1172; the shapes that Dunnock's 8010 has
+SA4000HeadDLion.4	NetworkGerm	glue	A processor or device head; the same instructions as TridentHeadDLion.10 of 11.2
+SA4000HeadDLion.5	NetworkGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.8 of BasicHeadsDLion
+SA4000HeadDLion.6	NetworkGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.11 of BasicHeadsDLion
+SA4000HeadDLion.7	NetworkGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.13 of BasicHeadsDLion
+SA4000HeadDLion.8	NetworkGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.9 of Services 11.0
+SA4000HeadDLion.9	NetworkGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.2 of BasicHeadsDLion
+SA4000HeadDLion.10	NetworkGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.15 of Services 11.0
+SA4000HeadDLion.11	NetworkGerm	glue	Runs a disk command to its next step after each wait, as the later heads do
+SA4000HeadDLion.12	NetworkGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.12 of Services 11.0
+SA4000HeadDLion.13	NetworkGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.17 of Services 11.0
+SA4000HeadDLion.0	NetworkGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.0 of EarlierDiskDiagnostics
+SA4000HeadDLion.14	NetworkGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.16 of Services 11.0
+EthernetHeadDLion.0	NetworkGerm	glue	A processor or device head; the same instructions as EthernetHeadDLion.0 of EarlierDiskDiagnostics
+EthernetHeadDLion.8	NetworkGerm	glue	A processor or device head; but for addresses the same as EthernetHeadDLion.12 of Services 11.2
+EthernetHeadDLion.9	NetworkGerm	glue	A processor or device head; the same instructions as EthernetHeadDLion.1 of RigidDiskDiagnostics
+M0018.1	NetworkGerm	glue	The boot loader's main loop: takes the request at its place in memory (3456B) and does what it asks: load a boot file, write an outload, read one in or answer the teledebugger; codes 905, 906, 910, 911, 919 and 935 on the panel, which the 8010 shows
+M0018.2	NetworkGerm	glue	Stops on a code, with the frames of its callers in groups of three digits when asked to
+M0018.3	NetworkGerm	glue	Page number to an address in the loader's own 64K
+M0018.4	NetworkGerm	glue	Reads or writes pages through the chosen device, with 920 on the panel meanwhile
+M0018.5	NetworkGerm	glue	Reads a boot file in: its version (103), then the table of pages, and puts each run of pages at its place; 912 wrong version, 914 and 916 pages that don't fit. Seen: every boot file that Dunnock's 8010 starts comes in this way
+M0018.6	NetworkGerm	glue	Reads the run of pages gathered so far
+M0018.7	NetworkGerm	glue	Gives a range of the loader's pages back to the free list
+M0018.8	NetworkGerm	glue	Writes memory as an outload file, a table of pages every 45 or 51 pages
+M0018.9	NetworkGerm	glue	Whether a link was bound
+M0018.10	NetworkGerm	glue	Stops with 909
+M0018.11	NetworkGerm	glue	Gathers all real memory in one run, with or without the display's
+M0018.12	NetworkGerm	glue	The next run of virtual memory with something in it
+M0018.13	NetworkGerm	glue	A piece of it for the function above
+M0018.14	NetworkGerm	glue	Moves the loader's own pages to the free list's end
+M0018.15	NetworkGerm	glue	An empty trap procedure
+M0018.16	NetworkGerm	glue	An empty trap procedure
+M0018.17	NetworkGerm	glue	A trap: stops with 909
+M0018.18	NetworkGerm	glue	Shows a code and waits
+M0018.19	NetworkGerm	glue	Shows a number in two groups of three digits
+M0018.20	NetworkGerm	glue	Takes pages from the free list for a device's buffers
+M0018.21	NetworkGerm	glue	The same, as an address
+M0018.22	NetworkGerm	glue	Gives a buffer back: nothing to do
+M0018.0	NetworkGerm	glue	Start: 900 on the panel, the trap procedures, memory, the display's page table, the heads, and then the main loop
+M0018.23	NetworkGerm	glue	A trap of the start: does nothing
+M001C.1	NetworkGerm	glue	Hands over to the program just read: copies the trap table and jumps through the frame at 876
+M001C.2	NetworkGerm	glue	Marks the frame that goes
+M001C.0	NetworkGerm	glue	Start: where the transfer vector is
+M0024.1	NetworkGerm	glue	Whether the device is a floppy (17, or 50 to 63), else the next kind
+M0024.2	NetworkGerm	glue	Opens the floppy: two operations with buffers, the drive's shape; 921 when it can't. The 8010's floppy boot goes through it
+M0024.3	NetworkGerm	glue	Reads pages, waits for all, or closes
+M0024.4	NetworkGerm	glue	Waits for the oldest operation; 921, or 926 with another floppy wanted
+M0024.5	NetworkGerm	glue	Asks the drive until an operation is done
+M0024.6	NetworkGerm	glue	The next of the two operations
+M0024.7	NetworkGerm	glue	Starts a transfer of some sectors
+M0024.8	NetworkGerm	glue	Moves sector, side and track on
+M0024.0	NetworkGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+M0028.1	NetworkGerm	glue	Whether the device is a rigid disk (64 to 1023); finds the drive, its shape and the file's first page
+M0028.2	NetworkGerm	glue	Starts a read or write of some pages with label check
+M0028.3	NetworkGerm	glue	Waits for the oldest operation: a label that differs starts the search along the file's links, 921 and 923 for other errors, two tries
+M0028.4	NetworkGerm	glue	Asks the drive until one operation is done
+M0028.5	NetworkGerm	glue	Goes on at the page that the last label names and starts the waiting operations again
+M0028.6	NetworkGerm	glue	Reads or writes pages, waits for all, or closes
+M0028.7	NetworkGerm	glue	The next of the two operations
+M0028.8	NetworkGerm	glue	Page number to cylinder, head and sector
+M0028.9	NetworkGerm	glue	Multiplies two long numbers
+M0028.0	NetworkGerm	glue	Start: the labels and the first drive
+M002C.1	NetworkGerm	match	Whether the device is an Ethernet (5 to 15); buffers, then the boot request; without an answer the next kind of device
+M002C.2	NetworkGerm	match	Asks for a boot file: type 9 to socket 10 with 3, the file's number and a connection number, broadcast unless a host was given, nine times ten seconds; then a sequenced packet connection on which only system packets, whole pages of 512 bytes and 254/255 count, in order, and every one is acknowledged. src/boot.rs spp_request and spp_packet send just this; tests xns_boot_over_spp, an_spp_boot_whose_last_page_is_lost_sends_it_again
+M002C.3	NetworkGerm	match	An acknowledgement: both connection numbers and the next packet wanted; src/boot.rs takes it as the request for that page
+M002C.4	NetworkGerm	glue	Takes the pages from the running process one by one; 927 when the file is over too soon
+M002C.5	NetworkGerm	glue	Closes the driver
+M002C.0	NetworkGerm	glue	Start: no buffer yet
+M0030.1	NetworkGerm	glue	Words that a packet buffer needs
+M0030.2	NetworkGerm	glue	Opens the nth Ethernet and hangs up a receive buffer
+M0030.3	NetworkGerm	glue	Stops with 909
+M0030.4	NetworkGerm	glue	Turns the receiver on
+M0030.5	NetworkGerm	glue	Turns it off and gives the buffers back
+M0030.6	NetworkGerm	match	Waits for a packet for its own host and socket with a right checksum, from the station asked for or any; Drongo's answers go to the asker's host with the asker's socket and a checksum, src/xns/idp.rs
+M0030.7	NetworkGerm	glue	Whether a time is over
+M0030.8	NetworkGerm	match	The IDP checksum over the packet's length, or 177777B for none; idp.rs computes the same
+M0030.9	NetworkGerm	glue	At least 30 words go out
+M0030.10	NetworkGerm	match	Answers the last packet: its source becomes the destination; Drongo keeps the connection by station and connection number
+M0030.11	NetworkGerm	match	Length plus 30, no hops, its own host, type 3000B; 45 seconds to get out. A pause of a thousand turns on the machines whose version is 8, 9 or 13
+M0030.12	NetworkGerm	match	A first packet to a host and socket from its own socket; Drongo answers to that
+M0030.13	NetworkGerm	glue	Puts the checksum in
+M0030.0	NetworkGerm	glue	Start: closed
+M0034.1	NetworkGerm	glue	The teledebugger's nub on socket 48: reads and writes memory pages and disk pages, looks at a page's flags, goes on or boots, for a debugger on another machine; 915, 917 and 925 on the panel. No service of Services answers or asks it
+M0034.2	NetworkGerm	glue	Waits for a debugger's packet on that socket, of type 4, and passes over old ones
+M0034.3	NetworkGerm	glue	Whether a page of memory is there
+M0034.4	NetworkGerm	glue	A page's flags as a number for the debugger
+M0034.5	NetworkGerm	glue	Makes a page writable
+M0034.6	NetworkGerm	glue	Reads or writes a disk page for the debugger, only of the run of pages it was told, and checks the sum of its address
+M0034.7	NetworkGerm	glue	Finds the disk for it
+M0034.8	NetworkGerm	glue	Page number to cylinder, head and sector
+M0034.9	NetworkGerm	glue	Runs one disk command to its end
+M0034.10	NetworkGerm	glue	Stops with the code of a driver's error
+M0034.11	NetworkGerm	glue	Whether a packet is older than the last
+M0034.0	NetworkGerm	glue	Start: the first drive and the end of memory
+M0038.0	NetworkGerm	glue	Start: starts the eight modules in turn, then the main loop
+M0038.1	NetworkGerm	glue	No code
+M003C.1	NetworkGerm	glue	Which real pages the display's memory takes
+M003C.2	NetworkGerm	glue	How much of the display's memory a program with its flags may have: from page 48, 64 or 128, by boot switches
+M003C.3	NetworkGerm	glue	Gives the free pages of it
+M003C.4	NetworkGerm	glue	Whether a page is free
+M003C.0	NetworkGerm	glue	Start: the end of virtual memory by the processor's block
+FloppyHeadDLion.1	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.16 of Services 11.2
+FloppyHeadDLion.2	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.2 of Services 11.2
+FloppyHeadDLion.3	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.17 of Services 11.2
+FloppyHeadDLion.4	NetworkGerm	glue	Sector lengths of 128, 256, 512 and 1024 bytes and how many fit on a track, for each density
+FloppyHeadDLion.6	NetworkGerm	glue	Sets the head up with its block and resets the drive
+FloppyHeadDLion.7	NetworkGerm	glue	Puts an operation in the queue
+FloppyHeadDLion.9	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.4 of Services 11.2
+FloppyHeadDLion.10	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.3 of Services 11.2
+FloppyHeadDLion.12	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.9 of Services 11.2
+FloppyHeadDLion.13	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.11 of Services 11.2
+FloppyHeadDLion.14	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.15 of Services 11.2
+FloppyHeadDLion.15	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.25 of Services 11.2
+FloppyHeadDLion.16	NetworkGerm	glue	Fills the I/O processor's block for one track's piece of an operation
+FloppyHeadDLion.18	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.7 of Services 11.2
+FloppyHeadDLion.19	NetworkGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.8 of Services 11.2
+FloppyHeadDLion.20	NetworkGerm	glue	Starts a transfer and tells the I/O processor which block
+FloppyHeadDLion.0	NetworkGerm	glue	Start of the floppy head
+FloppyHeadDLion.21	NetworkGerm	glue	A processor or device head; but for addresses the same as EthernetOneHeadDLion.5 of Services 11.2
+TriDLion/TridentHeadDLion.8	OtherGerms	glue	Clears the controller's block and starts it
+TriDLion/TridentHeadDLion.12	OtherGerms	glue	Fills the big controller's command block: header, label and data each read, checked or written; the 8010's trident.rs runs such blocks
+TriDLion/M0018.0	OtherGerms	glue	Start: as in the 10, 29 and 42 MB loader, with the Trident head in its place
+DiskDLion/SA4000HeadDLion.2	OtherGerms	glue	Writes the controller's control register to wake its microcode
+DiskDLion/M0014.0	OtherGerms	glue	Start: as with the network, without the Ethernet's head
+DiskDLion/M0028.0	OtherGerms	glue	Start: starts the modules in turn, without the Ethernet and the debugger
+DiskTriDLion/M0014.0	OtherGerms	glue	Start: as with the network, without the Ethernet's head and with the Trident's

@@ -225,6 +225,9 @@ SERVICES110 = {
     # Not Services but the 8010's own tests, on floppies beside them: compared with Dunnock's 8010.
     'Disk Diagnostics': ['RigidDiskDiagnostics'],
     'Earlier Disk Diagnostics': ['EarlierDiskDiagnostics'],
+    # The germs: Pilot's boot loader for the 8010, with and without the network, and an earlier one.
+    'Boot Loader': ['NetworkGerm', 'OtherGerms'],
+    'Earlier Boot Loader': ['EarlierGerm'],
 }
 
 

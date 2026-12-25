@@ -1,0 +1,140 @@
+# function	copies	status	note
+M0AC4.0	EarlierGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+M0AC4.1	EarlierGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+M0AC4.2	EarlierGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+M0AC4.3	EarlierGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+M0AC4.4	EarlierGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+ProcessorHeadDLion.3	EarlierGerm	glue	ProcessorHeadDLion.3 of the later loader does the same: A processor or device head; but for addresses the same as ProcessorHeadDLion.13 of Services 11.2
+ProcessorHeadDLion.4	EarlierGerm	glue	A processor or device head; the same instructions as ProcessorHeadDLion.15 of EarlierDiskDiagnostics
+ProcessorHeadDLion.5	EarlierGerm	glue	ProcessorHeadDLion.5 of the later loader does the same: The trap procedures of the start and the processor number taken from its block; the table of traps is the loader's own
+ProcessorHeadDLion.6	EarlierGerm	glue	A processor or device head; but for addresses the same as ProcessorHeadDLion.6 of Services 11.2
+ProcessorHeadDLion.7	EarlierGerm	glue	A processor or device head; but for addresses the same as ProcessorHeadDLion.7 of Services 11.2
+SA4000HeadDLion.1	EarlierGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.5 of BasicHeadsDLion
+SA4000HeadDLion.2	EarlierGerm	glue	A processor or device head; the same instructions as TridentHeadDLion.10 of 11.2
+SA4000HeadDLion.3	EarlierGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.8 of BasicHeadsDLion
+SA4000HeadDLion.4	EarlierGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.11 of BasicHeadsDLion
+SA4000HeadDLion.5	EarlierGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.13 of BasicHeadsDLion
+SA4000HeadDLion.6	EarlierGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.9 of Services 11.0
+SA4000HeadDLion.7	EarlierGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.2 of BasicHeadsDLion
+SA4000HeadDLion.8	EarlierGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.15 of Services 11.0
+SA4000HeadDLion.9	EarlierGerm	glue	SA4000HeadDLion.11 of the later loader does the same: Runs a disk command to its next step after each wait, as the later heads do
+SA4000HeadDLion.10	EarlierGerm	glue	SA4000HeadDLion.12 of the later loader does the same: A processor or device head; but for addresses the same as SA4000HeadDLion.12 of Services 11.0
+SA4000HeadDLion.11	EarlierGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.17 of Services 11.0
+SA4000HeadDLion.0	EarlierGerm	glue	A processor or device head; the same instructions as SA4000HeadDLion.0 of EarlierDiskDiagnostics
+SA4000HeadDLion.12	EarlierGerm	glue	A processor or device head; but for addresses the same as SA4000HeadDLion.16 of Services 11.0
+EthernetHeadDLion.0	EarlierGerm	glue	A processor or device head; the same instructions as EthernetHeadDLion.0 of EarlierDiskDiagnostics
+EthernetHeadDLion.8	EarlierGerm	glue	A processor or device head; but for addresses the same as EthernetHeadDLion.12 of Services 11.2
+EthernetHeadDLion.9	EarlierGerm	glue	A processor or device head; the same instructions as EthernetHeadDLion.1 of EarlierDiskDiagnostics
+M0A9C.1	EarlierGerm	glue	The answer when no device fits, 921
+M0A9C.2	EarlierGerm	glue	M0018.1 of the later loader does the same: The boot loader's main loop: takes the request at its place in memory (3456B) and does what it asks: load a boot file, write an outload, read one in or answer the teledebugger; codes 905, 906, 910, 911, 919 and 935 on the panel, which the 8010 shows
+M0A9C.3	EarlierGerm	glue	Stops on a code, with the frames of its callers in groups of three digits when asked to
+M0A9C.4	EarlierGerm	glue	Gives a range of the loader's pages back to the free list
+M0A9C.5	EarlierGerm	glue	M0018.3 of the later loader does the same: Page number to an address in the loader's own 64K
+M0A9C.6	EarlierGerm	glue	M0018.4 of the later loader does the same: Reads or writes pages through the chosen device, with 920 on the panel meanwhile
+M0A9C.7	EarlierGerm	glue	M0018.5 of the later loader does the same: Reads a boot file in: its version (103), then the table of pages, and puts each run of pages at its place; 912 wrong version, 914 and 916 pages that don't fit. Seen: every boot file that Dunnock's 8010 starts comes in this way
+M0A9C.8	EarlierGerm	glue	M0018.6 of the later loader does the same: Reads the run of pages gathered so far
+M0A9C.9	EarlierGerm	glue	M0018.8 of the later loader does the same: Writes memory as an outload file, a table of pages every 45 or 51 pages
+M0A9C.10	EarlierGerm	glue	M0018.9 of the later loader does the same: Whether a link was bound
+M0A9C.11	EarlierGerm	glue	M0018.10 of the later loader does the same: Stops with 909
+M0A9C.12	EarlierGerm	glue	M0018.11 of the later loader does the same: Gathers all real memory in one run, with or without the display's
+M0A9C.13	EarlierGerm	glue	M0018.12 of the later loader does the same: The next run of virtual memory with something in it
+M0A9C.14	EarlierGerm	glue	M0018.13 of the later loader does the same: A piece of it for the function above
+M0A9C.15	EarlierGerm	glue	M0018.14 of the later loader does the same: Moves the loader's own pages to the free list's end
+M0A9C.16	EarlierGerm	glue	M0018.15 of the later loader does the same: An empty trap procedure
+M0A9C.17	EarlierGerm	glue	M0018.16 of the later loader does the same: An empty trap procedure
+M0A9C.18	EarlierGerm	glue	M0018.17 of the later loader does the same: A trap: stops with 909
+M0A9C.19	EarlierGerm	glue	M0018.18 of the later loader does the same: Shows a code and waits
+M0A9C.20	EarlierGerm	glue	M0018.19 of the later loader does the same: Shows a number in two groups of three digits
+M0A9C.21	EarlierGerm	glue	Takes memory for a device's buffers from the loader's small heap, within one page where it can
+M0A9C.22	EarlierGerm	glue	A processor or device head; the same instructions as MultiRS232CHeadDLion.16 of 11.2
+M0A9C.23	EarlierGerm	glue	Takes pages from the free list; the loader has 64 pages of its own here, 96 later
+M0A9C.24	EarlierGerm	glue	M0018.21 of the later loader does the same: The same, as an address
+M0A9C.25	EarlierGerm	glue	M0018.22 of the later loader does the same: Gives a buffer back: nothing to do
+M0A9C.26	EarlierGerm	glue	Microseconds to the clock's ticks
+M0A9C.27	EarlierGerm	glue	Ten times a number
+M0A9C.28	EarlierGerm	glue	Divides a long number, rounding up
+M0A9C.0	EarlierGerm	glue	Start: 900 on the panel, the trap procedures, memory, the display's page table, the heads, and then the main loop
+M0A9C.29	EarlierGerm	glue	A trap of the start: does nothing
+M0A9C.30	EarlierGerm	glue	A trap of the start: does nothing
+M0ABC.1	EarlierGerm	glue	Hands over to the program just read: copies the trap table and jumps through the frame at 876; the trap table lies in the loader's own page here
+M0ABC.2	EarlierGerm	glue	Marks the frame that goes
+M0ABC.0	EarlierGerm	glue	M001C.0 of the later loader does the same: Start: where the transfer vector is
+M0AE8.1	EarlierGerm	glue	M0024.1 of the later loader does the same: Whether the device is a floppy (17, or 50 to 63), else the next kind
+M0AE8.2	EarlierGerm	glue	M0024.2 of the later loader does the same: Opens the floppy: two operations with buffers, the drive's shape; 921 when it can't. The 8010's floppy boot goes through it
+M0AE8.3	EarlierGerm	glue	M0024.3 of the later loader does the same: Reads pages, waits for all, or closes
+M0AE8.4	EarlierGerm	glue	Waits for the oldest operation and passes its error on; there is no asking for another floppy here
+M0AE8.5	EarlierGerm	glue	M0024.5 of the later loader does the same: Asks the drive until an operation is done
+M0AE8.6	EarlierGerm	glue	M0024.6 of the later loader does the same: The next of the two operations
+M0AE8.7	EarlierGerm	glue	M0024.7 of the later loader does the same: Starts a transfer of some sectors
+M0AE8.8	EarlierGerm	glue	Moves the place on the floppy on by some sectors
+M0AE8.9	EarlierGerm	glue	Sector, side and track to a running number
+M0AE8.10	EarlierGerm	glue	A running number to sector, side and track
+M0AE8.0	EarlierGerm	glue	A processor or device head; the same instructions as RealMemoryImplDLion.7 of 11.2
+M0B18.1	EarlierGerm	glue	M0028.1 of the later loader does the same: Whether the device is a rigid disk (64 to 1023); finds the drive, its shape and the file's first page
+M0B18.2	EarlierGerm	glue	M0028.2 of the later loader does the same: Starts a read or write of some pages with label check
+M0B18.3	EarlierGerm	glue	M0028.3 of the later loader does the same: Waits for the oldest operation: a label that differs starts the search along the file's links, 921 and 923 for other errors, two tries
+M0B18.4	EarlierGerm	glue	M0028.4 of the later loader does the same: Asks the drive until one operation is done
+M0B18.5	EarlierGerm	glue	M0028.5 of the later loader does the same: Goes on at the page that the last label names and starts the waiting operations again
+M0B18.6	EarlierGerm	glue	M0028.6 of the later loader does the same: Reads or writes pages, waits for all, or closes
+M0B18.7	EarlierGerm	glue	M0028.7 of the later loader does the same: The next of the two operations
+M0B18.8	EarlierGerm	glue	M0028.8 of the later loader does the same: Page number to cylinder, head and sector
+M0B18.9	EarlierGerm	glue	M0028.9 of the later loader does the same: Multiplies two long numbers
+M0B18.0	EarlierGerm	glue	Start: the labels and the first drive
+M0B5C.1	EarlierGerm	match	M002C.1 of the later loader does the same: Whether the device is an Ethernet (5 to 15); buffers, then the boot request; without an answer the next kind of device
+M0B5C.2	EarlierGerm	match	M002C.2 of the later loader does the same: Asks for a boot file: type 9 to socket 10 with 3, the file's number and a connection number, broadcast unless a host was given, nine times ten seconds; then a sequenced packet connection on which only system packets, whole pages of 512 bytes and 254/255 count, in order, and every one is acknowledged. src/boot.rs spp_request and spp_packet send just this; tests xns_boot_over_spp, an_spp_boot_whose_last_page_is_lost_sends_it_again
+M0B5C.3	EarlierGerm	match	M002C.3 of the later loader does the same: An acknowledgement: both connection numbers and the next packet wanted; src/boot.rs takes it as the request for that page
+M0B5C.4	EarlierGerm	glue	M002C.4 of the later loader does the same: Takes the pages from the running process one by one; 927 when the file is over too soon
+M0B5C.5	EarlierGerm	glue	M002C.5 of the later loader does the same: Closes the driver
+M0B5C.0	EarlierGerm	glue	Start: no buffer yet
+M0B90.1	EarlierGerm	glue	M0030.1 of the later loader does the same: Words that a packet buffer needs
+M0B90.2	EarlierGerm	glue	M0030.2 of the later loader does the same: Opens the nth Ethernet and hangs up a receive buffer
+M0B90.3	EarlierGerm	glue	M0030.3 of the later loader does the same: Stops with 909
+M0B90.4	EarlierGerm	glue	M0030.4 of the later loader does the same: Turns the receiver on
+M0B90.5	EarlierGerm	glue	M0030.5 of the later loader does the same: Turns it off and gives the buffers back
+M0B90.6	EarlierGerm	match	M0030.6 of the later loader does the same: Waits for a packet for its own host and socket with a right checksum, from the station asked for or any; Drongo's answers go to the asker's host with the asker's socket and a checksum, src/xns/idp.rs
+M0B90.7	EarlierGerm	glue	M0030.7 of the later loader does the same: Whether a time is over
+M0B90.8	EarlierGerm	match	M0030.8 of the later loader does the same: The IDP checksum over the packet's length, or 177777B for none; idp.rs computes the same
+M0B90.9	EarlierGerm	glue	M0030.9 of the later loader does the same: At least 30 words go out
+M0B90.10	EarlierGerm	match	M0030.10 of the later loader does the same: Answers the last packet: its source becomes the destination; Drongo keeps the connection by station and connection number
+M0B90.11	EarlierGerm	match	M0030.11 of the later loader does the same: Length plus 30, no hops, its own host, type 3000B; 45 seconds to get out. A pause of a thousand turns on the machines whose version is 8, 9 or 13
+M0B90.12	EarlierGerm	match	M0030.12 of the later loader does the same: A first packet to a host and socket from its own socket; Drongo answers to that
+M0B90.13	EarlierGerm	glue	M0030.13 of the later loader does the same: Puts the checksum in
+M0B90.0	EarlierGerm	glue	M0030.0 of the later loader does the same: Start: closed
+M0BDC.1	EarlierGerm	glue	M0034.1 of the later loader does the same: The teledebugger's nub on socket 48: reads and writes memory pages and disk pages, looks at a page's flags, goes on or boots, for a debugger on another machine; 915, 917 and 925 on the panel. No service of Services answers or asks it
+M0BDC.2	EarlierGerm	glue	M0034.2 of the later loader does the same: Waits for a debugger's packet on that socket, of type 4, and passes over old ones
+M0BDC.3	EarlierGerm	glue	M0034.3 of the later loader does the same: Whether a page of memory is there
+M0BDC.4	EarlierGerm	glue	M0034.4 of the later loader does the same: A page's flags as a number for the debugger
+M0BDC.5	EarlierGerm	glue	M0034.5 of the later loader does the same: Makes a page writable
+M0BDC.6	EarlierGerm	glue	M0034.6 of the later loader does the same: Reads or writes a disk page for the debugger, only of the run of pages it was told, and checks the sum of its address
+M0BDC.7	EarlierGerm	glue	Finds the disk for the debugger's commands
+M0BDC.8	EarlierGerm	glue	Page number to cylinder, head and sector, and the drive for it
+M0BDC.9	EarlierGerm	glue	M0034.9 of the later loader does the same: Runs one disk command to its end
+M0BDC.10	EarlierGerm	glue	M0034.10 of the later loader does the same: Stops with the code of a driver's error
+M0BDC.11	EarlierGerm	glue	M0034.11 of the later loader does the same: Whether a packet is older than the last
+M0BDC.0	EarlierGerm	glue	Start: the first drive and the end of memory
+M0D38.0	EarlierGerm	glue	Start: starts the eight modules in turn, then the main loop
+M0D38.1	EarlierGerm	glue	M0038.1 of the later loader does the same: No code
+M0D44.1	EarlierGerm	glue	The lowest and highest real page of all memory
+M0D44.2	EarlierGerm	glue	M003C.2 of the later loader does the same: How much of the display's memory a program with its flags may have: from page 48, 64 or 128, by boot switches
+M0D44.3	EarlierGerm	glue	M003C.3 of the later loader does the same: Gives the free pages of it
+M0D44.4	EarlierGerm	glue	M003C.4 of the later loader does the same: Whether a page is free
+M0D44.0	EarlierGerm	glue	M003C.0 of the later loader does the same: Start: the end of virtual memory by the processor's block
+FloppyHeadDLion.1	EarlierGerm	glue	FloppyHeadDLion.1 of the later loader does the same: A processor or device head; but for addresses the same as FloppyHeadDLion.16 of Services 11.2
+FloppyHeadDLion.2	EarlierGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.2 of Services 11.2
+FloppyHeadDLion.3	EarlierGerm	glue	FloppyHeadDLion.3 of the later loader does the same: A processor or device head; but for addresses the same as FloppyHeadDLion.17 of Services 11.2
+FloppyHeadDLion.4	EarlierGerm	glue	FloppyHeadDLion.4 of the later loader does the same: Sector lengths of 128, 256, 512 and 1024 bytes and how many fit on a track, for each density
+FloppyHeadDLion.6	EarlierGerm	glue	FloppyHeadDLion.6 of the later loader does the same: Sets the head up with its block and resets the drive
+FloppyHeadDLion.7	EarlierGerm	glue	FloppyHeadDLion.7 of the later loader does the same: Puts an operation in the queue
+FloppyHeadDLion.9	EarlierGerm	glue	FloppyHeadDLion.9 of the later loader does the same: A processor or device head; but for addresses the same as FloppyHeadDLion.4 of Services 11.2
+FloppyHeadDLion.10	EarlierGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.3 of Services 11.2
+FloppyHeadDLion.11	EarlierGerm	glue	A processor or device head; the same instructions as FloppyHeadDLion.12 of EarlierDiskDiagnostics
+FloppyHeadDLion.12	EarlierGerm	glue	FloppyHeadDLion.12 of the later loader does the same: A processor or device head; but for addresses the same as FloppyHeadDLion.9 of Services 11.2
+FloppyHeadDLion.13	EarlierGerm	glue	FloppyHeadDLion.13 of the later loader does the same: A processor or device head; but for addresses the same as FloppyHeadDLion.11 of Services 11.2
+FloppyHeadDLion.14	EarlierGerm	glue	FloppyHeadDLion.14 of the later loader does the same: A processor or device head; but for addresses the same as FloppyHeadDLion.15 of Services 11.2
+FloppyHeadDLion.15	EarlierGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.25 of Services 11.2
+FloppyHeadDLion.16	EarlierGerm	glue	FloppyHeadDLion.16 of the later loader does the same: Fills the I/O processor's block for one track's piece of an operation
+FloppyHeadDLion.18	EarlierGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.7 of Services 11.2
+FloppyHeadDLion.19	EarlierGerm	glue	A processor or device head; but for addresses the same as FloppyHeadDLion.8 of Services 11.2
+FloppyHeadDLion.20	EarlierGerm	glue	FloppyHeadDLion.20 of the later loader does the same: Starts a transfer and tells the I/O processor which block
+FloppyHeadDLion.0	EarlierGerm	glue	FloppyHeadDLion.0 of the later loader does the same: Start of the floppy head
+FloppyHeadDLion.21	EarlierGerm	glue	A processor or device head; but for addresses the same as EthernetOneHeadDLion.5 of Services 11.2
