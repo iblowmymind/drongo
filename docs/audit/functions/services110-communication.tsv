@@ -1,89 +1,89 @@
 # function	copies	status	note
-GateStreamMgr.3	RS232CCommon	todo	
-GateStreamMgr.6	RS232CCommon	todo	
-GateStreamMgr.18	RS232CCommon	todo	
-GateStreamMgr.30	RS232CCommon	todo	
-GateStreamMgr.21	RS232CCommon	todo	
-GateStreamMgr.31	RS232CCommon	todo	
-GateStreamMgr.13	RS232CCommon	todo	
-GateStreamMgr.4	RS232CCommon	todo	
-GateStreamMgr.12	RS232CCommon	todo	
-GateStreamMgr.19	RS232CCommon	todo	
-GateStreamMgr.22	RS232CCommon	todo	
-GateStreamMgr.34	RS232CCommon	todo	
-GateStreamMgr.36	RS232CCommon	todo	
-GateStreamMgr.26	RS232CCommon	todo	
-GateStreamMgr.35	RS232CCommon	todo	
-GateStreamMgr.32	RS232CCommon	todo	
-GateStreamMgrInstance.0	RS232CCommon	todo	
-GateStreamMgrInstance.3	RS232CCommon	todo	
-GateStreamMgrInstance.5	RS232CCommon	todo	
-GateStreamMgrInstance.12	RS232CCommon	todo	
-GateStreamMgrInstance.7	RS232CCommon	todo	
-RSTransducerInstance.28	RS232CCommon	todo	
-RSTransducerInstance.25	RS232CCommon	todo	
-RSTransducerInstance.14	RS232CCommon	todo	
-RSTransducerInstance.24	RS232CCommon	todo	
-RSTransducerInstance.16	RS232CCommon	todo	
-RSTransducerInstance.3	RS232CCommon	todo	
-RSTransducerInstance.13	RS232CCommon	todo	
-RSTransducerInstance.15	RS232CCommon	todo	
-RSTransducerInstance.22	RS232CCommon	todo	
-RSTransducerInstance.19	RS232CCommon	todo	
-RSTransducerInstance.21	RS232CCommon	todo	
-RSTransducerInstance.0	RS232CCommon	todo	
-RSTransducerInstance.10	RS232CCommon	todo	
-RSTransducerInstance.7	RS232CCommon	todo	
-RSTransducerInstance.31	RS232CCommon	todo	
-RSTransducerInstance.17	RS232CCommon	todo	
-RSTransducerInstance.30	RS232CCommon	todo	
-RSTransducerInstance.4	RS232CCommon	todo	
-RSTransducerInstance.18	RS232CCommon	todo	
-RSTransducerInstance.35	RS232CCommon	todo	
-RSTransducerInstance.39	RS232CCommon	todo	
-RSTransducerInstance.38	RS232CCommon	todo	
-RSTransducerInstance.33	RS232CCommon	todo	
-RSTransducerInstance.34	RS232CCommon	todo	
-ModemInitializeImpl.3	RS232CCommon	todo	
-ModemInitializeImpl.2	RS232CCommon	todo	
-ModemInitializeImpl.1	RS232CCommon	todo	
-ModemInitializeImpl.6	RS232CCommon	todo	
-ModemInitializeImpl.7	RS232CCommon	todo	
-ModemInitializeImpl.8	RS232CCommon	todo	
-NetMgtMailImpl.0	CommSvcComSoft	todo	
-NetMgtMailImpl.2	CommSvcComSoft	todo	
-NetMgtMailImpl.1	CommSvcComSoft	todo	
-NetMgtMailImpl.6	CommSvcComSoft	todo	
-NetMgtMailImpl.4	CommSvcComSoft	todo	
-NetMgtMailImpl.3	CommSvcComSoft	todo	
-MultiIndividualRS232CHeadDLionImpl1.16	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.13	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.23	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.21	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.18	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.8	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.3	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.12	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.1	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.11	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.10	CIUMultiRS232CHeads	todo	
-MultiIndividualRS232CHeadDLionImpl1.6	CIUMultiRS232CHeads	todo	
-RS232CHeadDLion.11	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.16	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.8	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.13	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.15	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.4	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.19	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.12	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.7	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.23	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.24	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.14	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.18	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.21	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.22	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.17	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.0	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.10	CIURS232CHeadsDLion	todo	
-RS232CHeadDLion.20	CIURS232CHeadsDLion	todo	
+GateStreamMgr.3	RS232CCommon	fixed	As GateStreamMgr.3 of 11.2, the same instructions but for their links: Holds the line: a line that is held can't be had, 7, transmissionMediumUnavailable; Drongo said 15, terminalAddressInUse: `Gateway::open`, test `a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host`
+GateStreamMgr.6	RS232CCommon	differs	As GateStreamMgr.6 of 11.2, the same instructions but for their links: Reset: hangs up a line reserved before by its resource number; Drongo gives no resource for a line, so there is nothing to reset: `call`
+GateStreamMgr.18	RS232CCommon	differs	As GateStreamMgr.18 of 11.2, the same instructions but for their links: Reserves a line without a session, a first call's half; Drongo's sessions hold their line by themselves: `Transport::Reserved` is refused
+GateStreamMgr.30	RS232CCommon	glue	As GateStreamMgr.30 of 11.2, the same instructions but for their links: Sets the RS-232-C controller: line type, speed, character length, parity, stop bits, flow control, each only where the line's kind has it
+GateStreamMgr.21	RS232CCommon	differs	As GateStreamMgr.21 of 11.2, the same instructions but for their links: Dials for a session, through the line's autodialer below port 64, through the CIU from 64 on; in Drongo the port's own host is called whatever the number: `bridge`
+GateStreamMgr.31	RS232CCommon	differs	As GateStreamMgr.31 of 11.2, the same instructions but for their links: Takes a line: free at once, else waits 50 s for one that is closing, and takes one away from a session whose call has not come; a Drongo line is free or in use, and waiting for a caller does not hold it: `Statistics::in_use`
+GateStreamMgr.13	RS232CCommon	differs	As GateStreamMgr.13 of 11.2, which waits for the ring alone, without a look at carrier and data set ready for the uses that 11.2 added: Raises data terminal ready, waits for data set ready (ring, carrier as the use asks), tells the session it is up or down; a Drongo line is up when TCP connects: `bridge`
+GateStreamMgr.4	RS232CCommon	glue	As GateStreamMgr.4 of 11.2, the same instructions but for their links: Sleeps so many milliseconds
+GateStreamMgr.12	RS232CCommon	match	As GateStreamMgr.12 of 11.2, the same instructions but for their links: Deletes a line's session record and gives the line back: the end of the thread in `Gateway::open`
+GateStreamMgr.19	RS232CCommon	glue	As GateStreamMgr.19 of 11.2, the same instructions but for their links: Follows the line's status until its record says stop
+GateStreamMgr.22	RS232CCommon	differs	As GateStreamMgr.22 of 11.2, the same instructions but for their links: Checks and packs a number for the local autodialers: digits and * # = < > for RS-366, any text with T or P before it for Hayes, digits % & and space for Ven-Tel, digits and = for Racal-Vadic, digits, space and : < = > for V.25bis, retries it, and says 3 to 6 for a failure; Drongo dials no number, `create_request` reads past it
+GateStreamMgr.34	RS232CCommon	match	As GateStreamMgr.34 of 11.2, the same instructions but for their links: Which dialer a port has, by its number: none can't dial, 1 Racal-Vadic, 2 Hayes, 3 Ven-Tel, 4 RS-366, 5 V.25bis, 6 and 7 Hayes with pulse or tone: `Dialer`
+GateStreamMgr.36	RS232CCommon	glue	As GateStreamMgr.36 of 11.2, the same instructions but for their links: The dialing's watch: aborts it when the create's time is over
+GateStreamMgr.26	RS232CCommon	differs	As GateStreamMgr.26 of 11.2, the same instructions but for their links: Checks a number for a CIU's autodialer, hexadecimal digits and * # = < >, and has the CIU dial; Drongo's units have no dialer of their own and their ports call their host: `ciu_of`
+GateStreamMgr.35	RS232CCommon	glue	As GateStreamMgr.35 of 11.2, the same instructions but for their links: The CIU dialing's watch: aborts it when the time is over
+GateStreamMgr.32	RS232CCommon	glue	As GateStreamMgr.32 of 11.2, the same instructions but for their links: One more held line at the end of the list
+GateStreamMgrInstance.0	RS232CCommon	glue	As GateStreamMgrInstance.0 of 11.2, the same instructions but for their links: Start: empty signal list
+GateStreamMgrInstance.3	RS232CCommon	match	As GateStreamMgrInstance.3 of 11.2, the same instructions but for their links: The session's delete: hangs up, ends its processes, forgets waiting signals: `Session::end` drops the keys and with them the line's thread
+GateStreamMgrInstance.5	RS232CCommon	glue	As GateStreamMgrInstance.5 of 11.2, the same instructions but for their links: Makes the session's record with its procedures
+GateStreamMgrInstance.12	RS232CCommon	glue	As GateStreamMgrInstance.12 of 11.2, the same instructions but for their links: A second session gets a second copy of the module
+GateStreamMgrInstance.7	RS232CCommon	glue	As GateStreamMgrInstance.7 of 11.2, the same instructions but for their links: Puts its own wait and delete before the driver's
+RSTransducerInstance.28	RS232CCommon	differs	As RSTransducerInstance.28 of 11.2, which does not wait two seconds for the device when it is stopped: Sends a block, waits for the device, sleeps 100 ms if it fails: the write to the TCP connection in `ecs::bridge`
+RSTransducerInstance.25	RS232CCommon	differs	As RSTransducerInstance.25 of 11.2, the same instructions but for their links: Takes bytes received, up to a time-out or a full buffer, status 128 at a break: Drongo's bytes come from a TCP connection in `ecs::bridge`, which has no breaks or parity errors
+RSTransducerInstance.14	RS232CCommon	glue	As RSTransducerInstance.14 of 11.2, the same instructions but for their links: Attention bytes: 198, 199 and 208 end the line, 193 sends a break
+RSTransducerInstance.24	RS232CCommon	glue	As RSTransducerInstance.24 of 11.2, the same instructions but for their links: Allows the line's use, after clearing a hang-up
+RSTransducerInstance.16	RS232CCommon	glue	As RSTransducerInstance.16 of 11.2, the same instructions but for their links: The line's own process: waits for data set ready, tells the client, watches for its loss
+RSTransducerInstance.3	RS232CCommon	glue	As RSTransducerInstance.3 of 11.2, the same instructions but for their links: Puts a receive buffer back on the driver's queue
+RSTransducerInstance.13	RS232CCommon	glue	As RSTransducerInstance.13 of 11.2, the same instructions but for their links: Waits 50 ms at a time until the sender is idle
+RSTransducerInstance.15	RS232CCommon	glue	As RSTransducerInstance.15 of 11.2, the same instructions but for their links: A parity error seen: counts it, status 213, clears it in the device
+RSTransducerInstance.22	RS232CCommon	glue	As RSTransducerInstance.22 of 11.2, the same instructions but for their links: A break seen: counts it, status 193, clears it in the device
+RSTransducerInstance.19	RS232CCommon	glue	As RSTransducerInstance.19 of 11.2, the same instructions but for their links: Looks at data set ready every 100 ms or 500 ms until it has settled
+RSTransducerInstance.21	RS232CCommon	glue	As RSTransducerInstance.21 of 11.2, the same instructions but for their links: Sleeps for so many milliseconds
+RSTransducerInstance.0	RS232CCommon	glue	As RSTransducerInstance.0 of 11.2, the same instructions but for their links: Start: no records of shared lines, state and counters cleared
+RSTransducerInstance.10	RS232CCommon	glue	As RSTransducerInstance.10 of 11.2, the same instructions but for their links: Closes the line: DTR off, buffers freed, line given back
+RSTransducerInstance.7	RS232CCommon	glue	As RSTransducerInstance.7 of 11.2, the same instructions but for their links: Opens the line: parameters taken over, driver and processes started, stream procedures filled in
+RSTransducerInstance.31	RS232CCommon	glue	As RSTransducerInstance.31 of 11.2, with another entry of its copy: Makes an open line: a new copy of the module when the first is taken
+RSTransducerInstance.17	RS232CCommon	glue	As RSTransducerInstance.17 of 11.2, the same instructions but for their links: Takes an open line off the list and tells its owner that it is gone, 3
+RSTransducerInstance.30	RS232CCommon	glue	As RSTransducerInstance.30 of 11.2, the same instructions but for their links: Links an open line's record and gives it to who waited for the line
+RSTransducerInstance.4	RS232CCommon	glue	As RSTransducerInstance.4 of 11.2, the same instructions but for their links: Makes the receive buffers, a chain of them, all queued to the driver
+RSTransducerInstance.18	RS232CCommon	glue	As RSTransducerInstance.18 of 11.2, the same instructions but for their links: The watch of 60 s after which the device is aborted
+RSTransducerInstance.35	RS232CCommon	differs	As RSTransducerInstance.35 of 11.2, the same instructions but for their links: Taking a line over from its owner, asked and waited for: Drongo has no request to give a line up, a held line refuses with TransmissionMediumUnavailable, `Gateway::open`
+RSTransducerInstance.39	RS232CCommon	glue	As RSTransducerInstance.39 of 11.2, the same instructions but for their links: Of taking over: makes the record of an owner that waits
+RSTransducerInstance.38	RS232CCommon	differs	As RSTransducerInstance.38 of 11.2, the same instructions but for their links: Of taking over: waits 10 s for the present owner to let go; a held line of Drongo refuses the next Create at once
+RSTransducerInstance.33	RS232CCommon	differs	As RSTransducerInstance.33 of 11.2, the same instructions but for their links: A line that somebody else waits for is handed on when its owner lets go: Drongo's line is free or held, and the next Create gets it, `Gateway::open`
+RSTransducerInstance.34	RS232CCommon	glue	As RSTransducerInstance.34 of 11.2, the same instructions but for their links: The catch code of closing; does nothing itself
+ModemInitializeImpl.3	RS232CCommon	glue	As ModemInitializeImpl.2 of 11.2, the same instructions but for their links: Sleeps for so many milliseconds under the monitor
+ModemInitializeImpl.2	RS232CCommon	differs	As ModemInitializeImpl.4 of 11.2, which has the modem answer at the first ring, not the third, and does not try a second time when it fails: Sets a dialing line to 300 bps and raises its signals for the modem: no modem in Drongo
+ModemInitializeImpl.1	RS232CCommon	differs	As ModemInitializeImpl.1 of 11.2, which gives the kind of answer without how many tries it took and does not know "RING": Asks a modem who it is by its command language, and waits for the answer: Drongo's lines are TCP connections and dial no modem
+ModemInitializeImpl.6	RS232CCommon	glue	As ModemInitializeImpl.7 of 11.2, with other variables of its caller: Of asking: makes a receive buffer and queues it
+ModemInitializeImpl.7	RS232CCommon	glue	As ModemInitializeImpl.10 of 11.2, which does not look whether the buffer has bytes: Of asking: frees the first receive buffer
+ModemInitializeImpl.8	RS232CCommon	glue	As ModemInitializeImpl.9 of 11.2, which first tells its caller that it runs: Of asking: the process that waits for the answer
+NetMgtMailImpl.0	CommSvcComSoft	glue	As NetMgtMailImpl.0 of 11.2, the same instructions but for their links: module start: the zone to use
+NetMgtMailImpl.2	CommSvcComSoft	match	As NetMgtMailImpl.9 of 11.2, the same instructions but for their links: posts a note for one sender with subject and text to a list of names: `Server::send_mail`
+NetMgtMailImpl.1	CommSvcComSoft	match	As NetMgtMailImpl.9 of 11.2, without the names' own form, as MailStream takes them so: posts a note for one sender with subject and text to a list of names: `Server::send_mail`
+NetMgtMailImpl.6	CommSvcComSoft	glue	As NetMgtMailImpl.10 of 11.2, which answers 0 and does nothing: frees a note
+NetMgtMailImpl.4	CommSvcComSoft	match	As NetMgtMailImpl.8 of 11.2, the same instructions but for their links: adds a line to a note, making the note first: `Change::text` puts it together at once
+NetMgtMailImpl.3	CommSvcComSoft	glue	frees the list of recipients that could not get the note
+MultiIndividualRS232CHeadDLionImpl1.16	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.16 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.13	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.13 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.23	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.23 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.21	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.21 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.18	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.18 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.8	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.8 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.3	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.3 of 11.2, with its cases in another order: device head
+MultiIndividualRS232CHeadDLionImpl1.12	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.12 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.1	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.1 of 11.2, which reads the port's memory by the READRAM instruction: device head
+MultiIndividualRS232CHeadDLionImpl1.11	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.11 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.10	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.10 of 11.2, the same instructions but for their links: device head
+MultiIndividualRS232CHeadDLionImpl1.6	CIUMultiRS232CHeads	glue	As MultiIndividualRS232CHeadDLionImpl1.6 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.11	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.11 of 11.2, by a short pointer: device head
+RS232CHeadDLion.16	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.16 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.8	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.8 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.13	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.13 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.15	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.15 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.4	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.4 of 11.2, by a short pointer: device head
+RS232CHeadDLion.19	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.19 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.12	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.12 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.7	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.7 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.23	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.23 of 11.2, by a short pointer: device head
+RS232CHeadDLion.24	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.24 of 11.2, which takes the frame timeout in milliseconds, not divided by ten for asynchronous lines: device head
+RS232CHeadDLion.14	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.14 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.18	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.18 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.21	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.21 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.22	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.22 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.17	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.17 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.0	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.0 of 11.2, by short pointers: device head
+RS232CHeadDLion.10	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.10 of 11.2, the same instructions but for their links: device head
+RS232CHeadDLion.20	CIURS232CHeadsDLion	glue	As RS232CHeadDLion.20 of 11.2, the same instructions but for their links: device head

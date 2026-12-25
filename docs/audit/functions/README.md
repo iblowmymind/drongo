@@ -57,7 +57,7 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**19097 of 19927 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 830 are left; 16077 are glue and 2214 out of scope.**
+**19198 of 19754 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 556 are left; 16250 are glue and 2214 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -89,10 +89,10 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services11-test](services11-test.tsv) | 314 | 0 | 0 | 44 | 53 | 77 | 53 | 87 |
 | [services11-time](services11-time.tsv) | 61 | 0 | 0 | 3 | 2 | 41 | 15 | 0 |
 | [services110-clearinghouse-and-mail](services110-clearinghouse-and-mail.tsv) | 1130 | 0 | 0 | 367 | 67 | 318 | 378 | 0 |
-| [services110-communication](services110-communication.tsv) | 88 | 88 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [services110-esr](services110-esr.tsv) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-communication](services110-communication.tsv) | 88 | 0 | 0 | 6 | 1 | 14 | 67 | 0 |
+| [services110-esr](services110-esr.tsv) | 12 | 0 | 0 | 6 | 1 | 3 | 2 | 0 |
 | [services110-file-service](services110-file-service.tsv) | 1065 | 0 | 0 | 198 | 35 | 74 | 297 | 461 |
-| [services110-foreign-gateway](services110-foreign-gateway.tsv) | 174 | 174 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-foreign-gateway](services110-foreign-gateway.tsv) | 174 | 0 | 0 | 0 | 0 | 70 | 104 | 0 |
 | [services110-interpress](services110-interpress.tsv) | 585 | 0 | 0 | 251 | 1 | 52 | 244 | 37 |
 | [services110-mail-service](services110-mail-service.tsv) | 144 | 0 | 0 | 71 | 3 | 7 | 63 | 0 |
 | [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 378 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -109,4 +109,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 38218 | 830 | 0 | 11368 | 1098 | 6631 | 16077 | 2214 |
+| Total | 38218 | 556 | 0 | 11380 | 1100 | 6718 | 16250 | 2214 |

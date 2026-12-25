@@ -1,13 +1,13 @@
 # function	copies	status	note
-ESRRegisterServer.0	ESRConfig	todo	
-ESRRegisterServer.3	ESRConfig	todo	
-ESRRegisterServer.4	ESRConfig	todo	
-ESRRegisterServer.6	ESRConfig	todo	
-ESRRegisterServer.5	ESRConfig	todo	
-ESRRegisterServer.9	ESRConfig	todo	
-ESRRegisterServer.8	ESRConfig	todo	
-ESRRegisterServer.10	ESRConfig	todo	
-ESRRegisterServer.12	ESRConfig	todo	
-ESRRegisterServer.7	ESRConfig	todo	
-ESRRegisterServer.11	ESRConfig	todo	
-ESRRegisterServer.14	ESRConfig	todo	
+ESRRegisterServer.0	ESRConfig	glue	As ESRRegisterServer.0 of 11.2, with the first ten procedures filled in one by one and a zone of its own: module start: procedures 0 to 4 and five that are none
+ESRRegisterServer.3	ESRConfig	differs	As ESRRegisterServer.3 of 11.2, with the zone in a variable: checks the caller and whether the caller administers this server's domain; when the Clearinghouse can't be asked the answer is error 3 problem 2, which Drongo, being its own Clearinghouse, has only for `Failed::Store`
+ESRRegisterServer.4	ESRConfig	match	As ESRRegisterServer.4 of 11.2, the same instructions but for their links: the lists: empty credentials and verifier are let through, others must be right: `serve`
+ESRRegisterServer.6	ESRConfig	match	As ESRRegisterServer.6 of 11.2, with the zone in a variable: this server's name out of its profile, for the credentials to check: `Directory`
+ESRRegisterServer.5	ESRConfig	match	As ESRRegisterServer.5 of 11.2, by a short pointer: the procedures by number, NoSuchProcedure from 10: `call`
+ESRRegisterServer.9	ESRConfig	match	As ESRRegisterServer.9 of 11.2, with the zone in a variable: Register: privileged by whether the caller administers the domain, the address the connection's; `REGISTER`
+ESRRegisterServer.8	ESRConfig	fixed	As ESRRegisterServer.8 of 11.2, with the zone in a variable: ListEntities, up to eight by id; Drongo's came as they were made: `ENTITIES`; test `entity_ids_run_1_to_6_and_five_have_slots_at_most`
+ESRRegisterServer.10	ESRConfig	differs	As ESRRegisterServer.10 of 11.2, with the zone in a variable: ListEventTypes; Drongo sends no events, so an entity with a slot lists none: `EVENT_TYPES`
+ESRRegisterServer.12	ESRConfig	match	As ESRRegisterServer.12 of 11.2, with the zone in a variable: ListRecipients with the verifier made for the caller: `RECIPIENTS`
+ESRRegisterServer.7	ESRConfig	differs	Unregister: every caller must administer the domain, else error 3 problem 1; 11.2 lets a server at the recipient's own address do it without, and Drongo does as 11.2: `serve`
+ESRRegisterServer.11	ESRConfig	match	As ESRRegisterServer.11 of 11.2, with the zone in a variable: exports program 139, version 0 alone: `REGISTRATION`
+ESRRegisterServer.14	ESRConfig	glue	As ESRRegisterServer.14 of 11.2, the same instructions but for their links: takes the export back

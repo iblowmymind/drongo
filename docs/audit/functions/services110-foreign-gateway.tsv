@@ -1,175 +1,175 @@
 # function	copies	status	note
-FGAServiceManager.0	FGAService	todo	
-FGAServiceManager.5	FGAService	todo	
-FGAServiceManager.23	FGAService	todo	
-FGAServiceManager.10	FGAService	todo	
-FGAServiceManager.9	FGAService	todo	
-FGAServiceManager.18	FGAService	todo	
-FGAServiceManager.8	FGAService	todo	
-FGAServiceManager.19	FGAService	todo	
-FGAServiceManager.15	FGAService	todo	
-FGAServiceManager.22	FGAService	todo	
-FGAServiceManager.11	FGAService	todo	
-FGAServiceManager.12	FGAService	todo	
-FGAServiceManager.7	FGAService	todo	
-FGAServiceManager.14	FGAService	todo	
-FGAServiceManager.6	FGAService	todo	
-FGAServiceManager.16	FGAService	todo	
-FGAServiceManager.17	FGAService	todo	
-FGAServiceManager.1	FGAService	todo	
-FGAServiceManager.13	FGAService	todo	
-FGAServiceManager.2	FGAService	todo	
-FGAServiceManager.3	FGAService	todo	
-FGAServiceManager.4	FGAService	todo	
-FGAServiceManager.21	FGAService	todo	
-FGAServiceManager.20	FGAService	todo	
-FGAMessagesImpl.0	FGAService	todo	
-FGAMessagesImpl.2	FGAService	todo	
-FGAMessagesImpl.1	FGAService	todo	
-FGAMessagesImpl.3	FGAService	todo	
-FGAMessagesImpl.4	FGAService	todo	
-FGAMapManager.0	FGAService	todo	
-FGAMapManager.11	FGAService	todo	
-FGAMapManager.2	FGAService	todo	
-FGAMapManager.6	FGAService	todo	
-FGAMapManager.9	FGAService	todo	
-FGAMapManager.7	FGAService	todo	
-FGAMapManager.16	FGAService	todo	
-FGAMapManager.13	FGAService	todo	
-FGAMapManager.8	FGAService	todo	
-FGAMapManager.15	FGAService	todo	
-FGAMapManager.10	FGAService	todo	
-FGAMapManager.1	FGAService	todo	
-FGAMapManager.12	FGAService	todo	
-FGAMapManager.17	FGAService	todo	
-FGAMapManager.14	FGAService	todo	
-FGAMapManager.19	FGAService	todo	
-FGAMapManager.3	FGAService	todo	
-FGAMapManager.4	FGAService	todo	
-FGAMapManager.18	FGAService	todo	
-FGAMapManager.5	FGAService	todo	
-FGAMapUpdateServer.0	FGAService	todo	
-FGAMapUpdateServer.1	FGAService	todo	
-FGAMapUpdateServer.2	FGAService	todo	
-FGAMapUpdateServer.3	FGAService	todo	
-FGAMapUpdateServerStub.0	FGAService	todo	
-FGAMapUpdateServerStub.2	FGAService	todo	
-FGAMapUpdateServerStub.3	FGAService	todo	
-FGAMapUpdateServerStub.1	FGAService	todo	
-FGAMapUpdateServerStub.4	FGAService	todo	
-FGAMapUpdateServerStub.5	FGAService	todo	
-FGAMapUpdateServerStub.6	FGAService	todo	
-FGAMapUpdateDescription.0	FGAService	todo	
-FGAMapUpdateDescription.4	FGAService	todo	
-FGAMapUpdateDescription.3	FGAService	todo	
-FGAMapUpdateDescription.5	FGAService	todo	
-FGAMapUpdateDescription.1	FGAService	todo	
-FGAMapUpdateDescription.2	FGAService	todo	
-FGAMapUpdateDescription.6	FGAService	todo	
-FGAMapUpdateDescription.7	FGAService	todo	
-FGAMapUpdateDescription.8	FGAService	todo	
-FGAMailManager.0	FGAService	todo	
-FGAMailManager.9	FGAService	todo	
-FGAMailManager.3	FGAService	todo	
-FGAMailManager.4	FGAService	todo	
-FGAMailManager.8	FGAService	todo	
-FGAMailManager.6	FGAService	todo	
-FGAMailManager.2	FGAService	todo	
-FGAMailManager.7	FGAService	todo	
-FGAMailManager.5	FGAService	todo	
-FGAMailManager.10	FGAService	todo	
-FGAMailManager.1	FGAService	todo	
-FGAProblemManager.0	FGAService	todo	
-FGAProblemManager.7	FGAService	todo	
-FGAProblemManager.5	FGAService	todo	
-FGAProblemManager.6	FGAService	todo	
-FGAProblemManager.8	FGAService	todo	
-FGAProblemManager.11	FGAService	todo	
-FGAProblemManager.2	FGAService	todo	
-FGAProblemManager.10	FGAService	todo	
-FGAProblemManager.12	FGAService	todo	
-FGAProblemManager.9	FGAService	todo	
-FGAProblemManager.13	FGAService	todo	
-FGAProblemManager.1	FGAService	todo	
-FGAProblemManager.3	FGAService	todo	
-FGAProblemManager.4	FGAService	todo	
-MGWToMailboxImpl.0	FGAService	todo	
-MGWToMailboxImpl.6	FGAService	todo	
-MGWToMailboxImpl.3	FGAService	todo	
-MGWToMailboxImpl.2	FGAService	todo	
-MGWToMailboxImpl.9	FGAService	todo	
-MGWToMailboxImpl.7	FGAService	todo	
-MGWToMailboxImpl.1	FGAService	todo	
-MGWToMailboxImpl.5	FGAService	todo	
-MGWToMailboxImpl.8	FGAService	todo	
-MGWToMailboxImpl.4	FGAService	todo	
-FGASDF.0	FGASDF	todo	
-FGASDF.1	FGASDF	todo	
-HDLCManager.0	HDLCConfig	todo	
-HDLCManager.4	HDLCConfig	todo	
-HDLCManager.2	HDLCConfig	todo	
-HDLCManager.1	HDLCConfig	todo	
-HDLCManager.3	HDLCConfig	todo	
-HDLCManager.5	HDLCConfig	todo	
-HDLCManager.16	HDLCConfig	todo	
-HDLCManager.15	HDLCConfig	todo	
-HDLCManager.8	HDLCConfig	todo	
-HDLCManager.14	HDLCConfig	todo	
-HDLCManager.10	HDLCConfig	todo	
-HDLCManager.11	HDLCConfig	todo	
-HDLCManager.12	HDLCConfig	todo	
-HDLCManager.9	HDLCConfig	todo	
-HDLCManager.6	HDLCConfig	todo	
-HDLCManager.7	HDLCConfig	todo	
-HDLCManager.13	HDLCConfig	todo	
-HDLCDriver.0	HDLCConfig	todo	
-HDLCDriver.28	HDLCConfig	todo	
-HDLCDriver.33	HDLCConfig	todo	
-HDLCDriver.34	HDLCConfig	todo	
-HDLCDriver.30	HDLCConfig	todo	
-HDLCDriver.36	HDLCConfig	todo	
-HDLCDriver.27	HDLCConfig	todo	
-HDLCDriver.32	HDLCConfig	todo	
-HDLCDriver.46	HDLCConfig	todo	
-HDLCDriver.35	HDLCConfig	todo	
-HDLCDriver.10	HDLCConfig	todo	
-HDLCDriver.20	HDLCConfig	todo	
-HDLCDriver.4	HDLCConfig	todo	
-HDLCDriver.24	HDLCConfig	todo	
-HDLCDriver.22	HDLCConfig	todo	
-HDLCDriver.12	HDLCConfig	todo	
-HDLCDriver.26	HDLCConfig	todo	
-HDLCDriver.43	HDLCConfig	todo	
-HDLCDriver.21	HDLCConfig	todo	
-HDLCDriver.19	HDLCConfig	todo	
-HDLCDriver.16	HDLCConfig	todo	
-HDLCDriver.44	HDLCConfig	todo	
-HDLCDriver.47	HDLCConfig	todo	
-HDLCDriver.18	HDLCConfig	todo	
-HDLCDriver.29	HDLCConfig	todo	
-HDLCDriver.48	HDLCConfig	todo	
-HDLCDriver.39	HDLCConfig	todo	
-HDLCDriver.40	HDLCConfig	todo	
-HDLCDriver.41	HDLCConfig	todo	
-HDLCDriver.42	HDLCConfig	todo	
-HDLCDriver.31	HDLCConfig	todo	
-HDLCDriver.38	HDLCConfig	todo	
-HDLCDriver.45	HDLCConfig	todo	
-HDLCDriver.17	HDLCConfig	todo	
-HDLCDriver.14	HDLCConfig	todo	
-HDLCDriver.6	HDLCConfig	todo	
-HDLCDriver.5	HDLCConfig	todo	
-HDLCDriver.8	HDLCConfig	todo	
-HDLCDriver.11	HDLCConfig	todo	
-HDLCDriver.9	HDLCConfig	todo	
-HDLCDriver.23	HDLCConfig	todo	
-HDLCDriver.13	HDLCConfig	todo	
-HDLCDriver.1	HDLCConfig	todo	
-HDLCDriver.2	HDLCConfig	todo	
-HDLCDriver.25	HDLCConfig	todo	
-HDLCDriver.7	HDLCConfig	todo	
-HDLCDriver.3	HDLCConfig	todo	
-HDLCDriver.15	HDLCConfig	todo	
-HDLCDriver.37	HDLCConfig	todo	
-HDLCDriver.49	HDLCConfig	todo	
-HDLCDriver.50	HDLCConfig	todo	
+FGAServiceManager.0	FGAService	glue	main body: the messages and the service's registration
+FGAServiceManager.5	FGAService	differs	Start: only beside a Mail Service, and only with the Mail Gateway's option, else it says which is missing; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.23	FGAService	glue	finds the Mail Service among the services
+FGAServiceManager.10	FGAService	differs	Stop, with "Stopped." in the log; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.9	FGAService	differs	Expunge: "Data Base Not Empty.", asks "Do you still want to Expunge", then the service goes; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.18	FGAService	glue	the version for the Executive, none
+FGAServiceManager.8	FGAService	glue	the state for the Executive, under a lock
+FGAServiceManager.19	FGAService	differs	its commands, List Maps, List Problems, Show Status, Clear Problems and Add Foreign Gateway Mailbox, added at the start; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.15	FGAService	differs	List Maps: "Domain - <1> ; Mailbox - <2>" for each; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.22	FGAService	glue	prints one map for List Maps
+FGAServiceManager.11	FGAService	differs	List Problems: asks which kind, all by default; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.12	FGAService	differs	Clear Problems: asks which kind, all by default; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.7	FGAService	differs	Add Foreign Gateway Mailbox: asks "Foreign Mail Gateway Service Name", which must be in the Clearinghouse and no Mail Service itself, and gives it a mailbox here, taken over from another server if it has one there; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.14	FGAService	differs	Show Status, with "WARNING -- Check FGA Problem Reports." when there are problems; Drongo has no Foreign Gateway Assistant
+FGAServiceManager.6	FGAService	glue	may the user of a terminal give the commands: an enabled administrator
+FGAServiceManager.16	FGAService	glue	does the terminal have an administrator, enabled or not
+FGAServiceManager.17	FGAService	glue	a domain's name without its last part, as text
+FGAServiceManager.1	FGAService	glue	one text of the messages
+FGAServiceManager.13	FGAService	glue	a text from a writer's pieces
+FGAServiceManager.2	FGAService	glue	prints a text at a terminal, with its parts filled in
+FGAServiceManager.3	FGAService	glue	writes a text to the log, with its parts filled in
+FGAServiceManager.4	FGAService	glue	fills up to four parts into a text and ends the line
+FGAServiceManager.21	FGAService	glue	empty lines at a terminal
+FGAServiceManager.20	FGAService	glue	registers the service with the Executive under the name FGA (read from its instructions: a record of 25 words)
+FGAMessagesImpl.0	FGAService	glue	main body: opens the message file
+FGAMessagesImpl.2	FGAService	glue	opens FGA.messages, else takes the texts of the program
+FGAMessagesImpl.1	FGAService	glue	puts the 52 English texts in when there is no message file
+FGAMessagesImpl.3	FGAService	glue	gives the messages
+FGAMessagesImpl.4	FGAService	glue	closes the messages
+FGAMapManager.0	FGAService	glue	main body: an empty list of maps
+FGAMapManager.11	FGAService	differs	adds a map, not active yet; one domain has one mailbox; Drongo has no Foreign Gateway Assistant
+FGAMapManager.2	FGAService	glue	puts a map into the list in the order of its mailboxes
+FGAMapManager.6	FGAService	differs	a map becomes active: its domain's mail may go; an unknown pair is an error; Drongo has no Foreign Gateway Assistant
+FGAMapManager.9	FGAService	differs	strikes out one map, from the list and the disk; an unknown pair is an error; Drongo has no Foreign Gateway Assistant
+FGAMapManager.7	FGAService	differs	a mailbox is no longer full: its maps may be used again; Drongo has no Foreign Gateway Assistant
+FGAMapManager.16	FGAService	differs	a mailbox could not take a message: its maps are not used for a while; Drongo has no Foreign Gateway Assistant
+FGAMapManager.13	FGAService	glue	is no map ready to take mail
+FGAMapManager.8	FGAService	glue	waits until some map is active and its mailbox usable
+FGAMapManager.15	FGAService	differs	the mailbox a foreign domain's mail goes to, if its map is active and the mailbox usable; Drongo has no Foreign Gateway Assistant
+FGAMapManager.10	FGAService	glue	goes through the maps with their mailboxes, for List Maps
+FGAMapManager.1	FGAService	glue	the form of a map on the disk: a flag and two names
+FGAMapManager.12	FGAService	glue	reads the maps from the disk when the service starts
+FGAMapManager.17	FGAService	glue	puts one map read from the disk into the list
+FGAMapManager.14	FGAService	differs	Expunge: strikes out every map, and first asks when there are some; Drongo has no Foreign Gateway Assistant
+FGAMapManager.19	FGAService	glue	chooses every map to be deleted, once the operator agreed
+FGAMapManager.3	FGAService	glue	writes a map into the server's stable data under number 5008
+FGAMapManager.4	FGAService	glue	takes a map out of the server's stable data
+FGAMapManager.18	FGAService	glue	chooses the one map to be deleted from the disk
+FGAMapManager.5	FGAService	glue	writes a changed map again
+FGAMapUpdateServer.0	FGAService	glue	main body: nothing
+FGAMapUpdateServer.1	FGAService	differs	procedure 1: registers a foreign domain with the mailbox its mail goes to; error 0 when the domain has another mailbox, 1 when that very pair is there; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateServer.2	FGAService	differs	procedure 2: says a registered domain takes mail from now on, and clears its problem; error 2 when it is not registered; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateServer.3	FGAService	differs	procedure 3: strikes a foreign domain and its mailbox out; error 2 when they are not registered; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateServerStub.0	FGAService	glue	main body: not exported yet
+FGAMapUpdateServerStub.2	FGAService	differs	the program's three procedures, 1 to 3, and its three errors without arguments; it asks for no credentials; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateServerStub.3	FGAService	glue	reads the arguments of procedure 1 and calls it
+FGAMapUpdateServerStub.1	FGAService	glue	reads the arguments of procedure 2 and calls it
+FGAMapUpdateServerStub.4	FGAService	glue	reads the arguments of procedure 3 and calls it
+FGAMapUpdateServerStub.5	FGAService	differs	exports Courier program 1506, version 1, while the service runs; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateServerStub.6	FGAService	differs	withdraws Courier program 1506, version 1, when the service stops; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.0	FGAService	glue	main body: nothing
+FGAMapUpdateDescription.4	FGAService	differs	an organization's name as sent, a string; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.3	FGAService	differs	a domain's name as sent, a string; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.5	FGAService	differs	the last string of the update program; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.1	FGAService	differs	a map as sent: a foreign domain, two texts, and a mailbox's name; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.2	FGAService	differs	a mailbox's name as sent, in three parts; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.6	FGAService	differs	arguments of procedure 1, domain then mailbox; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.7	FGAService	differs	arguments of procedure 2, domain then mailbox; Drongo has no Foreign Gateway Assistant
+FGAMapUpdateDescription.8	FGAService	differs	arguments of procedure 3, domain then mailbox; Drongo has no Foreign Gateway Assistant
+FGAMailManager.0	FGAService	glue	main body: stopped, no process
+FGAMailManager.9	FGAService	differs	starts: exports the update program and begins to move mail; Drongo has no Foreign Gateway Assistant
+FGAMailManager.3	FGAService	differs	stops: withdraws the update program and ends the process that moves mail; Drongo has no Foreign Gateway Assistant
+FGAMailManager.4	FGAService	glue	stops the service from a process of its own after a fault
+FGAMailManager.8	FGAService	glue	gives the state
+FGAMailManager.6	FGAService	differs	the process that moves mail from the gateway's queue to mailboxes while a map is ready, and says "Moving mail." and "Idle -- Not moving mail."; Drongo has no Foreign Gateway Assistant
+FGAMailManager.2	FGAService	differs	the mailbox for the foreign domain of a recipient; an unknown one is counted as a problem; Drongo has no Foreign Gateway Assistant
+FGAMailManager.7	FGAService	glue	says "Moving mail." again after a fault
+FGAMailManager.5	FGAService	differs	says once why no mail moves: the Mail Service stopped or stopping, no Mail Gateway, or an unknown error; Drongo has no Foreign Gateway Assistant
+FGAMailManager.10	FGAService	differs	Show Status: "State: <1>     Status: <2>"; Drongo has no Foreign Gateway Assistant
+FGAMailManager.1	FGAService	glue	one text of the messages
+FGAProblemManager.0	FGAService	glue	main body: three empty lists, for mailboxes, domains and the configuration
+FGAProblemManager.7	FGAService	differs	counts mail a mailbox could not take, not found or full, and warns when the reason changes; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.5	FGAService	differs	counts a configuration problem, a severe one apart, and warns on the console the first time and when it turns severe; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.6	FGAService	differs	counts mail for a foreign domain nobody has registered, and warns on the console the first time; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.8	FGAService	differs	a domain once unknown has been registered: its problem goes and the console says so; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.11	FGAService	glue	is there any problem at all
+FGAProblemManager.2	FGAService	glue	a domain's name without its last part, as text
+FGAProblemManager.10	FGAService	differs	List Problems for one of the three kinds: "Mailbox <1>: <2>.  (count: <3>)" and its fellows; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.12	FGAService	differs	prints one list of problems, each with its count; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.9	FGAService	differs	Clear Problems for one of the three kinds; Drongo has no Foreign Gateway Assistant
+FGAProblemManager.13	FGAService	glue	frees one list
+FGAProblemManager.1	FGAService	glue	finds a problem by its mailbox or domain
+FGAProblemManager.3	FGAService	glue	puts a problem at the head of its list
+FGAProblemManager.4	FGAService	glue	takes a problem off its list and frees it
+MGWToMailboxImpl.0	FGAService	glue	main body: ten seconds between looks at the queue
+MGWToMailboxImpl.6	FGAService	differs	takes messages off the gateway's queue one after another and puts them into mailboxes, for a foreign gateway to fetch as any mail client does; Drongo has no Foreign Gateway Assistant
+MGWToMailboxImpl.3	FGAService	glue	room for ten mailboxes
+MGWToMailboxImpl.2	FGAService	glue	is the Mail Service of this machine stopped
+MGWToMailboxImpl.9	FGAService	glue	finds the Mail Service and asks its state
+MGWToMailboxImpl.7	FGAService	glue	hands the state of the Mail Service back
+MGWToMailboxImpl.1	FGAService	glue	frees a list of mailboxes
+MGWToMailboxImpl.5	FGAService	differs	the mailboxes for a message's recipients, each once and at most ten; a recipient whose domain has no map makes the message wait; Drongo has no Foreign Gateway Assistant
+MGWToMailboxImpl.8	FGAService	glue	is a mailbox in the list already
+MGWToMailboxImpl.4	FGAService	differs	puts one message into each mailbox found; when one is not there or is full, none keeps it and it stays in the queue; Drongo has no Foreign Gateway Assistant
+FGASDF.0	FGASDF	glue	main body: announces the service
+FGASDF.1	FGASDF	glue	announces the Foreign Gateway Assistant, one program and one message file, started after all others
+HDLCManager.0	HDLCConfig	glue	main body: no line yet, the first driver started
+HDLCManager.4	HDLCConfig	glue	adds a line to the list
+HDLCManager.2	HDLCConfig	glue	finds a line and the one before it
+HDLCManager.1	HDLCConfig	glue	is a line one of its own
+HDLCManager.3	HDLCConfig	glue	takes a line out of the list
+HDLCManager.5	HDLCConfig	differs	opens a line with the first driver, or with a new copy of it when that one is busy; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCManager.16	HDLCConfig	glue	takes the first driver if it is free, else makes a copy
+HDLCManager.15	HDLCConfig	glue	frees a line that failed to open
+HDLCManager.8	HDLCConfig	differs	closes a line within so many seconds; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCManager.14	HDLCConfig	glue	frees a line after it closed
+HDLCManager.10	HDLCConfig	glue	sends a packet on a line
+HDLCManager.11	HDLCConfig	glue	sets who watches a line's frames
+HDLCManager.12	HDLCConfig	glue	a line's 24 counts
+HDLCManager.9	HDLCConfig	glue	asks a line's state
+HDLCManager.6	HDLCConfig	glue	counts one of a line's events, by its handle
+HDLCManager.7	HDLCConfig	glue	adds to one of a line's counts, by its handle
+HDLCManager.13	HDLCConfig	glue	goes through all lines
+HDLCDriver.0	HDLCConfig	glue	main body: every count and state zero
+HDLCDriver.28	HDLCConfig	glue	fills in a line's procedures
+HDLCDriver.33	HDLCConfig	glue	sets who watches the frames
+HDLCDriver.34	HDLCConfig	differs	opens a line: frames of at most 598 bytes, a window, a time limit and a number of tries, all from the client; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.30	HDLCConfig	glue	closes: disconnects, waits up to the time given, ends the processes
+HDLCDriver.36	HDLCConfig	glue	a packet to be sent: refused when the line is down or it is too long, kept while the window is full
+HDLCDriver.27	HDLCConfig	glue	a copy of the counts
+HDLCDriver.32	HDLCConfig	glue	gives the state
+HDLCDriver.46	HDLCConfig	glue	the process that sends: waiting packets, repeats, late answers, and news for the client
+HDLCDriver.35	HDLCConfig	differs	no answer in time: polls again, up to the number of tries, then resets or disconnects; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.10	HDLCConfig	glue	sends receive ready, or not ready when it is busy itself
+HDLCDriver.20	HDLCConfig	differs	makes a supervisory frame: receive ready, not ready or reject, with the number expected next; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.4	HDLCConfig	differs	sends a frame without number: DM, SABM, DISC or UA; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.24	HDLCConfig	differs	makes a frame reject: the bad control field, both numbers and one of four reasons; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.22	HDLCConfig	glue	makes a frame without number, with the partner's address or its own
+HDLCDriver.12	HDLCConfig	glue	marks a frame as one without number and sends it
+HDLCDriver.26	HDLCConfig	glue	gives a frame to the serial port
+HDLCDriver.43	HDLCConfig	glue	turns a packet's first bytes about, for the serial port
+HDLCDriver.21	HDLCConfig	glue	gives a frame its number, 0 to 7, and keeps it until it is acknowledged
+HDLCDriver.19	HDLCConfig	differs	sends the next numbered frame; after as many repeats as allowed the line starts over; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.16	HDLCConfig	differs	an acknowledgement: frees the frames up to its number; a number that was never sent is a frame reject; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.44	HDLCConfig	glue	the process that receives: two buffers waiting, checks lengths, counts errors by kind
+HDLCDriver.47	HDLCConfig	glue	sorts a received frame by its address and control field
+HDLCDriver.18	HDLCConfig	glue	nothing
+HDLCDriver.29	HDLCConfig	differs	a numbered frame: taken when its number is the one expected, else asked for again once; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.48	HDLCConfig	glue	how many frames are received and not acknowledged
+HDLCDriver.39	HDLCConfig	differs	DM received: connects again or gives up, by who called; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.40	HDLCConfig	differs	UA received: up after SABM, down after DISC; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.41	HDLCConfig	differs	a frame reject received: starts the line over; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.42	HDLCConfig	differs	SABM received: UA, and the line is up or starts over; DM while going down; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.31	HDLCConfig	differs	DISC received: UA when up, DM when already down; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.38	HDLCConfig	differs	a supervisory frame that answers: not ready stops sending, reject sends again; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.45	HDLCConfig	differs	a supervisory frame that asks: answered with its own; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.17	HDLCConfig	glue	after a disconnect: end, connect again, or wait to be called
+HDLCDriver.14	HDLCConfig	glue	the line has ended
+HDLCDriver.6	HDLCConfig	differs	sends SABM to bring the line up; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.5	HDLCConfig	differs	sends DISC and waits for its answer; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.8	HDLCConfig	differs	sends SABM to bring a line in trouble back; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.11	HDLCConfig	differs	sends a frame reject and keeps it for repeating; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.9	HDLCConfig	differs	repeats the last frame reject; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.23	HDLCConfig	glue	the line is up: all numbers from 0
+HDLCDriver.13	HDLCConfig	glue	the modem has no carrier: down
+HDLCDriver.1	HDLCConfig	glue	a new state; coming up or going down drops what waits and tells the client
+HDLCDriver.2	HDLCConfig	differs	a bad frame: again a frame reject when one was sent, else the first when the line is up; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.25	HDLCConfig	glue	drops every frame that waits
+HDLCDriver.7	HDLCConfig	differs	checks an answer's length and final bit against the poll that asked for it; Drongo has no serial line between gateways, TCP does this for `src/mail/gateway.rs`
+HDLCDriver.3	HDLCConfig	glue	counts one event
+HDLCDriver.15	HDLCConfig	glue	adds to a count
+HDLCDriver.37	HDLCConfig	glue	watches the modem's signals, and raises its own
+HDLCDriver.49	HDLCConfig	glue	the data set came ready or went
+HDLCDriver.50	HDLCConfig	glue	the carrier went: waits half a second for it, else drops its own signals and starts over
