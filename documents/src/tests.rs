@@ -177,6 +177,14 @@ pub(crate) mod made {
         table_of("", false, NONE, false, (80, 0), border, [0; 3])
     }
 
+    /// The look of a dotted border.
+    const DOTS: u16 = 3 << 12;
+
+    /// The same in a frame with a dotted border of one point.
+    pub fn bordered_within_dots(border: u16) -> Vec<u8> {
+        table_of("", false, NONE, false, (80, DOTS), border, [0; 3])
+    }
+
     /// The table in a frame 10 points too narrow for it.
     pub fn cut_table() -> Vec<u8> {
         table_of("", false, THIN, false, (70, 1 << 12), THIN, [0; 3])
@@ -218,7 +226,8 @@ pub(crate) mod made {
         let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
         let whole = tree.node(46, &[0, rows, 0, 0, 80, 10 + room, columns]);
         let table = tree.node(44, &[0, 0, 0, 0, 80, 50 + room, whole, 0, own, 0, 0, THIN]);
-        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, width, 50 + room, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, border, 1, 0]);
+        let thickness = if border == DOTS { 1 } else { 2 };
+        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, width, 50 + room, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, thickness, border, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         with_text(tree.page(anchor), cell, content, LEFT, 1)
     }
@@ -314,16 +323,23 @@ pub(crate) mod made {
 
     /// A drawing of Pro Illustrator, in a segment of any number.
     pub fn illustration(segment: u16, forms: &[Form], grid: Grid) -> Vec<u8> {
-        drawn_in(55, segment, forms, grid)
+        drawn_in(55, segment, forms, grid, MIDDLE)
     }
+
+    /// An empty drawing with its pin at this place.
+    pub fn pinned(pin: [f32; 2]) -> Vec<u8> {
+        drawn_in(55, 4, &[], Grid::Hidden, pin)
+    }
+
+    const MIDDLE: [f32; 2] = [50.0, 30.0];
 
     /// A diagram of DocuTeam.
     pub fn diagram(forms: &[Form]) -> Vec<u8> {
-        drawn_in(58, 4, forms, Grid::None)
+        drawn_in(58, 4, forms, Grid::None, MIDDLE)
     }
 
     /// The drawing in a frame of the class given.
-    fn drawn_in(class: u16, segment: u16, forms: &[Form], grid: Grid) -> Vec<u8> {
+    fn drawn_in(class: u16, segment: u16, forms: &[Form], grid: Grid, pin: [f32; 2]) -> Vec<u8> {
         let mut tree = Tree::new();
         let block = tree.node(56, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 40, 20, 0, 0, 0, 0]);
         let label = tree.node(57, &[0, 0, 0, 0, block]);
@@ -337,7 +353,7 @@ pub(crate) mod made {
         const MICAS_IN_A_POINT: f32 = 2540.0 / 72.0;
         let mut words = vec![0; 46];
         words[24..26].copy_from_slice(&reals(&[MICAS_IN_A_POINT]));
-        words[28..40].copy_from_slice(&reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0]));
+        words[28..40].copy_from_slice(&reals(&[0.0, 0.0, 100.0, 59.0, pin[0], pin[1]]));
         let step = if grid == Grid::Axes { 1.0 } else { 10.0 };
         words[4..8].copy_from_slice(&reals(&[step, step]));
         words[44] = if grid == Grid::Axes { 0x4000 } else { 0 };
@@ -607,6 +623,11 @@ pub(crate) mod made {
         older_in(&[(CHARACTERS, 1, text(content))], if framed { Held::Frame } else { Held::Fitted })
     }
 
+    /// The framed text in a block with no width, stored with no height.
+    pub fn older_without_width(content: &str) -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text(content))], Held::NoWidth)
+    }
+
     /// Its text in the only cell of a table, whose row is stored as if it had
     /// two lines.
     pub fn older_table(content: &str) -> Vec<u8> {
@@ -624,6 +645,7 @@ pub(crate) mod made {
         Text,
         Fitted,
         Frame,
+        NoWidth,
         Drawing(&'a [u16]),
         /// A table with one row, stored 24 points high.
         Table,
@@ -642,6 +664,7 @@ pub(crate) mod made {
         };
         const FITTED: u16 = 0x6000;
         let mut table = 0;
+        let mut above = Vec::new();
         let looks = if matches!(held, Held::Fitted | Held::Frame | Held::AboveAFrame) { FITTED } else { 0 };
         const FRAMED: [u16; 11] = [0, 0, 0, 0, 0, 80, 24, 0, 0, 0, 0];
         let block = match held {
@@ -653,6 +676,7 @@ pub(crate) mod made {
                 let columns = node(48, &[0, 0, 0, 0, 80, column]);
                 let whole = node(46, &[0, rows, 0, 80, 0, columns]);
                 table = node(44, &[0, 0, 0, 80, 24, whole, 0, 0, 0, 0, 0]);
+                above.extend([(cell, row), (row, rows), (rows, table), (whole, table)]);
                 cell
             }
             Held::AboveAFrame => {
@@ -660,20 +684,25 @@ pub(crate) mod made {
                 let below = node(54, &[0, 0, 0, 0, 0, 0, 100, 24, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0]);
                 node(53, &[0, below, 0, 1, 0, 0, 0, 0, 100, 60, 0, 0, looks, 0])
             }
+            Held::NoWidth => node(53, &[0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0x2000, 0]),
             _ => node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, looks, 0]),
         };
         let frame = match held {
             Held::Text | Held::Fitted | Held::AboveAFrame => None,
             Held::Table => Some(node(45, &[&FRAMED[..], &[table, 0, 0, 0, 2, 0x1100]].concat())),
-            Held::Frame => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
+            Held::Frame | Held::NoWidth => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
             Held::Drawing(_) => Some(node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
         };
+        above.extend(frame.map(|frame| (table, frame)).filter(|_| held == Held::Table));
         let within = frame.map_or(block, |frame| node(54, &[0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0]));
         let column = node(2, &[0, 0, 0, 100, 60, within]);
         let side = node(3, &[0, column, 0, 10, 60, 0]);
         let body = node(4, &[0, 0, 0, 60, 120, side]);
         let top = node(3, &[0, body, 0, 120, 10, 0]);
         let page = node(6, &[0, 0, 0, 120, 80, top]);
+        for (below, above) in above {
+            zone[usize::from(below) + 1] = above;
+        }
         zone.resize(NUMBER.into(), 0);
         zone.extend([2, 0x100, 2, 0xFF, 2, 0x7879]);
         zone.resize(ROOT.into(), 0);
@@ -711,7 +740,7 @@ pub(crate) mod made {
         }
         let drawings = match held {
             Held::Drawing(store) => Some((8, store)),
-            Held::Text | Held::Fitted | Held::Frame | Held::Table | Held::AboveAFrame => None,
+            Held::Text | Held::Fitted | Held::Frame | Held::NoWidth | Held::Table | Held::AboveAFrame => None,
         };
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
@@ -963,6 +992,13 @@ fn a_line_ends_after_a_hyphen_unless_the_next_character_begins_no_line() {
     let lines = |text| drawn(&document(text, LEFT, 1), &[pictures(1, 10, TEN)]).iter().map(Vec::len).collect::<Vec<_>>();
     assert_eq!(lines("|ab cde-fghi"), [6, 4]);
     assert_eq!(lines("|ab cde-)ghi"), [2, 8]);
+}
+
+#[test]
+fn a_row_of_hyphens_longer_than_its_line_has_one_on_each_after_the_first() {
+    let lines = |before: &str, hyphens| drawn(&document(&[before, &"-".repeat(hyphens)].concat(), LEFT, 1), &[pictures(1, 10, TEN)]).iter().map(Vec::len).collect::<Vec<_>>();
+    assert_eq!(lines("|", 22), [10, 1, 1, 10]);
+    assert_eq!(lines("|ab ", 11), [2, 1, 10]);
 }
 
 #[test]
@@ -1228,6 +1264,12 @@ fn an_older_frame_is_as_large_as_the_text_it_fits() {
 }
 
 #[test]
+fn an_older_frame_whose_text_has_no_width_stays_as_large_as_it_was() {
+    let high = |document: &[u8]| shape(document).last().unwrap().0 - shape(document)[0].0;
+    assert_eq!([high(&made::older_without_width("|ab|cd")), high(&made::older_fitted("|ab|cd", true))], [60, 32]);
+}
+
+#[test]
 fn dots_lead_to_a_stop_that_has_them() {
     const DOTTED: u8 = 4;
     let lines = |tab| drawn(&styled(&[(1, "|/c")], tab, [0; 4]), &[pictures(1, 6, 200)]);
@@ -1313,6 +1355,25 @@ fn an_older_table_with_a_dotted_border_draws_a_line_inside_it() {
     assert_eq!(shape(&made::bordered(0x6DB0)), [
         (10, vec![15, 94]), (12, vec![15, 17, 92, 94]), (20, vec![15, 94]), (21, vec![15, 17, 92, 94]), (57, vec![15, 94]), (59, vec![]),
     ]);
+}
+
+#[test]
+fn the_last_corner_of_a_table_within_a_dotted_border_is_there() {
+    let rows = shape(&made::bordered_within_dots(0x6DB0));
+    let ends = |y| rows.iter().find(|row| row.0 == y).unwrap().1.iter().rev().take(2).copied().collect::<Vec<_>>();
+    // The line inside reaches the dots, and the dots below end with two.
+    assert_eq!([ends(58), ends(59)], [[95, 16], [95, 93]]);
+}
+
+#[test]
+fn a_double_border_has_its_outer_corners() {
+    let border = Stroke { width: 2, pattern: Pattern::Double, color: 0 }.around(Area { x: 10, y: 10, width: 30, height: 20 });
+    let covered = |x, y| border.iter().any(|a| (a.x..a.x + a.width).contains(&x) && (a.y..a.y + a.height).contains(&y));
+    // From outside: line, gap, line. The gap ends where the lines cross.
+    for (x, y) in [(7, 7), (42, 7), (7, 32), (42, 32)] {
+        assert!(covered(x, y), "{x} {y}");
+    }
+    assert!(!covered(9, 9) && !covered(6, 7) && !covered(43, 32));
 }
 
 #[test]
@@ -1654,6 +1715,18 @@ fn a_drawing_of_pro_illustrator_2_reads_as_a_later_one() {
 fn the_pin_of_a_drawing_shows_only_where_it_has_a_grid() {
     assert_eq!(shape(&made::illustration(4, &[], made::Grid::None)), []);
     assert_ne!(shape(&made::illustration(4, &[], made::Grid::Hidden)), []);
+}
+
+#[test]
+fn a_pin_stands_out_of_its_frame_on_the_left_and_above_but_not_elsewhere() {
+    let pixels = |pin| {
+        let picture = Document::open(&made::pinned(pin)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+        picture.pixels.iter().filter(|p| **p == [0; 3]).count()
+    };
+    let whole = pixels([50.0, 30.0]);
+    // The upper left corner, and the lower right one.
+    assert_eq!(pixels([6.0, 53.0]), whole);
+    assert!(pixels([104.0, 3.0]) < whole);
 }
 
 #[test]

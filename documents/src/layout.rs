@@ -251,9 +251,13 @@ impl<'a> Layout<'a> {
     }
 
     /// A block that is as large as its text. GlobalView measures those of
-    /// ViewPoint 2 again. A line of anchors alone stays as it was.
+    /// ViewPoint 2 again. A line of anchors alone stays as it was, and so does a block
+    /// that leaves its text no width.
     pub fn fitted(&self, block: Block) -> Result<Block> {
         if !self.older || block.in_table || !(block.fits_width || block.fits_height) {
+            return Ok(block);
+        }
+        if !block.fits_width && block.size.width <= 0 {
             return Ok(block);
         }
         // A text that sets the width breaks its lines only where it says.
@@ -438,7 +442,9 @@ impl<'a> Layout<'a> {
                     }
                     return Ok((Self::trimmed(line, 2), next, End::Full));
                 }
-                return Ok((line, at, End::Full));
+                let count = Self::cut(text, &ends);
+                line.truncate(count);
+                return Ok((line, ends.get(count).map_or(at, |&(next, _)| next), End::Full));
             }
             let role = if code == SPACE { Role::Pad } else { Role::Text };
             // Accents stand over the middle of their letter.
@@ -455,6 +461,18 @@ impl<'a> Layout<'a> {
             }
         }
         Ok((line, at, End::Ended))
+    }
+
+    /// How many of the characters that fit a line stay when a word is longer
+    /// than the line. Where none may be parted, as in a row of hyphens, a
+    /// paragraph's first line is filled and the others have one each.
+    fn cut(text: &[Character], ends: &[(usize, i32)]) -> usize {
+        let code = |at: usize| text.get(at).map_or(0, |c| c.code);
+        let apart = |&count: &usize| breaks::may_be_cut_between(code(ends[count - 1].0), code(ends[count - 1].0 + 1));
+        (1..=ends.len()).rev().find(apart).unwrap_or_else(|| {
+            let first = ends.first().is_some_and(|&(at, _)| at == 0 || matches!(code(at - 1), NEW_PARAGRAPH | NEW_LINE));
+            if first { ends.len() } else { 1 }
+        })
     }
 
     /// A word divided between two blocks is stored without its hyphen.

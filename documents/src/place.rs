@@ -225,14 +225,7 @@ impl<'a> Placing<'a> {
         match node.kind {
             Kind::TextFrame => {
                 let children = self.children(node)?;
-                let mut size = node.size()?;
-                for &block in &children {
-                    let stored = block.size()?;
-                    let fitted = self.layout.fitted(Block::read(block, x, y)?)?.size;
-                    size.width += fitted.width - stored.width;
-                    size.height += fitted.height - stored.height;
-                }
-                let (area, border) = self.frame(node, size, x, y, inside)?;
+                let (area, border) = self.frame(node, self.grown_text(node, &children)?, x, y, inside)?;
                 // The space between the frame's edge and its text.
                 const USUAL: i32 = 4;
                 const OWN: u16 = 0x2000;
@@ -260,13 +253,13 @@ impl<'a> Placing<'a> {
                 })?;
                 self.fill(border);
                 if let Some(mut grid) = Grid::read(node)? {
-                    grid.hidden = children.into_iter().filter_map(|child| Self::covered(child, x, y).transpose()).collect::<Result<_>>()?;
+                    grid.hidden = children.into_iter().filter_map(|child| self.covered(child, x, y).transpose()).collect::<Result<_>>()?;
                     self.add(Item::Grid(Point { x, y }, area, grid));
                 }
             }
             Kind::TableFrame => {
                 let mut size = node.size()?;
-                for table in self.beside(node.child()?)? {
+                for table in self.beside(node)? {
                     size.height += self.grown(table)?;
                 }
                 let (area, border) = self.frame(node, size, x, y, inside)?;
@@ -292,6 +285,12 @@ impl<'a> Placing<'a> {
                             let own = Stroke { width, pattern: Pattern::Solid, color };
                             placing.fill(own.around_table(edge).into_iter().map(|area| Item::Fill(area, color)).collect());
                         }
+                        // Within a dotted border both last corners are there.
+                        let corners = if border.is_empty() { 0 } else { 2 * aside };
+                        placing.fill((0..corners).map(|out| {
+                            let corner = Area { x: edge.x + edge.width + out, y: edge.y + edge.height + out, width: 1, height: 1 };
+                            Item::Fill(corner, color)
+                        }).collect());
                     }
                     Ok(())
                 })?;
@@ -348,13 +347,26 @@ impl<'a> Placing<'a> {
     }
 
     /// The area a frame in another frame hides, unless it is transparent.
-    fn covered(node: Node<'_>, x: i32, y: i32) -> Result<Option<Area>> {
+    fn covered(&self, node: Node<'a>, x: i32, y: i32) -> Result<Option<Area>> {
         let Some((_, looks)) = node.frame() else { return Ok(None) };
         if node.word(looks + 1)? & TRANSPARENT != 0 {
             return Ok(None);
         }
-        let (Size { width, height }, (x, y)) = (node.size()?, Self::corner(node, x, y)?);
-        Ok(Some(Area { x, y, width, height }))
+        let size = if node.kind == Kind::TextFrame { self.grown_text(node, &self.beside(node)?)? } else { node.size()? };
+        let (x, y) = Self::corner(node, x, y)?;
+        Ok(Some(Area { x, y, width: size.width, height: size.height }))
+    }
+
+    /// The size of a text frame whose blocks may be measured again.
+    fn grown_text(&self, frame: Node<'_>, blocks: &[Node<'_>]) -> Result<Size> {
+        let mut size = frame.size()?;
+        for &block in blocks {
+            let stored = block.size()?;
+            let fitted = self.layout.fitted(Block::read(block, 0, 0)?)?.size;
+            size.width += fitted.width - stored.width;
+            size.height += fitted.height - stored.height;
+        }
+        Ok(size)
     }
 
     /// Where something in a frame has its corner; it may lie outside.
@@ -522,13 +534,19 @@ impl<'a> Placing<'a> {
         }
         Ok(())
     }
-    /// The nodes from one on, looked at before they are placed.
-    fn beside(&self, first: Option<Ref>) -> Result<Vec<Node<'a>>> {
+
+    /// The nodes under a node, looked at before they are placed. One that
+    /// names another node above it ends them, so that each is looked at only
+    /// for its own.
+    fn beside(&self, above: Node<'_>) -> Result<Vec<Node<'a>>> {
         const MOST: usize = 10_000;
         let mut nodes = Vec::new();
-        let mut next = first;
+        let mut next = above.child()?;
         while let Some(at) = next {
             let node = self.zone.node(at)?;
+            if node.link(0)? != Some(above.at) {
+                break;
+            }
             next = node.link(1)?;
             nodes.push(node);
             if nodes.len() > MOST {
@@ -541,7 +559,7 @@ impl<'a> Placing<'a> {
     /// GlobalView makes a row of ViewPoint 2 as high as its highest cell again.
     fn row_height(&self, row: Node<'a>) -> Result<i32> {
         let stored = row.size()?.height;
-        let cells = if self.zone.is_older() { self.beside(row.child()?)? } else { Vec::new() };
+        let cells = if self.zone.is_older() { self.beside(row)? } else { Vec::new() };
         if cells.is_empty() || cells.iter().any(|c| c.kind != Kind::Cell) {
             return Ok(stored);
         }
@@ -551,8 +569,8 @@ impl<'a> Placing<'a> {
     /// How much higher a table is than it was stored, by its rows.
     fn grown(&self, table: Node<'a>) -> Result<i32> {
         let mut grown = 0;
-        for rows in self.beside(table.child()?)?.into_iter().filter(|part| part.kind == Kind::Rows) {
-            for row in self.beside(rows.child()?)? {
+        for rows in self.beside(table)?.into_iter().filter(|part| part.kind == Kind::Rows) {
+            for row in self.beside(rows)? {
                 grown += self.row_height(row)? - row.size()?.height;
             }
         }

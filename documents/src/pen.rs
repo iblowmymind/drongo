@@ -303,17 +303,21 @@ impl Pen<'_> {
         }
     }
 
-    /// Turns around the pixels where a small picture is dark.
+    /// Turns around the pixels where a small picture is dark, also those
+    /// left of the frame and above it.
     pub fn turned(&mut self, x: f32, y: f32, rows: &[u16]) {
+        let frame = self.picture.shown();
+        self.picture.cut(Area { x: 0, y: 0, width: frame.x + frame.width, height: frame.y + frame.height });
         for (x, y) in self.dark(x, y, rows) {
             self.picture.turn(x, y);
         }
+        self.picture.cut(frame);
     }
 
-    /// Where a small picture is dark.
+    /// Where a small picture is dark. It is as wide as it is high.
     fn dark<'a>(&self, x: f32, y: f32, rows: &'a [u16]) -> impl Iterator<Item = (i32, i32)> + 'a {
         let (left, top) = self.pixel(x, y);
-        (top..).zip(rows).flat_map(move |(y, row)| (0..16).filter(move |x| row >> (15 - x) & 1 != 0).map(move |x| (left + x, y)))
+        (top..).zip(rows).flat_map(move |(y, row)| (0..16).take(rows.len()).filter(move |x| row >> (15 - x) & 1 != 0).map(move |x| (left + x, y)))
     }
 
     /// Turns around the pixels of a grid that goes through a place, each

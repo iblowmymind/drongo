@@ -95,10 +95,19 @@ impl Stroke {
     }
 
     /// The four lines around an area, centered on its edges and meeting
-    /// at the corners.
+    /// at the corners. A double line has squares at its outer corners.
     pub fn around(&self, area: Area) -> Vec<Area> {
-        let corner = if self.pattern == Pattern::Double { 2 * (self.width / 2) } else { self.width };
-        self.meeting(area, corner)
+        if self.pattern != Pattern::Double {
+            return self.meeting(area, self.width);
+        }
+        let mut parts = self.meeting(area, 2 * (self.width / 2));
+        let out = self.width * 3 / 2;
+        for x in [area.x - out, area.x + area.width - out + 2 * self.width] {
+            for y in [area.y - out, area.y + area.height - out + 2 * self.width] {
+                parts.push(Area { x, y, width: self.width, height: self.width });
+            }
+        }
+        parts
     }
 
     /// The same around a table, where the last corner of a line of odd

@@ -104,16 +104,16 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 173 | 937 | 926 |
-| XWS 3.x | 333 | 333 | 332 | 313 | 864 | 841 |
-| GVWin 1.x | 217 | 217 | 217 | 207 | 510 | 496 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 178 | 937 | 931 |
+| XWS 3.x | 333 | 333 | 332 | 317 | 864 | 845 |
+| GVWin 1.x | 217 | 217 | 217 | 209 | 510 | 498 |
 | GVWin 2.x | 172 | 172 | 172 | 170 | 417 | 415 |
-| GVX 1.x | 197 | 197 | 195 | 175 | 380 | 350 |
-| GVX 2.x | 88 | 88 | 85 | 65 | 221 | 176 |
+| GVX 1.x | 197 | 197 | 195 | 176 | 380 | 351 |
+| GVX 2.x | 88 | 88 | 85 | 67 | 221 | 178 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
-GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. So is a pie chart that DocuTeam made there from a data table, but for its title, whose typeface was not loaded then. DocuTeam's line, bar and Gantt charts have not been compared yet.
+GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. An organization chart made there for this comparison is identical in its main drawing area, its bar chart and its pie chart. Its line chart had axes but no line, and those are identical too. Not compared yet: a Gantt chart, and a line chart with a line.
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
 
