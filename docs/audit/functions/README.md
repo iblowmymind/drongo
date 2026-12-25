@@ -1,6 +1,6 @@
 # Every function of the real Services code, compared with Drongo
 
-Every decompiled function of Services 11.2, SDS 12 and SDS 14 has been compared with Drongo, one by one; only the
+Every decompiled function of Services 11.0, Services 11.2, SDS 12 and SDS 14 has been compared with Drongo, one by one; only the
 run-time glue is left out. These ledgers give the verdict on each.
 
 - `match`: Drongo does the same (the note says where, or with which test).
@@ -57,7 +57,7 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**19384 of 19562 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 178 are left; 16442 are glue and 2214 out of scope.**
+**19384 of 19384 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 16620 are glue and 2214 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -98,7 +98,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 0 | 0 | 137 | 0 | 49 | 192 | 0 |
 | [services110-print-service](services110-print-service.tsv) | 686 | 0 | 0 | 201 | 0 | 62 | 274 | 149 |
 | [services110-printer-engines](services110-printer-engines.tsv) | 202 | 0 | 0 | 0 | 0 | 0 | 10 | 192 |
-| [services110-system](services110-system.tsv) | 178 | 178 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-system](services110-system.tsv) | 178 | 0 | 0 | 0 | 0 | 0 | 178 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
 | [unix-executive](unix-executive.tsv) | 1353 | 0 | 0 | 435 | 1 | 215 | 702 | 0 |
 | [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
@@ -109,4 +109,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 38218 | 178 | 0 | 11517 | 1100 | 6767 | 16442 | 2214 |
+| Total | 38218 | 0 | 0 | 11517 | 1100 | 6767 | 16620 | 2214 |

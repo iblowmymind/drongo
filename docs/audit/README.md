@@ -1,12 +1,12 @@
 # The audit against the real Services code
 
-Drongo is checked against the code of Xerox's own servers: Services 11.2, SDS 12 and SDS 14. SDS wins where they
-disagree, then Services 11.2, then the PARC archive and the manuals. What was found is in these places:
+Drongo is checked against the code of Xerox's own servers: Services 11.0 and 11.2, SDS 12 and SDS 14. SDS wins where they
+disagree, then Services 11, then the PARC archive and the manuals. What was found is in these places:
 
 | File | What it holds |
 |---|---|
 | [../COVERAGE.md](../COVERAGE.md) | every service, program and command: what the original does and what Drongo does |
-| [functions](functions/README.md) | every function of the three releases, XDE 5.0's Adobe Service and GVX's own printing, one line each, with a verdict |
+| [functions](functions/README.md) | every function of the four releases, XDE 5.0's Adobe Service and GVX's own printing, one line each, with a verdict |
 | [GAPS.md](GAPS.md) | what Drongo does not have |
 | [filing.md](filing.md) | the SDS file servers, procedure by procedure |
 | [mail-interserver.md](mail-interserver.md) | how Mail Services pass mail to each other |

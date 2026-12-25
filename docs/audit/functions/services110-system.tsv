@@ -1,179 +1,179 @@
 # function	copies	status	note
-PilotControl.8	BackstopBody	todo	
-LoadStateImpl.18	BackstopBody	todo	
-VMImpl.8	BackstopBody	todo	
-NSBackstopControlImpl.0	BackstopBody	todo	
-NSBackstopControlImpl.7	BackstopBody	todo	
-NSBackstopControlImpl.1	BackstopBody	todo	
-NSBackstopControlImpl.3	BackstopBody	todo	
-NSBackstopControlImpl.4	BackstopBody	todo	
-NSBackstopControlImpl.2	BackstopBody	todo	
-NSBackstopControlImpl.5	BackstopBody	todo	
-NSBackstopControlImpl.6	BackstopBody	todo	
-OthelloOpsImpl.11	BackstopBody	todo	
-OthelloOpsImpl.16	BackstopBody	todo	
-OthelloOpsImpl.17	BackstopBody	todo	
-OthelloOpsImpl.18	BackstopBody	todo	
-OthelloOpsImpl.19	BackstopBody	todo	
-OthelloOpsImpl.3	BackstopBody	todo	
-OthelloOpsImpl.2	BackstopBody	todo	
-BackstopImplNS.0	BackstopBody	todo	
-BackstopImplNS.2	BackstopBody	todo	
-BackstopImplNS.16	BackstopBody	todo	
-BackstopImplNS.17	BackstopBody	todo	
-BackstopImplNS.18	BackstopBody	todo	
-BackstopImplNS.19	BackstopBody	todo	
-BackstopImplNS.20	BackstopBody	todo	
-BackstopImplNS.13	BackstopBody	todo	
-BackstopImplNS.15	BackstopBody	todo	
-BackstopImplNS.10	BackstopBody	todo	
-BackstopImplNS.3	BackstopBody	todo	
-BackstopImplNS.21	BackstopBody	todo	
-BackstopImplNS.7	BackstopBody	todo	
-BackstopImplNS.14	BackstopBody	todo	
-BackstopImplNS.1	BackstopBody	todo	
-BackstopImplNS.9	BackstopBody	todo	
-BackstopImplNS.5	BackstopBody	todo	
-BackstopImplNS.8	BackstopBody	todo	
-BackstopImplNS.6	BackstopBody	todo	
-BackstopImplNS.22	BackstopBody	todo	
-BackstopImplNS.4	BackstopBody	todo	
-BackstopImplNS.23	BackstopBody	todo	
-BackstopImplNS.25	BackstopBody	todo	
-BackstopImplNS.26	BackstopBody	todo	
-BackstopImplNS.24	BackstopBody	todo	
-BackstopImplNS.11	BackstopBody	todo	
-BackstopImplNS.12	BackstopBody	todo	
-BackstopImplNS.27	BackstopBody	todo	
-BackstopNubImplNS.1	BackstopBody	todo	
-BackstopNubImplNS.2	BackstopBody	todo	
-BackstopNubImplNS.3	BackstopBody	todo	
-BSMemCacheImplNS.0	BackstopBody	todo	
-BSMemCacheImplNS.19	BackstopBody	todo	
-BSMemCacheImplNS.21	BackstopBody	todo	
-BSMemCacheImplNS.6	BackstopBody	todo	
-BSMemCacheImplNS.7	BackstopBody	todo	
-BSMemCacheImplNS.5	BackstopBody	todo	
-BSMemCacheImplNS.18	BackstopBody	todo	
-BSMemCacheImplNS.15	BackstopBody	todo	
-BSMemCacheImplNS.8	BackstopBody	todo	
-BSMemCacheImplNS.10	BackstopBody	todo	
-BSMemCacheImplNS.17	BackstopBody	todo	
-BSMemCacheImplNS.25	BackstopBody	todo	
-BSMemCacheImplNS.13	BackstopBody	todo	
-BSMemCacheImplNS.26	BackstopBody	todo	
-BSMemCacheImplNS.11	BackstopBody	todo	
-BSMemCacheImplNS.22	BackstopBody	todo	
-BSMemCacheImplNS.9	BackstopBody	todo	
-BSMemCacheImplNS.24	BackstopBody	todo	
-BSMemCacheImplNS.20	BackstopBody	todo	
-BSMemCacheImplNS.23	BackstopBody	todo	
-BSMemCacheImplNS.4	BackstopBody	todo	
-BSMemCacheImplNS.1	BackstopBody	todo	
-BSMemCacheImplNS.12	BackstopBody	todo	
-BSMemCacheImplNS.27	BackstopBody	todo	
-BSMemCacheImplNS.3	BackstopBody	todo	
-BSMemCacheImplNS.2	BackstopBody	todo	
-BSMemCacheImplNS.16	BackstopBody	todo	
-BSMemCacheImplNS.14	BackstopBody	todo	
-MemCacheNub.0	BackstopBody	todo	
-MemCacheNub.1	BackstopBody	todo	
-MemCacheNub.2	BackstopBody	todo	
-MemCacheNub.3	BackstopBody	todo	
-MemCacheNub.4	BackstopBody	todo	
-MemCacheNub.5	BackstopBody	todo	
-MemCacheNub.6	BackstopBody	todo	
-MemCacheNub.7	BackstopBody	todo	
-MemCacheNub.8	BackstopBody	todo	
-VMMapLogImpl.0	BackstopBody	todo	
-VMMapLogImpl.2	BackstopBody	todo	
-VMMapLogImpl.3	BackstopBody	todo	
-VMMapLogImpl.4	BackstopBody	todo	
-VMMapLogImpl.8	BackstopBody	todo	
-VMMapLogImpl.5	BackstopBody	todo	
-VMMapLogImpl.6	BackstopBody	todo	
-VMMapLogImpl.7	BackstopBody	todo	
-VMMapLogImpl.1	BackstopBody	todo	
-HeapImpl.2	BackstopBody	todo	
-HeapImpl.4	BackstopBody	todo	
-HeapImpl.19	BackstopBody	todo	
-HeapImpl.30	BackstopBody	todo	
-HeapImpl.18	BackstopBody	todo	
-HeapImpl.3	BackstopBody	todo	
-HeapImpl.23	BackstopBody	todo	
-HeapImpl.29	BackstopBody	todo	
-HeapImpl.38	BackstopBody	todo	
-LogImpl.3	BackstopBody	todo	
-LogImpl.5	BackstopBody	todo	
-LogImpl.17	BackstopBody	todo	
-LogImpl.18	BackstopBody	todo	
-LogImpl.10	BackstopBody	todo	
-LogImpl.11	BackstopBody	todo	
-LogImpl.12	BackstopBody	todo	
-LogImpl.13	BackstopBody	todo	
-LogImpl.14	BackstopBody	todo	
-LogImpl.15	BackstopBody	todo	
-LogImpl.1	BackstopBody	todo	
-LogImpl.2	BackstopBody	todo	
-LogFileImpl.3	BackstopBody	todo	
-LogFileImpl.5	BackstopBody	todo	
-LogFileImpl.4	BackstopBody	todo	
-LogFileImpl.9	BackstopBody	todo	
-LogFileImpl.10	BackstopBody	todo	
-LogFileImpl.6	BackstopBody	todo	
-LogFileImpl.7	BackstopBody	todo	
-LogFileImpl.8	BackstopBody	todo	
-LogFileImpl.2	BackstopBody	todo	
-LogFileImpl.1	BackstopBody	todo	
-EthernetHeadDLion.12	BasicHeadsDLion	todo	
-SA4000HeadDLion.10	BasicHeadsDLion	todo	
-SA4000HeadDLion.15	BasicHeadsDLion	todo	
-SA4000HeadDLion.1	BasicHeadsDLion	todo	
-SA4000HeadDLion.12	BasicHeadsDLion	todo	
-SA4000HeadDLion.17	BasicHeadsDLion	todo	
-SA4000HeadDLion.5	BasicHeadsDLion	todo	
-SA4000HeadDLion.7	BasicHeadsDLion	todo	
-SA4000HeadDLion.8	BasicHeadsDLion	todo	
-SA4000HeadDLion.4	BasicHeadsDLion	todo	
-SA4000HeadDLion.6	BasicHeadsDLion	todo	
-SA4000HeadDLion.3	BasicHeadsDLion	todo	
-SA4000HeadDLion.11	BasicHeadsDLion	todo	
-SA4000HeadDLion.13	BasicHeadsDLion	todo	
-SA4000HeadDLion.2	BasicHeadsDLion	todo	
-SA4000HeadDLion.14	BasicHeadsDLion	todo	
-SA4000HeadDLion.0	BasicHeadsDLion	todo	
-SA4000HeadDLion.16	BasicHeadsDLion	todo	
-SA4000HeadDLion.9	BasicHeadsDLion	todo	
-FloppyHeadDLion.16	BasicHeadsDLion	todo	
-FloppyHeadDLion.2	BasicHeadsDLion	todo	
-FloppyHeadDLion.17	BasicHeadsDLion	todo	
-FloppyHeadDLion.5	BasicHeadsDLion	todo	
-FloppyHeadDLion.14	BasicHeadsDLion	todo	
-FloppyHeadDLion.4	BasicHeadsDLion	todo	
-FloppyHeadDLion.3	BasicHeadsDLion	todo	
-FloppyHeadDLion.9	BasicHeadsDLion	todo	
-FloppyHeadDLion.11	BasicHeadsDLion	todo	
-FloppyHeadDLion.15	BasicHeadsDLion	todo	
-FloppyHeadDLion.25	BasicHeadsDLion	todo	
-FloppyHeadDLion.10	BasicHeadsDLion	todo	
-FloppyHeadDLion.7	BasicHeadsDLion	todo	
-FloppyHeadDLion.8	BasicHeadsDLion	todo	
-FloppyHeadDLion.6	BasicHeadsDLion	todo	
-FloppyHeadDLion.0	BasicHeadsDLion	todo	
-FloppyHeadDLion.26	BasicHeadsDLion	todo	
-FloppyHeadDLion.19	BasicHeadsDLion	todo	
-TTYPortHeadDLion.6	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.8	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.16	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.13	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.15	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.14	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.5	BasicHeadsDLion	todo	
-UserTerminalHeadDLion.9	BasicHeadsDLion	todo	
-RealMemoryImplDLion.2	BasicHeadsDLion	todo	
-RealMemoryImplDLion.3	BasicHeadsDLion	todo	
-RealMemoryImplDLion.4	BasicHeadsDLion	todo	
-RealMemoryImplDLion.6	BasicHeadsDLion	todo	
-ProcessorHeadDLion.13	BasicHeadsDLion	todo	
-SetGMTUsingEthernet.4	BasicHeadsDLion	todo	
-SetGMTUsingEthernet.1	BasicHeadsDLion	todo	
+PilotControl.8	BackstopBody	glue	Start of Pilot: panel codes 930, 933 and 934, the clock, the check that the boot file and this Pilot are of one version, then memory, processes and the client; this copy checks for the crash logger's boot file
+LoadStateImpl.18	BackstopBody	glue	Makes the loader's two heaps and its table of configurations, smaller here than in the services
+VMImpl.8	BackstopBody	glue	Which file and page back a piece of memory, asked of the runtime where it is loaded
+NSBackstopControlImpl.0	BackstopBody	glue	Start of the crash logger: calls the logger's nub, no log file known yet, and 30 seconds as the shortest time between two crashes
+NSBackstopControlImpl.7	BackstopBody	glue	What the logger does after a crash: makes or opens the log, writes the crash, stops with 7002, 7003 or 7004 where it can't, otherwise says that the machine is to restart
+NSBackstopControlImpl.1	BackstopBody	glue	Shows a code on the maintenance panel after a wait and stops there for good
+NSBackstopControlImpl.3	BackstopBody	glue	Looks the crash log up in the root directory; none found gives an empty file
+NSBackstopControlImpl.4	BackstopBody	glue	Whether the machine was started without the switch that asks for the crash log to be made new
+NSBackstopControlImpl.2	BackstopBody	glue	Makes the crash log file (or stops with 7002) and enters it in the system volume's root directory as its file
+NSBackstopControlImpl.5	BackstopBody	glue	Deletes the crash log and its root directory entry
+NSBackstopControlImpl.6	BackstopBody	glue	Whether the last restart in the log is younger than the time allowed, so that a server that keeps crashing is not started again for ever
+OthelloOpsImpl.11	BackstopBody	glue	The time from the network, by packet exchange or by the raw Ethernet if that is not running
+OthelloOpsImpl.16	BackstopBody	glue	Writes the volume and boot files to use next into a boot file's information
+OthelloOpsImpl.17	BackstopBody	glue	Writes the switches to start with into a boot file
+OthelloOpsImpl.18	BackstopBody	glue	Writes how long a boot file may be into it
+OthelloOpsImpl.19	BackstopBody	glue	Reads the switches kept in a boot file
+OthelloOpsImpl.3	BackstopBody	glue	Asks the network for the time, three tries, taking an answer of the right version; Drongo's own time service answers it
+OthelloOpsImpl.2	BackstopBody	glue	Reads the boot information page of a boot file through the file's own tables and checks its seal
+BackstopImplNS.0	BackstopBody	glue	Start: clears the logger's picture of the crashed client and opens the memory image
+BackstopImplNS.2	BackstopBody	glue	Reads the overhead words of one of the crashed client's local frames
+BackstopImplNS.16	BackstopBody	glue	Opens the log and writes a restart entry in it
+BackstopImplNS.17	BackstopBody	glue	Writes the crash entry: time, module of the frame, and the signal, fault, bug or interrupt with its message
+BackstopImplNS.18	BackstopBody	glue	Gives the kind of crash
+BackstopImplNS.19	BackstopBody	glue	Writes a process's entry in the log, with the fault it waits for
+BackstopImplNS.20	BackstopBody	glue	Gives the frame that ran at the crash
+BackstopImplNS.13	BackstopBody	glue	Gives the process that was running at the crash
+BackstopImplNS.15	BackstopBody	glue	Gives the next live process after one
+BackstopImplNS.10	BackstopBody	glue	Whether a process is alive in the crashed client
+BackstopImplNS.3	BackstopBody	glue	Whether a process number is one that the crashed client has
+BackstopImplNS.21	BackstopBody	glue	Writes a frame's entry in the log: global frame, program counter and module
+BackstopImplNS.7	BackstopBody	glue	Whether a word can be a frame: the low two bits clear
+BackstopImplNS.14	BackstopBody	glue	Gives the caller of a frame, following indirect links at most 100 times
+BackstopImplNS.1	BackstopBody	glue	Reads why the crashed client stopped (signal, address fault, write fault, bug, interrupt, call debugger) from its state vector
+BackstopImplNS.9	BackstopBody	glue	Reads where the client's load state is, none if its page was not in memory
+BackstopImplNS.5	BackstopBody	glue	Reads a process's control block and state vector out of the memory image
+BackstopImplNS.8	BackstopBody	glue	Checks the version stamp of the crashed client's data, 2037B
+BackstopImplNS.6	BackstopBody	glue	Opens the crashed client's memory image and reads its load state's place
+BackstopImplNS.22	BackstopBody	glue	Closes the memory image and starts the machine again, from the volume named or from the one it was started from
+BackstopImplNS.4	BackstopBody	glue	Finds a module's name for a global frame through the client's load state, at most 40 characters
+BackstopImplNS.23	BackstopBody	glue	Copies pages of the client's memory, refusing more than 65,535 words
+BackstopImplNS.25	BackstopBody	glue	Finds which configuration and module a global frame belongs to
+BackstopImplNS.26	BackstopBody	glue	Maps the pages with a configuration's names and copies them in
+BackstopImplNS.24	BackstopBody	glue	Address of a module's entry in a load state table
+BackstopImplNS.11	BackstopBody	glue	Makes or finds the two files that hold the client's memory and gives them to the memory image
+BackstopImplNS.12	BackstopBody	glue	Makes, grows or keeps one of those files, with 20 pages over the size of real memory
+BackstopImplNS.27	BackstopBody	glue	Whether the volume has 20 pages more free than the file needs
+BackstopNubImplNS.1	BackstopBody	glue	Finds the next crash entry in the log after a given one, skipping entries of other kinds
+BackstopNubImplNS.2	BackstopBody	glue	How many words a crash entry needs, with room for its signal text
+BackstopNubImplNS.3	BackstopBody	glue	Reads one crash entry from the log into a record, its signal text apart
+BSMemCacheImplNS.0	BackstopBody	glue	Start: an empty cache over the image, with no run looked up yet
+BSMemCacheImplNS.19	BackstopBody	glue	Sets up the cache: 24 single pages, with the file's place in memory
+BSMemCacheImplNS.21	BackstopBody	glue	Writes every changed page back and starts the count of uses again
+BSMemCacheImplNS.6	BackstopBody	glue	Writes a changed page back to the image or to its place on the disk
+BSMemCacheImplNS.7	BackstopBody	glue	Finds a page in the image file's tables of pages
+BSMemCacheImplNS.5	BackstopBody	glue	Reads the map entry of a page in the image file
+BSMemCacheImplNS.18	BackstopBody	glue	Changes a page's entry in the image file's tables
+BSMemCacheImplNS.15	BackstopBody	glue	Fills a cache entry from the image file, if the page is there
+BSMemCacheImplNS.8	BackstopBody	glue	Reads a page out of the image file
+BSMemCacheImplNS.10	BackstopBody	glue	Reads a page from its place on the disk, with the run it belongs to
+BSMemCacheImplNS.17	BackstopBody	glue	Reads a page of a run from the disk
+BSMemCacheImplNS.25	BackstopBody	glue	Opening the image: the entry other modules call
+BSMemCacheImplNS.13	BackstopBody	glue	Opens the image file and reads its tables of pages, 45 in the first and 51 in each later one
+BSMemCacheImplNS.26	BackstopBody	glue	Closing it: the entry other modules call
+BSMemCacheImplNS.11	BackstopBody	glue	Closes the image file and frees its tables
+BSMemCacheImplNS.22	BackstopBody	glue	Forgets the runs and reads the map log again
+BSMemCacheImplNS.9	BackstopBody	glue	Reads what the client had still written in its map log, so that its map is complete
+BSMemCacheImplNS.24	BackstopBody	glue	Reads the two words of a link in the client's code or data
+BSMemCacheImplNS.20	BackstopBody	glue	The word before an address, as a frame link
+BSMemCacheImplNS.23	BackstopBody	glue	A short address in the client's own data space as a long one
+BSMemCacheImplNS.4	BackstopBody	glue	Copies words out of the client's memory, page by page
+BSMemCacheImplNS.1	BackstopBody	glue	Reads one word of the crashed client's memory
+BSMemCacheImplNS.12	BackstopBody	glue	Writes one word of the client's memory
+BSMemCacheImplNS.27	BackstopBody	glue	Writes one word and marks its page as changed, refusing pages that are write protected
+BSMemCacheImplNS.3	BackstopBody	glue	Splits an address into page and word
+BSMemCacheImplNS.2	BackstopBody	glue	Finds a page in the cache of 24 pages, or throws out the one used longest ago and reads the page
+BSMemCacheImplNS.16	BackstopBody	glue	The run of a page: the last one used, or a search
+BSMemCacheImplNS.14	BackstopBody	glue	Keeps 30 pages for the list of runs
+MemCacheNub.0	BackstopBody	glue	Start: takes the system's own heap for the cache
+MemCacheNub.1	BackstopBody	glue	Gives a node back to that heap
+MemCacheNub.2	BackstopBody	glue	Takes a node of some words from that heap
+MemCacheNub.3	BackstopBody	glue	Hook for a page not in the image file: answers none here
+MemCacheNub.4	BackstopBody	glue	Hook for reading such a page: empty here
+MemCacheNub.5	BackstopBody	glue	Hook at the opening of the image: empty here
+MemCacheNub.6	BackstopBody	glue	Hook at its closing: empty here
+MemCacheNub.7	BackstopBody	glue	Hook for writing a page: empty here
+MemCacheNub.8	BackstopBody	glue	Hook for a page thrown out: empty here
+VMMapLogImpl.0	BackstopBody	glue	Start: no disk channel yet, and one page kept to read the label of a page into
+VMMapLogImpl.2	BackstopBody	glue	Finds the run that covers a page in the sorted list of runs, by halving
+VMMapLogImpl.3	BackstopBody	glue	Where the next lower run stands in that list
+VMMapLogImpl.4	BackstopBody	glue	Whether a page is inside a run
+VMMapLogImpl.8	BackstopBody	glue	Puts a run in the sorted list or takes one out, and refuses runs that overlap
+VMMapLogImpl.5	BackstopBody	glue	Whether a run may be written
+VMMapLogImpl.6	BackstopBody	glue	Reads or writes one page of the crashed client on the disk, after checking that its label is the one the run should have
+VMMapLogImpl.7	BackstopBody	glue	First page of a run and how far its last page is
+VMMapLogImpl.1	BackstopBody	glue	Turns the disk's answer to a read into good, or into the fault that the debugger knows
+HeapImpl.2	BackstopBody	glue	Maps a new piece of memory for a heap, on a file of its own if the heap is on a volume
+HeapImpl.4	BackstopBody	glue	Gives back a piece and deletes its file
+HeapImpl.19	BackstopBody	glue	Frees a node of a heap that may own large nodes, refusing an address outside it
+HeapImpl.30	BackstopBody	glue	Gives back the empty pieces of a heap, after checking it
+HeapImpl.18	BackstopBody	glue	Empties a heap down to the pieces that must stay
+HeapImpl.3	BackstopBody	glue	Gives back a piece that has no file
+HeapImpl.23	BackstopBody	glue	The same for a heap with short addresses
+HeapImpl.29	BackstopBody	glue	Gives back the empty pieces of a heap with short addresses
+HeapImpl.38	BackstopBody	glue	Makes the system's two heaps, their sizes chosen by the size of real memory and the switches
+LogImpl.3	BackstopBody	glue	Closes the log file
+LogImpl.5	BackstopBody	glue	Turns logging off and says what level it had
+LogImpl.17	BackstopBody	glue	Makes a new log in a file: seal 1013 and an empty ring from page 1
+LogImpl.18	BackstopBody	glue	Opens a log that is there, refusing a file without the seal
+LogImpl.10	BackstopBody	glue	Logs a block of at most 255 words with the time, if its level is wanted
+LogImpl.11	BackstopBody	glue	Logs a string the same way
+LogImpl.12	BackstopBody	glue	Logs one long number the same way
+LogImpl.13	BackstopBody	glue	Empties the log
+LogImpl.14	BackstopBody	glue	Sets what happens at the end of the ring
+LogImpl.15	BackstopBody	glue	Notes a restart and its time in the head of the log
+LogImpl.1	BackstopBody	glue	Puts an entry in the ring of a log file, wrapping at its end, and writes it out if asked
+LogImpl.2	BackstopBody	glue	What to do when the ring is full: start again, stop and count, or drop the oldest entries
+LogFileImpl.3	BackstopBody	glue	An entry's time, kind, level and length
+LogFileImpl.5	BackstopBody	glue	Copies a block entry out, over the end of the ring if need be
+LogFileImpl.4	BackstopBody	glue	How many entries were lost
+LogFileImpl.9	BackstopBody	glue	Whether the log was open when it was last written
+LogFileImpl.10	BackstopBody	glue	The place of the next entry, checking that the entry says so itself
+LogFileImpl.6	BackstopBody	glue	The last restart noted and its time
+LogFileImpl.7	BackstopBody	glue	Copies a string entry out the same way
+LogFileImpl.8	BackstopBody	glue	Empties a log file
+LogFileImpl.2	BackstopBody	glue	Maps its first page and checks the seal
+LogFileImpl.1	BackstopBody	glue	Maps a whole log file for reading and checks its seal
+EthernetHeadDLion.12	BasicHeadsDLion	glue	Start: takes its block in the I/O page and starts the rigid disk's head
+SA4000HeadDLion.10	BasicHeadsDLion	glue	Saves and restores the controller's block when the world is swapped
+SA4000HeadDLion.15	BasicHeadsDLion	glue	Puts a new command in: page to cylinder, head and sector, and its chain of labels
+SA4000HeadDLion.1	BasicHeadsDLion	glue	Runs a disk command to its next step after each wait: seek steps, ready and seek complete bits, retries, and the sector's answer from the controller's status word. The bits it tests (seek complete, ready, sector) are where Dunnock's 8010 puts them
+SA4000HeadDLion.12	BasicHeadsDLion	glue	Reads the answer of a finished command, retries it or gives it back
+SA4000HeadDLion.17	BasicHeadsDLion	glue	Prepares a command to recalibrate
+SA4000HeadDLion.5	BasicHeadsDLion	glue	Finds the kind of drive by its status bits: 28 sectors on 202 cylinders, or 16 with 256, 512 or 1172; the shapes that Dunnock's 8010 has
+SA4000HeadDLion.7	BasicHeadsDLion	glue	Recalibrate: nothing to do, answers at once
+SA4000HeadDLion.8	BasicHeadsDLion	glue	Cylinders, heads and sectors of the drive
+SA4000HeadDLion.4	BasicHeadsDLion	glue	The kind of drive: SA1004, SA4008, Quantum or none, told by what the tests found
+SA4000HeadDLion.6	BasicHeadsDLion	glue	How a drive's pages are divided: where its microcode, germ and volume start
+SA4000HeadDLion.3	BasicHeadsDLion	glue	Whether the drive is there
+SA4000HeadDLion.11	BasicHeadsDLion	glue	The first drive's number
+SA4000HeadDLion.13	BasicHeadsDLion	glue	The drive type after one, in a list
+SA4000HeadDLion.2	BasicHeadsDLion	glue	Writes the controller's control register to wake its microcode
+SA4000HeadDLion.14	BasicHeadsDLion	glue	Asks for a recalibrate before the next command
+SA4000HeadDLion.0	BasicHeadsDLion	glue	Start: no drive known yet
+SA4000HeadDLion.16	BasicHeadsDLion	glue	Start: reads whether the drive is an SA4000 or an SA1000 and starts the floppy's head
+SA4000HeadDLion.9	BasicHeadsDLion	glue	Fills the controller's block for a first command and wakes it
+FloppyHeadDLion.16	BasicHeadsDLion	glue	Acknowledges that a door was opened
+FloppyHeadDLion.2	BasicHeadsDLion	glue	Gives the I/O processor a command without data and waits for it
+FloppyHeadDLion.17	BasicHeadsDLion	glue	What drive it is: 77 cylinders, one or two sides, its density and whether a disk is in
+FloppyHeadDLion.5	BasicHeadsDLion	glue	Sector lengths of 128, 256, 512 and 1024 bytes and how many fit on a track, for each density
+FloppyHeadDLion.14	BasicHeadsDLion	glue	Puts an operation in the queue
+FloppyHeadDLion.4	BasicHeadsDLion	glue	Turns the drive's status into the caller's: door opened, wrong disk, write protected, no such track
+FloppyHeadDLion.3	BasicHeadsDLion	glue	Starts a transfer and tells the I/O processor which block
+FloppyHeadDLion.9	BasicHeadsDLion	glue	The answer of a finished operation, and the start of the next in its chain
+FloppyHeadDLion.11	BasicHeadsDLion	glue	Moves an operation on after each piece, over sectors and tracks
+FloppyHeadDLion.15	BasicHeadsDLion	glue	Retries: at most 30 for reading, 3 for a seek, with a recalibrate at each tenth
+FloppyHeadDLion.25	BasicHeadsDLion	glue	Takes a new sector length and density
+FloppyHeadDLion.10	BasicHeadsDLion	glue	Fills the I/O processor's block for one track's piece of an operation
+FloppyHeadDLion.7	BasicHeadsDLion	glue	Whether an operation is a transfer
+FloppyHeadDLion.8	BasicHeadsDLion	glue	Recalibrate, ten tries
+FloppyHeadDLion.6	BasicHeadsDLion	glue	Puts in a first operation with no chain
+FloppyHeadDLion.0	BasicHeadsDLion	glue	Start of the floppy head
+FloppyHeadDLion.26	BasicHeadsDLion	glue	Starts the terminal port's head
+FloppyHeadDLion.19	BasicHeadsDLion	glue	Sets the head up with its block and resets the drive
+TTYPortHeadDLion.6	BasicHeadsDLion	glue	Sends one setting of the terminal port (character length, parity, stop bits, speed) to the I/O processor and rings its bell; that processor's own program takes it from there
+UserTerminalHeadDLion.8	BasicHeadsDLion	glue	Maps the display's bank and clears it
+UserTerminalHeadDLion.16	BasicHeadsDLion	glue	Unmaps the display's bank and leaves it to nobody
+UserTerminalHeadDLion.13	BasicHeadsDLion	glue	Moves the cursor by lines, with the case of a cursor over the top or bottom edge
+UserTerminalHeadDLion.15	BasicHeadsDLion	glue	Scrolls that window by some lines, up or down
+UserTerminalHeadDLion.14	BasicHeadsDLion	glue	Sets the window to scroll
+UserTerminalHeadDLion.5	BasicHeadsDLion	glue	Moves the scrolled window's lines in the display's bank to where they are read normally, in four moves with blank bands between
+UserTerminalHeadDLion.9	BasicHeadsDLion	glue	Start: the display's control blocks, the cursor's place and shape, and the block for scrolling
+RealMemoryImplDLion.2	BasicHeadsDLion	glue	Finds the special memory bank of the display and lists its free pages
+RealMemoryImplDLion.3	BasicHeadsDLion	glue	Counts the real memory pages, with the lowest and highest, at most 3072
+RealMemoryImplDLion.4	BasicHeadsDLion	glue	Gives the display's unused pages to ordinary memory
+RealMemoryImplDLion.6	BasicHeadsDLion	glue	Says who has the display's bank: nobody, the display or the memory manager
+ProcessorHeadDLion.13	BasicHeadsDLion	glue	Start: the reset of the I/O page, the processor number, the trap procedures, and a dummy BITBLT to load its table
+SetGMTUsingEthernet.4	BasicHeadsDLion	glue	Sets the clock from that answer with 937 on the panel, or from the calendar clock if the hours are past or the switch says not to ask
+SetGMTUsingEthernet.1	BasicHeadsDLion	glue	Broadcasts for the time on both Ethernet formats, nine tries, and takes the first answer; Drongo's own time service answers such requests
