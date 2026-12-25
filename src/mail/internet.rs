@@ -18,8 +18,9 @@
 //!   and its sender is told.
 //!
 //! Outside Drongo a user is an address; here an address is the Xerox name
-//! `joe@example.com:Internet:Internet`, and a recipient typed with an @ is
-//! taken as that whatever domain the workstation added.
+//! `joe@example.com:Internet:Internet`, and a recipient typed with an @, or
+//! as `joe%example.com`, is taken as that whatever domain the workstation
+//! added.
 
 pub mod imap;
 mod incoming;
@@ -580,13 +581,16 @@ impl Store {
         Ok(String::new())
     }
 
-    /// The internet address a name stands for, if it does.
+    /// The internet address a name stands for, if it does.  Star takes no
+    /// name with an @, so there it is typed with a %.
     pub fn internet_address(&self, name: &Name) -> Option<String> {
-        if !name.object.contains('@') {
-            return None;
-        }
-        let kept: Option<String> = self.db.lock().query_row("SELECT address FROM internet_names WHERE name = ?1", [&name.object], |r| r.get(0)).optional().ok().flatten();
-        kept.or_else(|| Some(name.object.clone())).filter(|a| is_address(a))
+        let name = match name.object.rsplit_once('%') {
+            _ if name.object.contains('@') => name.object.clone(),
+            Some((who, domain)) if domain.contains('.') => format!("{who}@{domain}"),
+            _ => return None,
+        };
+        let kept: Option<String> = self.db.lock().query_row("SELECT address FROM internet_names WHERE name = ?1", [&name], |r| r.get(0)).optional().ok().flatten();
+        Some(kept.unwrap_or(name)).filter(|a| is_address(a))
     }
 
     /// Its owner opened a message outside a workstation: one from the

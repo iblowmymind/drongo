@@ -19,6 +19,7 @@ Drongo running separately. A cell says what was seen on the guest's screen.
 | Files: store, list, retrieve | passed | passed | passed | passed | passed | passed | passed, and loads its fonts from a drawer | passed, 31,744 bytes there and back |
 | Desktop saved and restored | passed | passed | passed | passed | passed | n/a | n/a | n/a |
 | Mail: send, list, open | passed | passed | passed, with Star users | passed | passed | passed | passed, with Lafite | not tried |
+| Internet mail: letters, attachments, answers | passed, an address typed with % | passed | passed | passed, with documents and books | not tried | not tried | not tried | not tried |
 | Print | passed | passed | passed | passed | passed | passed | passed, with its completion status | not tried |
 | Remote System Administration | passed | passed | passed | passed | passed, and the form-based Service Executive | passed | passed | not tried |
 | TTY through an RS-232-C port | passed | passed | passed | not tried | not tried | passed | passed | not tried |

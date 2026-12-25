@@ -6,6 +6,7 @@ use super::*;
 use crate::chs::Name;
 use crate::mail::heading::IA5_NOTE;
 use crate::mail::rname::RName;
+use crate::xns::filing::serial::for_filing_4;
 use crate::xns::mail::report::{self, About, Failed};
 
 /// Note body parts an old client can show (`IsCompatibleWithOldNote`).
@@ -599,8 +600,10 @@ fn old_message(m: &NewMessage) -> (OldHeading, Option<Tree>, LeftOut) {
                     note.push_str(&crate::mail::format::note_text(b));
                 }
             }
-            t if is_old_body(t) => match (&body, read_file(b)) {
-                (None, Ok(tree)) => {
+            // A Filing 4 client reads a file only in its own form: Star
+            // deletes any other as a "Bad Mail File".
+            t if is_old_body(t) => match (&body, for_filing_4(b).as_deref().map(read_file)) {
+                (None, Some(Ok(tree))) => {
                     h.body_type = old_body_type(t);
                     h.body_size = b.len() as u32;
                     body = Some(tree);

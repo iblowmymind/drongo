@@ -254,7 +254,9 @@ fn heading_attributes_old_clients_lack_are_lines_before_the_note() {
 }
 
 /// `MergeMailingAndFilingAttributes`: the heading's attributes win over the
-/// body file's, but the file's own size and type stay.
+/// body file's, but the file's own size and type stay.  An old client gets
+/// the file in Filing 4's form: Star deletes any other
+/// as a "Bad Mail File".
 #[test]
 fn a_body_file_keeps_its_own_size_and_type_but_not_its_name() {
     let own = |attributes| write_file(&Tree { version: 3, attributes, data: b"abc".to_vec(), ..Tree::default() });
@@ -264,7 +266,7 @@ fn a_body_file_keeps_its_own_size_and_type_but_not_its_name() {
     let tree = read_file(&file).unwrap();
     let h = decode(&tree.attributes);
     assert_eq!((h.subject.as_str(), h.body_size, h.body_type), ("Plan", 3, 4353));
-    assert_eq!(tree.version, 3);
+    assert_eq!(tree.version, 2);
     let listed = decode(&attributes);
     assert_eq!((listed.body_size, listed.body_type), (50, 3), "List tells what the message says, not the file");
     let body = own(Vec::new());

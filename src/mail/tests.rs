@@ -82,3 +82,14 @@ fn a_restore_brings_back_deleted_body_parts_and_refuses_what_is_no_backup() {
     assert_eq!(s.deliveries("Tom:D:O").unwrap().len(), 1, "what is here stays");
     let _ = std::fs::remove_file(&file);
 }
+
+/// Star answers "is an invalid name" to one with an @, and sends nothing.
+#[test]
+fn an_internet_address_is_also_taken_with_a_percent_sign_as_star_has_no_at_in_a_name() {
+    let s = store("percent");
+    let address = |n: &str| s.internet_address(&crate::chs::Name::parse(n, &crate::chs::Name::default()));
+    assert_eq!(address("joe%example.com:Internet:Internet").as_deref(), Some("joe@example.com"));
+    assert_eq!(address("joe@example.com:Home:Chaos").as_deref(), Some("joe@example.com"));
+    assert_eq!(address("a%b@example.com:Internet:Internet").as_deref(), Some("a%b@example.com"));
+    assert_eq!(address("Half%Off:Home:Chaos"), None);
+}

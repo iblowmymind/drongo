@@ -115,3 +115,18 @@ fn a_globalview_document_comes_as_the_document_it_is() {
     let m = make(&sent.write_to_vec().unwrap(), ME, &mut Plain);
     assert_eq!((m.parts.last().unwrap().0, file_of(&m).name, file_of(&m).data), (DOCUMENT, document.name, document.data));
 }
+
+/// Star stops for good at a folder that does not say how its files are
+/// ordered and how large they are, and GlobalView can't list a book that
+/// says it is in the order of names.
+#[test]
+fn a_folder_says_how_large_it_is_and_in_what_order() {
+    use crate::xns::filing::attributes::*;
+    let folder = |file_type| Item { name: b"F".to_vec(), file_type, is_dir: true, children: vec![Item { data: vec![1; 700], ..Item::default() }], ..Item::default() };
+    let said = |it: &Item, kind| serial::attributes(&serial::write(it, &Default::default())).unwrap().into_iter().find(|a| a.kind == kind).map(|a| a.value);
+    let plain = folder(T_DIRECTORY);
+    assert_eq!((said(&plain, DATA_SIZE), said(&plain, SUBTREE_SIZE)), (Some(long_value(0)), Some(long_value(700))));
+    assert_eq!(said(&plain, ORDERING), Some(Order::default().value()));
+    assert_eq!(said(&folder(4428), ORDERING), Some(Order { key: POSITION, ..Order::default() }.value()));
+    assert_eq!(said(&plain.children[0], ORDERING), None);
+}

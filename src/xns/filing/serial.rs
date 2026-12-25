@@ -401,6 +401,9 @@ pub fn read(data: &[u8]) -> Option<Item> {
 /// `it` with everything in it as a serialized file, as [`read`] reads one;
 /// `fallback` made and changed what does not say who did.
 pub fn write(it: &Item, fallback: &User) -> Vec<u8> {
+    fn subtree(it: &Item) -> u32 {
+        it.children.iter().map(subtree).fold(it.data.len() as u32, u32::saturating_add)
+    }
     fn node(it: &Item, fallback: &User, w: &mut Writer) {
         let mut attrs = vec![
             Attribute { kind: NAME, value: string_value(&it.name) },
@@ -414,6 +417,16 @@ pub fn write(it: &Item, fallback: &User) -> Vec<u8> {
         }
         if it.modified != 0 {
             attrs.push(Attribute { kind: MODIFIED_ON, value: long_value(it.modified) });
+        }
+        let size = it.data.len() as u32;
+        attrs.extend([(DATA_SIZE, size), (STORED_SIZE, size), (SUBTREE_SIZE, subtree(it))].map(|(kind, n)| Attribute { kind, value: long_value(n) }));
+        if it.is_dir {
+            // GlobalView lists a book, or another folder of its own kind, in
+            // the order its files are in, and can't if the folder has another.
+            let order = if it.file_type == T_DIRECTORY { Order::default() } else { Order { key: POSITION, ..Order::default() } };
+            attrs.push(Attribute { kind: ORDERING, value: order.value() });
+            attrs.push(Attribute { kind: CHILDREN_UNIQUELY_NAMED, value: bool_value(false) });
+            attrs.push(Attribute { kind: SUBTREE_SIZE_LIMIT, value: long_value(u32::MAX) });
         }
         attrs.extend(it.extended.iter().map(|(&kind, value)| Attribute { kind, value: value.clone() }));
         write_sequence(w, &attrs);
