@@ -11,7 +11,7 @@ use crate::xns::filing::attributes::{self as fa, Attribute, T_TEXT, T_UNSPECIFIE
 use crate::xns::filing::local::{As, Local};
 use crate::xns::filing::tree::Tree;
 
-const VOLUME: &str = "Drongo:Drongo:Xerox";
+pub(super) const VOLUME: &str = "Drongo:Drongo:Xerox";
 const DOCUMENT: u32 = 4353;
 
 fn name(object: &str) -> Name {
@@ -20,7 +20,7 @@ fn name(object: &str) -> Name {
 
 /// A server whose File Service is stopped, administered by Ann, with Tom's
 /// drawer (Becky may read it, Huck nothing) and a printer that is stopped.
-fn server(tag: &str) -> Arc<Server> {
+pub(super) fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-client-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = crate::prefix::Prefix::open(&d).unwrap();
@@ -41,7 +41,7 @@ fn server(tag: &str) -> Arc<Server> {
     s
 }
 
-fn client(s: &Arc<Server>, who: &str) -> Client {
+pub(super) fn client(s: &Arc<Server>, who: &str) -> Client {
     Client::new(s.clone(), name(who))
 }
 

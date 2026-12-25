@@ -187,6 +187,8 @@ pub struct Server {
     pub librarian: Arc<crate::librarian::Store>,
     /// The Adobe Service's AR systems (`adobe/`).
     pub adobe: Arc<crate::adobe::Store>,
+    /// The web client's appearance and its people's preferences (`web/`).
+    pub web: crate::client::store::Store,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -298,7 +300,8 @@ impl Server {
             let librarian = Arc::new(crate::librarian::Store::open(&prefix.path("lib"))?);
             let adobe = Arc::new(crate::adobe::Store::open(&prefix.path("adobe"))?);
             let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
-            Ok((chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces))
+            let web = crate::client::store::Store::open(&prefix.path("web"))?;
+            Ok((chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces, web))
         };
         let mut prefix = prefix.restored()?;
         let stores = match stores(&prefix) {
@@ -308,7 +311,7 @@ impl Server {
             }
             r => r?,
         };
-        let (chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces) = stores;
+        let (chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces, web) = stores;
         spool.run();
         let s = Arc::new_cyclic(|me| Server {
             prefix,
@@ -329,6 +332,7 @@ impl Server {
             librarian,
             adobe,
             traces,
+            web,
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
             echo_tests: Arc::default(),

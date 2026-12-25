@@ -7,9 +7,11 @@
 //! Service need not be started, and access lists, locks and page limits
 //! hold as they do for a workstation.
 
+pub mod api;
 pub mod files;
 pub mod mail;
 pub mod print;
+pub mod store;
 #[cfg(test)]
 mod tests;
 
