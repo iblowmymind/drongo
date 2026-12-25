@@ -3,8 +3,8 @@
 //! any other): the files directly, under the rules Filing's calls follow.
 
 use super::attributes::Attribute;
-use super::tree::{Node, Tree};
-use super::{serial, AccessProblem, Fail, Result, Service, Session, User};
+use super::tree::{Child, Node, Tree};
+use super::{forbidden, serial, AccessProblem, Fail, FileSource, HandleProblem, Relocation, Result, Service, Session, Spool, User};
 use crate::volumes::rights;
 use std::sync::Arc;
 
@@ -59,6 +59,99 @@ impl Local {
         self.filing.implicit(&[Some(n)], self.session.unwrap_or(0), false)
     }
 
+    /// The rights (`volumes::rights` bits) there are to `n`.
+    pub fn rights(&self, n: &Node) -> u8 {
+        self.session.map_or(rights::ALL, |s| self.filing.rights(n, &self.filing.who(s)).rights)
+    }
+
+    /// An attribute of `n`, which is `child` of its directory if that is known.
+    pub fn attribute(&self, n: &Node, kind: u32, child: Option<&Child>) -> Option<Vec<u16>> {
+        self.filing.attribute(n, kind, child)
+    }
+
+    /// Whether the attributes of `n` may be seen: read on it or on its
+    /// directory, as Filing's GetAttributes has it.
+    pub fn may_see(&self, n: &Node) -> Result<()> {
+        let above = || self.tree().parent(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(&p, rights::READ));
+        self.require(n, rights::READ).or_else(|_| above())
+    }
+
+    /// The content of `n` as it is on the disk, as Filing's Retrieve gives
+    /// it; a directory with none has an empty one.  Rule: this does not
+    /// mark the file read, `mark_read` does.
+    pub fn content(&self, n: &Node) -> Result<FileSource> {
+        self.may_read(n)?;
+        let path = self.filing.content_path(n)?;
+        if self.tree().is_dir(n) && !path.exists() {
+            return Ok(FileSource::chain(Vec::new())?);
+        }
+        Ok(FileSource::open(&path, false)?)
+    }
+
+    /// The user read `n` now.
+    pub fn mark_read(&self, n: &Node) {
+        if let Some(s) = self.session {
+            self.filing.mark_read(n, s);
+        }
+    }
+
+    /// Where the content of a new file for `dir` is written as it comes.
+    pub fn receive(&self, dir: &Node) -> Result<Spool> {
+        self.may_add_to(dir)?;
+        Ok(Spool::create(&self.tree().path(dir).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?)?)
+    }
+
+    fn may_add_to(&self, dir: &Node) -> Result<()> {
+        self.require(dir, rights::ADD)?;
+        if !self.tree().is_dir(dir) {
+            return Err(Fail::Handle(HandleProblem::DirectoryRequired));
+        }
+        self.filing.implicit(&[Some(dir)], self.session.unwrap_or(0), true)
+    }
+
+    /// Make a file or directory in `dir`, as Filing's Store and Create do.
+    pub fn store(&self, dir: &Node, attrs: &[Attribute], content: Option<Spool>) -> Result<Node> {
+        forbidden::check(forbidden::CREATE, attrs)?;
+        self.may_add_to(dir)?;
+        self.filing.room(dir, content.as_ref().map_or(0, Spool::len), None)?;
+        self.filing.create(dir, attrs, self.session.unwrap_or(0), content)
+    }
+
+    /// Change attributes of `n`, as Filing's ChangeAttributes does.
+    pub fn change(&self, n: &Node, attrs: Vec<Attribute>) -> Result<()> {
+        forbidden::check(forbidden::CHANGE, &attrs)?;
+        let s = self.session.unwrap_or(0);
+        self.filing.implicit(&[Some(n), self.tree().parent(n).as_ref()], s, true)?;
+        self.filing.change_attributes(n, 0, attrs, s)
+    }
+
+    /// Copy `n` into `dir`, as Filing's Copy does; the copy.
+    pub fn copy(&self, n: &Node, dir: &Node) -> Result<Node> {
+        let s = self.session.unwrap_or(0);
+        self.may_add_to(dir)?;
+        if self.session.is_some() {
+            self.filing.require_subtree(n, s, rights::READ)?;
+        }
+        self.filing.implicit(&[Some(n)], s, false)?;
+        self.filing.relocate(n, dir, &[], Relocation::Copy, s)
+    }
+
+    /// Move `n` into `dir`, as Filing's Move does; where it is then.
+    pub fn relocate(&self, n: &Node, dir: &Node) -> Result<Node> {
+        let s = self.session.unwrap_or(0);
+        let parent = self.tree().parent(n);
+        if self.filing.in_use(n, s) {
+            return Err(Fail::Access(AccessProblem::FileInUse));
+        }
+        self.may_add_to(dir)?;
+        self.require(n, rights::READ | rights::WRITE)?;
+        if let Some(p) = &parent {
+            self.require(p, rights::REMOVE)?;
+        }
+        self.filing.implicit(&[Some(n), parent.as_ref()], s, true)?;
+        self.filing.relocate(n, dir, &[], Relocation::Move, s)
+    }
+
     /// The time its files are dated by now.
     pub fn now(&self) -> u32 {
         self.filing.now()
@@ -110,8 +203,11 @@ impl Local {
         serial::serialize(&self.filing, n, self.session)
     }
 
+    /// Make a serialized file's tree in `dir`, as Filing's Deserialize does.
     pub fn deserialize(&self, dir: &Node, over: &[Attribute], data: &[u8]) -> Result<Node> {
-        self.require(dir, rights::ADD)?;
+        forbidden::check(forbidden::DESERIALIZE, over)?;
+        self.may_add_to(dir)?;
+        self.filing.room(dir, data.len() as u64, None)?;
         serial::deserialize(&self.filing, dir, over, data, self.session.unwrap_or(0))
     }
 }

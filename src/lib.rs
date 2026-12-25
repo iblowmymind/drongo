@@ -52,6 +52,7 @@ pub mod boot_service;
 pub mod bsp;
 pub mod catalog;
 pub mod chs;
+pub mod client;
 pub mod clock;
 pub mod cms;
 pub mod ecs;

@@ -6,7 +6,7 @@
 
 use super::attributes::*;
 use super::position;
-use super::tree::Node;
+use super::tree::{Node, User};
 use super::{AccessProblem, Fail, Result, Service, SpaceProblem, TransferProblem};
 use crate::pcfa::Item;
 use crate::xns::courier::{FileSource, Malformed, Reader, Writer};
@@ -393,6 +393,37 @@ pub fn read(data: &[u8]) -> Option<Item> {
     }
     let it = node(&mut i, 0)?;
     rest.is_empty().then_some(it)
+}
+
+/// `it` with everything in it as a serialized file, as [`read`] reads one;
+/// `fallback` made and changed what does not say who did.
+pub fn write(it: &Item, fallback: &User) -> Vec<u8> {
+    fn node(it: &Item, fallback: &User, w: &mut Writer) {
+        let mut attrs = vec![
+            Attribute { kind: NAME, value: string_value(&it.name) },
+            Attribute { kind: TYPE, value: long_value(it.file_type) },
+            Attribute { kind: IS_DIRECTORY, value: bool_value(it.is_dir) },
+            Attribute { kind: CREATED_BY, value: user_value(it.created_by.as_ref().unwrap_or(fallback)) },
+            Attribute { kind: MODIFIED_BY, value: user_value(it.modified_by.as_ref().or(it.created_by.as_ref()).unwrap_or(fallback)) },
+        ];
+        if it.created != 0 {
+            attrs.push(Attribute { kind: CREATED_ON, value: long_value(it.created) });
+        }
+        if it.modified != 0 {
+            attrs.push(Attribute { kind: MODIFIED_ON, value: long_value(it.modified) });
+        }
+        write_sequence(w, &attrs);
+        write_stream(w, &words(&it.data));
+        w.bool(it.data.len().is_multiple_of(2));
+        w.word(it.children.len().min(0xffff) as u16);
+        for k in it.children.iter().take(0xffff) {
+            node(k, fallback, w);
+        }
+    }
+    let mut w = Writer::default();
+    w.long(Version::Three.number());
+    node(it, fallback, &mut w);
+    w.done()
 }
 
 /// What is directly inside a serialized folder, each a serialized file of

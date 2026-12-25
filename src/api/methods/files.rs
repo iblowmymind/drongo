@@ -16,7 +16,6 @@ use crate::floppy::incomplete;
 use crate::floppy::parts::{Contents, Mismatch, Parts};
 use crate::pcfa::{self, Item};
 use crate::store::Share;
-use crate::xns::courier::Writer;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::serial;
 use crate::xns::filing::{AccessProblem, Fail, InsertionProblem, Relocation};
@@ -216,31 +215,6 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
 
 // --- storing ---
 
-/// A serialized file (Filing's SerializedFile) for `it`, for the File
-/// Service's Deserialize.
-fn serialize(it: &Item, fallback: &User, w: &mut Writer) {
-    let mut attrs = vec![
-        Attribute { kind: fa::NAME, value: fa::string_value(&it.name) },
-        Attribute { kind: fa::TYPE, value: fa::long_value(it.file_type) },
-        Attribute { kind: fa::IS_DIRECTORY, value: fa::bool_value(it.is_dir) },
-        Attribute { kind: fa::CREATED_BY, value: fa::user_value(it.created_by.as_ref().unwrap_or(fallback)) },
-        Attribute { kind: fa::MODIFIED_BY, value: fa::user_value(it.modified_by.as_ref().or(it.created_by.as_ref()).unwrap_or(fallback)) },
-    ];
-    if it.created != 0 {
-        attrs.push(Attribute { kind: fa::CREATED_ON, value: fa::long_value(it.created) });
-    }
-    if it.modified != 0 {
-        attrs.push(Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(it.modified) });
-    }
-    fa::write_sequence(w, &attrs);
-    serial::write_stream(w, &fa::words(&it.data));
-    w.bool(it.data.len().is_multiple_of(2));
-    w.word(it.children.len().min(0xffff) as u16);
-    for k in it.children.iter().take(0xffff) {
-        serialize(k, fallback, w);
-    }
-}
-
 fn count(it: &Item) -> (usize, usize) {
     it.children.iter().map(count).fold((1, it.other_segments.min(1)), |a, b| (a.0 + b.0, a.1 + b.1))
 }
@@ -260,11 +234,8 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>
     let dir = folder(d, parts)?;
     let server = Name::parse(&c.server.name(), &Name::default());
     let fallback: User = [server.organization.clone(), server.domain.clone(), server.object.clone()];
-    let mut w = Writer::default();
-    w.long(serial::Version::Three.number());
-    serialize(it, &fallback, &mut w);
     let over: Vec<Attribute> = version.into_iter().map(|v| Attribute { kind: fa::VERSION, value: vec![v] }).collect();
-    let (version, size) = store_serialized(c, d, &dir, &over, &w.done())?;
+    let (version, size) = store_serialized(c, d, &dir, &over, &serial::write(it, &fallback))?;
     Ok((String::from_utf8_lossy(&it.name).into_owned(), version, size))
 }
 

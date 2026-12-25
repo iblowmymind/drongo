@@ -1,0 +1,313 @@
+use super::files::{Kind, Place, Problem};
+use super::*;
+use crate::catalog::Service;
+use crate::chs::{AccessList, Scope};
+use crate::mail::format::Heading;
+use crate::mail::heading;
+use crate::print::spooler::{Options, Status, Submitted, Switch};
+use crate::volumes::{rights, DESKTOPS};
+use crate::xns::courier::Writer;
+use crate::xns::filing::attributes::{self as fa, Attribute, T_TEXT, T_UNSPECIFIED};
+use crate::xns::filing::local::{As, Local};
+use crate::xns::filing::tree::Tree;
+
+const VOLUME: &str = "Drongo:Drongo:Xerox";
+const DOCUMENT: u32 = 4353;
+
+fn name(object: &str) -> Name {
+    Name::new(object, "Drongo", "Xerox")
+}
+
+/// A server whose File Service is stopped, administered by Ann, with Tom's
+/// drawer (Becky may read it, Huck nothing) and a printer that is stopped.
+fn server(tag: &str) -> Arc<Server> {
+    let d = std::env::temp_dir().join(format!("drongo-client-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = crate::prefix::Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    p.set_active(Service::File, false).unwrap();
+    let s = Server::start(p).unwrap();
+    let _ = s.chs.create_organization("Xerox");
+    let _ = s.chs.create_domain("Xerox", "Drongo");
+    for who in ["Ann", "Tom", "Becky", "Huck"] {
+        crate::xns::add_user(&s.chs, &name(who), "secret", None, "").unwrap();
+    }
+    s.chs.set_acl(&Scope::Domain("Xerox".into(), "Drongo".into()), AccessList::Administrators, &name("Ann"), true).unwrap();
+    s.fs.add_drawer(VOLUME, "Fence", "Tom:Drongo:Xerox", 0).unwrap();
+    s.fs.set_access(VOLUME, "Fence", "Tom:Drongo:Xerox", rights::ALL).unwrap();
+    s.fs.set_access(VOLUME, "Fence", "Becky:Drongo:Xerox", rights::READ).unwrap();
+    s.spool.set_printing(VOLUME, &Switch::Stopped { by: "Ann".into(), reason: String::new() }).unwrap();
+    s
+}
+
+fn client(s: &Arc<Server>, who: &str) -> Client {
+    Client::new(s.clone(), name(who))
+}
+
+fn fence() -> Place {
+    Place::volume(VOLUME).child("Fence")
+}
+
+/// `data` stored by `who` as `file` in `place`: its key.
+fn put(c: &Client, place: &Place, file: &str, data: &[u8]) -> files::Result<String> {
+    let f = c.files();
+    let mut up = f.upload(place)?;
+    up.write(data)?;
+    Ok(f.store(up, file, T_TEXT)?.key)
+}
+
+fn text(c: &Client, place: &Place) -> files::Result<Vec<u8>> {
+    c.files().read(place).map(|(_, source)| source.whole())
+}
+
+#[test]
+fn a_person_reads_and_changes_only_what_the_access_list_lets_them_with_the_file_service_stopped() {
+    let s = server("rights");
+    let [ann, tom, becky, huck] = ["Ann", "Tom", "Becky", "Huck"].map(|w| client(&s, w));
+    let memo = fence().child(&put(&tom, &fence(), "Memo", b"whitewash").unwrap());
+    for c in [&ann, &tom, &becky] {
+        assert_eq!(text(c, &memo).unwrap(), b"whitewash", "{}", c.user());
+    }
+    assert_eq!(text(&huck, &memo).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(huck.files().list(&fence()).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(huck.files().details(&memo).unwrap_err(), Problem::NotAllowed);
+    // Nor whether a file is there.
+    assert_eq!(text(&huck, &fence().child("None")).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(put(&becky, &fence(), "Mine", b"").unwrap_err(), Problem::NotAllowed);
+    assert_eq!(becky.files().add_folder(&fence(), "Mine").unwrap_err(), Problem::NotAllowed);
+    assert_eq!(becky.files().rename(&memo, "Mine", 1).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(becky.files().delete(&memo).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().list(&fence()).unwrap().len(), 1);
+    ann.files().delete(&memo).unwrap();
+    assert_eq!(tom.files().list(&fence()).unwrap(), []);
+}
+
+#[test]
+fn every_drawer_is_listed_with_the_rights_the_person_has_and_without_the_desktops() {
+    let s = server("drawers");
+    let of = |who: &str| -> Vec<(String, u8)> { client(&s, who).files().drawers(VOLUME).unwrap().into_iter().map(|d| (d.entry.name, d.rights)).collect() };
+    assert_eq!(of("Tom"), [("Fence".to_string(), rights::ALL)]);
+    assert_eq!(of("Becky"), [("Fence".to_string(), rights::READ)]);
+    assert_eq!(of("Huck"), [("Fence".to_string(), 0)]);
+    assert_eq!(client(&s, "Tom").files().volumes(), [VOLUME]);
+    assert_eq!(client(&s, "Tom").files().list(&Place::volume("Other:Drongo:Xerox")).unwrap_err(), Problem::NotFound);
+}
+
+#[test]
+fn a_name_stored_again_is_its_next_version_and_details_say_who_did_what() {
+    let s = server("versions");
+    let tom = client(&s, "Tom");
+    put(&tom, &fence(), "Memo", b"one").unwrap();
+    let second = fence().child(&put(&tom, &fence(), "Memo", b"two!").unwrap());
+    let mut seen: Vec<_> = tom.files().list(&fence()).unwrap().into_iter().map(|e| (e.name, e.version, e.kind, e.size)).collect();
+    seen.sort_by_key(|e| e.1);
+    assert_eq!(seen, [("Memo".to_string(), 1, Kind::File, 3), ("Memo".to_string(), 2, Kind::File, 4)]);
+    assert_eq!(tom.files().details(&second).unwrap().read, None);
+    text(&client(&s, "Becky"), &second).unwrap();
+    let d = tom.files().details(&second).unwrap();
+    assert_eq!((d.created_by, d.read.and_then(|(_, by)| by)), (Some(name("Tom")), Some(name("Becky"))));
+    assert!((crate::store::now_unix() - d.created).abs() < 60, "{}", d.created);
+    assert_eq!(tom.files().rename(&second, "Memo", 1).unwrap_err(), Problem::NameTaken);
+    tom.files().rename(&second, "Letter", 1).unwrap();
+    assert_eq!(tom.files().list(&fence()).unwrap().iter().filter(|e| e.name == "Letter").count(), 1);
+    for bad in ["", "  ", "a\nb", &"x".repeat(101)] {
+        assert_eq!(put(&tom, &fence(), bad, b"").unwrap_err(), Problem::BadName);
+    }
+}
+
+#[test]
+fn a_file_is_copied_and_moved_between_folders_and_a_folder_never_into_itself() {
+    let s = server("moves");
+    let tom = client(&s, "Tom");
+    let f = tom.files();
+    let a = fence().child(&f.add_folder(&fence(), "A").unwrap().key);
+    let b = a.child(&f.add_folder(&a, "B").unwrap().key);
+    let memo = fence().child(&put(&tom, &fence(), "Memo", b"whitewash").unwrap());
+    let copy = a.child(&f.copy(&memo, &a).unwrap().key);
+    let moved = b.child(&f.relocate(&memo, &b).unwrap().key);
+    assert_eq!(text(&tom, &memo).unwrap_err(), Problem::NotFound);
+    assert_eq!((text(&tom, &copy).unwrap(), text(&tom, &moved).unwrap()), (b"whitewash".to_vec(), b"whitewash".to_vec()));
+    assert_eq!(f.relocate(&a, &b).unwrap_err(), Problem::IntoItself);
+    // Read is enough to copy from, not to move or to copy into.
+    let becky = client(&s, "Becky");
+    assert_eq!(becky.files().relocate(&copy, &fence()).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(becky.files().copy(&copy, &fence()).unwrap_err(), Problem::NotAllowed);
+}
+
+#[test]
+fn an_upload_past_the_drawers_page_limit_is_refused_and_leaves_nothing() {
+    let s = server("limit");
+    let old = s.fs.drawer(VOLUME, "Fence").unwrap().unwrap();
+    assert!(s.fs.change_drawer(VOLUME, "Fence", &crate::volumes::Drawer { page_limit: 8, ..old }).unwrap());
+    let tom = client(&s, "Tom");
+    assert_eq!(put(&tom, &fence(), "Big", &[1; 20 * 512]).unwrap_err(), Problem::DrawerFull);
+    assert_eq!(tom.files().list(&fence()).unwrap(), []);
+    let left = std::fs::read_dir(s.fs.drawer_dir(VOLUME, "Fence")).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(crate::xns::spool::PREFIX)).count();
+    assert_eq!(left, 0);
+}
+
+#[test]
+fn a_path_that_climbs_out_of_its_drawer_finds_nothing() {
+    let s = server("climb");
+    let tom = client(&s, "Tom");
+    for key in ["..", ".", "", "/etc", "../Fence", ".xns-attributes"] {
+        assert_eq!(text(&tom, &fence().child(key)).unwrap_err(), Problem::NotFound, "{key}");
+    }
+    assert_eq!(put(&tom, &Place::volume(VOLUME), "Loose", b"").unwrap_err(), Problem::NotAllowed);
+}
+
+/// A desktop stored by `who` under `called`, with one document in it.
+fn store_desktop(s: &Arc<Server>, who: [&str; 3], called: &str) {
+    let service = crate::exec::remote::filing_over(s, Tree::new(Vec::new())).with_activity(s.filing_activity.clone());
+    let tree = service.tree();
+    let root = tree.roots().next().unwrap();
+    let desktops = tree.child_node(&root, DESKTOPS).unwrap();
+    let local = Local::new(service, As::User(who.map(String::from)), 0);
+    let attrs = |n: &str, t: u32, dir: bool| {
+        [(fa::NAME, fa::string_value(n.as_bytes())), (fa::TYPE, fa::long_value(t)), (fa::IS_DIRECTORY, fa::bool_value(dir))].map(|(kind, value)| Attribute { kind, value })
+    };
+    let desktop = local.store(&desktops, &attrs(called, T_UNSPECIFIED, true), None).unwrap();
+    local.store(&desktop, &attrs("Report", DOCUMENT, false), None).unwrap();
+}
+
+#[test]
+fn a_stored_desktop_opens_for_its_owner_and_nothing_in_it_changes() {
+    let s = server("desktop");
+    s.fs.ensure_desktops(VOLUME).unwrap();
+    assert_eq!(client(&s, "Tom").files().desktop(), None);
+    store_desktop(&s, ["Xerox", "Drongo", "Tom"], "Tom:Drongo:Xerox");
+    // Someone of another domain with Becky's name.
+    store_desktop(&s, ["Xerox", "Elsewhere", "Becky"], "Becky");
+    let tom = client(&s, "Tom");
+    let desktop = tom.files().desktop().unwrap();
+    let before = tom.files().list(&desktop).unwrap();
+    assert_eq!(before.iter().map(|e| (e.name.as_str(), e.file_type)).collect::<Vec<_>>(), [("Report", DOCUMENT)]);
+    let report = desktop.child(&before[0].key);
+    text(&tom, &report).unwrap();
+    assert_eq!(tom.files().details(&report).unwrap().read, None);
+    assert_eq!(put(&tom, &desktop, "More", b"").unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().rename(&report, "Other", 1).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().delete(&report).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().relocate(&report, &fence()).unwrap_err(), Problem::NotAllowed);
+    tom.files().copy(&report, &fence()).unwrap();
+    assert_eq!(tom.files().list(&desktop).unwrap(), before);
+    assert_eq!(client(&s, "Becky").files().desktop(), None);
+}
+
+/// A serialized file named `n`.
+fn serialized(n: &str, data: &[u8]) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.long(3);
+    fa::write_sequence(&mut w, &[Attribute { kind: fa::NAME, value: fa::string_value(n.as_bytes()) }, Attribute { kind: fa::TYPE, value: fa::long_value(DOCUMENT) }]);
+    crate::xns::filing::serial::write_stream(&mut w, &fa::words(data));
+    w.bool(data.len().is_multiple_of(2)).word(0);
+    w.done()
+}
+
+#[test]
+fn mail_read_in_the_browser_stays_new_for_the_workstation() {
+    let s = server("mail");
+    let tom = client(&s, "Tom");
+    assert_eq!(tom.inbox().unwrap_err(), mail::Problem::NoMailbox);
+    let to = name("Tom").to_string();
+    s.mail.add_mailbox(&to).unwrap();
+    let h = |subject: &str| Heading { originator: Some("Becky:Drongo:Xerox".into()), to: vec![to.clone()], copies: vec!["Huck:Drongo:Xerox".into()], subject: subject.into(), ..Heading::default() };
+    s.mail.post_note("Becky:Drongo:Xerox", &h("Fence"), heading::MULTINATIONAL_NOTE, "Whitewash it.\rBecky", std::slice::from_ref(&to)).unwrap();
+    let parts = [
+        (heading::HEADING_PART, h("Chapter").encode().into()),
+        (heading::MULTINATIONAL_NOTE, crate::mail::format::note("Here it is.").into()),
+        (3, serialized("Chapter 1", b"text").into()),
+        (3, vec![1, 2, 3, 4].into()),
+    ];
+    s.mail.post("Becky:Drongo:Xerox", heading::STANDARD_MESSAGE, &[], &parts, &[crate::mail::routing::Destination::Mailbox(to.clone())]).unwrap();
+    let before = s.mail.deliveries(&to).unwrap();
+
+    let inbox = tom.inbox().unwrap();
+    assert_eq!(inbox.iter().map(|m| (m.subject.as_str(), m.new, m.attached)).collect::<Vec<_>>(), [("Chapter", true, true), ("Fence", true, false)]);
+    let fence = tom.letter(inbox[1].index).unwrap();
+    assert_eq!((fence.note.as_str(), fence.to, fence.copies), ("Whitewash it.\nBecky", vec![to.clone()], vec!["Huck:Drongo:Xerox".to_string()]));
+    let chapter = tom.letter(inbox[0].index).unwrap();
+    assert_eq!(chapter.attachments, [2, 3]);
+    let file = tom.attachment(inbox[0].index, 2).unwrap();
+    assert_eq!((file.name.as_slice(), file.file_type, file.data.as_slice()), (b"Chapter 1".as_slice(), DOCUMENT, b"text".as_slice()));
+    assert_eq!(tom.attachment(inbox[0].index, 3).unwrap_err(), mail::Problem::Damaged);
+    assert_eq!(tom.attachment(inbox[0].index, 0).unwrap_err(), mail::Problem::NotFound);
+
+    assert_eq!(s.mail.deliveries(&to).unwrap(), before);
+    assert_eq!(s.mail.sessions.holder(&to), None);
+    assert_eq!(client(&s, "Ann").inbox().unwrap_err(), mail::Problem::NoMailbox, "not even an administrator reads another's mail");
+}
+
+#[test]
+fn a_person_sees_and_cancels_only_their_own_documents_and_an_administrator_all() {
+    let s = server("print");
+    let queue = |doc: &str, sender: &str, key: Option<&str>| {
+        let o = Options { release_key: key.map(crate::xns::authentication::hash), ..Options::default() };
+        match s.spool.submit_with(VOLUME, b"Interpress/Xerox/3.0 ".as_slice(), doc, sender, Some(1), &o).unwrap() {
+            Submitted::Queued(id) => id,
+            Submitted::QueueFull => panic!("the queue is full"),
+        }
+    };
+    let fence = queue("Fence", "Tom:Drongo:Xerox", None);
+    let short = queue("Short", "tom", None);
+    let held = queue("Held", "Tom:Drongo:Xerox", Some("open sesame"));
+    let other = queue("Other", "Tom:Elsewhere:Xerox", None);
+    let hers = queue("Hers", "Becky:Drongo:Xerox", None);
+    let nobody = queue("Nobody's", "", None);
+    let [ann, tom, becky] = ["Ann", "Tom", "Becky"].map(|w| client(&s, w));
+    let waiting = |c: &Client| -> Vec<i64> { c.documents().unwrap().queue.iter().map(|d| d.id).collect() };
+    assert_eq!(waiting(&tom), [fence, short, held]);
+    assert_eq!(waiting(&becky), [hers]);
+    assert_eq!(waiting(&ann), [fence, short, other, hers, nobody, held]);
+
+    for id in [fence, held, other, 999] {
+        assert_eq!(becky.cancel(id), Err(print::Problem::NotFound));
+        assert_eq!(becky.release(id, "open sesame"), Err(print::Problem::NotFound));
+        assert_eq!(becky.printed(id), Err(print::Problem::NotFound));
+        assert!(matches!(becky.preview(id, 1), Err(crate::print::spooler::NoPreview::Missing)));
+    }
+    assert_eq!(tom.release(held, "open"), Err(print::Problem::WrongPassword));
+    assert_eq!(tom.release(held, "open sesame"), Ok(()));
+    assert_eq!(tom.release(held, "open sesame"), Err(print::Problem::TooLate));
+    assert_eq!(tom.cancel(fence), Ok(()));
+    assert_eq!(tom.cancel(fence), Err(print::Problem::TooLate));
+    let done = tom.documents().unwrap().history;
+    assert_eq!(done.iter().map(|d| (d.id, d.status)).collect::<Vec<_>>(), [(fence, Status::Canceled)]);
+    assert_eq!(becky.documents().unwrap().history, []);
+}
+
+#[test]
+fn a_folder_downloaded_as_pc_file_access_is_uploaded_again_with_all_it_held() {
+    let s = server("wrapped");
+    let tom = client(&s, "Tom");
+    let f = tom.files();
+    let trip = fence().child(&f.add_folder(&fence(), "Trip").unwrap().key);
+    let mut up = f.upload(&trip).unwrap();
+    up.write(b"raft").unwrap();
+    f.store(up, "River", DOCUMENT).unwrap();
+    let file = tom.wrapped(&f.whole(&trip).unwrap());
+
+    let again = f.add_folder(&fence(), "Again").unwrap();
+    let again = fence().child(&again.key);
+    let made = f.unwrap(&again, &file).unwrap();
+    assert_eq!((made.name.as_str(), made.kind), ("Trip", Kind::Folder));
+    let river = &f.list(&again.child(&made.key)).unwrap()[0];
+    assert_eq!((river.name.as_str(), river.file_type, river.size), ("River", DOCUMENT, 4));
+    let river = f.details(&again.child(&made.key).child(&river.key)).unwrap();
+    assert!(river.created_by.unwrap().same(&name("Tom")));
+    assert_eq!(f.unwrap(&again, b"plain words").unwrap_err(), Problem::Damaged);
+}
+
+#[test]
+fn wrapping_gives_nothing_the_access_list_keeps_from_the_person_and_stores_only_where_they_may() {
+    let s = server("wrapped-rights");
+    let [tom, becky, huck] = ["Tom", "Becky", "Huck"].map(|w| client(&s, w));
+    let memo = fence().child(&put(&tom, &fence(), "Memo", b"whitewash").unwrap());
+    let file = becky.wrapped(&becky.files().whole(&memo).unwrap());
+    assert_eq!(crate::pcfa::parse(&file).unwrap().data, b"whitewash");
+    assert_eq!(huck.files().whole(&memo).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(becky.files().unwrap(&fence(), &file).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().unwrap(&Place::volume(VOLUME).child(DESKTOPS), &file).unwrap_err(), Problem::NotAllowed);
+    assert_eq!(tom.files().unwrap(&fence(), &file).unwrap().version, 2);
+}
