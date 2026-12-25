@@ -4,6 +4,7 @@
 /// Operators, by their numbers in the standard.
 pub(super) mod op {
     pub const SETXY: u16 = 10;
+    pub const SETYREL: u16 = 13;
     pub const IGET: u16 = 18;
     pub const ISET: u16 = 19;
     pub const FGET: u16 = 20;
@@ -31,9 +32,14 @@ pub(super) mod op {
     pub const CONCATT: u16 = 168;
     pub const DUP: u16 = 181;
     pub const MAKEVEC: u16 = 283;
+    pub const CURVETO: u16 = 402;
+    pub const CONICTO: u16 = 404;
     pub const MASKRECTANGLE: u16 = 410;
     pub const STARTUNDERLINE: u16 = 413;
     pub const MASKUNDERLINE: u16 = 414;
+    pub const CLIPRECTANGLE: u16 = 419;
+    pub const MASKSTROKECLOSED: u16 = 440;
+    pub const MASKDASHEDSTROKE: u16 = 442;
     pub const SETGRAY: u16 = 424;
     pub const MASKFILL: u16 = 409;
     pub const MAKEOUTLINE: u16 = 417;
@@ -52,6 +58,7 @@ pub(super) mod variable {
     pub const STROKE_WIDTH: i32 = 15;
     pub const STROKE_END: i32 = 16;
     pub const AMPLIFY_SPACE: i32 = 18;
+    pub const STROKE_JOINT: i32 = 23;
 }
 
 const STRING: u8 = 1;

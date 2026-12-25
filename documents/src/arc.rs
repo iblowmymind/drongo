@@ -1,0 +1,176 @@
+//! Parts of an ellipse as Pro Illustrator cuts them into conics: at the ends
+//! of the axes.
+
+type Point = [f32; 2];
+
+/// How an arc goes round, counted by the quarters of `Arc::ends`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Way {
+    Up,
+    Down,
+}
+
+/// Which part of a quarter an arc covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Part {
+    /// From where the arc begins to an axis.
+    First,
+    /// From an axis to where the arc ends.
+    Last,
+    /// All of the arc.
+    Within,
+}
+
+/// What the program has for the sharpness of a quarter of a circle.
+pub(super) const QUARTER: f32 = 0.414_213;
+
+/// An ellipse that touches the sides of a parallelogram.
+pub(super) struct Arc {
+    way: Way,
+    middle: Point,
+    /// The parallelogram's corners by quarter.
+    corners: [Point; 4],
+    /// Halves of its sides, on which the ellipse is a circle around zero.
+    across: Point,
+    down: Point,
+}
+
+/// Whether a number is less than a power of two.
+fn tiny(number: f32, power: i32) -> bool {
+    number.abs() < 2.0_f32.powi(power)
+}
+
+fn plus(a: Point, b: Point) -> Point {
+    [a[0] + b[0], a[1] + b[1]]
+}
+
+impl Arc {
+    pub fn new([p, q, r]: [Point; 3], way: Way) -> Self {
+        let half = |a: Point, b: Point| [(a[0] - b[0]) / 2.0, (a[1] - b[1]) / 2.0];
+        Self {
+            way,
+            middle: [(p[0] + r[0]) / 2.0, (p[1] + r[1]) / 2.0],
+            corners: [q, p, [r[0] - q[0] + p[0], r[1] - q[1] + p[1]], r],
+            across: half(q, p),
+            down: half(q, r),
+        }
+    }
+
+    /// A place as it lies on the circle.
+    fn round(&self, at: Point) -> Point {
+        let ([a, b], [c, d]) = (self.across, self.down);
+        let all = a * d - b * c;
+        let [x, y] = [at[0] - self.middle[0], at[1] - self.middle[1]];
+        let mut unit = [d / all * x + -c / all * y, -b / all * x + a / all * y];
+        const NEAR: i32 = -5;
+        if !tiny(unit[0] * unit[0] + unit[1] * unit[1] - 1.0, NEAR) {
+            let other = |of: f32, like: f32| (1.0 - of * of).sqrt().copysign(like);
+            unit = match unit {
+                [x, y] if x.abs() <= 1.0 => [x, other(x, y)],
+                [x, y] if y.abs() <= 1.0 => [other(y, x), y],
+                _ => [1.0, 0.0],
+            };
+        }
+        unit
+    }
+
+    fn on(&self, [x, y]: Point) -> Point {
+        let ([a, b], [c, d]) = (self.across, self.down);
+        plus([a * x + c * y, b * x + d * y], self.middle)
+    }
+
+    /// Where a quarter begins and ends.
+    fn ends(&self, quarter: usize) -> [Point; 2] {
+        let far = self.corners[2];
+        let axes = [plus(self.middle, self.across), plus(self.middle, self.down), plus(far, self.down), plus(far, self.across)];
+        let ends = [axes[quarter], axes[(quarter + 1) % 4]];
+        match self.way {
+            Way::Up => ends,
+            Way::Down => [ends[1], ends[0]],
+        }
+    }
+
+    /// Gives the conics of an arc: control, end and sharpness.
+    pub fn trace(&self, from: Point, to: Point, mut conic: impl FnMut(Point, Point, f32)) {
+        const SAME: i32 = -20;
+        let whole = (0..2).all(|i| tiny(from[i] - to[i], SAME));
+        let (begin, end) = (self.round(from), self.round(to));
+        let quarter = |[x, y]: Point| match [x, y].map(|v| v > 0.0 || tiny(v, SAME)) {
+            [true, true] => 0,
+            [false, true] => 1,
+            [false, false] => 2,
+            [true, false] => 3,
+        };
+        let (first, last) = (quarter(begin), quarter(end));
+        let direct = !whole && first == last && {
+            let falls = begin[1].abs() > end[1].abs();
+            falls == ((first % 2 == 0) == (self.way == Way::Down))
+        };
+        if direct {
+            return self.part(first, begin, end, to, Part::Within, &mut conic);
+        }
+        let mut at = first;
+        self.part(at, begin, end, to, Part::First, &mut conic);
+        loop {
+            at = match self.way {
+                Way::Up => at + 1,
+                Way::Down => at + 3,
+            } % 4;
+            if at == last {
+                return self.part(at, end, end, to, Part::Last, &mut conic);
+            }
+            conic(self.corners[at], self.ends(at)[1], QUARTER);
+        }
+    }
+
+    fn part(&self, quarter: usize, from: Point, to: Point, end: Point, part: Part, conic: &mut impl FnMut(Point, Point, f32)) {
+        const EMPTY: i32 = -5;
+        const NEAR: i32 = -16;
+        let abs = |p: Point| p.map(f32::abs);
+        let (mut a, mut b) = (abs(from), abs(to));
+        let mut unit = a;
+        if part == Part::Within {
+            if b[1] > a[1] {
+                (a, b) = (b, a);
+            }
+            unit = [a[0] * b[0] + a[1] * b[1], a[1] * b[0] - a[0] * b[1]];
+        }
+        // Whether the part lies at the axis that leads down.
+        let steep = match part {
+            Part::Within => false,
+            Part::First => (quarter % 2 == 0) == (self.way == Way::Up),
+            Part::Last => (quarter % 2 == 0) == (self.way == Way::Down),
+        };
+        if steep {
+            unit.reverse();
+        }
+        let [cos, sin] = unit;
+        let end = if part == Part::First { self.ends(quarter)[1] } else { end };
+        if tiny(cos, NEAR) || tiny(1.0 - sin, NEAR) {
+            return conic(self.corners[quarter], end, QUARTER);
+        }
+        if tiny(sin, EMPTY) {
+            if part == Part::Within {
+                conic(end, end, 0.5);
+            }
+            return;
+        }
+        let (less, more) = (1.0 - cos, 1.0 + cos);
+        let sharpness = ((more * 2.0).sqrt() - more) / less;
+        let mut control = [1.0, sin - cos * less / sin];
+        if steep {
+            control.reverse();
+        }
+        if part == Part::Within {
+            let [x, y] = control;
+            control = [x * b[0] - y * b[1], x * b[1] + y * b[0]];
+        }
+        if matches!(quarter, 1 | 2) {
+            control[0] = -control[0];
+        }
+        if matches!(quarter, 2 | 3) {
+            control[1] = -control[1];
+        }
+        conic(self.on(control), end, sharpness);
+    }
+}

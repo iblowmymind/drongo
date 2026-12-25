@@ -5,6 +5,7 @@ mod conic;
 mod dashes;
 mod figure;
 mod image;
+mod imager;
 mod master;
 mod press;
 mod shape;
@@ -15,7 +16,8 @@ mod typeface;
 use super::layout::{shown, Layout, Line, Role};
 use super::place::{Item, Placing};
 use super::text::{Style, Underline};
-use super::{Document, Resources, Result};
+use super::stroke::Area;
+use super::{Document, Framed, Held, Resources, Result};
 use press::{Correct, Press};
 
 /// What a master says of itself, and which pages it has.
@@ -40,9 +42,13 @@ impl Document {
             press.page(size.width, size.height);
             let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
             for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
+                if clip.is_empty() {
+                    continue;
+                }
                 match item {
                     // A block without any height does not even give a place.
                     Item::Text(block) if block.size.height == 0 => {}
+                    Item::Text(block) if block.area().within(clip).is_empty() => {}
                     Item::Text(block) => {
                         for line in layout.block(&block)? {
                             press.line(&line, block.x);
@@ -60,12 +66,43 @@ impl Document {
                             press.image(&standing, self.text.gray(framed.color));
                         }
                     }
-                    Item::Corner(..) | Item::Illustration { .. } | Item::Grid(..) => {}
+                    Item::Illustration { area, drawn } => press.illustration(area, &mut |imager| {
+                        let corner = imager.corner();
+                        self.illustrations.print(imager, corner, drawn, &mut |press, held| {
+                            // What is not there leaves its place empty.
+                            let _ = self.print_held(press, &layout, held, clip);
+                        });
+                    }),
+                    Item::Corner(..) | Item::Grid(..) => {}
                 }
             }
             press.end_page();
         }
         Ok(press.finish())
+    }
+
+    /// Prints a text or a picture in an illustration.
+    fn print_held(&self, press: &mut Press, layout: &Layout<'_>, held: Held, clip: Area) -> Result<()> {
+        press.shade(imager::BLACK);
+        match held {
+            Held::Text { node, x, y } => {
+                let Some((block, _)) = self.held_text(layout, node, (x, y), clip)? else { return Ok(()) };
+                // Its label tells whether what is under it shows through.
+                if self.zone.node(node)?.word(5)? != 0 {
+                    press.caption(block.area());
+                }
+                for line in layout.block(&block)? {
+                    press.line(&line, block.x);
+                }
+            }
+            Held::Image { node, area } => {
+                let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
+                if let Some(standing) = Framed::read(self.zone.node(node)?, area)?.and_then(|framed| self.images.find(framed)) {
+                    press.image(&standing, (1, 1));
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -106,7 +143,7 @@ impl Press {
         let mut next = part.start;
         while next < end {
             while let Some(look) = looks.next_if(|look| look.before <= next) {
-                self.look(look.style.face);
+                self.look(look.face, micas(look.raised));
             }
             let first = &line.characters[next];
             if first.role == Role::Dot {
@@ -129,7 +166,7 @@ impl Press {
             self.ruled(&first.style, |press| run.for_each(|c| press.character(printed(c.code))));
         }
         for look in looks {
-            self.look(look.style.face);
+            self.look(look.face, micas(look.raised));
         }
     }
 

@@ -122,8 +122,8 @@ struct Table {
     /// Where the lines between columns end.
     bottom: i32,
     color: u16,
-    /// Whether its frame has a border and stands in text.
-    framed: bool,
+    /// Where the lines print, if its frame has a border and stands in text.
+    framed: Option<Area>,
     lines: Vec<(Layer, Rule)>,
 }
 
@@ -299,6 +299,7 @@ impl<'a> Placing<'a> {
                 }
                 let (area, border) = self.frame(node, size, x, y, inside)?;
                 let color = node.word(22)?;
+                let bordered = border.filter(|_| inside == Inside::Text);
                 self.within(area, |placing| {
                     for table in placing.children(node)? {
                         // An older table is a little smaller than its frame,
@@ -321,8 +322,17 @@ impl<'a> Placing<'a> {
                         } else {
                             None
                         };
+                        // Thin lines leave the frame's first line free, too.
+                        let framed = bordered.map(|border| {
+                            const DOUBLE: u16 = 4;
+                            let width = i32::from(look >> 13) + 1;
+                            let width = if look >> 1 & 7 == DOUBLE { 3 * width } else { width };
+                            let free = i32::from(width.max(border.thickness()) < 2);
+                            let Area { x, y, width, height } = border.area;
+                            Area { x: x + free, y: y + free, width: width - 1 - free, height: height - 1 - free }
+                        });
                         let begin = placing.items.len();
-                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed: border.is_some() && inside == Inside::Text, lines: Vec::new() };
+                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new() };
                         placing.within(edge, |placing| placing.table(table, x, y, &mut lines, deeper))?;
                         // Its lines are drawn before its text.
                         lines.lines.sort_by_key(|(layer, _)| *layer);

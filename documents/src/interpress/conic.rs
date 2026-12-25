@@ -368,7 +368,7 @@ impl Press {
         };
         let pieces = way.pieces(line.and_then(|line| way.dashes(line)));
         self.aside(|press| {
-            press.ends(if line.is_some_and(is_dashed) { Ends::Square } else { Ends::Round });
+            press.ends(if line.is_some_and(is_dashed) { Ends::Flat } else { Ends::Round });
             press.fine();
             press.shift(center);
             press.width(wide(width));
@@ -470,7 +470,7 @@ impl Press {
                     window = Window { first: less(window.first), last: less(window.last) };
                     press.shift(last);
                 }
-                press.ends(Ends::Square);
+                press.ends(Ends::Flat);
             }
             if let Some(way) = self::curve(start, control, sharpness, window) {
                 for piece in way.pieces(way.dashes(line)) {

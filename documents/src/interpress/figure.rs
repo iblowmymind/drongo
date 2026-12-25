@@ -142,7 +142,7 @@ impl Pen {
             end if end == ends[0] && end == End::Round => self.dot(press, to),
             end => to = self.end(press, end, to, from),
         }
-        press.ends(Ends::Square);
+        press.ends(Ends::Flat);
         self.line(press, from, to);
     }
 }
@@ -278,7 +278,7 @@ impl Press {
         let (left, top) = place((area.x, area.y));
         let (right, bottom) = place((area.x + area.width, area.y + area.height));
         let (left, top, right, bottom) = (least(left, first.0), least(top, first.1), most(right, last.0), most(bottom, last.1));
-        self.ends(Ends::Square);
+        self.ends(Ends::Flat);
         pen.line(self, (left - half, top), (right + half, top));
         pen.line(self, (right, top - half), (right, bottom + half));
         pen.line(self, (right + half, bottom), (left - half, bottom));
@@ -301,6 +301,9 @@ impl Press {
 
     pub fn border(&mut self, border: &Border, clip: Area) {
         let Border { stroke, area, whole, .. } = *border;
+        if area.misses(clip) {
+            return;
+        }
         let clip = if border.inside == Inside::Text { clip.within(whole) } else { clip };
         match (border.edge, border.inside) {
             (Edge::Button, _) => self.button(border, clip),
@@ -349,15 +352,12 @@ impl Press {
         }
     }
 
-    /// Lines of a table with a border around it stop a point before the
-    /// table's last corner. One under headings without any height is left out.
+    /// Draws a line of a table. One under headings without any height is left out.
     pub fn table_rule(&mut self, rule: &Rule, clip: Area) {
         if rule.direction == Direction::Across && rule.y == clip.y {
             return;
         }
-        let short = i32::from(rule.framed);
-        let clip = Area { width: clip.width - short, height: clip.height - short, ..clip };
         let (x, y) = rule.end();
-        Pen::new(rule.stroke.width, rule.stroke.pattern, clip).draw(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
+        Pen::new(rule.stroke.width, rule.stroke.pattern, rule.framed.unwrap_or(clip)).draw(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
     }
 }

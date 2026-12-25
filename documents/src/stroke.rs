@@ -21,6 +21,16 @@ impl Area {
         let bottom = (self.y + self.height).min(other.y + other.height);
         Area { x, y, width: (right - x).max(0), height: (bottom - y).max(0) }
     }
+
+    /// Whether it does not even touch another.
+    pub fn misses(self, other: Area) -> bool {
+        let beside = |at: i32, len: i32, first: i32, all: i32| at > first + all || at + len < first;
+        beside(self.x, self.width, other.x, other.width) || beside(self.y, self.height, other.y, other.height)
+    }
+
+    pub fn is_empty(self) -> bool {
+        self.width == 0 || self.height == 0
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

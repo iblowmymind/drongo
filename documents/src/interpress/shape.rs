@@ -82,8 +82,7 @@ impl Press {
     pub fn shape(&mut self, shape: &Shape, (x, y): Place, clip: Area, gray: Gray<'_>) {
         let on = |p: Point| Point { x: p.x + x, y: p.y + y };
         let area = shape.area();
-        let beside = |at: i32, len: i32, first: i32, all: i32| at > first + all || at + len < first;
-        if beside(area.x + x, area.width, clip.x, clip.width) || beside(area.y + y, area.height, clip.y, clip.height) {
+        if (Area { x: area.x + x, y: area.y + y, ..area }).misses(clip) {
             return;
         }
         match *shape {
@@ -180,7 +179,7 @@ impl Press {
             sides.into_iter().for_each(|(from, to)| pen.segment(self, from, to));
         } else {
             [a, b, c].into_iter().for_each(|at| pen.dot(self, at));
-            self.ends(Ends::Square);
+            self.ends(Ends::Flat);
             sides.into_iter().for_each(|(from, to)| pen.line(self, from, to));
         }
     }

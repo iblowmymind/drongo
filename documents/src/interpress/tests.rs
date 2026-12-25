@@ -35,14 +35,16 @@ fn said(master: &[u8]) -> Vec<String> {
                 line += &match (first & 31, len) {
                     (1 | 5, _) => format!("{:?} ", String::from_utf8_lossy(bytes)),
                     (4, 4) => format!("{}/{} ", i16::from_be_bytes([bytes[0], bytes[1]]), i16::from_be_bytes([bytes[2], bytes[3]])),
+                    (4, 8) => format!("{}/{} ", i32::from_be_bytes(bytes[..4].try_into().unwrap()), i32::from_be_bytes(bytes[4..].try_into().unwrap())),
                     _ => format!("{bytes:02x?} "),
                 };
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 8] = [
+        const NAMES: [(u16, &str); 12] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
+            (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
         ];
         let name = NAMES.iter().find(|(number, _)| usize::from(*number) == operator).map_or("", |(_, name)| name);
         lines.push(std::mem::take(&mut line) + name);
@@ -75,4 +77,28 @@ fn a_picture_is_printed_with_its_own_dots_and_no_more_than_its_frame_shows() {
 fn lines_of_a_table_stop_a_point_before_the_last_corner_of_its_border() {
     // The frame is 80 points wide, from 15 on.
     assert_eq!(lines(&made::table("|ab", false, made::NONE), &["MOVETO", "LINETO"])[..2], ["529 705 MOVETO", "3316 705 LINETO"]);
+}
+
+#[test]
+fn text_after_raised_text_is_back_on_its_line() {
+    const SUPER: u16 = 4;
+    assert_eq!(lines(&made::styled(&[(1, "|a"), (2, "b"), (1, "c")], 0, [SUPER, 0, 0, 0]), &["SHOW", "SETYREL"]), ["\"a\" SHOW", "-70 SETYREL", "\"b\" SHOW", "70 SETYREL", "\"c\" SHOW"]);
+}
+
+fn drawn(forms: &[made::Form]) -> Vec<String> {
+    lines(&made::illustration(4, forms, made::Grid::None), &["MOVETO", "LINETO", "CONICTO", "MASKRECTANGLE", "SHOW"])
+}
+
+#[test]
+fn a_drawing_prints_its_shapes_as_far_as_they_touch_its_frame() {
+    let square = |x: f32| made::Form::Area { dark: made::BLACK, corners: [x, 40.0, x + 20.0, 40.0, x + 20.0, 20.0] };
+    assert_eq!(drawn(&[square(10.0)])[1..], ["705 1057 705 705 MASKRECTANGLE"]);
+    assert_eq!(drawn(&[square(90.0)])[1..], ["3528 1057 353 705 MASKRECTANGLE"]);
+    assert_eq!(drawn(&[square(120.0)]).len(), 1);
+}
+
+#[test]
+fn an_outline_begins_after_its_highest_straight_line() {
+    let corners = [20.0, 40.0, 60.0, 40.0, 60.0, 20.0];
+    assert_eq!(drawn(&[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned: false }])[1..], ["1058 1410 MOVETO", "1058 1057 1764 1057 27145/65536 CONICTO", "2469 1057 2469 1410 27145/65536 CONICTO", "1058 1410 LINETO"]);
 }

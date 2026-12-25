@@ -4,10 +4,12 @@
 //! Places are kept in the drawing's own unit with Y upward. A shape stores
 //! only those of its looks that differ from those of the shape before it in
 //! the same group.
-use super::draw::{Paint, Picture};
-use super::pen::{Cap, Join, Line, Path, Pen, Spot, Step};
+use super::arc::{Arc, Way, QUARTER};
+use super::draw::Picture;
+use super::imager::{Imager, Ink, Inside, Screen, PLAIN};
+use super::pen::{Cap, Join, Line, Path, Spot, Step};
 use super::stroke::Area;
-use super::symbols::{self, Edge, Points};
+use super::symbols::{self, Edge};
 use super::zone::Ref;
 use super::{long, older_illustration, word, words, DocumentError, Result, PAGE};
 use std::collections::{HashMap, HashSet};
@@ -56,13 +58,6 @@ struct End {
 }
 
 #[derive(Debug, Clone, Copy)]
-struct Inside {
-    dark: f32,
-    texture: u32,
-    opaque: bool,
-}
-
-#[derive(Debug, Clone, Copy)]
 struct Marker {
     look: u8,
     width: f32,
@@ -72,6 +67,8 @@ struct Marker {
 /// The looks in force, which the shapes change one after another.
 #[derive(Debug, Clone)]
 struct Looks {
+    /// Whether it is on paper too, not on the screen alone.
+    printed: bool,
     outline: Outline,
     inside: Inside,
     marker: Marker,
@@ -79,42 +76,18 @@ struct Looks {
     margins: [f32; 4],
 }
 
-/// No texture: every pixel.
-const PLAIN: u32 = 0x5555_5555;
-const BLACK: [u8; 3] = [0; 3];
-const WHITE: [u8; 3] = [0xFF; 3];
-
-/// Which pixels are black for ten steps from white to black.
-const STEPS: [[u16; 4]; 10] = [
-    [0; 4],
-    [0x8888, 0, 0x2222, 0],
-    [0x8888, 0x2222, 0x8888, 0x2222],
-    [0xAAAA, 0x2222, 0xAAAA, 0x2222],
-    [0xAAAA, 0x5555, 0xAAAA, 0x5555],
-    [0x7777, 0x5555, 0x7777, 0x5555],
-    [0x7777, 0xDDDD, 0x7777, 0xDDDD],
-    [0xFFFF, 0xDDDD, 0xFFFF, 0xDDDD],
-    [0xFEFE, 0xFFFF, 0xEFEF, 0xFFFF],
-    [0xFFFF; 4],
-];
-
-/// The textures, which can lie over one another.
-const TEXTURES: [[u16; 4]; 12] = [
-    [0x2222; 4],
-    [0, 0, 0xFFFF, 0],
-    [0x1111, 0x8888, 0x4444, 0x2222],
-    [0x1111, 0x2222, 0x4444, 0x8888],
-    [0x4444, 0x2222, 0x1111, 0],
-    [0x4444, 0x8888, 0x1111, 0],
-    [0x3333, 0, 0xDDDD, 0],
-    [0x4444, 0x8888, 0x2222, 0x1111],
-    [0xAAAA, 0x9999, 0x7777, 0x6666],
-    [0x6666, 0xEEEE, 0xEEEE, 0x1111],
-    [0xEEEE, 0, 0, 0x1111],
-    [0x6666, 0x6666, 0, 0],
-];
-
 impl Looks {
+    /// What a drawing begins with.
+    fn new() -> Self {
+        Self {
+            printed: true,
+            outline: Outline { style: Style::Whole, width: 1.0, dashes: Vec::new(), dark: 1.0, ends: [End { look: 1, size: 1.0, by_width: true }; 2] },
+            inside: Inside { dark: 0.0, texture: PLAIN, opaque: false },
+            marker: Marker { look: 1, width: 1.0, dark: 1.0 },
+            margins: [4.0; 4],
+        }
+    }
+
     /// Leaves thin black outlines of what is drawn at this scale.
     fn outlines(&mut self, scale: f32) {
         const POINT: f32 = 3.0;
@@ -122,49 +95,6 @@ impl Looks {
         self.outline = Outline { style: Style::Whole, width: 1.0 / scale, dashes: Vec::new(), dark: 1.0, ends: [end; 2] };
         self.inside = Inside { dark: 0.0, texture: PLAIN, opaque: false };
         self.marker = Marker { look: 0, width: POINT / scale, dark: 1.0 };
-    }
-}
-
-impl Inside {
-    /// Whether there is anything to see.
-    fn shown(self) -> bool {
-        self.dark != 0.0 || self.texture != PLAIN || self.opaque
-    }
-
-    fn paint(self) -> Paint {
-        let mut bits = step(self.dark);
-        // Two bits say of each texture whether it is there: 0 if it is.
-        // The last has the rest of its word.
-        let [low, high] = [self.texture & 0xFFFF, self.texture >> 16];
-        for (i, texture) in TEXTURES.iter().enumerate() {
-            let there = match i {
-                0..8 => low >> (14 - 2 * i) & 3 == 0,
-                8..11 => high >> (14 - 2 * (i - 8)) & 3 == 0,
-                _ => high >> 8 & 3 == 0,
-            };
-            if there {
-                for (row, more) in bits.iter_mut().zip(texture) {
-                    *row |= more;
-                }
-            }
-        }
-        painted(bits, self.opaque.then_some(WHITE))
-    }
-}
-
-fn step(dark: f32) -> [u16; 4] {
-    let step = (dark * 8.6).round_ties_even();
-    STEPS.get(step as usize).copied().unwrap_or(STEPS[0])
-}
-
-/// Patterns lie still on the page, whatever frame shows them.
-const PATTERN_ORIGIN: (i32, i32) = (-1, -1);
-
-fn painted(bits: [u16; 4], ground: Option<[u8; 3]>) -> Paint {
-    if bits == STEPS[9] {
-        Paint::Solid(BLACK)
-    } else {
-        Paint::Pattern { bits, color: BLACK, ground, origin: PATTERN_ORIGIN }
     }
 }
 
@@ -239,6 +169,7 @@ impl Record<'_> {
         for at in self.list(form + 2)? {
             let head = self.word(at + 2)?;
             match head >> 12 {
+                0 => looks.printed = self.word(at + 3)? >> 14 == 0,
                 1 => looks.marker = Marker { look: self.word(at + 3)?.to_be_bytes()[0], width: self.real(at + 4)?, dark: self.dark(at + 6)? },
                 2 => {
                     looks.outline.style = match head & 3 {
@@ -317,20 +248,21 @@ pub(super) enum Artist {
 }
 
 /// One drawing being drawn.
-struct Drawing<'a, 'p> {
+struct Drawing<'a, 'p, I: Imager> {
     record: Record<'a>,
     artist: Artist,
     view: View,
-    pen: Pen<'p>,
+    imager: &'p mut I,
     looks: Looks,
-    points: &'a Points,
     detail: Detail,
     /// Writes the texts.
-    show: &'p mut dyn FnMut(&mut Picture, Held),
+    show: &'p mut dyn FnMut(&mut I::Page, Held),
 }
 
 /// What a line's or shape's edge is made of.
 struct Traced {
+    /// Whether it is a line of two ends, not a curve that has edges.
+    single: bool,
     path: Path,
     ends: [Spot; 2],
     /// Where the line comes from at its first end and goes to at its last.
@@ -368,39 +300,46 @@ impl Illustrations {
 
     /// Draws a drawing in its frame. One that is damaged stops where the
     /// damage is.
-    pub fn draw(&self, picture: &mut Picture, area: Area, (artist, number): (Artist, u16), points: &Points, show: &mut dyn FnMut(&mut Picture, Held)) {
-        let drawing = |record: Record<'_>| Ok::<_, DocumentError>((record.place(28)?, record.place(32)?, record.real(24)?));
-        let Ok(record) = self.record(number) else { return };
-        let Ok((low, high, unit)) = drawing(record) else { return };
-        /// Hundredths of a millimeter in a point.
-        const POINT: f32 = 2540.0 / 72.0;
+    pub fn draw(&self, mut screen: Screen<'_>, area: Area, (artist, number): (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
         /// Where a page's corner is in the window.
         const PAGE: (i32, i32) = (8, 6);
-        let scale = unit / POINT;
         let corner = [(PAGE.0 + area.x) as f32, (PAGE.1 + area.y) as f32];
-        let zero = [corner[0] - scale * low.x, corner[1] + scale * high.y];
-        let mut drawing = Drawing {
-            record,
-            artist,
-            view: View { scale, corner, zero },
-            pen: Pen { picture, origin: (area.x, area.y) },
-            looks: Looks {
-                outline: Outline { style: Style::Whole, width: 1.0, dashes: Vec::new(), dark: 1.0, ends: [End { look: 0, size: 1.0, by_width: true }; 2] },
-                inside: Inside { dark: 0.0, texture: PLAIN, opaque: false },
-                marker: Marker { look: 1, width: 1.0, dark: 1.0 },
-                margins: [4.0; 4],
-            },
-            points,
-            detail: self.detail,
-            show,
-        };
+        let Some(mut drawing) = self.drawing(&mut screen, corner, |scale, low, high| [corner[0] - scale * low.x, corner[1] + scale * high.y], (artist, number), show) else { return };
+        drawing.detail = self.detail;
         // What came before the damage is shown.
         let _ = drawing.forms(0, DEEPEST);
         let _ = drawing.grid();
     }
+
+    /// Prints a drawing whose frame has its lower left corner at a place of
+    /// the imager's.
+    pub fn print<I: Imager>(&self, imager: &mut I, corner: [f32; 2], drawn: (Artist, u16), show: &mut dyn FnMut(&mut I::Page, Held)) {
+        if let Some(mut drawing) = self.drawing(imager, [0.0; 2], |scale, low, _| [corner[0] - scale * low.x, corner[1] + scale * low.y], drawn, show) {
+            let _ = drawing.forms(0, DEEPEST);
+        }
+    }
+
+    /// Begins a drawing. `from` is the place that the imager counts from,
+    /// `zero` gives that of the drawing's own by its scale and corners.
+    fn drawing<'p, I: Imager>(&'p self, imager: &'p mut I, from: [f32; 2], zero: impl FnOnce(f32, Place, Place) -> [f32; 2], (artist, number): (Artist, u16), show: &'p mut dyn FnMut(&mut I::Page, Held)) -> Option<Drawing<'p, 'p, I>> {
+        /// Micas in an inch.
+        const INCH: f32 = 2540.0;
+        let record = self.record(number).ok()?;
+        let (low, high, unit) = (record.place(28).ok()?, record.place(32).ok()?, record.real(24).ok()?);
+        let scale = unit / (INCH / I::INCH);
+        Some(Drawing {
+            record,
+            artist,
+            view: View { scale, corner: from, zero: zero(scale, low, high) },
+            imager,
+            looks: Looks::new(),
+            detail: Detail::Whole,
+            show,
+        })
+    }
 }
 
-impl Drawing<'_, '_> {
+impl Drawing<'_, '_, Screen<'_>> {
     /// The dots of the grid, which turn what they stand on around, and the
     /// pin in its middle. A grid can be shown as its two axes alone, which
     /// have a place of their own.
@@ -426,16 +365,18 @@ impl Drawing<'_, '_> {
                 if self.record.word(44)? & AXES != 0 {
                     let far = self.record.place(32)?;
                     let middle = self.view.at(Place { x: far.x * 0.88, y: far.y * 0.75 });
-                    self.pen.axes(middle, step.map(|step| if step < CLOSEST { 4.0 } else { step }));
+                    self.imager.pen.axes(middle, step.map(|step| if step < CLOSEST { 4.0 } else { step }));
                 } else if looks & HOLDS != 0 && step.iter().all(|&step| step >= CLOSEST) {
-                    self.pen.grid([x, y], step);
+                    self.imager.pen.grid([x, y], step);
                 }
             }
-            self.pen.turned(x - SIZE, y - SIZE, &ROWS);
+            self.imager.pen.turned(x - SIZE, y - SIZE, &ROWS);
         }
         Ok(())
     }
+}
 
+impl<I: Imager> Drawing<'_, '_, I> {
     fn forms(&mut self, list: usize, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         for at in self.record.list(list)? {
@@ -443,9 +384,43 @@ impl Drawing<'_, '_> {
             if self.detail == Detail::Outlines {
                 self.looks.outlines(self.view.scale);
             }
-            self.form(at, deeper)?;
+            let group = matches!(self.record.word(at + 6)? & 0xF, 6 | 7);
+            if group || !I::PAPER || self.looks.printed && self.imager.touches(self.reach(at)?) {
+                self.form(at, deeper)?;
+            }
         }
         Ok(())
+    }
+
+    /// The left, top, right and bottom of all that a shape may cover.
+    fn reach(&self, at: usize) -> Result<[f32; 4]> {
+        let r = self.record;
+        let places = |from: usize, count: usize| (0..count).map(move |i| r.place(from + 4 * i)).collect::<Result<Vec<_>>>();
+        let outline = &self.looks.outline;
+        let kind = r.word(at + 6)? & 0xF;
+        let list = if kind == 4 { r.list(at + 11)? } else { Vec::new() };
+        let edges = if kind == 5 { r.list(at + 7)? } else { list };
+        let mut held = match kind {
+            0 | 4 => places(at + 7, 1)?,
+            1 | 2 | 10 | 11 => places(at + 7, 2)?,
+            3 | 8 => {
+                let [a, b, c] = [r.place(at + 7)?, r.place(at + 11)?, r.place(at + 15)?];
+                vec![a, b, c, Place { x: a.x + c.x - b.x, y: a.y + c.y - b.y }]
+            }
+            _ => Vec::new(),
+        };
+        for edge in edges {
+            held.push(r.place(edge + 2)?);
+            held.extend(places(edge + 7, [0, 1, 2, 3][usize::from(r.word(edge + 6)? & 3)])?);
+        }
+        let tips = outline.ends.iter().filter_map(|end| Some(tip(end.look)?.reach() * if end.by_width { outline.width } else { end.size }));
+        let wide = match kind {
+            0 => self.looks.marker.width,
+            1 | 4 | 5 => tips.fold(outline.width, f32::max),
+            _ => outline.width,
+        } * self.view.scale;
+        let all = held.into_iter().map(|place| self.view.at(place));
+        Ok(all.fold([f32::MAX, f32::MAX, f32::MIN, f32::MIN], |[left, top, right, bottom], [x, y]| [left.min(x - wide), top.min(y - wide), right.max(x + wide), bottom.max(y + wide)]))
     }
 
     fn form(&mut self, at: usize, depth: usize) -> Result<()> {
@@ -456,7 +431,7 @@ impl Drawing<'_, '_> {
             1 => {
                 let [from, to] = [self.view.spot(place(0)?), self.view.spot(place(1)?)];
                 let path = Path { start: from, steps: vec![Step::Line(to)], closed: false };
-                self.line(Traced { path, ends: [from, to], beside: [to, from] });
+                self.line(Traced { single: true, path, ends: [from, to], beside: [to, from] });
             }
             2 => self.rectangle(place(0)?, place(1)?),
             3 => {
@@ -465,7 +440,7 @@ impl Drawing<'_, '_> {
                 if upright(corners[0], corners[1]) && upright(corners[1], corners[2]) {
                     self.rectangle(corners[0], corners[2]);
                 } else {
-                    self.shape(Path::closed(&self.view.corners(corners).map(|p| self.view.inside(p))), Join::Corner);
+                    self.shape(Path::closed(&self.view.corners(corners).map(|p| self.view.inside(p))), Cap::Flat, Join::Corner);
                 }
             }
             4 => {
@@ -478,12 +453,13 @@ impl Drawing<'_, '_> {
                 if let Some(&last) = edges.last() {
                     let mut traced = self.trace(r.place(last + 2)?, edges)?;
                     traced.path.closed = true;
-                    self.shape(traced.path, Join::Cut);
+                    self.shape(traced.path, self.cap(), Join::Cut);
                 }
             }
-            6 | 7 => {
-                // What the shapes of a group change stays among them.
-                let looks = self.looks.clone();
+            6 => self.forms(at + 7, depth)?,
+            7 => {
+                // A cluster has looks of its own, and leaves those around it as they are.
+                let looks = std::mem::replace(&mut self.looks, Looks::new());
                 self.forms(at + 7, depth)?;
                 self.looks = looks;
             }
@@ -494,14 +470,14 @@ impl Drawing<'_, '_> {
                 // The text begins inside of its margins.
                 let [left, _, top, _] = self.looks.margins;
                 let [x, y] = self.view.at(Place { x: corners[0].x + left, y: corners[0].y - top });
-                let (x, y) = self.pen.pixel(x, y);
-                (self.show)(self.pen.picture, Held::Text { node: Ref(r.word(at + 15)?), x, y });
+                let (x, y) = self.imager.point(x, y);
+                (self.show)(self.imager.page(), Held::Text { node: Ref(r.word(at + 15)?), x, y });
             }
             11 => {
                 let corners = [place(0)?, place(1)?];
                 self.rectangle(corners[0], corners[1]);
                 let area = self.area(corners);
-                (self.show)(self.pen.picture, Held::Image { node: Ref(r.word(at + 15)?), area });
+                (self.show)(self.imager.page(), Held::Image { node: Ref(r.word(at + 15)?), area });
             }
             _ => {}
         }
@@ -510,7 +486,7 @@ impl Drawing<'_, '_> {
 
     /// The pixels between two corners.
     fn area(&self, corners: [Place; 2]) -> Area {
-        let [(x, y), (right, bottom)] = corners.map(|corner| self.view.at(corner)).map(|[x, y]| self.pen.pixel(x, y));
+        let [(x, y), (right, bottom)] = corners.map(|corner| self.view.at(corner)).map(|[x, y]| self.imager.point(x, y));
         Area { x, y, width: right - x, height: bottom - y }
     }
 
@@ -550,7 +526,7 @@ impl Drawing<'_, '_> {
             before = last;
             (from, from_place) = (end, end_place);
         }
-        Ok(Traced { path: Path { start: begin, steps, closed: false }, ends: [begin, from], beside: [beside.unwrap_or(begin), before] })
+        Ok(Traced { single: false, path: Path { start: begin, steps, closed: false }, ends: [begin, from], beside: [beside.unwrap_or(begin), before] })
     }
 
     /// A part of the ellipse that touches the sides of a parallelogram.
@@ -581,36 +557,10 @@ impl Drawing<'_, '_> {
             self.view.spot(Place { x: at.x - across.x * sin + down.x * cos, y: at.y - across.y * sin + down.y * cos })
         };
         let beside = (along(begin, from, 1.0), along(finish, end, -1.0));
-        let whole = std::f32::consts::TAU;
-        let mut way = (finish - begin).rem_euclid(whole);
-        if !positive {
-            way -= whole;
-        }
-        if way == 0.0 || way.abs() < 1e-5 {
-            way = if positive { whole } else { -whole };
-        }
-        let at = |angle: f32, reach: f32| {
-            let (sin, cos) = (angle.sin() * reach, angle.cos() * reach);
-            self.view.spot(Place { x: center.x + across.x * cos + down.x * sin, y: center.y + across.y * cos + down.y * sin })
-        };
-        // Cut at the ends of the axes.
-        const NEAR: f32 = 1e-3;
-        let quarter = whole / 4.0;
-        let last = begin + way;
-        let mut from = begin;
-        while (last - from).abs() > NEAR {
-            let axis = if positive { ((from + NEAR) / quarter).floor() + 1.0 } else { ((from - NEAR) / quarter).ceil() - 1.0 } * quarter;
-            let (to, there) = if (last - axis) * way.signum() > NEAR { (axis, at(axis, 1.0)) } else { (last, self.view.spot(end)) };
-            let half = ((to - from) / 2.0).cos();
-            steps.push(Step::Conic(at((from + to) / 2.0, 1.0 / half), there, half / (1.0 + half)));
-            from = to;
-        }
+        let place = |at: Place| self.view.shown(at);
+        let arc = Arc::new(corners.map(place), if turned { Way::Up } else { Way::Down });
+        arc.trace(place(from), place(end), |control, end, sharpness| steps.push(Step::Conic(self.view.inside(control), self.view.inside(end), sharpness)));
         beside
-    }
-
-    /// The line's paint covers what is under it.
-    fn ink(&self, dark: f32) -> Paint {
-        painted(step(dark), Some(WHITE))
     }
 
     fn width(&self) -> f32 {
@@ -619,14 +569,13 @@ impl Drawing<'_, '_> {
 
     fn stroke(&mut self, path: &Path, cap: Cap, join: Join) {
         /// Dashes are measured in eightieths of an inch, whatever the illustration's scale.
-        const DASH: f32 = 72.0 / 80.0;
+        const DASHES: f32 = 80.0;
         let outline = &self.looks.outline;
-        let paint = self.ink(outline.dark);
         let dashes: Vec<f32> = match outline.style {
-            Style::Dashed => outline.dashes.iter().map(|len| len * DASH).collect(),
+            Style::Dashed => outline.dashes.iter().map(|len| len * (I::INCH / DASHES)).collect(),
             Style::Whole | Style::None => Vec::new(),
         };
-        self.pen.stroke(path, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, paint);
+        self.imager.stroke(path, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Gray(outline.dark));
     }
 
     fn drawn(&self) -> bool {
@@ -646,7 +595,7 @@ impl Drawing<'_, '_> {
         if !self.drawn() {
             return;
         }
-        let Traced { mut path, ends, beside } = traced;
+        let Traced { single, mut path, ends, beside } = traced;
         let Outline { ends: looks, dark, .. } = self.looks.outline;
         let cap = self.cap();
         if cap != Cap::Flat {
@@ -656,7 +605,7 @@ impl Drawing<'_, '_> {
         let out = [0, 1].map(|i| ends[i].minus(beside[i]).unit());
         let reach = [0, 1].map(|i| {
             let further = match (looks[i].look, tip(looks[i].look)) {
-                (0, _) if width > 1.0 => width / 2.0,
+                (0, _) if width > I::LEAST => width / 2.0,
                 (_, Some(tip)) => -tip.shorter * self.tip_size(looks[i]),
                 _ => 0.0,
             };
@@ -666,16 +615,17 @@ impl Drawing<'_, '_> {
         self.stroke(&path, Cap::Flat, Join::Cut);
         for i in 0..2 {
             if looks[i].look == 2 {
-                let ink = self.ink(dark);
-                self.pen.end(ends[i], width, ink);
+                if single && looks[0].look == looks[1].look {
+                    continue;
+                }
+                self.imager.end(ends[i], width, Ink::Gray(dark));
             } else if let Some(tip) = tip(looks[i].look) {
                 let size = self.tip_size(looks[i]);
                 let forms = tip.forms.iter().map(|form| outline(form, |x, y| ends[i].on(out[i], x * size, y * size)));
                 for (n, form) in forms.enumerate() {
                     // Within a hollow tip lies a white one.
                     let dark = if n == 0 || DOUBLE.contains(&looks[i].look) { dark } else { 0.0 };
-                    let ink = self.ink(dark);
-                    self.pen.fill(&[form], ink);
+                    self.imager.fill(&form, Ink::Gray(dark));
                 }
             }
         }
@@ -685,13 +635,12 @@ impl Drawing<'_, '_> {
         if end.by_width { self.width() } else { self.view.scale * end.size }
     }
 
-    fn shape(&mut self, path: Path, join: Join) {
+    fn shape(&mut self, path: Path, cap: Cap, join: Join) {
         if self.looks.inside.shown() {
-            let paint = self.looks.inside.paint();
-            self.pen.fill(std::slice::from_ref(&path), paint);
+            self.imager.fill(&path, Ink::Inside(self.looks.inside));
         }
         if self.drawn() {
-            self.stroke(&path, Cap::Flat, join);
+            self.stroke(&path, cap, join);
         }
     }
 
@@ -702,37 +651,33 @@ impl Drawing<'_, '_> {
         let style = self.looks.outline.style;
         if style == Style::Dashed {
             let (right, bottom) = (a[0].max(b[0]), a[1].max(b[1]));
-            return self.shape(Path::closed(&[Spot::new(x, y), Spot::new(right, y), Spot::new(right, bottom), Spot::new(x, bottom)]), Join::Corner);
+            return self.shape(Path::closed(&[Spot::new(x, bottom), Spot::new(x, y), Spot::new(right, y), Spot::new(right, bottom)]), Cap::Flat, Join::Corner);
         }
-        /// No border is thinner than a pixel.
-        const LEAST: f32 = 1.0;
-        let thick = if self.looks.outline.width == 0.0 { 0.0 } else { self.width().max(LEAST) };
+        let thick = if self.looks.outline.width == 0.0 { 0.0 } else { self.width().max(I::LEAST) };
         let half = thick / 2.0;
-        let ink = self.ink(self.looks.outline.dark);
+        let ink = Ink::Gray(self.looks.outline.dark);
         if style == Style::Whole && (width <= thick || height <= thick) {
-            return self.pen.rectangle(x - half, y - half, width + thick, height + thick, ink);
+            return self.imager.rectangle([x - half, y - half], [width + thick, height + thick], ink);
         }
         if self.looks.inside.shown() {
-            let paint = self.looks.inside.paint();
-            self.pen.rectangle(x, y, width, height, paint);
+            self.imager.rectangle([x, y], [width, height], Ink::Inside(self.looks.inside));
         }
         if style == Style::Whole && thick > 0.0 {
             let (left, top) = (x - half, y - half);
-            self.pen.rectangle(left, top, width + thick, thick, ink);
-            self.pen.rectangle(left, top + height, width + thick, thick, ink);
-            self.pen.rectangle(left, y + half, thick, height - thick, ink);
-            self.pen.rectangle(left + width, y + half, thick, height - thick, ink);
+            self.imager.rectangle([left, top], [width + thick, thick], ink);
+            self.imager.rectangle([left, top + height], [width + thick, thick], ink);
+            let (from, len) = if I::PAPER { (top, height + thick) } else { (y + half, height - thick) };
+            self.imager.rectangle([left, from], [thick, len], ink);
+            self.imager.rectangle([left + width, from], [thick, len], ink);
         }
     }
 
     /// The ellipse that touches the sides of a parallelogram.
     fn ellipse(&mut self, corners: [Place; 3]) {
-        /// What the program has for the sharpness of a quarter of a circle.
-        const QUARTER: f32 = 0.414_213;
         let all = self.view.corners(corners);
         let between = |a: [f32; 2], b: [f32; 2]| self.view.inside([0, 1].map(|i| (a[i] + b[i]) / 2.0));
         let steps = (0..4).map(|i| Step::Conic(self.view.inside(all[i]), between(all[i], all[(i + 1) % 4]), QUARTER)).collect();
-        self.shape(Path { start: between(all[3], all[0]), steps, closed: true }, Join::Corner);
+        self.shape(Path { start: between(all[3], all[0]), steps, closed: true }, Cap::Flat, Join::Corner);
     }
 
     fn marker(&mut self, at: Place) {
@@ -741,28 +686,27 @@ impl Drawing<'_, '_> {
             return;
         }
         let [x, y] = self.view.at(at);
-        let size = (self.view.scale * width).max(1.0);
-        let half = size / 2.0;
-        let ink = self.ink(dark);
-        let place = self.view.spot(at);
-        if look == 0 || size < 3.0 {
-            self.pen.rectangle(x - half, y - half, size, size, ink);
+        let size = if width == 0.0 { 0.0 } else { (self.view.scale * width).max(I::LEAST) };
+        let corner = [x - size / 2.0, y - size / 2.0];
+        let mut ink = Ink::Gray(dark);
+        if look == 0 || size < 3.0 * I::LEAST {
+            self.imager.rectangle(corner, [size; 2], ink);
             if look == 7 {
-                self.pen.rectangle(x - half / 2.0, y - half / 2.0, half, half, Paint::Solid(WHITE));
+                let quarter = size / 2.0 / 2.0;
+                self.imager.rectangle([x - quarter, y - quarter], [size / 2.0; 2], Ink::Gray(0.0));
             }
             return;
         }
         // A small one is a picture, black whatever its color.
-        let small = size < 18.0;
-        let ink = if small { Paint::Solid(BLACK) } else { ink };
-        if small {
-            let size = (size.round_ties_even() as usize).min(symbols::LARGEST);
-            if let Some(rows) = self.points.picture(look, size) {
-                return self.pen.picture(x - half, y - half, rows, ink);
+        if size < I::SMALL {
+            ink = Ink::Gray(1.0);
+            if self.imager.symbol(corner, size, look) {
+                return;
             }
         }
+        let place = self.view.spot(at);
         for form in symbols::POINTS.get(usize::from(look)).copied().unwrap_or(&[]) {
-            self.pen.fill(&[outline(form, |x, y| place.on(Spot::new(1.0, 0.0), x * size, y * size))], ink);
+            self.imager.fill(&outline(form, |x, y| place.on(Spot::new(1.0, 0.0), x * size, y * size)), ink);
         }
     }
 }

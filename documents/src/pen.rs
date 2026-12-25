@@ -104,6 +104,11 @@ impl Spot {
         Spot { x: fixed(x), y: fixed(y) }
     }
 
+    /// In 65536ths of the unit.
+    pub fn parts(self) -> [i64; 2] {
+        [self.x, self.y]
+    }
+
     pub fn plus(self, way: Spot) -> Spot {
         Spot { x: self.x + way.x, y: self.y + way.y }
     }
@@ -251,7 +256,7 @@ impl Path {
 
     /// Whether it leads to where the workstation has no numbers for. It
     /// then draws nothing of it.
-    fn too_far(&self) -> bool {
+    pub fn too_far(&self) -> bool {
         let far = |spot: Spot| spot.x.abs().max(spot.y.abs()) > FARTHEST_SHOWN * ONE;
         far(self.start)
             || self.steps.iter().any(|&step| match step {

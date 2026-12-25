@@ -4,8 +4,8 @@ use super::super::text::Underline;
 use super::master::{op, variable, Master};
 use super::typeface;
 
-/// More fonts than this are not known to a page from its beginning.
-const MOST_FONTS: usize = 37;
+/// The styles after these do not have their fonts made before the first page.
+const MOST_STYLES: usize = 37;
 /// The longest string.
 const LONGEST: usize = 255;
 
@@ -20,6 +20,8 @@ fn alike(a: Face, b: Face) -> bool {
 struct Set {
     /// A font by its number and size.
     font: Option<(usize, u8)>,
+    /// How many fonts there are.
+    fonts: usize,
     /// The pattern kept to be used again.
     dots: Option<Dots>,
 }
@@ -30,7 +32,8 @@ pub(super) type Dots = [u16; 16];
 /// How the lines drawn next end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Ends {
-    Square = 1,
+    Square = 0,
+    Flat = 1,
     Round = 2,
 }
 
@@ -45,7 +48,11 @@ pub(super) struct Correct {
 
 pub(super) struct Press {
     pub out: Master,
+    /// The fonts made, by their numbers. What is made in braces is lost
+    /// after them.
     fonts: Vec<Face>,
+    /// How many of them all pages have.
+    shared: usize,
     set: Set,
     /// What was set before the braces.
     outer: Set,
@@ -55,6 +62,8 @@ pub(super) struct Press {
     correct: Option<Correct>,
     /// The width set last.
     width: Option<i32>,
+    /// Micas the text is above its line.
+    raised: i32,
     text: Vec<u8>,
     /// The character set the text is in.
     character_set: u8,
@@ -86,12 +95,17 @@ impl Press {
         out.op(op::RBRACE);
         out.op(op::BEGIN);
         out.op(op::LBRACE);
-        let mut press = Press { out, fonts: Vec::new(), set: Set::default(), outer: Set::default(), at: None, correct: None, width: None, text: Vec::new(), character_set: 0 };
-        for face in fonts {
-            if press.fonts.len() < MOST_FONTS {
-                press.font(face);
-            }
+        let mut press = Press { out, fonts: Vec::new(), shared: 0, set: Set::default(), outer: Set::default(), at: None, correct: None, width: None, raised: 0, text: Vec::new(), character_set: 0 };
+        let mut styles = 0;
+        for face in fonts.take(MOST_STYLES) {
+            press.font(face);
+            styles += 1;
         }
+        // The numbers of fonts made later begin after those of the styles.
+        if let Some(&first) = press.fonts.first() {
+            press.fonts.resize(styles, first);
+        }
+        press.shared = styles;
         press.out.op(op::RBRACE);
         press
     }
@@ -106,8 +120,10 @@ impl Press {
         if let Some(known) = self.fonts.iter().position(|&f| alike(f, face)) {
             return known;
         }
+        self.show();
         let number = self.fonts.len();
-        self.out.name(&["Xerox", "XC1-1-1", &typeface::name(face)]);
+        let (library, typeface) = typeface::name(face);
+        self.out.name(&["Xerox", library, &typeface]);
         self.out.op(op::FINDFONT);
         if face.is_sized() {
             self.scale(face.size);
@@ -130,8 +146,6 @@ impl Press {
     /// Begins a page of a size in points; what is on it counts in micas from
     /// its upper left corner.
     pub fn page(&mut self, width: i32, height: i32) {
-        const INCH: i32 = 2540;
-        const POINTS: i32 = 72;
         self.out.op(op::LBRACE);
         self.out.ratio(1, 100_000);
         self.out.op(op::SCALE);
@@ -139,7 +153,7 @@ impl Press {
         if width > height {
             self.out.put(&[90], op::ROTATE);
         } else {
-            self.out.put(&[0, height * INCH / POINTS], op::TRANSLATE);
+            self.out.put(&[0, height * 35 + height * 278 / 1000], op::TRANSLATE);
         }
         self.out.op(op::CONCATT);
         self.out.ratio(1, 1);
@@ -155,6 +169,7 @@ impl Press {
     pub fn end_page(&mut self) {
         self.show();
         self.out.op(op::RBRACE);
+        self.fonts.truncate(self.shared);
     }
 
     /// The next text goes here.
@@ -177,6 +192,14 @@ impl Press {
     /// How dark areas are, from white to black.
     pub fn gray(&mut self, (above, below): (i32, i32)) {
         self.figure();
+        self.out.ratio(above, below);
+        self.out.op(op::SETGRAY);
+    }
+
+    /// How dark a shape of an illustration is. The place of a text that has
+    /// nothing in it comes after it.
+    pub fn shade(&mut self, (above, below): (i32, i32)) {
+        self.show();
         self.out.ratio(above, below);
         self.out.op(op::SETGRAY);
     }
@@ -220,6 +243,12 @@ impl Press {
         self.out.put(&[right, bottom, left - right, top - bottom], op::MASKRECTANGLE);
     }
 
+    /// Fills an area by its corner and size.
+    pub fn area_of(&mut self, (x, y): (i32, i32), (width, height): (i32, i32)) {
+        self.figure();
+        self.out.put(&[x, y, width, height], op::MASKRECTANGLE);
+    }
+
     pub fn width(&mut self, width: i32) {
         self.show();
         self.out.put(&[width, variable::STROKE_WIDTH], op::ISET);
@@ -230,6 +259,13 @@ impl Press {
         self.out.put(&[ends as i32, variable::STROKE_END], op::ISET);
     }
 
+    /// What lies beyond this area is not printed. The rest is.
+    pub fn window(&mut self, area: [i32; 4]) {
+        self.out.put(&area, op::CLIPRECTANGLE);
+        self.out.put(&[1, variable::STROKE_JOINT], op::ISET);
+        self.above(true);
+    }
+
     pub fn move_to(&mut self, (x, y): (i32, i32)) {
         self.figure();
         self.out.put(&[x, y], op::MOVETO);
@@ -237,6 +273,30 @@ impl Press {
 
     pub fn line_to(&mut self, (x, y): (i32, i32)) {
         self.out.put(&[x, y], op::LINETO);
+    }
+
+    /// A conic section by its control point, its end and its sharpness.
+    pub fn conic_to(&mut self, points: [i32; 4], (above, below): (i32, i32)) {
+        points.iter().for_each(|&n| self.out.number(n));
+        self.out.ratio(above, below);
+        self.out.op(op::CONICTO);
+    }
+
+    pub fn curve_to(&mut self, points: [i32; 6]) {
+        self.out.put(&points, op::CURVETO);
+    }
+
+    /// Draws the line since `move_to`, which ends where it begins.
+    pub fn stroke_closed(&mut self) {
+        self.out.op(op::MASKSTROKECLOSED);
+    }
+
+    /// Draws the line since `move_to` in dashes, given with their gaps in
+    /// parts of a mica.
+    pub fn stroke_dashed(&mut self, dashes: &[i32], parts: i32) {
+        dashes.iter().for_each(|&len| self.out.ratio(len, parts));
+        self.out.put(&[dashes.len() as i32], op::MAKEVEC);
+        self.out.put(&[0, 0], op::MASKDASHEDSTROKE);
     }
 
     /// Draws the line since `move_to`.
@@ -263,9 +323,14 @@ impl Press {
         self.figure();
         self.out.op(op::DOSAVESIMPLEBODY);
         self.out.op(op::LBRACE);
+        let fonts = self.fonts.len();
+        let outer = self.set.font;
         inside(self);
+        self.show();
+        self.at = None;
+        self.fonts.truncate(fonts);
         self.out.op(op::RBRACE);
-        self.set.dots = None;
+        self.set = Set { font: outer, ..Set::default() };
     }
 
     /// Makes one unit a 300th of an inch.
@@ -299,8 +364,8 @@ impl Press {
         }
     }
 
-    /// Characters of this look come next.
-    pub fn look(&mut self, face: Face) {
+    /// Characters of this look come next, raised this much above the line.
+    pub fn look(&mut self, face: Face, raised: i32) {
         let number = self.font(face);
         if self.set.font != Some((number, face.size)) {
             self.show();
@@ -312,6 +377,10 @@ impl Press {
                 self.out.put(&[variable::FONT], op::ISET);
             }
             self.set.font = Some((number, face.size));
+        }
+        if self.raised != raised {
+            self.show();
+            self.raised = raised;
         }
     }
 
@@ -326,6 +395,7 @@ impl Press {
         self.show();
         if self.correct.take().is_none() {
             self.set = self.outer;
+            self.fonts.truncate(self.set.fonts);
             self.out.op(op::RBRACE);
         }
     }
@@ -334,7 +404,7 @@ impl Press {
     fn begin(&mut self) {
         self.go();
         if let Some(Correct { spaces: (above, below), .. }) = self.correct.take() {
-            self.outer = self.set;
+            self.outer = Set { fonts: self.fonts.len(), ..self.set };
             self.out.op(op::CORRECT);
             self.out.op(op::LBRACE);
             if above != below {
@@ -350,6 +420,7 @@ impl Press {
         const MOST: usize = 3;
         if self.text.is_empty() {
             self.begin();
+            self.lower(-self.raised);
         } else if self.text.len() + MOST > LONGEST {
             self.show();
         }
@@ -367,6 +438,13 @@ impl Press {
             self.out.string(&std::mem::take(&mut self.text));
             self.out.op(op::SHOW);
             self.character_set = 0;
+            self.lower(self.raised);
+        }
+    }
+
+    fn lower(&mut self, by: i32) {
+        if by != 0 {
+            self.out.put(&[by], op::SETYREL);
         }
     }
 

@@ -1,0 +1,235 @@
+//! Drawings of Pro Illustrator as they are printed. The imager counts in
+//! units of 256 micas, of which it keeps 65536ths.
+use super::super::imager::{Imager, Ink, Inside, PLAIN, TEXTURE_COUNT};
+use super::super::pen::{fixed, Cap, Line, Path, Spot, Step};
+use super::super::stroke::Area;
+use super::press::{Dots, Ends, Press};
+
+/// Micas in a unit.
+const UNIT: f32 = 256.0;
+/// Micas in a point.
+const POINT: f32 = 2540.0 / 72.0;
+
+/// How dark something is, as a ratio.
+const WHOLE: i32 = 1 << 16;
+pub(super) const BLACK: (i32, i32) = (WHOLE, WHOLE);
+
+/// Whole micas of a number of 65536ths.
+fn micas(parts: i64) -> i32 {
+    (parts / 256) as i32
+}
+
+/// Draws on a page of a master.
+pub(super) struct Printer<'a> {
+    press: &'a mut Press,
+    /// The frame's left, top, right and bottom, in 65536ths.
+    frame: [i64; 4],
+}
+
+fn dark(dark: f32) -> (i32, i32) {
+    match fixed(dark) as i32 {
+        0 => (0, 1),
+        dark => (dark, WHOLE),
+    }
+}
+
+/// 16 by 16 dots of which so many 32nds are black.
+fn halftone(level: u8) -> Dots {
+    /// The level a dot of the first quarter gets black at. The next quarter
+    /// follows in the same order, from the other end.
+    const ORDER: [[u8; 4]; 4] = [[16, 8, 7, 9], [10, 2, 1, 5], [13, 4, 3, 6], [15, 12, 11, 14]];
+    std::array::from_fn(|y| {
+        (0..16).fold(0, |row, x| {
+            let first = ORDER[y % 4][x % 4];
+            let from = if (x / 4 + y / 4) % 2 == 0 { first } else { 33 - first };
+            row << 1 | u16::from(level >= from)
+        })
+    })
+}
+
+/// The step a closed path is printed after: the straight one that ends
+/// highest, or the first if none is straight.
+fn highest(steps: &[Step]) -> usize {
+    let straight = steps.iter().enumerate().filter_map(|(n, step)| match step {
+        Step::Line(end) => Some((micas(end.parts()[1]), n)),
+        Step::Conic(..) | Step::Bezier(..) => None,
+    });
+    straight.min().map_or(0, |(_, n)| n)
+}
+
+/// The textures as they are printed.
+const TEXTURES: [Dots; TEXTURE_COUNT] = [
+    [0x0078; 16],
+    [0, 0, 0, 0, 0, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0, 0, 0, 0, 0, 0, 0],
+    [0xF800, 0x7C00, 0x3E00, 0x1F00, 0x0F80, 0x07C0, 0x03E0, 0x01F0, 0x00F8, 0x007C, 0x003E, 0x001F, 0x800F, 0xC007, 0xE003, 0xF001],
+    [0xE003, 0xC007, 0x800F, 0x001F, 0x003E, 0x007C, 0x00F8, 0x01F0, 0x03E0, 0x07C0, 0x0F80, 0x1F00, 0x3E00, 0x7C00, 0xF800, 0xF001],
+    [0, 0, 0, 0x0008, 0x001C, 0x003E, 0x001F, 0x800F, 0xC007, 0xE003, 0xF001, 0xF800, 0x7C00, 0x3E00, 0x1C00, 0x0800],
+    [0x1F00, 0x3E00, 0x1C00, 0x0800, 0, 0, 0, 0x0008, 0x001C, 0x003E, 0x007C, 0x00F8, 0x01F0, 0x03E0, 0x07C0, 0x0F80],
+    [0x01FE, 0x01FE, 0x01FE, 0x01FE, 0, 0, 0, 0, 0xFFE1, 0xFFE1, 0xFFE1, 0xFFE1, 0, 0, 0, 0],
+    [0x00FC, 0x01F8, 0x03F0, 0x03E0, 0x01C0, 0xC081, 0xE003, 0xF003, 0xF801, 0xFC00, 0x7E00, 0x3E00, 0x1C08, 0x081C, 0x003E, 0x007E],
+    [0xC1E0, 0xC1FF, 0xC1FF, 0xC1FF, 0x3FF8, 0x3FF8, 0x3FF8, 0x3FF8, 0x3C18, 0xFC1F, 0xFC1F, 0xFC1F, 0xFC00, 0xFFE0, 0xFFE0, 0xC1E0],
+    [0x83FF, 0x03FF, 0x07FE, 0x07FC, 0x0FF0, 0x1F80, 0x3F80, 0x7F80, 0xFF80, 0xFF83, 0xFFFF, 0xE0FF, 0xE0FF, 0xC0FF, 0xC1FF, 0x81FF],
+    [0xF9FF, 0xF9F0, 0x3FC0, 0x1FC0, 0x1F80, 0x0F00, 0x0600, 0, 0, 0, 0, 0, 0, 0x801F, 0xE07F, 0xF0FF],
+    [0x3FE0, 0x3FE0, 0x3FE0, 0, 0, 0, 0, 0, 0, 0, 0, 0x3FE0, 0x3FE0, 0x3FE0, 0x3FE0, 0x3FE0],
+];
+
+impl Inside {
+    /// The textures as they are printed, if there are any.
+    fn texture(self) -> Option<Dots> {
+        (self.texture != PLAIN).then(|| {
+            self.textures().fold([0; 16], |mut dots, n| {
+                dots.iter_mut().zip(TEXTURES[n]).for_each(|(row, more)| *row |= more);
+                dots
+            })
+        })
+    }
+}
+
+impl Press {
+    /// Prints a drawing in its frame.
+    pub fn illustration(&mut self, area: Area, draw: &mut dyn FnMut(&mut Printer<'_>)) {
+        let near = |points: i32| (points as f32 * POINT).round_ties_even();
+        let [x, y, width, height] = [area.x, area.y, area.width, area.height].map(near);
+        self.aside(|press| {
+            press.window([x, y, width, height].map(|v| v as i32));
+            let frame = [x, y, x + width, y + height].map(|v| fixed(v / UNIT));
+            draw(&mut Printer { press, frame });
+        });
+        self.gray(BLACK);
+    }
+}
+
+impl Printer<'_> {
+    /// The frame's lower left corner.
+    pub fn corner(&self) -> [f32; 2] {
+        let [left, _, _, bottom] = self.frame;
+        [left, bottom].map(|parts| parts as f32 / (1 << 16) as f32)
+    }
+
+    /// Does something with all the colors that lie over one another.
+    fn inks(&mut self, ink: Ink, draw: impl Fn(&mut Press)) {
+        const LEVELS: f32 = 32.0;
+        match ink {
+            Ink::Gray(gray) => self.press.shade(dark(gray)),
+            Ink::Inside(inside) => {
+                if inside.opaque {
+                    self.press.shade(dark(inside.dark));
+                } else {
+                    self.press.dots(halftone((inside.dark * LEVELS).round_ties_even() as u8));
+                }
+                if let Some(texture) = inside.texture() {
+                    draw(self.press);
+                    self.press.dots(texture);
+                }
+            }
+        }
+        draw(self.press);
+    }
+
+    fn line(&mut self, width: f32, ends: Ends, ink: Ink) {
+        self.inks(ink, |_| {});
+        self.press.width(micas(fixed(width)));
+        self.press.ends(ends);
+    }
+}
+
+impl Press {
+    fn path(&mut self, path: &Path) {
+        let at = |spot: Spot| spot.parts().map(micas);
+        let mut steps = path.steps.clone();
+        let straight = |step: &Step| matches!(step, Step::Line(_));
+        if path.closed && steps.iter().skip(1).any(straight) && !steps.last().is_some_and(straight) {
+            steps.push(Step::Line(path.start));
+        }
+        let after = if path.closed { highest(&steps) + 1 } else { 0 };
+        let start = after.checked_sub(1).and_then(|n| steps.get(n)).map_or(path.start, |step| step.end());
+        self.move_to(at(start).into());
+        for step in steps.iter().cycle().skip(after).take(steps.len()) {
+            match *step {
+                Step::Line(end) => self.line_to(at(end).into()),
+                Step::Conic(control, end, sharpness) => {
+                    let ([a, b], [x, y]) = (at(control), at(end));
+                    self.conic_to([a, b, x, y], (fixed(sharpness) as i32, WHOLE));
+                }
+                Step::Bezier(first, second, end) => {
+                    let ([a, b], [c, d], [x, y]) = (at(first), at(second), at(end));
+                    self.curve_to([a, b, c, d, x, y]);
+                }
+            }
+        }
+    }
+}
+
+impl Imager for Printer<'_> {
+    type Page = Press;
+    const INCH: f32 = 2540.0 / UNIT;
+    /// A dot of the printer.
+    const LEAST: f32 = Self::INCH / 300.0;
+    /// None is a picture.
+    const SMALL: f32 = 0.0;
+    const PAPER: bool = true;
+
+    fn touches(&self, area: [f32; 4]) -> bool {
+        let [left, top, right, bottom] = self.frame.map(|side| side as f32 / WHOLE as f32);
+        area[0] <= right && area[2] >= left && area[1] <= bottom && area[3] >= top
+    }
+
+    fn page(&mut self) -> &mut Press {
+        self.press
+    }
+
+    fn point(&self, x: f32, y: f32) -> (i32, i32) {
+        let near = |v: f32| (v * (UNIT / POINT)).round_ties_even() as i32;
+        (near(x), near(y))
+    }
+
+    fn rectangle(&mut self, [x, y]: [f32; 2], [width, height]: [f32; 2], ink: Ink) {
+        let [left, top, right, bottom] = self.frame;
+        let sides = |from: f32, len: f32, first: i64, last: i64| [fixed(from), fixed(from) + fixed(len)].map(|v| v.clamp(first, last));
+        let [x, right] = sides(x, width, left, right);
+        let [y, bottom] = sides(y, height, top, bottom);
+        let (corner, far) = ((micas(x), micas(y)), (micas(right - x), micas(bottom - y)));
+        self.inks(ink, |press| press.area_of(corner, far));
+    }
+
+    fn fill(&mut self, path: &Path, ink: Ink) {
+        if !path.too_far() {
+            self.inks(ink, |press| {
+                press.path(path);
+                press.outline(1);
+                press.fill();
+            });
+        }
+    }
+
+    fn stroke(&mut self, path: &Path, line: Line<'_>, ink: Ink) {
+        if path.too_far() {
+            return;
+        }
+        let ends = match line.cap {
+            Cap::Square => Ends::Square,
+            Cap::Flat => Ends::Flat,
+            Cap::Round => Ends::Round,
+        };
+        self.line(line.width, ends, ink);
+        self.press.path(path);
+        if !line.dashes.is_empty() {
+            let dashes: Vec<_> = line.dashes.iter().map(|&len| fixed(len) as i32).collect();
+            self.press.stroke_dashed(&dashes, UNIT as i32);
+        } else if path.closed {
+            self.press.stroke_closed();
+        } else {
+            self.press.stroke();
+        }
+    }
+
+    fn end(&mut self, at: Spot, width: f32, ink: Ink) {
+        self.line(width, Ends::Round, ink);
+        self.press.path(&Path { start: at, steps: vec![Step::Line(at)], closed: false });
+        self.press.stroke();
+    }
+
+    fn symbol(&mut self, _: [f32; 2], _: f32, _: u8) -> bool {
+        false
+    }
+}

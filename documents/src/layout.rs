@@ -6,6 +6,7 @@ use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::Block;
+use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
 use std::collections::HashSet;
 
@@ -97,7 +98,9 @@ pub(super) struct Paper {
 pub(super) struct Look {
     /// How many of the line's characters come before it.
     pub before: usize,
-    pub style: Style,
+    pub face: Face,
+    /// Pixels it is raised above the line.
+    pub raised: i32,
     /// If a page of the text's segment begins with it.
     pub fresh: bool,
 }
@@ -147,6 +150,10 @@ struct Limits {
 }
 
 impl Block {
+    pub fn area(&self) -> Area {
+        Area { x: self.x, y: self.y, width: self.size.width, height: self.size.height }
+    }
+
     fn limits(&self, paragraph: &Paragraph) -> Limits {
         Limits { column: self.left, right: self.size.width - paragraph.right - self.right }
     }
@@ -198,11 +205,14 @@ impl<'a> Layout<'a> {
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
         let mut lines = self.lay(block)?.lines;
         // A line of marks alone has a place on paper.
-        let marks = lines.is_empty() && matches!(self.text.block(block.at), [Item::Mark, ..]);
+        let own = self.text.block(block.at);
+        let marks = lines.is_empty() && matches!(own, [Item::Mark, ..]);
         if let Some(Item::Character { style, paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
-            let mut line = Self::empty(block, paragraph, block.y + block.top, None, End::Ended);
-            line.paper.looks.extend(self.text.styles.get(usize::from(*style)).map(|&style| Look { before: 0, style, fresh: false }));
+            let mut line = Self::empty(block, paragraph, block.y + block.top, None, if own.len() == 1 { End::Full } else { End::Ended });
+            // Only a single mark has the look of the text before it.
+            let style = if own.len() == 1 { usize::from(*style) } else { 0 };
+            line.paper.looks.extend(self.text.styles.get(style).map(|style| self.look(style, 0, false)));
             lines.push(line);
         }
         Ok(lines)
@@ -302,12 +312,17 @@ impl<'a> Layout<'a> {
         Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
     }
 
+    fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {
+        let (face, raised) = self.placed(style);
+        Look { before, face, raised, fresh }
+    }
+
     /// The looks of the characters a line goes over.
     fn looks(&self, line: &[Placed<'a>], text: &[Character], passed: std::ops::Range<usize>) -> Vec<Look> {
         let mut before = 0;
         passed.filter_map(|at| {
             before += line[before..].iter().take_while(|c| c.at.is_none_or(|own| own < at)).count();
-            self.text.styles.get(usize::from(text[at].style)).map(|&style| Look { before, style, fresh: text[at].fresh })
+            self.text.styles.get(usize::from(text[at].style)).map(|style| self.look(style, before, text[at].fresh))
         }).collect()
     }
 

@@ -6,6 +6,7 @@
 //! the tree of pages and blocks (`zone`), segment 1 the text with its
 //! styles (`text`).
 
+mod arc;
 mod beside;
 mod breaks;
 mod draw;
@@ -16,6 +17,7 @@ mod grid;
 pub mod icon;
 mod illustration;
 mod image;
+mod imager;
 mod interpress;
 mod layout;
 mod lexicon;
@@ -51,6 +53,7 @@ pub use symbols::Points;
 
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
+use imager::Screen;
 use layout::Layout;
 use place::{Block, Item, Placing};
 use shape::Point;
@@ -239,7 +242,7 @@ impl Document {
     fn held_text(&self, layout: &Layout<'_>, node: zone::Ref, (x, y): (i32, i32), clip: Area) -> Result<Option<(Block, Area)>> {
         let Some(node) = self.zone.node(node)?.child()? else { return Ok(None) };
         let block = layout.fitted(Block { flows: false, ..Block::read(self.zone.node(node)?, x, y)? })?;
-        let clip = Area { x: block.x, y: block.y, width: block.size.width, height: block.size.height }.within(clip);
+        let clip = block.area().within(clip);
         Ok(Some((block, clip)))
     }
 
@@ -284,7 +287,7 @@ impl Document {
                 Item::Rule(rule) => picture.areas(rule.areas(), self.text.color(rule.stroke.color)),
                 Item::Corner(Point { x, y }, color) => picture.set(x, y, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
-                Item::Illustration { area, drawn } => self.illustrations.draw(&mut picture, area, drawn, &resources.points, &mut |picture, held| {
+                Item::Illustration { area, drawn } => self.illustrations.draw(Screen::new(&mut picture, area, &resources.points), area, drawn, &mut |picture, held| {
                     // What is not there leaves its place empty.
                     let _ = self.held(picture, &layout, held, view);
                 }),

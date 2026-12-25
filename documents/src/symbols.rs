@@ -23,6 +23,18 @@ pub(super) struct Tip {
     pub forms: &'static [&'static [Edge]],
 }
 
+impl Tip {
+    /// How far any of it is from the line's end.
+    pub fn reach(&self) -> f32 {
+        let far = |edge: &Edge| match *edge {
+            Edge::To(x, y) => x.abs().max(y.abs()),
+            Edge::Curve(places) => places.iter().fold(0.0, |far, v| v.abs().max(far)),
+            Edge::Round(places, _) => places.iter().fold(0.0, |far, v| v.abs().max(far)),
+        };
+        self.forms.iter().copied().flatten().map(far).fold(0.0, f32::max)
+    }
+}
+
 /// The number of the first of [`TIPS`]. The looks before it are plain ends.
 pub(super) const FIRST_TIP: u8 = 3;
 
