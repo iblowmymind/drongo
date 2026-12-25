@@ -85,6 +85,17 @@ fn in_window(p: &BackupParams, now: i64) -> bool {
     }
 }
 
+/// The minute of the day here at `now`.
+fn minute_of_day(now: i64) -> i64 {
+    (now + crate::time::host_utc_offset()).rem_euclid(86_400) / 60
+}
+
+/// What stopped a backup at `now`, a minute of the day: an automatic one
+/// past its stop time ran out of time.
+fn stopped_by(kind: Kind, p: &BackupParams, now: i64) -> &'static str {
+    if kind == Kind::Automatic && !in_window(p, now) { "ran out of time before completion" } else { "was cancelled by the user" }
+}
+
 /// Whether an automatic backup is due at `now` when the last began at
 /// `last`.  One every so many days with a start time keeps to it: days are
 /// counted from start time to start time, and one just set waits for the
@@ -190,8 +201,11 @@ impl Server {
                 if !user.is_empty() {
                     let pw = self.prefix.sealer.open(password).unwrap_or_default();
                     let user = Name::parse(user, &Name::parse(&self.name(), &Name::default()));
+                    if self.chs.lookup(&user).is_err() {
+                        return Err("Backup cancelled.  The user name is invalid.".into());
+                    }
                     if !self.chs.check_password(&user, &String::from_utf8_lossy(&pw)) {
-                        return Err("Backup cancelled.  There was an authentication problem.".into());
+                        return Err("Backup cancelled.  The user password is invalid.".into());
                     }
                 }
                 Ok(Destination::Drawer { volume, drawer: drawer.clone() })
@@ -208,17 +222,20 @@ impl Server {
         let to = self.backup_destination(target, p)?;
         let held = self.hold_volume(target.clone(), kind)?;
         let (done, wait) = mpsc::channel();
-        let (epoch, cycle) = (p.epoch, p.cycle);
+        let p = p.clone();
         std::thread::spawn(move || {
             let s = held.server.clone();
-            let (i, r) = s.fs.back_up(&held.run.target, &to, epoch, cycle, &held.run.progress);
+            let (i, r) = s.fs.back_up(&held.run.target, &to, p.epoch, p.cycle, &held.run.progress);
             let what = format!("Backup of {}: increment {}", i.target, i.number);
             for path in held.run.progress.unread() {
                 s.log_failure("File Service", &format!("{what}: {path} cannot be read and was passed over."));
             }
             match &r {
                 Ok(()) => s.log("File Service", &format!("{what} complete, {} files to {to}.", i.files)),
-                Err(Stopped::Interrupted) => s.log("File Service", &format!("{what} stopped, {} files to {to}.", i.files)),
+                Err(Stopped::Interrupted) => {
+                    let why = stopped_by(kind, &p, minute_of_day(now_unix()));
+                    s.log("File Service", &format!("{what} {why}, {} files to {to}.", i.files));
+                }
                 Err(Stopped::Failed(e)) => s.log_failure("File Service", &format!("{what} failed: {e}")),
             }
             drop(held);
@@ -258,7 +275,7 @@ impl Server {
     /// Automatic backups: start each when its start time has come and its
     /// frequency has passed since the last; stop it at its stop time.
     pub(super) fn keep_file_backups(&self, now: i64) {
-        let today = (now + crate::time::host_utc_offset()).rem_euclid(86_400) / 60;
+        let today = minute_of_day(now);
         for (target, p) in self.fs.backup_jobs().unwrap_or_default().into_iter().filter(|(_, p)| p.automatic) {
             if !in_window(&p, today) {
                 if !p.stop.is_empty() {
@@ -299,6 +316,14 @@ mod tests {
         assert!(in_window(&night, 23 * 60) && in_window(&night, 60) && !in_window(&night, 12 * 60));
         assert!(in_window(&params(24, "2:00", ""), 23 * 60) && !in_window(&params(24, "2:00", ""), 60));
         assert!(in_window(&params(6, "", ""), 0));
+    }
+
+    #[test]
+    fn an_automatic_backup_stopped_at_its_stop_time_ran_out_of_time() {
+        let p = params(24, "22:00", "06:00");
+        assert_eq!(stopped_by(Kind::Automatic, &p, 6 * 60), "ran out of time before completion");
+        assert_eq!(stopped_by(Kind::Automatic, &p, 5 * 60), "was cancelled by the user");
+        assert_eq!(stopped_by(Kind::Backup, &p, 6 * 60), "was cancelled by the user");
     }
 
     #[test]

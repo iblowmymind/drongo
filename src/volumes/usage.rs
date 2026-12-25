@@ -68,37 +68,35 @@ fn pages(c: &Child) -> u64 {
     c.size.div_ceil(512)
 }
 
-/// Every file under `node`, depth first, with its directory.
-fn walk(t: &Tree, node: &Node, depth: usize, all: bool, seen: &mut usize, out: &mut Vec<(Node, Child)>) {
-    for c in t.children(node) {
-        *seen += 1;
-        if *seen > MAX_FILES {
-            return;
-        }
-        let Some(child) = t.child_node(node, &c.host) else { continue };
-        if c.is_dir {
-            if all && depth < MAX_DEPTH {
-                walk(t, &child, depth + 1, all, seen, out);
+/// Hand every directory from `node` down to `each`, with what is in it;
+/// `each` says which of its folders to go on into.
+fn walk(t: &Tree, node: &Node, depth: usize, seen: &mut usize, each: &mut dyn FnMut(&Node, &[Child]) -> Vec<String>) {
+    let children = t.children(node);
+    *seen += children.len();
+    if *seen > MAX_FILES {
+        return;
+    }
+    for host in each(node, &children) {
+        if depth < MAX_DEPTH {
+            if let Some(child) = t.child_node(node, &host) {
+                walk(t, &child, depth + 1, seen, each);
             }
-        } else {
-            out.push((node.clone(), c));
         }
     }
 }
 
-/// The files of each name in one directory with more than `keep`
-/// versions, all but the highest `keep` of them, lowest first.
-fn surplus(files: &[(Node, Child)], keep: usize) -> Vec<(Node, Child)> {
-    let mut by_name: std::collections::BTreeMap<(Vec<u8>, Vec<u8>), Vec<&(Node, Child)>> = std::collections::BTreeMap::new();
-    for f in files {
-        let dir_key = format!("{:?}", f.0).into_bytes();
-        by_name.entry((dir_key, f.1.name().to_ascii_lowercase())).or_default().push(f);
+/// Of the entries of one directory, each name's versions but the highest
+/// `keep`, lowest first.
+fn surplus(entries: &[Child], keep: usize) -> Vec<&Child> {
+    let mut by_name: std::collections::BTreeMap<Vec<u8>, Vec<&Child>> = std::collections::BTreeMap::new();
+    for c in entries {
+        by_name.entry(c.name().to_ascii_lowercase()).or_default().push(c);
     }
     let mut out = Vec::new();
     for (_, mut v) in by_name {
-        v.sort_by_key(|f| f.1.version());
+        v.sort_by_key(|c| c.version());
         let drop = v.len().saturating_sub(keep);
-        out.extend(v.into_iter().take(drop).cloned());
+        out.extend(v.into_iter().take(drop));
     }
     out
 }
@@ -164,58 +162,68 @@ impl Volumes {
         self.container(volume, container).is_some()
     }
 
-    /// The old versions of the files matching `pattern` in `container`
-    /// (and below it, with `all_levels`) beyond the highest `keep`; None
-    /// if there is no such container.
+    /// The old versions of the files and folders matching `pattern` in
+    /// `container` (and below it, with `all_levels`) beyond the highest
+    /// `keep`; None if there is no such container.  An old version of a
+    /// folder goes whole, so nothing in it is named and it counts no pages.
     pub fn old_versions(&self, volume: &str, container: &str, pattern: &str, keep: usize, all_levels: bool) -> Option<OldVersions> {
         let (t, node, shown) = self.container(volume, container)?;
-        let mut files = Vec::new();
-        walk(&t, &node, 0, all_levels, &mut 0, &mut files);
-        files.retain(|(_, c)| crate::chs::matches(pattern, &String::from_utf8_lossy(&c.name())));
         let base = t.path(&node)?;
-        let old = surplus(&files, keep).into_iter().filter_map(|(dir, c)| {
-            let dir = t.path(&dir)?;
-            let mut container = shown.clone();
-            for part in dir.strip_prefix(&base).ok()?.components() {
-                container.push('/');
-                container.push_str(&part.as_os_str().to_string_lossy());
+        let mut found = OldVersions { matched: false, files: Vec::new() };
+        walk(&t, &node, 0, &mut 0, &mut |node, children| {
+            let asked: Vec<Child> = children.iter().filter(|c| crate::chs::matches(pattern, &String::from_utf8_lossy(&c.name()))).cloned().collect();
+            found.matched |= !asked.is_empty();
+            let old = surplus(&asked, keep);
+            if let Some((dir, below)) = t.path(node).and_then(|dir| Some((dir.clone(), dir.strip_prefix(&base).ok()?.to_path_buf()))) {
+                let container = below.components().fold(shown.clone(), |c, part| format!("{c}/{}", part.as_os_str().to_string_lossy()));
+                found.files.extend(old.iter().map(|c| OldVersion {
+                    container: container.clone(),
+                    name: format!("{}!{}", String::from_utf8_lossy(&c.name()), c.version()),
+                    pages: if c.is_dir { 0 } else { pages(c) },
+                    dir: dir.clone(),
+                    host: c.host.clone(),
+                }));
             }
-            let name = format!("{}!{}", String::from_utf8_lossy(&c.name()), c.version());
-            Some(OldVersion { container, name, pages: pages(&c), dir, host: c.host })
+            children.iter().filter(|c| all_levels && c.is_dir && !old.iter().any(|o| o.host == c.host)).map(|c| c.host.clone()).collect()
         });
-        Some(OldVersions { matched: !files.is_empty(), files: old.collect() })
+        Some(found)
     }
 
     /// Discard one old version Delete Old Versions found.
     pub fn delete_version(&self, v: &OldVersion) -> std::io::Result<()> {
         let _held = hold([&v.dir]);
-        std::fs::remove_file(v.dir.join(&v.host))?;
+        let path = v.dir.join(&v.host);
+        if path.symlink_metadata()?.is_dir() { std::fs::remove_dir_all(&path)? } else { std::fs::remove_file(&path)? }
         change_sidecar(&v.dir, |side| {
             side.remove(&v.host);
         })
     }
 
     /// How each drawer matching `pattern` with at least `min_pages` uses
-    /// the disk, as of `now` (Unix seconds).
+    /// the disk, as of `now` (Unix seconds).  A folder counts as a file,
+    /// of no pages, but its versions are not old ones (DiskUsageCommandImpl
+    /// entry 11).
     pub fn disk_usage(&self, volume: &str, pattern: &str, min_pages: u64, now: i64) -> Vec<Usage> {
         let mut out = Vec::new();
         for d in self.drawers(volume).unwrap_or_default().into_iter().filter(|d| crate::chs::matches(pattern, &d.name)) {
             let t = tree(&self.drawer_dir(volume, &d.name));
-            let mut files = Vec::new();
-            walk(&t, &Node::In { share: 0, rel: PathBuf::new() }, 0, true, &mut 0, &mut files);
             let mut u = Usage { drawer: d.name.clone(), ..Usage::default() };
-            for (_, c) in &files {
-                let p = pages(c);
-                u.files += 1;
-                u.pages += p;
-                let read = c.meta.read_on.or(c.meta.modified_on).map_or_else(|| unix(c.mtime), unix);
-                let slot = [30, 60, 90, 180].iter().position(|days| now - read <= days * 86_400).unwrap_or(4);
-                u.by_age[slot] += p;
-            }
-            for (_, c) in surplus(&files, 1) {
-                u.old_files += 1;
-                u.old_pages += pages(&c);
-            }
+            walk(&t, &Node::In { share: 0, rel: PathBuf::new() }, 0, &mut 0, &mut |_, children| {
+                let (folders, files): (Vec<Child>, Vec<Child>) = children.iter().cloned().partition(|c| c.is_dir);
+                u.files += children.len() as u64;
+                for c in &files {
+                    let p = pages(c);
+                    u.pages += p;
+                    let read = c.meta.read_on.or(c.meta.modified_on).map_or_else(|| unix(c.mtime), unix);
+                    let slot = [30, 60, 90, 180].iter().position(|days| now - read <= days * 86_400).unwrap_or(4);
+                    u.by_age[slot] += p;
+                }
+                for c in surplus(&files, 1) {
+                    u.old_files += 1;
+                    u.old_pages += pages(c);
+                }
+                folders.into_iter().map(|c| c.host).collect()
+            });
             if u.pages >= min_pages {
                 out.push(u);
             }
@@ -283,13 +291,26 @@ mod tests {
     }
 
     #[test]
+    fn delete_old_versions_takes_an_old_version_of_a_folder_whole() {
+        let v = volumes("old-folder");
+        let dir = versions(&v);
+        let baker = dir.parent().unwrap();
+        std::fs::rename(&dir, baker.join("Notes!2")).unwrap();
+        std::fs::create_dir_all(baker.join("Notes!3")).unwrap();
+        let old = v.old_versions("V:D:O", "Baker", "*", 1, true).unwrap();
+        assert_eq!(old.files.iter().map(|o| (o.container.as_str(), o.name.as_str(), o.pages)).collect::<Vec<_>>(), [("Baker", "Notes!2", 0)]);
+        v.delete_version(&old.files[0]).unwrap();
+        assert!(!baker.join("Notes!2").exists() && baker.join("Notes!3").is_dir());
+    }
+
+    #[test]
     fn the_disk_usage_report_counts_files_old_versions_and_pages_by_age() {
         let v = volumes("usage");
         versions(&v);
         let now = crate::store::now_unix() + 45 * 86_400;
         let u = v.disk_usage("V:D:O", "B*", 0, now);
         assert_eq!(u.len(), 1);
-        assert_eq!((u[0].files, u[0].pages, u[0].old_files, u[0].old_pages), (4, 8, 2, 4));
+        assert_eq!((u[0].files, u[0].pages, u[0].old_files, u[0].old_pages), (5, 8, 2, 4));
         assert_eq!(u[0].by_age, [0, 8, 0, 0, 0]);
         assert!(v.disk_usage("V:D:O", "*", 9, now).iter().all(|u| u.pages >= 9));
     }

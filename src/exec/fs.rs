@@ -425,6 +425,12 @@ fn user_rights(s: &Session, d: &Drawer) -> u8 {
     s.user().map_or(0, |u| chs.granted(&entries, &Name::parse(&u.name, &chs.default)).rights)
 }
 
+/// The rights the user has to the drawer of `container`, `Drawer/Folder`.
+fn container_rights(s: &Session, volume: &str, container: &str) -> u8 {
+    let drawer = container.split('/').find(|p| !p.is_empty()).unwrap_or_default();
+    s.server.fs.drawer(volume, drawer).ok().flatten().map_or(0, |d| user_rights(s, &d))
+}
+
 /// The drawers of a volume that match a name or pattern, the Desktops
 /// directory aside.
 fn matching_drawers(s: &Session, volume: &str, pattern: &str) -> Vec<Drawer> {
@@ -783,9 +789,7 @@ fn delete_old_versions(s: &mut Session) -> Outcome {
     let keep = s.ask_number("Number of versions to keep (1 .. 65534)", 1..=65_534, Some(1))? as usize;
     let all = s.confirm("Consider all levels")?;
     let each = s.confirm("Confirm each delete")?;
-    let drawer = container.split('/').find(|p| !p.is_empty()).unwrap_or_default();
-    let may = s.server.fs.drawer(&v, drawer).ok().flatten().map_or(0, |d| user_rights(s, &d));
-    if may & (rights::WRITE | rights::REMOVE) == 0 {
+    if container_rights(s, &v, &container) & (rights::WRITE | rights::REMOVE) == 0 {
         return s.say(&format!("Could not process old version of directory {container}:  {NO_RIGHTS}")).map_err(Stop::from);
     }
     let Some(old) = s.server.fs.old_versions(&v, &container, &pattern, keep, all).filter(|o| o.matched) else {
@@ -857,6 +861,9 @@ fn report_disk_usage(s: &mut Session) -> Outcome {
     }
     if !s.server.fs.has_container(&service, container) {
         return refused(s, "File not found.");
+    }
+    if container_rights(s, &service, container) & (rights::ADD | rights::OWNER) == 0 {
+        return refused(s, NO_RIGHTS);
     }
     let now = crate::store::now_unix();
     let title = format!("Disk Usage Report-{}", super::format::pilot_zoneless(now));

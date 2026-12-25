@@ -297,7 +297,7 @@ fn index_lines(listed: &[Listed], pattern: &str) -> String {
     let mut found = false;
     for l in listed {
         let (dir, entry) = l.shown.rsplit_once('/').unwrap_or(("", &l.shown));
-        if !crate::chs::matches(pattern, entry.rsplit_once('!').map_or(entry, |(name, _)| name)) {
+        if !crate::xns::filing::attributes::matches(pattern.as_bytes(), entry.rsplit_once('!').map_or(entry, |(name, _)| name).as_bytes()) {
             continue;
         }
         found = true;
@@ -578,7 +578,15 @@ fn copy_container(s: &mut Session) -> Outcome {
 
 #[cfg(test)]
 mod tests {
-    use super::increments_from;
+    use super::{increments_from, index_lines};
+    use crate::volumes::Listed;
+
+    #[test]
+    fn a_number_sign_in_a_file_name_asked_for_is_any_one_character() {
+        let listed = [("Tom!1/Memo1!1", 10), ("Tom!1/Memo12!1", 20)].map(|(n, t)| Listed { shown: n.into(), is_dir: false, modified: Some(t) });
+        let out = index_lines(&listed, "memo#");
+        assert!(out.contains("Memo1!1") && !out.contains("Memo12"), "{out}");
+    }
 
     #[test]
     fn a_restore_goes_back_from_the_first_increment_made_after_its_date() {

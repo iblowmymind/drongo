@@ -327,6 +327,9 @@ fn a_logged_on_user_changes_only_the_access_list_of_a_drawer_that_lets_them() {
     // Baker may read, not remove: the old versions are not theirs to delete.
     let out = logged_on(&srv, "Baker:Drongo:Xerox", "file\rdelete old versions\rPlans\r\r1\rn\rn\r");
     assert!(out.contains("Insufficient access."), "{out}");
+    // Nor may they put a report there.
+    let out = logged_on(&srv, "Baker:Drongo:Xerox", "file\rreport disk usage\r\r\r(Drongo)Plans\r");
+    assert!(out.contains("Problem with report location:  Insufficient access."), "{out}");
 }
 
 #[test]
