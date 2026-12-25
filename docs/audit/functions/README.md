@@ -11,7 +11,7 @@ run-time glue is left out. These ledgers give the verdict on each.
   device heads. Nothing with service behaviour in it may be glue.
 - `scope`: not compared: software options and their keys, and code
   that nothing in its program calls (`FS_marshal_*`, Filing's marshalling linked a second time into SDS 12's fsadmin5);
-  the driver of the SPARCprinter; and the windows of a GlobalView desktop for a printer attached to
+  the drivers of the SPARCprinter and of the 8000's own laser printers (Dunnock's 8010 has one of the two); and the windows of a GlobalView desktop for a printer attached to
   it, which are the workstation's and no service's (what they check or say of a printer is compared); and
   the drivers of floppy, tape and Write-Once disks, for which Drongo writes archive files.
 - `todo`: not compared yet.
@@ -53,7 +53,7 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**18264 of 20570 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 2306 are left; 15626 are glue and 2022 out of scope.**
+**18264 of 20368 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 2104 are left; 15636 are glue and 2214 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services110-mail-service](services110-mail-service.tsv) | 144 | 144 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 378 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services110-print-service](services110-print-service.tsv) | 686 | 0 | 0 | 201 | 0 | 62 | 274 | 149 |
-| [services110-printer-engines](services110-printer-engines.tsv) | 202 | 202 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-printer-engines](services110-printer-engines.tsv) | 202 | 0 | 0 | 0 | 0 | 0 | 10 | 192 |
 | [services110-system](services110-system.tsv) | 178 | 178 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
 | [unix-executive](unix-executive.tsv) | 1353 | 0 | 0 | 435 | 1 | 215 | 702 | 0 |
@@ -105,4 +105,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 38218 | 2306 | 0 | 10930 | 1023 | 6311 | 15626 | 2022 |
+| Total | 38218 | 2104 | 0 | 10930 | 1023 | 6311 | 15636 | 2214 |

@@ -1,203 +1,203 @@
 # function	copies	status	note
-LSEPHeadDLion.2	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.4	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.5	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.7	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.8	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.9	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.10	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.11	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.12	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.13	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.14	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.15	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.6	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.0	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.1	BansheeConfig,RavenConfig	todo	
-LSEPHeadDLion.3	BansheeConfig,RavenConfig	todo	
-RavenControlImpl.25	RavenConfig	todo	
-RavenControlImpl.9	RavenConfig	todo	
-RavenControlImpl.4	RavenConfig	todo	
-RavenControlImpl.8	RavenConfig	todo	
-RavenControlImpl.10	RavenConfig	todo	
-RavenControlImpl.7	RavenConfig	todo	
-RavenControlImpl.2	RavenConfig	todo	
-RavenControlImpl.6	RavenConfig	todo	
-RavenControlImpl.13	RavenConfig	todo	
-RavenControlImpl.18	RavenConfig	todo	
-RavenControlImpl.19	RavenConfig	todo	
-RavenControlImpl.20	RavenConfig	todo	
-RavenControlImpl.21	RavenConfig	todo	
-RavenControlImpl.22	RavenConfig	todo	
-RavenControlImpl.23	RavenConfig	todo	
-RavenControlImpl.14	RavenConfig	todo	
-RavenControlImpl.1	RavenConfig	todo	
-RavenControlImpl.15	RavenConfig	todo	
-RavenControlImpl.16	RavenConfig	todo	
-RavenControlImpl.17	RavenConfig	todo	
-RavenControlImpl.5	RavenConfig	todo	
-RavenControlImpl.3	RavenConfig	todo	
-RavenControlImpl.12	RavenConfig	todo	
-RavenControlImpl.24	RavenConfig	todo	
-RavenControlImpl.0	RavenConfig	todo	
-RavenControlImpl.11	RavenConfig	todo	
-RavenConsoleImpl.4	RavenConfig	todo	
-RavenConsoleImpl.5	RavenConfig	todo	
-RavenConsoleImpl.6	RavenConfig	todo	
-RavenConsoleImpl.2	RavenConfig	todo	
-RavenConsoleImpl.1	RavenConfig	todo	
-RavenConsoleImpl.0	RavenConfig	todo	
-RavenConsoleImpl.3	RavenConfig	todo	
-RavenCounterImpl.3	RavenConfig	todo	
-RavenCounterImpl.1	RavenConfig	todo	
-RavenCounterImpl.5	RavenConfig	todo	
-RavenCounterImpl.2	RavenConfig	todo	
-RavenCounterImpl.0	RavenConfig	todo	
-RavenCounterImpl.4	RavenConfig	todo	
-EngineLogImpl.1	BansheeConfig,RavenConfig	todo	
-EngineLogImpl.0	BansheeConfig,RavenConfig	todo	
-EngineLogImpl.2	BansheeConfig,RavenConfig	todo	
-EngineLogImpl.3	BansheeConfig,RavenConfig	todo	
-BandBLTTransferImpl.5	BansheeConfig,RavenConfig	todo	
-BandBLTTransferImpl.3	BansheeConfig,RavenConfig	todo	
-BandBLTTransferImpl.1	BansheeConfig,RavenConfig	todo	
-BandBLTTransferImpl.4	BansheeConfig,RavenConfig	todo	
-BandBLTTransferImpl.0	BansheeConfig,RavenConfig	todo	
-BandBLTTransferImpl.2	BansheeConfig,RavenConfig	todo	
-RavenEngineImpl.1	RavenConfig	todo	
-RavenEngineImpl.2	RavenConfig	todo	
-RavenEngineImpl.4	RavenConfig	todo	
-RavenEngineImpl.19	RavenConfig	todo	
-RavenEngineImpl.20	RavenConfig	todo	
-RavenEngineImpl.21	RavenConfig	todo	
-RavenEngineImpl.7	RavenConfig	todo	
-RavenEngineImpl.15	RavenConfig	todo	
-RavenEngineImpl.17	RavenConfig	todo	
-RavenEngineImpl.5	RavenConfig	todo	
-RavenEngineImpl.13	RavenConfig	todo	
-RavenEngineImpl.10	RavenConfig	todo	
-RavenEngineImpl.6	RavenConfig	todo	
-RavenEngineImpl.3	RavenConfig	todo	
-RavenEngineImpl.12	RavenConfig	todo	
-RavenEngineImpl.8	RavenConfig	todo	
-RavenEngineImpl.9	RavenConfig	todo	
-RavenEngineImpl.16	RavenConfig	todo	
-RavenEngineImpl.11	RavenConfig	todo	
-RavenEngineImpl.18	RavenConfig	todo	
-RavenEngineImpl.0	RavenConfig	todo	
-RavenEngineImpl.14	RavenConfig	todo	
-RavenSequenceImpl.5	RavenConfig	todo	
-RavenSequenceImpl.2	RavenConfig	todo	
-RavenSequenceImpl.1	RavenConfig	todo	
-RavenSequenceImpl.6	RavenConfig	todo	
-RavenSequenceImpl.7	RavenConfig	todo	
-RavenSequenceImpl.3	RavenConfig	todo	
-RavenSequenceImpl.4	RavenConfig	todo	
-RavenSequenceImpl.0	RavenConfig	todo	
-RavenTestImpl.5	RavenConfig	todo	
-RavenTestImpl.2	RavenConfig	todo	
-RavenTestImpl.1	RavenConfig	todo	
-RavenTestImpl.12	RavenConfig	todo	
-RavenTestImpl.13	RavenConfig	todo	
-RavenTestImpl.14	RavenConfig	todo	
-RavenTestImpl.3	RavenConfig	todo	
-RavenTestImpl.4	RavenConfig	todo	
-RavenTestImpl.6	RavenConfig	todo	
-RavenTestImpl.8	RavenConfig	todo	
-RavenTestImpl.9	RavenConfig	todo	
-RavenTestImpl.7	RavenConfig	todo	
-RavenTestImpl.15	RavenConfig	todo	
-RavenTestImpl.16	RavenConfig	todo	
-RavenTestImpl.11	RavenConfig	todo	
-RavenTestImpl.10	RavenConfig	todo	
-RavenTestImpl.0	RavenConfig	todo	
-RasterLogFontImpl.2	BansheeConfig,RavenConfig	todo	
-RasterLogFontImpl.3	BansheeConfig,RavenConfig	todo	
-RasterLogFontImpl.0	BansheeConfig,RavenConfig	todo	
-RasterLogFontImpl.1	BansheeConfig,RavenConfig	todo	
-RasterLogFontImpl.4	BansheeConfig,RavenConfig	todo	
-RasterLogFontImpl.5	BansheeConfig,RavenConfig	todo	
-StringSequenceImpl.1	BansheeConfig,RavenConfig	todo	
-StringSequenceImpl.2	BansheeConfig,RavenConfig	todo	
-StringSequenceImpl.3	BansheeConfig,RavenConfig	todo	
-StringSequenceImpl.0	BansheeConfig,RavenConfig	todo	
-LSEPDiagnosticsImpl.1	BansheeConfig,RavenConfig	todo	
-LSEPDiagnosticsImpl.2	BansheeConfig,RavenConfig	todo	
-LSEPDiagnosticsImpl.3	BansheeConfig,RavenConfig	todo	
-LSEPDiagnosticsImpl.4	BansheeConfig,RavenConfig	todo	
-LSEPDiagnosticsImpl.0	BansheeConfig,RavenConfig	todo	
-RavenBansheeMessageImpl.5	BansheeConfig,RavenConfig	todo	
-RavenBansheeMessageImpl.0	BansheeConfig,RavenConfig	todo	
-RavenBansheeMessageImpl.2	BansheeConfig,RavenConfig	todo	
-RavenBansheeMessageImpl.4	BansheeConfig,RavenConfig	todo	
-RavenBansheeMessageImpl.3	BansheeConfig,RavenConfig	todo	
-RavenBansheeMessageImpl.1	BansheeConfig,RavenConfig	todo	
-BansheeControlImpl.9	BansheeConfig	todo	
-BansheeControlImpl.5	BansheeConfig	todo	
-BansheeControlImpl.12	BansheeConfig	todo	
-BansheeControlImpl.10	BansheeConfig	todo	
-BansheeControlImpl.11	BansheeConfig	todo	
-BansheeControlImpl.7	BansheeConfig	todo	
-BansheeControlImpl.2	BansheeConfig	todo	
-BansheeControlImpl.14	BansheeConfig	todo	
-BansheeControlImpl.1	BansheeConfig	todo	
-BansheeControlImpl.15	BansheeConfig	todo	
-BansheeControlImpl.16	BansheeConfig	todo	
-BansheeControlImpl.18	BansheeConfig	todo	
-BansheeControlImpl.8	BansheeConfig	todo	
-BansheeControlImpl.6	BansheeConfig	todo	
-BansheeControlImpl.4	BansheeConfig	todo	
-BansheeControlImpl.23	BansheeConfig	todo	
-BansheeControlImpl.24	BansheeConfig	todo	
-BansheeControlImpl.25	BansheeConfig	todo	
-BansheeControlImpl.19	BansheeConfig	todo	
-BansheeControlImpl.20	BansheeConfig	todo	
-BansheeControlImpl.21	BansheeConfig	todo	
-BansheeControlImpl.17	BansheeConfig	todo	
-BansheeControlImpl.3	BansheeConfig	todo	
-BansheeControlImpl.22	BansheeConfig	todo	
-BansheeControlImpl.0	BansheeConfig	todo	
-BansheeControlImpl.13	BansheeConfig	todo	
-BansheeEngineImpl.4	BansheeConfig	todo	
-BansheeEngineImpl.1	BansheeConfig	todo	
-BansheeEngineImpl.7	BansheeConfig	todo	
-BansheeEngineImpl.16	BansheeConfig	todo	
-BansheeEngineImpl.17	BansheeConfig	todo	
-BansheeEngineImpl.18	BansheeConfig	todo	
-BansheeEngineImpl.19	BansheeConfig	todo	
-BansheeEngineImpl.2	BansheeConfig	todo	
-BansheeEngineImpl.8	BansheeConfig	todo	
-BansheeEngineImpl.13	BansheeConfig	todo	
-BansheeEngineImpl.14	BansheeConfig	todo	
-BansheeEngineImpl.15	BansheeConfig	todo	
-BansheeEngineImpl.6	BansheeConfig	todo	
-BansheeEngineImpl.9	BansheeConfig	todo	
-BansheeEngineImpl.10	BansheeConfig	todo	
-BansheeEngineImpl.5	BansheeConfig	todo	
-BansheeEngineImpl.3	BansheeConfig	todo	
-BansheeEngineImpl.11	BansheeConfig	todo	
-BansheeEngineImpl.0	BansheeConfig	todo	
-BansheeEngineImpl.12	BansheeConfig	todo	
-BansheeSequenceImpl.3	BansheeConfig	todo	
-BansheeSequenceImpl.2	BansheeConfig	todo	
-BansheeSequenceImpl.1	BansheeConfig	todo	
-BansheeSequenceImpl.4	BansheeConfig	todo	
-BansheeSequenceImpl.0	BansheeConfig	todo	
-BansheeCounterImpl.1	BansheeConfig	todo	
-BansheeCounterImpl.3	BansheeConfig	todo	
-BansheeCounterImpl.5	BansheeConfig	todo	
-BansheeCounterImpl.2	BansheeConfig	todo	
-BansheeCounterImpl.0	BansheeConfig	todo	
-BansheeCounterImpl.4	BansheeConfig	todo	
-BansheeTestImpl.7	BansheeConfig	todo	
-BansheeTestImpl.3	BansheeConfig	todo	
-BansheeTestImpl.5	BansheeConfig	todo	
-BansheeTestImpl.1	BansheeConfig	todo	
-BansheeTestImpl.4	BansheeConfig	todo	
-BansheeTestImpl.8	BansheeConfig	todo	
-BansheeTestImpl.6	BansheeConfig	todo	
-BansheeTestImpl.2	BansheeConfig	todo	
-BansheeTestImpl.11	BansheeConfig	todo	
-BansheeTestImpl.9	BansheeConfig	todo	
-BansheeTestImpl.10	BansheeConfig	todo	
-BansheeTestImpl.0	BansheeConfig	todo	
+LSEPHeadDLion.2	BansheeConfig,RavenConfig	scope	both laser printers: whether the controller is there
+LSEPHeadDLion.4	BansheeConfig,RavenConfig	scope	both laser printers: the engine at a world swap: waits for the last band, clears the map
+LSEPHeadDLion.5	BansheeConfig,RavenConfig	scope	both laser printers: how long a scan line is
+LSEPHeadDLion.7	BansheeConfig,RavenConfig	scope	both laser printers: the first band
+LSEPHeadDLion.8	BansheeConfig,RavenConfig	scope	both laser printers: clears the bands
+LSEPHeadDLion.9	BansheeConfig,RavenConfig	scope	both laser printers: starts a page: the lines it has
+LSEPHeadDLion.10	BansheeConfig,RavenConfig	scope	both laser printers: whether a band came too late
+LSEPHeadDLion.11	BansheeConfig,RavenConfig	scope	both laser printers: the next band and its address
+LSEPHeadDLion.12	BansheeConfig,RavenConfig	scope	both laser printers: whether a band is still to be sent
+LSEPHeadDLion.13	BansheeConfig,RavenConfig	scope	both laser printers: marks the last band, after which the page ends
+LSEPHeadDLion.14	BansheeConfig,RavenConfig	scope	both laser printers: a command for the I/O processor to send, bit 128 set; Dunnock's runs the same Domino code
+LSEPHeadDLion.15	BansheeConfig,RavenConfig	scope	both laser printers: the status the I/O processor left, then its place cleared
+LSEPHeadDLion.6	BansheeConfig,RavenConfig	scope	both laser printers: the margin: tab and lines before the image
+LSEPHeadDLion.0	BansheeConfig,RavenConfig	scope	both laser printers: where the controller's words are in the shared memory
+LSEPHeadDLion.1	BansheeConfig,RavenConfig	scope	both laser printers: the bands' memory and their chain of addresses for the microcode
+LSEPHeadDLion.3	BansheeConfig,RavenConfig	scope	both laser printers: the interrupts for the bands, status and commands
+RavenControlImpl.25	RavenConfig	scope	the 8040's laser printer (Raven): how many words a scan line has
+RavenControlImpl.9	RavenConfig	scope	the 8040's laser printer (Raven): sends each command and waits for a status, but not after a beep (33, 34); a sleep command (90) means asleep at once; Dunnock's Raven answers no beep either
+RavenControlImpl.4	RavenConfig	scope	the 8040's laser printer (Raven): after the page sync keeps ahead of the engine: the next band made, or fetched from the disk, as each is sent
+RavenControlImpl.8	RavenConfig	scope	the 8040's laser printer (Raven): each status byte: standby 65, ready to feed 75, page sync 82, page out 83, jams 68 to 70, paper sizes 96 to 99, keys 48 to 61; Dunnock's Raven sends the first four, 64, 74, 76, 78, 79, 89 and 96 at the same places
+RavenControlImpl.10	RavenConfig	scope	the 8040's laser printer (Raven): no status within 6 s: asks thrice, then the engine does not respond
+RavenControlImpl.7	RavenConfig	scope	the 8040's laser printer (Raven): a page not imaged within 12 s of its sync is a fault, unless a band came too late
+RavenControlImpl.2	RavenConfig	scope	the 8040's laser printer (Raven): a command byte put in line; Dunnock's LSEP takes each
+RavenControlImpl.6	RavenConfig	scope	the 8040's laser printer (Raven): ready while a page just printed is still coming out
+RavenControlImpl.13	RavenConfig	scope	the 8040's laser printer (Raven): waits for the engine's state to change
+RavenControlImpl.18	RavenConfig	scope	the 8040's laser printer (Raven): whether a tray has paper
+RavenControlImpl.19	RavenConfig	scope	the 8040's laser printer (Raven): the next event for one who waits, or none in time
+RavenControlImpl.20	RavenConfig	scope	the 8040's laser printer (Raven): begins to wait at the next event
+RavenControlImpl.21	RavenConfig	scope	the 8040's laser printer (Raven): the next key of the printer's own panel; Dunnock's has no keys
+RavenControlImpl.22	RavenConfig	scope	the 8040's laser printer (Raven): the next command or status for the counters
+RavenControlImpl.23	RavenConfig	scope	the 8040's laser printer (Raven): feeds a sheet: 64, 80 from the top, 65 and 81 set off; Dunnock's Raven takes the four
+RavenControlImpl.14	RavenConfig	scope	the 8040's laser printer (Raven): the first bands of a page that is made while it prints
+RavenControlImpl.1	RavenConfig	scope	the 8040's laser printer (Raven): an event of the engine told to those who wait
+RavenControlImpl.15	RavenConfig	scope	the 8040's laser printer (Raven): where a page's data are and how much of it to bring in at a time
+RavenControlImpl.16	RavenConfig	scope	the 8040's laser printer (Raven): makes every band of a page too full to be made while it prints, on the disk
+RavenControlImpl.17	RavenConfig	scope	the 8040's laser printer (Raven): the first bands of such a page, from the disk
+RavenControlImpl.5	RavenConfig	scope	the 8040's laser printer (Raven): after a page, readies the memory over the disk's bands for the next
+RavenControlImpl.3	RavenConfig	scope	the 8040's laser printer (Raven): a new state of the engine, told only when it changed
+RavenControlImpl.12	RavenConfig	scope	the 8040's laser printer (Raven): which paper the two trays have, from 96 to 99 as small or large; Dunnock's is 96, letter in both
+RavenControlImpl.24	RavenConfig	scope	the 8040's laser printer (Raven): the turnaround test: each byte from 1 to 127 must come back through a plug
+RavenControlImpl.0	RavenConfig	scope	the 8040's laser printer (Raven): start values, both trays taken as full
+RavenControlImpl.11	RavenConfig	scope	the 8040's laser printer (Raven): starts the memory of the bands and the tasks
+RavenConsoleImpl.4	RavenConfig	scope	the 8040's laser printer (Raven): a blank panel, 63; Dunnock's panel is blank for it
+RavenConsoleImpl.5	RavenConfig	scope	the 8040's laser printer (Raven): two digits one after the other, 48 and up, 47 for F; Dunnock's panel shows the same characters
+RavenConsoleImpl.6	RavenConfig	scope	the 8040's laser printer (Raven): a number typed on the panel, ended by Test (59), ended without by Clear (58)
+RavenConsoleImpl.2	RavenConfig	scope	the 8040's laser printer (Raven): shows both characters of the panel again
+RavenConsoleImpl.1	RavenConfig	scope	the 8040's laser printer (Raven): takes the panel's number off once the engine is ready
+RavenConsoleImpl.0	RavenConfig	scope	the 8040's laser printer (Raven): start: the panel blank
+RavenConsoleImpl.3	RavenConfig	scope	the 8040's laser printer (Raven): starts that
+RavenCounterImpl.3	RavenConfig	scope	the 8040's laser printer (Raven): counts each command, status and fault
+RavenCounterImpl.1	RavenConfig	scope	the 8040's laser printer (Raven): writes the counts to PrintEngine.log
+RavenCounterImpl.5	RavenConfig	scope	the 8040's laser printer (Raven): the counts, written first
+RavenCounterImpl.2	RavenConfig	scope	the 8040's laser printer (Raven): puts the counts back to 0 with the date
+RavenCounterImpl.0	RavenConfig	scope	the 8040's laser printer (Raven): start
+RavenCounterImpl.4	RavenConfig	scope	the 8040's laser printer (Raven): opens the log and counts from then on
+EngineLogImpl.1	BansheeConfig,RavenConfig	scope	the 8040's laser printer (Raven): writes the log out
+EngineLogImpl.0	BansheeConfig,RavenConfig	scope	the 8040's laser printer (Raven): the log's name, PrintEngine.log
+EngineLogImpl.2	BansheeConfig,RavenConfig	scope	the 8040's laser printer (Raven): opens or makes the log, begun anew for another engine or version
+EngineLogImpl.3	BansheeConfig,RavenConfig	scope	the 8040's laser printer (Raven): a log of zeros
+BandBLTTransferImpl.5	BansheeConfig,RavenConfig	scope	both laser printers: the page just printed let go
+BandBLTTransferImpl.3	BansheeConfig,RavenConfig	scope	both laser printers: the first pages of a job brought into memory
+BandBLTTransferImpl.1	BansheeConfig,RavenConfig	scope	both laser printers: which page of a job is next
+BandBLTTransferImpl.4	BansheeConfig,RavenConfig	scope	both laser printers: the next page brought in while one prints
+BandBLTTransferImpl.0	BansheeConfig,RavenConfig	scope	both laser printers: no pages mapped
+BandBLTTransferImpl.2	BansheeConfig,RavenConfig	scope	both laser printers: the memory for two pages
+RavenEngineImpl.1	RavenConfig	scope	the 8040's laser printer (Raven): what the engine is asked for or does
+RavenEngineImpl.2	RavenConfig	scope	the 8040's laser printer (Raven): sets it and tells those who wait
+RavenEngineImpl.4	RavenConfig	scope	the 8040's laser printer (Raven): prints a job: feeds, makes the next page ready while one is printed, prints a page again after a jam, asks a sleeping engine for its state
+RavenEngineImpl.19	RavenConfig	scope	the 8040's laser printer (Raven): the tray for a sheet, the other when it is empty
+RavenEngineImpl.20	RavenConfig	scope	the 8040's laser printer (Raven): whether the next page is another one
+RavenEngineImpl.21	RavenConfig	scope	the 8040's laser printer (Raven): makes the next page ready beside the one being printed
+RavenEngineImpl.7	RavenConfig	scope	the 8040's laser printer (Raven): a beep, 33
+RavenEngineImpl.15	RavenConfig	scope	the 8040's laser printer (Raven): how many sheets are still to come
+RavenEngineImpl.17	RavenConfig	scope	the 8040's laser printer (Raven): what the job does now
+RavenEngineImpl.5	RavenConfig	scope	the 8040's laser printer (Raven): the engine's state for the Print Service, 14 kinds; Drongo's printer is ready or stopped
+RavenEngineImpl.13	RavenConfig	scope	the 8040's laser printer (Raven): the job to print next
+RavenEngineImpl.10	RavenConfig	scope	the 8040's laser printer (Raven): asks the job to run, stop after its page or end
+RavenEngineImpl.6	RavenConfig	scope	the 8040's laser printer (Raven): waits for the job's state
+RavenEngineImpl.3	RavenConfig	scope	the 8040's laser printer (Raven): waits for it to be or not be so
+RavenEngineImpl.12	RavenConfig	scope	the 8040's laser printer (Raven): the next change of the engine's state
+RavenEngineImpl.8	RavenConfig	scope	the 8040's laser printer (Raven): the image's offset for each side
+RavenEngineImpl.9	RavenConfig	scope	the 8040's laser printer (Raven): sends the engine to sleep, 90
+RavenEngineImpl.16	RavenConfig	scope	the 8040's laser printer (Raven): which paper the trays have, for the Print Service
+RavenEngineImpl.11	RavenConfig	scope	the 8040's laser printer (Raven): the margin along and across, in steps of 6 dots
+RavenEngineImpl.18	RavenConfig	scope	the 8040's laser printer (Raven): wakes a sleeping engine by asking its state twice; Dunnock's Raven wakes at the first
+RavenEngineImpl.0	RavenConfig	scope	the 8040's laser printer (Raven): start values
+RavenEngineImpl.14	RavenConfig	scope	the 8040's laser printer (Raven): starts the engine if there is one
+RavenSequenceImpl.5	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; the page to print, forwards or backwards as the tray stacks it
+RavenSequenceImpl.2	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; whether a sheet is the break page
+RavenSequenceImpl.1	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; which page of the document a sheet has, the break page first or last, once or in each copy
+RavenSequenceImpl.6	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; the tray: bottom, top, the break page's from the other or in turns; trays are left out
+RavenSequenceImpl.7	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; whether a copy is set off from the one before
+RavenSequenceImpl.3	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; which copy a sheet is of
+RavenSequenceImpl.4	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; how many sheets a job makes, none without pages or copies
+RavenSequenceImpl.0	RavenConfig	scope	the 8040's laser printer (Raven): the order of its sheets; start values
+RavenTestImpl.5	RavenConfig	scope	the 8040's laser printer (Raven): the Executive's tests of the engine: turnaround, image, show, print and reset the log; no engine of Drongo's has signals to test
+RavenTestImpl.2	RavenConfig	scope	the 8040's laser printer (Raven): prints a pattern while it samples the engine's signals
+RavenTestImpl.1	RavenConfig	scope	the 8040's laser printer (Raven): the log's lines: host, version, last reset, feeds, jams with their rate in a thousand, commands, statuses
+RavenTestImpl.12	RavenConfig	scope	the 8040's laser printer (Raven): one line of the log by its message
+RavenTestImpl.13	RavenConfig	scope	the 8040's laser printer (Raven): a count as one line of the log
+RavenTestImpl.14	RavenConfig	scope	the 8040's laser printer (Raven): characters into a line
+RavenTestImpl.3	RavenConfig	scope	the 8040's laser printer (Raven): prints the log as a page
+RavenTestImpl.4	RavenConfig	scope	the 8040's laser printer (Raven): waits for an 11 typed on the panel
+RavenTestImpl.6	RavenConfig	scope	the 8040's laser printer (Raven): the panel's own tests by number
+RavenTestImpl.8	RavenConfig	scope	the 8040's laser printer (Raven): a number then its step on the panel, in turns
+RavenTestImpl.9	RavenConfig	scope	the 8040's laser printer (Raven): the log on the server's screen, 23 lines at a time
+RavenTestImpl.7	RavenConfig	scope	the 8040's laser printer (Raven): shows the margins on the panel, along the page and then across it
+RavenTestImpl.15	RavenConfig	scope	the 8040's laser printer (Raven): every digit on the panel, one after the other
+RavenTestImpl.16	RavenConfig	scope	the 8040's laser printer (Raven): the image test from the panel, thrice
+RavenTestImpl.11	RavenConfig	scope	the 8040's laser printer (Raven): a test pattern by its number, 1 to 99 copies, a tray, a side, from the panel; `print_test_pattern` is asked for from the Executive or the Manager
+RavenTestImpl.10	RavenConfig	scope	the 8040's laser printer (Raven): margins along 0 to 33 and across 1 to 30 typed on the panel
+RavenTestImpl.0	RavenConfig	scope	the 8040's laser printer (Raven): start
+RasterLogFontImpl.2	BansheeConfig,RavenConfig	scope	the log printed as a page: its lines as characters of a font of its own
+RasterLogFontImpl.3	BansheeConfig,RavenConfig	scope	the log printed as a page: whether the page is full
+RasterLogFontImpl.0	BansheeConfig,RavenConfig	scope	the log printed as a page: makes it at the start
+RasterLogFontImpl.1	BansheeConfig,RavenConfig	scope	the log printed as a page: memory for its bits
+RasterLogFontImpl.4	BansheeConfig,RavenConfig	scope	the log printed as a page: the bits of that font's characters
+RasterLogFontImpl.5	BansheeConfig,RavenConfig	scope	the log printed as a page: where each character is in them
+StringSequenceImpl.1	BansheeConfig,RavenConfig	glue	a list of texts: made
+StringSequenceImpl.2	BansheeConfig,RavenConfig	glue	a list of texts: freed
+StringSequenceImpl.3	BansheeConfig,RavenConfig	glue	a list of texts: emptied
+StringSequenceImpl.0	BansheeConfig,RavenConfig	glue	a list of texts: module start, empty
+LSEPDiagnosticsImpl.1	BansheeConfig,RavenConfig	scope	both laser printers: 256 samples of the engine's signals
+LSEPDiagnosticsImpl.2	BansheeConfig,RavenConfig	scope	both laser printers: which signal is stuck, codes 1 to 8
+LSEPDiagnosticsImpl.3	BansheeConfig,RavenConfig	scope	both laser printers: whether a signal was seen so in as many samples
+LSEPDiagnosticsImpl.4	BansheeConfig,RavenConfig	scope	both laser printers: whether one sample has a signal so
+LSEPDiagnosticsImpl.0	BansheeConfig,RavenConfig	scope	both laser printers: no samples yet
+RavenBansheeMessageImpl.5	BansheeConfig,RavenConfig	glue	the engines' messages: one text by its number
+RavenBansheeMessageImpl.0	BansheeConfig,RavenConfig	glue	the engines' messages: their name
+RavenBansheeMessageImpl.2	BansheeConfig,RavenConfig	glue	the engines' messages: opens RavenBansheeEngine.messages or takes those built in
+RavenBansheeMessageImpl.4	BansheeConfig,RavenConfig	glue	the engines' messages: a set of the texts built in
+RavenBansheeMessageImpl.3	BansheeConfig,RavenConfig	glue	the engines' messages: the first 79 texts built in
+RavenBansheeMessageImpl.1	BansheeConfig,RavenConfig	glue	the engines' messages: the last 50 texts built in, for when the file is not there
+BansheeControlImpl.9	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: sends each command 20 ms apart; after 64, 65, 80 and 81 waits for a status
+BansheeControlImpl.5	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a command without an answer 17 s for feeding, else 2 s: asks 65 and 116, then the engine does not respond
+BansheeControlImpl.12	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: while there is trouble asks for the state every 2 s
+BansheeControlImpl.10	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: after the page sync keeps ahead of the engine band by band
+BansheeControlImpl.11	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: each status byte: page sync 82, ready to feed 75, page out 83, paper 32 to 37 with the size of a line, jams 68 to 70, no paper 66 and 67, copying by hand 86 and 79, tests 99 to 111
+BansheeControlImpl.7	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a page not imaged within 12 s of its sync is a fault, unless a band came too late
+BansheeControlImpl.2	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a command byte put in line
+BansheeControlImpl.14	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the first bands of a page that is made while it prints
+BansheeControlImpl.1	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: an event of the engine told to those who wait
+BansheeControlImpl.15	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: where a page's data are and how much of it to bring in at a time
+BansheeControlImpl.16	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: makes every band of a page too full to be made while it prints, on the disk
+BansheeControlImpl.18	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the first bands of such a page, from the disk
+BansheeControlImpl.8	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: after a page, readies the memory over the disk's bands for the next
+BansheeControlImpl.6	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: two characters on the panel: the first at 32 and up, the second at 48 and up
+BansheeControlImpl.4	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the state of the engine, copying by hand and just printed ones among them
+BansheeControlImpl.23	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: which paper the tray has, letter, legal, A4, 215 by 330 or envelopes
+BansheeControlImpl.24	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the engine's own version, asked by 81
+BansheeControlImpl.25	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the next event for one who waits, or none in time
+BansheeControlImpl.19	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: begins to wait at the next event
+BansheeControlImpl.20	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: waits for the engine's state to change
+BansheeControlImpl.21	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the next command or status for the counters
+BansheeControlImpl.17	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the next test asked for at the engine
+BansheeControlImpl.3	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a new state of the engine, told only when it changed
+BansheeControlImpl.22	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the turnaround test: 110, then each byte from 0 to 127 must come back through a plug
+BansheeControlImpl.0	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: start values, letter paper
+BansheeControlImpl.13	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: starts the memory of the bands and the tasks
+BansheeEngineImpl.4	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: two characters on the panel
+BansheeEngineImpl.1	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: what the engine is asked for or does
+BansheeEngineImpl.7	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: prints a job: feeds, makes the next page ready while one is printed, shows the count of copies on the panel, prints a page again after a jam
+BansheeEngineImpl.16	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a fault by its number on the panel, 113 to 115 and 117, with beeps
+BansheeEngineImpl.17	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: five beeps 2 s apart
+BansheeEngineImpl.18	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: whether the next page is another one
+BansheeEngineImpl.19	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: makes the next page ready beside the one being printed
+BansheeEngineImpl.2	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: sets it and tells those who wait
+BansheeEngineImpl.8	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a beep, 66
+BansheeEngineImpl.13	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: how many sheets are still to come
+BansheeEngineImpl.14	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the paper in the tray by name and size, for the Print Service
+BansheeEngineImpl.15	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: what the job does now
+BansheeEngineImpl.6	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the engine's state for the Print Service, 17 kinds; Drongo's printer is ready or stopped
+BansheeEngineImpl.9	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the job to print next
+BansheeEngineImpl.10	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: asks the job to run, stop after its page or end
+BansheeEngineImpl.5	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: waits for the job's state
+BansheeEngineImpl.3	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: waits for it to be or not be so
+BansheeEngineImpl.11	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the next change of the engine's state
+BansheeEngineImpl.0	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: start values
+BansheeEngineImpl.12	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: starts the engine if there is one
+BansheeSequenceImpl.3	BansheeConfig	scope	the NS 8000's other laser printer (Banshee): the order of its sheets; the page to print, forwards or backwards
+BansheeSequenceImpl.2	BansheeConfig	scope	the NS 8000's other laser printer (Banshee): the order of its sheets; whether a sheet is the break page
+BansheeSequenceImpl.1	BansheeConfig	scope	the NS 8000's other laser printer (Banshee): the order of its sheets; which page of the document a sheet has
+BansheeSequenceImpl.4	BansheeConfig	scope	the NS 8000's other laser printer (Banshee): the order of its sheets; how many sheets a job makes
+BansheeSequenceImpl.0	BansheeConfig	scope	the NS 8000's other laser printer (Banshee): the order of its sheets; start
+BansheeCounterImpl.1	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: writes the counts to PrintEngine.log
+BansheeCounterImpl.3	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: counts each command, status and fault, a state that has not changed only once
+BansheeCounterImpl.5	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the counts, written first
+BansheeCounterImpl.2	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: puts the counts back to 0 with the date
+BansheeCounterImpl.0	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: start
+BansheeCounterImpl.4	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: opens the log and counts from then on
+BansheeTestImpl.7	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the Executive's tests of the engine: turnaround, image, show, print and reset the log; no engine of Drongo's has signals to test
+BansheeTestImpl.3	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: prints a pattern while it samples the engine's signals
+BansheeTestImpl.5	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the log on the server's screen
+BansheeTestImpl.1	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: prints the log as a page
+BansheeTestImpl.4	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: puts the log back to 0
+BansheeTestImpl.8	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the tests asked for at the engine: 42 an alignment pattern, 43 the log, 44 the image, 47 turnaround; `print_test_pattern` is asked for from the Executive or the Manager
+BansheeTestImpl.6	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: watches for the engine's test state
+BansheeTestImpl.2	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: the log's lines: host, versions, last reset, feeds, jams with their rate in a thousand, commands, statuses
+BansheeTestImpl.11	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: one line of the log by its message
+BansheeTestImpl.9	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: a count as one line of the log
+BansheeTestImpl.10	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: characters into a line
+BansheeTestImpl.0	BansheeConfig	scope	the NS 8000 Laser CP (Banshee), a printer Dunnock has not got: start
