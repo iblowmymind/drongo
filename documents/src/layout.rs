@@ -5,7 +5,7 @@ use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::Block;
-use super::{DocumentError, Face, Lexicon, Resources, Result};
+use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
 use std::collections::HashSet;
 
 const SPACE: u16 = 0x20;
@@ -24,6 +24,8 @@ pub(super) struct Placed<'a> {
     /// Pixels from the page's left edge to the character's origin.
     pub x: i32,
     pub width: i32,
+    /// Micas from the line's left edge to the character's end on paper.
+    pub paper: i32,
     /// None where the fonts at hand do not have it.
     pub glyph: Option<Glyph<'a>>,
     pub style: Style,
@@ -73,6 +75,8 @@ pub(super) struct Layout<'a> {
     resources: &'a Resources,
     /// What stands for the page number character.
     number: String,
+    /// Of ViewPoint 1 or 2.
+    older: bool,
 }
 
 /// Where a line can be broken.
@@ -158,8 +162,8 @@ fn letter(code: u16) -> bool {
 }
 
 impl<'a> Layout<'a> {
-    pub fn new(text: &'a Text, resources: &'a Resources, number: String) -> Layout<'a> {
-        Layout { text, resources, number }
+    pub fn new(text: &'a Text, resources: &'a Resources, number: String, older: bool) -> Layout<'a> {
+        Layout { text, resources, number, older }
     }
 
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
@@ -168,6 +172,7 @@ impl<'a> Layout<'a> {
         let before = self.characters(self.text.before(block.at));
         // The new line that ended the last line of the block before.
         let mut at = usize::from(!before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE));
+        let block = &if self.older && !block.in_table { self.fitted(block, &text)? } else { *block };
         let mut y = block.y + block.top;
         let mut hung = self.hung(block, &before)?;
         // It leaves an empty line if its paragraph ends with it.
@@ -214,6 +219,24 @@ impl<'a> Layout<'a> {
             at = next;
         }
         Ok(lines)
+    }
+
+    /// ViewPoint 2 can leave a block a point wider than the text it was made
+    /// to fit. GlobalView measures it again.
+    fn fitted(&self, block: &Block, text: &[Character]) -> Result<Block> {
+        let mut widest = 0;
+        let (mut at, mut hung) = (0, None);
+        while at < text.len() {
+            let paragraph = self.paragraph(&text[at])?;
+            let (line, next, end) = self.line(text, at, paragraph, block.limits(paragraph), &mut hung)?;
+            if end == End::Full {
+                return Ok(*block);
+            }
+            widest = line.last().map_or(0, |c| c.paper).max(widest);
+            at = next;
+        }
+        let width = points(widest) + i32::from(micas(points(widest)) < widest);
+        Ok(if width + 1 == block.size.width { Block { size: Size { width, ..block.size }, ..*block } } else { *block })
     }
 
     /// Where a paragraph that goes on from the block before has its lines
@@ -334,7 +357,7 @@ impl<'a> Layout<'a> {
                     }
                     let width = next.1.pixel - now.pixel;
                     let (glyph, raised) = self.glyph(&style, SPACE);
-                    line.push(Placed { x: now.pixel, width, glyph, style, raised, role: Role::Tab });
+                    line.push(Placed { x: now.pixel, width, paper: next.1.mica, glyph, style, raised, role: Role::Tab });
                     ends.push((at, now.mica));
                     stop = Some(Stop { kind: next.0, at: next.1, from: now, text: now, first: line.len() });
                     if next.0 == TabKind::Left {
@@ -384,7 +407,7 @@ impl<'a> Layout<'a> {
                     if let (Some(style), Some(last)) = (hyphen, line.last()) {
                         let (glyph, raised) = self.glyph(&style, HYPHEN);
                         let width = glyph.map_or(0, |g| g.width);
-                        line.push(Placed { x: last.x + last.width, width, glyph, style, raised, role: Role::Text });
+                        line.push(Placed { x: last.x + last.width, width, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, style, raised, role: Role::Text });
                     }
                     return Ok((Self::trimmed(line, 2), next, End::Full));
                 }
@@ -396,7 +419,7 @@ impl<'a> Layout<'a> {
                 accent.x += (width - accent.glyph.map_or(0, |g| g.width)) / 2;
             }
             accents = if over { accents + 1 } else { 0 };
-            line.push(Placed { x: now.pixel, width, glyph, style, raised, role });
+            line.push(Placed { x: now.pixel, width, paper: now.mica + mica, glyph, style, raised, role });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
             if let Some(stop) = &mut stop {
@@ -416,7 +439,7 @@ impl<'a> Layout<'a> {
         let Some(style) = self.text.styles.get(usize::from(last.style)) else { return };
         let (glyph, raised) = self.glyph(style, HYPHEN);
         let width = glyph.map_or(0, |g| g.width);
-        line.push(Placed { x: end.x + end.width, width, glyph, style: *style, raised, role: Role::Text });
+        line.push(Placed { x: end.x + end.width, width, paper: end.paper + glyph.map_or(0, |g| g.mica), glyph, style: *style, raised, role: Role::Text });
     }
 
     /// The width of a hyphen on paper.
@@ -482,6 +505,7 @@ impl<'a> Layout<'a> {
         };
         for c in &mut line[stop.first..] {
             c.x += begin.pixel - stop.text.pixel;
+            c.paper += begin.mica - stop.text.mica;
         }
         if let Some(tab) = stop.first.checked_sub(1).and_then(|at| line.get_mut(at)) {
             tab.width = begin.pixel - stop.from.pixel;

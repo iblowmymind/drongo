@@ -947,6 +947,16 @@ fn a_font_of_widths_only_borrows_the_widest_pictures_that_are_no_wider() {
 }
 
 #[test]
+fn an_older_block_a_point_wider_than_its_text_is_made_to_fit() {
+    // On paper the ten characters are a little less than 99 points wide.
+    let fonts = [pictures(1, 10, 349)];
+    let content = "|abcd efghi";
+    let [older, later] = [made::older(content), document(content, LEFT, 1)].map(|d| drawn(&d, &fonts));
+    assert_eq!(later, [vec![10, 20, 30, 40, 60, 70, 80, 90, 100]]);
+    assert_eq!(older, [vec![10, 20, 30, 40, 59, 69, 79, 89, 99]]);
+}
+
+#[test]
 fn pictures_of_a_font_come_before_its_widths_in_either_order() {
     let [paper, own] = [widths(1, TEN), pictures(1, 10, TEN)];
     let other = pictures(2, 8, TEN);
@@ -1258,6 +1268,17 @@ fn a_grid_shows_in_its_frame_but_not_on_what_hides_it() {
     let frame = |looks| (35, vec![0, 0, 100, 59, 0, 0, 0, 0, 0, 0, 0, looks, 0, 0, 0x8000, 8, 0, 0]);
     assert!(rows(&[frame(0)], 0).is_empty());
     assert_eq!(rows(&[frame(0x100)], 0), dots);
+}
+
+#[test]
+fn a_button_of_an_odd_line_has_its_upper_corners_cut_a_row_less() {
+    let button = |thickness| (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, thickness, 0x1000, 1, 0, 0x8000, 8, 0, 0]);
+    let rows = |thickness| shape(&made::drawing(&[button(thickness)]));
+    let begins = |rows: Vec<(i32, Vec<i32>)>| [rows[0].1[0], rows[rows.len() - 2].1[0]];
+    let [top, bottom] = begins(rows(1));
+    assert_eq!(top + 1, bottom);
+    let [top, bottom] = begins(rows(2));
+    assert_eq!(top, bottom);
 }
 
 fn square(dark: u16) -> made::Form {

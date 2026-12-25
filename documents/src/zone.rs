@@ -205,6 +205,10 @@ fn pages(table: &[u16]) -> Result<Vec<Page>> {
 }
 
 impl Zone {
+    pub fn is_older(&self) -> bool {
+        matches!(self, Zone::Older(_))
+    }
+
     /// The tree, and the pages in it.
     pub fn open(words: Vec<u16>) -> Result<(Zone, Vec<Page>)> {
         const OLDER_SEAL: usize = 2;

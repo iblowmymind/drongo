@@ -117,19 +117,19 @@ impl Stroke {
         ].into_iter().flat_map(|(x, y, direction, len)| self.line(x, y, direction, len + corner)).collect()
     }
 
-    /// The border of a button: a line around it with its corners cut.
+    /// The border of a button: a line along its edge with its corners cut.
     pub fn button(&self, area: Area) -> Vec<Area> {
         if self.pattern != Pattern::Solid {
             return self.around(area);
         }
         let line = self.width;
-        let half = line / 2;
         let Area { x, y, width, height } = area;
-        let (x, y, width, height) = (x - half, y - half, width + 2 * half, height + 2 * half);
         let cut = (width.min(height) / 8).max(4);
         (0..height).flat_map(|row| {
             // Counted from the nearer edge, as the two halves mirror.
             let from_edge = row.min(height - 1 - row);
+            // A line with a middle has its upper corners cut a row less.
+            let cut = if row == from_edge { cut - line % 2 } else { cut };
             let begin = (cut - from_edge).max(0);
             let end = if from_edge < line { (width + 1) / 2 } else { (cut + line + 1 - from_edge).max(line) };
             let across = |x, width| Area { x, y: y + row, width, height: 1 };

@@ -28,6 +28,8 @@ pub(super) struct Block {
     pub top: i32,
     /// If its text can go on in the next block.
     pub flows: bool,
+    /// Whether it is a table's, which gives it its width.
+    pub in_table: bool,
 }
 
 impl Block {
@@ -35,7 +37,7 @@ impl Block {
     pub fn read(node: Node<'_>, x: i32, y: i32) -> Result<Block> {
         let [left, right] = node.bytes(11)?;
         let [top, _] = node.bytes(12)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
     }
 }
 
@@ -356,8 +358,9 @@ impl<'a> Placing<'a> {
         let border = pattern.filter(|_| thickness > 0).map(|pattern| {
             let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
             let line = match inside {
-                Inside::Frame if node.kind != Kind::Button => area,
-                Inside::Frame | Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
+                _ if node.kind == Kind::Button => area,
+                Inside::Frame => area,
+                Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
             };
             (Stroke { width, pattern, color }, line)
         });

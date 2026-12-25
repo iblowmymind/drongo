@@ -212,7 +212,7 @@ impl Document {
 
     /// The fonts to install so that no character is a black box.
     pub fn missing(&self, resources: &Resources) -> Vec<Missing> {
-        let mut missing: Vec<_> = Layout::new(&self.text, resources, String::new()).missing().into_iter().map(Face::describe).collect();
+        let mut missing: Vec<_> = Layout::new(&self.text, resources, String::new(), self.zone.is_older()).missing().into_iter().map(Face::describe).collect();
         missing.sort();
         missing.dedup();
         missing
@@ -233,7 +233,7 @@ impl Document {
     pub fn draw(&self, n: usize, resources: &Resources, view: View) -> Result<Picture> {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
-        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string());
+        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
         for (item, clip) in Placing::page(&self.zone, self.page(n)?, size)? {
             picture.cut(clip);
             match item {
