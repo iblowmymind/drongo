@@ -91,8 +91,8 @@ pub const PROFILE: &[Entry] = &[
     e(TIME, "Daylight Savings End", "0", Kind::Number { min: 0, max: 366 }),
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
-    e(WEB, ADDRESSES, "localhost:3338", Kind::Addresses),
-    e(MANAGER, ADDRESSES, "localhost:3335, localhost:3337", Kind::Addresses),
+    e(WEB, ADDRESSES, "localhost:3337", Kind::Addresses),
+    e(MANAGER, ADDRESSES, "localhost:3335", Kind::Addresses),
 ];
 
 /// The known entry `section`/`entry`, by any case.
@@ -225,12 +225,19 @@ mod tests {
         assert!(check(Kind::Network, "0").is_err());
         assert_eq!(check(Kind::Choice(ATTACHMENTS), "join nethub").unwrap(), "Join NetHub");
         assert!(check(Kind::Address, "localhost").is_err());
-        assert_eq!(check(Kind::Addresses, "localhost:80 ,0.0.0.0:3338,, localhost:80").as_deref(), Ok("localhost:80, 0.0.0.0:3338"));
+        assert_eq!(check(Kind::Addresses, "localhost:80 ,0.0.0.0:3337,, localhost:80").as_deref(), Ok("localhost:80, 0.0.0.0:3337"));
         assert!(check(Kind::Addresses, " , ").is_err() && check(Kind::Addresses, "localhost:80, kestrel").is_err());
         assert!(check(Kind::Addresses, &vec!["a:1"; 40].iter().enumerate().map(|(i, _)| format!("a:{i}")).collect::<Vec<_>>().join(",")).is_err());
         assert_eq!(check(Kind::Processor, "2-852-132-141").unwrap(), "00-00-AA-00-15-2D");
         assert_eq!(parse_processor("00-00-aa-00-00-86"), Some([0, 0, 0xaa, 0, 0, 0x86]));
         assert!(check(Kind::Offset, "-40y").is_ok() && check(Kind::Offset, "soon").is_err());
+    }
+
+    #[test]
+    fn what_the_server_listens_on_by_default_shares_no_port() {
+        let mut all: Vec<String> = LISTENS.iter().chain(&[(NETWORK, "NetHub Address")]).flat_map(|(s, e)| addresses(find(s, e).unwrap().default)).collect();
+        all.sort();
+        assert_eq!(all, [3333, 3334, 3335, 3336, 3337].map(|port| format!("localhost:{port}")));
     }
 
     #[test]

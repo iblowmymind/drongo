@@ -120,10 +120,10 @@ mod tests {
 
     #[test]
     fn the_page_opens_where_the_person_can_reach_it() {
-        assert_eq!(reached("0.0.0.0:3338", "kestrel.example:3335").as_deref(), Some("http://kestrel.example:3338"));
-        assert_eq!(reached("127.0.0.1:3338", "localhost:3335").as_deref(), Some("http://localhost:3338"));
-        assert_eq!(reached("[::1]:3338", "[::1]:3335").as_deref(), Some("http://[::1]:3338"));
+        assert_eq!(reached("0.0.0.0:3337", "kestrel.example:3335").as_deref(), Some("http://kestrel.example:3337"));
+        assert_eq!(reached("127.0.0.1:3337", "localhost:3335").as_deref(), Some("http://localhost:3337"));
+        assert_eq!(reached("[::1]:3337", "[::1]:3335").as_deref(), Some("http://[::1]:3337"));
         assert_eq!(reached("10.0.0.4:80", "10.0.0.9:3335").as_deref(), Some("http://10.0.0.4:80"));
-        assert_eq!(reached("127.0.0.1:3338", "10.0.0.9:3335"), None);
+        assert_eq!(reached("127.0.0.1:3337", "10.0.0.9:3335"), None);
     }
 }

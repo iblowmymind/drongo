@@ -31,8 +31,6 @@ pub const USER: &str = "setup";
 pub struct Setup {
     /// Where it answers.
     pub addr: SocketAddr,
-    /// Where else it does; the same if nowhere.
-    pub web: SocketAddr,
     /// The temporary user's password.
     pub password: String,
     setting: Arc<Setting>,
@@ -136,8 +134,8 @@ pub fn serve(root: &Path) -> io::Result<Setup> {
     let password = make_password()?;
     let setting = Arc::new(Setting { prefix, password: password.clone(), sessions: Sessions::new(COOKIE, super::KEEP), guesses: Guesses::default(), done: AtomicBool::new(false), lock: std::sync::Mutex::new(()) });
     let listening = open.into_iter().map(|l| web::serve("setup", l, Arc::new(Api(setting.clone())))).collect::<io::Result<Vec<_>>>()?;
-    let at = |l: Option<&Listening>| l.map(|l| l.addr).ok_or(io::ErrorKind::AddrNotAvailable);
-    Ok(Setup { addr: at(listening.first())?, web: at(listening.last())?, password, setting, _listening: listening })
+    let addr = listening.first().map(|l| l.addr).ok_or(io::ErrorKind::AddrNotAvailable)?;
+    Ok(Setup { addr, password, setting, _listening: listening })
 }
 
 /// What its addresses share.
@@ -436,6 +434,6 @@ mod tests {
         assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
         assert!(port(&b) > port(&a), "{} then {}", a.addr, b.addr);
         let on = |n: u16| format!("localhost:{}", port(&b) - 5 + n);
-        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [on(4), on(6), format!("{}, {}", on(5), on(7)), on(8)]);
+        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [on(4), on(6), on(5), on(7)]);
     }
 }

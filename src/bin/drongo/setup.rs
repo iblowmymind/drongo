@@ -67,7 +67,7 @@ pub fn run(prefix: &Prefix, tty: Option<&Tty>, stop: &AtomicBool) -> Result<End,
 /// What the log says a new prefix waits for.  The password is not in it:
 /// the log is kept.
 fn waiting(terminal: bool, setup: &std::io::Result<Setup>) -> String {
-    let say = |s: &Setup| format!("This prefix is not set up. Open http://{} in a browser or connect the Drongo Manager to {}", s.web, s.addr);
+    let say = |s: &Setup| format!("This prefix is not set up. Open http://{0} in a browser or connect the Drongo Manager to {0}", s.addr);
     match (setup, terminal) {
         (Ok(s), false) => format!("{} (or use Drongo with the --executive switch)", say(s)),
         (Ok(s), true) => format!("{}, or answer the questions here.", say(s)),

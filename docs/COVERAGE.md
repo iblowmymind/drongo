@@ -1136,7 +1136,7 @@ Every Services 11.2 server runs `NetMgtServiceConfig` (ServicesBaseConfig, insid
 Drongo's own; no Xerox service is like it, so there is nothing to compare it with.
 
 - Run, started, stopped and put on the active list as the other services are; off until an administrator enables it. It registers nothing in the Clearinghouse, and Network Management lists it with no kind of its own.
-- It answers at each of the profile's `Addresses` (section `Web Service`, default `localhost:3338`). Set Addresses, the profile and `services.addresses.set` move it while it runs: all the addresses can be had, or nothing changes. At its start one that can't be had is logged, and the others work.
+- It answers at each of the profile's `Addresses` (section `Web Service`, default `localhost:3337`). Set Addresses, the profile and `services.addresses.set` move it while it runs: all the addresses can be had, or nothing changes. At its start one that can't be had is logged, and the others work.
 - Stopping it logs everyone off. Moving it does not.
 - Files are reached under the File Service's own rules (access lists, page limits, locks), with no Filing connection. One difference: a stored desktop is shown to its owner alone, where a Filing client may read any whose access list lets it.
 - A desktop is read in both forms: a folder, and the one file that ViewPoint 2.0, XWS 3.2, GVWin 2.1 and GVX 2.3.3 store, with everything on it serialized. An icon's place is in pixels from the right and the bottom, in attribute 4403. GVX keeps its own in 4415 and leaves others' 4403 on the icons as they were, so 4415 counts where an icon on the desktop has no 4403. The Desktop shows the places as they are, a cell for each 72 pixels, whatever the window's size.
@@ -1150,7 +1150,7 @@ Drongo's own; no Xerox service is like it, so there is nothing to compare it wit
 Drongo's own as well: the management API and the web Manager. No Courier program is behind it.
 
 - The only service active in a new prefix, as the others are started from the Manager. It also runs at the interrupt before running services, where Proceed can be given in the Manager's Executive; Install Service does not count it among the services that have been run.
-- It answers at each of its `Addresses` (section `Manager Service`, default `localhost:3335, localhost:3337`), as the Web Service does at its own.
+- It answers at each of its `Addresses` (section `Manager Service`, default `localhost:3335`), as the Web Service does at its own.
 - Moving it logs nobody off. A request that stops or moves it is still answered.
 
 ### Server, Executive and clients

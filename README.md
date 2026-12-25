@@ -71,7 +71,7 @@ drongo <prefix>
 
 The first run is Genesis, which creates the domain, the server and its administrator:
 
-1. Open `http://localhost:3337`, or connect the Drongo Manager to `localhost:3335`. To use the terminal instead, start Drongo with `--executive`.
+1. Open `http://localhost:3335` in a browser, or connect the Drongo Manager to `localhost:3335`. To use the terminal instead, start Drongo with `--executive`.
 2. Log on with the temporary user and password Drongo prints, and set up the server.
 3. Log on as the new administrator.
 4. Enable the services you want. Only the Manager Service is enabled at first.
@@ -81,9 +81,8 @@ The first run is Genesis, which creates the domain, the server and its administr
 |---|---|
 | `localhost:3333` | NetHub |
 | `localhost:3334` | Executive (Telnet) |
-| `localhost:3335` | Drongo Manager |
-| `localhost:3337` | Drongo Manager in a browser |
-| `localhost:3338` | Drongo Client, when the Web Service is enabled |
+| `localhost:3335` | Drongo Manager, also in a browser |
+| `localhost:3337` | Drongo Client, when the Web Service is enabled |
 
 ## Features
 

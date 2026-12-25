@@ -26,21 +26,21 @@ the server starts again. One to the web client lasts 7 days.
 
 ## The Manager from another computer
 
-The Manager Service answers at `localhost:3335` and `localhost:3337`, which are
-reached only from the server's own computer. Both serve the Manager as a program
-and in a browser. Its page in the Manager, or Set Addresses in the Executive's
-Manager Service context, changes them at once. `0.0.0.0:3337` is every address of
+The Manager Service answers at `localhost:3335`, which is reached only from the
+server's own computer. It serves the Manager as a program and in a browser. Its
+page in the Manager, or Set Addresses in the Executive's Manager Service context,
+changes the address at once. `0.0.0.0:3335` is every address of
 the computer.
 
 It speaks plain HTTP, so on another address anyone on the network between could
 read the passwords. An SSH tunnel is safe:
 
 ```
-ssh -L 3337:localhost:3337 user@server
+ssh -L 3335:localhost:3335 user@server
 ```
 
-and open `http://localhost:3337`. For regular use, put a web server with HTTPS in
-front, passing requests on to `localhost:3337` with the `Host` header unchanged.
+and open `http://localhost:3335`. For regular use, put a web server with HTTPS in
+front, passing requests on to `localhost:3335` with the `Host` header unchanged.
 
 ## The Manager is not reached
 
@@ -55,16 +55,16 @@ Drongo with `--executive`. Log on, then Enable.
 ## Files, mail and printing in a browser
 
 The Web Service serves the web client. Enable it on the Drongo Manager's Web
-Service page, and log on at `http://localhost:3338` with a Clearinghouse name
+Service page, and log on at `http://localhost:3337` with a Clearinghouse name
 and password.
 
 It is reached only from the server's own computer until it is given another
-address, on its page or with Set Addresses. `0.0.0.0:3338` is every address of
+address, on its page or with Set Addresses. `0.0.0.0:3337` is every address of
 the computer. It speaks plain HTTP too, so on a network others can listen to,
 keep it on `localhost` behind a web server with HTTPS.
 
 Drongo Client is the same as a program for Windows, macOS and Linux. It asks for
-the server's address, such as `server:3338`.
+the server's address, such as `server:3337`.
 
 The name, pictures, colors, screen fonts and icons set on the Web Service page are in
 `<prefix>/web`.
@@ -74,14 +74,14 @@ The name, pictures, colors, screen fonts and icons set on the Web Service page a
 | | First | Second | Third |
 |---|---|---|---|
 | Executive (Telnet) | 3334 | 3344 | 3354 |
-| Manager Service | 3335, 3337 | 3345, 3347 | 3355, 3357 |
+| Manager Service | 3335 | 3345 | 3355 |
 | Interactive Terminal Service | 3336 | 3346 | 3356 |
-| Web Service | 3338 | 3348 | 3358 |
+| Web Service | 3337 | 3347 | 3357 |
 
 A new Drongo looks for these when it starts on a prefix that is not set up yet.
-If any of the usual five is taken, all five move up by ten, until none is
+If any of the usual four is taken, all four move up by ten, until none is
 taken, up to ten servers. What it found is kept in its profile, and its log says
-where to connect the Manager. If one of the five addresses was changed by hand,
+where to connect the Manager. If one of the four addresses was changed by hand,
 none of them moves.
 
 The NetHub's port does not move. A second Drongo joins the first one's NetHub;

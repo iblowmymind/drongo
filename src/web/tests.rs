@@ -41,10 +41,10 @@ fn a_connection_carries_one_request_after_another() {
 #[test]
 fn a_request_sent_by_a_page_of_another_origin_is_refused() {
     let l = echo();
-    let ask = |origin: &str| raw(l.addr, &format!("POST /a HTTP/1.1\r\nHost: drongo:3337\r\nOrigin: {origin}\r\nConnection: close\r\n\r\n"));
-    assert!(ask("http://drongo:3337").starts_with("HTTP/1.1 200 "));
-    assert!(ask("https://drongo:3337").starts_with("HTTP/1.1 200 "), "through a proxy with TLS");
-    for other in ["http://drongo:3338", "http://elsewhere", "null"] {
+    let ask = |origin: &str| raw(l.addr, &format!("POST /a HTTP/1.1\r\nHost: drongo:3335\r\nOrigin: {origin}\r\nConnection: close\r\n\r\n"));
+    assert!(ask("http://drongo:3335").starts_with("HTTP/1.1 200 "));
+    assert!(ask("https://drongo:3335").starts_with("HTTP/1.1 200 "), "through a proxy with TLS");
+    for other in ["http://drongo:3337", "http://elsewhere", "null"] {
         assert!(ask(other).starts_with("HTTP/1.1 403 "), "{other}");
     }
 }

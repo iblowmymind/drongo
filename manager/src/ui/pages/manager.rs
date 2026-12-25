@@ -59,8 +59,8 @@ mod tests {
     fn a_move_that_keeps_the_address_in_use_asks_nothing() {
         let kept = |by: &str, all: &[&str]| still_reached(by, &all.iter().map(|a| (*a).to_string()).collect::<Vec<_>>());
         assert!(kept("localhost:3335", &["localhost:4000", "127.0.0.1:3335"]));
-        assert!(kept("10.0.0.4:3337", &["0.0.0.0:3337"]));
-        assert!(!kept("localhost:3337", &["localhost:3335"]));
-        assert!(!kept("10.0.0.4:3337", &["localhost:3337"]));
+        assert!(kept("10.0.0.4:3335", &["0.0.0.0:3335"]));
+        assert!(!kept("localhost:3335", &["localhost:4000"]));
+        assert!(!kept("10.0.0.4:3335", &["localhost:3335"]));
     }
 }

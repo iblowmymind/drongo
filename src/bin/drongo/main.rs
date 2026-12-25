@@ -42,7 +42,7 @@ usage: drongo <prefix> [--executive] [--interrupt]
        drongo --help | --version
 
 Runs the Xerox Network Services server in the prefix folder. Ctrl-C stops it.
-A new prefix is set up in the Drongo Manager or at http://localhost:3337.
+A new prefix is set up in the Drongo Manager or at http://localhost:3335.
 
   --executive   run the Executive here instead of the log (Ctrl-\\ stops the
                 server); a new prefix is set up here

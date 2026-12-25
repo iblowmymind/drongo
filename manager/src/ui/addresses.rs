@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn an_address_reads_back_as_the_server_keeps_it() {
-        for a in ["localhost:3338", "0.0.0.0:80", "10.0.0.4:3338", "[::1]:3338", "kestrel.example:3338"] {
+        for a in ["localhost:3337", "0.0.0.0:80", "10.0.0.4:3337", "[::1]:3337", "kestrel.example:3337"] {
             assert_eq!(Line::read(a).written().as_deref(), Some(a));
         }
         assert_eq!(Line { reach: Reach::One, host: " ".into(), port: "80".into() }.written(), None);
