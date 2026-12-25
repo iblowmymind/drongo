@@ -12,6 +12,7 @@ This ledger shows, item by item, what Drongo has been checked against and what i
 | SDS 12 (GVX 1.0 CD) | bitsavers `300E45620_GVX_1.0.iso.gz`, SunOS a.out made ELF with `tools/aout2elf.py`, then the same translator | `p10.v4`, `p10.v5` (with symbols), `fsadmin5` and `p3.v3` (stripped), `scsx/58adm`, `init_genesis`, MailGV2Unix (`gvxsend`, `gvxdecode`), `xnshelper`, Interpress printer fonts |
 | GlobalView 2.3 Mesa sources (Fuji Xerox, Japanese) | a private copy, `fx_sources.zip` (66 folders, 1263 `.mesa`, 1678 `.bcd`); the same files are on a private GVWin 2.3 development disk, whose **BountyPRINTFX** folder (the Interpress interpreter and imager) has 385 more files and 18 that differ | Read module by module: [GlobalView 2.3 sources, module by module](audit/gv23-sources.md). Workstation side of the services, as source: **AServices** (Filing client `NSFileCourierClientImpl`, `NSFileDistImpl`, `DistributedSessionImpl`, `FilingSessionImpl`, `NSDataStreamImpl` bulk data, `NSFile`/`NSAssignedTypes` interfaces and errors, `NSName`, `NSPrint`, `Auth`, `PaperTypes`); **APilot** (Courier `CourierImplC`, `CourierProtocol`, newer `NSDataStreamImpl`, `NSConstants` sockets, `Stream`, `PacketExchange`, `TimeImpl`); **AMesa**/**WSTool** (`WSInfo` socket 24 protocol and its survey client); **Temp** `SetTimeImpl` (Time Protocol client); **RemotePrinting** (Printing 3 client back end); **ABWS** (`StarFileTypes`, `BWSFileTypes`, `DirectoryFileTypes`, `WSFujiTypesExtra20/22`, desktop code); **Cusp** `ProtoStarFileTypes`; **DFetch** (Courier program 70, an XDE Exec tool, not a Services service); **FTPServer** (GVWin host bridge to NSFile, not an XNS service). Every other folder was searched for service clients: `NSName` keeps names to 40/20/20 bytes with `:` and `*` as Drongo does; `Auth` is the client library's interface (its CallProblem numbering is the library's own, not the wire's; the wire follows Authentication 2 and the SDS server); **RemotePrinting** `BackEndAImpl` sends printObjectName, createDate and senderName, then all ten options (size, empty recipient, message = phone, copies, pages [1, 65535], medium, priority normal, release key 177777B, staple false, twoSided), retries busy and other errors 5 times 5 s apart, asks status by request ID and printer properties every 180 s: Drongo takes all of it; **UXPrint**/**PCPSPrint** are UNIX and PostScript print back ends, not XNS; **AMDI**/**CvPDF** mail coversheet attributes are the workstation's own file attributes for mail notes (MailFormat and the Mail Service interfaces are not in the set); **AMesa** `AddressTranslation` and **APilot** `PacketExchange` are interfaces only. There is no Clearinghouse, Mail Service, Gateway, GAP or External Communication protocol code in the sources |
 | PARC archive | xeroxparcarchive.computerhistory.org | Courier `.cr` specs (Filing5, CHOps3, CHACLOps1, Authentication2, Printing3, MailTransport5, Inbasket2, Time2), the Cedar port of the Services Executive (NSExec, NSTTY, TextInput) |
+| Services 11.0 | compu85.net `stuff/xerox/8000/SVCS`: the service floppies, read outside Drongo and disassembled with mesatools | What the 11.2 set lacks: **File Service** (with backup), **PC File Service**, **Print Service** and its Interpress interpreter, the Foreign Gateway Assistant, and the texts of the Mail Service; the rest as in 11.2 or a little older |
 | bitsavers manuals | `pdf/xerox/xns_services` | Services 10 library (every service booklet and the cumulative index), Services 11 release document, 1988 installation, maintenance and administration guides, 1983 System Administrator Handbook |
 | compu85.net documents | `stuff/xerox`, compared page by page with bitsavers, 2026-12-25 | Most booklets there are other printings of bitsavers' Services 10 and 11 manuals with the same text. New: five issues of Xerox Canada's customer bulletin "Password" (around 1988), the SCSC Troubleshooting Guide (October 1989), ViewPoint and VP Series product descriptions (January 1989) |
 | XDE 5.0 (project management floppies) | bitsavers `bits/Xerox/8010/xde_5.0.zip`, DMK floppies converted and read outside Drongo, BCDs disassembled with mesatools | **LibrarianService**, **AdobeService** (20 modules: AdobeServerControl, AdobeCourierServerImpl, AdobeServerInternals, ParseSystemDescriptionImpl, AdobeUpdaterImpl, AccessCHImpl, BackupImpl …, no symbols), the client tools LibrarianTool and Adobe; the Project Management Services System Administrator's Guide 610E00220 (`pdf/xerox/xde`) |
@@ -150,6 +151,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Communication Interface Unit | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl1 6; SDS 14 MSBucketsImpl.PushWithOverflow; Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Add Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
 | Add Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.AddPrinterFiles; GVDS PS Executive, see Print Service) |
+| Add Directory |  |  |  | checked (Services 11.0 PCFileTTYExecBImpl 2; the page limit is Set Page Limit's) |
 | Add Domain | yes |  |  | checked (Services 11.2 ChSvcDatabase 12; SDS 14 CHAdminAImpl.AddDomainToServiceInternal; SDS 14 `ChSvcDatabase`: the user who adds an organization or domain becomes its administrator. SDS also asks for a password derived from the organization's name; Drongo deliberately asks for none: see Clearinghouse below) |
 | Add File Drawer | yes |  |  | checked (SDS 14 FSAddFileDrawer) |
 | Add Foreign Domain | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 8, MGWExtInterfaceImplB 27; External Mail Gateway) |
@@ -164,6 +166,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Moderator |  |  |  | checked (SDS 14 ChSvcGroups.AddModerator; SDS 14 `ChSvcGroups`) |
 | Add Monitored Server | yes | yes |  | checked (Services 11.2 SMOperatorImpl 46) |
 | Add NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 10) |
+| Add Net Share |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 24, 14) |
 | Add Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Add Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Add Print Service | yes |  |  | checked (Services 11.2 ChSvcTop 33; SDS 14 ChSvcAddOrChangeMisc.AddService; after Enable Manual Registration) |
@@ -206,6 +209,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Job Priority |  |  | yes | checked (SDS 14 PSExecCImpl.ChangeJobPriority; GVDS PS Executive, see Print Service) |
 | Change Location of ARs |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 65; the directory is looked up when a client asks, not when it is typed) |
 | Change NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 25) |
+| Change Net Share |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 11; says at once that a name is not in the list) |
 | Change Organization Access | yes |  |  | checked (Services 11.2 ChSvcGroups 12; SDS 14 ChSvcGroups.ChangeOrgAccess) |
 | Change Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Change Password | yes |  |  | checked (Services 11.2 ChSvcAddOrChangeMisc 10; SDS 14 ChSvcAddOrChangeMisc.ChangePassword) |
@@ -225,6 +229,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change X.25 Network | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0; Internetwork Routing Service booklet's Form IRS1 screen) |
 | Checkin Libject |  | yes |  | checked (Services 11.2 LibServControl 30) |
 | CIU | yes | yes |  | checked (Services 11.2 CIUTestImpl 2; Test: waits for an 873 boot request; Drongo emulates no CIU) |
+| Close File |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 31) |
 | Close Volume | yes | yes |  | checked (Services 11.2 ServerCmdsImpl 16, ServerCmdsImpl 25) |
 | Compare Databases | yes |  |  | checked (Services 11.2 ChSvcDatabase 7; SDS 14 ChSvcDatabase.ServiceCompare; both ways over the Clearinghouse protocol; see Clearinghouse below) |
 | Copy Container | yes |  |  | checked (Services 11.0 BkTTYExecA2Impl 6; the SDS File Service has no such command; to a .tar.gz archive; outside the incremental backup) |
@@ -242,6 +247,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
 | Delete Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.DeletePrinterFile; GVDS PS Executive, see Print Service) |
 | Delete Desktop | yes |  |  | checked (SDS 14 FSDeleteDesktop) |
+| Delete Directory |  |  |  | checked (Services 11.0 PCFileTTYExecBImpl 3) |
 | Delete Domain | yes |  |  | checked (SDS 14 ChSvcDatabase.DoDeleteDomain) |
 | Delete File Drawer | yes |  |  | checked (SDS 14 FSDeleteFileDrawer) |
 | Delete Files | yes | yes |  | checked (SCSFileMgmtImpl entries 38, 12 and 76; lists with commas, each file's end told) |
@@ -310,6 +316,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.ListPrinterFiles; GVDS PS Executive, see Print Service) |
 | List Databases |  | yes |  | checked (Services 11.2 LibServControl 28) |
 | List Desktops | yes |  |  | checked (SDS 14 FSListDesktops) |
+| List Directory |  |  |  | checked (Services 11.0 PCFileTTYExecBImpl 4, 7) |
 | List Documents | yes |  |  | checked (Services 11.0 PSExecAImpl 19, 33) |
 | List Domains | yes |  |  | checked (Services 11.2 ChSvcList 8; SDS 14 ChSvcList.ListDomains) |
 | List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on, System Administrator once enabled and Non System Administrator before, "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
@@ -339,6 +346,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Moderators |  |  |  | checked (SDS 14 ChSvcGroups.ListModerators; SDS 14 `ChSvcGroups`) |
 | List Monitored Servers |  | yes |  | checked (Services 11.2 SMOperatorImpl 24) |
 | List NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 24) |
+| List Net Shares |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 13, 46; takes a pattern too) |
+| List Open Files |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 21, 45) |
 | List Organizations |  |  |  | checked (Services 11.2 ChSvcList 5; SDS 14 ChSvcList.ListOrgs) |
 | List Print Services |  |  |  | checked (Services 11.2 ChSvcTop 29) |
 | List Remote Batch Services |  |  |  | checked (Services 11.2 ChSvcTop 30; Maintenance Guide; SDS 14 `ChSvcList`) |
@@ -379,6 +388,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Register Server |  | yes | yes | checked (Services 11.2 NSExecAImpl 40, NSExecAImpl 6; NSExecAImpl entries 33, 75: the name and description first; a new name and description are asked for and tried while the name is taken) |
 | Register System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 23) |
 | Remove Monitored Server |  | yes |  | checked (Services 11.2 SMOperatorImpl 47) |
+| Remove Net Share |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 23) |
 | Remove User Notification |  | yes |  | checked (Services 11.2 SMOperatorImpl 32) |
 | Rename |  |  |  | done (from the manual, no code for it survives: Interactive Terminal Service, 1988 Maintenance Guide; ITS context, Maintenance Guide 1988 wording) |
 | Release Job |  |  | yes | checked (SDS 14 PSExecCImpl.ReleaseJob; GVDS PS Executive `PSExecCImpl.ReleaseJob`; password hash comparison inferred) |
@@ -386,7 +396,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Rename Service |  | yes |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Report Disk Usage | yes |  |  | checked (Services 11.0 DiskUsageCommandImpl; the report's place needs Add or Owner access; a folder counts as a file of no pages) |
 | Reset Context |  | yes |  | checked (Services 11.2 NSExecAImpl 30) |
-| Reset Statistics |  |  |  | checked (SDS 14 PSExecDImpl.ResetStatistics) |
+| Reset Statistics |  |  |  | checked (SDS 14 PSExecDImpl.ResetStatistics; PC File Service: Services 11.0 PCFileTTYExecAImpl 25) |
 | Restore | yes |  |  | checked (SDS 14 ChSvcBackup.ServiceRestore; Services 11.2 ChSvcBackup 3; CHS: from the Clearinghouse drawer) |
 | Restore AR System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 25; it needs the description) |
 | Restore Container | yes |  |  | checked (Services 11.0 BkTTYExecB2Impl, BkTTYExecB2InternalImpl, RestoreInternal2Impl, RestoreEnumerate2Impl, BkStateImpl 15; the SDS File Service has no such command; a missing drawer or folder is made again, where Services refuses) |
@@ -430,7 +440,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Accelerator Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 29) |
 | Show Addresses |  |  |  | done (Drongo's own: Web Service) |
 | Show Active Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
-| Show Activity | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 24; SDS 14 FSShowActivity) |
+| Show Activity | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 24; SDS 14 FSShowActivity; PC File Service: Services 11.0 PCFileTTYExecAImpl 28, 37, 42) |
 | Show Backstop Log |  | yes |  | checked (Services 11.2 ServerCmdsImpl 24) |
 | Show Backup Index | yes |  |  | checked (Services 11.0 BkTTYExecC2Impl, BkCommand2Impl; the SDS File Service has no such command; of a volume's increments, or one archive's contents) |
 | Show Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 15; File Service: Services 11.0 BkTTYExecD2Impl 2) |
@@ -455,6 +465,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Message Lengths | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 32; SDS 14 MSExtInterfaceImpl.ShowMessageLengths) |
 | Show Monitored Server Statistics | yes | yes |  | checked (Services 11.2 SMOperatorImpl 34) |
 | Show Monitoring Profile | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
+| Show Name Translation |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 9) |
 | Show Network |  |  |  | done (Drongo's own) |
 | Show Organization | yes |  |  | checked (Services 11.2 ChSvcTop 55; SDS 14 ChSvcShow.ShowOrg) |
 | Show Other Servers | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 35; SDS 14 MSExtInterfaceImpl.ShowOtherServers) |
@@ -470,7 +481,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Server Monitor Configuration | yes | yes |  | checked (Services 11.2 SMOperatorImpl 33) |
 | Show Service Profile |  |  | yes | checked (SDS 14 PSExecSvcProfileImpl.ShowProfile; GVDS PS Executive, see Print Service) |
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |
-| Show Statistics | yes |  | yes | checked (SDS 14 PSExecDImpl.ShowStatistics) |
+| Show Statistics | yes |  | yes | checked (SDS 14 PSExecDImpl.ShowStatistics; PC File Service: Services 11.0 PCFileTTYExecAImpl 26) |
 | Show Status | yes |  |  | checked (Services 11.2 ChSvcMisc 8; SDS 14 PSExecDImpl.ShowStatus; its Print Service part Services 11.0 PSExecDImpl 7) |
 | Show System Parameters |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 39) |
 | Show Time | yes | yes | yes | checked (Services 11.2 ServerCmdsImpl 18) |
@@ -529,6 +540,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Test (diagnostics): none left. Test is a context, as in Services 11.2, and its commands are given at `Test>`. Floppy has no drive to test; Dialer and RS232C answer that the hardware is absent. Terminal is Drongo's addition: Services 11.2 registers seven diagnostics commands and no Terminal.
 - Clearinghouse: none of the Maintenance Guide's or SDS 14's left but Change and Show Service Profile, Grow Database and Expunge (see the Executive bullet under Clearinghouse). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
+- PC File Service: none left.
 - Mail Service: none left (the X.400 Mail Gateway commands of Services 11 are listed below).
 - Print Service: none left.
 - External Communication Service: none left (IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation added).
@@ -752,6 +764,22 @@ Services 11.2's own File Service access code (ServicesBaseConfig/ClientOpsConfig
   - Restore files through a date starts with the first increment made after it (`BkStateImpl` 15), and passes over what was created or changed later. A file that is elsewhere on the volume is a duplicate and is skipped.
   - An increment is obsolete once a complete one, made more than its own cycle later, needs nothing from it (`BkTTYExecC2Impl` 8).
   - Drongo's own: a file's backed-up date is to the second (Services puts it to the start of the day, so what changed earlier that day goes again); archives take the place of floppy disks, tapes and Write-Once disks, so no increment is split; a restored file keeps its version number (Services gives it the next one); a missing drawer or folder is made again (Services says "Container parent not found on destination volume.").
+
+### PC File Service (PCFS)
+
+Checked against Services 11.0 (`PCFileServiceConfig`, `PCProtocolConfig`, `PCFileOpsConfig`), the 1988 Services Maintenance Guide, chapter 7, and a real PC: [a PC on the network](GUESTS.md#a-pc-on-the-network). SDS has no such service. Code: `src/pcfs`, `src/exec/pcfs.rs`; functions in `services110-pc-file-service.tsv`.
+
+- What it is: directories of the volumes as network disks of MS-DOS PCs. The PCs run Xerox's own network programs (XC20, or the PC LAN half of XNS PC Plus 2.0), Microsoft Networks 1.0 over XNS. The protocol is the core dialect of Server Message Blocks, `PC NETWORK PROGRAM 1.0`, straight on Sequenced Packet, not on NETBIOS or TCP: Windows and macOS do not speak it over XNS.
+- On the network: names are asked for on socket 83 and called on 85, both by broadcast in Packet Exchanges; connections go to 80. A name another machine has is refused, and Drongo refuses its own to others.
+- Commands: 0 to 18, 80H and 81H on files, 70H to 72H to connect; printing (C0H to C3H, FFH) and messages (D0H to D7H) are answered as not there. Each error has the class and code of the original.
+- Names: one that DOS can have is shown as it is, any other as eight characters, a point, a character for the rest and two digits of the version. Of several versions of a DOS name the highest keeps the plain name.
+- Files: the type of a new one comes from its extension; the attributes DOS keeps are in attribute 10006B; dates are the server's wall clock. The files are the File Service's own, through the same code, so a workstation sees what a PC wrote and the other way round.
+- Sharing: compatible, deny all, write, read or none; locked ranges belong to a PC's process and go when it closes the file or its connection ends.
+- Access is what the net share gives, with an optional password of up to eight characters. Access lists are not looked at: a PC tells no user.
+- Limits: 1 to 20 sessions, 1000 net shares, 1000 files, 100 net shares and 100 searches a session, 1000 locks a file. A message no PC program sends ends the connection.
+- Off until it is started, with no net share and no name until they are given. Expunge Service deletes the net shares, the name and the limit.
+
+Different from Services: a drive's room is that of the least page limit above its directory, else the most DOS can be told, as Drongo's volumes have no size; Add Directory asks for no page limit; folders PCs make belong to the server; an answer to a call has the server's address in the bytes Services leaves zero, where XNS PC Plus 2.0 looks for it; the dialect answered is the one that is spoken, where Services answers the first whatever it is; when the service stops, the PCs are disconnected at once.
 
 ### Mail Service
 

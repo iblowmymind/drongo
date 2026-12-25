@@ -145,6 +145,25 @@ To set it up:
 
 Mail needs the workstation's clock right, as everywhere: use `--realtime`.
 
+## A PC on the network
+
+The PC File Service, seen with two PCs in QEMU (with a WD8003E Ethernet board) and
+one Drongo, 2026-12-25. Each PC ran Xerox MS-DOS 3.1 and the PC LAN programs of
+Xerox XNS PC Plus 2.0 (1989).
+
+- `NET USE D: \\DRONGO\FILES password` connects a drive; a wrong password is
+  refused.
+- `DIR`, `COPY`, `TYPE`, `REN`, `DEL`, `MD`, `RD` and running a program work on
+  it, and `FC /B` finds no difference between a file and its copy.
+- A document with a Xerox name shows under its translated name and is read.
+- Two PCs open one file: bytes one has locked are refused to the other.
+- A read-only net share refuses writing. Removing one ends the drive.
+- A PC cannot take the service's name, nor the service a PC's.
+
+The PC goes on the network with `NET START RDR name` once its drivers are
+loaded. The drivers are for boards of the time, none of which QEMU has: the one
+used here had the WD8003E added to it.
+
 ## What the guests need
 
 - **Clock.** Authentication refuses credentials when the guest's clock and

@@ -162,6 +162,7 @@ Restore an archive on the Drongo Manager's Backup page, or with Restore File Sys
 | Remote Batch Service | Sends jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync. WIP. |
 | 850/860 Gateway Service | Serves mail to Xerox 850 and 860 word processors over bisync. WIP. |
 | Communications Monitoring Service | Logs the traffic of an RS-232-C line in hexadecimal, octal, ASCII or EBCDIC. WIP. |
+| PC File Service | Serves drawers and folders as network drives to MS-DOS PCs with Xerox's XNS network software. WIP. |
 | Librarian Service | Serves Librarian databases to XDE. WIP. |
 | Adobe Service | Serves Adobe action requests to XDE. WIP. |
 
