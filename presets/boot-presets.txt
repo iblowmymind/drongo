@@ -74,8 +74,8 @@ pup 3 [IO]<Murray>Scavenger.boot
 pup 4 [IO]<Murray>DiEx.boot
 pup 10 [IO]<Murray>NetExec.boot
 
-1132-smalltalk Smalltalk-76 (supply DSemu)
-pup 3111 <Boot>SmalltalkDorado.eb
+1132-smalltalk Smalltalk-76
+pup 3111 [IO]<Murray>SmalltalkDorado.eb
 pup 10 [IO]<Murray>NetExec.boot
 
 1132-cedar52 Cedar 5.2
@@ -179,11 +179,14 @@ xns AA00093C <Boot>OfflineCartTapeDiagDuke.boot
 xns AA000900 <Boot>EtherInitialDuke.db
 xns AA000908 <Boot>DiagDuke.db
 
-viewboard1-installer XGV-PC Installer (supply media)
+viewboard1-installer XGV-PC Installer (Standard Etherboot floppies)
+from https://ftp.mirrorservice.org/sites/www.bitsavers.org/bits/Xerox/Services/Standard_Etherboot_Files_1.1.2_2.0_Network_Services_11.1.3_1Q91.zip
 xns AA000E20 <Boot>InstallerNSBounty.boot
 
-viewboard2-installer XGV-PC Installer (supply media)
+viewboard2-installer XGV-PC Installer (Standard Etherboot floppies)
+from https://ftp.mirrorservice.org/sites/www.bitsavers.org/bits/Xerox/Services/Standard_Etherboot_Files_1.1.2_2.0_Network_Services_11.1.3_1Q91.zip
 xns AA000E20 <Boot>InstallerNSBounty.boot
 
-viewboard3-installer XGV-PC Installer (supply media)
+viewboard3-installer XGV-PC Installer (Standard Etherboot floppies)
+from https://ftp.mirrorservice.org/sites/www.bitsavers.org/bits/Xerox/Services/Standard_Etherboot_Files_1.1.2_2.0_Network_Services_11.1.3_1Q91.zip
 xns AA000E20 <Boot>InstallerNSBounty.boot

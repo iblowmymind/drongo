@@ -33,6 +33,8 @@ pub struct Source {
 }
 
 const PARC: &str = "https://xeroxparcarchive.computerhistory.org";
+/// The museum's earlier Alto archive, and the one preset file only it has.
+const ALTO: (&str, &str) = ("https://xeroxalto.computerhistory.org", "[IO]<Murray>SmalltalkDorado.eb");
 
 /// Every preset in the catalogue.
 pub fn all() -> Vec<Preset> {
@@ -115,8 +117,9 @@ impl Preset {
             return self.from.map(|url| Source { place: "Standard Etherboot Files".into(), url: url.into() });
         };
         let (dirs, _) = path.rsplit_once('>')?;
-        let url = format!("{PARC}/{server}/{}/.index.html", dirs.replace('>', "/")).to_ascii_lowercase();
-        Some(Source { place: format!("PARC archive, [{server}]<{dirs}>"), url })
+        let (archive, host) = if file == ALTO.1 { ("Alto archive", ALTO.0) } else { ("PARC archive", PARC) };
+        let url = format!("{host}/{server}/{}/.index.html", dirs.replace('>', "/")).to_ascii_lowercase();
+        Some(Source { place: format!("{archive}, [{server}]<{dirs}>"), url })
     }
 }
 
@@ -164,7 +167,11 @@ mod tests {
         let p = find("1100-pilot").unwrap();
         let klamath = p.source(4).unwrap();
         assert_eq!((klamath.place.as_str(), klamath.url.as_str()), ("PARC archive, [_CD8_]<portola>Klamath>", "https://xeroxparcarchive.computerhistory.org/_cd8_/portola/klamath/.index.html"));
-        assert!(find("8010-netexec").unwrap().source(0).unwrap().url.contains("Standard_Etherboot_Files"));
+        for netboot in ["8010-netexec", "viewboard2-installer"] {
+            assert!(find(netboot).unwrap().source(0).unwrap().url.contains("Standard_Etherboot_Files"), "{netboot}");
+        }
+        let smalltalk = find("1132-smalltalk").unwrap();
+        assert_eq!((smalltalk.source(0).unwrap().url.as_str(), smalltalk.source(1).unwrap().place.as_str()), ("https://xeroxalto.computerhistory.org/io/murray/.index.html", "PARC archive, [IO]<Murray>"));
         assert_eq!(find("6085-pilot").unwrap().source(0), None);
     }
 }
