@@ -402,20 +402,15 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     if let (Some(b), true) = (held, significant) {
         spool.write(&[b])?;
     }
-    let node = me.create(dir, &attrs, session, None)?;
-    let filled = fill(me, &node, i, spool, session, depth, form);
+    let node = me.create(dir, &attrs, session, Some(spool))?;
+    let filled = fill(me, &node, i, session, depth, form);
     me.or_nothing(&node, filled)?;
     Ok(node)
 }
 
-/// Give a file just made its content and its children.
-fn fill(me: &Service, node: &Node, i: &mut In, spool: Spool, session: u32, depth: usize, form: Version) -> Result<()> {
+/// Give a file just made its children.
+fn fill(me: &Service, node: &Node, i: &mut In, session: u32, depth: usize, form: Version) -> Result<()> {
     let is_dir = me.tree().is_dir(node);
-    // A directory's content goes to its content file (SDS
-    // deserialize_directory: `.XNSDirContent`).
-    if !is_dir || !spool.is_empty() {
-        spool.keep(&me.content_path(node)?)?;
-    }
     let n = i.word().map_err(|_| Fail::Transfer(TransferProblem::FormatIncorrect))?;
     for k in 0..n {
         if is_dir {

@@ -9,6 +9,7 @@
 
 pub mod activity;
 pub mod attributes;
+pub(crate) mod hold;
 pub(crate) mod local;
 pub mod pathname;
 pub mod position;
@@ -1529,8 +1530,11 @@ impl Service {
         Ok((into, attrs))
     }
 
-    /// Make a file or directory in `dir` from attributes; its node.
-    fn create(&self, dir: &Node, attrs: &[Attribute], session: u32, content: Option<&[u8]>) -> Result<Node> {
+    /// Make a file or directory in `dir` from attributes, with its content
+    /// if it comes with any; its node.  It is there whole or not at all:
+    /// its attributes are written first, and its content, on the disk by
+    /// then, is put in place in one step.
+    fn create(&self, dir: &Node, attrs: &[Attribute], session: u32, mut content: Option<Spool>) -> Result<Node> {
         if let Node::Root(volume) = dir {
             return self.create_drawer(*volume, attrs, session);
         }
@@ -1561,6 +1565,10 @@ impl Service {
             .collect();
         self.apply(&mut meta, &filed, Applied::WithContent)?;
         let name = meta.name.clone().ok_or(Fail::AttributeType(Problem::Missing, NAME))?;
+        if let Some(spool) = &mut content {
+            spool.close()?;
+        }
+        let _held = self.tree().hold(&[dir]);
         let siblings = self.tree().children(dir);
         let same: Vec<u16> = siblings.iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(Child::version).collect();
         // A directory whose children are uniquely named takes no second
@@ -1580,11 +1588,6 @@ impl Service {
         let host = self.tree().new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
         let node = self.tree().child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let path = self.tree().path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-        if is_dir {
-            std::fs::create_dir(&path)?;
-        } else {
-            crate::fs::write_atomic(&path, content.unwrap_or(&[]))?;
-        }
         if meta.name.as_deref() == Some(host.as_bytes()) {
             meta.name = None;
         }
@@ -1597,6 +1600,21 @@ impl Service {
         let id = tree::new_id();
         meta.id = Some(id);
         self.tree().set_meta(&node, meta)?;
+        let made = match content {
+            // A directory's content goes in its content file (SDS FS_Store
+            // writes to get_data_filename).
+            Some(spool) if is_dir && !spool.is_empty() => std::fs::create_dir(&path).and_then(|()| spool.keep(&path.join(tree::DIR_CONTENT))),
+            _ if is_dir => std::fs::create_dir(&path),
+            Some(spool) => spool.keep(&path),
+            None => std::fs::File::create_new(&path).map(drop),
+        };
+        if let Err(e) = made {
+            if is_dir {
+                let _ = std::fs::remove_dir(&path);
+            }
+            let _ = self.tree().set_meta(&node, Meta::default());
+            return Err(e.into());
+        }
         self.activity.state.lock().unwrap().ids.insert(id, node.clone());
         Ok(node)
     }
@@ -1628,10 +1646,10 @@ impl Service {
 
     /// The file was read now by the caller (SDS get_read_attributes).
     fn mark_read(&self, n: &Node, session: u32) {
-        let mut meta = self.tree().meta(n);
-        meta.read_on = Some(self.now());
-        meta.read_by = Some(self.user(session));
-        let _ = self.tree().set_meta(n, meta);
+        let _ = self.tree().change_meta(n, |meta| {
+            meta.read_on = Some(self.now());
+            meta.read_by = Some(self.user(session));
+        });
     }
 
     fn touch_content(&self, meta: &mut Meta, session: u32) {
@@ -1697,6 +1715,7 @@ impl Service {
     /// rename of what is open elsewhere is AccessError `[fileInUse]`.
     fn change_attributes(&self, n: &Node, h: u32, mut attrs: Vec<Attribute>, s: u32) -> Result<()> {
         use crate::volumes::rights::{OWNER, WRITE};
+        let _held = self.tree().hold_meta(n);
         let current = |k| self.attribute(n, k, None);
         attrs.retain(|a| !matches!(a.kind, NAME | VERSION) || current(a.kind).as_ref() != Some(&a.value));
         let parent = self.tree().parent(n);
@@ -1763,6 +1782,7 @@ impl Service {
         let mut stack = vec![dir.clone()];
         let mut seen = 0;
         while let Some(d) = stack.pop() {
+            let _held = self.tree().hold(&[&d]);
             for c in self.tree().children(&d) {
                 seen += 1;
                 if seen > MAX_SEARCH {
@@ -1801,6 +1821,7 @@ impl Service {
     /// Take a file and all under it off the disk, whoever it is asking.
     fn take_away(&self, n: &Node) -> Result<()> {
         let path = self.tree().path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let _held = self.tree().hold_meta(n);
         if path.is_dir() { std::fs::remove_dir_all(&path)? } else { std::fs::remove_file(&path)? }
         self.tree().set_meta(n, Meta::default())?;
         self.moved(n, None);
@@ -1839,6 +1860,7 @@ impl Service {
             return Ok(false);
         }
         let mut all = true;
+        let _held = self.tree().hold(&[dir]);
         for c in self.tree().children(dir) {
             let Some(k) = self.tree().child_node(dir, &c.host) else { continue };
             let emptied = !c.is_dir || self.delete_contents(&k, session, depth + 1)?;
@@ -1862,6 +1884,7 @@ impl Service {
         if dir.is_in(n) {
             return Err(Fail::Insertion(InsertionProblem::LoopInHierarchy));
         }
+        let _held = self.tree().hold(&[dir, &self.tree().parent(n).unwrap_or_else(|| dir.clone())]);
         let mut meta = self.tree().meta(n);
         let host_now = self.tree().rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
         let old_name = meta.name.clone().unwrap_or_else(|| tree::name_of_host(&host_now));
@@ -1916,32 +1939,34 @@ impl Service {
             let size = if from_path.is_dir() { subtree_bytes(&from_path) } else { from_path.metadata()?.len() };
             self.room(dir, size, (!copy).then_some(n))?;
         }
-        if copy {
-            crate::fs::copy_tree(&from_path, &to_path)?;
-            if to_path.is_dir() {
-                self.tree().keep_ids(&to, Ids::New)?;
-            }
-            meta.id = Some(tree::new_id());
-        } else {
-            if from_path.is_dir() {
-                self.tree().keep_ids(n, Ids::Same)?;
-            }
-            if std::fs::rename(&from_path, &to_path).is_err() {
-                // Across drawers on different host volumes.
-                crate::fs::copy_tree(&from_path, &to_path)?;
-                if from_path.is_dir() { std::fs::remove_dir_all(&from_path)? } else { std::fs::remove_file(&from_path)? }
-            }
-            meta.id = Some(self.tree().file_id(n));
-            self.tree().set_meta(n, Meta::default())?;
-            self.moved(n, Some(&to));
-        }
         if meta.name.as_deref() == Some(host.as_bytes()) {
             meta.name = None;
         }
         if meta.version == Some(1) {
             meta.version = None;
         }
+        meta.id = Some(if copy { tree::new_id() } else { self.tree().file_id(n) });
         self.tree().set_meta(&to, meta)?;
+        let done = if copy {
+            crate::fs::copy_tree(&from_path, &to_path).and_then(|_| if to_path.is_dir() { self.tree().keep_ids(&to, Ids::New) } else { Ok(()) })
+        } else {
+            let kept = if from_path.is_dir() { self.tree().keep_ids(n, Ids::Same) } else { Ok(()) };
+            // Across drawers on different host volumes it is copied.
+            kept.and_then(|()| std::fs::rename(&from_path, &to_path)).or_else(|_| {
+                crate::fs::copy_tree(&from_path, &to_path)?;
+                if from_path.is_dir() { std::fs::remove_dir_all(&from_path) } else { std::fs::remove_file(&from_path) }
+            })
+        };
+        if let Err(e) = done {
+            if !to_path.exists() {
+                let _ = self.tree().set_meta(&to, Meta::default());
+            }
+            return Err(e.into());
+        }
+        if !copy {
+            self.tree().set_meta(n, Meta::default())?;
+            self.moved(n, Some(&to));
+        }
         Ok(to)
     }
 
@@ -1997,6 +2022,7 @@ impl Service {
     /// that fits it. New positions are kept; on a host that takes none they
     /// come out the same the next time.
     fn family(&self, dir: &Node) -> Vec<(Node, Child)> {
+        let _held = self.tree().hold(&[dir]);
         let mut kids = self.kids(dir);
         self.sort(&mut kids, self.order_of(dir), false);
         let have: Vec<Option<&[u16]>> = kids.iter().map(|(_, c)| c.position()).collect();
@@ -2022,9 +2048,7 @@ impl Service {
                 let _ = self.tree().set_meta(&n, meta);
             }
         } else {
-            let mut side = self.tree().sidecar(dir);
-            side.extend(changed.into_iter().map(|(_, host, meta)| (host, meta)));
-            let _ = self.tree().write_sidecar(dir, &side);
+            let _ = self.tree().change_sidecar(dir, |side| side.extend(changed.into_iter().map(|(_, host, meta)| (host, meta))));
         }
     }
 
@@ -2474,12 +2498,7 @@ impl Service {
                         spool.close()?;
                         me.open_handle(serial::deserialize_file(me, &d, &attrs, spool.path(), s)?, s, controls)
                     } else {
-                        let n = me.create(&d, &attrs, s, None)?;
-                        // A directory's content goes in its content file
-                        // (SDS FS_Store writes to get_data_filename).
-                        if !me.tree().is_dir(&n) || !spool.is_empty() {
-                            me.or_nothing(&n, me.content_path(&n).and_then(|p| Ok(spool.keep(&p)?)))?;
-                        }
+                        let n = me.create(&d, &attrs, s, Some(spool))?;
                         me.created_handle(n, s, controls)
                     }
                 }))
@@ -2540,7 +2559,9 @@ impl Service {
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
                 try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref()], s, true));
                 let spool = try_!(self.tree().path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
-                Done::Spool(spool, Box::new(move |me: &Service, spool: Spool| -> Result<Vec<u8>> {
+                Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
+                    spool.close()?;
+                    let _held = me.tree().hold_meta(&n);
                     // A directory's content is its content file (SDS
                     // FS_Replace: get_data_filename).
                     let path = me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
@@ -2699,6 +2720,8 @@ impl Service {
                 let spool = try_!(self.tree().path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
                     use std::io::{Seek, SeekFrom};
+                    spool.close()?;
+                    let _held = me.tree().hold_meta(&n);
                     let path = me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     if me.tree().is_dir(&n) && !path.exists() {
                         std::fs::File::create(&path)?;
@@ -2717,9 +2740,7 @@ impl Service {
                     to.seek(SeekFrom::Start(start))?;
                     std::io::copy(&mut from, &mut to)?;
                     to.sync_all()?;
-                    let mut meta = me.tree().meta(&n);
-                    me.touch_content(&mut meta, s);
-                    me.tree().set_meta(&n, meta)?;
+                    me.tree().change_meta(&n, |meta| me.touch_content(meta, s))?;
                     Ok(Vec::new())
                 }))
             }

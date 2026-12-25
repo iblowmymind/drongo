@@ -293,6 +293,7 @@ impl Place {
             Place::Local(f) => {
                 f.files.may_add(&f.dir, 0).map_err(refused)?;
                 let tree = f.files.tree();
+                let _held = tree.hold(&[&f.dir]);
                 if child(&tree, &f.dir, name.as_bytes()).is_some() {
                     return Err("A file by that name already exists in the directory.".into());
                 }
@@ -371,6 +372,7 @@ impl Place {
 fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tree::User>, file_type: Option<u32>) -> Result<(), String> {
     f.files.may_add(&f.dir, data.len() as u64).map_err(refused)?;
     let tree = f.files.tree();
+    let _held = tree.hold(&[&f.dir]);
     let version = child(&tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
     let host = tree.new_host_name(&f.dir, name.as_bytes(), version).ok_or("A file by that name already exists in the directory.")?;
     let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;

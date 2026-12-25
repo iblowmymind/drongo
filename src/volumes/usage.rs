@@ -5,7 +5,8 @@
 
 use super::{Volumes, DESKTOPS};
 use crate::store::Share;
-use crate::xns::filing::tree::{Child, Meta, Node, Tree, XEROX_EPOCH};
+use crate::xns::filing::hold::hold;
+use crate::xns::filing::tree::{change_sidecar, Child, Meta, Node, Tree, XEROX_EPOCH};
 use std::path::{Path, PathBuf};
 
 /// The deepest a walk of a drawer goes, and the most files it looks at.
@@ -122,6 +123,7 @@ impl Volumes {
         let dir = self.drawer_dir(volume, DESKTOPS);
         let t = tree(&dir);
         let root = Node::In { share: 0, rel: PathBuf::new() };
+        let _held = t.hold(&[&root]);
         let Some(c) = t.children(&root).into_iter().find(|c| c.name().eq_ignore_ascii_case(name.as_bytes())) else { return Ok(false) };
         if c.is_dir { std::fs::remove_dir_all(&c.path)? } else { std::fs::remove_file(&c.path)? }
         if let Some(n) = t.child_node(&root, &c.host) {
@@ -174,14 +176,11 @@ impl Volumes {
 
     /// Discard one old version Delete Old Versions found.
     pub fn delete_version(&self, v: &OldVersion) -> std::io::Result<()> {
+        let _held = hold([&v.dir]);
         std::fs::remove_file(v.dir.join(&v.host))?;
-        let t = tree(&v.dir);
-        let root = Node::In { share: 0, rel: PathBuf::new() };
-        let mut side = t.sidecar(&root);
-        if side.remove(&v.host).is_some() {
-            t.write_sidecar(&root, &side)?;
-        }
-        Ok(())
+        change_sidecar(&v.dir, |side| {
+            side.remove(&v.host);
+        })
     }
 
     /// How each drawer matching `pattern` with at least `min_pages` uses
@@ -225,7 +224,8 @@ impl Volumes {
         let (t, node, _) = self.container(volume, container)?;
         let host = crate::xns::filing::tree::host_name(name.as_bytes());
         let path = t.path(&node)?.join(&host);
-        std::fs::write(&path, text.replace('\n', "\r")).ok()?;
+        let _held = t.hold(&[&node]);
+        crate::fs::write_atomic(&path, text.replace('\n', "\r").as_bytes()).ok()?;
         let child = t.child_node(&node, &host)?;
         t.set_meta(&child, Meta { name: Some(name.as_bytes().to_vec()), version: Some(1), created_on: Some(now), modified_on: Some(now), ..Meta::default() }).ok()
     }

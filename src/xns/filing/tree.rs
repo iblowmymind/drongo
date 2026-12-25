@@ -13,6 +13,7 @@
 //! from its place, so nothing is written until a client changes it.
 
 use super::attributes::POSITION;
+use super::hold::{hold, Held};
 use super::position;
 use crate::store::Share;
 use std::collections::BTreeMap;
@@ -224,6 +225,30 @@ pub fn format_sidecar(s: &Sidecar) -> String {
         out.push('\n');
     }
     out
+}
+
+/// Change the attributes file of the folder `dir`, holding the folder.
+/// One that is there but cannot be read is an error: what it says would
+/// be lost.
+pub fn change_sidecar(dir: &Path, change: impl FnOnce(&mut Sidecar)) -> io::Result<()> {
+    let _held = hold([dir]);
+    let file = dir.join(SIDECAR);
+    let old = match std::fs::metadata(&file) {
+        Ok(m) if m.len() > MAX_SIDECAR => return Err(io::Error::other(format!("{} is too large", file.display()))),
+        Ok(_) => String::from_utf8_lossy(&std::fs::read(&file)?).into_owned(),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(e),
+    };
+    let mut side = parse_sidecar(&old);
+    change(&mut side);
+    let new = format_sidecar(&side);
+    if new == old {
+        Ok(())
+    } else if new.is_empty() {
+        std::fs::remove_file(&file)
+    } else {
+        crate::fs::write_atomic(&file, new.as_bytes())
+    }
 }
 
 /// Files and folders the host's own systems leave in a folder, which no
@@ -540,47 +565,50 @@ impl Tree {
         }
     }
 
-    pub fn write_sidecar(&self, dir: &Node, s: &Sidecar) -> io::Result<()> {
-        let Some(p) = self.path(dir) else { return Err(io::Error::other("the root keeps no attributes")) };
-        let f = p.join(SIDECAR);
-        if s.is_empty() {
-            return match std::fs::remove_file(&f) {
-                Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
-                _ => Ok(()),
-            };
-        }
-        crate::fs::write_atomic(&f, format_sidecar(s).as_bytes())
+    /// [`change_sidecar`] of the directory `dir`.
+    pub fn change_sidecar(&self, dir: &Node, change: impl FnOnce(&mut Sidecar)) -> io::Result<()> {
+        change_sidecar(&self.path(dir).ok_or_else(|| io::Error::other("the root keeps no attributes"))?, change)
     }
 
-    /// The metadata of one node; a drawer keeps its own in its sidecar,
-    /// under `DRAWER_SELF` (no child's host name).
+    /// Where a node's metadata is: a directory and the line in its
+    /// sidecar.  A drawer keeps its own, under `DRAWER_SELF` (no child's
+    /// host name).
+    fn line(&self, n: &Node) -> Option<(Node, String)> {
+        let Node::In { rel, .. } = n else { return None };
+        Some(match self.parent(n)? {
+            Node::Root(_) => (n.clone(), DRAWER_SELF.to_string()),
+            parent @ Node::In { .. } => (parent, rel.file_name()?.to_string_lossy().into_owned()),
+        })
+    }
+
+    /// Hold these directories.
+    pub fn hold(&self, dirs: &[&Node]) -> Held {
+        hold(dirs.iter().filter_map(|d| self.path(d)))
+    }
+
+    /// Hold the directory a node's metadata is in.
+    pub fn hold_meta(&self, n: &Node) -> Held {
+        hold(self.line(n).and_then(|(dir, _)| self.path(&dir)))
+    }
+
+    /// The metadata of one node.
     pub fn meta(&self, n: &Node) -> Meta {
-        match (self.parent(n), n) {
-            (Some(Node::Root(_)), _) => self.sidecar(n).remove(DRAWER_SELF).unwrap_or_default(),
-            (None, _) => Meta::default(),
-            (Some(parent), Node::In { rel, .. }) => {
-                let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
-                self.sidecar(&parent).remove(&host).unwrap_or_default()
-            }
-            (Some(_), Node::Root(_)) => Meta::default(),
-        }
+        self.line(n).and_then(|(dir, host)| self.sidecar(&dir).remove(&host)).unwrap_or_default()
     }
 
-    pub fn set_meta(&self, n: &Node, m: Meta) -> io::Result<()> {
-        let Some(parent) = self.parent(n) else { return Ok(()) };
-        let Node::In { rel, .. } = n else { return Ok(()) };
-        let (parent, host) = if matches!(parent, Node::Root(_)) {
-            (n.clone(), DRAWER_SELF.to_string())
-        } else {
-            (parent, rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default())
-        };
-        let mut s = self.sidecar(&parent);
-        if m == Meta::default() {
-            s.remove(&host);
-        } else {
-            s.insert(host, m);
-        }
-        self.write_sidecar(&parent, &s)
+    pub fn change_meta(&self, n: &Node, change: impl FnOnce(&mut Meta)) -> io::Result<()> {
+        let Some((dir, host)) = self.line(n) else { return Ok(()) };
+        self.change_sidecar(&dir, |s| {
+            let mut m = s.remove(&host).unwrap_or_default();
+            change(&mut m);
+            if m != Meta::default() {
+                s.insert(host, m);
+            }
+        })
+    }
+
+    pub fn set_meta(&self, n: &Node, meta: Meta) -> io::Result<()> {
+        self.change_meta(n, |m| *m = meta)
     }
 
     pub fn file_id(&self, n: &Node) -> FileId {
@@ -609,20 +637,20 @@ impl Tree {
     pub fn keep_ids(&self, dir: &Node, ids: Ids) -> io::Result<()> {
         let mut stack = vec![dir.clone()];
         while let Some(d) = stack.pop() {
-            let mut side = self.sidecar(&d);
-            for c in self.children(&d) {
-                let Some(n) = self.child_node(&d, &c.host) else { continue };
-                let meta = side.entry(c.host).or_default();
-                meta.id = Some(match (ids, meta.id) {
-                    (Ids::New, _) => new_id(),
-                    (Ids::Same, Some(id)) => id,
-                    (Ids::Same, None) => self.first_id(&n),
-                });
-                if c.is_dir {
-                    stack.push(n);
+            self.change_sidecar(&d, |side| {
+                for c in self.children(&d) {
+                    let Some(n) = self.child_node(&d, &c.host) else { continue };
+                    let meta = side.entry(c.host).or_default();
+                    meta.id = Some(match (ids, meta.id) {
+                        (Ids::New, _) => new_id(),
+                        (Ids::Same, Some(id)) => id,
+                        (Ids::Same, None) => self.first_id(&n),
+                    });
+                    if c.is_dir {
+                        stack.push(n);
+                    }
                 }
-            }
-            self.write_sidecar(&d, &side)?;
+            })?;
         }
         Ok(())
     }
@@ -647,10 +675,12 @@ impl Tree {
             Node::In { .. } => {
                 let Some(p) = self.path(dir) else { return Vec::new() };
                 let Ok(rd) = std::fs::read_dir(&p) else { return Vec::new() };
+                // The names before the attributes: a file's line is written
+                // before the file is there.
+                let entries: Vec<_> = rd.flatten().take(MAX_CHILDREN).collect();
                 let mut side = self.sidecar(dir);
-                let mut out: Vec<Child> = rd
-                    .flatten()
-                    .take(MAX_CHILDREN)
+                let mut out: Vec<Child> = entries
+                    .into_iter()
                     .filter_map(|e| {
                         let host = e.file_name().to_str()?.to_string();
                         if is_clutter(&host) {

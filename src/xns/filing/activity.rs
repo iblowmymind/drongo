@@ -173,6 +173,7 @@ impl Activity {
         let Some(tree) = tree else { return };
         for n in &temporary {
             let Some(path) = tree.path(n) else { continue };
+            let _held = tree.hold_meta(n);
             // One that cannot be removed stays, as any file would.
             let gone = if path.is_dir() { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) };
             if gone.is_ok() {

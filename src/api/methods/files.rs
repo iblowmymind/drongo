@@ -14,8 +14,8 @@ use crate::store::Share;
 use crate::xns::courier::Writer;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::serial;
-use crate::xns::filing::{Fail, InsertionProblem, Relocation};
-use crate::xns::filing::tree::{Child, Node, Tree, User, XEROX_EPOCH};
+use crate::xns::filing::{AccessProblem, Fail, InsertionProblem, Relocation};
+use crate::xns::filing::tree::{Child, Meta, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
@@ -78,11 +78,21 @@ fn walk_from(tree: &Tree, share: usize, parts: &[String]) -> Result<(Node, Optio
     Ok((node, last))
 }
 
+/// A time given in seconds since 1970, as the File Service keeps its own:
+/// moved by the server's Clock Offset, as workstations' clocks are.
 fn xerox(c: &Call, key: &str) -> Result<Option<u32>, Fault> {
+    let offset = c.server.clock_offset() + XEROX_EPOCH;
     match c.params.get(key) {
         None | Some(Value::Null) => Ok(None),
-        Some(v) => v.as_i64().and_then(|t| u32::try_from(t + XEROX_EPOCH).ok()).map(Some).ok_or_else(|| bad(format!("\"{key}\" must be a time in seconds since 1970, from 1901 to 2037"))),
+        Some(v) => v.as_i64().and_then(|t| u32::try_from(t.checked_add(offset)?).ok()).map(Some).ok_or_else(|| bad(format!("\"{key}\" must be a time in seconds since 1970, from 1901 to 2037"))),
     }
+}
+
+/// A file's created and modified times in seconds since 1970: the File
+/// Service's own without its Clock Offset, or the host's.
+pub(super) fn times(c: &Call, f: &Child) -> [i64; 2] {
+    let offset = c.server.clock_offset() + XEROX_EPOCH;
+    [f.meta.created_on, f.meta.modified_on].map(|own| own.map_or(i64::from(f.mtime) - XEROX_EPOCH, |t| i64::from(t) - offset))
 }
 
 fn format(c: &Call) -> Result<bool, Fault> {
@@ -140,8 +150,9 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
         if entry.size > MAX_PAYLOAD as u64 {
             return Err(refused(format!("{name} is more than {} MB.", MAX_PAYLOAD >> 20)));
         }
+        let [created, modified] = times(c, &entry);
         let data = std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {name}: {e}")))?;
-        return Ok(json!({"name": name, "version": entry.version(), "format": "raw", "data": base64(&data)}));
+        return Ok(json!({"name": name, "version": entry.version(), "format": "raw", "createdOn": created, "modifiedOn": modified, "data": base64(&data)}));
     }
     let mut budget = MAX_PAYLOAD;
     let it = item(&d.tree, &node, &entry, &mut budget, 0)?;
@@ -183,8 +194,9 @@ fn count(it: &Item) -> (usize, usize) {
     it.children.iter().map(count).fold((1, it.other_segments.min(1)), |a, b| (a.0 + b.0, a.1 + b.1))
 }
 
-/// Store `it` in the folder at `parts`; the stored file's name and version.
-fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, u16), Fault> {
+/// Store `it` in the folder at `parts`; the stored file's name, version
+/// and size, read back from the volume.
+fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, u16, u64), Fault> {
     if it.name.is_empty() || it.name.len() > pcfa::MAX_NAME {
         return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
     }
@@ -201,23 +213,28 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>
     let over: Vec<Attribute> = version.into_iter().map(|v| Attribute { kind: fa::VERSION, value: vec![v] }).collect();
     let node = serial::deserialize(&filing, &dir, &over, &w.done(), 0).map_err(|e| refused(store_failure(&e)))?;
     let made = d.tree.meta(&node);
-    Ok((String::from_utf8_lossy(&it.name).into_owned(), made.version.unwrap_or(1)))
+    let size = d.tree.path(&node).and_then(|p| p.metadata().ok()).filter(|m| m.is_file()).map_or(0, |m| m.len());
+    Ok((String::from_utf8_lossy(&it.name).into_owned(), made.version.unwrap_or(1), size))
 }
 
 fn store_failure(e: &Fail) -> String {
     match e {
         Fail::Insertion(_) => "A file of that name and version is already there.".into(),
         Fail::Space(_) => "There is no room for it in that drawer.".into(),
+        Fail::Access(AccessProblem::FileNotFound) => "The folder is no longer there.".into(),
         Fail::Access(_) => "The File Service does not allow that there.".into(),
         Fail::Transfer(_) | Fail::AttributeType(..) | Fail::AttributeValue(..) => "The File Service could not take that file as it is.".into(),
+        Fail::Undefined(errno) if *errno != 0 => format!("The File Service could not store it: {}.", std::io::Error::from_raw_os_error(i32::from(*errno))),
         other => format!("The File Service could not store it ({other:?})."),
     }
 }
 
-/// fs.file.put {volume, path, data, format?, name?, type?, version?}: store a file
-/// in the folder at path (raw needs name; a PC File Access file brings
-/// its own, which name replaces).  A name already there gets a new version
-/// unless version (1..=65534) is given.
+/// fs.file.put {volume, path, data, format?, name?, type?, version?,
+/// createdOn?, modifiedOn?}: store a file in the folder at path (raw needs
+/// name; a PC File Access file brings its own, which name replaces, as the
+/// times do).  A name already there gets a new version unless version
+/// (1..=65534) is given.  `size` is what the volume then holds, to compare
+/// with what was sent.
 pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     let as_pcfa = format(c)?;
     let data = payload(c, "data")?;
@@ -236,14 +253,16 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     if let Some(t) = c.number("type")? {
         it.file_type = u32::try_from(t).map_err(|_| bad("\"type\" is a file type number"))?;
     }
+    it.created = xerox(c, "createdOn")?.unwrap_or(it.created);
+    it.modified = xerox(c, "modifiedOn")?.unwrap_or(it.modified);
     let version = match c.number("version")? {
         None => None,
         Some(v) => Some(u16::try_from(v).ok().filter(|&v| (1..=65534).contains(&v)).ok_or_else(|| bad("\"version\" must be 1 to 65534"))?),
     };
     let (items, documents) = count(&it);
-    let (name, version) = store(c, &d, &parts, &it, version)?;
+    let (name, version, size) = store(c, &d, &parts, &it, version)?;
     c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
-    let mut r = json!({"name": name, "version": version, "items": items});
+    let mut r = json!({"name": name, "version": version, "items": items, "size": size});
     if documents > 0 {
         r["notKept"] = json!(format!("{documents} of these hold document pages or properties that a File Service file has no place for; only their contents were kept."));
     }
@@ -255,7 +274,7 @@ pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
     let now = c.server.file_time();
     let it = Item { name: c.text("name")?.as_bytes().to_vec(), file_type: fa::T_DIRECTORY, is_dir: true, created: now, modified: now, ..Item::default() };
-    let (name, version) = store(c, &d, &parts, &it, None)?;
+    let (name, version, _) = store(c, &d, &parts, &it, None)?;
     Ok(json!({"name": name, "version": version}))
 }
 
@@ -298,13 +317,10 @@ pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
     let (node, entry) = walk(&d, &parts)?;
     let entry = entry.ok_or_else(|| refused("A drawer is deleted with fs.drawer.delete."))?;
+    let _held = d.tree.hold_meta(&node);
     let gone = if entry.is_dir { std::fs::remove_dir_all(&entry.path) } else { std::fs::remove_file(&entry.path) };
     gone.map_err(|e| refused(format!("Cannot delete {}: {e}", String::from_utf8_lossy(&entry.name()))))?;
-    if let Some(parent) = d.tree.parent(&node) {
-        let mut side = d.tree.sidecar(&parent);
-        side.remove(&entry.host);
-        d.tree.write_sidecar(&parent, &side).map_err(|e| refused(e.to_string()))?;
-    }
+    d.tree.set_meta(&node, Meta::default()).map_err(|e| refused(e.to_string()))?;
     c.server.log("File Service", &format!("{} deleted from {} on {} from the manager", String::from_utf8_lossy(&entry.name()), d.drawer, d.volume));
     Ok(Value::Null)
 }

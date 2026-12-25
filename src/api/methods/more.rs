@@ -302,7 +302,6 @@ pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterato
 }
 
 pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
-    use crate::xns::filing::tree::XEROX_EPOCH;
     let volume = c.name("volume")?.to_string();
     let path = c.text_or("path", "")?;
     let mut parts = path.split('/').filter(|p| !p.is_empty());
@@ -311,16 +310,16 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
         return Ok(Value::Array(drawers.iter().map(|d| json!({"name": d.name, "isDirectory": true, "pages": c.server.fs.pages(&volume, &d.name)})).collect()));
     };
     let (t, node) = fs_folder(c, &volume, drawer, parts)?;
-    let unix = |x: u32| i64::from(x) - XEROX_EPOCH;
     let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().map(|[o, d, n]| format!("{n}:{d}:{o}"));
     Ok(Value::Array(
         t.children(&node)
             .iter()
             .map(|x| {
+                let [created, modified] = super::files::times(c, x);
                 json!({
                     "name": String::from_utf8_lossy(&x.name()), "version": x.version(), "isDirectory": x.is_dir, "size": x.size,
                     "type": x.meta.file_type.unwrap_or(if x.is_dir { 1 } else { 0 }),
-                    "createdOn": x.meta.created_on.map_or_else(|| unix(x.mtime), unix), "modifiedOn": x.meta.modified_on.map_or_else(|| unix(x.mtime), unix),
+                    "createdOn": created, "modifiedOn": modified,
                     "createdBy": user(&x.meta.created_by), "modifiedBy": user(&x.meta.modified_by), "temporary": x.meta.temporary,
                 })
             })

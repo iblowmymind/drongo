@@ -1,24 +1,17 @@
 //! Files on the host.
 
-use std::io::{self, Write as _};
+use std::io;
 use std::path::Path;
 
 /// Replace `path` with `bytes` in one step: the new contents go to a
-/// temporary file beside it, which reaches the disk before it is renamed over
+/// spool beside it, which reaches the disk before it is renamed over
 /// `path`.  A full disk, a crash, a kill or a power failure part-way leaves
-/// the old file whole.
+/// the old file whole, and of several writers at once one wins whole.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    let tmp = Path::new(&tmp);
-    let write = || {
-        let mut f = std::fs::File::create(tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()
-    };
-    write().and_then(|()| std::fs::rename(tmp, path)).inspect_err(|_| {
-        let _ = std::fs::remove_file(tmp);
-    })
+    let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let mut spool = crate::xns::spool::Spool::create(dir)?;
+    spool.write(bytes)?;
+    spool.keep(path)
 }
 
 /// What a copy copied.

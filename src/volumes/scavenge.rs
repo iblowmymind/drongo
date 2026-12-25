@@ -266,6 +266,7 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
     if depth > MAX_DEPTH {
         return;
     }
+    let _held = crate::xns::filing::hold::hold([dir]);
     let mut faults = Vec::new();
     let side_path = dir.join(SIDECAR);
     let text = std::fs::read_to_string(&side_path).unwrap_or_default();

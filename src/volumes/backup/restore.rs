@@ -5,7 +5,7 @@ use super::super::{Added, Volumes};
 use super::store::{self, each, Entry, Manifest, Next, Place};
 use super::{Progress, Stopped};
 use crate::store::Share;
-use crate::xns::filing::tree::{format_sidecar, host_name, name_of_host, parse_sidecar, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
+use crate::xns::filing::tree::{change_sidecar, host_name, name_of_host, parse_sidecar, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -252,15 +252,7 @@ impl<'a> Restore<'a> {
 
     fn write_attributes(&mut self) -> Result<(), Stopped> {
         let Some((dir, metas)) = self.pending.take() else { return Ok(()) };
-        let file = dir.join(SIDECAR);
-        let mut s = match std::fs::read(&file) {
-            Ok(b) => parse_sidecar(&String::from_utf8_lossy(&b)),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Default::default(),
-            Err(e) => return Err(e.into()),
-        };
-        s.extend(metas);
-        crate::fs::write_atomic(&file, format_sidecar(&s).as_bytes())?;
-        Ok(())
+        Ok(change_sidecar(&dir, |side| side.extend(metas))?)
     }
 }
 

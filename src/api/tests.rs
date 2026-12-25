@@ -1436,3 +1436,100 @@ fn a_database_is_put_back_through_the_api_by_an_administrator_only() {
     assert_eq!(call(&s, &admin, "databases.restore", chs)["result"], Value::Null);
     assert_eq!(crate::maintenance::requested(&s.prefix.root).unwrap().items[0].database.title, "Clearinghouse Service");
 }
+
+/// The Manager sends a folder's files on several connections at once: each
+/// arrives whole with its type, folders made meanwhile take their files,
+/// and one name stored from every side is that many versions.
+#[test]
+fn files_stored_in_one_folder_at_once_all_arrive_whole_with_their_properties() {
+    use crate::api::methods::more::base64;
+    const SENDERS: usize = 8;
+    const EACH: usize = 12;
+    let s = server("at-once");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |r: Value| -> Value {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    ok(call(&s, &admin, "fs.volume.create", json!({"name": "Vol"})));
+    ok(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"})));
+    let refused: Vec<Value> = std::thread::scope(|scope| {
+        let senders: Vec<_> = (0..SENDERS)
+            .map(|n| {
+                let (s, admin) = (&s, &admin);
+                scope.spawn(move || {
+                    let mut answers = Vec::new();
+                    let folder = format!("Folder {n}");
+                    answers.push(call(s, admin, "fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": folder})));
+                    for k in 0..EACH {
+                        let name = format!("File {n}-{k}");
+                        let put = |path: &str, name: &str| call(s, admin, "fs.file.put", json!({"volume": "Vol", "path": path, "name": name, "type": 4353, "data": base64(name.as_bytes())}));
+                        answers.push(put("Ada", &name));
+                        answers.push(put(&format!("Ada/{folder}"), &name));
+                    }
+                    answers.push(call(s, admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Same", "type": 4353, "data": base64(b"same")})));
+                    answers
+                })
+            })
+            .collect();
+        senders.into_iter().flat_map(|t| t.join().unwrap()).filter(|r| r.get("error").is_some()).collect()
+    });
+    let top = ok(call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"})));
+    let files: Vec<&Value> = top.as_array().unwrap().iter().filter(|f| f["isDirectory"] == false).collect();
+    let empty = files.iter().filter(|f| f["size"] == 0).count();
+    let untyped = files.iter().filter(|f| f["type"] != 4353).count();
+    let mut same: Vec<u64> = files.iter().filter(|f| f["name"] == "Same").map(|f| f["version"].as_u64().unwrap()).collect();
+    same.sort_unstable();
+    assert_eq!((refused.len(), empty, untyped, files.len()), (0, 0, 0, SENDERS * (EACH + 1)), "refused, empty, untyped, stored: {refused:?}");
+    assert_eq!(same, (1..=SENDERS as u64).collect::<Vec<_>>());
+    for n in 0..SENDERS {
+        let inside = ok(call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": format!("Ada/Folder {n}")})));
+        assert_eq!(inside.as_array().unwrap().iter().filter(|f| f["size"] != 0 && f["type"] == 4353).count(), EACH);
+    }
+}
+
+/// A copied file keeps the dates it had on the computer, whatever the
+/// server's Clock Offset is, and the answer says how much was stored.
+#[test]
+fn a_stored_file_keeps_the_dates_it_came_with_under_a_clock_offset() {
+    use crate::api::methods::more::base64;
+    let s = server("dates");
+    let admin = token(&s, "Admin", Scope::Admin);
+    s.prefix.set(crate::prefix::profile::TIME, "Clock Offset", "3h").unwrap();
+    assert_eq!(s.clock_offset(), 10_800);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    let (created, modified) = (446_000_000, 447_000_000);
+    let r = call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Old", "data": base64(b"1984"), "createdOn": created, "modifiedOn": modified}));
+    assert_eq!(r["result"]["size"], 4, "{r}");
+    std::fs::write(s.fs.drawer_dir("Vol:Drongo:Xerox", "Ada").join("Host"), b"now").unwrap();
+    call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "New", "data": base64(b"now")}));
+    let all = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"}))["result"].clone();
+    let dates = |name: &str| all.as_array().unwrap().iter().find(|f| f["name"] == name).map(|f| (f["createdOn"].as_i64().unwrap(), f["modifiedOn"].as_i64().unwrap())).unwrap();
+    assert_eq!(dates("Old"), (created, modified));
+    let now = crate::store::now_unix();
+    for name in ["Host", "New"] {
+        assert!((dates(name).1 - now).abs() < 60, "{name}: both are of now, whoever wrote them");
+    }
+    let got = call(&s, &admin, "fs.file.get", json!({"volume": "Vol", "path": "Ada/Old"}));
+    assert_eq!((got["result"]["createdOn"].as_i64(), got["result"]["modifiedOn"].as_i64()), (Some(created), Some(modified)));
+}
+
+/// What cannot be stored leaves nothing: no empty file, no attributes.
+/// And an attributes file that cannot be read is not written over.
+#[cfg(unix)]
+#[test]
+fn a_refused_store_leaves_no_file_and_the_other_attributes_as_they_were() {
+    use crate::api::methods::more::base64;
+    let s = server("refused-store");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    let dir = s.fs.drawer_dir("Vol:Drongo:Xerox", "Ada");
+    // Something that is no file where the attributes are.
+    std::fs::create_dir(dir.join(".xns-attributes")).unwrap();
+    let r = call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Memo", "data": base64(b"text")}));
+    assert!(r["error"].is_object(), "{r}");
+    let left: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name()).collect();
+    assert_eq!(left, [".xns-attributes"]);
+}

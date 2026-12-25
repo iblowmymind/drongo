@@ -76,13 +76,12 @@ impl Local {
         let tree = self.tree();
         let s = self.session.unwrap_or(0);
         self.filing.implicit(&[Some(n), tree.parent(n).as_ref()], s, true)?;
+        let _held = tree.hold_meta(n);
         let path = self.filing.content_path(n)?;
         let growth = (data.len() as u64).saturating_sub(path.metadata().map_or(0, |m| m.len()));
         self.filing.room(n, growth, None)?;
-        let mut meta = tree.meta(n);
-        self.filing.touch_content(&mut meta, s);
         crate::fs::write_atomic(&path, data)?;
-        tree.set_meta(n, meta)?;
+        tree.change_meta(n, |meta| self.filing.touch_content(meta, s))?;
         Ok(())
     }
 
