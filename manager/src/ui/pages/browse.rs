@@ -32,6 +32,7 @@ use super::super::kit::{self, Fetch, Here};
 use super::super::{frame, grid, style, widgets};
 use crate::fleet::Allowed;
 use crate::file_types;
+use crate::host::{self, home};
 use crate::model::{split_version, FileData, FileEntry, FileFormat, Stored, Volume};
 use crate::xerox_path;
 use eframe::egui;
@@ -297,9 +298,9 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
 /// (a link to nothing) is a file of unknown size: it is seen, and copying
 /// it says why it can't be.
 fn host_item(path: &Path) -> Item {
-    let meta = std::fs::metadata(path).ok();
+    let meta = host::fs::metadata(path).ok();
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let folder = meta.as_ref().is_some_and(std::fs::Metadata::is_dir);
+    let folder = meta.as_ref().is_some_and(host::fs::Metadata::is_dir);
     let key = name;
     let (name, version) = match split_version(&key) {
         (base, Some(v)) if !folder => (base.to_string(), Some(u32::from(v))),
@@ -327,7 +328,7 @@ fn host_item(path: &Path) -> Item {
 
 /// The entries of a folder of this computer, hidden ones left out.
 fn list_host(dir: &Path) -> Result<Vec<Item>, String> {
-    let entries = std::fs::read_dir(dir).and_then(Iterator::collect::<Result<Vec<_>, _>>).map_err(|e| t!("browse-cannot-read", path = dir.display().to_string(), error = e.to_string()))?;
+    let entries = host::fs::read_dir(dir).and_then(Iterator::collect::<Result<Vec<_>, _>>).map_err(|e| t!("browse-cannot-read", path = dir.display().to_string(), error = e.to_string()))?;
     Ok(entries.iter().filter(|e| !is_clutter(&e.file_name().to_string_lossy())).map(|e| host_item(&e.path())).collect())
 }
 
@@ -343,15 +344,11 @@ pub fn is_clutter(name: &str) -> bool {
 
 /// The folders directly inside `dir`, by name, hidden ones left out.
 fn subfolders(dir: &Path) -> Vec<PathBuf> {
-    let mut list: Vec<PathBuf> = std::fs::read_dir(dir)
-        .map(|r| r.filter_map(Result::ok).filter(|e| !is_clutter(&e.file_name().to_string_lossy())).map(|e| e.path()).filter(|p| p.is_dir()).collect())
+    let mut list: Vec<PathBuf> = host::fs::read_dir(dir)
+        .map(|r| r.filter_map(Result::ok).filter(|e| !is_clutter(&e.file_name().to_string_lossy())).map(|e| e.path()).filter(|p| host::fs::is_dir(p)).collect())
         .unwrap_or_default();
     list.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()));
     list
-}
-
-fn home() -> PathBuf {
-    std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map_or_else(|| PathBuf::from("/"), PathBuf::from)
 }
 
 /// The folders of this computer a pane can jump to, with their labels.
@@ -360,7 +357,7 @@ fn favourites() -> Vec<(Icon, String, PathBuf)> {
     let mut list = vec![(Icon::Home, t!("browse-favourite-home"), home.clone())];
     for (icon, folder, label) in [(Icon::Download, "Downloads", t!("browse-favourite-downloads")), (Icon::Desktop, "Desktop", t!("browse-favourite-desktop"))] {
         let d = home.join(folder);
-        if d.is_dir() {
+        if host::fs::is_dir(&d) {
             list.push((icon, label, d));
         }
     }
@@ -614,7 +611,7 @@ pub struct State {
     focus: Side,
     /// The left pane's share of the width.
     split: f32,
-    /// How files leave the server for this computer.
+    /// How files leave the server for this computer, as the settings say.
     export: FileFormat,
     filter: String,
     inspector: bool,
@@ -644,13 +641,13 @@ pub struct State {
 
 impl Default for State {
     fn default() -> State {
-        let start = kit::downloads().unwrap_or_else(home);
+        let start = host::downloads().unwrap_or_else(home);
         State {
             left: Pane::new(Place::Host(start)),
             right: Pane::new(Place::Server { volume: String::new(), path: Vec::new() }),
             focus: Side::Right,
             split: 0.5,
-            export: FileFormat::Raw,
+            export: FileFormat::default(),
             filter: String::new(),
             inspector: true,
             activity: false,
@@ -777,6 +774,10 @@ impl State {
     fn take_in(&mut self, side: Side, files: &[PathBuf]) {
         let Some(from) = files.first().and_then(|f| f.parent()) else { return };
         let to = self.pane(side).place.clone();
+        // Already there, as what is dropped on a page is.
+        if to == Place::Host(from.to_path_buf()) {
+            return self.relist(&to);
+        }
         self.transfer_to(side.other(), Place::Host(from.to_path_buf()), to, files.iter().map(|f| host_item(f)).collect(), false);
     }
 
@@ -860,7 +861,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         c
     };
     let mut bar = child(toolbar, "toolbar", egui::Layout::top_down(egui::Align::Min));
+    st.export = here.kept.save_as;
     frame::bar(&mut bar, |ui| toolbar_ui(ui, st));
+    here.kept.save_as = st.export;
     let mut panes = child(middle, "panes", egui::Layout::top_down(egui::Align::Min));
     panes_split(&mut panes, here, st, volumes);
     if side_w > 0. {
@@ -930,19 +933,15 @@ fn draw_drag_tooltip(ctx: &egui::Context) {
         });
 }
 
+/// The choice of how files leave a server, here and in the settings.
+pub fn save_as(ui: &mut egui::Ui, format: &mut FileFormat) {
+    let formats = [(FileFormat::Pcfa, t!("browse-format-pcfa")), (FileFormat::Raw, t!("browse-format-plain"))];
+    ui.scope(|ui| frame::choice(ui, "browse-export", 190., format, &formats)).response.on_hover_text(t!("browse-format-hint"));
+}
+
 fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
     ui.label(t!("browse-save-as"));
-    let name = |f: FileFormat| match f {
-        FileFormat::Raw => t!("browse-format-plain"),
-        FileFormat::Pcfa => t!("browse-format-pcfa"),
-    };
-    egui::ComboBox::from_id_salt("browse-export").width(190.).selected_text(name(st.export)).show_ui(ui, |ui| {
-        for f in [FileFormat::Raw, FileFormat::Pcfa] {
-            ui.selectable_value(&mut st.export, f, name(f));
-        }
-    })
-    .response
-    .on_hover_text(t!("browse-format-hint"));
+    save_as(ui, &mut st.export);
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 4.;
         if widgets::icon_button(ui, Icon::Info, st.inspector, &t!("browse-inspector")).clicked() {
@@ -1352,9 +1351,9 @@ pub fn typed_place(place: &Place, typed: &str, volumes: &[Volume]) -> Result<Pla
     match place {
         Place::Host(_) => {
             let p = PathBuf::from(typed);
-            if p.is_dir() {
+            if host::fs::is_dir(&p) {
                 Ok(Place::Host(p))
-            } else if p.is_file() && floppy::is_image(typed) {
+            } else if host::fs::is_file(&p) && floppy::is_image(typed) {
                 Ok(Place::Floppy { image: floppy::Image::Host(p), path: Vec::new() })
             } else {
                 Err(t!("browse-no-folder-at", path = typed))

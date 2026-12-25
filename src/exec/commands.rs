@@ -14,18 +14,15 @@ const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, ru
 /// Every command, server commands first.
 pub static ALL: &[Command] = &[
     cmd("Activate Service", Access::Enabled, always, activate),
-    cmd("Add Management Token", Access::Enabled, always, add_token),
     cmd("Change Profile", Access::Enabled, always, change_profile),
     cmd("Deactivate Service", Access::Enabled, always, deactivate),
     cmd("Copy Volume", Access::Enabled, always, copy_volume),
-    cmd("Delete Management Token", Access::Enabled, always, delete_token),
     cmd("Delete Scavenger Log", Access::Enabled, always, delete_scavenger_log),
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
     cmd("Enable", Access::LoggedOn, is_not_enabled, enable),
     cmd("Expunge Service", Access::Enabled, is_held, expunge_service),
     cmd("Install Service", Access::Enabled, always, install_service),
     cmd("List Executives", Access::Anyone, always, list_executives),
-    cmd("List Management Tokens", Access::Enabled, always, list_tokens),
     cmd("List Scavenger Logs", Access::Enabled, always, list_scavenger_logs),
     cmd("List Services", Access::Anyone, always, list_services),
     cmd("List Stations", Access::Anyone, always, list_stations),
@@ -104,8 +101,8 @@ fn logoff(s: &mut Session) -> Outcome {
 }
 
 /// Enable asks the Clearinghouse again (SDS 14 `SCImpl` EnableUser): the
-/// list may have changed since the logon.  A management token has no entry
-/// there and keeps the scope it was given.
+/// list may have changed since the logon.  Who came by the
+/// management API has no key and keeps what they were given.
 fn enable(s: &mut Session) -> Outcome {
     if let Logon::On(u) = &mut s.logon {
         if u.key.is_some() {
@@ -768,9 +765,6 @@ fn show_profile(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-/// Entries read only when the server starts: the addresses it listens on.
-const AT_START: [&str; 3] = ["Executive Address", "Management Address", "ITS Address"];
-
 /// The entry of the Server section that its active services come before.
 const EXECUTIVES: &str = "Number of Remote Execs";
 
@@ -819,7 +813,7 @@ fn change_profile(s: &mut Session) -> Outcome {
                 s.say(&why)?;
             } else {
                 changed = true;
-                if AT_START.contains(&e.entry) && !later.contains(&e.entry) {
+                if profile::LISTENS.contains(&e.entry) && !later.contains(&e.entry) {
                     later.push(e.entry);
                 }
             }
@@ -834,59 +828,3 @@ fn change_profile(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-// --- Management tokens (Drongo's) ---
-
-/// Add Management Token: a token for the management API; its secret is
-/// shown this once.
-fn add_token(s: &mut Session) -> Outcome {
-    use crate::api::tokens::{self, Scope};
-    let name = s.ask("Token name")?;
-    if name.is_empty() {
-        return Ok(());
-    }
-    let scopes: Vec<String> = ["Read (see configuration and statistics)", "Operate (also run, start and stop services, cancel print jobs)", "Admin (also change anything, run Executive commands)"]
-        .into_iter()
-        .map(String::from)
-        .collect();
-    let Some(i) = s.choose("Scope", &scopes)? else { return Ok(()) };
-    match tokens::create(&s.server.prefix.config, &name, Scope::ALL[i]) {
-        Ok(secret) => {
-            s.server.log("Executive", &format!("management token {} added", name.trim()));
-            s.say(&format!("Done.  Management token {} has been added.", name.trim()))?;
-            s.say(&format!("Secret: {secret}"))?;
-            s.say("Record the secret now; it is not shown again.")?;
-        }
-        Err(r) => s.say(&r.message())?,
-    }
-    Ok(())
-}
-
-fn list_tokens(s: &mut Session) -> Outcome {
-    let all = crate::api::tokens::list(&s.server.prefix.config);
-    if all.is_empty() {
-        return s.say("No management tokens.").map_err(Stop::from);
-    }
-    let mut out = format!("{:<24}{:<10}{:<26}{}\n", "Token", "Scope", "Added", "Last used");
-    for t in all {
-        let last = t.last_used.map_or_else(|| "Never".to_string(), local_date);
-        out.push_str(&format!("{:<24}{:<10}{:<26}{last}\n", t.name, t.scope.name(), local_date(t.created)));
-    }
-    s.term.put(&out).map_err(Stop::from)
-}
-
-fn delete_token(s: &mut Session) -> Outcome {
-    let name = s.ask("Token name")?;
-    if name.is_empty() {
-        return Ok(());
-    }
-    if !s.confirm("Delete this token")? {
-        return Ok(());
-    }
-    if crate::api::tokens::delete(&s.server.prefix.config, &name) {
-        s.server.log("Executive", &format!("management token {} deleted", name.trim()));
-        s.say(&format!("Done.  Management token {} has been deleted.", name.trim()))?;
-    } else {
-        s.say("No such token.")?;
-    }
-    Ok(())
-}

@@ -971,7 +971,7 @@ impl BootRequest {
     }
 }
 
-/// A token's scope, least to most.
+/// What a person may do, least to most.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "lowercase")]
 pub enum Scope {
@@ -1022,14 +1022,19 @@ pub struct MethodInfo {
     pub summary: String,
 }
 
-/// `tokens.list`.
+/// A person logged on to the management API (`sessions.list`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct Token {
+pub struct LoggedOn {
+    pub id: u64,
     pub name: String,
     pub scope: Scope,
-    pub created: i64,
-    pub last_used: Option<i64>,
+    /// The computer it is from.
+    pub from: String,
+    pub since: i64,
+    pub last_used: i64,
+    /// This connection's own.
+    pub current: bool,
 }
 
 /// `server.log`.
@@ -1287,13 +1292,14 @@ pub fn split_version(name: &str) -> (&str, Option<u16>) {
 }
 
 /// How a file crosses to or from the manager.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum FileFormat {
     /// Just the file's bytes (its data segment).
-    #[default]
     Raw,
     /// GlobalView PC File Access (NSInterop): the file with all its
     /// attributes, or a folder with everything in it.
+    #[default]
     Pcfa,
 }
 
@@ -1390,13 +1396,12 @@ pub struct Pdf {
     pub pdf: String,
 }
 
-/// What `genesis.run` and `genesis.join` answer: the server's new name and network, and
-/// an admin token for the manager to keep in place of the setup token.
+/// What `genesis.run` and `genesis.join` answer: the server's new name and
+/// network.  The log on they were asked with is over.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Genesis {
     pub server: String,
     pub network: u32,
-    pub token: String,
 }
 
 /// How a monitored server answered its last polls (`sms.servers`).
@@ -1683,7 +1688,7 @@ pub struct RbsPartner {
     pub spooler: Option<String>,
     #[serde(default)]
     pub bid: Option<String>,
-    /// The SIGNON statement, or `true` when the token may not see it.
+    /// The SIGNON statement, or `true` when the person may not see it.
     #[serde(default)]
     pub signon: Option<Value>,
     #[serde(default)]

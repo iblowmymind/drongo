@@ -94,11 +94,8 @@ impl AutoPrint {
 
 /// Save a document's PDF in the print folder and print it; what happened.
 pub fn print_pdf(pdf: &Pdf, dialog: bool) -> Result<String, String> {
-    let fail = |e: String| t!("autoprint-failed", name = pdf.name, error = e);
-    let dir = crate::system_print::folder().map_err(fail)?;
     let stem = pdf.name.strip_suffix(".pdf").unwrap_or(&pdf.name);
-    let path = super::kit::save_in(&dir, &format!("{stem}.pdf"), &pdf.pdf, None).map_err(fail)?;
-    crate::system_print::print(&path, dialog).map_err(fail)?;
+    crate::host::print_pdf(&format!("{stem}.pdf"), &pdf.pdf, dialog).map_err(|e| t!("autoprint-failed", name = pdf.name, error = e))?;
     Ok(if dialog { t!("autoprint-dialog-opened", name = pdf.name) } else { t!("autoprint-printed", name = pdf.name) })
 }
 

@@ -76,8 +76,7 @@ pub fn locales() -> Vec<&'static str> {
 /// The bundled locale nearest the system's language (`LC_ALL`,
 /// `LC_MESSAGES`, `LANG`, as `tr_TR.UTF-8`), else the base.
 pub fn system_locale() -> String {
-    let wanted = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|k| std::env::var(k).ok()).find(|v| !v.is_empty() && v != "C" && v != "POSIX");
-    wanted.and_then(|w| nearest(&w)).unwrap_or_else(|| BASE.to_string())
+    crate::host::languages().first().and_then(|w| nearest(w)).unwrap_or_else(|| BASE.to_string())
 }
 
 /// The bundled locale for `wanted` (`tr_TR.UTF-8`, `tr-TR`, `tr`):

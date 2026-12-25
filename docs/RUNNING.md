@@ -14,6 +14,29 @@ that computer's own address, port 3333.
 The NetHub has no password: whoever reaches the port is on the network. Do this
 only on a network you trust.
 
+## Who can use the Manager
+
+Log on with a name and password of the Clearinghouse. Administrators of the
+server's domain can do everything. `Management Operators` and
+`Management Viewers` (section `Server`) each name a user or a group: operators
+can also start and stop services and cancel print jobs, viewers only look.
+
+The Security page shows who is logged on and logs them off.
+A log on ends after 30 minutes with the Manager closed, or 12 hours untouched.
+
+## The Manager from another computer
+
+The Manager's addresses, `localhost:3335` and `localhost:3337`, are reached only
+from the same computer. They speak plain HTTP, so anyone on the network between
+could read the passwords. From another computer, use an SSH tunnel:
+
+```
+ssh -L 3337:localhost:3337 user@server
+```
+
+and open `http://localhost:3337`. For regular use, put a web server with HTTPS in
+front, passing requests on to `localhost:3337` with the `Host` header unchanged.
+
 ## Ports of a second Drongo on one computer
 
 | | First | Second | Third |
@@ -21,11 +44,13 @@ only on a network you trust.
 | Executive (Telnet) | 3334 | 3344 | 3354 |
 | Management, for the Manager | 3335 | 3345 | 3355 |
 | Interactive Terminal Service | 3336 | 3346 | 3356 |
+| Web Manager | 3337 | 3347 | 3357 |
+| Web client | 3338 | 3348 | 3358 |
 
 A new Drongo looks for these when it starts on a prefix that is not set up yet.
-If any of the usual three is taken, all three move up by ten, until none is
+If any of the usual five is taken, all five move up by ten, until none is
 taken, up to ten servers. What it found is kept in its profile, and its log says
-where to connect the Manager. If one of the three addresses was changed by hand,
+where to connect the Manager. If one of the five addresses was changed by hand,
 none of them moves.
 
 The NetHub's port does not move. A second Drongo joins the first one's NetHub;

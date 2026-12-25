@@ -19,6 +19,8 @@ pub enum Bar {
     Native,
     /// The manager's own window's menu bar.
     InWindow,
+    /// The same, in a browser's page.
+    Page,
     /// A menu bar inside another program's window: that program owns the
     /// look, the system menu bar and quitting.
     Embedded,
@@ -27,7 +29,13 @@ pub enum Bar {
 impl Bar {
     /// The bar for the manager's own window on this system.
     pub const fn own() -> Bar {
-        if NATIVE_MENU { Bar::Native } else { Bar::InWindow }
+        if cfg!(target_family = "wasm") {
+            Bar::Page
+        } else if NATIVE_MENU {
+            Bar::Native
+        } else {
+            Bar::InWindow
+        }
     }
 }
 
@@ -37,6 +45,7 @@ pub enum MenuAction {
     AddServer,
     EditServer,
     RemoveServer,
+    LogOff,
     Settings,
     Quit,
     Dashboard,
@@ -65,6 +74,7 @@ impl MenuAction {
             MenuAction::Quit if mac => "CmdOrCtrl+Q",
             MenuAction::EditServer
             | MenuAction::RemoveServer
+            | MenuAction::LogOff
             | MenuAction::Settings
             | MenuAction::Quit
             | MenuAction::ApiConsole
@@ -105,6 +115,8 @@ fn parse_accelerator(accelerator: &str) -> Option<egui::KeyboardShortcut> {
 pub struct MenuState {
     /// A server's page is shown, so Edit and Remove Server apply to it.
     pub server: bool,
+    /// Somebody is logged on to the server Log Off applies to.
+    pub logged_on: bool,
     pub bar: Bar,
     /// The language shown, so a change renames the native menu's items.
     pub locale: String,
@@ -124,23 +136,25 @@ fn item(action: MenuAction, text: impl Into<String>, enabled: bool) -> Node {
 /// The menu bar, left to right. macOS adds its application, Edit and
 /// Window menus and takes the commands `in_app_menu` names into the first.
 fn menus(st: &MenuState) -> Vec<(String, Vec<Node>)> {
-    let file = vec![
+    let mut file = vec![
         item(MenuAction::AddServer, t!("menu-add-server"), true),
         item(MenuAction::EditServer, t!("menu-edit-server"), st.server),
         item(MenuAction::RemoveServer, t!("menu-remove-server"), st.server),
         Node::Separator,
-        item(MenuAction::Settings, t!("menu-settings"), true),
+        item(MenuAction::LogOff, t!("menu-log-off"), st.logged_on),
         Node::Separator,
-        item(
-            MenuAction::Quit,
-            match st.bar {
-                Bar::Native => t!("menu-quit-app"),
-                Bar::InWindow => t!("menu-quit"),
-                Bar::Embedded => t!("menu-close-app"),
-            },
-            true,
-        ),
+        item(MenuAction::Settings, t!("menu-settings"), true),
     ];
+    let quit = match st.bar {
+        Bar::Native => Some(t!("menu-quit-app")),
+        Bar::InWindow => Some(t!("menu-quit")),
+        Bar::Embedded => Some(t!("menu-close-app")),
+        // The browser closes its page.
+        Bar::Page => None,
+    };
+    if let Some(quit) = quit {
+        file.extend([Node::Separator, item(MenuAction::Quit, quit, true)]);
+    }
     let view = vec![
         item(MenuAction::Dashboard, t!("menu-dashboard"), true),
         item(MenuAction::Alarms, t!("menu-alarms"), true),
@@ -325,27 +339,28 @@ fn refocus_id() -> egui::Id {
 /// clipboard here: on macOS ⌘V is the native menu's, and the window never
 /// sees the key that would make eframe read it.
 fn queue_edit(ctx: &egui::Context, item: &EditItem) {
-    let event = item.event().or_else(|| clipboard_text().map(|text| egui::Event::Paste(text.replace("\r\n", "\n"))));
-    match event {
-        Some(event) => {
+    let queue = {
+        let ctx = ctx.clone();
+        move |event| {
             ctx.data_mut(|d| d.get_temp_mut_or_default::<Vec<egui::Event>>(pending_id()).push(event));
             ctx.request_repaint();
         }
+    };
+    if let Some(event) = item.event() {
+        queue(event);
+    } else if !paste(move |text| queue(egui::Event::Paste(text.replace("\r\n", "\n")))) {
         // The clipboard could not be read here: let eframe try.
-        None => ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaste),
+        ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaste);
     }
 }
 
-/// The host clipboard's text, if it has any.
 #[cfg(not(test))]
-fn clipboard_text() -> Option<String> {
-    arboard::Clipboard::new().ok()?.get_text().ok().filter(|t| !t.is_empty())
-}
+use crate::host::paste;
 
 /// Tests paste from their own clipboard, not the host's.
 #[cfg(test)]
-fn clipboard_text() -> Option<String> {
-    tests::CLIPBOARD.with(|c| c.borrow().clone())
+fn paste(then: impl FnOnce(String)) -> bool {
+    tests::CLIPBOARD.with(|c| c.borrow().clone()).map(then).is_some()
 }
 
 /// A command from the in-window Edit menu. The click that chose it may have
@@ -600,12 +615,12 @@ mod tests {
     use super::*;
 
     thread_local! {
-        /// What `clipboard_text` returns in tests.
+        /// What `paste` pastes in tests.
         pub(super) static CLIPBOARD: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
     }
 
     fn state() -> MenuState {
-        MenuState { server: false, bar: Bar::own(), locale: crate::i18n::current() }
+        MenuState { server: false, logged_on: false, bar: Bar::own(), locale: crate::i18n::current() }
     }
 
     fn all_items(nodes: &[Node], out: &mut Vec<MenuAction>) {

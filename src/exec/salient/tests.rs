@@ -75,8 +75,12 @@ fn name(id: u32, n: Name) -> Filled {
     Filled { id, value: Value::Name(n) }
 }
 
-fn tokens(d: &Desktop) -> Vec<String> {
-    crate::api::tokens::list(&d.server.prefix.config).into_iter().map(|t| t.name).collect()
+/// Answers the choice asked with the item called `item`.
+fn choose(told: &Told, item: &str) -> Ask {
+    let Told::Page { items, all: false, .. } = told else { panic!("{told:?}") };
+    let Kind::Choice { items: all, .. } = &items[0].kind else { panic!("{items:?}") };
+    let at = all.iter().position(|a| a == item).unwrap_or_else(|| panic!("no {item} in {all:?}"));
+    Ask::Special(Filled { id: items[0].id, value: Value::Choice(Some(at)) })
 }
 
 fn labels(t: &Told) -> Vec<&str> {
@@ -255,24 +259,25 @@ fn add_mailboxes_takes_both_mail_services_from_the_form() {
 #[test]
 fn a_command_without_a_form_asks_its_questions_as_items() {
     let d = Desktop::new("asks");
-    let first = d.execute("Add Management Token");
-    assert_eq!(labels(&first), ["Token name"]);
-    let second = d.ask(Ask::Special(text(0, "Backup")));
-    assert_eq!(labels(&second), ["Scope"]);
-    let Told::Page { items, all: false, .. } = &second else { panic!("{second:?}") };
-    let Kind::Choice { items: scopes, .. } = &items[0].kind else { panic!("{items:?}") };
-    assert_eq!(scopes.last().map(String::as_str), Some("None"));
-    assert_eq!(d.ask(Ask::Special(Filled { id: 1, value: Value::Choice(Some(0)) })), Told::Done(Code::Normal));
-    assert!(tokens(&d).iter().any(|t| t == "Backup"));
+    let sections = d.execute("Change Profile");
+    assert_eq!(labels(&sections), ["Section to be changed"]);
+    let entries = d.ask(choose(&sections, "Server"));
+    assert_eq!(labels(&entries), ["Entry to be changed"]);
+    let value = d.ask(choose(&entries, "Management Viewers"));
+    assert_eq!(labels(&value), ["Management Viewers"]);
+    let Told::Page { items, .. } = &value else { panic!("{value:?}") };
+    let entries = d.ask(Ask::Special(text(items[0].id, "Everyone")));
+    let sections = d.ask(choose(&entries, "None"));
+    assert_eq!(d.ask(choose(&sections, "None")), Told::Done(Code::Normal));
+    assert_eq!(d.server.profile("Server", "Management Viewers"), "Everyone");
 }
 
 #[test]
 fn cancel_ends_a_command_that_waits_for_an_answer() {
     let d = Desktop::new("cancel");
-    d.execute("Add Management Token");
+    d.execute("Change Profile");
     assert_eq!(d.ask(Ask::Cancel), Told::Done(Code::Normal));
-    assert!(tokens(&d).is_empty());
-    assert_eq!(labels(&d.execute("Add Management Token")), ["Token name"]);
+    assert_eq!(labels(&d.execute("Change Profile")), ["Section to be changed"]);
 }
 
 /// Rule: an Executive answers only the machine it was opened from.

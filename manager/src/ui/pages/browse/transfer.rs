@@ -28,10 +28,12 @@
 use super::*;
 use crate::archive_facts::{Archive, Facts};
 use crate::model::{path_part, PartKind, Put};
-use crate::fleet::Connection;
+use crate::client::{Client, Endpoint};
+use crate::fleet::{Connection, Waker};
+use crate::host::{Instant, UNIX_EPOCH};
 use floppy::OnFloppy;
-use std::sync::Arc;
-use std::time::{Instant, UNIX_EPOCH};
+use std::collections::VecDeque;
+use std::sync::{mpsc, Arc, Mutex};
 
 /// A transfer: what it moves where.
 #[derive(Clone, Debug, PartialEq)]
@@ -419,11 +421,20 @@ fn file_name(path: &Path) -> String {
 
 // --- imports ---
 
-/// Workers that send files of this computer, several at once.
+/// Workers that send files of this computer, several at once.  One starts
+/// for each file given until there are enough, and ends when none waits.
 struct ImportPool {
-    tx: std::sync::mpsc::Sender<ImportFile>,
-    rx: std::sync::mpsc::Receiver<ImportDone>,
+    queue: Arc<Mutex<Waiting>>,
+    tx: mpsc::Sender<ImportDone>,
+    rx: mpsc::Receiver<ImportDone>,
     in_flight: usize,
+}
+
+/// The files no worker has taken yet, and how many workers there are.
+#[derive(Default)]
+struct Waiting {
+    files: VecDeque<ImportFile>,
+    workers: usize,
 }
 
 /// A file waiting to be imported.
@@ -457,50 +468,69 @@ const IMPORT_BATCH_MAX_RAW: u64 = 4 << 20;
 const IMPORT_SINGLE_THRESHOLD: u64 = 2 << 20;
 
 impl ImportPool {
-    fn spawn(endpoint: &crate::client::Endpoint, wake: &crate::fleet::Waker) -> ImportPool {
-        let (job_tx, job_rx) = std::sync::mpsc::channel::<ImportFile>();
-        let (done_tx, done_rx) = std::sync::mpsc::channel::<ImportDone>();
-        let queue = std::sync::Arc::new(std::sync::Mutex::new(job_rx));
-        for n in 0..IMPORT_WORKERS {
-            let (queue, tx, endpoint, wake) = (queue.clone(), done_tx.clone(), endpoint.clone(), wake.clone());
-            let _ = std::thread::Builder::new().name(format!("fs-import-{n}")).spawn(move || {
-                let mut client = crate::client::Client::new(endpoint);
-                while let Some((batch, large)) = take_batch(&queue) {
-                    send_import_batch(&mut client, batch, &tx, &wake);
-                    send_import_batch(&mut client, large, &tx, &wake);
+    fn new() -> ImportPool {
+        let (tx, rx) = mpsc::channel();
+        ImportPool { queue: Arc::default(), tx, rx, in_flight: 0 }
+    }
+
+    fn send(&mut self, file: ImportFile, conn: &Connection) -> Result<(), String> {
+        let mut waiting = lock(&self.queue);
+        waiting.files.push_back(file);
+        if waiting.workers < IMPORT_WORKERS {
+            let (queue, tx, endpoint, wake) = (self.queue.clone(), self.tx.clone(), conn.endpoint.clone(), conn.wake());
+            let started = host::spawn(format!("fs-import-{}", waiting.workers), move || Box::pin(import(queue, endpoint, tx, wake)));
+            match started {
+                Ok(()) => waiting.workers += 1,
+                Err(e) if waiting.workers == 0 => {
+                    waiting.files.pop_back();
+                    return Err(e.to_string());
                 }
-            });
+                Err(_) => {}
+            }
         }
-        ImportPool { tx: job_tx, rx: done_rx, in_flight: 0 }
+        self.in_flight += 1;
+        Ok(())
     }
 }
 
-/// The next files to send in one request, and a file too large to join
-/// them, sent after; None when there will be no more.  Waits for a first
-/// file and takes only what is queued behind it, all under one lock: a
-/// worker that let go of the lock between files would wait for the queue
-/// behind an idle worker, which holds it until another file comes.
-fn take_batch(queue: &std::sync::Mutex<std::sync::mpsc::Receiver<ImportFile>>) -> Option<(Vec<ImportFile>, Vec<ImportFile>)> {
-    let size = |f: &ImportFile| std::fs::metadata(&f.file).map_or(0, |m| m.len());
-    let queue = queue.lock().ok()?;
-    let first = queue.recv().ok()?;
+fn lock(queue: &Mutex<Waiting>) -> std::sync::MutexGuard<'_, Waiting> {
+    queue.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// One worker.
+async fn import(queue: Arc<Mutex<Waiting>>, endpoint: Endpoint, tx: mpsc::Sender<ImportDone>, wake: Waker) {
+    let mut client = Client::new(endpoint);
+    while let Some(batch) = take_batch(&queue) {
+        send_import_batch(&mut client, batch, &tx, &wake).await;
+    }
+}
+
+/// The next files to send in one request: small ones together, a large
+/// one alone.  None when none waits, which ends the worker: it is counted
+/// out under the same lock, so a file that comes later starts another.
+fn take_batch(queue: &Mutex<Waiting>) -> Option<Vec<ImportFile>> {
+    let size = |f: &ImportFile| host::fs::metadata(&f.file).map_or(0, |m| m.len());
+    let mut waiting = lock(queue);
+    let Some(first) = waiting.files.pop_front() else {
+        waiting.workers -= 1;
+        return None;
+    };
     let mut total = size(&first);
     let mut batch = vec![first];
     while total <= IMPORT_SINGLE_THRESHOLD && batch.len() < IMPORT_BATCH_MAX_ITEMS {
-        let Ok(next) = queue.try_recv() else { break };
-        let bytes = size(&next);
-        if bytes > IMPORT_SINGLE_THRESHOLD || total + bytes > IMPORT_BATCH_MAX_RAW {
-            return Some((batch, vec![next]));
-        }
-        total += bytes;
+        let fits = |f: &mut ImportFile| {
+            total += size(f);
+            total <= IMPORT_BATCH_MAX_RAW
+        };
+        let Some(next) = waiting.files.pop_front_if(fits) else { break };
         batch.push(next);
     }
-    Some((batch, Vec::new()))
+    Some(batch)
 }
 
 fn read_import(f: &ImportFile) -> Result<(Value, Option<u64>), String> {
     let bytes = kit::read_file(&f.file)?;
-    let modified = std::fs::metadata(&f.file).ok().and_then(|m| modified_on(&m));
+    let modified = host::fs::metadata(&f.file).ok().and_then(|m| modified_on(&m));
     let size = (FileFormat::sniff(&bytes) == FileFormat::Raw && !floppy::is_incomplete(&bytes)).then_some(bytes.len() as u64);
     let mut params = import_params(&f.volume, &f.folder, &file_name(&f.file), f.version, modified, &bytes);
     if let (Some(_), Some(facts)) = (size, f.archive.as_ref().and_then(|a| a.file(&f.file))) {
@@ -519,7 +549,7 @@ fn import_outcome(answer: Result<Value, String>, sent: Option<u64>) -> Result<Pu
     }
 }
 
-fn send_import_batch(client: &mut crate::client::Client, batch: Vec<ImportFile>, tx: &std::sync::mpsc::Sender<ImportDone>, wake: &crate::fleet::Waker) {
+async fn send_import_batch(client: &mut Client, batch: Vec<ImportFile>, tx: &mpsc::Sender<ImportDone>, wake: &Waker) {
     let mut ready: Vec<ImportReady> = Vec::with_capacity(batch.len());
     for f in batch {
         let dest = Place::on_server(&f.volume, &f.folder);
@@ -531,10 +561,10 @@ fn send_import_batch(client: &mut crate::client::Client, batch: Vec<ImportFile>,
         }
     }
     let answers: Vec<Result<Value, String>> = if let [one] = ready.as_mut_slice() {
-        vec![client.call("fs.file.put", one.params.take()).map_err(|e| e.to_string())]
+        vec![client.ask("fs.file.put", one.params.take()).await.map_err(|e| e.to_string())]
     } else {
         let calls: Vec<(&str, Value)> = ready.iter_mut().map(|r| ("fs.file.put", r.params.take())).collect();
-        match client.batch(&calls) {
+        match client.ask_all(&calls).await {
             Ok(answers) => answers.into_iter().map(|a| a.map_err(|e| e.to_string())).collect(),
             Err(e) => vec![Err(e.to_string()); calls.len()],
         }
@@ -560,15 +590,9 @@ fn pump_imports(here: &mut Here, st: &mut State) {
     }
     for j in &mut tr.jobs {
         let (JobState::Queued, Some(Task::Import { file, volume, folder, version, archive })) = (&j.state, &j.task) else { continue };
-        let pool = tr.imports.get_or_insert_with(|| ImportPool::spawn(&here.conn.endpoint, &here.conn.wake()));
-        let sent = pool.tx.send(ImportFile { id: j.id, file: file.clone(), volume: volume.clone(), folder: folder.clone(), version: *version, archive: archive.clone() });
-        j.state = match sent {
-            Ok(()) => {
-                pool.in_flight += 1;
-                JobState::Running
-            }
-            Err(_) => JobState::Failed(t!("browse-no-answer")),
-        };
+        let pool = tr.imports.get_or_insert_with(ImportPool::new);
+        let file = ImportFile { id: j.id, file: file.clone(), volume: volume.clone(), folder: folder.clone(), version: *version, archive: archive.clone() };
+        j.state = pool.send(file, here.conn).map_or_else(JobState::Failed, |()| JobState::Running);
     }
     if tr.imports.as_ref().is_some_and(|p| p.in_flight == 0) {
         tr.imports = None;
@@ -588,6 +612,9 @@ pub fn pump(here: &mut Here, st: &mut State) {
         start_next(here, st);
     }
     let over = !st.transfers.under_way();
+    if over {
+        host::fs::give_out(|p| p.extension().is_some_and(|e| e == "incomplete"));
+    }
     if over && std::mem::take(&mut st.transfers.unpolled) {
         here.conn.refresh();
     }
@@ -840,7 +867,7 @@ fn join_local(file: &Path, how: Relocation, format: FileFormat, into: &Path) -> 
     let done = floppy::save(into, &OnFloppy::Named(parts), format)?;
     match how {
         Relocation::Copy => {}
-        Relocation::Move => std::fs::remove_file(file).map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?,
+        Relocation::Move => host::fs::remove_file(file).map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?,
     }
     Ok(done)
 }
@@ -849,14 +876,14 @@ fn join_local(file: &Path, how: Relocation, format: FileFormat, into: &Path) -> 
 /// over what is there.
 pub fn move_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
     let name = file_name(from);
-    if from.is_dir() && into.starts_with(from) {
+    if host::fs::is_dir(from) && into.starts_with(from) {
         return Err(t!("browse-copy-into-itself", name = name));
     }
     if from.parent() == Some(into) {
         return Ok(from.to_path_buf());
     }
     let to = into.join(&name);
-    if std::fs::symlink_metadata(&to).is_err() && std::fs::rename(from, &to).is_ok() {
+    if host::fs::symlink_metadata(&to).is_err() && host::fs::rename(from, &to).is_ok() {
         return Ok(to);
     }
     // Taken, or on another disk.
@@ -864,7 +891,7 @@ pub fn move_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
     if let Some(left) = copy.left_out.into_iter().next() {
         return Err(left.why);
     }
-    let r = if from.is_dir() { std::fs::remove_dir_all(from) } else { std::fs::remove_file(from) };
+    let r = if host::fs::is_dir(from) { host::fs::remove_dir_all(from) } else { host::fs::remove_file(from) };
     r.map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?;
     Ok(copy.made)
 }
@@ -887,15 +914,11 @@ pub struct LeftOut {
 /// Copy a file or a folder of this computer into the folder `into`, with
 /// its times and permissions, under its own name or "name (1)" and on.
 pub fn copy_local(from: &Path, into: &Path) -> Result<LocalCopy, String> {
-    let meta = std::fs::metadata(from).map_err(|e| unreadable(from, &e))?;
+    let meta = host::fs::metadata(from).map_err(|e| unreadable(from, &e))?;
     let name = file_name(from);
     if !meta.is_dir() {
-        let mut input = std::fs::File::open(from).map_err(|e| unreadable(from, &e))?;
-        let made = kit::write_new(into, &name, |out| {
-            std::io::copy(&mut input, out)?;
-            out.set_modified(meta.modified()?)?;
-            out.set_permissions(meta.permissions())
-        })
+        host::fs::File::open(from).map_err(|e| unreadable(from, &e))?;
+        let made = kit::write_new(into, &name, |out| host::fs::fill(out, from, &meta))
         .map_err(|e| match e {
             kit::NotWritten::Refused(why) => why,
             kit::NotWritten::Broken(e) => t!("browse-copy-not-written", error = e.to_string()),
@@ -905,7 +928,7 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<LocalCopy, String> {
     if into.starts_with(from) {
         return Err(t!("browse-copy-into-itself", name = name));
     }
-    let entries: Vec<_> = std::fs::read_dir(from).map_err(|e| unreadable(from, &e))?.collect::<Result<_, _>>().map_err(|e| unreadable(from, &e))?;
+    let entries: Vec<_> = host::fs::read_dir(from).map_err(|e| unreadable(from, &e))?.collect::<Result<_, _>>().map_err(|e| unreadable(from, &e))?;
     let made = make_dir(into, &name)?;
     let mut left_out = Vec::new();
     for e in entries {
@@ -915,7 +938,7 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<LocalCopy, String> {
         }
     }
     // Filling it changed its time.  Not every system opens a folder.
-    if let (Ok(time), Ok(dir)) = (meta.modified(), std::fs::File::open(&made)) {
+    if let (Ok(time), Ok(dir)) = (meta.modified(), host::fs::File::open(&made)) {
         let _ = dir.set_modified(time);
     }
     Ok(LocalCopy { made, left_out })
@@ -926,7 +949,7 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<LocalCopy, String> {
 pub fn make_dir(into: &Path, name: &str) -> Result<PathBuf, String> {
     (0..1000)
         .map(|n| into.join(if n == 0 { name.to_string() } else { format!("{name} ({n})") }))
-        .find_map(|p| match std::fs::create_dir(&p) {
+        .find_map(|p| match host::fs::create_dir(&p) {
             Ok(()) => Some(Ok(p)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
             Err(e) => Some(Err(t!("browse-folder-not-made", path = into.display().to_string(), error = e.to_string()))),
@@ -941,7 +964,7 @@ pub fn remove_local(items: &[Item]) -> Vec<String> {
         .iter()
         .filter_map(|i| match &i.source {
             Source::Host(p) => {
-                let r = if p.is_dir() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+                let r = if host::fs::is_dir(p) { host::fs::remove_dir_all(p) } else { host::fs::remove_file(p) };
                 r.err().map(|e| t!("browse-not-deleted", name = i.name, error = e.to_string()))
             }
             Source::Server(_) | Source::Floppy(..) => None,
@@ -950,7 +973,7 @@ pub fn remove_local(items: &[Item]) -> Vec<String> {
 }
 
 /// When a file was last changed, in seconds since 1970.
-pub fn modified_on(meta: &std::fs::Metadata) -> Option<i64> {
+pub fn modified_on(meta: &host::fs::Metadata) -> Option<i64> {
     let since = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
     i64::try_from(since.as_secs()).ok()
 }
@@ -1009,20 +1032,11 @@ mod tests {
     }
 
     #[test]
-    fn one_file_is_sent_while_the_other_import_workers_wait_for_more() {
-        let (tx, rx) = std::sync::mpsc::channel::<ImportFile>();
-        let queue = std::sync::Arc::new(std::sync::Mutex::new(rx));
-        let (got_tx, got) = std::sync::mpsc::channel();
-        for _ in 0..3 {
-            let (queue, got_tx) = (queue.clone(), got_tx.clone());
-            std::thread::spawn(move || {
-                while let Some(b) = take_batch(&queue) {
-                    let _ = got_tx.send(b.0.len() + b.1.len());
-                }
-            });
-        }
-        tx.send(file(1)).expect("the workers wait");
-        assert_eq!(got.recv_timeout(Duration::from_secs(10)), Ok(1), "sent without waiting for another file");
+    fn an_import_worker_ends_when_no_file_waits_and_the_next_file_starts_another() {
+        let queue = Mutex::new(Waiting { files: (0..40).map(file).collect(), workers: 1 });
+        let sizes: Vec<usize> = std::iter::from_fn(|| take_batch(&queue)).map(|b| b.len()).collect();
+        assert_eq!(sizes, [16, 16, 8]);
+        assert_eq!(lock(&queue).workers, 0, "so `send` starts one again");
     }
 
     fn host(name: &str, folder: bool) -> Item {

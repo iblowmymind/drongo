@@ -85,6 +85,7 @@ pub mod sms;
 pub mod its;
 pub mod rbs;
 pub mod store;
+pub mod web;
 pub mod xns;
 pub mod xtime;
 

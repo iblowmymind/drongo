@@ -1,24 +1,33 @@
-//! `drongo-manager [--connect host:port --token drongo-…]`: open the
-//! management console.  Servers added in it are remembered; `--connect`
-//! adds one for this run.
+//! `drongo-manager [--connect host:port]`: open the management console.
+//! Servers added in it are remembered; `--connect` adds one for this run.
+//! Built for a browser, it is the console in a page of a Drongo server's.
 
 // A program with windows of its own: Windows opens no console beside it.  A
 // debug build keeps the console, for panics.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use drongo_manager::saved::SavedServer;
-use drongo_manager::ui::{self, Launch};
-
+#[cfg(target_family = "wasm")]
 fn main() {
+    use drongo_manager::client::Endpoint;
+    use drongo_manager::{host, ui};
+    host::open(|ctx| {
+        let here = host::address();
+        let mut app = ui::App::new(ctx, ui::Launch { connect: Some((here.clone(), Endpoint::new(here))), settings: host::settings_path() });
+        move |root| app.show(root)
+    });
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn main() {
+    use drongo_manager::client::Endpoint;
+    use drongo_manager::ui::{self, Launch};
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let mut launch = Launch { settings: drongo_manager::saved::path(), ..Launch::default() };
+    let mut launch = Launch { settings: drongo_manager::host::settings_path(), ..Launch::default() };
     match args.as_slice() {
         [] => {}
-        [c, address, t, token] if c == "--connect" && t == "--token" => {
-            launch.connect = Some(SavedServer { label: address.clone(), address: address.clone(), token: token.clone(), name: String::new() });
-        }
+        [c, address] if c == "--connect" => launch.connect = Some((address.clone(), Endpoint::new(address))),
         _ => {
-            tell("usage: drongo-manager [--connect <host:port> --token <token>]");
+            tell("usage: drongo-manager [--connect <host:port>]");
             std::process::exit(2);
         }
     }
@@ -31,6 +40,7 @@ fn main() {
 /// Say why the manager does not start: on standard error, and on Windows in
 /// a message box too, since a program without a console has no terminal to
 /// write to.
+#[cfg(not(target_family = "wasm"))]
 fn tell(message: &str) {
     eprintln!("{message}");
     #[cfg(all(windows, not(debug_assertions)))]

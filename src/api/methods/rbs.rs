@@ -3,7 +3,7 @@
 //! Changes refuse where the RBS context's commands are not offered: only
 //! while the service is started.
 
-use super::super::tokens::Scope;
+use super::super::caller::Scope;
 use super::{bad, refused, Call, Fault};
 use crate::catalog::Service;
 use crate::rbs::{Duplex, FileType, Interp, Interpretation, Partner, Port, Speed};
@@ -111,7 +111,7 @@ pub fn rbs_status(c: &Call) -> Result<Value, Fault> {
 }
 
 pub fn rbs_partners(c: &Call) -> Result<Value, Fault> {
-    let enabled = c.token.scope >= Scope::Admin;
+    let enabled = c.caller.scope >= Scope::Admin;
     Ok(Value::Array(c.server.rbs.partners().iter().map(|p| partner_json(p, enabled)).collect()))
 }
 

@@ -281,11 +281,7 @@ fn path_field(ui: &mut egui::Ui, here: &Here, path: &mut String, pick: Pick) -> 
     let local = here.conn.endpoint.is_here();
     let r = ui.add(widgets::text_edit(path).desired_width(260.));
     if local && ui.button(t!("backup-browse")).clicked() {
-        let dialog = rfd::FileDialog::new().add_filter(t!("backup-archives"), &["gz", "tgz"]);
-        let picked = match pick {
-            Pick::Open => dialog.pick_file(),
-            Pick::Save => dialog.save_file(),
-        };
+        let picked = crate::host::pick_path((&t!("backup-archives"), &["gz", "tgz"]), pick == Pick::Save);
         if let Some(p) = picked {
             *path = p.to_string_lossy().into_owned();
             if pick == Pick::Save && !is_archive(path) {

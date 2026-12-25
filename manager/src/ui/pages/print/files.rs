@@ -6,6 +6,7 @@ use super::super::super::kit::{self, Fetch, Here, Sort};
 use super::super::super::{frame, style, widgets};
 use super::Dialog;
 use crate::fleet::Allowed;
+use crate::host::{self, Pick, Picking};
 use crate::model::{PrintFile, Printer};
 use eframe::egui;
 use serde_json::json;
@@ -31,12 +32,13 @@ pub(super) struct Files {
     list: Fetch<Vec<PrintFile>>,
     selected: Option<String>,
     sort: Sort,
+    picking: Option<(Pick, Picking)>,
     adding: kit::Batch,
 }
 
 impl Default for Files {
     fn default() -> Files {
-        Files { folder: "FNT".into(), filter: String::new(), list: Fetch::default(), selected: None, sort: Sort::default(), adding: kit::Batch::default() }
+        Files { folder: "FNT".into(), filter: String::new(), list: Fetch::default(), selected: None, sort: Sort::default(), picking: None, adding: kit::Batch::default() }
     }
 }
 
@@ -74,10 +76,16 @@ impl Files {
             self.forget();
         }
         kit::filter(ui, &mut self.filter, &t!("print-file-filter"), 150.);
-        let files = match (files, folder) {
-            (true, _) => kit::pick_files(&t!("print-add-files-title")),
-            (false, true) => kit::pick_folder_files(&t!("print-add-folder-title")),
-            (false, false) => return,
+        if files {
+            self.picking = Some((Pick::Files, host::pick(&t!("print-add-files-title"), Pick::Files)));
+        } else if folder {
+            self.picking = Some((Pick::Folders, host::pick(&t!("print-add-folder-title"), Pick::Folders)));
+        }
+        let Some((what, picked)) = self.picking.as_mut().and_then(|(what, p)| Some((*what, p.take()?))) else { return };
+        self.picking = None;
+        let files = match what {
+            Pick::File | Pick::Files => picked,
+            Pick::Folders => kit::files_under(picked),
         };
         if files.is_empty() {
             return;

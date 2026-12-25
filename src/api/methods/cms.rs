@@ -157,7 +157,7 @@ pub fn cms_profile_set(c: &Call) -> Result<Value, Fault> {
             p.threshold = false;
         }
     }
-    p.set_by.clone_from(&c.token.name);
+    p.set_by.clone_from(&c.caller.name);
     c.server.cms.set_profile(&p).map_err(|e| refused(format!("Failed: {e}")))?;
     Ok(profile_json(&p))
 }

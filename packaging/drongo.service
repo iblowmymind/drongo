@@ -5,8 +5,8 @@
 #   sudo systemctl enable --now drongo
 #   journalctl -u drongo -f
 #
-# The prefix is /var/lib/drongo. A new one waits for setup: the log says
-# where, and the setup token is in /var/lib/drongo/setup-token.
+# The prefix is /var/lib/drongo. A new one waits for setup: the journal
+# says where, with the temporary user and password to log on with.
 
 [Unit]
 Description=Drongo, Xerox Network Services

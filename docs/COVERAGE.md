@@ -159,7 +159,6 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Host File Drawer |  |  |  | done (Drongo's own) |
 | Add IBM 3270 Host | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 10) |
 | Add Mailboxes | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 21; SDS 14 MSExtInterfaceImpl.AddMailboxes) |
-| Add Management Token |  |  |  | done (Drongo's own) |
 | Add Member | yes |  |  | checked (Services 11.2 ChSvcGroups 6) |
 | Add Moderator |  |  |  | checked (SDS 14 ChSvcGroups.AddModerator; SDS 14 `ChSvcGroups`) |
 | Add Monitored Server | yes | yes |  | checked (Services 11.2 SMOperatorImpl 46) |
@@ -252,7 +251,6 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete IBM 3270 Host | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 9) |
 | Delete Job |  |  | yes | checked (SDS 14 PSExecCImpl.DeleteJob; GVDS PS Executive, see Print Service) |
 | Delete Mailboxes | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 39; SDS 14 MSExtInterfaceImpl.DeleteMailboxes) |
-| Delete Management Token |  |  |  | done (Drongo's own) |
 | Delete Member | yes |  |  | checked (SDS 14 ChSvcGroups.DeleteMember) |
 | Delete Moderator |  |  |  | checked (SDS 14 ChSvcGroups.DeleteModerator; SDS 14 `ChSvcGroups`) |
 | Delete NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 12) |
@@ -332,7 +330,6 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Local Organizations |  |  |  | done (Drongo's own) |
 | List Mail Services | yes |  |  | checked (Services 11.2 ChSvcTop 54) |
 | List Mailboxes | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 28; SDS 14 MSExtInterfaceImpl.ListMailboxes) |
-| List Management Tokens |  |  |  | done (Drongo's own) |
 | List Members |  |  |  | checked (Services 11.2 ChSvcGroups 8; SDS 14 ChSvcGroups.ListMembers) |
 | List Moderators |  |  |  | checked (SDS 14 ChSvcGroups.ListModerators; SDS 14 `ChSvcGroups`) |
 | List Monitored Servers |  | yes |  | checked (Services 11.2 SMOperatorImpl 24) |

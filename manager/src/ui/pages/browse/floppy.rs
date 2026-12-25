@@ -15,7 +15,7 @@ use drongo::pcfa::{self, Item as Contents};
 use drongo::xns::filing::tree::XEROX_EPOCH;
 use std::io::Read;
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use crate::host::{SystemTime, UNIX_EPOCH};
 
 /// What an incomplete file's name ends in on this computer.
 const SUFFIX: &str = ".incomplete";
@@ -263,7 +263,7 @@ fn head(path: &Path) -> Option<Head> {
         return None;
     }
     let mut start = Vec::new();
-    std::fs::File::open(path).ok()?.take(MAX_HEAD).read_to_end(&mut start).ok()?;
+    host::fs::File::open(path).ok()?.take(MAX_HEAD).read_to_end(&mut start).ok()?;
     Some(Head::read(&start)?.0)
 }
 
@@ -288,7 +288,11 @@ pub fn decode(name: &str, bytes: &[u8]) -> Result<Parts, String> {
 pub fn save(into: &Path, file: &OnFloppy, format: FileFormat) -> Result<String, String> {
     match file {
         OnFloppy::Named(parts) => join(into, parts.clone(), format),
-        OnFloppy::Boot { name, data } => kit::save_bytes(into, name, data, None).map(|p| saved(&p)),
+        OnFloppy::Boot { name, data } => {
+            let now = now();
+            let item = Contents { name: name.clone().into_bytes(), created: now, modified: now, data: data.clone(), ..Contents::default() };
+            write(into, &item, format).map(|p| saved(&p))
+        }
     }
 }
 
@@ -301,8 +305,8 @@ fn saved(made: &Path) -> String {
 fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, String> {
     let name = String::from_utf8_lossy(&parts.file.name).into_owned();
     let unreadable = |e: std::io::Error| t!("browse-cannot-read", path = into.display().to_string(), error = e.to_string());
-    let entries = std::fs::read_dir(into).map_err(unreadable)?.collect::<Result<Vec<_>, _>>().map_err(unreadable)?;
-    let there = entries.iter().map(std::fs::DirEntry::path).find(|p| head(p).is_some_and(|h| h.file == parts.file));
+    let entries = host::fs::read_dir(into).map_err(unreadable)?.collect::<Result<Vec<_>, _>>().map_err(unreadable)?;
+    let there = entries.iter().map(host::fs::DirEntry::path).find(|p| head(p).is_some_and(|h| h.file == parts.file));
     if let Some(path) = &there {
         let before = decode(&path.display().to_string(), &kit::read_file(path)?)?;
         parts.add(before).map_err(|e| match e {
@@ -315,14 +319,14 @@ fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, Str
             Some(path) => path,
             None => kit::create_new(into, &kit::safe_name(&format!("{name}{SUFFIX}")))?.0,
         };
-        drongo::fs::write_atomic(&path, &parts.encode()).map_err(|e| t!("kit-cannot-write", error = e.to_string()))?;
+        host::fs::replace(&path, &parts.encode()).map_err(|e| t!("kit-cannot-write", error = e.to_string()))?;
         return Ok(t!("floppy-saved-incomplete", saved = saved(&path), pages = Pages::of(&parts).of_text()));
     };
     let mut item = whole.map_err(|_| t!("floppy-do-not-fit", name = name))?;
     item.modified = parts.written;
     let made = write(into, &item, format)?;
     if let Some(path) = there {
-        std::fs::remove_file(&path).map_err(|e| t!("browse-not-deleted", name = path.display().to_string(), error = e.to_string()))?;
+        host::fs::remove_file(&path).map_err(|e| t!("browse-not-deleted", name = path.display().to_string(), error = e.to_string()))?;
     }
     Ok(saved(&made))
 }

@@ -24,6 +24,7 @@ pub mod gws;
 pub mod irs;
 pub mod librarian;
 pub mod log;
+pub mod logon;
 pub mod mail;
 pub mod network;
 pub mod overview;
@@ -206,6 +207,7 @@ pub struct ServerPages {
     pub config: config::State,
     pub executive: executive::State,
     pub log: log::State,
+    pub logon: logon::State,
     pub security: security::State,
     pub genesis: genesis::State,
 }
@@ -260,7 +262,7 @@ pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
             });
         }
         Link::NotSetUp => drop(widgets::quiet(ui, t!("pages-not-set-up"))),
-        l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => widgets::warning(ui, &l.text()),
+        l @ (Link::Online | Link::LoggedOff(_) | Link::Unreachable(_)) => widgets::warning(ui, &l.text()),
     });
 }
 

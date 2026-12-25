@@ -2,9 +2,11 @@
 //! to each server only through its JSON-RPC management API, so it can
 //! manage servers on other machines and of other versions.
 //!
-//! - `client`: the API over HTTP.
+//! - `client`: the log on and the API, over HTTP.
+//! - `host`: the computer or the browser it runs on; the rest is the same
+//!   in both.
 //! - `model`: what the API answers, as types.
-//! - `fleet`: the servers watched, each polled on a thread of its own.
+//! - `fleet`: the servers watched, each polled beside the window.
 //! - `history`, `alarms`: trends and conditions from the polls.
 //! - `saved`: the servers and preferences kept between runs.
 //! - `archive_facts`: what a PARC archive download records about its files.
@@ -19,7 +21,7 @@
 //!   `confirm` when they are hard to take back), so every change is in
 //!   Activity and its outcome shown in a note.
 //! - A control that calls a method is made with `Here::button` or
-//!   `Here::primary`, so a token without the scope sees why it can't.
+//!   `Here::primary`, so a person without the role sees why they can't.
 //! - What a server sends is parsed into `model` types; a part that does
 //!   not parse is reported in the Overview, never unwrapped.
 //! - Words on screen are for the person running the servers: say what
@@ -27,8 +29,7 @@
 //!   done (polls, batches, scopes, sockets, files inside the prefix,
 //!   method names) and numbers they never need, like the server's own
 //!   processor number; a workstation's is shown where it is registered.
-//! - Files sent to a server are picked in the system's file picker
-//!   (`ui::kit::pick_files`, `pick_folder_files`) and sent one after
+//! - Files sent to a server are picked with `host::pick` and sent one after
 //!   another with `ui::kit::Batch`, which shows progress and one summary;
 //!   one received is saved where the user picks in the Save As dialog
 //!   (`ui::kit::save_pdf`), or with `ui::kit::save_in` never over a file
@@ -57,6 +58,7 @@
 // First, so that `t!` is in scope in every module after it.
 #[macro_use]
 pub mod i18n;
+pub mod host;
 pub mod alarms;
 pub mod archive_facts;
 pub mod base64;
@@ -66,6 +68,7 @@ pub mod fleet;
 pub mod history;
 pub mod model;
 pub mod saved;
+#[cfg(not(target_family = "wasm"))]
 pub mod system_print;
 pub mod ui;
 pub mod xerox_path;

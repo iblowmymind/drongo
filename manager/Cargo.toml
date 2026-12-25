@@ -22,9 +22,8 @@ path = "src/main.rs"
 
 [dependencies]
 eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "links", "x11", "wayland"] }
-# The clipboard for the Edit menu's Paste: eframe reads it only for a key
-# press it sees, and on macOS Cmd-V belongs to the system menu bar.
-arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
+# The clock, in a browser too.
+web-time = "1.1"
 egui_extras = { version = "0.37", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -33,10 +32,27 @@ jiff = "0.2"
 drongo = { path = ".." }
 # The pictures of pages a server draws.
 png = "0.18"
-rfd = "0.15"
 # Every word on screen comes from Fluent (FTL) files in locales/.
 fluent-bundle = "0.16"
 unic-langid = "0.9"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+# The clipboard for the Edit menu's Paste: eframe reads it only for a key
+# press it sees, and on macOS Cmd-V belongs to the system menu bar.
+arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
+rfd = "0.15"
+
+# The manager as a web page (src/host/web).
+[target.'cfg(target_family = "wasm")'.dependencies]
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Blob", "Document", "Element", "File", "HtmlCanvasElement", "Location", "Navigator", "Storage", "Window"] }
+futures-channel = "0.3"
+futures-util = { version = "0.3", default-features = false }
+jiff = { version = "0.2", features = ["js"] }
+# Files saved together are downloaded as one ZIP.
+crc32fast = "1"
 
 # The system menu bar on macOS, as Dunnock's.
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -46,6 +62,7 @@ muda = { version = "0.17", default-features = false }
 core-graphics = "0.23"
 
 [dev-dependencies]
+crc32fast = "1"
 fluent-syntax = "0.12"
 
 [lints.rust]
@@ -68,3 +85,12 @@ indexing_slicing = "deny"
 # A `_` arm hides the next variant added.
 wildcard_enum_match_arm = "deny"
 match_wildcard_for_single_variants = "deny"
+
+# The page a server gives browsers (scripts/build-web.sh).
+[profile.web]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

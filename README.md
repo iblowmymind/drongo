@@ -50,7 +50,13 @@ cd manager
 cargo build --release
 ```
 
-to build the programs from source code.
+to build the programs from source code. The web Manager is built first, if you want it in the server:
+
+```
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+scripts/build-web.sh
+```
 
 ### First run
 
@@ -61,7 +67,8 @@ drongo <prefix>
 `<prefix>` is the primary data folder, it will hold all the data for this instance of Drongo.
 
 On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects.
-Connect the Drongo Manager to `localhost:3335` with the setup token in `<prefix>/setup-token`, or start Drongo with `--executive` to answer the questions on the terminal.
+Open `http://localhost:3337` in a browser, or connect the Drongo Manager to `localhost:3335`, and log on with the temporary user and password Drongo prints. Or start Drongo with `--executive` to answer the questions on the terminal.
+Once that is done, log on as the administrator you made.
 Every service is disabled by default.
 
 Remember to create the File Service (Volume!) you named in the Administrator user!
@@ -72,7 +79,7 @@ By default, NetHub will be used at `localhost:3333`, and a Services Executive ov
 
 ### Drongo Manager
 
-Graphical manager console for Drongo.
+Graphical manager console for Drongo: a program for Windows, macOS and Linux, and the same in a browser at `http://localhost:3337`.
 
 ### Executive
 

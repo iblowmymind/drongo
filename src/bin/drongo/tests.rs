@@ -7,7 +7,7 @@ fn words(s: &str) -> Vec<String> {
 fn runs(s: &str) -> Option<(Startup, Shows)> {
     match parse(&words(s))? {
         Command::Run { startup, shows, .. } => Some((startup, shows)),
-        Command::Help | Command::Version | Command::AddToken { .. } => None,
+        Command::Help | Command::Version => None,
     }
 }
 
@@ -16,7 +16,7 @@ fn the_executive_is_on_the_terminal_only_when_asked_for() {
     assert_eq!(runs("prefix"), Some((Startup::Normal, Shows::Events)));
     assert_eq!(runs("prefix --executive"), Some((Startup::Normal, Shows::Executive)));
     assert_eq!(runs("prefix --interrupt --executive"), Some((Startup::Interrupted, Shows::Executive)));
-    for bad in ["", "--executive", "prefix --exec", "prefix other", "prefix --add-token name"] {
+    for bad in ["", "--executive", "prefix --exec", "prefix other"] {
         assert_eq!(parse(&words(bad)), None, "{bad}");
     }
 }

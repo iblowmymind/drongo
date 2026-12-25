@@ -364,8 +364,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 }
 
 fn tree(ui: &mut egui::Ui, here: &mut Here, st: &mut State, domains: &[Domain]) {
-    if !here.searches.is_empty() {
-        let height = 30. + ROW * here.searches.len().min(8) as f32;
+    if !here.kept.searches.is_empty() {
+        let height = 30. + ROW * here.kept.searches.len().min(8) as f32;
         egui::Panel::bottom("chs-saved").exact_size(height).frame(egui::Frame::new()).show(ui, |ui| saved_searches(ui, here, st));
     }
     let mut deleted = false;
@@ -408,7 +408,7 @@ fn saved_searches(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     });
     let mut remove = None;
     egui::ScrollArea::vertical().id_salt("saved").show(ui, |ui| {
-        for (n, s) in here.searches.iter().enumerate() {
+        for (n, s) in here.kept.searches.iter().enumerate() {
             let scope = Scope::of(s);
             let wanted = &mut st.browser.wanted;
             let on = (wanted.text.as_str(), wanted.tab, &wanted.scope) == (s.text.as_str(), s.tab, &scope);
@@ -424,7 +424,7 @@ fn saved_searches(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     });
     if let Some(n) = remove {
-        here.searches.remove(n);
+        here.kept.searches.remove(n);
     }
 }
 
@@ -1044,8 +1044,8 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             if keep {
                 let (organization, domain) = wanted.scope.parts();
                 let search = Search { name: name.trim().to_string(), text: wanted.text.trim().to_string(), tab: wanted.tab, organization: organization.into(), domain: domain.into() };
-                here.searches.retain(|s| s.name != search.name);
-                here.searches.push(search);
+                here.kept.searches.retain(|s| s.name != search.name);
+                here.kept.searches.push(search);
                 close = true;
             }
         }

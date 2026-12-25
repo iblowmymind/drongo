@@ -39,13 +39,13 @@ model-circuit-acquired = Waiting for the other end
 # $router is the other server's name, $network its network number.
 model-circuit-up = Up to { $router } (network { $network })
 
-## What a management token may do.
+## What a person may do.
 model-scope-read = read
 model-scope-operate = operate
 model-scope-admin = admin
 model-scope-read-about = See everything, change nothing.
 model-scope-operate-about = Also start and stop services, printers and circuits, and cancel documents.
-model-scope-admin-about = Also change configuration, users, volumes and tokens.
+model-scope-admin-about = Also change configuration, users, and volumes.
 
 ## What a configuration entry takes.
 model-kind-text = Text

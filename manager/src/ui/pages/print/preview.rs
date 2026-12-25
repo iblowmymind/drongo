@@ -6,7 +6,8 @@ use super::super::super::{frame, style};
 use crate::model::Picture;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use crate::host::Instant;
 
 /// What is shown.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -15,6 +15,7 @@
 //! reads is somebody else's and is not one of these.  They change only what
 //! a file or folder is called and its properties, never where it goes.
 
+use crate::host;
 use jiff::civil::{Date, DateTime, Weekday};
 use jiff::tz::Offset;
 use std::collections::HashMap;
@@ -74,8 +75,8 @@ impl Archive {
     /// is a file like any other.
     pub fn read(&mut self, path: &Path) -> Option<usize> {
         let kind = kind(path)?;
-        std::fs::metadata(path).ok().filter(|m| m.is_file() && m.len() <= MAX_BYTES)?;
-        let unread = self.take(kind, &String::from_utf8_lossy(&std::fs::read(path).ok()?))?;
+        host::fs::metadata(path).ok().filter(|m| m.is_file() && m.len() <= MAX_BYTES)?;
+        let unread = self.take(kind, &String::from_utf8_lossy(&host::fs::read(path).ok()?))?;
         self.at = path.parent()?.to_path_buf();
         Some(unread)
     }

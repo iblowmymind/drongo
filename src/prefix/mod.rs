@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! <prefix>/
-//!   config.db          the server profile, active services, API tokens, log
+//!   config.db          the server profile, active services, log
 //!   secret.key         the key secrets are sealed with (owner-only)
 //!   chs/config.db      the Clearinghouse database
 //!   fs/config.db       file service volumes
@@ -170,14 +170,6 @@ CREATE TABLE IF NOT EXISTS services (
 );
 CREATE TABLE IF NOT EXISTS expunged (
     name TEXT PRIMARY KEY
-);
-CREATE TABLE IF NOT EXISTS api_tokens (
-    id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
-    hash BLOB NOT NULL,
-    scope TEXT NOT NULL,
-    created INTEGER NOT NULL,
-    last_used INTEGER
 );
 CREATE TABLE IF NOT EXISTS log (
     id INTEGER PRIMARY KEY,

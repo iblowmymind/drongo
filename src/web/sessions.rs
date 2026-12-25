@@ -1,0 +1,189 @@
+//! Who is logged on to an app, by the cookie its browser keeps, in memory
+//! only: a server that starts again asks everyone to log on.
+
+use super::http::{Answer, Head, Status};
+use sha2::{Digest, Sha256};
+use std::collections::HashMap;
+use std::io;
+use std::net::IpAddr;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant};
+
+/// A session nothing is asked with for this long is over, as after its
+/// page is closed.
+const UNUSED: Duration = Duration::from_secs(30 * 60);
+/// So is one whose page is open and asks by itself, once the person has
+/// not touched it for this long (`IDLE_HEADER`).
+const UNTOUCHED: Duration = Duration::from_secs(12 * 60 * 60);
+/// The most sessions at once: the one unused longest makes room.
+const MAX_SESSIONS: usize = 256;
+
+/// For how many seconds the person has done nothing, as a page that asks
+/// by itself says with each request.
+pub const IDLE_HEADER: &str = "x-drongo-idle";
+
+/// One log on.
+pub struct Session<P> {
+    pub id: u64,
+    /// Who it is, and whatever else the app keeps for them.
+    pub person: P,
+    /// The computer it is from.
+    pub from: String,
+    /// Unix seconds.
+    pub since: i64,
+    used: Mutex<Instant>,
+}
+
+impl<P> Session<P> {
+    /// How long ago it was last used.
+    pub fn unused(&self) -> Duration {
+        lock(&self.used).elapsed()
+    }
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// An app's sessions, found by the hash of what the cookie holds.
+pub struct Sessions<P> {
+    cookie: &'static str,
+    open: Mutex<Open<P>>,
+}
+
+struct Open<P> {
+    last: u64,
+    by: HashMap<[u8; 32], Arc<Session<P>>>,
+}
+
+fn hash(secret: &str) -> [u8; 32] {
+    Sha256::digest(secret.as_bytes()).into()
+}
+
+impl<P> Sessions<P> {
+    /// With a cookie name no other app has.
+    pub fn new(cookie: &'static str) -> Sessions<P> {
+        Sessions { cookie, open: Mutex::new(Open { last: 0, by: HashMap::new() }) }
+    }
+
+    /// Open a session, and what its cookie holds.
+    pub fn open(&self, person: P, from: String) -> io::Result<String> {
+        let secret: String = crate::prefix::secret::random::<32>()?.iter().map(|b| format!("{b:02x}")).collect();
+        let mut open = lock(&self.open);
+        open.by.retain(|_, s| s.unused() < UNUSED);
+        if open.by.len() >= MAX_SESSIONS {
+            let oldest = open.by.iter().max_by_key(|(_, s)| s.unused()).map(|(k, _)| *k);
+            oldest.and_then(|k| open.by.remove(&k));
+        }
+        open.last += 1;
+        let session = Session { id: open.last, person, from, since: crate::store::now_unix(), used: Mutex::new(Instant::now()) };
+        open.by.insert(hash(&secret), Arc::new(session));
+        Ok(secret)
+    }
+
+    /// The `Set-Cookie` that keeps a session, for the browser that sent
+    /// `head`.
+    pub fn set_cookie(&self, head: &Head, secret: &str) -> String {
+        format!("{}={secret}; Path=/; HttpOnly; SameSite=Strict{}", self.cookie, if head.is_encrypted() { "; Secure" } else { "" })
+    }
+
+    /// The one that takes it away.
+    pub fn clear_cookie(&self) -> String {
+        format!("{}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0", self.cookie)
+    }
+
+    /// The session a request is of, which it keeps in use.
+    pub fn of(&self, head: &Head) -> Option<Arc<Session<P>>> {
+        let key = hash(head.cookie(self.cookie)?);
+        let mut open = lock(&self.open);
+        let s = open.by.get(&key)?.clone();
+        let idle = head.header(IDLE_HEADER).and_then(|v| v.parse().ok()).map_or(Duration::ZERO, Duration::from_secs);
+        if s.unused() >= UNUSED || idle >= UNTOUCHED {
+            open.by.remove(&key);
+            return None;
+        }
+        *lock(&s.used) = Instant::now();
+        Some(s)
+    }
+
+    /// End a session; false when there is none by that id.
+    pub fn end(&self, id: u64) -> bool {
+        let mut open = lock(&self.open);
+        let before = open.by.len();
+        open.by.retain(|_, s| s.id != id);
+        open.by.len() < before
+    }
+
+    /// Everyone logged on, oldest first.
+    pub fn list(&self) -> Vec<Arc<Session<P>>> {
+        let mut all: Vec<_> = lock(&self.open).by.values().filter(|s| s.unused() < UNUSED).cloned().collect();
+        all.sort_by_key(|s| s.id);
+        all
+    }
+}
+
+/// The largest log on.
+pub const MAX_LOGON: usize = 4 * 1024;
+
+/// The name and password a log on is with: `{"name": .., "password": ..}`.
+pub fn credentials(body: &[u8]) -> Option<(String, String)> {
+    let v: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let text = |k: &str| v.get(k).and_then(serde_json::Value::as_str).map(str::to_string);
+    Some((text("name")?, text("password")?))
+}
+
+/// How many wrong passwords in a row cost nothing.
+const FREE: u32 = 3;
+/// The longest a computer that keeps guessing has to wait.
+const LONGEST: Duration = Duration::from_secs(60);
+/// The most computers remembered for guessing.
+const MAX_GUESSERS: usize = 4096;
+
+/// Wrong passwords, by the computer they come from: after a few, each one
+/// more doubles the wait before the next is looked at.
+#[derive(Default)]
+pub struct Guesses(Mutex<HashMap<IpAddr, Guesser>>);
+
+struct Guesser {
+    wrong: u32,
+    last: Instant,
+}
+
+impl Guesser {
+    fn wait(&self) -> Duration {
+        let wait = match self.wrong.checked_sub(FREE) {
+            Some(over) => Duration::from_secs(1 << over.min(6)).min(LONGEST),
+            None => Duration::ZERO,
+        };
+        wait.saturating_sub(self.last.elapsed())
+    }
+}
+
+impl Guesses {
+    /// How long until a password from there is looked at; None for now.
+    pub fn wait(&self, from: IpAddr) -> Option<Duration> {
+        lock(&self.0).get(&from).map(Guesser::wait).filter(|w| !w.is_zero())
+    }
+
+    /// The answer to a log on from there, if it has to wait.
+    pub fn refusal(&self, from: IpAddr) -> Option<Answer> {
+        let wait = self.wait(from)?.as_secs() + 1;
+        Some(Answer::refusal(Status::TOO_MANY, &format!("Too many wrong passwords. Try again in {wait} seconds.")).with("Retry-After", wait.to_string()))
+    }
+
+    pub fn wrong(&self, from: IpAddr) {
+        let mut all = lock(&self.0);
+        if all.len() >= MAX_GUESSERS {
+            all.retain(|_, g| g.last.elapsed() < LONGEST);
+        }
+        if all.len() < MAX_GUESSERS || all.contains_key(&from) {
+            let g = all.entry(from).or_insert(Guesser { wrong: 0, last: Instant::now() });
+            g.wrong += 1;
+            g.last = Instant::now();
+        }
+    }
+
+    pub fn right(&self, from: IpAddr) {
+        lock(&self.0).remove(&from);
+    }
+}

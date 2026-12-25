@@ -13,7 +13,8 @@ use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 use serde_json::Value;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use crate::host::{self, Instant};
 
 /// A change asked for and not yet answered.
 pub struct Pending {
@@ -67,6 +68,15 @@ pub enum Go {
     AddWorkstation(String),
 }
 
+/// Settings that pages change.
+#[derive(Clone, PartialEq)]
+pub struct Kept {
+    /// The Clearinghouse searches.
+    pub searches: Vec<crate::saved::Search>,
+    /// How files leave a volume for this computer.
+    pub save_as: crate::model::FileFormat,
+}
+
 /// What a page works with: its server's connection and latest poll.
 pub struct Here<'a> {
     pub conn: &'a mut Connection,
@@ -83,16 +93,16 @@ pub struct Here<'a> {
     pub notes: Vec<Result<String, String>>,
     /// This server's printers' default actions, kept in the settings.
     pub printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>,
-    /// The Clearinghouse searches kept, for every server.
-    pub searches: &'a mut Vec<crate::saved::Search>,
+    /// What is kept in the settings for every server.
+    pub kept: &'a mut Kept,
     /// What the fields for a Clearinghouse name offer.
     pub finder: &'a mut Finder,
 }
 
 impl<'a> Here<'a> {
     #[expect(clippy::too_many_arguments, reason = "each is a different part of the window lent for one frame")]
-    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>, finder: &'a mut Finder, alarms: Vec<Alarm>) -> Here<'a> {
-        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), notes: Vec::new(), printer_actions, searches, finder }
+    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, kept: &'a mut Kept, finder: &'a mut Finder, alarms: Vec<Alarm>) -> Here<'a> {
+        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), notes: Vec::new(), printer_actions, kept, finder }
     }
 
     /// Make a change now; a note says how it went.
@@ -140,7 +150,7 @@ impl<'a> Here<'a> {
         self.pending.iter().any(|p| p.server == self.conn.label)
     }
 
-    /// A button for a method: disabled, saying why, when the token may
+    /// A button for a method: disabled, saying why, when the person may
     /// not call it or the server does not offer it.
     pub fn button(&self, ui: &mut egui::Ui, method: &str, text: &str) -> bool {
         button(ui, self.allowed(method), text)
@@ -225,7 +235,7 @@ impl<T: Clone + PartialEq> Draft<T> {
     }
 }
 
-/// Why a control for a method is off: the token's scope is too narrow,
+/// Why a control for a method is off: the person's role is too narrow,
 /// the server is too old, or it hasn't answered yet; None when allowed.
 pub fn why_not(allowed: Allowed) -> Option<String> {
     match allowed {
@@ -405,11 +415,12 @@ pub fn confirm_dialog(ctx: &egui::Context, c: &Confirm) -> Option<bool> {
 }
 
 /// A server's lamp: green when online and well, amber with minor
-/// trouble, red with major trouble or no link, unlit while connecting.
+/// trouble, red with major trouble or no link, unlit while connecting or with
+/// nobody logged on.
 pub fn server_lamp(v: &egui::Visuals, link: &Link, worst: Option<Severity>) -> Option<Color32> {
     match (link, worst) {
-        (Link::Connecting, _) => None,
-        (Link::Unauthorized | Link::Unreachable(_), _) | (Link::Online, Some(Severity::Critical | Severity::Major)) => Some(style::error(v)),
+        (Link::Connecting | Link::LoggedOff(_), _) => None,
+        (Link::Unreachable(_), _) | (Link::Online, Some(Severity::Critical | Severity::Major)) => Some(style::error(v)),
         (Link::NotSetUp, _) | (Link::Online, Some(Severity::Minor | Severity::Warning)) => Some(style::amber(v)),
         (Link::Online, None) => Some(style::ok(v)),
     }
@@ -906,7 +917,7 @@ pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
     out
 }
 
-/// What a page shows that the token may not read or the server may not
+/// What a page shows that the person may not read or the server may not
 /// offer, for `unavailable`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Subject {
@@ -921,7 +932,7 @@ pub enum Subject {
     Ports,
     Printers,
     Sessions,
-    Tokens,
+    LogOns,
     Volumes,
     MonitoredServers,
     Terminal,
@@ -948,7 +959,7 @@ impl Subject {
             Subject::Ports => "ports",
             Subject::Printers => "printers",
             Subject::Sessions => "sessions",
-            Subject::Tokens => "tokens",
+            Subject::LogOns => "log-ons",
             Subject::Volumes => "volumes",
             Subject::MonitoredServers => "monitored",
             Subject::Terminal => "terminal",
@@ -961,7 +972,7 @@ impl Subject {
     }
 }
 
-/// A note that a part is missing: the token may not read it, or the
+/// A note that a part is missing: the person may not read it, or the
 /// server does not offer it.
 pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
     let subject = what.key();
@@ -976,38 +987,26 @@ pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
 /// The most a file sent through the API may hold, as Drongo caps it.
 pub const MAX_PAYLOAD: u64 = 16 << 20;
 
-/// Files of this computer picked in the system's own file picker; none
-/// if it was cancelled.
-pub fn pick_files(title: &str) -> Vec<std::path::PathBuf> {
-    rfd::FileDialog::new().set_title(title).pick_files().unwrap_or_default()
-}
-
-/// One file of this computer, picked in the system's own file picker.
-pub fn pick_file(title: &str) -> Option<std::path::PathBuf> {
-    rfd::FileDialog::new().set_title(title).pick_file()
-}
-
-/// Folders picked in the system's file picker, and every file inside
-/// them (folders within included, hidden files and CD directory tables
-/// left out), in name order.
-pub fn pick_folder_files(title: &str) -> Vec<std::path::PathBuf> {
+/// Every file inside the folders `dirs` (folders within included, hidden
+/// files and CD directory tables left out), in name order.
+pub fn files_under(dirs: Vec<std::path::PathBuf>) -> Vec<std::path::PathBuf> {
     let mut out = Vec::new();
-    for dir in rfd::FileDialog::new().set_title(title).pick_folders().unwrap_or_default() {
+    for dir in dirs {
         files_in(&dir, 0, &mut out);
     }
     out
 }
 
 fn files_in(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
-    let mut entries: Vec<_> = rd.flatten().map(|e| e.path()).collect();
+    let Ok(rd) = host::fs::read_dir(dir) else { return };
+    let mut entries: Vec<_> = rd.filter_map(Result::ok).map(|e| e.path()).collect();
     entries.sort();
     for p in entries {
         let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         if super::pages::browse::is_clutter(&name) || name.eq_ignore_ascii_case("YMTRANS.TBL") || name.eq_ignore_ascii_case("TRANS.TBL") {
             continue;
         }
-        if p.is_dir() {
+        if host::fs::is_dir(&p) {
             if depth < 16 {
                 files_in(&p, depth + 1, out);
             }
@@ -1197,19 +1196,11 @@ pub fn boot_number(n: u64) -> String {
 /// A file of this computer to send to a server, or why it cannot be sent.
 pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
     let shown = path.display();
-    let meta = std::fs::metadata(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))?;
+    let meta = host::fs::metadata(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))?;
     if meta.len() > MAX_PAYLOAD {
         return Err(t!("kit-file-too-big", file = shown.to_string(), size = bytes(meta.len() as f64), most = bytes(MAX_PAYLOAD as f64)));
     }
-    std::fs::read(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))
-}
-
-/// Where the Save As dialog for a file from a server starts: the
-/// Downloads folder, else the home folder.
-pub fn downloads() -> Option<std::path::PathBuf> {
-    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(std::path::PathBuf::from)?;
-    let d = home.join("Downloads");
-    Some(if d.is_dir() { d } else { home })
+    host::fs::read(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))
 }
 
 /// Save a base64 PDF where the user picks in the system's Save As
@@ -1219,15 +1210,8 @@ pub fn downloads() -> Option<std::path::PathBuf> {
 pub fn save_pdf(name: &str, data: &str) -> Result<Option<std::path::PathBuf>, String> {
     let stem = name.strip_suffix(".pdf").unwrap_or(name);
     let safe: String = stem.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
-    let mut dialog = rfd::FileDialog::new().set_title(t!("kit-save-pdf-title")).set_file_name(format!("{}.pdf", safe.trim())).add_filter(t!("kit-pdf-filter"), &["pdf"]);
-    if let Some(dir) = downloads() {
-        dialog = dialog.set_directory(dir);
-    }
-    let Some(path) = dialog.save_file() else {
-        return Ok(None);
-    };
     let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
-    std::fs::write(&path, bytes).map(|()| Some(path)).map_err(|e| t!("kit-cannot-write", error = e.to_string()))
+    host::save_as(&t!("kit-save-pdf-title"), &format!("{}.pdf", safe.trim()), (&t!("kit-pdf-filter"), &["pdf"]), &bytes).map_err(|e| t!("kit-cannot-write", error = e.to_string()))
 }
 
 /// Save base64 `data` as `name` in `dir`, never over a file already
@@ -1240,7 +1224,7 @@ pub fn save_in(dir: &std::path::Path, name: &str, data: &str, modified: Option<i
 
 /// `save_in` for bytes.
 pub fn save_bytes(dir: &std::path::Path, name: &str, bytes: &[u8], modified: Option<i64>) -> Result<std::path::PathBuf, String> {
-    let time = modified.and_then(|t| u64::try_from(t).ok()).map(|t| std::time::UNIX_EPOCH + Duration::from_secs(t));
+    let time = modified.and_then(|t| u64::try_from(t).ok()).map(|t| host::UNIX_EPOCH + Duration::from_secs(t));
     write_new(dir, &safe_name(name), |f| {
         std::io::Write::write_all(f, bytes)?;
         time.map_or(Ok(()), |t| f.set_modified(t))
@@ -1260,13 +1244,13 @@ pub enum NotWritten {
 }
 
 /// Make the file `name` in `dir` (`create_new`) and fill it.
-pub fn write_new(dir: &std::path::Path, name: &str, fill: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>) -> Result<std::path::PathBuf, NotWritten> {
+pub fn write_new(dir: &std::path::Path, name: &str, fill: impl FnOnce(&mut host::fs::File) -> std::io::Result<()>) -> Result<std::path::PathBuf, NotWritten> {
     let (path, mut f) = create_new(dir, name).map_err(NotWritten::Refused)?;
     match fill(&mut f) {
         Ok(()) => Ok(path),
         Err(e) => {
             drop(f);
-            let _ = std::fs::remove_file(&path);
+            let _ = host::fs::remove_file(&path);
             Err(NotWritten::Broken(e))
         }
     }
@@ -1293,10 +1277,10 @@ pub fn nth_name(name: &str, n: u32) -> String {
 }
 
 /// A new file in `dir` called `name`, or the first `nth_name` not taken.
-pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathBuf, std::fs::File), String> {
+pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathBuf, host::fs::File), String> {
     for n in 0..1000 {
         let path = dir.join(nth_name(name, n));
-        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+        match host::fs::File::create_new(&path) {
             Ok(f) => return Ok((path, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(t!("kit-cannot-save-in", folder = dir.display().to_string(), error = e.to_string())),

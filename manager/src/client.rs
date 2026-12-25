@@ -1,23 +1,24 @@
-//! A Drongo server's management API, as a client: JSON-RPC 2.0 over
-//! plain HTTP/1.1 (`POST /rpc` with a bearer token), one call or a batch.
+//! A Drongo server's management API, as a client: a log on with a
+//! Clearinghouse name and password (`POST /logon`), then JSON-RPC 2.0
+//! (`POST /rpc`), one call or a batch, over plain HTTP.
 //!
-//! The API speaks plain HTTP on purpose (see `drongo::api`): reach a
-//! server on the loopback interface, or through a TLS proxy.  Every
-//! answer is bounded, so a misbehaving server cannot fill memory.
+//! What keeps the person logged on is a session of the server's: this
+//! program holds it in memory (`wire`), a browser as a cookie.  Neither
+//! shows it nor writes it down, and the password is forgotten once sent.
 
+#[cfg(not(target_family = "wasm"))]
+mod wire;
+#[cfg(target_family = "wasm")]
+#[path = "client/wire_web.rs"]
+mod wire;
+
+use crate::host::Instant;
 use serde_json::{json, Value};
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-/// The longest answer taken from a server.
-const MAX_BODY: usize = 32 * 1024 * 1024;
-/// The longest header line, and the most header lines.
-const MAX_LINE: usize = 8 * 1024;
-const MAX_HEADERS: usize = 64;
-/// How long to wait to connect, for an answer, and for the answer to a
-/// request that stores or copies files, however many.
-const CONNECT: Duration = Duration::from_secs(4);
+/// How long to wait for an answer, and for the answer to a request that
+/// stores or copies files, however many.
 const ANSWER: Duration = Duration::from_secs(30);
 const FILES: Duration = Duration::from_secs(600);
 
@@ -26,20 +27,62 @@ fn patience(method: &str) -> Duration {
     if method.starts_with("fs.file.") { FILES } else { ANSWER }
 }
 
-/// Where a server is and the token to call it with.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Where a server is, and the session with it, which every copy shares.
+#[derive(Clone, Debug)]
 pub struct Endpoint {
     /// `host:port`, as the server's Management Address.
     pub address: String,
-    /// The management token's secret (`drongo-…`).
-    pub token: String,
+    session: Arc<Mutex<Session>>,
+}
+
+#[derive(Debug)]
+struct Session {
+    /// What the server knows it by; in a browser, a cookie holds it.
+    id: Option<String>,
+    /// When the person last did something here.
+    touched: Instant,
 }
 
 impl Endpoint {
+    pub fn new(address: impl Into<String>) -> Endpoint {
+        Endpoint { address: address.into(), session: Arc::new(Mutex::new(Session { id: None, touched: Instant::now() })) }
+    }
+
+    /// With a session already open, which a program that runs the server
+    /// itself has from it.
+    pub fn with_session(address: impl Into<String>, id: String) -> Endpoint {
+        let e = Endpoint::new(address);
+        e.session().id = Some(id);
+        e
+    }
+
+    fn session(&self) -> std::sync::MutexGuard<'_, Session> {
+        self.session.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The person did something: the server ends a session left alone.
+    pub fn touch(&self) {
+        self.session().touched = Instant::now();
+    }
+
+    fn idle(&self) -> u64 {
+        self.session().touched.elapsed().as_secs()
+    }
+
     /// Whether the server is on this computer, by its address: it is the
-    /// same files both see.
+    /// same files both see.  A page sees no files but those given to it.
     pub fn is_here(&self) -> bool {
-        ["localhost:", "127.", "[::1]"].iter().any(|h| self.address.starts_with(h))
+        cfg!(not(target_family = "wasm")) && ["localhost:", "127.", "[::1]"].iter().any(|h| self.address.starts_with(h))
+    }
+}
+
+impl Endpoint {
+    /// Whether nobody else on a network can read what is sent.
+    pub fn is_private(&self) -> bool {
+        #[cfg(target_family = "wasm")]
+        return crate::host::trusted();
+        #[cfg(not(target_family = "wasm"))]
+        self.is_here()
     }
 }
 
@@ -48,8 +91,11 @@ impl Endpoint {
 pub enum Error {
     /// No connection to the server.
     Unreachable(String),
-    /// The server does not know the token.
-    Unauthorized,
+    /// Nobody is logged on, or no longer; with the server's name, once it
+    /// has one.
+    LoggedOff(String),
+    /// The log on was refused, for this reason.
+    Refused(String),
     /// The answer was not JSON-RPC.
     Protocol(String),
     /// The server answered the call with a JSON-RPC error.
@@ -60,7 +106,8 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Error::Unreachable(why) => f.write_str(&t!("client-unreachable", why = why)),
-            Error::Unauthorized => f.write_str(&t!("client-unauthorized")),
+            Error::LoggedOff(_) => f.write_str(&t!("client-logged-off")),
+            Error::Refused(why) => f.write_str(why),
             Error::Protocol(why) => f.write_str(&t!("client-not-understood", why = why)),
             Error::Fault(fault) => f.write_str(&fault.message),
         }
@@ -83,9 +130,8 @@ pub enum FaultKind {
     InvalidRequest,
     NoMethod,
     InvalidParams,
-    /// The token's scope does not cover the method.
+    /// The person may not call the method.
     Forbidden,
-    Unauthorized,
     /// The server has not been through genesis yet: it answers only
     /// `genesis.*`.
     NotSetUp,
@@ -102,7 +148,6 @@ impl FaultKind {
             -32601 => FaultKind::NoMethod,
             -32602 => FaultKind::InvalidParams,
             -32003 => FaultKind::Forbidden,
-            -32001 => FaultKind::Unauthorized,
             -32004 => FaultKind::NotSetUp,
             -32000 => FaultKind::Refused,
             other => FaultKind::Other(other),
@@ -126,36 +171,68 @@ fn fault_of(v: &Value) -> Fault {
     Fault { kind: FaultKind::from_code(code), message, field }
 }
 
-/// A connection to one server, kept open between calls and opened again
-/// when the server has closed it.
+/// A connection to one server.
 pub struct Client {
     endpoint: Endpoint,
-    conn: Option<(BufReader<TcpStream>, TcpStream)>,
+    wire: wire::Wire,
     next_id: u64,
+}
+
+/// An HTTP answer.
+struct Answer {
+    status: u16,
+    body: Vec<u8>,
+}
+
+impl Answer {
+    fn json(&self) -> Option<Value> {
+        serde_json::from_slice(&self.body).ok()
+    }
+
+    fn text(&self, key: &str) -> Option<String> {
+        self.json()?.get(key)?.as_str().map(str::to_string)
+    }
 }
 
 impl Client {
     pub fn new(endpoint: Endpoint) -> Client {
-        Client { endpoint, conn: None, next_id: 1 }
+        Client { endpoint, wire: wire::Wire::default(), next_id: 1 }
     }
 
     pub fn endpoint(&self) -> &Endpoint {
         &self.endpoint
     }
 
+    /// Log on, in place of any session there is.
+    pub async fn log_on(&mut self, name: &str, password: &str) -> Result<(), Error> {
+        self.endpoint.touch();
+        let r = self.wire.post(&self.endpoint, "/logon", &json!({"name": name, "password": password}).to_string(), ANSWER).await?;
+        match r.status {
+            200 => Ok(()),
+            status => Err(Error::Refused(r.text("message").unwrap_or_else(|| t!("client-http-status", status = status)))),
+        }
+    }
+
+    /// End the session.
+    pub async fn log_off(&mut self) -> Result<(), Error> {
+        let r = self.wire.post(&self.endpoint, "/logoff", "{}", ANSWER).await;
+        self.endpoint.session().id = None;
+        r.map(drop)
+    }
+
     /// Call one method, as a single request rather than a batch of one,
     /// since a server not yet set up takes no batches.
-    pub fn call(&mut self, method: &str, params: Value) -> Result<Value, Error> {
+    pub async fn ask(&mut self, method: &str, params: Value) -> Result<Value, Error> {
         let id = self.next_id;
         self.next_id += 1;
-        let answer = self.post(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string(), patience(method))?;
+        let answer = self.post(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string(), patience(method)).await?;
         let r: Value = serde_json::from_slice(&answer).map_err(|e| Error::Protocol(e.to_string()))?;
         result_of(&r)
     }
 
     /// Call several methods in one request; the answers come in the order
     /// of the calls.
-    pub fn batch(&mut self, calls: &[(&str, Value)]) -> Result<Vec<Result<Value, Error>>, Error> {
+    pub async fn ask_all(&mut self, calls: &[(&str, Value)]) -> Result<Vec<Result<Value, Error>>, Error> {
         if calls.is_empty() {
             return Ok(Vec::new());
         }
@@ -168,7 +245,7 @@ impl Client {
             .collect();
         let text = Value::Array(body).to_string();
         let wait = calls.iter().map(|(method, _)| patience(method)).max().unwrap_or(ANSWER);
-        let answer = self.post(&text, wait)?;
+        let answer = self.post(&text, wait).await?;
         let parsed: Value = serde_json::from_slice(&answer).map_err(|e| Error::Protocol(e.to_string()))?;
         let list = match parsed {
             Value::Array(list) => list,
@@ -188,163 +265,31 @@ impl Client {
         Ok(out)
     }
 
-    /// POST a body to /rpc and return the answer's body, trying once more
-    /// on a fresh connection if a kept one was closed under us.  A request
-    /// that only takes long is not sent again, as the server would store
-    /// its files twice, and its connection is not used again: a late
-    /// answer would be taken for the next one.
-    fn post(&mut self, body: &str, wait: Duration) -> Result<Vec<u8>, Error> {
-        let reused = self.conn.is_some();
-        let answer = match self.exchange(body, wait) {
-            Err(Exchange::Io(e)) if reused && !matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                self.conn = None;
-                self.exchange(body, wait)
-            }
-            other => other,
-        };
-        if let Err(Exchange::Io(_)) = answer {
-            self.conn = None;
-        }
-        answer.map_err(Exchange::into_error)
-    }
-
-    fn connect(&self) -> io::Result<(BufReader<TcpStream>, TcpStream)> {
-        let mut last = io::Error::new(io::ErrorKind::NotFound, t!("client-no-host"));
-        for addr in self.endpoint.address.to_socket_addrs()? {
-            match TcpStream::connect_timeout(&addr, CONNECT) {
-                Ok(s) => {
-                    s.set_write_timeout(Some(ANSWER))?;
-                    s.set_nodelay(true)?;
-                    let w = s.try_clone()?;
-                    return Ok((BufReader::new(s), w));
-                }
-                Err(e) => last = e,
-            }
-        }
-        Err(last)
-    }
-
-    fn exchange(&mut self, body: &str, wait: Duration) -> Result<Vec<u8>, Exchange> {
-        if self.conn.is_none() {
-            self.conn = Some(self.connect().map_err(Exchange::Io)?);
-        }
-        let Some((r, w)) = self.conn.as_mut() else { return Err(Exchange::Io(io::Error::other(t!("client-no-connection")))) };
-        let request = format!(
-            "POST /rpc HTTP/1.1\r\nHost: {}\r\nAuthorization: Bearer {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n{}",
-            self.endpoint.address,
-            self.endpoint.token.trim(),
-            body.len(),
-            body
-        );
-        w.set_read_timeout(Some(wait)).map_err(Exchange::Io)?;
-        w.write_all(request.as_bytes()).map_err(Exchange::Io)?;
-        w.flush().map_err(Exchange::Io)?;
-        let response = read_response(r).map_err(Exchange::Io)?;
-        if response.close {
-            self.conn = None;
-        }
-        match response.status {
-            200 => Ok(response.body),
+    /// POST a body to /rpc and return the answer's body.
+    async fn post(&mut self, body: &str, wait: Duration) -> Result<Vec<u8>, Error> {
+        let r = self.wire.post(&self.endpoint, "/rpc", body, wait).await?;
+        match r.status {
+            200 => Ok(r.body),
             204 => Ok(b"[]".to_vec()),
-            401 => Err(Exchange::Answer(Error::Unauthorized)),
+            401 => Err(Error::LoggedOff(r.text("server").unwrap_or_default())),
             // An error body may still say what went wrong.
-            _ => match serde_json::from_slice::<Value>(&response.body).ok().and_then(|v| v.get("error").map(fault_of)) {
-                Some(f) => Err(Exchange::Answer(Error::Fault(f))),
-                None => Err(Exchange::Answer(Error::Protocol(t!("client-http-status", status = response.status)))),
+            status => match r.json().and_then(|v| v.get("error").map(fault_of)) {
+                Some(f) => Err(Error::Fault(f)),
+                None => Err(Error::Protocol(t!("client-http-status", status = status))),
             },
         }
     }
 }
 
-enum Exchange {
-    Io(io::Error),
-    Answer(Error),
-}
-
-impl Exchange {
-    fn into_error(self) -> Error {
-        match self {
-            Exchange::Io(e) => Error::Unreachable(e.to_string()),
-            Exchange::Answer(e) => e,
-        }
+/// The same, for a program without a window, which waits for each answer.
+#[cfg(not(target_family = "wasm"))]
+impl Client {
+    pub fn call(&mut self, method: &str, params: Value) -> Result<Value, Error> {
+        crate::host::now(self.ask(method, params))
     }
-}
 
-struct Response {
-    status: u16,
-    body: Vec<u8>,
-    close: bool,
-}
-
-fn line(r: &mut impl BufRead) -> io::Result<String> {
-    let mut buf = Vec::new();
-    let n = r.by_ref().take(MAX_LINE as u64 + 1).read_until(b'\n', &mut buf)?;
-    if n == 0 {
-        return Err(io::Error::new(io::ErrorKind::UnexpectedEof, t!("client-closed")));
-    }
-    if buf.len() > MAX_LINE {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-header-too-long")));
-    }
-    Ok(String::from_utf8_lossy(&buf).trim_end().to_string())
-}
-
-/// Read one HTTP/1.1 response: status line, headers, a body by
-/// Content-Length or chunks.
-fn read_response(r: &mut impl BufRead) -> io::Result<Response> {
-    let status_line = line(r)?;
-    let mut parts = status_line.split_whitespace();
-    let version = parts.next().unwrap_or("");
-    if !version.starts_with("HTTP/1.") {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-not-http")));
-    }
-    let status: u16 = parts.next().and_then(|s| s.parse().ok()).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, t!("client-no-status")))?;
-    let mut length: Option<usize> = None;
-    let mut chunked = false;
-    let mut close = version == "HTTP/1.0";
-    for _ in 0..=MAX_HEADERS {
-        let h = line(r)?;
-        if h.is_empty() {
-            let body = if chunked { read_chunks(r)? } else { read_exact_body(r, length.unwrap_or(0))? };
-            return Ok(Response { status, body, close });
-        }
-        let Some((name, value)) = h.split_once(':') else { continue };
-        let value = value.trim();
-        match name.trim().to_ascii_lowercase().as_str() {
-            "content-length" => length = Some(value.parse().map_err(|_| io::Error::new(io::ErrorKind::InvalidData, t!("client-bad-length")))?),
-            "transfer-encoding" => chunked = value.eq_ignore_ascii_case("chunked"),
-            "connection" => close = value.eq_ignore_ascii_case("close"),
-            _ => {}
-        }
-    }
-    Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-too-many-headers")))
-}
-
-fn read_exact_body(r: &mut impl BufRead, n: usize) -> io::Result<Vec<u8>> {
-    if n > MAX_BODY {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-too-long")));
-    }
-    let mut body = vec![0; n];
-    r.read_exact(&mut body)?;
-    Ok(body)
-}
-
-fn read_chunks(r: &mut impl BufRead) -> io::Result<Vec<u8>> {
-    let mut body = Vec::new();
-    loop {
-        let size_line = line(r)?;
-        let size = usize::from_str_radix(size_line.split(';').next().unwrap_or("").trim(), 16).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, t!("client-bad-chunk")))?;
-        if size == 0 {
-            // Trailers, up to the blank line.
-            while !line(r)?.is_empty() {}
-            return Ok(body);
-        }
-        if body.len() + size > MAX_BODY {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-too-long")));
-        }
-        let start = body.len();
-        body.resize(start + size, 0);
-        r.read_exact(body.get_mut(start..).unwrap_or_default())?;
-        line(r)?;
+    pub fn batch(&mut self, calls: &[(&str, Value)]) -> Result<Vec<Result<Value, Error>>, Error> {
+        crate::host::now(self.ask_all(calls))
     }
 }
 

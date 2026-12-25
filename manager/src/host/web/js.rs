@@ -1,0 +1,36 @@
+//! `web/host.js`, as Rust calls it.
+
+use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen(module = "/web/host.js")]
+extern "C" {
+    pub async fn sleep(ms: u32);
+
+    #[wasm_bindgen(catch)]
+    pub async fn post(path: &str, server: &str, idle: f64, body: &str, ms: u32) -> Result<js_sys::Array, JsValue>;
+
+    #[wasm_bindgen(js_name = readNow, catch)]
+    pub fn read_now(file: &web_sys::File, start: f64, end: f64) -> Result<Vec<u8>, JsValue>;
+
+    #[wasm_bindgen(catch)]
+    pub async fn pick(many: bool, folder: bool) -> Result<js_sys::Array, JsValue>;
+
+    #[wasm_bindgen(js_name = watchDrops)]
+    pub fn watch_drops(over: &Closure<dyn FnMut(f32, f32)>, dropped: &Closure<dyn FnMut(js_sys::Array, js_sys::Array)>);
+
+    pub fn download(name: &str, bytes: &[u8]);
+
+    #[wasm_bindgen(js_name = printPdf)]
+    pub fn print_pdf(bytes: &[u8]);
+
+    #[wasm_bindgen(js_name = watchCopies)]
+    pub fn watch_copies();
+
+    /// Say in the page why there is no manager in it.
+    pub fn say(text: &str);
+
+    pub fn copy(text: &str);
+
+    #[wasm_bindgen(js_name = pasteText, catch)]
+    pub async fn paste_text() -> Result<JsValue, JsValue>;
+}

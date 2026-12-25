@@ -103,8 +103,7 @@ fn a_workstation_reaches_a_server_on_another_network_through_a_circuit() {
 #[test]
 fn add_circuit_at_the_executive_asks_the_booklets_questions_and_list_circuits_shows_it() {
     let s = server("exec", "1", "00-00-AA-00-00-0C");
-    let secret = crate::api::tokens::create(&s.prefix.config, "T", crate::api::tokens::Scope::Admin).unwrap();
-    let t = crate::api::tokens::check(&s.prefix.config, &secret).unwrap();
+    let t = crate::api::caller::Caller { name: "T".into(), scope: crate::api::caller::Scope::Admin, session: 0 };
     let input = "internetwork routing service\nadd circuit\n4\ny\n3\n1\nhq.example:4100\nLine into HQ\ny\n1-044\ny\nlist circuits\n";
     let out = crate::api::methods::dispatch(&s, &t, "executive.run", &serde_json::json!({ "input": input })).unwrap();
     let out = out["output"].as_str().unwrap();
@@ -116,8 +115,7 @@ fn add_circuit_at_the_executive_asks_the_booklets_questions_and_list_circuits_sh
 }
 
 fn exec(s: &Arc<Server>, input: &str) -> String {
-    let secret = crate::api::tokens::create(&s.prefix.config, &format!("T{}", input.len()), crate::api::tokens::Scope::Admin).unwrap();
-    let t = crate::api::tokens::check(&s.prefix.config, &secret).unwrap();
+    let t = crate::api::caller::Caller { name: "T".into(), scope: crate::api::caller::Scope::Admin, session: 0 };
     let out = crate::api::methods::dispatch(s, &t, "executive.run", &serde_json::json!({ "input": input })).unwrap();
     out["output"].as_str().unwrap().to_string()
 }

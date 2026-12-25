@@ -2,6 +2,7 @@
 //! joins, or a host Ethernet adapter (pcap).
 
 pub mod hub;
+#[cfg_attr(target_family = "wasm", path = "pcap_none.rs")]
 pub mod pcap;
 
 use crate::xns::idp;

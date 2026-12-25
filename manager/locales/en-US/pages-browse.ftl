@@ -259,7 +259,7 @@ browse-set-type = Set Type of { $count ->
 # While it is done, and in the log.
 browse-setting-types = Setting types
 browse-types-set = Types set
-browse-attrs-not-allowed = Your token can't change attributes.
+browse-attrs-not-allowed = You can't change attributes.
 browse-name-needed = A name is needed.
 browse-not-a-time = { $text } is not a time like 2026-12-19 21:04:11.
 browse-not-a-version = { $text } is not a version, 1 to 65534.

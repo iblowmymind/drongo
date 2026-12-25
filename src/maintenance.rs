@@ -15,7 +15,7 @@
 //!   runs, it asks first: what changed since the copy is lost.
 //! - Clean up only what nobody could miss: rows and files nothing refers to.
 //!   What has an owner (mail, files, printed documents, Clearinghouse
-//!   entries, API tokens) stays until its owner deletes it.  `chs/config.db`
+//!   entries) stays until its owner deletes it.  `chs/config.db`
 //!   is never cleaned: other servers' copies of a domain may still need what
 //!   looks spent there.
 //! - A new store's database goes in `Server::each_database`; a test finds

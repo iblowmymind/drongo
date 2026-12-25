@@ -1,12 +1,12 @@
 //! A real Drongo server in this process, for the tests that talk to one:
 //! the integration tests here, and unit tests by path.
 
-use drongo::api::tokens::{self, Scope};
+use drongo::api::caller::Scope;
 use drongo::prefix::Prefix;
 use drongo::server::Server;
 use std::sync::Arc;
 
-/// A fresh server on loopback ports of its own, its address and a token of
+/// A fresh server on loopback ports of its own, its address and a session of
 /// `scope`.
 pub fn server(tag: &str, scope: Scope) -> (Arc<Server>, String, String) {
     let d = std::env::temp_dir().join(format!("drongo-manager-live-{tag}-{}", std::process::id()));
@@ -27,8 +27,8 @@ pub fn server(tag: &str, scope: Scope) -> (Arc<Server>, String, String) {
     for svc in drongo::catalog::Service::ALL {
         p.set_active(svc, true).unwrap();
     }
-    let secret = tokens::create(&p.config, "manager", scope).unwrap();
     let s = Server::start(p).unwrap();
     let addr = drongo::api::serve(&s).unwrap();
-    (s, addr.to_string(), secret)
+    let session = drongo::api::session(&s, "manager", scope).unwrap();
+    (s, addr.to_string(), session)
 }

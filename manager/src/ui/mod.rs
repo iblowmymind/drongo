@@ -11,12 +11,12 @@ pub mod kit;
 pub mod menu;
 pub mod network_number;
 pub mod pages;
-pub mod pointer;
 pub mod style;
 pub mod widgets;
 
 use crate::alarms::{self, Severity};
 use crate::client::Endpoint;
+use crate::host::Instant;
 use crate::fleet::{self, Connection, Link, Waker};
 use crate::saved::{self, SavedServer, Settings};
 use eframe::egui::{self, RichText};
@@ -25,23 +25,25 @@ use pages::Page;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// How the window starts.
 #[derive(Default)]
 pub struct Launch {
-    /// A server to add for this run (`--connect host:port --token …`).
-    pub connect: Option<SavedServer>,
-    /// The file that keeps saved servers and preferences (`saved::path()`
-    /// for the manager's own window); None keeps nothing between runs.
+    /// A server to add for this run: what to call it, and where it is.
+    pub connect: Option<(String, Endpoint)>,
+    /// What keeps saved servers and preferences (`host::settings_path` for
+    /// the manager's own window); None keeps nothing between runs.
     pub settings: Option<PathBuf>,
 }
 
 /// The window's Wayland app id and X11 class.  Linux desktops find the
 /// window's name and icon by it, in packaging/drongo-manager.desktop.
+#[cfg(not(target_family = "wasm"))]
 const APP_ID: &str = "drongo-manager";
 
 /// The manager's own window.
+#[cfg(not(target_family = "wasm"))]
 fn viewport() -> egui::ViewportBuilder {
     let viewport = egui::ViewportBuilder::default().with_app_id(APP_ID).with_title(t!("app-title")).with_inner_size([1280.0, 800.0]).with_min_inner_size([900.0, 560.0]);
     #[cfg(target_os = "macos")]
@@ -51,7 +53,8 @@ fn viewport() -> egui::ViewportBuilder {
     viewport.with_icon(icon)
 }
 
-/// Open the manager; returns when it is closed.
+/// Open the manager's window; returns when it is closed.
+#[cfg(not(target_family = "wasm"))]
 pub fn run(launch: Launch) -> Result<(), String> {
     let options = eframe::NativeOptions { viewport: viewport(), ..Default::default() };
     eframe::run_native(&t!("app-title"), options, Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, launch))))).map_err(|e| t!("app-no-window", error = e.to_string()))
@@ -112,7 +115,6 @@ enum Go {
 struct AddServer {
     label: String,
     address: String,
-    token: String,
     error: Option<String>,
     /// Editing the server at this index rather than adding one.
     editing: Option<usize>,
@@ -215,10 +217,13 @@ impl App {
         for s in app.settings.servers.clone() {
             app.open(&s);
         }
-        if let Some(s) = launch.connect {
-            if !app.settings.servers.iter().any(|x| x.address == s.address) {
-                app.open(&s);
-                app.view = View::Server(app.servers.len() - 1, Page::Overview);
+        if let Some((label, endpoint)) = launch.connect {
+            if bar == menu::Bar::Page {
+                app.insert(0, label, endpoint, String::new(), String::new());
+            } else if !app.settings.servers.iter().any(|x| x.address == endpoint.address) {
+                let at = app.servers.len();
+                app.insert(at, label, endpoint, String::new(), String::new());
+                app.view = View::Server(at, Page::Overview);
             }
         }
         if app.servers.is_empty() {
@@ -232,8 +237,19 @@ impl App {
     }
 
     fn open(&mut self, s: &SavedServer) {
-        let conn = Connection::open(s.label.clone(), Endpoint { address: s.address.clone(), token: s.token.clone() }, self.interval(), self.wake.clone());
-        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), finder: entries::Finder::default(), known: s.name.clone(), autoprint: autoprint::AutoPrint::default() });
+        self.insert(self.servers.len(), s.label.clone(), Endpoint::new(&s.address), s.name.clone(), s.user.clone());
+    }
+
+    /// Connect to a server, `at` its place in the list.
+    fn insert(&mut self, at: usize, label: String, endpoint: Endpoint, known: String, user: String) {
+        let conn = Connection::open(label, endpoint, self.interval(), self.wake.clone());
+        let pages = pages::ServerPages { logon: pages::logon::State::of(user), ..Default::default() };
+        self.servers.insert(at, Managed { conn, pages, finder: entries::Finder::default(), known, autoprint: autoprint::AutoPrint::default() });
+    }
+
+    /// Whether server `i` is the one this page is from, which stays.
+    fn is_home(&self, i: usize) -> bool {
+        self.bar == menu::Bar::Page && i == 0
     }
 
     fn save(&mut self) {
@@ -311,23 +327,38 @@ impl App {
         }
     }
 
-    /// Genesis is done: keep the admin token it gave in place of the
-    /// setup token, and connect with it.
+    /// Genesis is done, which ended the log on for it: the administrator
+    /// logs on.
     fn set_up(&mut self, i: usize, g: &crate::model::Genesis) {
-        let (interval, wake) = (self.interval(), self.wake.clone());
         let Some(m) = self.servers.get_mut(i) else { return };
-        let label = m.conn.label.clone();
-        let endpoint = Endpoint { address: m.conn.endpoint.address.clone(), token: g.token.clone() };
-        m.conn = Connection::open(label.clone(), endpoint, interval, wake);
-        m.pages = pages::ServerPages::default();
-        let kept = self.settings.servers.iter_mut().find(|s| s.label == label).map(|s| s.token.clone_from(&g.token)).is_some();
-        if kept {
+        let admin = std::mem::take(&mut m.pages.genesis.admin);
+        m.pages = pages::ServerPages { logon: pages::logon::State::of(admin), ..Default::default() };
+        m.conn.refresh();
+        let note = t!("app-set-up", server = m.conn.label, name = g.server, network = kit::xerox_number(u64::from(g.network)));
+        self.view = View::Server(i, Page::Overview);
+        self.toast(ToastKind::Done, note);
+    }
+
+    /// The log on for server `i`, in place of its pages.
+    fn log_on(&mut self, ui: &mut egui::Ui, i: usize) {
+        let Some(m) = self.servers.get_mut(i) else { return };
+        let Some(user) = pages::logon::show(ui, &m.conn, &mut m.pages.logon) else { return };
+        let label = &m.conn.label;
+        if let Some(s) = self.settings.servers.iter_mut().find(|s| s.label == *label && s.user != user) {
+            s.user = user;
             self.save();
         }
-        self.view = View::Server(i, Page::Overview);
-        let network = kit::xerox_number(u64::from(g.network));
-        let note = if kept { t!("app-set-up-kept", server = label, name = g.server, network = network) } else { t!("app-set-up-this-run", server = label, name = g.server, network = network) };
-        self.toast(ToastKind::Done, note);
+    }
+
+    /// The server Log Off applies to: the one shown, or the one this page
+    /// is from.
+    fn logged_on(&self) -> Option<&Connection> {
+        let i = match self.view {
+            View::Server(i, _) => i,
+            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings if self.bar == menu::Bar::Page => 0,
+            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => return None,
+        };
+        self.servers.get(i).map(|m| &m.conn).filter(|c| matches!(c.link(), Link::Online | Link::NotSetUp))
     }
 
     fn remove_server(&mut self, i: usize) {
@@ -343,7 +374,7 @@ impl App {
 
     /// What the menus need to know.
     fn menu_state(&self) -> menu::MenuState {
-        menu::MenuState { server: matches!(self.view, View::Server(..)), bar: self.bar, locale: crate::i18n::current() }
+        menu::MenuState { server: matches!(self.view, View::Server(i, _) if !self.is_home(i)), logged_on: self.logged_on().is_some(), bar: self.bar, locale: crate::i18n::current() }
     }
 
     /// Do what a menu command (or its shortcut) asks.
@@ -365,6 +396,7 @@ impl App {
                     self.confirm = Some(Confirm::forget(&m.conn.label));
                 }
             }
+            M::LogOff => self.logged_on().into_iter().for_each(Connection::log_off),
             M::Settings => self.view = View::Settings,
             M::Quit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
             M::Dashboard => self.view = View::Dashboard,
@@ -408,15 +440,14 @@ impl App {
     }
 
     fn refresh(&mut self) {
-        for m in &mut self.servers {
+        for m in &self.servers {
             m.conn.refresh();
         }
     }
 
     fn edit_server(&mut self, i: usize) {
         if let Some(m) = self.servers.get(i) {
-            let token = self.settings.servers.iter().find(|s| s.label == m.conn.label).map(|s| s.token.clone()).unwrap_or_default();
-            self.add = Some(AddServer { label: m.conn.label.clone(), address: m.conn.endpoint.address.clone(), token, error: None, editing: Some(i) });
+            self.add = Some(AddServer { label: m.conn.label.clone(), address: m.conn.endpoint.address.clone(), error: None, editing: Some(i) });
         }
     }
 
@@ -597,6 +628,9 @@ impl App {
             }
         }
         r.context_menu(|ui| {
+            if self.is_home(i) {
+                return ui.close();
+            }
             if ui.button(t!("app-edit-server")).clicked() {
                 *go = Some(Go::Edit(i));
             }
@@ -678,7 +712,11 @@ impl App {
                     self.view = View::Dashboard;
                     return;
                 };
-                if m.conn.link() == Link::NotSetUp {
+                let link = m.conn.link();
+                if matches!(link, Link::LoggedOff(_)) {
+                    return self.log_on(ui, i);
+                }
+                if link == Link::NotSetUp {
                     if let Some(g) = pages::genesis::show(ui, &mut m.conn, &mut m.pages.genesis) {
                         self.set_up(i, &g);
                     }
@@ -693,10 +731,11 @@ impl App {
                 };
                 let actions = self.settings.printer_actions.entry(m.conn.label.clone()).or_default();
                 let before = actions.clone();
-                let mut searches = self.settings.searches.clone();
+                let mut kept = kit::Kept { searches: self.settings.searches.clone(), save_as: self.settings.save_as };
+                let kept_before = kept.clone();
                 let alarms = self.alarms.open().into_iter().filter(|a| a.server == m.conn.label).cloned().collect();
                 let server_domain = pages::chs::domain_part(&snap.info.name).to_string();
-                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches, &mut m.finder, alarms);
+                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut kept, &mut m.finder, alarms);
                 pages::show(ui, page, &mut here, &mut m.pages);
                 let go = here.go.take();
                 self.status = std::mem::take(&mut here.status);
@@ -721,8 +760,9 @@ impl App {
                     }
                     None => {}
                 }
-                if changed || searches != self.settings.searches {
-                    self.settings.searches = searches;
+                if changed || kept != kept_before {
+                    self.settings.searches = kept.searches;
+                    self.settings.save_as = kept.save_as;
                     self.settings.printer_actions.retain(|_, a| !a.is_empty());
                     self.save();
                 }
@@ -768,13 +808,12 @@ impl App {
             widgets::form(ui, "add-server", |ui| {
                 widgets::row(ui, &t!("app-server-name"), |ui| ui.add(widgets::text_edit(&mut a.label).desired_width(260.)));
                 widgets::row(ui, &t!("app-server-address"), |ui| ui.add(widgets::text_edit(&mut a.address).hint_text("localhost:3335").desired_width(260.)));
-                widgets::row(ui, &t!("app-server-token"), |ui| ui.add(widgets::text_edit(&mut a.token).password(true).hint_text("drongo-…").desired_width(260.)));
             });
             if let Some(e) = &a.error {
                 widgets::warning(ui, e);
             }
             ui.add_space(8.);
-            let ok = !a.address.trim().is_empty() && !a.token.trim().is_empty();
+            let ok = !a.address.trim().is_empty();
             decision = widgets::dialog_buttons(ui, &if a.editing.is_some() { t!("app-save") } else { t!("app-add") }, ok, false);
         });
         if !open || decision == Some(false) {
@@ -796,7 +835,7 @@ impl App {
             a.error = Some(t!("app-server-name-taken", server = label));
             return;
         }
-        let s = SavedServer { label, address, token: a.token.trim().to_string(), name: String::new() };
+        let s = SavedServer { label, address, ..SavedServer::default() };
         self.add = None;
         match editing {
             Some(i) if i < self.servers.len() => {
@@ -908,13 +947,27 @@ impl App {
     fn draw(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         menu::edit_events(&ctx);
+        if ctx.input(|i| !i.events.is_empty()) {
+            self.servers.iter().for_each(|m| m.conn.endpoint.touch());
+        }
         self.collect();
+        // A page belongs to whoever logs on to its server.
+        let page = egui::Frame::new().fill(style::page_fill(root.visuals()));
+        if self.bar == menu::Bar::Page {
+            match self.servers.first().map(|m| m.conn.link()) {
+                Some(Link::LoggedOff(_)) => {
+                    egui::CentralPanel::default().frame(page).show(root, |ui| self.log_on(ui, 0));
+                    return kit::toasts(&ctx, &mut self.toasts);
+                }
+                Some(Link::Connecting) => return drop(egui::CentralPanel::default().frame(page).show(root, |_| {})),
+                Some(Link::Online | Link::NotSetUp | Link::Unreachable(_)) | None => {}
+            }
+        }
         self.menus(root);
         self.top_bar(root);
         let chrome = egui::Frame::new().fill(style::chrome_fill(root.visuals()));
         egui::Panel::bottom("status").exact_size(24.).frame(chrome.inner_margin(egui::Margin::symmetric(12, 0))).show(root, |ui| self.status_bar(ui));
         egui::Panel::left("servers").resizable(true).default_size(234.).size_range(180.0..=420.).frame(chrome).show(root, |ui| self.sidebar(ui));
-        let page = egui::Frame::new().fill(style::page_fill(root.visuals()));
         egui::CentralPanel::default().frame(page).show(root, |ui| {
             ui.spacing_mut().item_spacing.y = 0.;
             self.page(ui);

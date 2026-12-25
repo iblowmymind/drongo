@@ -10,7 +10,8 @@ use super::boot::{chosen_or_prompt, kind_label, number_text};
 use crate::model::{BootPreset, PresetFile};
 use eframe::egui;
 use serde_json::{json, Value};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use crate::host::Instant;
 
 /// How long typing has to stop before the server is asked.
 const SETTLED: Duration = Duration::from_millis(400);

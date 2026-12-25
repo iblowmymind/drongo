@@ -2,7 +2,7 @@
 
 fleet-connecting = Connecting…
 fleet-online = Online
-fleet-token-refused = The token was refused
+fleet-logged-off = Not logged on
 # $why is the reason the connection failed.
 fleet-unreachable = Unreachable: { $why }
 fleet-not-set-up = Not set up yet

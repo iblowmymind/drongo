@@ -217,6 +217,8 @@ pub struct Server {
     execs: Mutex<std::collections::VecDeque<Arc<ExecInfo>>>,
     /// Executives opened through the management API.
     pub api_executives: crate::api::terminal::Terminals,
+    /// Who is logged on to it.
+    pub management: crate::api::Management,
     /// The server itself, for the sessions it starts (GAP).
     me: Weak<Server>,
     /// How Stop Server can end this server, when what runs it lets it.
@@ -340,6 +342,7 @@ impl Server {
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
             api_executives: crate::api::terminal::Terminals::default(),
+            management: crate::api::Management::default(),
             me: me.clone(),
             stop: Mutex::default(),
         });
@@ -1368,6 +1371,25 @@ impl Server {
     pub fn administered_by(&self, who: &Name) -> bool {
         let (d, o) = self.domain();
         self.chs.administers(who, &o, &d)
+    }
+
+    /// What `who` may do through the management API now: administrators
+    /// everything, and the users and groups the profile names what an
+    /// operator or a viewer does.
+    pub fn management_scope(&self, who: &Name) -> Option<crate::api::caller::Scope> {
+        use crate::api::caller::Scope;
+        let on = |entry: &str| {
+            let listed = self.profile(SERVER, entry);
+            let listed = Name::parse(&self.qualify(&listed), &Name::default());
+            !listed.object.is_empty() && (self.chs.distinguished(&listed).is_some_and(|n| n.same(who)) || self.chs.is_member(&listed, crate::chs::property::MEMBERS, crate::chs::property::MEMBERS, who).is_ok_and(|(yes, _)| yes))
+        };
+        if self.administered_by(who) {
+            Some(Scope::Admin)
+        } else if on("Management Operators") {
+            Some(Scope::Operate)
+        } else {
+            on("Management Viewers").then_some(Scope::Read)
+        }
     }
 
     // --- Executives ---

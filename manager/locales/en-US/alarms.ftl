@@ -13,7 +13,6 @@ alarm-source-drawer = { $drawer } on { $volume }
 alarm-source-boot-file = { $file }, { $number }
 
 alarm-not-set-up = Not set up
-alarm-token-refused = Token refused
 # $why is the reason the connection failed.
 alarm-unreachable = Server unreachable ({ $why })
 alarm-unknown-version = Drongo { $version }, another version than this manager's

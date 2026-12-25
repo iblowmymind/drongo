@@ -3,7 +3,7 @@
 //! attaches to its Ethernet as the profile says (by default it hosts a
 //! NetHub at localhost:3333), runs its active services, takes remote
 //! Executives at the profile's Executive Address and management API calls
-//! at its Management Address.
+//! at its Management Address, and serves the web Manager at its own.
 //!
 //! What it prints is its server log, as Show Server Log gives it
 //! ([`events`]), and it never reads the terminal, so it runs as a service
@@ -15,17 +15,13 @@
 //! running services, as a Services server answered "Normal startup?"
 //! with N: Expunge Service is available until Proceed runs them.
 //!
-//! `drongo <prefix> --add-token <name> <read|operate|admin>` makes a
-//! management API token and prints its secret, for setting up a server
-//! without its Executive.
-//!
-//! Rule: nothing secret (a password, a token) goes in the server log or
-//! out with the events, which a journal keeps; say which file holds it.
+//! Rule: nothing secret (a password, a session) goes in the server log.
+//! The temporary password of a new prefix is printed, never logged, and
+//! opens nothing once the prefix is set up.
 
 mod events;
 mod setup;
 
-use drongo::api::tokens;
 use drongo::exec::{
     term::{Console, Term, Tty},
     Session,
@@ -43,23 +39,21 @@ use std::time::{Duration, Instant};
 
 const USAGE: &str = "\
 usage: drongo <prefix> [--executive] [--interrupt]
-       drongo <prefix> --add-token <name> <read|operate|admin>
        drongo --help | --version
 
 Runs the Xerox network services kept in the prefix folder and prints the
 server log as it is written. A new prefix waits to be set up (genesis:
-network number, server name, first administrator) from the Drongo Manager,
-with the setup token kept in <prefix>/setup-token. The prefix's profile
-says where the server attaches (by default it hosts a NetHub at
+network number, server name, first administrator) from the Drongo Manager
+or a browser, with the temporary user and password it prints. The prefix's
+profile says where the server attaches (by default it hosts a NetHub at
 localhost:3333), where remote Executives connect (drongo-executive
-<host:port>, or Telnet) and where the management API listens. Ctrl-C or
-SIGTERM stops the server.
+<host:port>, or Telnet), where the Drongo Manager connects and where the
+web Manager is. Ctrl-C or SIGTERM stops the server.
 
 --executive runs the server's own Executive on this terminal in place of
 the log, and genesis asks here if the prefix is new; Ctrl-\\ stops the server.
 --interrupt starts with no service run (Interrupt before running services):
 Expunge Service is available, and Proceed runs the active services.
---add-token makes a management API token and prints its secret.
 ";
 
 /// How long an Executive told to end is waited for.
@@ -82,7 +76,6 @@ enum Command {
     Help,
     Version,
     Run { root: PathBuf, startup: Startup, shows: Shows },
-    AddToken { root: PathBuf, name: String, scope: String },
 }
 
 /// Read the command line; None if it makes no sense.
@@ -95,11 +88,6 @@ fn parse(args: &[String]) -> Option<Command> {
         _ => {}
     }
     let root = PathBuf::from(first);
-    if let [flag, name, scope] = rest {
-        if flag == "--add-token" {
-            return Some(Command::AddToken { root, name: name.clone(), scope: scope.clone() });
-        }
-    }
     let (mut startup, mut shows) = (Startup::Normal, Shows::Events);
     for flag in rest {
         match flag.as_str() {
@@ -126,10 +114,6 @@ fn main() -> ExitCode {
             println!("drongo {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
-        Some(Command::AddToken { root, name, scope }) => {
-            let r = add_token(&root, &name, &scope);
-            (root, r)
-        }
         Some(Command::Run { root, startup, shows }) => {
             let r = run(&root, startup, shows);
             (root, r)
@@ -142,13 +126,6 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
-}
-
-fn add_token(root: &Path, name: &str, scope: &str) -> Result<(), String> {
-    let scope = tokens::Scope::parse(scope).ok_or("the scope is read, operate or admin")?;
-    let prefix = Prefix::open(root).map_err(|e| e.to_string())?;
-    println!("{}", tokens::create(&prefix.config, name, scope).map_err(|r| r.message())?);
-    Ok(())
 }
 
 /// A flag SIGTERM and SIGINT set, for an orderly stop; a second signal
@@ -221,6 +198,7 @@ fn announce(server: &Arc<Server>) {
     at("Executive", "telnet ", server.serve_executives());
     at("Interactive Terminal Service", "telnet ", server.serve_its());
     at("Management", "http://", drongo::api::serve(server));
+    at("Web Manager", "http://", drongo::api::serve_page(server));
 }
 
 /// The server's own Executive, on the process's terminal.

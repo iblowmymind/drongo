@@ -7,7 +7,7 @@ use super::super::{frame, kit, style, widgets, Managed};
 use crate::model::{MethodInfo, Scope};
 use eframe::egui::{self, RichText};
 use serde_json::Value;
-use std::time::Instant;
+use crate::host::Instant;
 
 /// The calls kept to make again.
 const RECENT: usize = 50;

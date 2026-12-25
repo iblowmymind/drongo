@@ -1,10 +1,11 @@
-//! What the manager remembers between runs: the servers it manages
-//! (with their tokens) and its preferences, in one JSON file in the
-//! user's configuration folder, readable only by the user.
+//! What the manager remembers between runs: the servers it manages and
+//! its preferences.  No password and no session is ever among them.
 
 use serde::{Deserialize, Serialize};
+use crate::host;
+use crate::model::FileFormat;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SavedServer {
@@ -12,7 +13,9 @@ pub struct SavedServer {
     pub label: String,
     /// `host:port` of its Management Address.
     pub address: String,
-    pub token: String,
+    /// Who last logged on, for the log on's Name field.
+    #[serde(default)]
+    pub user: String,
     /// Its name in the Clearinghouse, once it has answered.
     #[serde(default)]
     pub name: String,
@@ -99,67 +102,28 @@ pub struct Settings {
     pub column_widths: std::collections::BTreeMap<String, Vec<f32>>,
     /// The Clearinghouse searches kept.
     pub searches: Vec<Search>,
+    /// How files leave a volume for this computer.
+    pub save_as: FileFormat,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new(), column_widths: std::collections::BTreeMap::new(), searches: Vec::new() }
+        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new(), column_widths: std::collections::BTreeMap::new(), searches: Vec::new(), save_as: FileFormat::default() }
     }
 }
 
-/// The most a settings file may be.
-const MAX: u64 = 4 * 1024 * 1024;
-
-/// The settings file: `$XDG_CONFIG_HOME/drongo-manager/settings.json`,
-/// `~/Library/Application Support/…` on macOS, `%APPDATA%\…` on Windows.
-pub fn path() -> Option<PathBuf> {
-    let base = if cfg!(target_os = "macos") {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support"))
-    } else if cfg!(windows) {
-        std::env::var_os("APPDATA").map(PathBuf::from)
-    } else {
-        std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
-    };
-    base.map(|b| b.join("drongo-manager").join("settings.json"))
-}
-
-/// Read settings; a missing file is the defaults, a broken one an error.
+/// Read settings (`host::settings_path`); none kept is the defaults,
+/// broken ones an error.
 pub fn load(path: &Path) -> Result<Settings, String> {
-    match std::fs::metadata(path) {
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Settings::default()),
-        Err(e) => return Err(format!("{}: {e}", path.display())),
-        Ok(m) if m.len() > MAX => return Err(t!("saved-too-large", file = path.display().to_string())),
-        Ok(_) => {}
+    let told = |e: String| format!("{}: {e}", path.display());
+    match host::kept(path).map_err(|e| told(e.to_string()))? {
+        Some(text) => serde_json::from_slice(&text).map_err(|e| told(e.to_string())),
+        None => Ok(Settings::default()),
     }
-    let text = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    serde_json::from_slice(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Write settings whole: to a temporary file beside it, then renamed over.
 pub fn save(path: &Path, s: &Settings) -> io::Result<()> {
-    let dir = path.parent().ok_or_else(|| io::Error::other(t!("saved-no-folder")))?;
-    std::fs::create_dir_all(dir)?;
-    let text = serde_json::to_vec_pretty(s).map_err(io::Error::other)?;
-    let tmp = path.with_extension("json.tmp");
-    {
-        use std::io::Write;
-        let mut f = open_private(&tmp)?;
-        f.write_all(&text)?;
-        f.sync_all()?;
-    }
-    std::fs::rename(&tmp, path)
-}
-
-/// Tokens are secrets: the file is the user's alone.
-#[cfg(unix)]
-fn open_private(p: &Path) -> io::Result<std::fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(p)
-}
-
-#[cfg(not(unix))]
-fn open_private(p: &Path) -> io::Result<std::fs::File> {
-    std::fs::File::create(p)
+    host::keep(path, &serde_json::to_vec_pretty(s).map_err(io::Error::other)?)
 }
 
 #[cfg(test)]
@@ -172,14 +136,9 @@ mod tests {
         let p = dir.join("settings.json");
         let _ = std::fs::remove_file(&p);
         assert_eq!(load(&p), Ok(Settings::default()));
-        let s = Settings { servers: vec![SavedServer { label: "A".into(), address: "localhost:3335".into(), token: "drongo-x".into(), name: "A:D:O".into() }], interval: 9, ..Settings::default() };
+        let s = Settings { servers: vec![SavedServer { label: "A".into(), address: "localhost:3335".into(), user: "Alice Ames".into(), name: "A:D:O".into() }], interval: 9, ..Settings::default() };
         save(&p, &s).unwrap();
         assert_eq!(load(&p), Ok(s));
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            assert_eq!(std::fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
-        }
         let _ = std::fs::remove_dir_all(dir);
     }
 

@@ -254,7 +254,7 @@ fn collect(conn: &Connection, st: &mut State) -> Option<Genesis> {
 fn refusal(e: &Error) -> (Option<Field>, String) {
     match e {
         Error::Fault(f) => (f.field.as_deref().and_then(Field::from_server), f.message.clone()),
-        Error::Unreachable(_) | Error::Unauthorized | Error::Protocol(_) => (None, e.to_string()),
+        Error::Unreachable(_) | Error::LoggedOff(_) | Error::Refused(_) | Error::Protocol(_) => (None, e.to_string()),
     }
 }
 

@@ -40,6 +40,9 @@ pub fn show(ui: &mut egui::Ui, s: &mut Settings, appearance: bool) -> bool {
             languages.extend(crate::i18n::locales().into_iter().map(|l| l.to_string()).map(|l| (Some(l.clone()), crate::i18n::language_name(&l))));
             widgets::row(ui, &t!("preferences-language"), |ui| frame::choice(ui, "prefs-language", 220., &mut s.language, &languages));
         });
+        section(ui, t!("preferences-files"), "prefs-files", &mut |ui| {
+            widgets::row(ui, &t!("browse-save-as"), |ui| super::browse::save_as(ui, &mut s.save_as));
+        });
         section(ui, t!("preferences-servers"), "prefs-servers", &mut |ui| {
             widgets::row(ui, &t!("preferences-interval"), |ui| {
                 ui.add(egui::DragValue::new(&mut s.interval).range(1..=3600));

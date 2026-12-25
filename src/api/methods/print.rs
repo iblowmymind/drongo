@@ -222,7 +222,7 @@ impl Turn {
 pub fn printer_set(c: &Call) -> Answer {
     let p = printer(c, "name")?;
     let sp = &c.server.spool;
-    let stopped = Switch::Stopped { by: c.token.name.clone(), reason: c.text_or("reason", "")?.to_string() };
+    let stopped = Switch::Stopped { by: c.caller.name.clone(), reason: c.text_or("reason", "")?.to_string() };
     let queuing = choice(c, "queuing", "start or stop", |s| Turn::parse(s).filter(|t| *t != Turn::StopNow))?;
     let printing = choice(c, "printing", "start, stop or stopNow", Turn::parse)?;
     let model = choice(c, "model", "4045 or color", Model::parse)?;

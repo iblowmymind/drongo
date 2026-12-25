@@ -6,6 +6,7 @@
 use super::super::kit::{self, Fetch, Here};
 use super::super::{style, widgets};
 use super::boot_presets::{files_table, Place};
+use crate::host::{self, Pick, Picking};
 use crate::model::ProfileFiles;
 use eframe::egui;
 use serde_json::{json, Value};
@@ -15,6 +16,7 @@ use std::time::Duration;
 #[derive(Default)]
 pub struct Form {
     path: String,
+    picking: Option<Picking>,
     /// The profile at the path `path` had when it was read.
     read: Option<(String, Result<String, String>)>,
     place: Place,
@@ -46,7 +48,7 @@ impl Form {
         }
         let file = Path::new(path);
         // A path still being typed is not yet a mistake.
-        self.read = file.is_file().then(|| (path.to_string(), kit::read_file(file).map(|b| String::from_utf8_lossy(&b).into_owned())));
+        self.read = host::fs::is_file(file).then(|| (path.to_string(), kit::read_file(file).map(|b| String::from_utf8_lossy(&b).into_owned())));
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, here: &mut Here) {
@@ -54,7 +56,11 @@ impl Form {
             widgets::row(ui, &t!("boot-profile-path"), |ui| {
                 ui.add(widgets::text_edit(&mut self.path).desired_width(430.));
                 if ui.button(t!("boot-browse-fs")).clicked() {
-                    if let Some(p) = kit::pick_file(&t!("boot-profile-pick")) {
+                    self.picking = Some(host::pick(&t!("boot-profile-pick"), Pick::File));
+                }
+                if let Some(picked) = self.picking.as_mut().and_then(Picking::take) {
+                    self.picking = None;
+                    if let Some(p) = picked.first() {
                         self.path = p.display().to_string();
                     }
                 }

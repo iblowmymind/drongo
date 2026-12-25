@@ -9,12 +9,12 @@
 
 mod common;
 
-use drongo::api::tokens::Scope;
+use drongo::api::caller::Scope;
 use drongo::prefix::Prefix;
 use drongo::server::Server;
 use drongo_manager::alarms::{self, Rules};
 use drongo_manager::client::{Client, Endpoint, Error, FaultKind};
-use drongo_manager::fleet::{Allowed, Connection, Link};
+use drongo_manager::fleet::{Allowed, Connection, Link, LogOn};
 use drongo_manager::model::{self, RunState};
 use drongo_manager::ui::pages::genesis::{Place, State};
 use serde_json::{json, Value};
@@ -28,8 +28,12 @@ fn set_up(client: &mut Client, form: &State) -> Result<Value, Error> {
 }
 
 fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
-    let (s, address, token) = common::server(tag, scope);
-    (s, Endpoint { address, token })
+    let (s, address, session) = common::server(tag, scope);
+    (s, Endpoint::with_session(address, session))
+}
+
+fn log_on(client: &mut Client, name: &str, password: &str) {
+    drongo_manager::host::now(client.log_on(name, password)).unwrap();
 }
 
 fn wait_for(what: &str, mut ok: impl FnMut() -> bool) {
@@ -76,7 +80,7 @@ fn every_part_of_a_poll_parses_from_a_real_server() {
         ("domains", snap.domains.is_some()),
     ];
     for (name, there) in parts {
-        assert!(there, "{name}: a part an admin token may read is missing");
+        assert!(there, "{name}: a part an administrator may read is missing");
     }
     assert!(snap.services.iter().any(|s| s.acronym == "IRS"));
     assert!(!c.log().is_empty(), "the poll brings the server log");
@@ -88,7 +92,7 @@ fn the_reads_the_pages_make_parse_too() {
     let mut c = Client::new(ep);
     let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
     model::parse::<Vec<model::ProfileEntry>>("profile.get", call(&mut c, "profile.get", json!({}))).unwrap();
-    model::parse::<Vec<model::Token>>("tokens.list", call(&mut c, "tokens.list", json!({}))).unwrap();
+    model::parse::<Vec<model::LoggedOn>>("sessions.list", call(&mut c, "sessions.list", json!({}))).unwrap();
     model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     model::parse::<Vec<model::MethodInfo>>("system.methods", call(&mut c, "system.methods", json!({}))).unwrap();
     assert_eq!(model::parse::<Option<model::TcpEntry>>("ecs.tcp", call(&mut c, "ecs.tcp", json!({}))).unwrap(), None);
@@ -165,7 +169,7 @@ fn a_stopped_active_service_raises_a_major_alarm() {
 }
 
 #[test]
-fn a_narrow_token_knows_what_it_may_not_do_before_trying() {
+fn a_viewer_knows_what_they_may_not_do_before_trying() {
     let (_s, ep) = server("scope", Scope::Read);
     let mut c = open(ep);
     assert_eq!(c.can("services.stop"), Allowed::Scope(model::Scope::Operate));
@@ -177,13 +181,28 @@ fn a_narrow_token_knows_what_it_may_not_do_before_trying() {
 }
 
 #[test]
-fn a_wrong_token_and_a_dead_server_are_told_apart() {
-    let (_s, mut ep) = server("link", Scope::Read);
-    ep.token = "drongo-0000".into();
-    let c = open(ep);
-    assert_eq!(c.link(), Link::Unauthorized);
+fn a_server_nobody_is_logged_on_to_and_a_dead_one_are_told_apart() {
+    let (s, ep) = server("link", Scope::Admin);
+    Client::new(ep.clone()).call("chs.user.add", json!({"name": "Alice Ames", "password": "secret"})).unwrap();
+    s.prefix.set(drongo::prefix::profile::SERVER, "Management Viewers", "Alice Ames").unwrap();
+    // While nobody administers the domain, everyone does.
+    Client::new(ep.clone()).call("chs.user.add", json!({"name": "Blue", "password": "secret"})).unwrap();
+    let blue = drongo::chs::Name::parse("Blue", &s.chs.default);
+    let domain = drongo::chs::Scope::Domain(blue.organization.clone(), blue.domain.clone());
+    s.chs.set_acl(&domain, drongo::chs::AccessList::Administrators, &blue, true).unwrap();
+
+    let c = open(Endpoint::new(ep.address));
+    assert_eq!(c.link(), Link::LoggedOff("Drongo:Drongo:Xerox".into()));
+    c.log_on("Alice Ames", "wrong");
+    wait_for("the refusal", || c.log_on_state() == LogOn::Refused("Invalid name and password.".into()));
+    c.log_on("Alice Ames", "secret");
+    wait_for("the log on", || c.link() == Link::Online && c.snapshot().is_some());
+    assert_eq!(c.snapshot().unwrap().whoami.as_ref().map(|w| w.scope), Some(model::Scope::Read));
+    c.log_off();
+    wait_for("the log off", || matches!(c.link(), Link::LoggedOff(_)));
+    assert!(c.snapshot().is_none(), "what was read is forgotten");
     let dead = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
-    let c = open(Endpoint { address: dead, token: "x".into() });
+    let c = open(Endpoint::new(dead));
     assert!(matches!(c.link(), Link::Unreachable(_)));
 }
 
@@ -365,9 +384,10 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     drop(p);
     let setup = drongo::api::setup::serve(&d).unwrap();
     let address = setup.addr.to_string();
-    let c = open(Endpoint { address: address.clone(), token: setup.token.clone() });
+    let mut client = Client::new(Endpoint::new(address.clone()));
+    log_on(&mut client, drongo::api::setup::USER, &setup.password);
+    let c = open(client.endpoint().clone());
     assert_eq!(c.link(), Link::NotSetUp, "an empty prefix is shown as not set up, not as unreachable");
-    let mut client = Client::new(Endpoint { address: address.clone(), token: setup.token.clone() });
 
     // The network number is read by the server as the user types it.
     let n = client.call("genesis.parseNetwork", json!({"text": "1-34"})).unwrap();
@@ -394,23 +414,21 @@ fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_star
     form.network = "1-34".into();
     let g = model::parse::<model::Genesis>("genesis.run", set_up(&mut client, &form).unwrap()).unwrap();
     assert_eq!((g.server.as_str(), g.network), ("Drongo:Engineering:Xerox", 134));
-    assert!(!d.join("setup-token").exists(), "the setup token is gone once used");
-    setup.close();
+    drop(setup);
+    c.refresh();
+    wait_for("the setup listener to be gone", || matches!(c.link(), Link::Unreachable(_)));
 
-    // The manager goes on with the new token at once, as it does after
-    // genesis; nothing answers there until the server starts.
-    let c = Connection::open("A".into(), Endpoint { address: address.clone(), token: g.token }, Duration::from_secs(1), Arc::new(|| {}));
-    wait_for("the first poll", || c.link() != Link::Connecting);
-    assert_ne!(c.link(), Link::Online, "the setup listener is closed");
-
-    // The server starts on the same address and takes the new token.
+    // The server starts on the same address, and the temporary user's
+    // session is not one of its own.
     let p = Prefix::open(&d).unwrap();
     p.set(drongo::prefix::profile::SERVER, "Management Address", &address).unwrap();
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
     let s = Server::start(p).unwrap();
     drongo::api::serve(&s).unwrap();
-    wait_for("the manager to reach the started server", || c.link() == Link::Online && c.snapshot().is_some_and(|s| s.whoami.is_some()));
+    wait_for("the manager to reach the started server", || matches!(c.link(), Link::LoggedOff(_)));
+    c.log_on("Alice Ames", "secret");
+    wait_for("the administrator's log on", || c.link() == Link::Online && c.snapshot().is_some_and(|s| s.whoami.is_some()));
     let snap = c.snapshot().unwrap();
     assert_eq!(snap.info.name, "Drongo:Engineering:Xerox");
     assert_eq!(snap.whoami.as_ref().map(|w| w.scope), Some(model::Scope::Admin));
@@ -648,8 +666,8 @@ fn a_damaged_database_raises_an_alarm_and_its_last_good_copy_is_asked_for_from_t
     b[end..].fill(0x55);
     std::fs::write(&file, b).unwrap();
     assert_eq!(s.maintain_databases().unwrap().damaged.len(), 1);
-    let mut c = open(ep);
-    let mut alarm = |after: &str| {
+    let c = open(ep);
+    let alarm = |after: &str| {
         c.refresh();
         let mut found = None;
         wait_for(after, || {

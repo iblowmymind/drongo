@@ -9,8 +9,7 @@ app-settings-not-saved = Settings could not be saved: { $error }
 app-change-done = { $server }: { $change }
 app-change-failed = { $server }: { $change } failed. { $error }
 # A new server was set up. $name is its Clearinghouse name, $network its network number.
-app-set-up-kept = { $server } is set up as { $name } on network { $network }; its admin token is saved in place of the setup token.
-app-set-up-this-run = { $server } is set up as { $name } on network { $network }; its admin token is used for this run only; add the server to keep it.
+app-set-up = { $server } is set up as { $name } on network { $network }.
 app-removed-server = Removed { $server }. Nothing on the server changed.
 app-about-title = About Drongo Manager
 app-about-version = Drongo Manager { $version }
@@ -47,7 +46,6 @@ app-add-server-title = Add Server
 app-edit-server-title = Edit Server
 app-server-name = Name
 app-server-address = Address
-app-server-token = Token
 app-save = Save
 app-add = Add
 app-bad-address = The address is host:port, like localhost:3335.

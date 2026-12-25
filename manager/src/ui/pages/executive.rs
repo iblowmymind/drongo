@@ -1,6 +1,6 @@
 //! The Services Executive, as at the server's terminal: one Executive
 //! stays open while the manager runs, logged on and enabled under the
-//! token's name, and every key typed here goes to it.  It echoes and
+//! person's name, and every key typed here goes to it.  It echoes and
 //! edits itself, so a command's questions, "?" help and passwords (shown
 //! as stars) work as over Telnet.
 
@@ -8,7 +8,8 @@ use super::super::kit::Here;
 use super::super::{frame, style};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use crate::host::Instant;
 
 /// How often an open Executive is asked for what it has shown.
 const POLL: Duration = Duration::from_millis(200);

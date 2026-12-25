@@ -1,11 +1,11 @@
 ## What the pages share: src/ui/kit.rs
 
 kit-remove-server-title = Remove Server
-kit-remove-server-text = Stop managing { $server }? The server keeps running and nothing on it changes; its token is forgotten here.
+kit-remove-server-text = Stop managing { $server }? The server keeps running and nothing on it changes.
 kit-remove-server-button = Remove
 
-## Why a control is off. $scope is the access a token needs (read, operate, admin).
-kit-needs-scope = Your token can't do this. It needs { $scope } access.
+## Why a control is off. $scope is the access it needs (read, operate, admin).
+kit-needs-scope = You can't do this. It needs { $scope } access.
 kit-too-old = This server's Drongo is too old for this.
 kit-waiting-for-server = Waiting for the server.
 
@@ -34,29 +34,29 @@ kit-decimal-point = .
 kit-thousands-separator = ,
 
 ## A part of a page that is missing. $subject says which part, so each
-## language can word the whole sentence; $scope is the access a token needs.
+## language can word the whole sentence; $scope is the access it needs.
 kit-unavailable-scope = { $subject ->
-    [backups] Your token can't see backups. It needs { $scope } access.
-    [boot-requests] Your token can't see boot requests. It needs { $scope } access.
-    [circuits] Your token can't see circuits. It needs { $scope } access.
-    [executive] Your token can't see the Executive. It needs { $scope } access.
-    [executives] Your token can't see Executives. It needs { $scope } access.
-    [files] Your token can't see files. It needs { $scope } access.
-    [mailboxes] Your token can't see mailboxes. It needs { $scope } access.
-    [messages] Your token can't see messages. It needs { $scope } access.
-    [ports] Your token can't see ports. It needs { $scope } access.
-    [printers] Your token can't see printers. It needs { $scope } access.
-    [sessions] Your token can't see client sessions. It needs { $scope } access.
-    [tokens] Your token can't see tokens. It needs { $scope } access.
-    [volumes] Your token can't see volumes. It needs { $scope } access.
-    [monitored] Your token can't see monitored servers. It needs { $scope } access.
-    [terminal] Your token can't see the Interactive Terminal Service. It needs { $scope } access.
-    [databases] Your token can't see Librarian databases. It needs { $scope } access.
-    [remote-batch] Your token can't see the Remote Batch Service. It needs { $scope } access.
-    [gateway] Your token can't see the 850/860 Gateway Service. It needs { $scope } access.
-    [monitoring] Your token can't see the Communications Monitoring Service. It needs { $scope } access.
-    [ar-systems] Your token can't see AR systems. It needs { $scope } access.
-   *[other] Your token can't see this. It needs { $scope } access.
+    [backups] You can't see backups. It needs { $scope } access.
+    [boot-requests] You can't see boot requests. It needs { $scope } access.
+    [circuits] You can't see circuits. It needs { $scope } access.
+    [executive] You can't see the Executive. It needs { $scope } access.
+    [executives] You can't see Executives. It needs { $scope } access.
+    [files] You can't see files. It needs { $scope } access.
+    [mailboxes] You can't see mailboxes. It needs { $scope } access.
+    [messages] You can't see messages. It needs { $scope } access.
+    [ports] You can't see ports. It needs { $scope } access.
+    [printers] You can't see printers. It needs { $scope } access.
+    [sessions] You can't see client sessions. It needs { $scope } access.
+    [log-ons] You can't see who is logged on. It needs { $scope } access.
+    [volumes] You can't see volumes. It needs { $scope } access.
+    [monitored] You can't see monitored servers. It needs { $scope } access.
+    [terminal] You can't see the Interactive Terminal Service. It needs { $scope } access.
+    [databases] You can't see Librarian databases. It needs { $scope } access.
+    [remote-batch] You can't see the Remote Batch Service. It needs { $scope } access.
+    [gateway] You can't see the 850/860 Gateway Service. It needs { $scope } access.
+    [monitoring] You can't see the Communications Monitoring Service. It needs { $scope } access.
+    [ar-systems] You can't see AR systems. It needs { $scope } access.
+   *[other] You can't see this. It needs { $scope } access.
 }
 kit-unavailable-old = { $subject ->
     [backups] This server's Drongo is too old to show backups.
@@ -70,7 +70,7 @@ kit-unavailable-old = { $subject ->
     [ports] This server's Drongo is too old to show ports.
     [printers] This server's Drongo is too old to show printers.
     [sessions] This server's Drongo is too old to show client sessions.
-    [tokens] This server's Drongo is too old to show tokens.
+    [log-ons] This server's Drongo is too old to show who is logged on.
     [volumes] This server's Drongo is too old to show volumes.
     [monitored] This server's Drongo is too old to show monitored servers.
     [terminal] This server's Drongo is too old to show the Interactive Terminal Service.
@@ -93,7 +93,7 @@ kit-unavailable-none = { $subject ->
     [ports] No ports reported yet.
     [printers] No printers reported yet.
     [sessions] No client sessions reported yet.
-    [tokens] No tokens reported yet.
+    [log-ons] Nobody reported yet.
     [volumes] No volumes reported yet.
     [monitored] No monitored servers reported yet.
     [terminal] Nothing reported yet about the Interactive Terminal Service.

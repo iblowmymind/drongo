@@ -21,3 +21,4 @@ preferences-alarms = Alarms
 preferences-documents = documents, 0 for never
 preferences-messages = messages, 0 for never
 preferences-servers = Servers
+preferences-files = Files

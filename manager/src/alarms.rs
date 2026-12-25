@@ -87,9 +87,9 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     let mut add = |key: String, severity, source: &str, text: String| out.push(Condition { key, severity, source: source.to_string(), text });
     let server = t!("alarm-source-server");
     match link {
-        Link::Online | Link::Connecting => {}
+        // Its own page asks for the log on.
+        Link::Online | Link::Connecting | Link::LoggedOff(_) => {}
         Link::NotSetUp => add("link".into(), Severity::Warning, &server, t!("alarm-not-set-up")),
-        Link::Unauthorized => add("link".into(), Severity::Major, &server, t!("alarm-token-refused")),
         Link::Unreachable(why) => add("link".into(), Severity::Major, &server, t!("alarm-unreachable", why = why)),
     }
     let Some(s) = snap else { return out };

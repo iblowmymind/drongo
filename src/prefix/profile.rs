@@ -34,6 +34,9 @@ pub struct Entry {
 }
 
 pub const SERVER: &str = "Server";
+/// The entries read only when the server starts: the addresses it listens
+/// on for people.
+pub const LISTENS: [&str; 5] = ["Executive Address", "Management Address", "ITS Address", "Web Manager Address", "Web Client Address"];
 pub const NETWORK: &str = "Network";
 pub const TIME: &str = "Time Service";
 pub const PUP: &str = "Pup Service";
@@ -66,6 +69,11 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Executive Address", "localhost:3334", Kind::Address),
     e(SERVER, "Management Address", "localhost:3335", Kind::Address),
     e(SERVER, "ITS Address", "localhost:3336", Kind::Address),
+    e(SERVER, "Web Manager Address", "localhost:3337", Kind::Address),
+    e(SERVER, "Web Client Address", "localhost:3338", Kind::Address),
+    // A user or a group who may run services, and one who may only look.
+    e(SERVER, "Management Operators", "", Kind::Text),
+    e(SERVER, "Management Viewers", "", Kind::Text),
     e(NETWORK, "Attachment", "Host NetHub", Kind::Choice(ATTACHMENTS)),
     e(NETWORK, "NetHub Address", "localhost:3333", Kind::Address),
     e(NETWORK, "Ethernet Adapter", "", Kind::Text),

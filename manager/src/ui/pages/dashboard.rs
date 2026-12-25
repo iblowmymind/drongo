@@ -218,7 +218,7 @@ fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book,
                 (Some(s), _) => drop(ui.label(kit::duration(s.info.uptime()))),
                 (None, Link::Online | Link::Connecting) => drop(ui.label(t!("dashboard-unknown"))),
                 (None, Link::Unreachable(_)) => failed(ui, t!("dashboard-unreachable")),
-                (None, Link::Unauthorized) => failed(ui, t!("dashboard-no-access")),
+                (None, Link::LoggedOff(_)) => drop(widgets::quiet(ui, t!("fleet-logged-off"))),
                 (None, Link::NotSetUp) => failed(ui, t!("dashboard-not-set-up")),
             },
         }

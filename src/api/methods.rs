@@ -1,7 +1,7 @@
 //! The management API's methods: everything the Executive can see and
 //! change, as JSON.  Each method names the scope it needs.
 
-use super::tokens::{self, Scope, Token};
+use super::caller::{Caller, Person, Scope};
 use crate::catalog::Service;
 use crate::chs::workstation::{Workaround, Workstation};
 use crate::chs::{self, property, Name};
@@ -9,6 +9,7 @@ use crate::exec::format;
 use crate::prefix::profile::{self, format_processor, Kind};
 use crate::server::{Refused, Run, Server};
 use crate::volumes::Added;
+use crate::web::sessions::Session;
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
@@ -38,10 +39,8 @@ pub const PARSE_ERROR: i64 = -32700;
 pub const INVALID_REQUEST: i64 = -32600;
 pub const NO_METHOD: i64 = -32601;
 pub const INVALID_PARAMS: i64 = -32602;
-/// The token may not call the method.
+/// The caller may not call the method.
 pub const FORBIDDEN: i64 = -32003;
-/// The token is missing or unknown.
-pub const UNAUTHORIZED: i64 = -32001;
 /// The server refused or failed what was asked.
 pub const REFUSED: i64 = -32000;
 
@@ -62,7 +61,7 @@ fn refused(message: impl Into<String>) -> Fault {
 /// One call: the server, who calls and with what.
 pub struct Call<'a> {
     pub server: &'a Arc<Server>,
-    pub token: &'a Token,
+    pub caller: &'a Caller,
     pub params: &'a Value,
 }
 
@@ -134,7 +133,7 @@ const fn m(name: &'static str, scope: Scope, summary: &'static str, run: fn(&Cal
 
 pub static METHODS: &[Method] = &[
     m("system.methods", Scope::Read, "The methods, with the scope each needs.", methods),
-    m("system.whoami", Scope::Read, "The calling token's name and scope.", whoami),
+    m("system.whoami", Scope::Read, "The caller's name and scope.", whoami),
     m("server.info", Scope::Read, "The server's name, numbers, network and uptime.", server_info),
     m("server.log", Scope::Read, "Server log lines, newest last {limit, before}, with whether each says something failed, or, for a live tail, the lines after an id {after}.", server_log),
     m("genesis.status", Scope::Read, "Whether genesis has set the prefix up {done, server}.", more::genesis_status),
@@ -283,7 +282,7 @@ pub static METHODS: &[Method] = &[
     m("librarian.libject.checkin", Scope::Operate, "Check a libject in without new contents {database, name}.", librarian::librarian_libject_checkin),
     m("librarian.backup", Scope::Operate, "Back up every database that has a backup path now -> [{database, ok, error?}].", librarian::librarian_backup),
     m("rbs.status", Scope::Read, "The Remote Batch Service's name, port, the partner it runs with and how received data is taken now.", rbs::rbs_status),
-    m("rbs.partners", Scope::Read, "Communication partners, as Show Partner shows them (the SIGNON statement to admin tokens only).", rbs::rbs_partners),
+    m("rbs.partners", Scope::Read, "Communication partners, as Show Partner shows them (the SIGNON statement to administrators only).", rbs::rbs_partners),
     m("rbs.statistics", Scope::Read, "Show Statistics {sinceReset?} -> {counts, text, started, since, now}.", rbs::rbs_statistics),
     m("rbs.statistics.reset", Scope::Operate, "Reset the incremental statistics, while the service is started.", rbs::rbs_statistics_reset),
     m("rbs.partner.delete", Scope::Admin, "Delete a communication partner while the service is started {name}.", rbs::rbs_partner_delete),
@@ -305,9 +304,8 @@ pub static METHODS: &[Method] = &[
     m("adobe.system.update", Scope::Operate, "Put an AR system's ARs on its update list: all, or {first, last}.", adobe::adobe_system_update),
     m("adobe.system.description", Scope::Read, "An AR system's description file {name} -> {text}.", adobe::adobe_system_description),
     m("adobe.system.destroy", Scope::Admin, "Destroy an AR system while the service is not started {name}.", adobe::adobe_system_destroy),
-    m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
-    m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
-    m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),
+    m("sessions.list", Scope::Admin, "Who is logged on to the management API, from where and as what.", sessions_list),
+    m("sessions.end", Scope::Admin, "Log somebody off the management API {id}.", sessions_end),
     m("executive.run", Scope::Admin, "Type into an enabled Executive and return what it shows {input}.", executive_run),
     m("executive.open", Scope::Admin, "Open an enabled Executive that stays between calls; returns {id, output}.", executive_open),
     m("executive.send", Scope::Admin, "Type keys into an open Executive (RETURN ends a line) and return what it shows {id, keys, wait? (ms)} -> {output, open}.", executive_send),
@@ -315,21 +313,21 @@ pub static METHODS: &[Method] = &[
     m("executive.close", Scope::Admin, "Log off an open Executive {id}.", executive_close),
 ];
 
-/// Call a method as a token.
-pub fn dispatch(server: &Arc<Server>, token: &Token, method: &str, params: &Value) -> Result<Value, Fault> {
+/// Call a method as `caller`.
+pub fn dispatch(server: &Arc<Server>, caller: &Caller, method: &str, params: &Value) -> Result<Value, Fault> {
     let Some(m) = METHODS.iter().find(|m| m.name == method) else { return Err(Fault::new(NO_METHOD, format!("no method \"{method}\""))) };
-    if token.scope < m.scope {
-        return Err(Fault::new(FORBIDDEN, format!("{} needs a token with {} scope", m.name, m.scope.name())));
+    if caller.scope < m.scope {
+        return Err(Fault::new(FORBIDDEN, format!("{} needs {} access", m.name, m.scope.name())));
     }
     if !(params.is_object() || params.is_null()) {
         return Err(bad("params must be an object"));
     }
-    let r = (m.run)(&Call { server, token, params });
+    let r = (m.run)(&Call { server, caller, params });
     // An open Executive's keys and screens are not logged one by one:
     // its opening and closing are, and its commands as at any Executive.
-    // Nor is looking at the tokens, which changes nothing.
-    if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read" | "tokens.list") {
-        let what = in_words(m, params, &token.name);
+    // Nor is looking at who is logged on, which changes nothing.
+    if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read" | "sessions.list") {
+        let what = in_words(m, params, &caller.name);
         match &r {
             Ok(_) => server.log("Management", &what),
             Err(f) => server.log_failure("Management", &format!("{what} refused: {}", f.message)),
@@ -344,9 +342,9 @@ fn named_service(text: &str) -> Option<Service> {
     Service::ALL.into_iter().find(|s| s.name().eq_ignore_ascii_case(text) || s.acronym().eq_ignore_ascii_case(text))
 }
 
-/// A call as the log tells it: what the method does, to what, and whose
-/// token asked: "Stop a run service: Mail Service (manager)".
-pub(super) fn in_words(m: &Method, params: &Value, token: &str) -> String {
+/// A call as the log tells it: what the method does, to what, and who
+/// asked: "Stop a run service: Mail Service (Alice Ames:PARC:Xerox)".
+pub(super) fn in_words(m: &Method, params: &Value, caller: &str) -> String {
     let does = m.summary.split(['{', ';', ':', '(', '.']).next().unwrap_or(m.name);
     let does = does.split(", as ").next().unwrap_or(does).split(" -> ").next().unwrap_or(does).trim();
     let text = |k: &str| params.get(k).and_then(Value::as_str);
@@ -355,8 +353,8 @@ pub(super) fn in_words(m: &Method, params: &Value, token: &str) -> String {
         None => ["drawer", "name", "printer", "server", "system", "domain", "entry", "volume"].iter().find_map(|k| text(k)),
     };
     match object {
-        Some(o) => format!("{does}: {o} ({token})"),
-        None => format!("{does} ({token})"),
+        Some(o) => format!("{does}: {o} ({caller})"),
+        None => format!("{does} ({caller})"),
     }
 }
 
@@ -367,7 +365,7 @@ fn methods(_: &Call) -> Result<Value, Fault> {
 }
 
 fn whoami(c: &Call) -> Result<Value, Fault> {
-    Ok(json!({"name": c.token.name, "scope": c.token.scope.name()}))
+    Ok(json!({"name": c.caller.name, "scope": c.caller.scope.name()}))
 }
 
 /// server.stop: Stop Server, from the manager.
@@ -1302,30 +1300,22 @@ fn boot_requests(c: &Call) -> Result<Value, Fault> {
         .collect())
 }
 
-// --- Tokens ---
+// --- Who is logged on ---
 
-fn token_json(t: &Token) -> Value {
-    json!({"name": t.name, "scope": t.scope.name(), "created": t.created, "lastUsed": t.last_used})
+fn sessions_list(c: &Call) -> Result<Value, Fault> {
+    let now = crate::store::now_unix();
+    let one = |s: &Arc<Session<Person>>| {
+        let who = super::caller(c.server, s)?;
+        let last = now - i64::try_from(s.unused().as_secs()).unwrap_or(0);
+        Some(json!({"id": s.id, "name": who.name, "scope": who.scope.name(), "from": s.from, "since": s.since, "lastUsed": last, "current": s.id == c.caller.session}))
+    };
+    Ok(c.server.management.sessions.list().iter().filter_map(one).collect())
 }
 
-fn tokens_list(c: &Call) -> Result<Value, Fault> {
-    Ok(Value::Array(tokens::list(&c.server.prefix.config).iter().map(token_json).collect()))
-}
-
-fn tokens_create(c: &Call) -> Result<Value, Fault> {
-    let scope = Scope::parse(c.text("scope")?).ok_or_else(|| bad("\"scope\" is read, operate or admin"))?;
-    let name = c.text("name")?;
-    let secret = tokens::create(&c.server.prefix.config, name, scope).map_err(|r| refused(r.message()))?;
-    Ok(json!({"name": name.trim(), "scope": scope.name(), "secret": secret}))
-}
-
-fn tokens_delete(c: &Call) -> Result<Value, Fault> {
-    let name = c.text("name")?;
-    if name.trim() == c.token.name {
-        return Err(refused("A token cannot take itself away."));
-    }
-    if !tokens::delete(&c.server.prefix.config, name) {
-        return Err(refused(format!("No token {name}.")));
+fn sessions_end(c: &Call) -> Result<Value, Fault> {
+    let id = c.params.get("id").and_then(Value::as_u64).ok_or_else(|| bad("\"id\" (a number) is required"))?;
+    if !c.server.management.sessions.end(id) {
+        return Err(refused("They are not logged on any more."));
     }
     Ok(Value::Null)
 }
@@ -1390,8 +1380,8 @@ fn executive_run(c: &Call) -> Result<Value, Fault> {
     let keys = input.bytes().map(|b| if b == b'\n' { b'\r' } else { b }).collect();
     let mut t = Script { keys, out: String::new(), untyped: std::time::Duration::ZERO };
     {
-        let mut s = crate::exec::Session::new(c.server.clone(), &mut t, format!("management API ({})", c.token.name), true);
-        let user = crate::exec::User { name: format!("{} (token)", c.token.name), admin: true, key: None };
+        let mut s = crate::exec::Session::new(c.server.clone(), &mut t, format!("management API ({})", c.caller.name), true);
+        let user = crate::exec::User { name: c.caller.name.clone(), admin: true, key: None };
         s.info.set_user(Some(user.clone()), true);
         s.logon = crate::exec::Logon::Enabled(user);
         s.run();
@@ -1427,8 +1417,8 @@ fn shown(s: super::terminal::Shown) -> Value {
 
 fn executive_open(c: &Call) -> Result<Value, Fault> {
     let t = &c.server.api_executives;
-    let id = t.open(c.server, &c.token.name).map_err(terminal_fault)?;
-    let s = t.read(id, &c.token.name, EXEC_WAIT).map_err(terminal_fault)?;
+    let id = t.open(c.server, &c.caller.name).map_err(terminal_fault)?;
+    let s = t.read(id, &c.caller.name, EXEC_WAIT).map_err(terminal_fault)?;
     Ok(json!({"id": id, "output": s.output, "open": s.open}))
 }
 
@@ -1437,14 +1427,14 @@ fn executive_send(c: &Call) -> Result<Value, Fault> {
     if keys.len() > super::terminal::MAX_KEYS {
         return Err(bad(format!("\"keys\" is at most {} bytes", super::terminal::MAX_KEYS)));
     }
-    c.server.api_executives.send(exec_id(c)?, &c.token.name, keys, exec_wait(c)?).map(shown).map_err(terminal_fault)
+    c.server.api_executives.send(exec_id(c)?, &c.caller.name, keys, exec_wait(c)?).map(shown).map_err(terminal_fault)
 }
 
 fn executive_read(c: &Call) -> Result<Value, Fault> {
-    c.server.api_executives.read(exec_id(c)?, &c.token.name, exec_wait(c)?).map(shown).map_err(terminal_fault)
+    c.server.api_executives.read(exec_id(c)?, &c.caller.name, exec_wait(c)?).map(shown).map_err(terminal_fault)
 }
 
 fn executive_close(c: &Call) -> Result<Value, Fault> {
-    c.server.api_executives.close(exec_id(c)?, &c.token.name).map_err(terminal_fault)?;
+    c.server.api_executives.close(exec_id(c)?, &c.caller.name).map_err(terminal_fault)?;
     Ok(json!({}))
 }

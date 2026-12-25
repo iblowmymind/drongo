@@ -1,8 +1,7 @@
-use super::tokens::{self, Scope};
 use super::*;
 use crate::prefix::Prefix;
 use crate::print::settings::Model;
-use std::io::{Read, Write};
+use crate::web::call::Connection;
 
 fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-api-{tag}-{}", std::process::id()));
@@ -10,45 +9,70 @@ fn server(tag: &str) -> Arc<Server> {
     let p = Prefix::open(&d).unwrap();
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    p.set(crate::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
+    for entry in crate::prefix::profile::LISTENS {
+        p.set(crate::prefix::profile::SERVER, entry, "127.0.0.1:0").unwrap();
+    }
     Server::start(p).unwrap()
 }
 
-fn token(s: &Server, name: &str, scope: Scope) -> tokens::Token {
-    let secret = tokens::create(&s.prefix.config, name, scope).unwrap();
-    tokens::check(&s.prefix.config, &secret).unwrap()
+fn caller(name: &str, scope: Scope) -> Caller {
+    Caller { name: name.into(), scope, session: 0 }
 }
 
-fn call(s: &Arc<Server>, t: &tokens::Token, method: &str, params: Value) -> Value {
+fn call(s: &Arc<Server>, c: &Caller, method: &str, params: Value) -> Value {
     let body = json!({"jsonrpc": "2.0", "id": 7, "method": method, "params": params}).to_string();
-    serde_json::from_str(&rpc(s, t, body.as_bytes()).unwrap()).unwrap()
+    serde_json::from_str(&rpc(s, c, body.as_bytes()).unwrap()).unwrap()
+}
+
+/// A browser, or a Manager: it keeps the cookie it is given.
+struct Client {
+    at: SocketAddr,
+    cookie: Option<String>,
+    to: Option<SocketAddr>,
+}
+
+impl Client {
+    fn new(at: SocketAddr) -> Client {
+        Client { at, cookie: None, to: None }
+    }
+
+    fn post(&mut self, path: &str, body: &str) -> (u16, Value) {
+        let cookie = self.cookie.as_ref().map(|c| format!("other=1; {COOKIE}={c}"));
+        let to = self.to.map(|a| a.to_string());
+        let mut headers: Vec<(&str, &str)> = cookie.iter().map(|c| ("Cookie", c.as_str())).collect();
+        headers.extend(to.as_deref().map(|a| ("X-Drongo-Server", a)));
+        let a = Connection::default().post(&self.at.to_string(), path, &headers, body.as_bytes(), Duration::from_secs(20)).unwrap();
+        if let Some(c) = a.cookie(COOKIE) {
+            self.cookie = (!c.is_empty()).then(|| c.to_string());
+        }
+        (a.status, serde_json::from_slice(&a.body).unwrap_or(Value::Null))
+    }
+
+    fn log_on(&mut self, name: &str, password: &str) -> (u16, Value) {
+        self.post("/logon", &json!({"name": name, "password": password}).to_string())
+    }
+
+    fn call(&mut self, method: &str, params: Value) -> (u16, Value) {
+        self.post("/rpc", &json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).to_string())
+    }
+}
+
+/// A user, and whether they administer the server's domain.
+fn user(s: &Server, name: &str, admin: bool) -> crate::chs::Name {
+    let who = crate::chs::Name::parse(name, &s.chs.default);
+    crate::xns::add_user(&s.chs, &who, "engine", None, "").unwrap();
+    if admin {
+        let scope = crate::chs::Scope::Domain(who.organization.clone(), who.domain.clone());
+        s.chs.set_acl(&scope, crate::chs::AccessList::Administrators, &who, true).unwrap();
+    }
+    who
 }
 
 #[test]
-fn a_token_is_known_by_its_secret_alone_and_the_prefix_keeps_only_its_hash() {
-    let s = server("tokens");
-    let db = &s.prefix.config;
-    let secret = tokens::create(db, "Monitor", Scope::Read).unwrap();
-    assert!(secret.starts_with(tokens::PREFIX) && secret.len() == tokens::PREFIX.len() + 64);
-    let t = tokens::check(db, &secret).unwrap();
-    assert_eq!((t.name.as_str(), t.scope), ("Monitor", Scope::Read));
-    let last = if secret.ends_with('0') { '1' } else { '0' };
-    assert_eq!(tokens::check(db, &format!("{}{last}", &secret[..secret.len() - 1])), None, "a secret one digit off is nobody's");
-    assert_eq!(tokens::create(db, "Monitor", Scope::Admin), Err(tokens::Refusal::Exists));
-    assert_eq!(tokens::create(db, " ", Scope::Admin), Err(tokens::Refusal::BadName));
-    let stored: Vec<u8> = db.lock().query_row("SELECT hash FROM api_tokens WHERE name = 'Monitor'", [], |r| r.get(0)).unwrap();
-    assert_eq!(stored.len(), 32);
-    assert!(!String::from_utf8_lossy(&stored).contains(&secret[tokens::PREFIX.len()..]));
-    assert_eq!(tokens::list(db).len(), 1);
-    assert!(tokens::delete(db, "Monitor"));
-    assert_eq!(tokens::check(db, &secret), None, "a deleted token opens nothing");
-}
-
-#[test]
-fn a_token_calls_only_what_its_scope_allows_and_changes_are_logged_under_its_name() {
+fn a_caller_calls_only_what_their_scope_allows_and_changes_are_logged_under_their_name() {
     let s = server("scope");
-    let read = token(&s, "Watcher", Scope::Read);
-    let admin = token(&s, "Operator", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
+    let admin = caller("Operator", Scope::Admin);
     let r = call(&s, &read, "services.stop", json!({"service": "Clearinghouse Service"}));
     assert_eq!(r["error"]["code"], methods::FORBIDDEN, "{r}");
     let list = call(&s, &read, "services.list", Value::Null);
@@ -67,7 +91,7 @@ fn a_token_calls_only_what_its_scope_allows_and_changes_are_logged_under_its_nam
 #[test]
 fn profile_changes_are_checked_as_change_profile_checks_them() {
     let s = server("profile");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &admin, "profile.set", json!({"section": "Server", "entry": "Network Number", "value": "seven"}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
     let r = call(&s, &admin, "profile.set", json!({"section": "server", "entry": "network number", "value": "0-257"}));
@@ -81,7 +105,7 @@ fn profile_changes_are_checked_as_change_profile_checks_them() {
 #[test]
 fn clearinghouse_objects_are_made_read_and_given_passwords_through_the_api() {
     let s = server("chs");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &admin, "chs.user.add", json!({"name": "Ada Lovelace", "password": "engine"}));
     assert_eq!(r["result"], "Ada Lovelace:Drongo:Xerox", "{r}");
     assert!(s.logon("Ada Lovelace", "engine").is_ok());
@@ -101,7 +125,7 @@ fn clearinghouse_objects_are_made_read_and_given_passwords_through_the_api() {
 #[test]
 fn a_workstation_has_a_processor_number_and_workarounds() {
     let s = server("workstation");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let get = || call(&s, &admin, "chs.workstation", json!({"name": "Dolphin"}))["result"].clone();
     call(&s, &admin, "chs.workstation.add", json!({"name": "Dolphin", "description": "Lab 1100"}));
     assert_eq!(get(), json!({"processor": null, "workarounds": []}));
@@ -120,7 +144,7 @@ fn a_workstation_has_a_processor_number_and_workarounds() {
 #[test]
 fn a_workstation_is_added_with_its_processor_number_and_a_wrong_number_adds_nothing() {
     let s = server("workstationadd");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let add = |name: &str, processor: &str| call(&s, &admin, "chs.workstation.add", json!({"name": name, "description": "Lab 6085", "processor": processor}));
     let r = add("Marten", "2-852-132-141");
     assert_eq!(r["result"], "Marten:Drongo:Xerox", "{r}");
@@ -144,7 +168,7 @@ fn a_methods_description_says_what_it_does_without_naming_other_methods() {
 #[test]
 fn clearinghouse_objects_are_added_by_kind_and_read_back_as_descriptions_homes_and_groups() {
     let s = server("chskinds");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |r: Value| assert!(r.get("error").is_none(), "{r}");
     ok(call(&s, &admin, "chs.user.add", json!({"name": "Ada Lovelace", "password": "engine", "description": "Analyst", "aliases": ["Ada"]})));
     ok(call(&s, &admin, "chs.group.add", json!({"name": "Engineers", "description": "Engine builders"})));
@@ -170,7 +194,7 @@ fn clearinghouse_objects_are_added_by_kind_and_read_back_as_descriptions_homes_a
 #[test]
 fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopped() {
     let s = server("ecs");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let port = json!({"name": "Vax", "description": "The VAX", "line": 2, "speed": "19200 bps", "host": "127.0.0.1:23"});
     if s.state(crate::catalog::Service::ExternalCommunication).is_none() {
         s.run_service(crate::catalog::Service::ExternalCommunication).unwrap();
@@ -192,7 +216,7 @@ fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopp
 #[test]
 fn the_tcp_ip_services_entry_is_set_and_deleted_through_the_api() {
     let s = server("ecs-tcp");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let _ = s.stop_service(crate::catalog::Service::ExternalCommunication);
     assert_eq!(call(&s, &admin, "ecs.tcp", json!({}))["result"], json!(null));
     let set = json!({"name": "Internet:Drongo:Xerox", "description": "TCP hosts"});
@@ -205,7 +229,7 @@ fn the_tcp_ip_services_entry_is_set_and_deleted_through_the_api() {
 #[test]
 fn executive_commands_run_through_the_api_as_an_enabled_administrator() {
     let s = server("exec");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &admin, "executive.run", json!({"input": "list services\n"}));
     let out = r["result"]["output"].as_str().unwrap();
     assert!(out.starts_with('!'), "an enabled prompt: {out}");
@@ -215,7 +239,7 @@ fn executive_commands_run_through_the_api_as_an_enabled_administrator() {
 #[test]
 fn an_echo_test_typed_through_the_api_ends_at_its_break_or_after_the_last_key() {
     let s = server("exec-echo");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let test = "test\necho\n\n1.0AA00007BH.\n\n\n\n\n\n";
     let run = |input: String| call(&s, &admin, "executive.run", json!({ "input": input }))["result"]["output"].as_str().unwrap().to_string();
     let broken_off = run(format!("{test}xx\u{3}"));
@@ -228,7 +252,7 @@ fn an_echo_test_typed_through_the_api_ends_at_its_break_or_after_the_last_key() 
 #[test]
 fn batches_answer_each_call_and_notifications_are_not_answered() {
     let s = server("batch");
-    let t = token(&s, "Reader", Scope::Read);
+    let t = caller("Reader", Scope::Read);
     let body = json!([
         {"jsonrpc": "2.0", "id": 1, "method": "system.whoami"},
         {"jsonrpc": "2.0", "method": "server.info"},
@@ -248,72 +272,107 @@ fn batches_answer_each_call_and_notifications_are_not_answered() {
 }
 
 #[test]
-fn the_api_over_http_turns_away_callers_without_a_token() {
-    let s = server("http");
-    let addr = serve(&s).unwrap();
-    let secret = tokens::create(&s.prefix.config, "Http", Scope::Read).unwrap();
-    let ask = |auth: &str| {
-        let body = r#"{"jsonrpc":"2.0","id":1,"method":"server.info"}"#;
-        let mut c = TcpStream::connect(addr).unwrap();
-        write!(c, "POST /rpc HTTP/1.1\r\nHost: x\r\n{auth}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
-        let mut out = String::new();
-        c.read_to_string(&mut out).unwrap();
-        out
-    };
-    let refused = ask("");
-    assert!(refused.starts_with("HTTP/1.1 401 "), "{refused}");
-    assert!(refused.contains("WWW-Authenticate: Bearer"));
-    let wrong = ask("Authorization: Bearer drongo-0000\r\n");
-    assert!(wrong.starts_with("HTTP/1.1 401 "), "{wrong}");
-    let ok = ask(&format!("Authorization: Bearer {secret}\r\n"));
-    assert!(ok.starts_with("HTTP/1.1 200 OK"), "{ok}");
-    assert!(ok.contains("\"name\":\"Drongo:Drongo:Xerox\""), "{ok}");
-}
-
-#[test]
-fn http_requests_are_read_within_their_bounds_whatever_arrives() {
-    let read = |b: &[u8]| http::read(&mut io::BufReader::new(b)).map_err(|e| e.kind());
-    let r = read(b"POST /rpc HTTP/1.1\r\nAuthorization: Bearer abc\r\nContent-Length: 2\r\n\r\n{}").unwrap().unwrap().unwrap();
-    assert_eq!((r.method.as_str(), r.path.as_str(), r.body.as_slice(), r.bearer()), ("POST", "/rpc", b"{}".as_slice(), Some("abc")));
-    assert_eq!(read(b"").unwrap(), Ok(None));
-    let huge = format!("GET / HTTP/1.1\r\nX: {}\r\n\r\n", "a".repeat(http::MAX_HEAD));
-    assert_eq!(read(huge.as_bytes()).unwrap(), Err(http::Bad::HeadTooLarge));
-    assert_eq!(read(b"POST /rpc HTTP/1.1\r\nContent-Length: 99999999\r\n\r\n").unwrap(), Err(http::Bad::BodyTooLarge));
-    assert_eq!(read(b"POST /rpc HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n").unwrap(), Err(http::Bad::LengthRequired));
-    assert_eq!(read(b"GARBAGE\r\n\r\n").unwrap(), Err(http::Bad::Malformed));
-    // Whatever arrives, the reader answers without panicking.
-    let alphabet = b"GETPOST /rpc HTTP/1.1\r\n:Content-Length 0123456789\xff";
-    let mut seed = 0x2545_f491_4f6c_dd1du64;
-    for _ in 0..2000 {
-        let n = (seed % 200) as usize;
-        let mut b = Vec::with_capacity(n);
-        for _ in 0..n {
-            seed ^= seed << 13;
-            seed ^= seed >> 7;
-            seed ^= seed << 17;
-            b.push(alphabet[(seed % alphabet.len() as u64) as usize]);
-        }
-        let _ = read(&b);
+fn an_administrator_logs_on_with_name_and_password_and_nobody_else_gets_in() {
+    let s = server("logon");
+    user(&s, "Ada", true);
+    user(&s, "Bob", false);
+    for at in [serve(&s).unwrap(), serve_page(&s).unwrap()] {
+        let mut c = Client::new(at);
+        assert_eq!(c.call("server.info", Value::Null), (401, json!({"server": "Drongo:Drongo:Xerox", "message": "Nobody is logged on."})));
+        let (status, wrong) = c.log_on("Ada", "wrong");
+        assert_eq!(status, 401);
+        assert_eq!(c.log_on("Nobody", "engine"), (401, wrong), "which of the two was wrong is not told");
+        let (status, why) = c.log_on("Bob", "engine");
+        assert_eq!((status, why["message"].as_str()), (403, Some("Bob:Drongo:Xerox is not an administrator of this server.")));
+        assert_eq!((c.post("/logon", "{}").0, c.cookie.as_ref()), (401, None));
+        assert_eq!(c.log_on("ada", "engine"), (200, json!({"name": "Ada:Drongo:Xerox"})));
+        let (_, r) = c.call("system.whoami", Value::Null);
+        assert_eq!((&r["result"]["name"], &r["result"]["scope"]), (&json!("Ada:Drongo:Xerox"), &json!("admin")), "{r}");
+        let mut again = Client { cookie: c.cookie.clone(), ..Client::new(at) };
+        assert_eq!(c.post("/logoff", "{}").0, 204);
+        assert_eq!((c.cookie.as_ref(), again.call("server.info", Value::Null).0), (None, 401), "the cookie opens nothing any more");
     }
+    let log = call(&s, &caller("Reader", Scope::Read), "server.log", json!({"limit": 100})).to_string();
+    assert!(log.contains("Ada:Drongo:Xerox logged on (127.0.0.1).") && !log.contains("engine") && !log.contains("Nobody"), "{log}");
 }
 
 #[test]
-fn add_management_token_at_the_executive_shows_a_secret_that_then_opens_the_api() {
-    let s = server("exec-token");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let r = call(&s, &admin, "executive.run", json!({"input": "add management token\nWatcher\n1\nlist management tokens\n"}));
-    let out = r["result"]["output"].as_str().unwrap();
-    assert!(out.contains("Done.  Management token Watcher has been added."), "{out}");
-    let secret = out.split("Secret: ").nth(1).and_then(|r| r.split_whitespace().next()).unwrap();
-    let t = tokens::check(&s.prefix.config, secret).expect("the secret shown is the token's");
-    assert_eq!((t.name.as_str(), t.scope), ("Watcher", Scope::Read));
-    assert!(out.contains("Watcher                 read"), "{out}");
+fn a_computer_that_guesses_passwords_waits_even_for_the_right_one() {
+    let s = server("guesses");
+    user(&s, "Ada", true);
+    let mut c = Client::new(serve(&s).unwrap());
+    for _ in 0..4 {
+        c.log_on("Ada", "wrong");
+    }
+    assert_eq!(c.log_on("Ada", "engine").0, 429);
+}
+
+#[test]
+fn taking_someone_off_the_list_ends_what_they_may_do_at_once() {
+    let s = server("revoked");
+    let ada = user(&s, "Ada", true);
+    // Without any administrator everyone may do everything, as in genesis.
+    user(&s, "Cay", true);
+    user(&s, "Bob", false);
+    let mut c = Client::new(serve(&s).unwrap());
+    c.log_on("Ada", "engine");
+    assert_eq!(c.call("server.info", Value::Null).0, 200);
+    let scope = crate::chs::Scope::Domain(ada.organization.clone(), ada.domain.clone());
+    s.chs.set_acl(&scope, crate::chs::AccessList::Administrators, &ada, false).unwrap();
+    assert_eq!(c.call("server.info", Value::Null).0, 401);
+    s.prefix.set(crate::prefix::profile::SERVER, "Management Viewers", "Bob").unwrap();
+    assert_eq!(c.log_on("Bob", "engine").0, 200);
+    assert_eq!(c.call("system.whoami", Value::Null).1["result"]["scope"], "read");
+    s.prefix.set(crate::prefix::profile::SERVER, "Management Operators", "Bob").unwrap();
+    assert_eq!(c.call("system.whoami", Value::Null).1["result"]["scope"], "operate");
+}
+
+#[test]
+fn an_administrator_sees_who_is_logged_on_and_logs_them_off() {
+    let s = server("sessions");
+    user(&s, "Ada", true);
+    let at = serve(&s).unwrap();
+    let (mut here, mut there) = (Client::new(at), Client { cookie: Some(session(&s, "Dunnock", Scope::Admin).unwrap()), ..Client::new(at) });
+    here.log_on("Ada", "engine");
+    let (_, r) = here.call("sessions.list", Value::Null);
+    let all: Vec<(&str, bool)> = r["result"].as_array().unwrap().iter().map(|l| (l["name"].as_str().unwrap(), l["current"].as_bool().unwrap())).collect();
+    assert_eq!(all, [("Dunnock", false), ("Ada:Drongo:Xerox", true)]);
+    assert_eq!(there.call("server.info", Value::Null).0, 200);
+    let id = r["result"][0]["id"].clone();
+    assert_eq!(here.call("sessions.end", json!({ "id": id })).1["result"], Value::Null);
+    assert_eq!(there.call("server.info", Value::Null).0, 401);
+}
+
+#[test]
+fn a_page_reaches_another_server_through_its_own_and_logs_on_there() {
+    let (home, far) = (server("home"), server("far"));
+    user(&home, "Ada", true);
+    user(&home, "Vic", false);
+    user(&far, "Bea", true);
+    home.prefix.set(crate::prefix::profile::SERVER, "Management Viewers", "Vic").unwrap();
+    let mut c = Client { to: Some(serve(&far).unwrap()), ..Client::new(serve_page(&home).unwrap()) };
+    assert_eq!(c.log_on("Bea", "engine").0, 401, "not before the page's own server knows who it is");
+    let to = c.to.take();
+    c.log_on("Ada", "engine");
+    let mine = c.cookie.clone();
+    c.to = to;
+    assert_eq!(c.call("system.whoami", Value::Null).0, 401);
+    assert_eq!(c.log_on("Bea", "engine"), (200, json!({"name": "Bea:Drongo:Xerox"})));
+    assert_eq!(c.cookie, mine, "the session there stays here");
+    assert_eq!(c.call("system.whoami", Value::Null).1["result"]["name"], "Bea:Drongo:Xerox");
+    c.post("/logoff", "{}");
+    assert_eq!(c.call("system.whoami", Value::Null).0, 401);
+    c.to = None;
+    assert_eq!(c.call("system.whoami", Value::Null).1["result"]["name"], "Ada:Drongo:Xerox");
+    c.log_on("Vic", "engine");
+    c.to = to;
+    assert_eq!(c.log_on("Bea", "engine").0, 403, "only an administrator reaches out");
 }
 
 #[test]
 fn a_disabled_service_is_not_run_and_off_the_active_list_until_enabled() {
     let s = server("disable");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let irs = crate::catalog::Service::InternetworkRouting;
     let r = call(&s, &admin, "services.disable", json!({"service": "Internetwork Routing Service"}));
     assert_eq!(r["result"], Value::Null, "{r}");
@@ -331,7 +390,7 @@ fn a_disabled_service_is_not_run_and_off_the_active_list_until_enabled() {
 #[test]
 fn the_manager_reads_version_metrics_sessions_and_tails_the_log_by_id() {
     let s = server("metrics");
-    let read = token(&s, "Monitor", Scope::Read);
+    let read = caller("Monitor", Scope::Read);
     let v = call(&s, &read, "system.version", Value::Null);
     assert_eq!(v["result"]["api"], methods::API_VERSION, "{v}");
     assert_eq!(v["result"]["drongo"], env!("CARGO_PKG_VERSION"));
@@ -351,7 +410,7 @@ fn the_manager_reads_version_metrics_sessions_and_tails_the_log_by_id() {
 #[test]
 fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
     let s = server("fsapi");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |r: Value| assert!(r.get("error").is_none(), "{r}");
     ok(call(&s, &admin, "chs.domain.add", json!({"domain": "Lab:Xerox"})));
     assert!(s.chs.domain_exists("Xerox", "Lab"));
@@ -390,8 +449,8 @@ fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
 fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access_files() {
     use crate::api::methods::more::{base64, unbase64};
     let s = server("files");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let reader = token(&s, "Viewer", Scope::Read);
+    let admin = caller("Admin", Scope::Admin);
+    let reader = caller("Viewer", Scope::Read);
     let ok = |r: Value| -> Value {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -478,7 +537,7 @@ fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access
     let r = call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Bea/Dest", "toPath": "Bea/Dest/Inner"}));
     assert_eq!(r["error"]["message"], "A folder cannot be moved into itself.");
 
-    // Read tokens only read; what is not a PC File Access file is refused.
+    // Viewers only read; what is not a PC File Access file is refused.
     assert_eq!(call(&s, &reader, "fs.file.delete", json!({"volume": "Vol", "path": "Ada/Plans"}))["error"]["code"], methods::FORBIDDEN);
     let r = call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "pcfa", "data": base64(b"not interop")}));
     assert_eq!(r["error"]["message"], "This is not a PC File Access file.", "{r}");
@@ -489,7 +548,7 @@ fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access
 #[test]
 fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     let s = server("payloads");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &admin, "print.printer.add", json!({"name": "Laser"}));
     assert!(r.get("error").is_none(), "{r}");
     let r = call(&s, &admin, "print.file.add", json!({"printer": "Laser", "folder": "FNT", "name": "Junk", "data": methods::base64(b"not a font")}));
@@ -527,7 +586,7 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
 fn a_mailbox_added_by_the_api_is_recorded_in_the_users_clearinghouse_entry() {
     use crate::chs::{property, Name};
     let s = server("mailbox-ch");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &admin, "mail.mailbox.add", json!({"name": "Nobody"}));
     assert_eq!(r["error"]["message"], "Nobody:Drongo:Xerox is not registered.", "{r}");
     assert!(!s.mail.has_mailbox("Nobody:Drongo:Xerox"));
@@ -562,7 +621,7 @@ fn a_mailbox_added_by_the_api_is_recorded_in_the_users_clearinghouse_entry() {
 #[test]
 fn an_open_executive_takes_answers_to_a_commands_questions_in_later_calls() {
     let s = server("exec-open");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &admin, "executive.open", json!({}));
     let id = r["result"]["id"].as_u64().unwrap();
     assert_eq!(r["result"]["output"], json!("!"), "an enabled prompt");
@@ -581,13 +640,13 @@ fn an_open_executive_takes_answers_to_a_commands_questions_in_later_calls() {
 }
 
 #[test]
-fn an_open_executive_hides_a_typed_password_and_belongs_to_its_token() {
+fn an_open_executive_hides_a_typed_password_and_belongs_to_who_opened_it() {
     let s = server("exec-hidden");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let other = token(&s, "Other", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
+    let other = caller("Other", Scope::Admin);
     let id = call(&s, &admin, "executive.open", json!({}))["result"]["id"].as_u64().unwrap();
     let r = call(&s, &other, "executive.send", json!({"id": id, "keys": "list services\r"}));
-    assert!(r["error"].is_object(), "another token cannot type into it: {r}");
+    assert!(r["error"].is_object(), "nobody else can type into it: {r}");
     call(&s, &admin, "executive.send", json!({"id": id, "keys": "logoff\r"}));
     let r = call(&s, &admin, "executive.send", json!({"id": id, "keys": "logon\rSomeone\rsecret\r"}));
     let mut out = r["result"]["output"].as_str().unwrap().to_string();
@@ -605,25 +664,22 @@ fn an_open_executive_hides_a_typed_password_and_belongs_to_its_token() {
 #[test]
 fn a_file_of_several_megabytes_goes_over_http_as_the_payload_limit_allows() {
     let s = server("http-big");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "BigVol"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "BigVol", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "BigVol", "name": "Boot", "owner": "Drongo"}));
     let addr = serve(&s).unwrap();
-    let secret = tokens::create(&s.prefix.config, "Big", Scope::Admin).unwrap();
     let data = vec![0x5a_u8; 3 << 20];
     let body = json!({"jsonrpc": "2.0", "id": 1, "method": "fs.file.put", "params": {"volume": "BigVol", "path": "Boot", "name": "Big.boot", "data": methods::base64(&data)}}).to_string();
-    let mut c = TcpStream::connect(addr).unwrap();
-    write!(c, "POST /rpc HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {secret}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
-    let mut out = String::new();
-    c.read_to_string(&mut out).unwrap();
-    assert!(out.starts_with("HTTP/1.1 200 OK") && out.contains("\"name\":\"Big.boot\""), "{}", &out[..out.len().min(300)]);
+    let mut c = Client { cookie: Some(session(&s, "Big", Scope::Admin).unwrap()), ..Client::new(addr) };
+    let (status, r) = c.post("/rpc", &body);
+    assert_eq!((status, &r["result"]["name"]), (200, &json!("Big.boot")));
 }
 
 #[test]
 fn boot_mappings_require_file_service_paths_and_report_presence() {
     let s = server("boot-import");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Boot", "owner": "Drongo"}));
@@ -678,7 +734,7 @@ fn boot_mappings_require_file_service_paths_and_report_presence() {
 #[test]
 fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_chosen() {
     let s = server("boot-preset");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Murray", "owner": "Drongo"}));
@@ -708,7 +764,7 @@ fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_c
 #[test]
 fn a_manifest_stored_in_a_drawer_leaves_its_files_listed_and_takes_more() {
     let s = server("drawer-manifest");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |r: Value| {
         assert!(r["error"].is_null(), "{r}");
         r["result"].clone()
@@ -730,7 +786,7 @@ fn a_manifest_stored_in_a_drawer_leaves_its_files_listed_and_takes_more() {
 #[test]
 fn boot_files_are_taken_from_the_folder_typed_and_a_wrong_folder_is_said_to_be_wrong() {
     let s = server("boot-folder");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Boot Files", "owner": "Drongo"}));
@@ -776,7 +832,7 @@ fn boot_files_are_taken_from_the_folder_typed_and_a_wrong_folder_is_said_to_be_w
 #[test]
 fn a_boot_profile_of_plain_names_is_mapped_to_the_files_on_the_volume_chosen() {
     let s = server("boot-profile");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Startup Files", "owner": "Drongo"}));
@@ -799,7 +855,7 @@ fn a_boot_profile_of_plain_names_is_mapped_to_the_files_on_the_volume_chosen() {
 #[test]
 fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
     let s = server("fonts");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "print.printer.add", json!({"name": "Laser"}));
     // A printer font as GlobalView's InterpressPrinterFonts carry it: NS
     // type 4298, wrapped, named inside the wrapper.
@@ -838,8 +894,8 @@ fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
 #[test]
 fn server_stop_stops_the_server_as_stop_server_does() {
     let s = server("stop");
-    let operate = token(&s, "Operator", Scope::Operate);
-    let admin = token(&s, "Admin", Scope::Admin);
+    let operate = caller("Operator", Scope::Operate);
+    let admin = caller("Admin", Scope::Admin);
     let r = call(&s, &operate, "server.stop", Value::Null);
     assert_eq!(r["error"]["code"], methods::FORBIDDEN, "{r}");
     let r = call(&s, &admin, "server.stop", Value::Null);
@@ -856,7 +912,7 @@ fn server_stop_stops_the_server_as_stop_server_does() {
 #[test]
 fn a_printers_banner_page_is_read_and_set_through_the_api() {
     let s = server("banner");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     s.spool.add_printer("Laser:Drongo:Xerox").unwrap();
     let banner = |s: &Arc<Server>| call(s, &admin, "print.printers", Value::Null)["result"].as_array().unwrap().iter().find(|p| p["name"] == "Laser:Drongo:Xerox").unwrap()["banner"].clone();
     assert_eq!(banner(&s), "set", "a new printer bans every set of copies");
@@ -873,8 +929,8 @@ fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_execu
     for object in ["Ann Admin", "John Smith"] {
         s.chs.create_object(&crate::chs::Name::new(object, "Drongo", "Xerox")).unwrap();
     }
-    let admin = token(&s, "Admin", Scope::Admin);
-    let read = token(&s, "Watcher", Scope::Read);
+    let admin = caller("Admin", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
     let ok = |r: Value| {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -920,7 +976,7 @@ fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_execu
 #[test]
 fn the_interactive_terminal_services_resources_and_name_are_set_through_the_api() {
     let s = server("its");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |r: Value| {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -948,8 +1004,8 @@ fn the_interactive_terminal_services_resources_and_name_are_set_through_the_api(
 #[test]
 fn librarian_databases_are_made_set_registered_and_destroyed_through_the_api() {
     let s = server("librarian");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let operate = token(&s, "Operator", Scope::Operate);
+    let admin = caller("Admin", Scope::Admin);
+    let operate = caller("Operator", Scope::Operate);
     let ok = |r: Value| {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -1008,9 +1064,9 @@ fn done(r: Value) {
 fn the_remote_batch_services_port_partners_interpretation_and_statistics_are_managed_while_it_is_started() {
     use crate::catalog::Service;
     let s = server("rbs");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let read = token(&s, "Watcher", Scope::Read);
-    let operate = token(&s, "Operator", Scope::Operate);
+    let admin = caller("Admin", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
+    let operate = caller("Operator", Scope::Operate);
     let port = json!({"port": {"name": "Line A", "duplex": "half", "speed": "4800 bps", "autostart": true, "address": "127.0.0.1:3780"}});
     s.stop_service(Service::RemoteBatch).unwrap();
     let r = call(&s, &admin, "rbs.port.put", port.clone());
@@ -1029,7 +1085,7 @@ fn the_remote_batch_services_port_partners_interpretation_and_statistics_are_man
     let st = call(&s, &read, "rbs.status", json!({}));
     assert_eq!((st["result"]["port"]["name"].as_str(), st["result"]["port"]["duplex"].as_str()), (Some("Line A"), Some("half")), "{st}");
 
-    // Partners, the SIGNON statement shown to admin tokens only.
+    // Partners, the SIGNON statement shown to administrators only.
     let p = crate::rbs::Partner { name: "MVS".into(), file_service: "FS:Drongo:Xerox".into(), submission: "Jobs".into(), output: "Output".into(), signon: Some(("/*SIGNON REMOTE1".into(), "/*SIGNOFF".into())), ..Default::default() };
     s.rbs.put_partner(None, &p).unwrap();
     let a = call(&s, &admin, "rbs.partners", json!({}));
@@ -1066,8 +1122,8 @@ fn the_remote_batch_services_port_partners_interpretation_and_statistics_are_man
 fn the_gateways_configuration_is_added_changed_and_deleted_and_its_line_and_statistics_read() {
     use crate::catalog::Service;
     let s = server("gws");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let read = token(&s, "Watcher", Scope::Read);
+    let admin = caller("Admin", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
     let put = json!({"clerk": "Mail Clerk", "speed": "1200 bps", "address": "127.0.0.1:8600"});
     s.stop_service(Service::Gateway).unwrap();
     assert_eq!(call(&s, &admin, "gws.config.put", put.clone())["error"]["message"], "850/860 Gateway Service is not started.");
@@ -1100,9 +1156,9 @@ fn the_gateways_configuration_is_added_changed_and_deleted_and_its_line_and_stat
 fn the_monitoring_profile_is_set_logging_started_and_stopped_and_a_working_log_read() {
     use crate::catalog::Service;
     let s = server("cms");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let read = token(&s, "Watcher", Scope::Read);
-    let operate = token(&s, "Operator", Scope::Operate);
+    let admin = caller("Admin", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
+    let operate = caller("Operator", Scope::Operate);
     s.stop_service(Service::CommunicationsMonitoring).unwrap();
     assert_eq!(call(&s, &operate, "cms.logging.start", json!({}))["error"]["message"], "Communications Monitoring Service is not started.");
     s.start_service(Service::CommunicationsMonitoring).unwrap();
@@ -1140,9 +1196,9 @@ fn the_monitoring_profile_is_set_logging_started_and_stopped_and_a_working_log_r
 fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_only_while_stopped() {
     use crate::catalog::Service;
     let s = server("adobe");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let read = token(&s, "Watcher", Scope::Read);
-    let operate = token(&s, "Operator", Scope::Operate);
+    let admin = caller("Admin", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
+    let operate = caller("Operator", Scope::Operate);
     let d = crate::adobe::parse_description(&crate::adobe::tests::PERSONNEL.replace("Personnel Records:Domain:Organization", "Personnel Records:Drongo:Xerox")).unwrap();
     assert!(s.adobe.put(&d).unwrap());
     let name = d.name.clone();
@@ -1182,8 +1238,8 @@ fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_o
 fn a_volume_is_backed_up_to_archives_on_the_server_and_restored_through_the_api() {
     use super::methods::base64;
     let s = server("backups");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let reader = token(&s, "Reader", Scope::Read);
+    let admin = caller("Admin", Scope::Admin);
+    let reader = caller("Reader", Scope::Read);
     let ok = |r: Value| {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -1250,7 +1306,7 @@ fn a_volume_is_backed_up_to_archives_on_the_server_and_restored_through_the_api(
 fn a_station_is_told_by_its_registered_name_or_its_pup_address_and_what_it_last_booted() {
     use crate::boot_service::requests::{Asker, Outcome};
     let s = server("stationnames");
-    let reader = token(&s, "Reader", Scope::Read);
+    let reader = caller("Reader", Scope::Read);
     let dove = [2, 0x60, 0x8c, 1, 2, 3];
     let w = crate::chs::Name::new("Marten", "Drongo", "Xerox");
     crate::xns::add_workstation(&s.chs, &w, "").unwrap();
@@ -1287,7 +1343,7 @@ fn a_station_is_told_by_its_registered_name_or_its_pup_address_and_what_it_last_
 fn boot_requests_say_who_asked_for_which_file_and_what_became_of_it() {
     use crate::boot_service::requests::{Asker, Outcome};
     let s = server("bootrequests");
-    let reader = token(&s, "Reader", Scope::Read);
+    let reader = caller("Reader", Scope::Read);
     let dove = [2, 0x60, 0x8c, 1, 2, 3];
     let w = crate::chs::Name::new("Marten", "Drongo", "Xerox");
     crate::xns::add_workstation(&s.chs, &w, "").unwrap();
@@ -1309,8 +1365,8 @@ fn boot_requests_say_who_asked_for_which_file_and_what_became_of_it() {
 fn the_long_lists_are_searched_and_counted_on_the_server() {
     use crate::chs::Name;
     let s = server("longlists");
-    let reader = token(&s, "Reader", Scope::Read);
-    let admin = token(&s, "Admin", Scope::Admin);
+    let reader = caller("Reader", Scope::Read);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |method: &str, params: Value| {
         let v = call(&s, &admin, method, params);
         assert!(v["error"].is_null(), "{method}: {v}");
@@ -1359,7 +1415,7 @@ fn the_long_lists_are_searched_and_counted_on_the_server() {
 #[test]
 fn a_log_line_that_says_something_failed_is_marked() {
     let s = server("logfailures");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let from = call(&s, &admin, "server.log", json!({"limit": 1}))["result"][0]["id"].as_i64().unwrap_or(0);
     call(&s, &admin, "chs.domain.add", json!({"domain": "Quarry:Xerox"}));
     call(&s, &admin, "chs.domain.add", json!({"domain": "Quarry:Xerox"}));
@@ -1381,7 +1437,7 @@ fn what_the_log_tells_of_a_call_is_words_and_never_how_the_method_answers() {
 #[test]
 fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
     let s = server("printersettings");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     s.spool.add_printer("Laser:Drongo:Xerox").unwrap();
     s.spool.set_model("Laser:Drongo:Xerox", Model::Laser4045).unwrap();
     let ask = |method: &str, mut p: Value, key: &str| {
@@ -1420,7 +1476,7 @@ fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
 #[test]
 fn every_printer_added_is_registered_as_a_print_service_and_a_deleted_one_is_not() {
     let s = server("printer-entries");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let registered = |s: &Arc<Server>, object: &str| s.chs.retrieve_item(&crate::chs::Name::new(object, "Drongo", "Xerox"), crate::chs::property::PRINT_SERVICE).is_ok();
     for name in ["Laser", "Willow"] {
         let r = call(&s, &admin, "print.printer.add", json!({"name": name}));
@@ -1453,7 +1509,7 @@ fn every_printer_added_is_registered_as_a_print_service_and_a_deleted_one_is_not
 #[test]
 fn a_database_is_put_back_through_the_api_by_an_administrator_only() {
     let s = server("databases");
-    let (operate, admin) = (token(&s, "Operator", Scope::Operate), token(&s, "Admin", Scope::Admin));
+    let (operate, admin) = (caller("Operator", Scope::Operate), caller("Admin", Scope::Admin));
     s.maintain_databases().unwrap().backup.unwrap();
     assert_eq!(call(&s, &operate, "databases.status", Value::Null)["result"], json!({"damaged": [], "unsaved": null, "mended": []}));
     let chs = json!({"database": "chs/config.db"});
@@ -1472,7 +1528,7 @@ fn files_stored_in_one_folder_at_once_all_arrive_whole_with_their_properties() {
     const SENDERS: usize = 8;
     const EACH: usize = 12;
     let s = server("at-once");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |r: Value| -> Value {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -1520,7 +1576,7 @@ fn files_stored_in_one_folder_at_once_all_arrive_whole_with_their_properties() {
 fn a_stored_file_keeps_the_dates_it_came_with_under_a_clock_offset() {
     use crate::api::methods::more::base64;
     let s = server("dates");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     s.prefix.set(crate::prefix::profile::TIME, "Clock Offset", "3h").unwrap();
     assert_eq!(s.clock_offset(), 10_800);
     call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
@@ -1545,7 +1601,7 @@ fn a_stored_file_keeps_the_dates_it_came_with_under_a_clock_offset() {
 #[test]
 fn a_stored_file_keeps_who_wrote_it_and_a_name_too_long_is_refused() {
     let s = server("author");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "Vol", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
@@ -1567,7 +1623,7 @@ fn a_stored_file_keeps_who_wrote_it_and_a_name_too_long_is_refused() {
 fn a_refused_store_leaves_no_file_and_the_other_attributes_as_they_were() {
     use crate::api::methods::more::base64;
     let s = server("refused-store");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
     let dir = s.fs.drawer_dir("Vol:Drongo:Xerox", "Ada");
@@ -1583,7 +1639,7 @@ fn a_refused_store_leaves_no_file_and_the_other_attributes_as_they_were() {
 fn a_files_version_is_changed_through_the_api_but_never_to_one_that_is_taken() {
     use crate::api::methods::more::base64;
     let s = server("set-version");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
     for text in ["one", "two"] {
@@ -1612,7 +1668,7 @@ fn a_file_or_folder_copied_on_the_server_keeps_every_attribute_and_the_original(
     use crate::api::methods::more::base64;
     use crate::xns::filing::tree::parse_sidecar;
     let s = server("copy");
-    let admin = token(&s, "Admin", Scope::Admin);
+    let admin = caller("Admin", Scope::Admin);
     let ok = |r: Value| -> Value {
         assert!(r.get("error").is_none(), "{r}");
         r["result"].clone()
@@ -1646,8 +1702,8 @@ fn a_file_from_several_floppies_is_seen_by_the_manager_alone_until_every_part_is
     use crate::floppy::tests::{cut, pages, part, serialized, BINARY, SERIALIZED};
     use crate::floppy::parts::Parts;
     let s = server("floppy-parts");
-    let admin = token(&s, "Admin", Scope::Admin);
-    let reader = token(&s, "Reader", Scope::Read);
+    let admin = caller("Admin", Scope::Admin);
+    let reader = caller("Reader", Scope::Read);
     call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
     let dir = s.fs.drawer_dir("Vol:Drongo:Xerox", "Ada");

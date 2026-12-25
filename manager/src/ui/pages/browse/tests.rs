@@ -434,6 +434,8 @@ struct Live {
     conn: crate::fleet::Connection,
     ctx: egui::Context,
     st: State,
+    /// As the settings have it.
+    save_as: FileFormat,
 }
 
 /// What a server shows of a file, its path without version suffixes.
@@ -451,14 +453,14 @@ const VOLUME: &str = "Drongo:Drongo:Xerox";
 impl Live {
     /// With the drawers IO and Backup.
     fn new(tag: &str) -> Live {
-        let (server, address, token) = common::server(tag, drongo::api::tokens::Scope::Admin);
-        let endpoint = crate::client::Endpoint { address, token };
+        let (server, address, session) = common::server(tag, drongo::api::caller::Scope::Admin);
+        let endpoint = crate::client::Endpoint::with_session(address, session);
         let mut client = crate::client::Client::new(endpoint.clone());
         for drawer in ["IO", "Backup"] {
             client.call("fs.drawer.add", json!({"volume": VOLUME, "name": drawer, "owner": "Alice Ames", "pageLimit": 0})).unwrap();
         }
         let conn = crate::fleet::Connection::open("A".into(), endpoint, Duration::from_secs(60), std::sync::Arc::new(|| {}));
-        let mut live = Live { _server: server, conn, ctx: egui::Context::default(), st: State::default() };
+        let mut live = Live { _server: server, conn, ctx: egui::Context::default(), st: State::default(), save_as: FileFormat::Raw };
         live.run("the server's answers", |l| l.conn.snapshot().is_some_and(|s| s.whoami.is_some() && s.volumes.is_some()));
         live
     }
@@ -466,8 +468,9 @@ impl Live {
     fn frame(&mut self) {
         let Some(snap) = self.conn.snapshot() else { return };
         let volumes = snap.volumes.clone().unwrap_or_default();
-        let (mut pending, mut confirm, mut actions, mut searches, mut finder) = (Vec::new(), None, Default::default(), Vec::new(), Default::default());
-        let mut here = Here::new(&mut self.conn, snap, &mut pending, &mut confirm, &mut actions, &mut searches, &mut finder, Vec::new());
+        let mut kept = kit::Kept { searches: Vec::new(), save_as: self.save_as };
+        let (mut pending, mut confirm, mut actions, mut finder) = (Vec::new(), None, Default::default(), Default::default());
+        let mut here = Here::new(&mut self.conn, snap, &mut pending, &mut confirm, &mut actions, &mut kept, &mut finder, Vec::new());
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 800.))), ..Default::default() };
         let st = &mut self.st;
         self.ctx.run_ui(input, |ui| show(ui, &mut here, st, &volumes)).textures_delta.clear();
@@ -698,6 +701,7 @@ impl Live {
     fn copy_one(&mut self, key: &str, to: &Place, shown: &[&str]) {
         self.st.right.go(to.clone());
         self.st.left.selected = [key.to_string()].into();
+        self.frame();
         self.st.transfer(Side::Left);
         self.run("the copy", |l| !l.st.transfers.under_way());
         assert_eq!(self.st.transfers.failures(), Vec::<String>::new());
@@ -801,6 +805,27 @@ fn a_file_from_several_floppies_is_put_together_on_either_side() {
 }
 
 #[test]
+fn files_leave_as_pcfa_until_the_settings_say_plain() {
+    assert_eq!(crate::saved::Settings::default().save_as, FileFormat::Pcfa);
+    let mut live = Live::new("save-as");
+    live.save_as = FileFormat::Pcfa;
+    let out = std::env::temp_dir().join(format!("drongo-manager-save-as-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&out);
+    std::fs::create_dir_all(&out).unwrap();
+    live.call("fs.file.put", json!({"volume": VOLUME, "path": "IO", "name": "Memo", "data": crate::base64::encode(b"hello")}));
+    live.st.left.go(Place::on_server(VOLUME, "IO"));
+    live.run("the drawer", |l| !l.st.visible(Side::Left).is_empty());
+    let key = live.st.visible(Side::Left).remove(0).key;
+    live.copy_one(&key, &Place::Host(out.clone()), &["Memo.pcfa"]);
+    let memo = drongo::pcfa::parse(&std::fs::read(out.join("Memo.pcfa")).unwrap()).unwrap();
+    assert_eq!((memo.name.as_slice(), memo.data.as_slice()), (b"Memo".as_slice(), b"hello".as_slice()));
+    live.save_as = FileFormat::Raw;
+    live.copy_one(&key, &Place::Host(out.clone()), &["Memo", "Memo.pcfa"]);
+    assert_eq!(std::fs::read(out.join("Memo")).unwrap(), b"hello");
+    std::fs::remove_dir_all(&out).unwrap();
+}
+
+#[test]
 fn a_file_from_a_floppy_is_saved_plain_or_as_pcfa_as_the_toolbar_says() {
     let (mut live, root) = with_floppy("floppy-pcfa");
     let out = Place::Host(root.join("Out"));
@@ -808,10 +833,10 @@ fn a_file_from_a_floppy_is_saved_plain_or_as_pcfa_as_the_toolbar_says() {
     live.run("the floppy", |l| !l.st.visible(Side::Left).is_empty());
     live.copy_one("Memo", &out, &["Memo"]);
     assert_eq!(std::fs::read(root.join("Out/Memo")).unwrap().len(), 300);
-    live.st.export = FileFormat::Pcfa;
+    live.save_as = FileFormat::Pcfa;
     live.copy_one("Memo", &out, &["Memo", "Memo.pcfa"]);
     let memo = drongo::pcfa::parse(&std::fs::read(root.join("Out/Memo.pcfa")).unwrap()).unwrap();
     assert_eq!((memo.name.as_slice(), memo.data.len()), (b"Memo".as_slice(), 300));
-    live.copy_one("Germ", &out, &["Germ", "Memo", "Memo.pcfa"]);
+    live.copy_one("Germ", &out, &["Germ.pcfa", "Memo", "Memo.pcfa"]);
     std::fs::remove_dir_all(&root).unwrap();
 }

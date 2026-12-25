@@ -32,7 +32,7 @@ struct Screen {
 }
 
 /// One open Executive: the keys going in, the screen coming out, and the
-/// token that opened it (only that token may use it).
+/// session that opened it (only that person may use it).
 struct Open {
     owner: String,
     keys: Mutex<Sender<u8>>,
@@ -102,9 +102,9 @@ impl Term for Channel {
 }
 
 impl Terminals {
-    /// Start an Executive, logged on and enabled as the token, and return
+    /// Start an Executive, logged on and enabled as the caller, and return
     /// its id.
-    pub fn open(&self, server: &Arc<Server>, token: &str) -> Result<u64, Refusal> {
+    pub fn open(&self, server: &Arc<Server>, caller: &str) -> Result<u64, Refusal> {
         let mut open = self.open.lock().map_err(|_| Refusal::CannotStart("poisoned".into()))?;
         if open.len() >= MAX_OPEN {
             return Err(Refusal::TooMany);
@@ -117,14 +117,14 @@ impl Terminals {
         let (tx, rx) = mpsc::channel();
         let screen = Arc::new((Mutex::new(Screen::default()), Condvar::new()));
         let mut term = Channel { keys: rx, screen: screen.clone() };
-        let (srv, name) = (server.clone(), token.to_string());
+        let (srv, name) = (server.clone(), caller.to_string());
         let ended = screen.clone();
         std::thread::Builder::new()
             .name("management executive".into())
             .spawn(move || {
                 {
                     let mut s = crate::exec::Session::new(srv, &mut term, format!("management API ({name})"), true);
-                    let user = crate::exec::User { name: format!("{name} (token)"), admin: true, key: None };
+                    let user = crate::exec::User { name: name.clone(), admin: true, key: None };
                     s.info.set_user(Some(user.clone()), true);
                     s.logon = crate::exec::Logon::Enabled(user);
                     s.run();
@@ -136,19 +136,19 @@ impl Terminals {
                 ready.notify_all();
             })
             .map_err(|e| Refusal::CannotStart(e.to_string()))?;
-        open.insert(id, Arc::new(Open { owner: token.to_string(), keys: Mutex::new(tx), screen }));
+        open.insert(id, Arc::new(Open { owner: caller.to_string(), keys: Mutex::new(tx), screen }));
         Ok(id)
     }
 
-    fn get(&self, id: u64, token: &str) -> Result<Arc<Open>, Refusal> {
+    fn get(&self, id: u64, caller: &str) -> Result<Arc<Open>, Refusal> {
         let open = self.open.lock().map_err(|_| Refusal::NoSuchSession)?;
-        open.get(&id).filter(|o| o.owner == token).cloned().ok_or(Refusal::NoSuchSession)
+        open.get(&id).filter(|o| o.owner == caller).cloned().ok_or(Refusal::NoSuchSession)
     }
 
     /// Type `keys` (a line ends with RETURN, `\r`; `\n` is taken as one),
     /// then collect what the Executive shows within `wait`.
-    pub fn send(&self, id: u64, token: &str, keys: &str, wait: Duration) -> Result<Shown, Refusal> {
-        let o = self.get(id, token)?;
+    pub fn send(&self, id: u64, caller: &str, keys: &str, wait: Duration) -> Result<Shown, Refusal> {
+        let o = self.get(id, caller)?;
         {
             let tx = o.keys.lock().map_err(|_| Refusal::NoSuchSession)?;
             for b in keys.bytes() {
@@ -156,14 +156,14 @@ impl Terminals {
                 let _ = tx.send(if b == b'\n' { b'\r' } else { b });
             }
         }
-        self.read(id, token, wait)
+        self.read(id, caller, wait)
     }
 
     /// What the Executive has shown since the last call: waits up to
     /// `wait` for something, then a moment more while output still comes.
     /// An ended Executive is forgotten once its last output is read.
-    pub fn read(&self, id: u64, token: &str, wait: Duration) -> Result<Shown, Refusal> {
-        let o = self.get(id, token)?;
+    pub fn read(&self, id: u64, caller: &str, wait: Duration) -> Result<Shown, Refusal> {
+        let o = self.get(id, caller)?;
         let (lock, ready) = &*o.screen;
         let until = Instant::now() + wait;
         let mut sc = lock.lock().map_err(|_| Refusal::NoSuchSession)?;
@@ -192,8 +192,8 @@ impl Terminals {
     }
 
     /// End an Executive: it is logged off as if the line dropped.
-    pub fn close(&self, id: u64, token: &str) -> Result<(), Refusal> {
-        self.get(id, token)?;
+    pub fn close(&self, id: u64, caller: &str) -> Result<(), Refusal> {
+        self.get(id, caller)?;
         self.forget(id);
         Ok(())
     }

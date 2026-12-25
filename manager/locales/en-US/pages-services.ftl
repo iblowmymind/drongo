@@ -28,8 +28,8 @@ services-disable-text = Disable { $name }? It stops now and stays off after a re
 # The start/stop switch's tooltips.
 services-stop-this = Stop this service
 services-start-this = Start this service
-# $scope is the access the token needs ("admin").
-services-cant-start-stop = Your token can't start or stop services. It needs { $scope } access.
+# $scope is the access it needs ("admin").
+services-cant-start-stop = You can't start or stop services. It needs { $scope } access.
 services-too-old = This server's Drongo is too old for this.
 services-waiting = Waiting for the server.
 services-column-condition = Condition
