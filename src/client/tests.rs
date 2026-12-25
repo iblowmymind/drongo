@@ -325,7 +325,7 @@ fn a_person_sees_and_cancels_only_their_own_documents_and_an_administrator_all()
         assert_eq!(becky.cancel(id), Err(print::Problem::NotFound));
         assert_eq!(becky.release(id, "open sesame"), Err(print::Problem::NotFound));
         assert_eq!(becky.printed(id), Err(print::Problem::NotFound));
-        assert!(matches!(becky.preview(id, 1), Err(crate::print::spooler::NoPreview::Missing)));
+        assert!(matches!(becky.preview(id, 1, crate::print::spooler::Fineness::Screen), Err(crate::print::spooler::NoPreview::Missing)));
     }
     assert_eq!(tom.release(held, "open"), Err(print::Problem::WrongPassword));
     assert_eq!(tom.release(held, "open sesame"), Ok(()));

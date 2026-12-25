@@ -14,6 +14,7 @@ pub mod paper;
 pub mod pdf;
 pub mod settings;
 pub mod spooler;
+pub mod text;
 
 pub use paper::Paper;
 use std::sync::Arc;

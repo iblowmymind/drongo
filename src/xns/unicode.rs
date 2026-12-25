@@ -1,6 +1,6 @@
-//! Text between the internet, which writes Unicode, and Xerox workstations,
-//! which write the characters of XSIS 058605: there a letter with an accent
-//! is the accent and then the letter.
+//! Unicode and the characters of Xerox workstations (XSIS 058605), for
+//! mail with the internet and for the text of printed pages.  There a letter
+//! with an accent is the accent and then the letter.
 
 use crate::xns::xchar;
 use unicode_normalization::UnicodeNormalization;
@@ -63,9 +63,24 @@ fn code(c: char) -> Option<u16> {
     RUNS.iter().find_map(|(first, run)| run.chars().position(|r| r == c && (r != ' ' || *first == 0x20)).map(|n| first + n as u16))
 }
 
-fn character(code: u16) -> Option<char> {
-    if code == 0xA4 {
-        return Some('$');
+/// The Unicode accent, which follows its letter, of a Xerox one, which
+/// stands before it.
+pub fn accent(code: u16) -> Option<char> {
+    ACCENTS.iter().find(|a| a.0 == code).map(|a| a.1)
+}
+
+/// The Unicode character of any code but an accent's.
+pub fn character(code: u16) -> Option<char> {
+    match code {
+        0xA4 => return Some('$'),
+        0xF121..=0xF1FF => return ligature(code),
+        // The punctuation, kana and kanji of the Japanese standard.
+        0x2121..=0x227E | 0x2421..=0x257E | 0x3021..=0x737E => {
+            let euc = code.to_be_bytes().map(|b| b | 0x80);
+            let (text, bad) = encoding_rs::EUC_JP.decode_without_bom_handling(&euc);
+            return text.chars().next().filter(|_| !bad);
+        }
+        _ => {}
     }
     RUNS.iter().find_map(|(first, run)| run.chars().nth(usize::from(code.checked_sub(*first)?)).filter(|r| *r != ' ' || code == 0x20))
 }
@@ -129,15 +144,14 @@ pub fn to_unicode(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut accents: Vec<char> = Vec::new();
     for c in xchar::codes(s) {
-        if let Some((_, accent)) = ACCENTS.iter().find(|a| a.0 == c) {
-            accents.push(*accent);
+        if let Some(accent) = accent(c) {
+            accents.push(accent);
             continue;
         }
         match c {
             // A paragraph and a new line of a document.
             0x0D | 0x0A | 0x1D => out.push('\n'),
             0x09 => out.push('\t'),
-            0xF121..=0xF1FF => out.extend(ligature(c)),
             c => out.push(character(c).unwrap_or('\u{FFFD}')),
         }
         out.extend(accents.drain(..).rev());
@@ -189,6 +203,7 @@ mod tests {
     #[test]
     fn the_letters_for_display_are_read_too() {
         assert_eq!(to_unicode(&xchar::text([0xF1A1, 0xF121])), "àÀ");
+        assert_eq!([0x2122, 0x2422, 0x306C, 0x737F].map(character), [Some('、'), Some('あ'), Some('一'), None]);
         assert_eq!(LIGATURES.chars().count(), 80);
     }
 }

@@ -2,19 +2,26 @@
 //! error page after it, on the printer it has, kept as a PDF.
 
 use super::*;
-use crate::print::interpress::{self, font::FontLibrary, raster::Raster, BreakPage, Environment, Medium, Printed, Request, Warning};
+use crate::print::interpress::{self, font::FontLibrary, BreakPage, Environment, Imaged, Medium, Printed, Request, Warning};
 use crate::print::laser4045::{self, Laser4045};
 use crate::print::pages::{self, Sheet};
+use crate::print::text::Line;
 use crate::print::{pdf, Page, MAX_JOB_PAGES};
 use std::cell::RefCell;
 use std::collections::HashMap;
+
+/// A page as it is printed, and what it says.
+struct Side {
+    page: Page,
+    text: Vec<Line>,
+}
 
 /// A side of a sheet as it goes out.
 #[derive(Clone, Copy)]
 struct Sided<'a> {
     paper: Paper,
     plex: Plex,
-    page: &'a Page,
+    side: &'a Side,
 }
 
 /// The most characters of a master's message to the operator.
@@ -51,27 +58,27 @@ impl<'a> Imaging<'a> {
     }
 
     /// A document's pages, each once, and how its copies are made of them.
-    fn print(&self, master: &[u8], paper: Paper, canvas: CanvasPixels, request: &Request) -> std::result::Result<(Vec<Page>, Printed), interpress::Error> {
+    fn print(&self, master: &[u8], paper: Paper, canvas: CanvasPixels, request: &Request) -> std::result::Result<(Vec<Side>, Printed), interpress::Error> {
         self.imaged(paper, canvas, &|_, _| None, |env, page| interpress::print(master, env, request, page))
     }
 
     /// The pages of a master that goes with a document.
-    fn image(&self, master: &[u8], paper: Paper, values: interpress::Values) -> Option<Vec<Page>> {
-        self.imaged(paper, CanvasPixels::AsSent, values, |env, page| interpress::image(master, env, &mut |r| page(r, env.medium))).ok().map(|(pages, _)| pages)
+    fn image(&self, master: &[u8], paper: Paper, values: interpress::Values) -> Option<Vec<Side>> {
+        self.imaged(paper, CanvasPixels::AsSent, values, |env, page| interpress::print(master, env, &Request::plain(paper), page)).ok().map(|(pages, _)| pages)
     }
 
-    fn imaged<T>(&self, paper: Paper, canvas: CanvasPixels, values: interpress::Values, f: impl FnOnce(&Environment, &mut dyn FnMut(Raster, Medium)) -> std::result::Result<T, interpress::Error>) -> std::result::Result<(Vec<Page>, T), interpress::Error> {
+    fn imaged<T>(&self, paper: Paper, canvas: CanvasPixels, values: interpress::Values, f: impl FnOnce(&Environment, &mut dyn FnMut(Imaged)) -> std::result::Result<T, interpress::Error>) -> std::result::Result<(Vec<Side>, T), interpress::Error> {
         let files = |name: &str| self.file(name);
         let env = self.environment(Medium::from(paper), canvas, &files, values);
         let mut pages = Vec::new();
-        let done = f(&env, &mut |r, medium| pages.push(r.into_page(medium.dpi() as f32)))?;
+        let done = f(&env, &mut |p| pages.push(Side { page: p.raster.into_page(p.medium.dpi() as f32), text: p.text }))?;
         Ok((pages, done))
     }
 
     /// The break page: the design chosen for it, or Drongo's own if there
     /// is none or it does not come out, which the server log then says as
     /// SDS 14's (`StatusHandlerMsgUtilityImpl`).
-    fn break_page(&self, sheet: &Sheet, paper: Paper) -> Vec<Page> {
+    fn break_page(&self, sheet: &Sheet, paper: Paper) -> Vec<Side> {
         let own = || self.own(&pages::break_page(sheet, paper), paper);
         let Some(name) = &self.printer.settings.banner_master else { return own() };
         let note = |why| {
@@ -94,7 +101,7 @@ impl<'a> Imaging<'a> {
     }
 
     /// The pages of a master Drongo made itself.
-    fn own(&self, master: &[u8], paper: Paper) -> Vec<Page> {
+    fn own(&self, master: &[u8], paper: Paper) -> Vec<Side> {
         self.image(master, paper, &|_, _| None).unwrap_or_default()
     }
 }
@@ -112,9 +119,9 @@ pub(super) fn request(p: &Printer, d: &Document) -> Request {
 /// printed on both sides, every set begins a sheet of its own, as does a
 /// side on another paper, and a side printed by itself has a blank back.
 fn assemble(title: &str, sets: &[Vec<Sided>]) -> Vec<u8> {
-    let blank = Page::Text { lines: Vec::new(), cpi: 10.0, lpi: 6.0 };
+    let blank = Side { page: Page::Text { lines: Vec::new(), cpi: 10.0, lpi: 6.0 }, text: Vec::new() };
     let plex = sets.iter().flatten().map(|s| s.plex).find(|p| *p != Plex::Simplex).unwrap_or(Plex::Simplex);
-    let mut out: Vec<(Paper, &Page)> = Vec::new();
+    let mut out: Vec<(Paper, &Side)> = Vec::new();
     for set in sets {
         let mut open: Option<Sided> = None;
         for &side in set {
@@ -130,7 +137,7 @@ fn assemble(title: &str, sets: &[Vec<Sided>]) -> Vec<u8> {
                 }
                 None => Some(side),
             };
-            out.push((side.paper, side.page));
+            out.push((side.paper, side.side));
             if plex == Plex::Simplex {
                 open = None;
             }
@@ -140,19 +147,23 @@ fn assemble(title: &str, sets: &[Vec<Sided>]) -> Vec<u8> {
         }
     }
     out.truncate(MAX_JOB_PAGES);
-    pdf::write_sheets(title, &out, plex)
+    let sheets: Vec<pdf::Sheet> = out.into_iter().map(|(paper, s)| pdf::Sheet { paper, page: &s.page, text: &s.text }).collect();
+    pdf::write_sheets(title, &sheets, plex)
 }
 
 /// What goes out before or after a document.
-fn around(pages: &[Page], paper: Paper, plex: Plex) -> Vec<Sided<'_>> {
-    pages.iter().map(|page| Sided { paper, plex, page }).collect()
+fn around(sides: &[Side], paper: Paper, plex: Plex) -> Vec<Sided<'_>> {
+    sides.iter().map(|side| Sided { paper, plex, side }).collect()
 }
 
 /// Pages as the printer's engine makes them.
-fn engine(title: &str, model: Model, pages: Vec<Page>) -> Vec<Page> {
+fn engine(title: &str, model: Model, sides: Vec<Side>) -> Vec<Side> {
     match model {
-        Model::Laser4045 => through_4045(title, &pages),
-        Model::TrueColor => pages,
+        Model::Laser4045 => {
+            let (pages, texts): (Vec<Page>, Vec<Vec<Line>>) = sides.into_iter().map(|s| (s.page, s.text)).unzip();
+            through_4045(title, &pages).into_iter().zip(texts).map(|(page, text)| Side { page, text }).collect()
+        }
+        Model::TrueColor => sides,
     }
 }
 
@@ -220,7 +231,7 @@ impl Spooler {
         let none = d.is_test_pattern() || set.banner == Banner::Suppressed || instructions.break_page == Some(BreakPage::None);
         // A design can name the copy it is before, so that each has its own.
         let designs = if each && set.banner_master.is_some() { copies.max(1) } else { 1 };
-        let banners: Vec<Vec<Page>> = if none { Vec::new() } else { (1..=designs).map(|copy| engine(&d.name, p.model, imaging.break_page(&Sheet { copy, ..sheet.clone() }, banner_paper))).collect() };
+        let banners: Vec<Vec<Side>> = if none { Vec::new() } else { (1..=designs).map(|copy| engine(&d.name, p.model, imaging.break_page(&Sheet { copy, ..sheet.clone() }, banner_paper))).collect() };
         let error_paper = set.error_paper.unwrap_or(paper);
         let errors = match set.error_page {
             ErrorPage::Printed(detail) if printed_errors => engine(&d.name, p.model, imaging.own(&pages::error_page(&sheet, detail, error_paper), error_paper)),
@@ -232,7 +243,7 @@ impl Spooler {
                 sets.push(around(banner, banner_paper, plex));
             }
             let sides = printed.get(copy).into_iter().flatten();
-            sets.push(sides.filter_map(|s| Some(Sided { paper: s.paper, plex: s.plex, page: pages.get(s.image)? })).collect());
+            sets.push(sides.filter_map(|s| Some(Sided { paper: s.paper, plex: s.plex, side: pages.get(s.image)? })).collect());
             // The error page goes with the first copy.
             if copy == 0 {
                 sets.push(around(&errors, error_paper, plex));

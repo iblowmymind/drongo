@@ -1470,6 +1470,27 @@ pub enum Previewed {
     Text { text: String },
 }
 
+/// Characters that follow one another on a page, in points from its top
+/// left corner.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Line {
+    /// Where the baseline begins, and which way it goes.
+    pub at: [f32; 2],
+    pub toward: [f32; 2],
+    pub size: f32,
+    pub text: String,
+    /// How far along the baseline each character ends.
+    pub ends: Vec<f32>,
+}
+
+/// What pages say, one after the other from the one asked for
+/// (`print.document.text`), and the width and height of all there are.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Texts {
+    pub pages: Vec<(f32, f32)>,
+    pub texts: Vec<Vec<Line>>,
+}
+
 /// A printed document as PDF (`print.document.pdf`); `pdf` is base64.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Pdf {

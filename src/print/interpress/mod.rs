@@ -47,8 +47,9 @@ use color::{ColorOp, Constant};
 use pixels::Decompressor;
 use path::{End, Joint, Pen, Trajectory};
 pub use instructions::{BreakPage, Request};
-pub use job::{image, one_page, painted, print, print_page, render, Printed, Side};
+pub use job::{image, one_page, painted, print, print_page, render, texts, Imaged, Printed, Side};
 use raster::{Clip, Colors, Paint, Pixel, Pixels, Raster};
+use crate::print::text;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -239,6 +240,12 @@ impl Medium {
     pub fn dpi(self) -> f64 {
         let inches = self.width * self.height / (METERS_PER_INCH * METERS_PER_INCH);
         DPI.min((MAX_DOTS / inches).sqrt())
+    }
+
+    /// Its width and height in points.
+    pub fn points(self) -> (f32, f32) {
+        let points = |meters: f64| (meters / METERS_PER_INCH * 72.0) as f32;
+        (points(self.width), points(self.height))
     }
 }
 
@@ -1054,11 +1061,13 @@ struct Interp<'a> {
     colors: Colors,
     canvas: CanvasPixels,
     correct: Correct,
+    /// The characters shown on the page so far.
+    marks: Vec<text::Mark>,
 }
 
 impl<'a> Interp<'a> {
     fn new(fonts: &'a FontLibrary) -> Interp<'a> {
-        Interp { stack: Vec::new(), steps: 0, depth: 0, calls: Vec::new(), called: 0, part: Part::Page, copy: (1, Value::Id("null".into())), st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), unreported: [0; Class::ALL.len()], at: 0, values: None, colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default() }
+        Interp { stack: Vec::new(), steps: 0, depth: 0, calls: Vec::new(), called: 0, part: Part::Page, copy: (1, Value::Id("null".into())), st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), unreported: [0; Class::ALL.len()], at: 0, values: None, colors: Colors::Black, canvas: CanvasPixels::AsSent, correct: Correct::default(), marks: Vec::new() }
     }
 
     /// The printer could not do as asked, and did the nearest thing.
@@ -2365,7 +2374,19 @@ impl<'a> Interp<'a> {
     fn show_char(&mut self, code: &Value, way: Way) -> Result<()> {
         let Some(f) = self.st.font.clone() else { return master(Code::Font, "SHOW without a font") };
         let face = f.face.clone();
-        self.saved(Save::NonPersistent, |me| face.show(me, &f, code, way))
+        let (from, marks) = ((self.st.cpx, self.st.cpy), self.marks.len());
+        let up = f.m.then(&self.st.t).vector(0.0, 1.0);
+        self.saved(Save::NonPersistent, |me| face.show(me, &f, code, way))?;
+        // A character that a font makes of others is one all the same.
+        self.marks.truncate(marks);
+        if let (Value::Num(c), Some(_)) = (code, &self.page) {
+            if marks < text::MOST {
+                let here = (self.st.cpx, self.st.cpy);
+                let (from, to) = if way == Way::Backward { (here, from) } else { (from, here) };
+                self.marks.push(text::Mark { code: face.standard(*c as i64), from, to, up });
+            }
+        }
+        Ok(())
     }
 }
 

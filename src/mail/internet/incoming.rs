@@ -5,7 +5,7 @@
 //! as the file it is, and `Made::whole` says whether everything it says can
 //! be read, which is what lets it be marked read at the provider.
 
-use super::letters::{to_xerox, Written};
+use crate::xns::unicode::{to_xerox, Written};
 use crate::mail::arriving::{add_text, bytes, file, parts};
 use crate::mail::format::Heading;
 use crate::mail::Body;

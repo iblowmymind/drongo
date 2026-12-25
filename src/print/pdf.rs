@@ -1,10 +1,12 @@
 //! A small PDF writer for print jobs: raster pages become 1-bit images,
-//! color pages 24-bit images, text pages use the standard Courier font (no embedding
-//! needed).
+//! color pages 24-bit images, both with the page's text over them if it is
+//! known, and text pages use the standard Courier font (no embedding needed).
+
+mod text;
 
 use super::settings::Plex;
+use super::text::Line;
 use super::{Job, Page, Paper};
-use std::borrow::Borrow;
 
 struct Writer {
     out: Vec<u8>,
@@ -60,13 +62,21 @@ fn image(width: u32, height: u32, dpi: f32, sheet: f32) -> String {
 
 /// The PDF for `job`.
 pub fn write(job: &Job) -> Vec<u8> {
-    let sheets: Vec<(Paper, &Page)> = job.pages.iter().map(|p| (job.paper, p)).collect();
+    let sheets: Vec<Sheet> = job.pages.iter().map(|page| Sheet { paper: job.paper, page, text: &[] }).collect();
     write_sheets(&job.title, &sheets, Plex::Simplex)
+}
+
+/// A page on its paper, and what it says if it is a picture.
+#[derive(Clone, Copy)]
+pub struct Sheet<'a> {
+    pub paper: Paper,
+    pub page: &'a Page,
+    pub text: &'a [Line],
 }
 
 /// The PDF of pages each on its own paper; two-sided, a viewer is asked
 /// to print it so.
-pub fn write_sheets<P: Borrow<Page>>(title: &str, sheets: &[(Paper, P)], plex: Plex) -> Vec<u8> {
+pub fn write_sheets(title: &str, sheets: &[Sheet], plex: Plex) -> Vec<u8> {
     let mut w = Writer { out: b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n".to_vec(), offsets: vec![0] };
     // 1 catalog, 2 pages, 3 font, then three objects per page:
     // page, contents, image (unused for text pages).
@@ -83,11 +93,19 @@ pub fn write_sheets<P: Borrow<Page>>(title: &str, sheets: &[(Paper, P)], plex: P
     w.obj(3, b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
     let bold_id = page_id(n);
     w.obj(bold_id, b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>");
-    for (i, (paper, page)) in sheets.iter().enumerate() {
+    let text_id = bold_id + 1;
+    let has_text = sheets.iter().any(|s| !s.text.is_empty());
+    if has_text {
+        text::font(&mut w, text_id);
+    }
+    for (i, Sheet { paper, page, text }) in sheets.iter().enumerate() {
         let (pw, ph) = (paper.width, paper.height);
         let (pid, cid, iid) = (page_id(i), page_id(i) + 1, page_id(i) + 2);
         let mut resources = format!("/Font << /F1 3 0 R /F2 {bold_id} 0 R >>");
-        let content = match page.borrow() {
+        if !text.is_empty() {
+            resources = format!("/Font << /F1 3 0 R /F2 {bold_id} 0 R /F3 {text_id} 0 R >>");
+        }
+        let mut content = match page {
             Page::Raster { width, height, dpi, bits } => {
                 w.stream(
                     iid,
@@ -140,6 +158,9 @@ pub fn write_sheets<P: Borrow<Page>>(title: &str, sheets: &[(Paper, P)], plex: P
                 s
             }
         };
+        if !text.is_empty() {
+            content.push_str(&text::contents(text, ph));
+        }
         w.stream(cid, "/Filter /FlateDecode", &deflate(content.as_bytes()));
         w.obj(
             pid,
@@ -166,6 +187,17 @@ pub struct Printed {
     pub image: Option<Image>,
 }
 
+fn number(b: &[u8]) -> Option<usize> {
+    std::str::from_utf8(b).ok()?.trim().parse().ok()
+}
+
+/// The number after `key`.
+fn after(b: &[u8], key: &str) -> Option<usize> {
+    let at = b.windows(key.len()).position(|w| w == key.as_bytes())? + key.len();
+    let end = b[at..].iter().position(|c| !c.is_ascii_digit())?;
+    number(&b[at..at + end])
+}
+
 /// An image of a PDF: rows as [`Page::Raster`] (one bit a dot, 1 black) or
 /// [`Page::Color`] (three bytes a dot) keeps them.
 pub struct Image {
@@ -179,44 +211,81 @@ pub struct Image {
 /// Print Service images, in color.
 const MAX_IMAGE: usize = 256 << 20;
 
-/// Page `n`, counted from 1, of a PDF this module wrote.  It reads no
-/// other's: the objects are where `write_sheets` puts them.
-pub fn read_page(pdf: &[u8], n: usize) -> Option<Printed> {
-    let number = |b: &[u8]| std::str::from_utf8(b).ok()?.trim().parse::<usize>().ok();
-    let after = |b: &[u8], key: &str| {
-        let at = b.windows(key.len()).position(|w| w == key.as_bytes())? + key.len();
-        let end = b[at..].iter().position(|c| !c.is_ascii_digit())?;
-        number(&b[at..at + end])
-    };
-    let tail = &pdf[pdf.len().saturating_sub(64)..];
-    let table = pdf.get(after(tail, "startxref\n")?..)?;
-    let entries = table.iter().enumerate().filter(|(_, b)| **b == b'\n').nth(1)?.0 + 1;
-    // Every entry of the table is 20 bytes.
-    let object = |id: usize| pdf.get(number(table.get(entries + id * 20..entries + id * 20 + 10)?)?..);
-    let dictionary = |o: &'static str, b: &'_ [u8]| b.windows(o.len()).position(|w| w == o.as_bytes());
-    let head = |id: usize| {
-        let o = object(id)?;
-        o.get(..dictionary("endobj", o)?.min(dictionary("stream\n", o).unwrap_or(usize::MAX)))
-    };
-    let pages = after(head(2)?, "/Count ")?;
-    if n == 0 || n > pages {
-        return None;
+/// A PDF this module wrote.  It reads no other's: the objects are where
+/// `write_sheets` puts them.
+pub struct Reader<'a> {
+    pdf: &'a [u8],
+    /// Where the table of the objects' places begins.
+    entries: usize,
+    pages: usize,
+}
+
+impl<'a> Reader<'a> {
+    pub fn open(pdf: &'a [u8]) -> Option<Reader<'a>> {
+        let tail = &pdf[pdf.len().saturating_sub(64)..];
+        let table = pdf.get(after(tail, "startxref\n")?..)?;
+        let entries = pdf.len() - table.len() + table.iter().enumerate().filter(|(_, b)| **b == b'\n').nth(1)?.0 + 1;
+        let mut reader = Reader { pdf, entries, pages: 0 };
+        reader.pages = after(reader.head(2)?, "/Count ")?;
+        Some(reader)
     }
-    let page = std::str::from_utf8(head(4 + 3 * (n - 1))?).ok()?;
-    let mut sides = page.split_once("/MediaBox [0 0 ")?.1.split_once(']')?.0.split(' ').map(str::parse::<f32>);
-    let paper = (sides.next()?.ok()?, sides.next()?.ok()?);
-    if !page.contains("/Im1") {
-        return Some(Printed { pages, paper, image: None });
+
+    pub fn pages(&self) -> usize {
+        self.pages
     }
-    let id = 4 + 3 * (n - 1) + 2;
-    let dict = head(id)?;
-    let (width, height, length) = (after(dict, "/Width ")?, after(dict, "/Height ")?, after(dict, "/Length ")?);
-    let color = after(dict, "/BitsPerComponent ")? == 8;
-    let data = object(id)?.get(dict.len() + "stream\n".len()..)?.get(..length)?;
-    let row = if color { width.checked_mul(3)? } else { width.div_ceil(8) };
-    let size = row.checked_mul(height).filter(|s| *s <= MAX_IMAGE)?;
-    let rows = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(data, size).ok().filter(|r| r.len() == size)?;
-    Some(Printed { pages, paper, image: Some(Image { width, height, color, rows }) })
+
+    fn object(&self, id: usize) -> Option<&'a [u8]> {
+        // Every entry of the table is 20 bytes.
+        let at = self.entries.checked_add(id.checked_mul(20)?)?;
+        self.pdf.get(number(self.pdf.get(at..at.checked_add(10)?)?)?..)
+    }
+
+    /// An object's dictionary.
+    fn head(&self, id: usize) -> Option<&'a [u8]> {
+        let o = self.object(id)?;
+        let find = |what: &str| o.windows(what.len()).position(|w| w == what.as_bytes());
+        o.get(..find("endobj")?.min(find("stream\n").unwrap_or(usize::MAX)))
+    }
+
+    /// Page `n`'s first object, counted from 1, its dictionary and its paper.
+    fn page_head(&self, n: usize) -> Option<(usize, &'a str, (f32, f32))> {
+        let id = 4 + 3 * n.checked_sub(1).filter(|_| n <= self.pages)?;
+        let page = std::str::from_utf8(self.head(id)?).ok()?;
+        let mut sides = page.split_once("/MediaBox [0 0 ")?.1.split_once(']')?.0.split(' ').map(str::parse::<f32>);
+        Some((id, page, (sides.next()?.ok()?, sides.next()?.ok()?)))
+    }
+
+    /// The width and height of page `n` in points.
+    pub fn paper(&self, n: usize) -> Option<(f32, f32)> {
+        Some(self.page_head(n)?.2)
+    }
+
+    /// Page `n`, counted from 1.
+    pub fn page(&self, n: usize) -> Option<Printed> {
+        let pages = self.pages;
+        let (id, page, paper) = self.page_head(n)?;
+        if !page.contains("/Im1") {
+            return Some(Printed { pages, paper, image: None });
+        }
+        let dict = self.head(id + 2)?;
+        let (width, height) = (after(dict, "/Width ")?, after(dict, "/Height ")?);
+        let color = after(dict, "/BitsPerComponent ")? == 8;
+        let data = text::stream(self.object(id + 2)?)?;
+        let row = if color { width.checked_mul(3)? } else { width.div_ceil(8) };
+        let size = row.checked_mul(height).filter(|s| *s <= MAX_IMAGE)?;
+        let rows = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(data, size).ok().filter(|r| r.len() == size)?;
+        Some(Printed { pages, paper, image: Some(Image { width, height, color, rows }) })
+    }
+
+    /// What page `n` says, counted from 1; nothing for one that was printed
+    /// without its text.
+    pub fn text(&self, n: usize) -> Option<Vec<Line>> {
+        let (id, page, paper) = self.page_head(n)?;
+        if !page.contains("/F3 ") {
+            return Some(Vec::new());
+        }
+        text::read(text::stream(self.object(id + 1)?)?, paper.1)
+    }
 }
 
 #[cfg(test)]
@@ -232,15 +301,15 @@ mod tests {
             Page::Color { width: 2, height: 1, dpi: 300.0, rgb: super::deflate(&rgb) },
         ];
         let pdf = Job { title: "stream startxref 9".into(), paper: Paper::A4, pages }.to_pdf();
-        let read = |n| super::read_page(&pdf, n).unwrap();
+        let read = |n| super::Reader::open(&pdf).unwrap().page(n).unwrap();
         let first = read(1);
         assert_eq!((first.pages, first.paper), (3, (595.28, 841.89)));
         assert_eq!(first.image.map(|i| (i.width, i.height, i.color, i.rows)), Some((16, 2, false, vec![0xff, 0x00, 0x0f, 0xf0])));
         assert!(read(2).image.is_none());
         assert_eq!(read(3).image.map(|i| (i.color, i.rows)), Some((true, rgb.to_vec())));
-        assert!(super::read_page(&pdf, 0).is_none() && super::read_page(&pdf, 4).is_none());
+        assert!([0, 4, usize::MAX].iter().all(|n| super::Reader::open(&pdf).unwrap().page(*n).is_none()));
         for cut in [0, 10, pdf.len() / 2, pdf.len() - 30] {
-            assert!(super::read_page(&pdf[..cut], 1).is_none());
+            assert!(super::Reader::open(&pdf[..cut]).and_then(|r| r.page(1)).is_none());
         }
     }
 

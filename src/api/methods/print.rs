@@ -2,7 +2,7 @@
 
 use super::more::{base64, payload, MAX_PAYLOAD};
 use super::{bad, refused, Call, Fault};
-use crate::print::spooler::{NoPreview, Preview, Banner, Detail, Document, ErrorPage, Folder, Model, OnRun, Plex, Power, Printer, Priority, Release, RemoteDirectory, Settings, Stat, Status, Switch, MAX_PAPERS};
+use crate::print::spooler::{Fineness, NoPreview, Preview, Banner, Detail, Document, ErrorPage, Folder, Model, OnRun, Plex, Power, Printer, Priority, Release, RemoteDirectory, Settings, Stat, Status, Switch, MAX_PAPERS};
 use crate::print::Paper;
 use serde_json::{json, Value};
 
@@ -404,7 +404,11 @@ fn page(c: &Call) -> Result<usize, Fault> {
 }
 
 pub fn document_preview(c: &Call) -> Answer {
-    preview(c.server.spool.preview_document(&document(c)?, page(c)?))
+    preview(c.server.spool.preview_document(&document(c)?, page(c)?, Fineness::asked(c.flag("fine")?)))
+}
+
+pub fn document_text(c: &Call) -> Answer {
+    c.server.spool.document_text(&document(c)?, page(c)?).map(|t| t.json()).map_err(|e| refused(e.to_string()))
 }
 
 pub fn file_preview(c: &Call) -> Answer {

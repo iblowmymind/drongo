@@ -1,7 +1,7 @@
 //! A message of a workstation as an internet message: its note is the text,
 //! and each file with it an attachment.
 
-use super::letters::to_unicode;
+use crate::xns::unicode::to_unicode;
 use super::{Account, Answers};
 use crate::mail::format::{self, Heading};
 use crate::mail::{heading, Message};

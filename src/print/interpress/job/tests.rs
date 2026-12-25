@@ -19,7 +19,7 @@ fn print_with(m: Master, request: &Request, files: &[(&str, Vec<u8>)]) -> Result
     let find = |name: &str| files.iter().find(|(n, _)| *n == name).map(|(_, d)| d.clone());
     let env = Environment { fonts: &fonts, medium: Medium::LETTER, colors: Colors::Black, canvas: CanvasPixels::AsSent, files: &find, values: &|_, _| None };
     let mut images = Vec::new();
-    let printed = print(&m.0, &env, request, &mut |r, _| images.push(r))?;
+    let printed = print(&m.0, &env, request, &mut |p| images.push(p.raster))?;
     let sheet = |s: &Side| Sheet { dots: images[s.image].clone(), paper: s.paper.name, plex: s.plex };
     let copies = printed.copies.iter().map(|c| c.iter().map(sheet).collect()).collect();
     Ok((copies, printed, images.len()))

@@ -9,7 +9,7 @@ use super::p2::{Body, Descriptor, Message, MessageId};
 use crate::chs::Name;
 use crate::mail::arriving::{add_text, file, parts};
 use crate::mail::format::{note_text, Heading};
-use crate::mail::internet::letters::{to_unicode, to_xerox};
+use crate::xns::unicode::{to_unicode, to_xerox};
 use crate::mail::rname::Gateway;
 use crate::mail::{self, heading};
 use crate::xns::filing::attributes::T_UNSPECIFIED;

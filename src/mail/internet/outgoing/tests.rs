@@ -18,8 +18,8 @@ fn written(h: &Heading, note: &str, files: &[Item]) -> String {
 
 #[test]
 fn a_message_names_its_sender_and_only_those_who_have_an_address() {
-    let h = Heading { originator: Some("Tom:D:X".into()), to: vec!["ann@example.org:Internet:Internet".into(), "Eve:D:X".into()], subject: super::super::letters::to_xerox("Café").text, ..Heading::default() };
-    let s = written(&h, &super::super::letters::to_xerox("Grüße").text, &[]);
+    let h = Heading { originator: Some("Tom:D:X".into()), to: vec!["ann@example.org:Internet:Internet".into(), "Eve:D:X".into()], subject: crate::xns::unicode::to_xerox("Café").text, ..Heading::default() };
+    let s = written(&h, &crate::xns::unicode::to_xerox("Grüße").text, &[]);
     let m = mail_parser::MessageParser::new().parse(s.as_bytes()).unwrap();
     assert_eq!(m.subject(), Some("Café"));
     assert_eq!(m.from().and_then(|f| f.first()).and_then(|f| f.address()), Some("tom@example.com"));

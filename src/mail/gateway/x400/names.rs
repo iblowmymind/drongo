@@ -7,7 +7,7 @@
 
 use super::p1::Domain;
 use crate::chs::Name;
-use crate::mail::internet::letters::to_unicode;
+use crate::xns::unicode::to_unicode;
 use crate::mail::rname::{Gateway, Person, RName};
 use unicode_normalization::UnicodeNormalization;
 

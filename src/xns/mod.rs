@@ -34,6 +34,7 @@ pub mod peers;
 pub mod rip;
 pub mod wsinfo;
 pub use xerox_documents::xchar;
+pub mod unicode;
 mod outgoing;
 pub mod salient;
 pub mod spp;

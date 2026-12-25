@@ -137,6 +137,17 @@ impl Face {
         }
     }
 
+    /// The code since XC1 of the character a master shows as `c`; 0 if it
+    /// can be none.
+    pub(super) fn standard(&self, c: i64) -> u16 {
+        let c = match self {
+            Face::Masks { map: map @ CodeMap::Xc82ToXc1, .. } | Face::Stroke(_, map @ CodeMap::Xc82ToXc1) | Face::Printer { map: map @ CodeMap::Xc82ToXc1, .. } => map.code(c),
+            Face::Joined { face, .. } => return face.standard(c),
+            Face::Empty | Face::Operators(_) | Face::Masks { .. } | Face::Stroke(..) | Face::Printer { .. } => c,
+        };
+        u16::try_from(c).unwrap_or(0)
+    }
+
     /// Whether the face itself has the character `c`.
     fn has(&self, c: i64) -> bool {
         match self {

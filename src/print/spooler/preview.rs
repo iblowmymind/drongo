@@ -1,6 +1,6 @@
 //! What a document, or a file in one of a printer's folders, looks like: a
 //! picture of one page, small enough for a screen, for the Manager's
-//! Preview.
+//! Preview, and what its pages say, to find and select text in.
 //!
 //! A document done is read from the PDF it left; one waiting is imaged from
 //! its master, as it will print.  A file that is a master is imaged as a
@@ -15,6 +15,7 @@ use crate::print::interpress::raster::Raster;
 use crate::print::interpress::{self, instructions::About, font, writer::Master, CanvasPixels, Class, Medium, Warning};
 use crate::print::pages::{self, Sheet};
 use crate::print::pdf;
+use crate::print::text::Line;
 
 /// A picture of a page.
 pub struct Preview {
@@ -22,6 +23,57 @@ pub struct Preview {
     pub pages: usize,
     pub page: usize,
     pub png: Vec<u8>,
+}
+
+/// What pages say, one after the other from the one asked for.
+pub struct Texts {
+    /// Every page's width and height in points.
+    pub pages: Vec<(f32, f32)>,
+    pub texts: Vec<Vec<Line>>,
+}
+
+impl Texts {
+    /// As the Manager and the client read them.
+    pub fn json(&self) -> serde_json::Value {
+        let texts: Vec<Vec<_>> = self.texts.iter().map(|page| page.iter().map(Line::json).collect()).collect();
+        serde_json::json!({"pages": self.pages, "texts": texts})
+    }
+}
+
+/// The most characters of an answer, but for its first page.
+const MOST_TEXT: usize = 60_000;
+
+/// The pages from `page` on that go in one answer.
+fn some(pages: Vec<(f32, f32)>, page: usize, mut text: impl FnMut(usize) -> Option<Vec<Line>>) -> std::result::Result<Texts, NoPreview> {
+    if page == 0 || page > pages.len() {
+        return Err(NoPreview::Missing);
+    }
+    let (mut texts, mut long) = (Vec::new(), 0);
+    for n in page..=pages.len() {
+        let lines = text(n).unwrap_or_default();
+        long += lines.iter().map(|l| l.ends.len()).sum::<usize>();
+        if long > MOST_TEXT && !texts.is_empty() {
+            break;
+        }
+        texts.push(lines);
+    }
+    Ok(Texts { pages, texts })
+}
+
+/// How fine a picture is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fineness {
+    /// For a screen that shows the page whole.
+    Screen,
+    /// Every dot of the printer's, to look at closely.
+    Printer,
+}
+
+impl Fineness {
+    /// As a call asks for it.
+    pub fn asked(fine: Option<bool>) -> Fineness {
+        if fine == Some(true) { Fineness::Printer } else { Fineness::Screen }
+    }
 }
 
 /// Why there is nothing to show.
@@ -73,6 +125,8 @@ type Answer = std::result::Result<Preview, NoPreview>;
 
 /// A picture has at most this many dots along its longer side.
 const MOST_DOTS: usize = 1700;
+/// And one to look at closely: Legal's at 300 dots an inch.
+const MOST_FINE_DOTS: usize = 4200;
 
 const METERS_PER_POINT: f64 = 0.0254 / 72.0;
 
@@ -88,34 +142,58 @@ const MARGIN: f64 = 0.04;
 
 impl Spooler {
     /// Page `page` of a document.
-    pub fn preview_document(&self, d: &Document, page: usize) -> Answer {
+    pub fn preview_document(&self, d: &Document, page: usize, fineness: Fineness) -> Answer {
         match d.status {
             Status::Held => Err(NoPreview::Held),
-            Status::Pending | Status::InProgress => self.preview_waiting(d, page),
+            Status::Pending | Status::InProgress => self.preview_waiting(d, page, fineness),
             Status::Completed | Status::CompletedWithWarning | Status::Unknown | Status::Aborted | Status::Canceled => {
                 let kept = std::fs::read(self.history_file(d)).map_err(|_| NoPreview::NotKept)?;
-                let p = pdf::read_page(&kept, page).ok_or(NoPreview::Missing)?;
+                let p = pdf::Reader::open(&kept).and_then(|r| r.page(page)).ok_or(NoPreview::Missing)?;
+                let picture = |w, h, dot: &dyn Fn(usize, usize) -> [u8; 3]| scaled(w, h, fineness, dot);
                 let png = match p.image {
-                    Some(i) if i.color => picture(i.width, i.height, |x, y| {
+                    Some(i) if i.color => picture(i.width, i.height, &|x, y| {
                         let at = (y * i.width + x) * 3;
                         [i.rows[at], i.rows[at + 1], i.rows[at + 2]]
                     }),
-                    Some(i) => picture(i.width, i.height, |x, y| if i.rows[y * i.width.div_ceil(8) + x / 8] & (0x80 >> (x % 8)) != 0 { [0; 3] } else { [255; 3] }),
-                    None => picture(p.paper.0 as usize, p.paper.1 as usize, |_, _| [255; 3]),
+                    Some(i) => picture(i.width, i.height, &|x, y| if i.rows[y * i.width.div_ceil(8) + x / 8] & (0x80 >> (x % 8)) != 0 { [0; 3] } else { [255; 3] }),
+                    None => picture(p.paper.0 as usize, p.paper.1 as usize, &|_, _| [255; 3]),
                 };
                 Ok(Preview { pages: p.pages, page, png })
             }
         }
     }
 
-    fn preview_waiting(&self, d: &Document, page: usize) -> Answer {
+    fn preview_waiting(&self, d: &Document, page: usize, fineness: Fineness) -> Answer {
         let p = self.printer(&d.printer)?.ok_or(NoPreview::Missing)?;
         let master = std::fs::read(self.spool_file(d)).map_err(|_| NoPreview::NotKept)?;
         let imaging = Imaging::of(self, &p)?;
         let files = |name: &str| imaging.file(name);
         let env = imaging.environment(Medium::from(p.settings.paper), d.options.canvas, &files, &|_, _| None);
         let (pages, raster, _) = interpress::print_page(&master, &env, &request(&p, d), page)?;
-        Ok(Preview { pages, page, png: png(&raster.ok_or(NoPreview::Missing)?) })
+        let r = raster.ok_or(NoPreview::Missing)?;
+        Ok(Preview { pages, page, png: scaled(r.width, r.height, fineness, |x, y| r.rgb(x, y)) })
+    }
+
+    /// What a document says from page `page` on, as many pages as go in one
+    /// answer.  Pages printed before Drongo kept their text say nothing.
+    pub fn document_text(&self, d: &Document, page: usize) -> std::result::Result<Texts, NoPreview> {
+        match d.status {
+            Status::Held => Err(NoPreview::Held),
+            Status::Pending | Status::InProgress => {
+                let p = self.printer(&d.printer)?.ok_or(NoPreview::Missing)?;
+                let master = std::fs::read(self.spool_file(d)).map_err(|_| NoPreview::NotKept)?;
+                let imaging = Imaging::of(self, &p)?;
+                let files = |name: &str| imaging.file(name);
+                let env = imaging.environment(Medium::from(p.settings.paper), d.options.canvas, &files, &|_, _| None);
+                let (pages, mut texts): (Vec<_>, Vec<_>) = interpress::texts(&master, &env, &request(&p, d))?.into_iter().map(|(m, text)| (m.points(), text)).unzip();
+                some(pages, page, |n| texts.get_mut(n - 1).map(std::mem::take))
+            }
+            Status::Completed | Status::CompletedWithWarning | Status::Unknown | Status::Aborted | Status::Canceled => {
+                let kept = std::fs::read(self.history_file(d)).map_err(|_| NoPreview::NotKept)?;
+                let pdf = pdf::Reader::open(&kept).ok_or(NoPreview::Missing)?;
+                some((1..=pdf.pages()).map(|n| pdf.paper(n)).collect::<Option<_>>().ok_or(NoPreview::Missing)?, page, |n| pdf.text(n))
+            }
+        }
     }
 
     /// Page `page` of a master nobody has printed, as the first printer
@@ -273,8 +351,15 @@ fn png(r: &Raster) -> Vec<u8> {
 /// The PNG of `width` by `height` dots, each square of dots averaged where
 /// there are too many for a screen; gray when no dot has a color.
 pub(crate) fn picture(width: usize, height: usize, dot: impl Fn(usize, usize) -> [u8; 3]) -> Vec<u8> {
+    scaled(width, height, Fineness::Screen, dot)
+}
+
+fn scaled(width: usize, height: usize, fineness: Fineness, dot: impl Fn(usize, usize) -> [u8; 3]) -> Vec<u8> {
     let (width, height) = (width.max(1), height.max(1));
-    let k = width.max(height).div_ceil(MOST_DOTS);
+    let k = width.max(height).div_ceil(match fineness {
+        Fineness::Screen => MOST_DOTS,
+        Fineness::Printer => MOST_FINE_DOTS,
+    });
     let (w, h) = (width.div_ceil(k), height.div_ceil(k));
     let mut rgb = Vec::with_capacity(w * h);
     for y in 0..h {

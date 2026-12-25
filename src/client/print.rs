@@ -8,7 +8,7 @@
 use super::Client;
 use crate::chs::Name;
 use super::documents::{self, Which};
-use crate::print::spooler::{Document, NoPreview, Options, Preview, Release, Submitted};
+use crate::print::spooler::{Document, Fineness, NoPreview, Options, Preview, Release, Submitted, Texts};
 use crate::print::Paper;
 use crate::preview;
 
@@ -106,8 +106,13 @@ impl Client {
     }
 
     /// A picture of page `page` of a document, counted from 1.
-    pub fn preview(&self, id: i64, page: usize) -> std::result::Result<Preview, NoPreview> {
-        self.server.spool.preview_document(&self.document(id).map_err(|_| NoPreview::Missing)?, page)
+    pub fn preview(&self, id: i64, page: usize, fineness: Fineness) -> std::result::Result<Preview, NoPreview> {
+        self.server.spool.preview_document(&self.document(id).map_err(|_| NoPreview::Missing)?, page, fineness)
+    }
+
+    /// What a document says from page `page` on.
+    pub fn text(&self, id: i64, page: usize) -> std::result::Result<Texts, NoPreview> {
+        self.server.spool.document_text(&self.document(id).map_err(|_| NoPreview::Missing)?, page)
     }
 
     /// The printed copy of a finished document, a PDF.

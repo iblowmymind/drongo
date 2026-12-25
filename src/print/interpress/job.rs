@@ -6,6 +6,7 @@ use super::insert::{self, Names};
 use super::instructions::{self, Contents, Instructions, Placing, Request};
 use super::*;
 use crate::print::settings::Plex;
+use crate::print::text::{self, Line};
 use crate::print::Paper;
 use std::collections::hash_map::Entry;
 
@@ -37,6 +38,13 @@ pub struct Printed {
     pub unreported: [usize; Class::ALL.len()],
 }
 
+/// A page imaged: its dots, its sheet, and the text on it.
+pub struct Imaged {
+    pub raster: Raster,
+    pub medium: Medium,
+    pub text: Vec<Line>,
+}
+
 /// A master as it is printed: its files in place and its instructions read.
 struct Document {
     block: Block,
@@ -53,11 +61,13 @@ enum Want {
     Page(usize),
     /// Where the first one paints.
     Bounds,
+    /// What every page of the first copy says, nothing painted.
+    Text,
 }
 
 /// Print a master as it and the request ask, giving each image and its sheet
 /// to `page` as it is done.
-pub fn print(master: &[u8], env: &Environment, request: &Request, page: &mut dyn FnMut(Raster, Medium)) -> Result<Printed> {
+pub fn print(master: &[u8], env: &Environment, request: &Request, page: &mut dyn FnMut(Imaged)) -> Result<Printed> {
     run(master, env, request, Want::All, page)
 }
 
@@ -65,7 +75,7 @@ pub fn print(master: &[u8], env: &Environment, request: &Request, page: &mut dyn
 /// how many it has.
 pub fn print_page(master: &[u8], env: &Environment, request: &Request, wanted: usize) -> Result<(usize, Option<Raster>, Vec<Warning>)> {
     let mut found = None;
-    let printed = run(master, env, request, Want::Page(wanted), &mut |r, _| found = Some(r))?;
+    let printed = run(master, env, request, Want::Page(wanted), &mut |p| found = Some(p.raster))?;
     Ok((printed.copies.first().map_or(0, Vec::len), found, printed.warnings))
 }
 
@@ -80,7 +90,7 @@ pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium, colors: Colors
 /// returned is what the master got wrong and what the printer had to
 /// approximate.
 pub fn image(master: &[u8], env: &Environment, page: &mut dyn FnMut(Raster)) -> Result<Vec<Warning>> {
-    print(master, env, &Request::plain(env.medium.paper()), &mut |r, _| page(r)).map(|p| p.warnings)
+    print(master, env, &Request::plain(env.medium.paper()), &mut |p| page(p.raster)).map(|p| p.warnings)
 }
 
 /// One page of a master, counted from 1, and how many it has.
@@ -93,13 +103,20 @@ pub fn one_page(master: &[u8], env: &Environment, wanted: usize) -> Result<(usiz
 /// paints nothing.
 pub fn painted(master: &[u8], env: &Environment) -> Result<Option<raster::Bounds>> {
     let mut found = None;
-    run(master, env, &Request::plain(env.medium.paper()), Want::Bounds, &mut |r, _| found = r.bounds())?;
+    run(master, env, &Request::plain(env.medium.paper()), Want::Bounds, &mut |p| found = p.raster.bounds())?;
     let k = env.medium.dpi() / METERS_PER_INCH;
     let h = (env.medium.height * k).round();
     Ok(found.map(|b| raster::Bounds { x0: b.x0 / k, y0: (h - b.y1) / k, x1: b.x1 / k, y1: (h - b.y0) / k }))
 }
 
-fn run(master: &[u8], env: &Environment, request: &Request, want: Want, page: &mut dyn FnMut(Raster, Medium)) -> Result<Printed> {
+/// Every page of the first copy: its medium and its text.
+pub fn texts(master: &[u8], env: &Environment, request: &Request) -> Result<Vec<(Medium, Vec<Line>)>> {
+    let mut pages = Vec::new();
+    run(master, env, request, Want::Text, &mut |p| pages.push((p.medium, p.text)))?;
+    Ok(pages)
+}
+
+fn run(master: &[u8], env: &Environment, request: &Request, want: Want, page: &mut dyn FnMut(Imaged)) -> Result<Printed> {
     let mut ip = Interp::new(env.fonts);
     ip.values = Some(env.values);
     ip.colors = env.colors;
@@ -151,7 +168,7 @@ struct Job<'a, 'e> {
     ip: Interp<'e>,
     instructions: &'a Instructions,
     want: Want,
-    page: &'a mut dyn FnMut(Raster, Medium),
+    page: &'a mut dyn FnMut(Imaged),
     copies: Vec<Vec<Side>>,
     /// The copies being made together, and where they start in `copies`.
     numbers: &'a [usize],
@@ -220,6 +237,7 @@ impl<'a> Job<'a, '_> {
             let wanted = match self.want {
                 Want::All => true,
                 Want::Page(n) => i == 0 && self.copies[self.from].len() + 1 == n,
+                Want::Text => i == 0,
                 Want::Bounds => i == 0 && self.copies[self.from].is_empty(),
             };
             let image = if wanted { self.image(body, frame, p)? } else { 0 };
@@ -251,18 +269,23 @@ impl<'a> Job<'a, '_> {
         let medium = Medium::from(p.paper);
         let k = medium.dpi() / METERS_PER_INCH;
         let (w, h) = ((medium.width * k).round() as usize, (medium.height * k).round() as usize);
-        let measuring = self.want == Want::Bounds;
+        let measuring = match self.want {
+            Want::Bounds | Want::Text => true,
+            Want::All | Want::Page(_) => false,
+        };
         ip.page = Some(if measuring { Raster::measuring() } else { Raster::new(w, h, ip.colors) });
         ip.part = Part::Page;
+        ip.marks.clear();
         let start = ip.st.clone();
         ip.st.t = Tf::translate(shift.0, shift.1).then(&Tf { a: k, b: 0.0, c: 0.0, d: 0.0, e: -k, f: h as f64 });
         ip.st.medium = (medium.width, medium.height);
         ip.st.field = (0.0, 0.0, medium.width, medium.height);
-        ip.st.clip = if measuring { Clip::NONE } else { Clip::page(w, h) };
+        ip.st.clip = if self.want == Want::Bounds { Clip::NONE } else { Clip::page(w, h) };
         let r = protected(ip, body, &mut frame.to_vec());
         ip.st = start;
-        if let Some(page) = ip.page.take() {
-            (self.page)(page, medium);
+        if let Some(raster) = ip.page.take() {
+            let text = text::lines(&std::mem::take(&mut ip.marks), (w as f64, h as f64), medium.dpi());
+            (self.page)(Imaged { raster, medium, text });
         }
         r.map(|_| next)
     }

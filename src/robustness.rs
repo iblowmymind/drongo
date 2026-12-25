@@ -282,7 +282,7 @@ fn instructed(random: &mut Random) {
     let m = body(m).op(LBRACE).op(RBRACE).op(LBRACE).op(RBRACE).op(END);
     let env = Environment { fonts: &FontLibrary::default(), medium: Medium::LETTER, colors: Colors::Black, canvas: CanvasPixels::AsSent, files: &|_| None, values: &|_, _| None };
     let small = Paper::other(25.0, 25.0).expect("a size there is");
-    let _ = print(&m.0, &env, &Request::plain(small), &mut |_, _| {});
+    let _ = print(&m.0, &env, &Request::plain(small), &mut |_| {});
 }
 
 #[test]
@@ -437,7 +437,7 @@ fn floppy_images_and_parts_of_files_are_refused_or_read_never_a_panic() {
 /// any content, with the words such answers are made of mixed in.
 #[test]
 fn internet_mail_of_any_content_is_refused_or_read_never_a_panic() {
-    use crate::mail::internet::{imap, letters, smtp};
+    use crate::mail::internet::{imap, smtp};
     const WORDS: [&str; 28] = [
         "* ", "D1 OK x\r\n", "D1 NO x\r\n", "\r\n", "FETCH (", ")", "UID 5 ", "BODY[] {3}\r\nabc", "{99999999999}\r\n", "\"", "\\", "RFC822.SIZE 9 ", "INTERNALDATE \"17-Jul-1996 02:44:25 -0700\" ", "INTERNALDATE \"99-Jul-99999999 99:99:99 -99999999999\" ", "SEARCH 1 2 4294967296 ", "OK [UIDVALIDITY 7] ", "OK [UIDNEXT 9] ", "250 Ok\r\n",
         "250-", "354 Go\r\n", "From: a@example.org\r\n", "Subject: =?utf-8?b?w6k=?= =?x?q?=ZZ?=\r\n", "Content-Type: multipart/mixed; boundary=b\r\n", "--b\r\n", "--b--\r\n", "Content-Transfer-Encoding: base64\r\n", "Content-Type: message/rfc822\r\n", "Content-Type: text/html; charset=shift_jis\r\n",
@@ -463,7 +463,7 @@ fn internet_mail_of_any_content_is_refused_or_read_never_a_panic() {
         let _ = s.offer("a@example.org", &["b@example.org".to_string()]);
         let _ = s.send(&b, || Ok(()));
         crate::mail::internet::made_of(&b);
-        let _ = letters::to_unicode(&b.iter().map(|b| char::from(*b)).collect::<String>());
+        let _ = crate::xns::unicode::to_unicode(&b.iter().map(|b| char::from(*b)).collect::<String>());
     }
 }
 

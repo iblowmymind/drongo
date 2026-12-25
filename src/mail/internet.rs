@@ -24,7 +24,6 @@
 
 pub mod imap;
 mod incoming;
-pub mod letters;
 mod outgoing;
 pub mod smtp;
 pub mod sync;

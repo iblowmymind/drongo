@@ -576,7 +576,7 @@ fn a_document_is_previewed_the_same_waiting_and_printed_but_not_while_held() {
     let s = spooler("preview");
     s.add_printer("P:D:O").unwrap();
     let id = queued(&s, "Square", &Options::default());
-    let look = |id, page| s.preview_document(&s.document(id).unwrap().unwrap(), page);
+    let look = |id, page| s.preview_document(&s.document(id).unwrap().unwrap(), page, Fineness::Screen);
     let waiting = look(id, 1).unwrap();
     assert_eq!((waiting.page, waiting.pages, size(&waiting.png)), (1, 1, (1275, 1650)));
     assert!((darkness(&waiting.png) - 0.25 / 93.5).abs() < 1e-4, "{}", darkness(&waiting.png));
@@ -642,7 +642,7 @@ fn a_document_that_asks_nothing_in_its_request_is_printed_as_its_master_says() {
     let print = |o: &Options, copies| {
         let Submitted::Queued(id) = s.submit_with(P, master.as_slice(), "Memo", "Tom", copies, o).unwrap() else { panic!("the queue is full") };
         let waiting = s.document(id).unwrap().unwrap();
-        assert_eq!(s.preview_document(&waiting, 1).unwrap().pages, 1);
+        assert_eq!(s.preview_document(&waiting, 1, Fineness::Screen).unwrap().pages, 1);
         s.print(&waiting).unwrap();
         let d = s.document(id).unwrap().unwrap();
         let pdf = String::from_utf8_lossy(&std::fs::read(s.history_file(&d)).unwrap()).into_owned();
@@ -659,6 +659,61 @@ fn a_document_that_asks_nothing_in_its_request_is_printed_as_its_master_says() {
 
 /// A sheet as a PDF gives its size.
 fn sheets_of(p: Paper) -> String {
-    let b = crate::print::pdf::write_sheets("", &[(p, crate::print::Page::Text { lines: Vec::new(), cpi: 10.0, lpi: 6.0 })], Plex::Simplex);
+    let b = crate::print::pdf::write_sheets("", &[crate::print::pdf::Sheet { paper: p, page: &crate::print::Page::Text { lines: Vec::new(), cpi: 10.0, lpi: 6.0 }, text: &[] }], Plex::Simplex);
     sheets(&String::from_utf8_lossy(&b))[0].to_string()
+}
+
+/// Two pages: "Hello" and "there" an inch and more from the left, with no
+/// space between them but the room, and one word a page later.
+fn words() -> Vec<u8> {
+    use crate::print::interpress::{op::*, writer::Master};
+    const INCH: f64 = 0.0254;
+    let font = |m: Master| m.id("Xerox").id("XC1-1-1").id("Modern").n(3).op(MAKEVEC).op(FINDFONT).real(INCH / 6.0).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
+    let word = |m: Master, x: f64, s: &str| m.real(x * INCH).real(10.0 * INCH).op(SETXY).string(s).op(SHOW);
+    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE);
+    let m = word(word(font(m.op(LBRACE)), 1.0, "Hello"), 1.5, "there").op(RBRACE);
+    word(font(m.op(LBRACE)), 1.0, "Again").op(RBRACE).op(END).0
+}
+
+#[test]
+fn a_document_says_the_same_waiting_as_printed_and_its_pdf_keeps_it() {
+    let s = spooler("text");
+    s.add_printer("P:D:O").unwrap();
+    s.change("P:D:O", |x| (x.banner, x.error_page) = (Banner::Suppressed, ErrorPage::Suppressed)).unwrap();
+    let id = s.submit("P:D:O", &words(), "Words", "x", 1).unwrap();
+    let document = || s.document(id).unwrap().unwrap();
+    let said = |page| s.document_text(&document(), page).unwrap();
+    let plain = |t: &Texts| t.texts.iter().map(|p| p.iter().map(|l| l.text.clone()).collect::<Vec<_>>()).collect::<Vec<_>>();
+    let waiting = said(1);
+    assert_eq!((waiting.pages.len(), plain(&waiting)), (2, vec![vec!["Hello there".to_string()], vec!["Again".to_string()]]));
+    let line = waiting.texts[0][0].clone();
+    assert_eq!((line.at, line.toward, line.size.round()), ((72.0, 72.0), (1.0, 0.0), 12.0));
+    for model in [Model::Laser4045, Model::TrueColor] {
+        s.set_model("P:D:O", model).unwrap();
+        let id = s.submit("P:D:O", &words(), "Words", "x", 1).unwrap();
+        s.print(&s.document(id).unwrap().unwrap()).unwrap();
+        let printed = s.document_text(&s.document(id).unwrap().unwrap(), 1).unwrap();
+        assert_eq!(plain(&printed), plain(&waiting), "{model:?}");
+        let near = |a: &(f32, f32), b: &(f32, f32)| (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01;
+        assert!(printed.pages.len() == 2 && printed.pages.iter().zip(&waiting.pages).all(|(a, b)| near(a, b)), "{:?} {:?}", printed.pages, waiting.pages);
+        let read = &printed.texts[0][0];
+        assert!((read.at.0 - line.at.0).abs() < 0.02 && (read.at.1 - line.at.1).abs() < 0.02, "{read:?}");
+        assert!(read.ends.iter().zip(&line.ends).all(|(a, b)| (a - b).abs() < 0.1), "{read:?} {line:?}");
+    }
+    assert_eq!(plain(&said(2)), [["Again"]]);
+    assert!([0, 3].iter().all(|n| matches!(s.document_text(&document(), *n), Err(NoPreview::Missing))));
+    let held = queued(&s, "Secret", &Options { release_key: Some(5), ..Options::default() });
+    assert!(matches!(s.document_text(&s.document(held).unwrap().unwrap(), 1), Err(NoPreview::Held)));
+}
+
+#[test]
+fn a_page_looked_at_closely_has_every_dot_of_the_printers() {
+    let s = spooler("fine");
+    s.add_printer("P:D:O").unwrap();
+    let id = queued(&s, "Square", &Options::default());
+    let look = || size(&s.preview_document(&s.document(id).unwrap().unwrap(), 1, Fineness::Printer).unwrap().png);
+    assert_eq!(look(), (2550, 3300));
+    s.change("P:D:O", |x| x.banner = Banner::Suppressed).unwrap();
+    s.print(&s.document(id).unwrap().unwrap()).unwrap();
+    assert_eq!(look().1, 3300);
 }

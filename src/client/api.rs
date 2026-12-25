@@ -15,7 +15,7 @@ use crate::catalog::Service;
 use crate::chs::Name;
 use crate::pcfa::Item;
 use crate::print::Paper;
-use crate::print::spooler::{Document, NoPreview, Status};
+use crate::print::spooler::{Document, Fineness, NoPreview, Status};
 use serde_json::{json, Value};
 
 type Answer = Result<Value, Fault>;
@@ -305,6 +305,7 @@ const METHODS: &[Method] = &[
     Method { name: "document.print", run: print_document },
     Method { name: "print.documents", run: documents },
     Method { name: "print.preview", run: preview },
+    Method { name: "print.text", run: text },
     Method { name: "print.copy", run: |c, p| part(p, "", &c.printed(p.fits("id")?)?) },
     Method { name: "print.cancel", run: |c, p| Ok(c.cancel(p.fits("id")?).map(|()| Value::Null)?) },
     Method { name: "print.release", run: |c, p| Ok(c.release(p.fits("id")?, p.text("password")?).map(|()| Value::Null)?) },
@@ -421,8 +422,12 @@ fn documents(c: &Client, _: &Params) -> Answer {
 }
 
 fn preview(c: &Client, p: &Params) -> Answer {
-    let v = c.preview(p.fits("id")?, p.fits("page")?).map_err(|e| no_preview(&e))?;
+    let v = c.preview(p.fits("id")?, p.fits("page")?, Fineness::asked(p.0.get("fine").and_then(Value::as_bool))).map_err(|e| no_preview(&e))?;
     Ok(json!({"page": v.page, "pages": v.pages, "png": base64(&v.png)}))
+}
+
+fn text(c: &Client, p: &Params) -> Answer {
+    c.text(p.fits("id")?, p.fits("page")?).map(|t| t.json()).map_err(|e| no_preview(&e))
 }
 
 /// What the log on page shows before anyone is logged on: the name, the
