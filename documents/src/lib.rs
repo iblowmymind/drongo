@@ -43,8 +43,8 @@ pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 
 pub use symbols::Points;
-use illustration::{Illustrations, Label};
-use image::Images;
+use illustration::{Held, Illustrations};
+use image::{Framed, Images};
 use layout::Layout;
 use place::{Block, Item, Placing};
 use shape::Point;
@@ -218,12 +218,22 @@ impl Document {
         missing
     }
 
-    /// Writes a text of an illustration.
-    fn label(&self, picture: &mut Picture, layout: &Layout<'_>, label: Label, view: View) -> Result<()> {
-        if let Some(block) = self.zone.node(label.node)?.child()? {
-            let block = layout.fitted(Block { flows: false, ..Block::read(self.zone.node(block)?, label.x, label.y)? })?;
-            for line in layout.block(&block)? {
-                picture.line(&line, view);
+    /// Shows a text or a picture in an illustration.
+    fn held(&self, picture: &mut Picture, layout: &Layout<'_>, held: Held, view: View) -> Result<()> {
+        let (Held::Text { node, .. } | Held::Image { node, .. }) = held;
+        let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
+        let node = self.zone.node(node)?;
+        match held {
+            Held::Text { x, y, .. } => {
+                let block = layout.fitted(Block { flows: false, ..Block::read(node, x, y)? })?;
+                for line in layout.block(&block)? {
+                    picture.line(&line, view);
+                }
+            }
+            Held::Image { area, .. } => {
+                if let Some(framed) = Framed::read(node, area)? {
+                    self.images.draw(picture, framed, self.text.color(framed.color));
+                }
             }
         }
         Ok(())
@@ -244,9 +254,9 @@ impl Document {
                 }
                 Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
-                Item::Illustration { area, number } => self.illustrations.draw(&mut picture, area, number, &resources.points, &mut |picture, label| {
-                    // A text that is not there leaves its place empty.
-                    let _ = self.label(picture, &layout, label, view);
+                Item::Illustration { area, number } => self.illustrations.draw(&mut picture, area, number, &resources.points, &mut |picture, held| {
+                    // What is not there leaves its place empty.
+                    let _ = self.held(picture, &layout, held, view);
                 }),
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
                 Item::Shape { shape, x, y } => {

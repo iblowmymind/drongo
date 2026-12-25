@@ -165,12 +165,13 @@ pub(super) struct Illustrations {
     older: HashMap<u16, Vec<u16>>,
 }
 
-/// A text block in a drawing: the node it is, and where its corner is.
+/// What a drawing has from the page tree, by the node it is there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Label {
-    pub node: Ref,
-    pub x: i32,
-    pub y: i32,
+pub(super) enum Held {
+    /// A text block, and where its corner is.
+    Text { node: Ref, x: i32, y: i32 },
+    /// A picture as large as this.
+    Image { node: Ref, area: Area },
 }
 
 /// The words of one drawing.
@@ -282,7 +283,7 @@ struct Drawing<'a, 'p> {
     looks: Looks,
     points: &'a Points,
     /// Writes the texts.
-    write: &'p mut dyn FnMut(&mut Picture, Label),
+    show: &'p mut dyn FnMut(&mut Picture, Held),
 }
 
 /// What a line's or shape's edge is made of.
@@ -324,7 +325,7 @@ impl Illustrations {
 
     /// Draws a drawing in its frame. One that is damaged stops where the
     /// damage is.
-    pub fn draw(&self, picture: &mut Picture, area: Area, number: u16, points: &Points, write: &mut dyn FnMut(&mut Picture, Label)) {
+    pub fn draw(&self, picture: &mut Picture, area: Area, number: u16, points: &Points, show: &mut dyn FnMut(&mut Picture, Held)) {
         let drawing = |record: Record<'_>| Ok::<_, DocumentError>((record.place(28)?, record.place(32)?, record.real(24)?));
         let Ok(record) = self.record(number) else { return };
         let Ok((low, high, unit)) = drawing(record) else { return };
@@ -346,22 +347,36 @@ impl Illustrations {
                 margins: [4.0; 4],
             },
             points,
-            write,
+            show,
         };
         // What came before the damage is shown.
         let _ = drawing.forms(0, DEEPEST);
-        let _ = drawing.pin();
+        let _ = drawing.grid();
     }
 }
 
 impl Drawing<'_, '_> {
-    /// The pin in the grid's middle, which the screen always shows.
-    fn pin(&mut self) -> Result<()> {
+    /// The dots of the grid, which turn what they stand on around, and the
+    /// pin in its middle.
+    fn grid(&mut self) -> Result<()> {
+        const SHOWN: u16 = 0x80;
+        const STYLE: u16 = 0x7F;
+        const DOTS: u16 = 0;
+        /// Whether what is drawn is drawn to the dots, across or down.
+        const HOLDS: u16 = 0xC00;
         const NO_GRID: u16 = 4;
         const SIZE: f32 = 12.0;
         const ROWS: [u16; 12] = [0x1800, 0x3800, 0x7C00, 0xFE00, 0xFFE0, 0x3FE0, 0x1FC0, 0x0F80, 0x0FC0, 0x0EE0, 0x0C70, 0x0030];
+        /// Dots any closer than this many pixels are not shown.
+        const CLOSEST: f32 = 3.75;
         if self.record.word(40)? != NO_GRID {
             let [x, y] = self.view.at(self.record.place(36)?);
+            let step = self.record.place(4)?;
+            let step = [step.x, step.y].map(|step| step * self.view.scale);
+            let looks = self.record.word(22)?;
+            if looks & (SHOWN | STYLE) == SHOWN | DOTS && looks & HOLDS != 0 && step.iter().all(|&step| step >= CLOSEST) {
+                self.pen.grid([x, y], step);
+            }
             self.pen.picture(x - SIZE, y - SIZE, &ROWS, Paint::Solid(BLACK));
         }
         Ok(())
@@ -423,10 +438,15 @@ impl Drawing<'_, '_> {
                 let [left, _, top, _] = self.looks.margins;
                 let [x, y] = self.view.at(Place { x: corners[0].x + left, y: corners[0].y - top });
                 let (x, y) = self.pen.pixel(x, y);
-                let label = Label { node: Ref(r.word(at + 15)?), x, y };
-                (self.write)(self.pen.picture, label);
+                (self.show)(self.pen.picture, Held::Text { node: Ref(r.word(at + 15)?), x, y });
             }
-            11 => self.rectangle(place(0)?, place(1)?),
+            11 => {
+                let corners = [place(0)?, place(1)?];
+                self.rectangle(corners[0], corners[1]);
+                let [(left, top), (right, bottom)] = corners.map(|corner| self.view.at(corner)).map(|[x, y]| self.pen.pixel(x, y));
+                let area = Area { x: left, y: top, width: right - left, height: bottom - top };
+                (self.show)(self.pen.picture, Held::Image { node: Ref(r.word(at + 15)?), area });
+            }
             _ => {}
         }
         Ok(())

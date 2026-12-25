@@ -236,6 +236,22 @@ impl Pen<'_> {
         }
     }
 
+    /// Turns around the pixels of a grid that goes through a place, each
+    /// the one its point is in.
+    pub fn grid(&mut self, [x, y]: [f32; 2], step: [f32; 2]) {
+        let shown = self.picture.shown();
+        let along = |corner: i32, at: f32, step: f32, from: i32, len: i32| {
+            let begin = corner as f32 + at.clamp(-FARTHEST, FARTHEST);
+            let first = ((from as f32 - begin) / step).ceil() as i32;
+            (first..).map(move |n| (begin + n as f32 * step).floor() as i32).take_while(move |&at| at < from + len)
+        };
+        for y in along(self.origin.1, y, step[1], shown.y, shown.height) {
+            for x in along(self.origin.0, x, step[0], shown.x, shown.width) {
+                self.picture.turn(x, y);
+            }
+        }
+    }
+
     /// The pixel of the page nearest to a place. Halves go to the even
     /// pixels of the screen, where the page begins at odd ones.
     pub fn pixel(&self, x: f32, y: f32) -> (i32, i32) {

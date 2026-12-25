@@ -110,19 +110,29 @@ pub(crate) mod made {
         picture_with(looks, &[1, 0, 1, 0], [0, 1, 0, 1])
     }
 
-    fn picture_with(looks: u16, header: &[u16], index: [u16; 4]) -> Vec<u8> {
-        const SEGMENT: u16 = 10;
-        let mut tree = Tree::new();
-        let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, SEGMENT, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
-        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
-        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
+    /// The segment of a picture.
+    const IMAGE: u16 = 10;
+    /// The look of one as large as its place.
+    const STRETCHED: u16 = 1 << 14;
+
+    /// Two rows of four pixels.
+    fn pixels(header: &[u16], index: [u16; 4], rows: [u16; 2]) -> Vec<u16> {
         let mut image = vec![0; 256];
         image[..4].copy_from_slice(&index);
         let point = [254, 0, 64_640, 10];
-        image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16], header, &[0x9000, 0x6000]].concat());
+        image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16], header, &rows].concat());
+        image
+    }
+
+    fn picture_with(looks: u16, header: &[u16], index: [u16; 4]) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, IMAGE, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
+        let image = pixels(header, index, [0x9000, 0x6000]);
         let page = tree.page(anchor);
         let text = text_of(&[(BLOCK, block, Vec::new())], 1, (LEFT, RIGHT_TAB), [0; 4]);
-        stored(&[(0, &page), (1, &text), (SEGMENT, &image)])
+        stored(&[(0, &page), (1, &text), (IMAGE, &image)])
     }
 
     /// A frame with a border of two points, wider than its column between
@@ -146,27 +156,33 @@ pub(crate) mod made {
     /// lower left has the text. `after` is the look of the first column's
     /// line and the first row's.
     pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
-        table_of(content, divided, after, false, (80, 1 << 12), THIN)
+        table_of(content, divided, after, false, (80, 1 << 12), THIN, 0)
     }
 
     /// The table with the left cell in a row of its own within the row, as
     /// a divided column has it.
     pub fn row_in_row(content: &str) -> Vec<u8> {
-        table_of(content, false, THIN, true, (80, 1 << 12), THIN)
+        table_of(content, false, THIN, true, (80, 1 << 12), THIN, 0)
     }
 
     /// The table as older documents have it, with a border of its own in
     /// place of its frame's.
     pub fn bordered(border: u16) -> Vec<u8> {
-        table_of("", false, NONE, false, (80, 0), border)
+        table_of("", false, NONE, false, (80, 0), border, 0)
     }
 
     /// The table in a frame 10 points too narrow for it.
     pub fn cut_table() -> Vec<u8> {
-        table_of("", false, THIN, false, (70, 1 << 12), THIN)
+        table_of("", false, THIN, false, (70, 1 << 12), THIN, 0)
     }
 
-    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16) -> Vec<u8> {
+    /// The table with room for a heading above all its columns, which is
+    /// not shown.
+    pub fn table_below_a_heading(room: u16) -> Vec<u8> {
+        table_of("", true, 0, false, (80, 1 << 12), THIN, room)
+    }
+
+    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16, room: u16) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
         // but the second, to its next neighbor.
@@ -189,9 +205,9 @@ pub(crate) mod made {
         let second = tree.node(49, &[0, 0, 0, 0, 20, 80, held, 0, 0, THIN]);
         let first = tree.node(49, &[0, second, 0, 0, 20, 80, 0, 0, 0, after]);
         let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
-        let whole = tree.node(46, &[0, rows, 0, 0, 80, 10, columns]);
-        let table = tree.node(44, &[0, 0, 0, 0, 80, 50, whole, 0, own, 0, 0, THIN]);
-        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, width, 50, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, border, 1, 0]);
+        let whole = tree.node(46, &[0, rows, 0, 0, 80, 10 + room, columns]);
+        let table = tree.node(44, &[0, 0, 0, 0, 80, 50 + room, whole, 0, own, 0, 0, THIN]);
+        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, width, 50 + room, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, border, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         with_text(tree.page(anchor), cell, content, LEFT, 1)
     }
@@ -269,13 +285,27 @@ pub(crate) mod made {
         Half { corners: [f32; 6], from: [f32; 2], to: [f32; 2], turned: bool },
         /// Where the text "ab" stands.
         Text([f32; 4]),
+        /// Where a picture, all black, stands.
+        Image([f32; 4]),
+    }
+
+    /// The grid of a drawing. Its dots are 10 points apart.
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    pub enum Grid {
+        None,
+        Hidden,
+        /// Shown, but what is drawn does not keep to it.
+        Loose,
+        Shown,
     }
 
     /// A drawing of Pro Illustrator, in a segment of any number.
-    pub fn illustration(segment: u16, forms: &[Form], grid: bool) -> Vec<u8> {
+    pub fn illustration(segment: u16, forms: &[Form], grid: Grid) -> Vec<u8> {
         let mut tree = Tree::new();
         let block = tree.node(56, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 40, 20, 0, 0, 0, 0]);
         let label = tree.node(57, &[0, 0, 0, 0, block]);
+        let image = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, STRETCHED, 0, IMAGE, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
+        let held = tree.node(62, &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, image]);
         let frame = tree.node(55, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 1, label, 0, 0, 0, 0, 0, 0, 0, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let holder = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
@@ -285,7 +315,13 @@ pub(crate) mod made {
         let mut words = vec![0; 42];
         words[24..26].copy_from_slice(&reals(&[MICAS_IN_A_POINT]));
         words[28..40].copy_from_slice(&reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0]));
-        words[40] = if grid { 1 } else { 4 };
+        words[4..8].copy_from_slice(&reals(&[10.0, 10.0]));
+        words[22] = match grid {
+            Grid::None | Grid::Hidden => 0,
+            Grid::Loose => 0x80,
+            Grid::Shown => 0xC80,
+        };
+        words[40] = if grid == Grid::None { 4 } else { 1 };
         let mut last = 0;
         for form in forms {
             // Its looks first: the inside, no outline, and the point's.
@@ -293,7 +329,7 @@ pub(crate) mod made {
                 Form::Area { dark, .. } => (*dark, 1.0),
                 Form::Point { dark, width, .. } => (*dark, *width),
                 Form::Half { .. } => (BLACK, 1.0),
-                Form::Text(_) => (0, 1.0),
+                Form::Text(_) | Form::Image(_) => (0, 1.0),
             };
             let looks = [
                 [vec![0x4000, dark, 0, 0], vec![0x5555; 2]].concat(),
@@ -310,6 +346,7 @@ pub(crate) mod made {
                 Form::Area { corners, .. } => (3, reals(corners)),
                 Form::Point { at, .. } => (0, reals(at)),
                 Form::Text(corners) => (10, [reals(corners), vec![label]].concat()),
+                Form::Image(corners) => (11, [reals(corners), vec![held]].concat()),
                 Form::Half { corners, from, to, turned } => {
                     let line = words.len();
                     words.extend([&[0; 2][..], &reals(from), &[0]].concat());
@@ -331,7 +368,7 @@ pub(crate) mod made {
         all.extend(words);
         all.resize((2 + pages) * 256, 0);
         let runs = [(BLOCK, holder, Vec::new()), (BLOCK, block, Vec::new()), (CHARACTERS, 1, text("ab"))];
-        stored(&[(0, &zone), (1, &text_of(&runs, 1, (LEFT, RIGHT_TAB), [0; 4])), (segment, &all)])
+        stored(&[(0, &zone), (1, &text_of(&runs, 1, (LEFT, RIGHT_TAB), [0; 4])), (segment, &all), (IMAGE, &pixels(&[1, 0, 1, 0], [1, 0, 1, 0], [0xF000; 2]))])
     }
 
     /// The pictures of small points, each a line down its left side.
@@ -343,8 +380,8 @@ pub(crate) mod made {
     pub fn every_form() -> Vec<u8> {
         let corners = [10.0, 40.0, 30.0, 42.0, 32.0, 20.0];
         let half = Form::Half { corners, from: [10.0, 30.0], to: [31.0, 31.0], turned: true };
-        let forms = [Form::Area { dark: GRAY, corners }, Form::Point { dark: BLACK, at: [50.0, 30.0], width: 9.0 }, half, Form::Text([30.0, 40.0, 70.0, 20.0])];
-        illustration(4, &forms, true)
+        let forms = [Form::Area { dark: GRAY, corners }, Form::Point { dark: BLACK, at: [50.0, 30.0], width: 9.0 }, half, Form::Text([30.0, 40.0, 70.0, 20.0]), Form::Image([40.0, 50.0, 60.0, 38.0])];
+        illustration(4, &forms, Grid::Shown)
     }
 
     /// Joins the page tree with the text of one of its blocks.
@@ -1184,6 +1221,13 @@ fn a_divided_column_has_a_line_under_its_heading_and_between_its_parts() {
 }
 
 #[test]
+fn the_columns_stand_below_the_room_of_a_heading_that_is_not_shown() {
+    let inside = |room: i32| shape(&made::table_below_a_heading(room as u16)).into_iter().filter(|row| row.0 > 14 + room).map(|(y, xs)| (y - room, xs)).collect::<Vec<_>>();
+    let plain = inside(0);
+    assert_eq!(inside(4)[..5], plain[..5]);
+}
+
+#[test]
 fn a_cell_shows_its_text_in_its_row_and_column() {
     let mut resources = Resources::default();
     resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
@@ -1404,29 +1448,50 @@ fn square(dark: u16) -> made::Form {
 
 #[test]
 fn a_drawing_is_found_whatever_the_number_of_its_segment() {
-    let drawn = shape(&made::illustration(4, &[square(made::BLACK)], false));
+    let drawn = shape(&made::illustration(4, &[square(made::BLACK)], made::Grid::None));
     // The frame is 10 points from the page's left and 11 from its top.
     assert_eq!(drawn, [(30, vec![20, 40]), (50, vec![])]);
-    assert_eq!(shape(&made::illustration(3, &[square(made::BLACK)], false)), drawn);
-    assert_eq!(shape(&made::illustration(5, &[square(made::BLACK)], false)), drawn);
+    assert_eq!(shape(&made::illustration(3, &[square(made::BLACK)], made::Grid::None)), drawn);
+    assert_eq!(shape(&made::illustration(5, &[square(made::BLACK)], made::Grid::None)), drawn);
 }
 
 #[test]
 fn a_drawing_of_pro_illustrator_2_reads_as_a_later_one() {
-    assert_eq!(shape(&made::older_illustration()), shape(&made::illustration(4, &[square(made::BLACK)], false)));
+    assert_eq!(shape(&made::older_illustration()), shape(&made::illustration(4, &[square(made::BLACK)], made::Grid::None)));
 }
 
 #[test]
 fn the_pin_of_a_drawing_shows_only_where_it_has_a_grid() {
-    assert_eq!(shape(&made::illustration(4, &[], false)), []);
-    assert_ne!(shape(&made::illustration(4, &[], true)), []);
+    assert_eq!(shape(&made::illustration(4, &[], made::Grid::None)), []);
+    assert_ne!(shape(&made::illustration(4, &[], made::Grid::Hidden)), []);
+}
+
+#[test]
+fn the_dots_of_a_drawings_grid_turn_what_they_stand_on() {
+    let draw = |forms: &[made::Form], grid| Document::open(&made::illustration(4, forms, grid)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+    let dark = |picture: &Picture, x: i32, y: i32| picture.pixels[(y * picture.size.width + x) as usize] == [0; 3];
+    // The grid's middle is at 50 and 29 in the frame, which is at 10 and 11.
+    let shown = draw(&[square(made::BLACK)], made::Grid::Shown);
+    assert!(dark(&shown, 90, 30) && dark(&shown, 90, 50) && !dark(&shown, 91, 30) && !dark(&shown, 90, 31));
+    assert!(!dark(&shown, 30, 40) && dark(&shown, 31, 40));
+    for grid in [made::Grid::Hidden, made::Grid::Loose] {
+        let hidden = draw(&[square(made::BLACK)], grid);
+        assert!(!dark(&hidden, 90, 30) && dark(&hidden, 30, 40));
+    }
+}
+
+#[test]
+fn a_picture_in_a_drawing_is_as_large_as_its_place_there() {
+    let drawn = shape(&made::illustration(4, &[made::Form::Image([20.0, 50.0, 40.0, 38.0])], made::Grid::None));
+    // The frame is 10 points from the page's left and 11 from its top.
+    assert_eq!(drawn, [(20, vec![30, 50]), (32, vec![])]);
 }
 
 #[test]
 fn a_gray_area_moved_by_a_point_keeps_its_pattern_on_the_page() {
     let gray = |by: f32| {
         let corners = [10.0 + by, 40.0, 30.0 + by, 40.0, 30.0 + by, 20.0];
-        Document::open(&made::illustration(4, &[made::Form::Area { dark: made::GRAY, corners }], false)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap()
+        Document::open(&made::illustration(4, &[made::Form::Area { dark: made::GRAY, corners }], made::Grid::None)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap()
     };
     let (here, there) = (gray(0.0), gray(1.0));
     let row = |picture: &Picture| (21..40).map(|x| picture.pixels[(35 * picture.size.width + x) as usize]).collect::<Vec<_>>();
@@ -1436,7 +1501,7 @@ fn a_gray_area_moved_by_a_point_keeps_its_pattern_on_the_page() {
 
 #[test]
 fn a_small_point_is_black_whatever_its_color() {
-    let point = |dark| shape(&made::illustration(4, &[made::Form::Point { dark, at: [20.0, 30.0], width: 5.0 }], false));
+    let point = |dark| shape(&made::illustration(4, &[made::Form::Point { dark, at: [20.0, 30.0], width: 5.0 }], made::Grid::None));
     assert_ne!(point(made::BLACK), []);
     assert_eq!(point(made::GRAY), point(made::BLACK));
 }
@@ -1448,7 +1513,7 @@ fn the_pictures_of_small_points_are_found_in_a_file_and_drawn() {
     let software = [vec![7; 99], made::points(), vec![7; 99]].concat();
     assert_eq!(store.install(&software).unwrap(), Added { points: 1, ..Added::default() });
     assert_eq!(store.install(&software).unwrap(), Added { known: 1, ..Added::default() });
-    let document = Document::open(&made::illustration(4, &[made::Form::Point { dark: made::BLACK, at: [20.0, 30.0], width: 6.0 }], false)).unwrap();
+    let document = Document::open(&made::illustration(4, &[made::Form::Point { dark: made::BLACK, at: [20.0, 30.0], width: 6.0 }], made::Grid::None)).unwrap();
     let picture = document.draw(0, &store.resources(), View::Printed).unwrap();
     // The picture made for this test is a line down its left side.
     assert_eq!(picture.pixels.iter().filter(|p| **p == [0; 3]).count(), 6);
@@ -1458,7 +1523,7 @@ fn the_pictures_of_small_points_are_found_in_a_file_and_drawn() {
 fn an_arc_goes_the_way_of_its_corners_unless_it_is_turned() {
     let half = |turned| {
         let corners = [20.0, 50.0, 60.0, 50.0, 60.0, 10.0];
-        shape(&made::illustration(4, &[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned }], false))
+        shape(&made::illustration(4, &[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned }], made::Grid::None))
     };
     // The upper half ends at the middle, 40 pixels down, and the lower one
     // begins there.
@@ -1468,7 +1533,7 @@ fn an_arc_goes_the_way_of_its_corners_unless_it_is_turned() {
 
 #[test]
 fn a_text_in_a_drawing_stands_inside_its_margins() {
-    let drawn = inked(&made::illustration(4, &[made::Form::Text([30.0, 40.0, 70.0, 20.0])], false));
+    let drawn = inked(&made::illustration(4, &[made::Form::Text([30.0, 40.0, 70.0, 20.0])], made::Grid::None));
     // The frame is at 10, the text's box at 30 in it, and a margin is 4.
     assert_eq!(drawn.iter().map(|at| at.1).min(), Some(44));
 }

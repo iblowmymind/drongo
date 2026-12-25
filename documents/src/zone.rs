@@ -43,6 +43,8 @@ pub(super) enum Kind {
     Text,
     /// What a text in an illustration is under.
     Label,
+    /// What a picture in an illustration is under.
+    Picture,
     /// A frame's place in the text.
     Anchored,
     TextFrame,
@@ -102,6 +104,7 @@ impl From<u16> for Kind {
             57 => Kind::Label,
             58 => Kind::Framed(Content::Referred),
             61 => Kind::Framed(Content::Equation),
+            62 => Kind::Picture,
             other => Kind::Other(other),
         }
     }
@@ -146,7 +149,7 @@ impl Node<'_> {
     pub fn child(&self) -> Result<Option<Ref>> {
         match self.kind {
             Kind::Page | Kind::Column | Kind::List | Kind::Table | Kind::TableColumn | Kind::Columns | Kind::Row | Kind::Rows => self.link(6),
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Chart => self.link(14),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Chart | Kind::Picture => self.link(14),
             Kind::Label => self.link(4),
             Kind::Anchored => self.link(18),
             Kind::Filler | Kind::Text | Kind::Heading | Kind::Cell | Kind::Drawn(_) | Kind::Framed(_) | Kind::Other(_) => Ok(None),
@@ -172,7 +175,7 @@ impl Node<'_> {
             Kind::Text | Kind::Heading | Kind::Cell => across(9),
             Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Framed(_) | Kind::Chart | Kind::Drawn(_) => across(6),
             Kind::Anchored => across(7),
-            Kind::Label | Kind::Other(_) => Ok(Size { width: 0, height: 0 }),
+            Kind::Label | Kind::Picture | Kind::Other(_) => Ok(Size { width: 0, height: 0 }),
         }
     }
 }

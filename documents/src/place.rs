@@ -189,7 +189,7 @@ impl<'a> Placing<'a> {
                 }
                 Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
                 Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Table | Kind::TableColumn
-                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Label | Kind::Other(_) => {}
+                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Label | Kind::Picture | Kind::Other(_) => {}
             }
             let size = match (child.kind, inside) {
                 (Kind::List, Flow::Across) => {
@@ -316,7 +316,7 @@ impl<'a> Placing<'a> {
                 }
             }
             Kind::Column | Kind::Filler | Kind::List | Kind::Page | Kind::Text | Kind::Anchored | Kind::Table | Kind::TableColumn
-            | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Label | Kind::Other(_) => {}
+            | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Label | Kind::Picture | Kind::Other(_) => {}
         }
         Ok(())
     }
@@ -446,9 +446,10 @@ impl<'a> Placing<'a> {
         for part in self.children(node)? {
             match part.kind {
                 Kind::TableColumn => {
-                    // The column all others are divided from shows no heading.
+                    // The column all others are divided from shows no heading,
+                    // only the room for it.
                     for columns in self.children(part)?.into_iter().filter(|c| c.kind == Kind::Columns) {
-                        self.columns(columns, x, y, &mut table, depth)?;
+                        self.columns(columns, x, y + part.size()?.height - columns.size()?.height, &mut table, depth)?;
                     }
                     y += part.size()?.height;
                     self.line(Self::stroke(node, 10, color)?, x, y, Direction::Across, width);
