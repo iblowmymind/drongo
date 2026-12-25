@@ -480,7 +480,7 @@ def field(text):
 
 def split_version(name):
     match = re.fullmatch(r"(.+)!([1-9]\d{0,4})", name)
-    return (match[1], int(match[2])) if match and int(match[2]) <= 0xFFFF else (name, 1)
+    return (match[1], int(match[2])) if match and int(match[2]) < 0xFFFF else (name, 1)
 
 
 def attributes(host, name, version, record):
