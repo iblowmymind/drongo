@@ -118,6 +118,17 @@ impl Spooler {
         Ok(Preview { pages, page, png: png(&raster.ok_or(NoPreview::Missing)?) })
     }
 
+    /// Page `page` of a master nobody has printed, as the first printer
+    /// would print it.
+    pub fn preview_master(&self, master: &[u8], page: usize) -> Answer {
+        let p = self.printers()?.into_iter().next().ok_or(NoPreview::Missing)?;
+        let imaging = Imaging::of(self, &p)?;
+        let files = |name: &str| imaging.file(name);
+        let env = imaging.environment(Medium::from(p.settings.paper), CanvasPixels::AsSent, &files, &|_, _| None);
+        let (pages, raster, _) = interpress::one_page(master, &env, page)?;
+        Ok(Preview { pages, page, png: png(&raster.ok_or(NoPreview::Missing)?) })
+    }
+
     /// Page `page` of a file in a printer's folder; a font's sheet is
     /// `sheet` points wide and high.
     pub fn preview_file(&self, printer: &str, folder: Folder, name: &str, page: usize, sheet: (f64, f64)) -> Answer {
@@ -261,7 +272,7 @@ fn png(r: &Raster) -> Vec<u8> {
 
 /// The PNG of `width` by `height` dots, each square of dots averaged where
 /// there are too many for a screen; gray when no dot has a color.
-fn picture(width: usize, height: usize, dot: impl Fn(usize, usize) -> [u8; 3]) -> Vec<u8> {
+pub(crate) fn picture(width: usize, height: usize, dot: impl Fn(usize, usize) -> [u8; 3]) -> Vec<u8> {
     let (width, height) = (width.max(1), height.max(1));
     let k = width.max(height).div_ceil(MOST_DOTS);
     let (w, h) = (width.div_ceil(k), height.div_ceil(k));

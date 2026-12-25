@@ -8,6 +8,7 @@
 //! hold as they do for a workstation.
 
 pub mod api;
+pub mod documents;
 pub mod files;
 pub mod http;
 pub mod mail;

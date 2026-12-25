@@ -7,6 +7,7 @@
 
 use super::files::{self, Details, Entry, Files, Kind, Place};
 use super::store::{Picture, Refused, Store};
+use super::documents::{self, Opened, Which};
 use super::{mail, print, Client};
 use crate::api::methods::{base64, unbase64, Fault, INVALID_PARAMS, MAX_PAYLOAD, NO_METHOD, REFUSED};
 use crate::chs::Name;
@@ -69,6 +70,18 @@ impl From<print::Problem> for Fault {
     }
 }
 
+impl From<documents::Problem> for Fault {
+    fn from(p: documents::Problem) -> Fault {
+        match p {
+            documents::Problem::File(p) => p.into(),
+            documents::Problem::Mail(p) => p.into(),
+            documents::Problem::UnknownType => refused("unknownType"),
+            documents::Problem::Damaged => refused("damaged"),
+            documents::Problem::NoSuchPage => refused("notFound"),
+        }
+    }
+}
+
 impl From<Refused> for Fault {
     fn from(r: Refused) -> Fault {
         refused(match r {
@@ -116,6 +129,11 @@ impl<'a> Params<'a> {
         let path = v.get("path").and_then(Value::as_array).ok_or_else(wrong)?;
         let path = path.iter().map(|k| k.as_str().map(str::to_string)).collect::<Option<Vec<String>>>().ok_or_else(wrong)?;
         Ok(Place { volume: volume.into(), path })
+    }
+
+    /// A file by its place, or an attachment by its letter and part.
+    fn which(&self) -> Result<Which, Fault> {
+        if self.0.get("place").is_some() { Ok(Which::File(self.place("place")?)) } else { Ok(Which::Attached { letter: self.fits("index")?, part: self.fits("part")? }) }
     }
 
     fn data(&self) -> Result<Vec<u8>, Fault> {
@@ -230,6 +248,11 @@ const METHODS: &[Method] = &[
     Method { name: "mail.inbox", run: |c, _| Ok(c.inbox()?.iter().map(summary).collect()) },
     Method { name: "mail.letter", run: letter },
     Method { name: "mail.attachment", run: |c, p| download(c, p, &c.attachment(p.fits("index")?, p.fits("part")?)?) },
+    Method { name: "document.open", run: open_document },
+    Method { name: "document.page", run: |c, p| {
+        let v = c.page(&p.which()?, p.fits("page")?, p.0.get("small").and_then(Value::as_bool).unwrap_or(false))?;
+        Ok(json!({"page": v.page, "pages": v.pages, "png": base64(&v.png)}))
+    } },
     Method { name: "print.printers", run: |c, _| Ok(json!(c.printers()?)) },
     Method { name: "print.documents", run: documents },
     Method { name: "print.preview", run: preview },
@@ -279,6 +302,13 @@ fn upload(c: &Client, p: &Params) -> Answer {
         }
     };
     Ok(entry(&made))
+}
+
+fn open_document(c: &Client, p: &Params) -> Answer {
+    Ok(match c.open(&p.which()?)? {
+        Opened::Pages { count, size } => json!({"pages": count, "width": size.0, "height": size.1}),
+        Opened::Text(text) => json!({"text": text}),
+    })
 }
 
 fn summary(s: &mail::Summary) -> Value {

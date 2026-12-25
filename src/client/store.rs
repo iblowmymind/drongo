@@ -1,5 +1,6 @@
 //! What the web client keeps in the prefix (`web/`): its appearance, as an
-//! administrator chose it for everyone, and each person's preferences.
+//! administrator chose it for everyone, each person's preferences, and the
+//! screen fonts documents are drawn with.
 
 use crate::prefix::{Db, Error, SETTINGS};
 use serde_json::{json, Value};
@@ -161,12 +162,14 @@ fn measure(b: &[u8]) -> Option<(u32, u32)> {
 pub struct Store {
     db: Db,
     dir: std::path::PathBuf,
+    /// The screen fonts and dictionaries, one set for everyone.
+    pub fonts: xerox_documents::store::Store,
 }
 
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, dir: dir.into() })
+        Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, dir: dir.into(), fonts: xerox_documents::store::Store::open(&dir.join("fonts"))? })
     }
 
     pub fn appearance(&self) -> Appearance {
