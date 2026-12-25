@@ -488,7 +488,7 @@ pub(crate) mod made {
     /// What `document` makes with this content, looks `LEFT` and family 1,
     /// as ViewPoint 2 writes it.
     pub fn older(content: &str) -> Vec<u8> {
-        older_with(&[(CHARACTERS, 1, text(content))], None)
+        older_in(&[(CHARACTERS, 1, text(content))], Held::Text)
     }
 
     /// Where the text of an older footnote's number, "xy", is stored.
@@ -496,7 +496,7 @@ pub(crate) mod made {
 
     /// The same with the number of a footnote after its text.
     pub fn older_footnote(content: &str) -> Vec<u8> {
-        older_with(&[(CHARACTERS, 1, text(content)), (MARK, 1, vec![0x11]), (CHARACTERS, 0, vec![6, 0x18, 0, 0, 0, NUMBER as u8])], None)
+        older_in(&[(CHARACTERS, 1, text(content)), (MARK, 1, vec![0x11]), (CHARACTERS, 0, vec![6, 0x18, 0, 0, 0, NUMBER as u8])], Held::Text)
     }
 
     /// What `illustration` makes with a black square from 10 to 30 points
@@ -520,10 +520,25 @@ pub(crate) mod made {
         let frame = part(&[&[cluster, 0, 4], &reals(&[MICAS_IN_A_POINT])[..], &[0], &reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0])].concat());
         let root = part(&[0x042A, 2, frame]);
         store[3] = root;
-        older_with(&[(CHARACTERS, 1, text("ab"))], Some(&store))
+        older_in(&[(CHARACTERS, 1, text("ab"))], Held::Drawing(&store))
     }
 
-    fn older_with(content: &[(u16, u16, Vec<u8>)], drawing: Option<&[u16]>) -> Vec<u8> {
+    /// Its text in a block as wide and as high as the text, stored as 100
+    /// points by 60, alone or in a frame with a border of two points.
+    pub fn older_fitted(content: &str, framed: bool) -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text(content))], if framed { Held::Frame } else { Held::Fitted })
+    }
+
+    /// What the column of an older document holds.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Held<'a> {
+        Text,
+        Fitted,
+        Frame,
+        Drawing(&'a [u16]),
+    }
+
+    fn older_in(content: &[(u16, u16, Vec<u8>)], held: Held<'_>) -> Vec<u8> {
         const ROOT: u16 = 200;
         let mut zone = vec![0, ROOT, 0xA57E];
         let mut node = |class: u16, data: &[u16]| {
@@ -532,14 +547,16 @@ pub(crate) mod made {
             zone.extend(data);
             at
         };
-        let block = node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
-        let held = if drawing.is_some() {
-            let frame = node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-            node(54, &[0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0])
-        } else {
-            block
+        const FITTED: u16 = 0x6000;
+        let looks = if matches!(held, Held::Fitted | Held::Frame) { FITTED } else { 0 };
+        let block = node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, looks, 0]);
+        let frame = match held {
+            Held::Text | Held::Fitted => None,
+            Held::Frame => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
+            Held::Drawing(_) => Some(node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
         };
-        let column = node(2, &[0, 0, 0, 100, 60, held]);
+        let within = frame.map_or(block, |frame| node(54, &[0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0]));
+        let column = node(2, &[0, 0, 0, 100, 60, within]);
         let side = node(3, &[0, column, 0, 10, 60, 0]);
         let body = node(4, &[0, 0, 0, 60, 120, side]);
         let top = node(3, &[0, body, 0, 120, 10, 0]);
@@ -579,7 +596,10 @@ pub(crate) mod made {
         for (word, b) in words[256..].iter_mut().zip(bytes.chunks(2)) {
             *word = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
         }
-        let drawings = drawing.map(|store| (8, store));
+        let drawings = match held {
+            Held::Drawing(store) => Some((8, store)),
+            Held::Text | Held::Fitted | Held::Frame => None,
+        };
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
 
@@ -996,13 +1016,25 @@ fn a_font_of_widths_only_borrows_the_widest_pictures_that_are_no_wider() {
 }
 
 #[test]
-fn an_older_block_a_point_wider_than_its_text_is_made_to_fit() {
+fn an_older_block_as_wide_as_its_text_is_measured_again() {
     // On paper the ten characters are a little less than 99 points wide.
     let fonts = [pictures(1, 10, 349)];
     let content = "|abcd efghi";
-    let [older, later] = [made::older(content), document(content, LEFT, 1)].map(|d| drawn(&d, &fonts));
-    assert_eq!(later, [vec![10, 20, 30, 40, 60, 70, 80, 90, 100]]);
-    assert_eq!(older, [vec![10, 20, 30, 40, 59, 69, 79, 89, 99]]);
+    let [fitted, stored] = [made::older_fitted(content, false), made::older(content)].map(|d| drawn(&d, &fonts));
+    assert_eq!(stored, [vec![10, 20, 30, 40, 60, 70, 80, 90, 100]]);
+    assert_eq!(fitted, [vec![10, 20, 30, 40, 59, 69, 79, 89, 99]]);
+}
+
+#[test]
+fn an_older_frame_is_as_large_as_the_text_it_fits() {
+    let size = |content| {
+        let rows = inked(&made::older_fitted(content, true));
+        let (top, left, right) = rows[0];
+        (right - left + 1, rows.last().unwrap().0 - top + 1)
+    };
+    // Four points of space on each side, and lines of 12 points.
+    assert_eq!(size("|ab"), (28, 20));
+    assert_eq!(size("|abcd|e"), (48, 32));
 }
 
 #[test]

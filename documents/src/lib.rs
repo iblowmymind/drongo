@@ -221,7 +221,7 @@ impl Document {
     /// Writes a text of an illustration.
     fn label(&self, picture: &mut Picture, layout: &Layout<'_>, label: Label, view: View) -> Result<()> {
         if let Some(block) = self.zone.node(label.node)?.child()? {
-            let block = Block { flows: false, ..Block::read(self.zone.node(block)?, label.x, label.y)? };
+            let block = layout.fitted(Block { flows: false, ..Block::read(self.zone.node(block)?, label.x, label.y)? })?;
             for line in layout.block(&block)? {
                 picture.line(&line, view);
             }
@@ -234,7 +234,7 @@ impl Document {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
         let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
-        for (item, clip) in Placing::page(&self.zone, self.page(n)?, size)? {
+        for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
             picture.cut(clip);
             match item {
                 Item::Text(block) => {

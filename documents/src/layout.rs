@@ -92,6 +92,12 @@ struct Fold {
 }
 
 /// Points from the block's left edge to the edges of its text.
+/// A block's lines, and the height they take.
+struct Laid<'a> {
+    lines: Vec<Line<'a>>,
+    height: i32,
+}
+
 #[derive(Clone, Copy)]
 struct Limits {
     column: i32,
@@ -168,12 +174,15 @@ impl<'a> Layout<'a> {
     }
 
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
+        Ok(self.lay(block)?.lines)
+    }
+
+    fn lay(&self, block: &Block) -> Result<Laid<'a>> {
         let text = self.characters(self.text.block(block.at));
         let mut lines = Vec::new();
         let before = self.characters(self.text.before(block.at));
         // The new line that ended the last line of the block before.
         let mut at = usize::from(!before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE));
-        let block = &if self.older && !block.in_table { self.fitted(block, &text)? } else { *block };
         let mut y = block.y + block.top;
         let mut hung = if block.hung { self.hung(block, &before)? } else { None };
         // It leaves an empty line if its paragraph ends with it.
@@ -227,7 +236,7 @@ impl<'a> Layout<'a> {
             }
             at = next;
         }
-        Ok(lines)
+        Ok(Laid { lines, height: y - block.y - block.top })
     }
 
     /// The dots in a line's tabs. They stand in cells counted from the
@@ -246,22 +255,25 @@ impl<'a> Layout<'a> {
         dots
     }
 
-    /// ViewPoint 2 can leave a block a point wider than the text it was made
-    /// to fit. GlobalView measures it again.
-    fn fitted(&self, block: &Block, text: &[Character]) -> Result<Block> {
-        let mut widest = 0;
-        let (mut at, mut hung) = (0, None);
-        while at < text.len() {
-            let paragraph = self.paragraph(&text[at])?;
-            let (line, next, end) = self.line(text, at, paragraph, block.limits(paragraph), &mut hung)?;
-            if end == End::Full {
-                return Ok(*block);
-            }
-            widest = line.last().map_or(0, |c| c.paper).max(widest);
-            at = next;
+    /// A block that is as large as its text. GlobalView measures those of
+    /// ViewPoint 2 again.
+    pub fn fitted(&self, block: Block) -> Result<Block> {
+        if !self.older || block.in_table || !(block.fits_width || block.fits_height) {
+            return Ok(block);
         }
+        // A text that sets the width breaks its lines only where it says.
+        const ENDLESS: i32 = 10_000;
+        let widest = if block.fits_width { ENDLESS } else { block.size.width };
+        let laid = self.lay(&Block { lines: usize::MAX, size: Size { width: widest, ..block.size }, ..block })?;
+        let widest = laid.lines.iter().flat_map(|line| &line.characters).map(|c| c.paper).max().unwrap_or(0);
         let width = points(widest) + i32::from(micas(points(widest)) < widest);
-        Ok(if width + 1 == block.size.width { Block { size: Size { width, ..block.size }, ..*block } } else { *block })
+        Ok(Block {
+            size: Size {
+                width: if block.fits_width { width } else { block.size.width },
+                height: if block.fits_height { laid.height } else { block.size.height },
+            },
+            ..block
+        })
     }
 
     /// Where a paragraph that goes on from the block before has its lines

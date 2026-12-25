@@ -1,6 +1,7 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
 
+use super::layout::Layout;
 use super::grid::Grid;
 use super::image::Framed;
 use super::shape::{Point, Shape};
@@ -31,6 +32,9 @@ pub(super) struct Block {
     /// Whether its first lines keep the indent of a paragraph tab in the
     /// block before.
     pub hung: bool,
+    /// Whether it is as wide or as high as its text.
+    pub fits_width: bool,
+    pub fits_height: bool,
     /// Whether it is a table's, which gives it its width.
     pub in_table: bool,
 }
@@ -42,8 +46,10 @@ impl Block {
         let [top, _] = node.bytes(12)?;
         /// The number of the stop that a paragraph tab before reached.
         const STOP: u16 = 0xFF << 5;
-        let hung = node.word(13)? & STOP != 0;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, hung, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
+        const FITS_HEIGHT: u16 = 0x2000;
+        const FITS_WIDTH: u16 = 0x4000;
+        let looks = node.word(13)?;
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
     }
 }
 
@@ -104,6 +110,7 @@ struct Table {
 
 pub(super) struct Placing<'a> {
     zone: &'a Zone,
+    layout: &'a Layout<'a>,
     /// The nodes placed so far: one that comes up again is in a ring of links.
     seen: HashSet<Ref>,
     /// Each with the area nothing of it leaves.
@@ -118,8 +125,8 @@ fn damaged() -> DocumentError {
 
 impl<'a> Placing<'a> {
     /// The things on a page, each at its place.
-    pub fn page(zone: &'a Zone, page: Node<'a>, size: Size) -> Result<Vec<(Item, Area)>> {
-        let mut placing = Placing { zone, seen: HashSet::new(), items: Vec::new(), clip: Area { x: 0, y: 0, width: size.width, height: size.height } };
+    pub fn page(zone: &'a Zone, layout: &'a Layout<'a>, page: Node<'a>, size: Size) -> Result<Vec<(Item, Area)>> {
+        let mut placing = Placing { zone, layout, seen: HashSet::new(), items: Vec::new(), clip: Area { x: 0, y: 0, width: size.width, height: size.height } };
         placing.flow(page, 0, 0, Flow::Down, DEEPEST)?;
         Ok(placing.items)
     }
@@ -200,8 +207,12 @@ impl<'a> Placing<'a> {
     }
 
     fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
-        self.add(Item::Text(Block::read(node, x, y)?));
-        Ok(())
+        let block = self.layout.fitted(Block::read(node, x, y)?)?;
+        let area = Area { x: block.x, width: block.size.width, ..self.clip };
+        self.within(area, |placing| {
+            placing.add(Item::Text(block));
+            Ok(())
+        })
     }
 
     /// A frame or drawn shape; its place counts from `x` and `y`.
@@ -210,7 +221,15 @@ impl<'a> Placing<'a> {
         let (x, y) = Self::corner(node, x, y)?;
         match node.kind {
             Kind::TextFrame => {
-                let (area, border) = self.frame(node, x, y, inside)?;
+                let children = self.children(node)?;
+                let mut size = node.size()?;
+                for &block in &children {
+                    let stored = block.size()?;
+                    let fitted = self.layout.fitted(Block::read(block, x, y)?)?.size;
+                    size.width += fitted.width - stored.width;
+                    size.height += fitted.height - stored.height;
+                }
+                let (area, border) = self.frame(node, size, x, y, inside)?;
                 // The space between the frame's edge and its text.
                 const USUAL: i32 = 4;
                 const OWN: u16 = 0x2000;
@@ -218,7 +237,7 @@ impl<'a> Placing<'a> {
                 let margin = if looks & OWN == 0 { USUAL } else { i32::from(looks >> 10 & 7) };
                 self.within(area, |placing| {
                     let mut y = area.y + margin;
-                    for block in placing.children(node)? {
+                    for block in children {
                         placing.text(block, area.x + margin, y)?;
                         y += block.size()?.height;
                     }
@@ -227,7 +246,7 @@ impl<'a> Placing<'a> {
                 self.fill(border);
             }
             Kind::GraphicsFrame | Kind::Button => {
-                let (area, border) = self.frame(node, x, y, inside)?;
+                let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
                 // What is drawn in a frame counts from its corner with the captions.
                 let children = self.children(node)?;
                 self.within(area, |placing| {
@@ -243,7 +262,7 @@ impl<'a> Placing<'a> {
                 }
             }
             Kind::TableFrame => {
-                let (area, border) = self.frame(node, x, y, inside)?;
+                let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
                 let color = node.word(22)?;
                 self.within(area, |placing| {
                     for table in placing.children(node)? {
@@ -263,7 +282,7 @@ impl<'a> Placing<'a> {
                 self.fill(border);
             }
             Kind::Framed(content) => {
-                let (area, border) = self.frame(node, x, y, inside)?;
+                let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
                 self.within(area, |placing| {
                     match content {
                         Content::Image => {
@@ -330,8 +349,7 @@ impl<'a> Placing<'a> {
 
     /// Fills a frame's background and puts out its captions. What is left
     /// is the area between the captions, and the border to draw last.
-    fn frame(&mut self, node: Node<'_>, x: i32, y: i32, inside: Inside) -> Result<(Area, Vec<Item>)> {
-        let Size { width, height } = node.size()?;
+    fn frame(&mut self, node: Node<'_>, Size { width, height }: Size, x: i32, y: i32, inside: Inside) -> Result<(Area, Vec<Item>)> {
         let (captions, looks) = node.frame().ok_or_else(damaged)?;
         let captions = self.captions(node.link(captions)?)?;
         let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
