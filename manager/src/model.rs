@@ -595,6 +595,26 @@ pub struct Mailbox {
     pub new: u64,
 }
 
+/// `mail.internet`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct InternetMail {
+    pub allowed: bool,
+    pub accounts: Vec<InternetAccount>,
+    /// Recipients that mail waits for.
+    pub waiting: u64,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct InternetAccount {
+    pub mailbox: String,
+    pub address: String,
+    pub read: String,
+    pub send: String,
+    /// When all of its mail was last brought in, and what is wrong since.
+    pub checked: Option<i64>,
+    pub failure: Option<String>,
+}
+
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct PortStatistics {

@@ -1,5 +1,7 @@
 //! The Mail Service: the mailboxes, how much each holds, and the messages
-//! in the one chosen.
+//! in the one chosen; and the internet accounts linked to them.
+
+mod internet;
 
 use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
@@ -21,8 +23,17 @@ enum Which {
     Empty,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Part {
+    #[default]
+    Mailboxes,
+    Internet,
+}
+
 #[derive(Default)]
 pub struct State {
+    part: Part,
+    internet: internet::State,
     filter: String,
     which: Which,
     sort: Sort,
@@ -44,6 +55,16 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             st.adding = Some(String::new());
         }
     });
+    let tabs = [frame::Tab::new(Part::Mailboxes, t!("mail-tab-mailboxes")), frame::Tab::new(Part::Internet, t!("mail-tab-internet"))];
+    frame::tabs(ui, &tabs, &mut st.part);
+    match st.part {
+        Part::Mailboxes => mailboxes(ui, here, st),
+        Part::Internet => internet::show(ui, here, &mut st.internet),
+    }
+    add_dialog(ui.ctx(), here, st);
+}
+
+fn mailboxes(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(boxes) = here.snap.mailboxes.clone() else {
         frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("mail.mailboxes")));
         return;
@@ -101,7 +122,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if let Some(b) = clicked.row.and_then(|r| rows.get(r)) {
         st.selected = Some(b.name.clone());
     }
-    add_dialog(ui.ctx(), here, st);
 }
 
 /// The messages in a mailbox, the newest first.

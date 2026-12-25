@@ -20,6 +20,7 @@ mod cms;
 mod databases;
 mod files;
 mod gws;
+mod internet;
 mod its;
 mod librarian;
 mod lists;
@@ -237,6 +238,10 @@ pub static METHODS: &[Method] = &[
     m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
     m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
+    m("mail.internet", Scope::Admin, "Whether internet mail is allowed, the linked accounts, and how many recipients wait {allowed, accounts, waiting}.", internet::status),
+    m("mail.internet.allow", Scope::Admin, "Allow internet mail or not {allowed}.", internet::allow),
+    m("mail.internet.link", Scope::Admin, "Try an internet account and link it to a mailbox {mailbox, address, password, login?, read?, send?, days?}.", internet::link),
+    m("mail.internet.unlink", Scope::Admin, "Unlink a mailbox's internet account {mailbox}.", internet::unlink),
     m("mail.messages", Scope::Read, "A mailbox's message envelopes {mailbox}.", more::mail_messages),
     m("webClient.status", Scope::Read, "How the web client looks {name (shown in place of the server's), theme (default, gray, teal, green, plum, brick, or {light, dark}: {bar, background, accent, icons}), logo, background (stamps that change with the pictures, or null)}.", web_client::status),
     m("webClient.appearance.set", Scope::Admin, "Set the name and the colors everyone sees in the web client {name?, theme?}; one left out goes back to the server's own.", web_client::appearance_set),

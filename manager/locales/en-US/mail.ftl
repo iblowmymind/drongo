@@ -45,3 +45,40 @@ mail-delete-mailbox-title = Delete Mailbox
 mail-delete-mailbox-text = Delete the mailbox of { $name } and every message in it? This cannot be undone.
 mail-delete-button = Delete
 mail-deleted-mailbox = Deleted the mailbox of { $name }
+
+## Internet mail: the accounts users linked
+
+mail-tab-mailboxes = Mailboxes
+mail-tab-internet = Internet Mail
+mail-internet-allow = Internet mail
+mail-internet-turned-on = Turned internet mail on
+mail-internet-turned-off = Turned internet mail off
+mail-internet-link-button = Link Account…
+mail-internet-link-title = Link Internet Account
+mail-internet-link = Link
+# $address is the email address.
+mail-internet-linked = Linked { $address }
+mail-internet-unlink-button = Unlink…
+mail-internet-unlink-title = Unlink Internet Account
+# $name is the mailbox's (its user's) name.
+mail-internet-unlink-text = Unlink { $address } from the mailbox of { $name }?
+mail-internet-unlink = Unlink
+mail-internet-unlinked = Unlinked { $address }
+mail-internet-address-header = Address
+mail-internet-read-header = Incoming Server
+mail-internet-send-header = Outgoing Server
+# When the account was last looked at.
+mail-internet-checked-header = Checked
+# The account works.
+mail-internet-fine = OK
+mail-internet-address-label = Email address
+mail-internet-login-label = Account name
+mail-internet-password-label = Password
+mail-internet-read-label = Incoming server (IMAP)
+mail-internet-send-label = Outgoing server (SMTP)
+mail-internet-days-label = Days of earlier mail
+mail-internet-status = { $count ->
+    [one] { $count } linked account
+   *[other] { $count } linked accounts
+}
+mail-internet-waiting = { $count } waiting to be sent

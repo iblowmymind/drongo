@@ -702,6 +702,7 @@ fn shutdown(s: &mut Session) -> Outcome {
 }
 
 pub mod gateway;
+pub mod internet;
 
 #[cfg(test)]
 mod tests;
