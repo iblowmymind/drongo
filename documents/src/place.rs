@@ -38,6 +38,8 @@ pub(super) struct Block {
     pub fits_height: bool,
     /// Whether it is a table's, which gives it its width.
     pub in_table: bool,
+    /// Whether it is a text frame's.
+    pub in_frame: bool,
 }
 
 impl Block {
@@ -50,7 +52,7 @@ impl Block {
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), in_frame: false })
     }
 }
 
@@ -259,7 +261,8 @@ impl<'a> Placing<'a> {
     }
 
     fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
-        let block = Block { breaks: self.breaks(node)?, ..self.layout.fitted(Block::read(node, x, y)?)? };
+        let in_frame = matches!(node.link(0)?.map(|above| self.zone.node(above)).transpose()?, Some(above) if above.kind == Kind::TextFrame);
+        let block = Block { breaks: self.breaks(node)?, in_frame, ..self.layout.fitted(Block::read(node, x, y)?)? };
         let area = Area { x: block.x, width: block.size.width, ..self.clip };
         self.within(area, |placing| {
             placing.add(Item::Text(block));

@@ -14,7 +14,7 @@ mod tests;
 mod typeface;
 
 use super::layout::{shown, Layout, Line, Role};
-use super::place::{Item, Placing};
+use super::place::{Block, Item, Placing};
 use super::text::{Style, Underline};
 use super::stroke::Area;
 use super::{Document, Framed, Held, Resources, Result};
@@ -50,9 +50,7 @@ impl Document {
                     Item::Text(block) if block.size.height == 0 => {}
                     Item::Text(block) if block.area().within(clip).is_empty() => {}
                     Item::Text(block) => {
-                        for line in layout.block(&block)? {
-                            press.line(&line, block.x);
-                        }
+                        press.text(&block, &layout)?;
                     }
                     Item::Begins => press.above(true),
                     Item::Ends => press.above(false),
@@ -91,9 +89,7 @@ impl Document {
                 if self.zone.node(node)?.word(5)? != 0 {
                     press.caption(block.area());
                 }
-                for line in layout.block(&block)? {
-                    press.line(&line, block.x);
-                }
+                press.text(&block, layout)?;
             }
             Held::Image { node, area } => {
                 let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
@@ -124,6 +120,15 @@ impl Style {
 }
 
 impl Press {
+    /// A frame's text prints only the lines that begin no lower than its block ends.
+    fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
+        let bottom = if block.in_frame { block.y + block.size.height } else { i32::MAX };
+        for line in layout.block(block)?.iter().take_while(|line| line.rows.start <= bottom) {
+            self.line(line, block.x);
+        }
+        Ok(())
+    }
+
     fn line(&mut self, line: &Line<'_>, left: i32) {
         let x = micas(left);
         let paper = &line.paper;

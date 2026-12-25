@@ -4,7 +4,7 @@ use super::super::shape::{End, Line, Point};
 use super::super::stroke::{Area, Pattern};
 use super::super::trace::{ratio, times, Conic, Equation, Turn};
 use super::dashes::Dashes;
-use super::figure::{length, Arrow, Window};
+use super::figure::{Pen, length, Arrow, Window};
 use super::press::{Ends, Press};
 use super::shape::Paint;
 
@@ -379,7 +379,7 @@ impl Press {
                 }
                 let parts = press.quarter_outline(&piece, line.map_or(0, |line| line.width / 2 + 1));
                 press.outline(parts);
-                press.quarters(Press::fill);
+                press.quarters(1, Press::fill);
                 press.aside(|press| {
                     press.gray((1, 1));
                     if line.is_some() {
@@ -442,8 +442,8 @@ impl Press {
     }
 
     fn quarter_line(&mut self, piece: &Piece) {
-        self.dashes(piece, |_| {});
-        self.quarters(Press::stroke);
+        let parts = self.dashes(piece, |_| {});
+        self.quarters(parts, Press::stroke);
     }
 
     pub fn curve(&mut self, curve: &Curve, clip: Area) {
@@ -452,6 +452,13 @@ impl Press {
         let (origin, wide) = (place(to), wide(line.width));
         let from_end = |p: Point| (place(p).0 - origin.0, place(p).1 - origin.1);
         let mut start = from_end(from);
+        // One as good as straight is printed as a line.
+        const STRAIGHT: i32 = 8;
+        let (bx, by) = from_end(control);
+        if (start.0 * by - start.1 * bx).abs() < STRAIGHT {
+            let on = |p: Point| Point { x: p.x + offset.0, y: p.y + offset.1 };
+            return Pen::new(line.width, line.pattern, clip).draw(self, on(from), on(to), ends);
+        }
         let mut control = aside(start, from_end(control));
         let mut window = window(clip, (offset.0 + to.x, offset.1 + to.y));
         self.aside(|press| {

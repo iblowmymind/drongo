@@ -345,11 +345,12 @@ impl Press {
         self.out.op(op::CONCATT);
     }
 
-    /// Does something with the shape made last in all four quarters.
-    pub fn quarters(&mut self, done: impl Fn(&mut Press)) {
+    /// Does something with the shapes made last in all four quarters.
+    pub fn quarters(&mut self, shapes: i32, done: impl Fn(&mut Press)) {
+        let done = |press: &mut Press| (0..shapes).for_each(|_| done(press));
         self.aside(|press| {
             for mirror in [[1, -1], [-1, 1], [1, -1]] {
-                press.twice();
+                press.out.put(&[shapes], op::COPY);
                 done(press);
                 press.out.put(&mirror, op::SCALE2);
                 press.out.op(op::CONCATT);
