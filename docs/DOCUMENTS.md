@@ -1,0 +1,92 @@
+# Documents: what Drongo opens, draws and prints
+
+Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
+
+**Today: nothing in the table is read, drawn or printed yet.**
+
+## How to read a cell
+
+| Mark | Meaning |
+|---|---|
+| S | the software survives and we know where it is |
+| (S) | not on that version's own disc, taken from the version before |
+| M | a manual for it survives |
+| R | Drongo reads it |
+| D | Drongo draws it, compared pixel by pixel with that version's screen |
+| P | Drongo prints it, compared with the Interpress that version makes |
+| - | not in that version's product lists |
+| n | named by that version, but no copy of the software is known |
+
+S and M come from the product lists and the titles of the manuals below, not from running every module. A missing R, D or P means it is not done.
+
+## Coverage
+
+| | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Kinds of file** | | | | | | | | | | |
+| Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M | S | S M | S M |
+| Record file (Records, List Manager, List) | S | - | S M | S | S | S | (S) | - | S | S |
+| Spreadsheet, Calc | S | M | S M | S | S | S | (S) | S | S | S |
+| Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) | S | S M | S M |
+| Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
+| ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) | - | S | S |
+| DocuTeam project and organization charts | - | - | - | S | - | - | - | - | - | - |
+| Office Accessories calendar, Clock | - | - | S M | S | - | - | - | S | - | - |
+| Mail note, cover sheet | S | - | S M | S | S | S | S | S | S | S |
+| Interpress master | S | M | S M | S | S | S | S | S | S | S |
+| **What a document can hold** | | | | | | | | | | |
+| Tables, frames, fields and fill-in rules | S | M | S M | S M | S M | S M | S M | S | S M | S M |
+| Basic graphics (Draw) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
+| Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
+| Advanced Business Graph and its extension | - | - | - | - | - | - | - | S | - | - |
+| Equations | S | M | S M | S | S | S | (S) | S | S | S |
+| Pro Illustrator | - | - | S M | S M | S | S | (S) | S | n | S |
+| Chemical Illustrator | - | - | - | S | S | S | (S) | - | - | S |
+| Data Capture tables | S | M | S M | S | S | S | (S) | - | S | S |
+| CUSP Buttons | S | - | S M | S | S | S | (S) | S | S | S |
+| Footnotes, table of contents, index (Long Document Options) | - | - | S M | S | S | S | (S) | S | S | S |
+| Integrated Financial Management exhibits | - | - | S M | - | - | - | - | - | - | - |
+| Raster and CGM pictures brought in | - | - | - | S | S | S | (S) | S | S | S |
+| Database Access tables | - | - | - | - | - | S | S | - | - | S |
+| Highlight and full color | - | - | - | S | S | S | S | S | S | S |
+| **Languages** | | | | | | | | | | |
+| Japanese | n | - | S | - | S | S | (S) | S | - | S |
+| Chinese | n | - | S | - | S | S | (S) | - | - | S |
+| Vertical writing | - | - | - | - | S | S | (S) | S | S | S |
+| Gaiji (characters made by the user) | - | - | - | - | - | - | - | S | - | - |
+| Arabic, Hebrew | - | - | S | - | S | S | (S) | - | S | S |
+| European, Extended Latin and Cyrillic text | n | - | S | - | S | S | (S) | - | S | S |
+| Hyphenation of each language | S | - | S M | S | S | S | (S) | S | S | S |
+
+Read with the document rather than on their own: styles, headings, page numbers, revision marks and structure (Document Editor, Write), and object links (Object Linker, GVX 2.x; OLE, GVWin).
+
+These modules never change what a stored document shows, so they have no row: spelling checkers, lexicons and thesauruses, keyboards, keyboard accelerators, terminal emulations, file transfer, printer drivers, PC emulation, office tools and remote administration. File conversions (860, WordStar, Wang, DCA, DIF, Lotus, VisiCalc, WordPerfect, RTF, Interleaf, ODA, MDI, XIF, CGM, IGES, HPGL) make ordinary documents, spreadsheets, record files and illustrations: what they make is covered by those rows.
+
+## Where the versions come from
+
+All paths are under `bits/Xerox` on bitsavers unless it says otherwise.
+
+| Version | Software | Missing | Manuals (under `pdf/xerox`) |
+|---|---|---|---|
+| Star 5.2 | `8010/star_os_5.2.zip`; option floppies of 5.0 in `star_os_5.0.zip`; also 3.3 | Japanese, Chinese, 9750 and extended languages | none for 5.2; `star/` has the 1981 functional specification of Release 1 |
+| VP 1.0 | `6085/Viewpoint_1.x` (1.0.2): workstation, common software, Star converter, four floppies of training documents | the Document Editor and every option | `viewpoint/VP_1.x`: one manual per option |
+| VP 2.0 | `6085/Viewpoint_2.x_[VELA]` and `8010/8010_ViewPoint_2.0.6*` | | `viewpoint/`: reference volumes 1 to 11 |
+| XWS 3.x | `6085/VP_3.x` (3.2, and Document Editor 3.2.38); `XSoft/XGV-PC` (3.2); 30 floppies of Xerox's sample documents | 3.0 and 3.1 themselves; 3.2 stands in | `globalView/`: 3.0 and 3.1 upgrade summaries, Pro Illustrator, samples guide |
+| GVWin 1.x | `XSoft/GVWin`: 1.0 and 1.1 | | `globalView/`: what is new in 1.1, Write and Draw, Paint and Chart |
+| GVWin 2.1 | `XSoft/GVWin/300E57640` | | `globalView/`: what is new in 2.1, workspace guide |
+| GVWin 2.2 | `XSoft/GVWin/301E57641`: only the modules new in 2.2, the rest from 2.1 | | booklet beside the disc |
+| GVWin 2.3 | Japanese installer (`MEDIA.taz`, github.com/yokwe/mesa-archive) and a private disk with part of the source | an English version, if there was one | none found |
+| GVX 1.x | `XSoft/GVX`: 1.0, 1.0.2, 1.0.5 | | `globalView/`: Write and Draw, Paint and Chart |
+| GVX 2.x | `XSoft/GVX`: 2.0, 2.1, 2.1.9, 2.2, 2.2.3, 2.3.2, 2.3.3 | | `globalView/`: what is new in 2.0 and 2.1, release notes |
+
+The GVX discs also hold two toolkits that read and write documents from C (Open Document Interface, Xerox Interchange Format), Xerox's own sample documents for fields, tables, charts, CUSP and Data Capture, and the Document Downgraders. `globalView/` has the toolkits' reference and guide.
+
+## Older and newer formats
+
+Later versions convert an older document when they open it, and Downgraders turn it back: GV 2.0 to GVWin 1.x, GVX 1.x, XWS 3.x or VP 2.0; Star 5 files go through the Object Conversion Utility. Drongo reads each version's own format and does not convert first. Whether a converted document looks the same as in its first version has not been checked.
+
+## Rules for the checks
+
+- Drawn: the same document, page and window size in the real software; the ledger gives the number of pixels that differ.
+- Printed: the real software sends the document to Drongo, and its master is compared with ours by structure and by the pages it makes.
+- Only documents we wrote are kept in this repository. Xerox's samples are for local checks. Fonts are never kept here.
