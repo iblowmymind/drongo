@@ -1769,6 +1769,73 @@ pub struct GwsStatus {
     pub statistics: Vec<Statistic>,
 }
 
+/// What PCs may do with a net share.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum PcRights {
+    #[default]
+    Read,
+    Write,
+    ReadWrite,
+    WriteCreate,
+    ReadWriteCreate,
+}
+
+/// A directory PCs may use under a name of their network.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct NetShare {
+    pub name: String,
+    pub volume: String,
+    pub pathname: String,
+    pub rights: PcRights,
+    /// Whether it has a password.
+    pub password: bool,
+    /// The PCs that use it.
+    pub users: Vec<String>,
+}
+
+/// A PC that uses the PC File Service.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct PcSession {
+    pub name: String,
+    pub start: i64,
+    pub last: i64,
+}
+
+/// A file PCs have open.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct PcFile {
+    pub name: String,
+    pub volume: String,
+    pub pathname: String,
+    pub locks: usize,
+    pub users: Vec<String>,
+}
+
+/// The PC File Service's counts since `since`; session times in seconds.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct PcfsStatistics {
+    pub since: i64,
+    pub sessions: u64,
+    pub shortest: Option<i64>,
+    pub longest: i64,
+    pub average: i64,
+    pub operations: Vec<Statistic>,
+}
+
+/// `pcfs.status`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PcfsStatus {
+    pub name: Option<String>,
+    pub session_limit: Option<u32>,
+    pub shares: Vec<NetShare>,
+    pub sessions: Vec<PcSession>,
+    pub open_files: Vec<PcFile>,
+    /// None while the service is not started.
+    pub statistics: Option<PcfsStatistics>,
+}
+
 /// Auto-logging: where logs are copied, how many and how often.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

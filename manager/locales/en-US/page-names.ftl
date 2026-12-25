@@ -14,6 +14,7 @@ page-names-overview = Overview
 page-names-services = Services
 page-names-clearinghouse = Clearinghouse
 page-names-files = File Service
+page-names-pc-files = PC File Service
 page-names-print = Print Service
 page-names-mail = Mail Service
 page-names-web-service = Web Service

@@ -29,6 +29,7 @@ pub mod mail;
 pub mod manager;
 pub mod network;
 pub mod overview;
+pub mod pcfs;
 pub mod preferences;
 pub mod print;
 pub mod rbs;
@@ -52,6 +53,7 @@ pub enum Page {
     Services,
     Clearinghouse,
     Files,
+    PcFiles,
     Print,
     Mail,
     Web,
@@ -74,11 +76,12 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 23] = [
+    pub const ALL: [Page; 24] = [
         Page::Overview,
         Page::Services,
         Page::Clearinghouse,
         Page::Files,
+        Page::PcFiles,
         Page::Print,
         Page::Mail,
         Page::Web,
@@ -106,6 +109,7 @@ impl Page {
             Page::Services => t!("page-names-services"),
             Page::Clearinghouse => t!("page-names-clearinghouse"),
             Page::Files => t!("page-names-files"),
+            Page::PcFiles => t!("page-names-pc-files"),
             Page::Print => t!("page-names-print"),
             Page::Mail => t!("page-names-mail"),
             Page::Web => t!("page-names-web-service"),
@@ -133,7 +137,7 @@ impl Page {
             Page::Overview => Icon::Info,
             Page::Services => Icon::Power,
             Page::Clearinghouse => Icon::Search,
-            Page::Files => Icon::Folder,
+            Page::Files | Page::PcFiles => Icon::Folder,
             Page::Print => Icon::File,
             Page::Mail => Icon::Mail,
             Page::Web => Icon::Desktop,
@@ -161,6 +165,7 @@ impl Page {
         match self {
             Page::Clearinghouse => Some("CHS"),
             Page::Files => Some("FS"),
+            Page::PcFiles => Some("PCFS"),
             Page::Print => Some("PS"),
             Page::Mail => Some("MS"),
             Page::Web => Some("WS"),
@@ -203,6 +208,7 @@ pub struct ServerPages {
     pub services: services::State,
     pub chs: chs::State,
     pub files: files::State,
+    pub pcfs: pcfs::State,
     pub print: print::State,
     pub mail: mail::State,
     pub web_service: web_service::State,
@@ -245,6 +251,7 @@ fn draw(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
         Page::Services => services::show(ui, here, &mut s.services),
         Page::Clearinghouse => chs::show(ui, here, &mut s.chs),
         Page::Files => files::show(ui, here, &mut s.files),
+        Page::PcFiles => pcfs::show(ui, here, &mut s.pcfs),
         Page::Print => print::show(ui, here, &mut s.print),
         Page::Mail => mail::show(ui, here, &mut s.mail),
         Page::Web => web_service::show(ui, here, &mut s.web_service),

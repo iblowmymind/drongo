@@ -675,6 +675,27 @@ fn the_remote_batch_gateway_monitoring_and_adobe_pages_reads_parse_and_their_cha
 }
 
 #[test]
+fn the_pc_file_services_page_reads_parse_and_its_changes_take_the_pages_parameters() {
+    let (s, ep) = server("pcfs", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    let volume = s.fs.online().into_iter().next().unwrap();
+    s.fs.add_drawer(&volume, "Tom", "", 0).unwrap();
+
+    call(&mut c, "pcfs.set", json!({"name": "PCS", "sessionLimit": 15}));
+    call(&mut c, "pcfs.share.add", json!({"volume": volume, "pathname": "Tom", "name": "", "rights": "writeCreate", "password": "secret"}));
+    call(&mut c, "pcfs.share.change", json!({"name": "TOM", "rights": "readWriteCreate"}));
+    s.pcfs.start(&s).unwrap();
+    let st = model::parse::<model::PcfsStatus>("pcfs.status", call(&mut c, "pcfs.status", json!({}))).unwrap();
+    assert_eq!((st.name.as_deref(), st.session_limit), (Some("PCS"), Some(15)));
+    let share = st.shares.first().expect("the net share");
+    assert_eq!((share.name.as_str(), share.rights, share.password), ("TOM", model::PcRights::ReadWriteCreate, true));
+    assert_eq!(st.statistics.map(|x| x.operations.len()), Some(7));
+    call(&mut c, "pcfs.statistics.reset", json!({}));
+    call(&mut c, "pcfs.share.remove", json!({"name": "TOM"}));
+}
+
+#[test]
 fn a_damaged_database_raises_an_alarm_and_its_last_good_copy_is_asked_for_from_there() {
     let (s, ep) = server("databases", Scope::Admin);
     s.maintain_databases().unwrap().backup.unwrap();
