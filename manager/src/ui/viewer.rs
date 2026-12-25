@@ -24,27 +24,39 @@ pub trait Sheets {
 /// The pictures of pages a server draws, kept while there is room.
 #[derive(Default)]
 pub struct Served {
-    /// By the page and whether it is the small one: the picture or why there
-    /// is none, and the frame it was last shown in.
-    all: HashMap<(usize, bool), (Fetch<Picture>, Option<Result<egui::TextureHandle, String>>, u64)>,
+    /// By the page and whether it is the small one.
+    all: HashMap<(usize, bool), One>,
     frame: u64,
+}
+
+struct One {
+    asked: Fetch<Picture>,
+    /// The picture, or why there is none.
+    shown: Option<Result<egui::TextureHandle, String>>,
+    /// The frame it was last shown in.
+    used: u64,
+}
+
+impl One {
+    fn pixels(&self) -> usize {
+        self.shown.as_ref().and_then(|s| s.as_ref().ok()).map_or(0, |t| t.size().iter().product())
+    }
 }
 
 impl Served {
     /// The pages for this frame; `call` is what asks for one, counted from 0.
     pub fn by<'a>(&'a mut self, ctx: &egui::Context, conn: &'a mut Connection, call: &'a dyn Fn(usize, bool) -> (&'static str, Value)) -> impl Sheets + 'a {
         self.frame += 1;
-        for ((_, small), (fetch, shown, _)) in &mut self.all {
-            if fetch.poll(conn) {
-                *shown = fetch.value.take().map(|answer| {
+        for ((_, small), one) in &mut self.all {
+            if one.asked.poll(conn) {
+                one.shown = one.asked.value.take().map(|answer| {
                     let image = crate::base64::decode(&answer?.png).and_then(|b| picture::pixels(&b)).ok_or_else(|| t!("viewer-unreadable"))?;
                     Ok(picture::texture(ctx, "page", if *small { image } else { picture::doubled(image) }))
                 });
             }
         }
-        let pixels = |shown: &Option<Result<egui::TextureHandle, String>>| shown.as_ref().and_then(|s| s.as_ref().ok()).map_or(0, |t| t.size().iter().product());
-        if let Some(oldest) = picture::spent(self.all.values().map(|(_, shown, used)| (*used, pixels(shown))), self.frame) {
-            self.all.retain(|_, (_, _, used)| *used > oldest);
+        if let Some(oldest) = picture::spent(self.all.values().map(|one| (one.used, one.pixels())), self.frame) {
+            self.all.retain(|_, one| one.used > oldest);
         }
         ServedNow { served: self, conn, call }
     }
@@ -60,17 +72,17 @@ impl Sheets for ServedNow<'_> {
     fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String> {
         ui.painter().rect_filled(rect, 0., egui::Color32::WHITE);
         let Served { all, frame } = &mut *self.served;
-        let Some((_, shown, used)) = all.get_mut(&(n, small)) else {
-            if all.values().filter(|(f, ..)| f.loading()).count() < picture::AT_ONCE {
-                let mut fetch = Fetch::default();
+        let Some(one) = all.get_mut(&(n, small)) else {
+            if all.values().filter(|one| one.asked.loading()).count() < picture::AT_ONCE {
+                let mut asked = Fetch::default();
                 let (method, params) = (self.call)(n, small);
-                fetch.request(self.conn, method, params);
-                all.insert((n, small), (fetch, None, *frame));
+                asked.request(self.conn, method, params);
+                all.insert((n, small), One { asked, shown: None, used: *frame });
             }
             return None;
         };
-        *used = *frame;
-        match shown {
+        one.used = *frame;
+        match &one.shown {
             Some(Ok(texture)) => {
                 paint::contain(ui, texture, rect);
                 None
