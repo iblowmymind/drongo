@@ -152,7 +152,13 @@ impl Shape {
                 Shape::Curve { from: point(18)?, control: point(20)?, to: point(22)?, sharpness: node.word(24)?, line, ends: ends(node)? }
             }
             Figure::Rectangle => Shape::Rectangle { area, line: line(node, 17)?, fill: fill(node)? },
-            Figure::Ellipse => Shape::Ellipse { area, line: line(node, 17)?, fill: fill(node)? },
+            Figure::Ellipse => {
+                // An ellipse's gray covers what is below it. Other shapes'
+                // grays, and all textures, let it show through.
+                const WHITE: u16 = 0;
+                let fill = fill(node)?.map(|f| Fill { ground: f.ground.or(f.gray.then_some(WHITE)), ..f });
+                Shape::Ellipse { area, line: line(node, 17)?, fill }
+            }
             Figure::Triangle => {
                 // Each number has a word of 65536ths before it, which the screen leaves out.
                 let corner = |at: usize| Ok(Point { x: node.points(at + 1)?, y: node.points(at + 3)? });

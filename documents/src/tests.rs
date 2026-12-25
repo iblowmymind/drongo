@@ -1204,6 +1204,17 @@ fn an_ellipse_a_point_high_has_no_outline() {
     assert_ne!(shape(&made::drawing(&[ellipse(2)])), shape(&made::drawing(&[])));
 }
 
+#[test]
+fn only_the_gray_of_an_ellipse_covers_what_is_below_it() {
+    let filled = |class, shade| (class, vec![8, 8, 40, 40, 1, 0, shade, 1, 1, 1, 0, 0]);
+    let (black, gray, lines) = (0x4000, 0x2000, 0x0200);
+    let over = |class, shade| shape(&made::drawing(&[filled(34, black), filled(class, shade)]));
+    let below = shape(&made::drawing(&[filled(34, black)]));
+    assert_eq!(over(34, gray), shape(&made::drawing(&[filled(34, gray)])));
+    assert_eq!(over(34, lines), below);
+    assert_ne!(over(40, gray), shape(&made::drawing(&[filled(40, gray)])));
+}
+
 fn square(dark: u16) -> made::Form {
     made::Form::Area { dark, corners: [10.0, 40.0, 30.0, 40.0, 30.0, 20.0] }
 }
