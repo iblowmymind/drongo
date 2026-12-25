@@ -77,37 +77,25 @@ pub struct State {
 }
 
 impl State {
-    /// What is missing before the setup can run, if anything, as the
-    /// sentence that asks for it.
-    pub fn missing(&self) -> Option<String> {
-        let Some(place) = self.place else { return Some(t!("genesis-give-place")) };
-        let where_it_goes = match place {
-            Place::First => (&self.network, t_id!("genesis-give-network")),
-            Place::Join => (&self.hub, t_id!("genesis-give-hub")),
+    /// Whether the setup can run; what is wrong with what was typed, if it
+    /// is more than a field left empty.
+    pub fn check(&self) -> Result<Place, Option<String>> {
+        let place = self.place.ok_or(None)?;
+        let own: &[&String] = match place {
+            Place::First => &[&self.network, &self.file_service],
+            Place::Join => &[&self.hub],
         };
-        let mut wanted = vec![
-            where_it_goes,
-            (&self.server, t_id!("genesis-give-server")),
-            (&self.domain, t_id!("genesis-give-domain")),
-            (&self.organization, t_id!("genesis-give-organization")),
-            (&self.admin, t_id!("genesis-give-admin")),
-        ];
+        let shared = [&self.server, &self.domain, &self.organization, &self.admin];
+        if own.iter().chain(&shared).any(|v| v.trim().is_empty()) || self.password.is_empty() {
+            return Err(None);
+        }
         if place == Place::First {
-            wanted.push((&self.file_service, t_id!("genesis-give-file-service")));
+            network_number::read(&self.network).map_err(Some)?;
+            if self.password != self.again {
+                return Err((!self.again.is_empty()).then(|| t!("set-up-passwords-differ")));
+            }
         }
-        if let Some((_, id)) = wanted.iter().find(|(v, _)| v.trim().is_empty()) {
-            return Some(crate::i18n::text(id, None));
-        }
-        if self.password.is_empty() {
-            return Some(t!("genesis-give-password"));
-        }
-        match place {
-            Place::First => match network_number::read(&self.network) {
-                Err(why) => Some(why),
-                Ok(_) => (self.password != self.again).then(|| t!("genesis-give-password-twice")),
-            },
-            Place::Join => None,
-        }
+        Ok(place)
     }
 
     /// The method that sets the server up, and its parameters.
@@ -135,7 +123,7 @@ impl State {
 /// Show the setup; returns the server's answer once genesis is done.
 pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<Genesis> {
     let done = collect(conn, st);
-    frame::title(ui, &t!("genesis-title", server = &conn.label), |_| {});
+    frame::title(ui, &t!("set-up-title", server = &conn.label), |_| {});
     let marked = match &st.run {
         Run::Refused { field, .. } => *field,
         Run::Editing | Run::Running(_) => None,
@@ -146,31 +134,31 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
         ui.add_enabled_ui(!running, |ui| {
             let bad = |f: Field| marked == Some(f);
             // Nothing is filled in for the person: the hint is an example only.
-            section(ui, &t!("genesis-network-panel"), "genesis-network", |ui| {
-                ui.label(t!("genesis-place"));
+            section(ui, &t!("set-up-network-panel"), "genesis-network", |ui| {
+                ui.label(t!("set-up-place"));
                 ui.vertical(|ui| {
-                    ui.radio_value(&mut st.place, Some(Place::First), t!("genesis-place-first"));
-                    ui.radio_value(&mut st.place, Some(Place::Join), t!("genesis-place-join"));
+                    ui.radio_value(&mut st.place, Some(Place::First), t!("set-up-place-first"));
+                    ui.radio_value(&mut st.place, Some(Place::Join), t!("set-up-place-join"));
                 });
                 ui.end_row();
                 match st.place {
-                    Some(Place::First) => widgets::row(ui, &t!("genesis-network"), |ui| {
+                    Some(Place::First) => widgets::row(ui, &t!("set-up-network"), |ui| {
                         let marked = marking(ui, bad(Field::Network));
-                        network_number::field(ui, &mut st.network, |t| marked(t).hint_text(t!("genesis-network-hint")).desired_width(WIDE));
+                        network_number::field(ui, &mut st.network, |t| marked(t).hint_text(t!("set-up-network-hint")).desired_width(WIDE));
                     }),
-                    Some(Place::Join) => field(ui, &t!("genesis-hub"), &mut st.hub, bad(Field::Hub), false),
+                    Some(Place::Join) => field(ui, &t!("set-up-hub"), &mut st.hub, bad(Field::Hub), false),
                     None => {}
                 }
             });
             let Some(place) = st.place else { return };
             ui.add_space(10.);
-            section(ui, &t!("genesis-server-panel"), "genesis-server", |ui| {
-                field(ui, &t!("genesis-server"), &mut st.server, bad(Field::Server), false);
-                field(ui, &t!("genesis-description"), &mut st.description, bad(Field::Description), false);
-                field(ui, &t!("genesis-domain"), &mut st.domain, bad(Field::Domain), false);
-                field(ui, &t!("genesis-organization"), &mut st.organization, bad(Field::Organization), false);
+            section(ui, &t!("set-up-server-panel"), "genesis-server", |ui| {
+                field(ui, &t!("set-up-server"), &mut st.server, bad(Field::Server), false);
+                field(ui, &t!("set-up-description"), &mut st.description, bad(Field::Description), false);
+                field(ui, &t!("set-up-domain"), &mut st.domain, bad(Field::Domain), false);
+                field(ui, &t!("set-up-organization"), &mut st.organization, bad(Field::Organization), false);
                 let full = [st.server.trim(), st.domain.trim(), st.organization.trim()];
-                widgets::row(ui, &t!("genesis-full-name"), |ui| {
+                widgets::row(ui, &t!("set-up-full-name"), |ui| {
                     if full.iter().all(|p| !p.is_empty()) {
                         ui.label(widgets::strong(ui, full.join(":")));
                     }
@@ -178,15 +166,15 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             });
             ui.add_space(10.);
             let title = match place {
-                Place::First => t!("genesis-admin-panel"),
-                Place::Join => t!("genesis-join-admin-panel"),
+                Place::First => t!("set-up-admin-panel"),
+                Place::Join => t!("set-up-join-admin-panel"),
             };
             section(ui, &title, "genesis-admin", |ui| {
-                field(ui, &t!("genesis-admin"), &mut st.admin, bad(Field::Admin), false);
-                field(ui, &t!("genesis-password"), &mut st.password, bad(Field::Password), true);
+                field(ui, &t!("set-up-admin"), &mut st.admin, bad(Field::Admin), false);
+                field(ui, &t!("set-up-password"), &mut st.password, bad(Field::Password), true);
                 if place == Place::First {
-                    field(ui, &t!("genesis-password-again"), &mut st.again, false, true);
-                    field(ui, &t!("genesis-file-service"), &mut st.file_service, bad(Field::FileService), false);
+                    field(ui, &t!("set-up-password-again"), &mut st.again, false, true);
+                    field(ui, &t!("set-up-file-service"), &mut st.file_service, bad(Field::FileService), false);
                 }
             });
         });
@@ -194,17 +182,17 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             widgets::warning(ui, why);
         }
         ui.horizontal(|ui| {
-            let missing = st.missing();
-            let go = ui.add_enabled(missing.is_none() && !running, widgets::primary_button(ui, &t!("genesis-set-up"), false));
-            if let (true, Some(place)) = (go.clicked(), st.place) {
-                let (method, params) = st.request(place);
-                st.run = Run::Running(conn.change(t!("genesis-done"), method, params));
+            let ready = st.check();
+            let go = ui.add_enabled(ready.is_ok() && !running, widgets::primary_button(ui, &t!("set-up-set-up"), false));
+            if let (true, Ok(place)) = (go.clicked(), &ready) {
+                let (method, params) = st.request(*place);
+                st.run = Run::Running(conn.change(t!("set-up-done"), method, params));
             }
             if running {
                 ui.spinner();
-                widgets::quiet(ui, t!("genesis-setting-up"));
-            } else if let Some(what) = missing {
-                widgets::quiet(ui, what);
+                widgets::quiet(ui, t!("set-up-setting-up"));
+            } else if let Err(Some(why)) = ready {
+                widgets::quiet(ui, why);
             }
         });
     });
@@ -279,13 +267,13 @@ mod tests {
 
     #[test]
     fn genesis_waits_for_every_field_but_the_optional_ones_and_matching_passwords() {
-        assert_eq!(filled().missing(), None);
+        assert_eq!(filled().check(), Ok(Place::First));
         let mut s = filled();
         s.domain = "  ".into();
-        assert_eq!(s.missing(), Some(t!("genesis-give-domain")));
+        assert_eq!(s.check(), Err(None));
         let mut s = filled();
         s.again = "other".into();
-        assert_eq!(s.missing(), Some(t!("genesis-give-password-twice")));
+        assert_eq!(s.check(), Err(Some(t!("set-up-passwords-differ"))));
     }
 
     #[test]
@@ -301,11 +289,11 @@ mod tests {
 
     #[test]
     fn a_server_that_joins_a_network_gives_its_nethub_and_no_network_number_file_service_or_second_password() {
-        assert_eq!(State::default().missing(), Some(t!("genesis-give-place")), "neither is chosen for the person");
+        assert_eq!(State::default().check(), Err(None), "neither is chosen for the person");
         let mut s = State { place: Some(Place::Join), network: String::new(), again: String::new(), file_service: String::new(), ..filled() };
-        assert_eq!(s.missing(), Some(t!("genesis-give-hub")));
+        assert_eq!(s.check(), Err(None));
         s.hub = " songbird:3333 ".into();
-        assert_eq!(s.missing(), None);
+        assert_eq!(s.check(), Ok(Place::Join));
         let (method, p) = s.request(Place::Join);
         assert_eq!((method, &p["hub"]), ("genesis.join", &json!("songbird:3333")));
         assert!(p.get("network").is_none() && p.get("fileService").is_none());

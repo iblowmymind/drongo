@@ -142,13 +142,13 @@ impl Addresses {
                 if let Some(n) = gone {
                     self.draft.now.remove(n);
                 }
-                if ui.add_enabled(self.draft.now.len() < MAX, egui::Button::new(t!("addresses-add"))).clicked() {
+                if ui.add_enabled(self.draft.now.len() < MAX, egui::Button::new(t!("service-addresses-add"))).clicked() {
                     let port = self.draft.now.last().map(|l| l.port.clone()).unwrap_or_default();
                     self.draft.now.push(Line { reach: Reach::One, host: String::new(), port });
                 }
                 if self.draft.now.iter().any(Line::beyond_this_computer) {
                     ui.add_space(4.);
-                    widgets::warning(ui, &t!("addresses-plain"));
+                    widgets::warning(ui, &t!("service-addresses-plain"));
                 }
             });
         });
@@ -157,27 +157,27 @@ impl Addresses {
 
 /// One address; true to remove it.
 fn row(ui: &mut egui::Ui, n: usize, line: &mut Line, only: bool, known: &[Address]) -> bool {
-    let choices = [(Reach::ThisComputer, t!("addresses-this-computer")), (Reach::Everywhere, t!("addresses-everywhere")), (Reach::One, t!("addresses-one"))];
+    let choices = [(Reach::ThisComputer, t!("service-addresses-this-computer")), (Reach::Everywhere, t!("service-addresses-everywhere")), (Reach::One, t!("service-addresses-one"))];
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 8.;
         frame::choice(ui, &format!("address-{n}"), 190., &mut line.reach, &choices);
         if line.reach == Reach::One {
-            let r = ui.add(widgets::text_edit(&mut line.host).hint_text(t!("addresses-host-hint")).desired_width(170.));
-            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, t!("addresses-host")));
+            let r = ui.add(widgets::text_edit(&mut line.host).hint_text(t!("service-addresses-host-hint")).desired_width(170.));
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, t!("service-addresses-host")));
         }
-        widgets::quiet(ui, t!("addresses-port"));
+        widgets::quiet(ui, t!("service-addresses-port"));
         let wrong = line.port.trim().parse::<u16>().is_err();
         let mut port = widgets::text_edit(&mut line.port).desired_width(52.).char_limit(5);
         if wrong {
             port = port.text_color(style::error(ui.visuals()));
         }
         ui.add(port);
-        let gone = !only && widgets::icon_button(ui, Icon::Cross, false, &t!("addresses-remove")).clicked();
+        let gone = !only && widgets::icon_button(ui, Icon::Cross, false, &t!("service-addresses-remove")).clicked();
         let is = line.written().and_then(|w| known.iter().find(|a| a.address == w));
         if let Some(why) = is.and_then(|a| a.error.as_deref()) {
-            ui.label(egui::RichText::new(t!("addresses-not-reached", why = why)).color(style::error(ui.visuals())));
+            ui.label(egui::RichText::new(t!("service-addresses-not-reached", why = why)).color(style::error(ui.visuals())));
         } else if is.is_some_and(|a| a.at.is_some()) {
-            kit::lamp(ui, Some(style::ok(ui.visuals()))).on_hover_text(t!("addresses-reached"));
+            kit::lamp(ui, Some(style::ok(ui.visuals()))).on_hover_text(t!("service-addresses-reached"));
         }
         gone
     })

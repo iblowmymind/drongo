@@ -27,9 +27,9 @@ impl Wire {
 fn in_words(p: &Problem) -> String {
     match p {
         Problem::Io(e) => e.to_string(),
-        Problem::NoHost => t!("client-no-host"),
-        Problem::Closed => t!("client-closed"),
-        Problem::NotHttp => t!("client-not-http"),
-        Problem::TooLong => t!("client-too-long"),
+        Problem::NoHost => t!("connection-error-no-host"),
+        Problem::Closed => t!("connection-error-closed"),
+        Problem::NotHttp => t!("connection-error-not-http"),
+        Problem::TooLong => t!("connection-error-too-long"),
     }
 }

@@ -21,7 +21,7 @@ use std::process::{Command, Stdio};
 /// temporary folder.
 pub fn folder() -> Result<PathBuf, String> {
     let dir = std::env::temp_dir().join("drongo-manager-print");
-    std::fs::create_dir_all(&dir).map_err(|e| t!("print-system-no-folder", error = e.to_string()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| t!("print-here-no-folder", error = e.to_string()))?;
     Ok(dir)
 }
 
@@ -109,7 +109,7 @@ pub fn print(path: &Path, dialog: bool) -> Result<(), String> {
                 });
                 return Ok(());
             }
-            Err(e) => last = t!("print-system-cannot-run", program = program, error = e.to_string()),
+            Err(e) => last = t!("print-here-cannot-run", program = program, error = e.to_string()),
         }
     }
     Err(last)

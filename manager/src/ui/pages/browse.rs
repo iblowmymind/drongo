@@ -140,8 +140,8 @@ impl Place {
     /// Why nothing can be put in this place or taken away from it, if so.
     fn fixed(&self) -> Option<String> {
         match self {
-            Place::Server { path, .. } if path.is_empty() => Some(t!("browse-open-a-drawer")),
-            Place::Floppy { .. } => Some(t!("floppy-read-only")),
+            Place::Server { path, .. } if path.is_empty() => Some(t!("file-manager-open-a-drawer")),
+            Place::Floppy { .. } => Some(t!("file-manager-floppy-read-only")),
             Place::Host(_) | Place::Server { .. } => None,
         }
     }
@@ -199,7 +199,7 @@ enum Column {
 }
 
 /// The list's columns, with their headings' message ids.
-const COLUMNS: [(Column, &str); 5] = [(Column::Name, t_id!("browse-column-name")), (Column::Size, t_id!("browse-column-size")), (Column::Kind, t_id!("browse-column-type")), (Column::Version, t_id!("browse-column-version")), (Column::Date, t_id!("browse-column-modified"))];
+const COLUMNS: [(Column, &str); 5] = [(Column::Name, t_id!("file-manager-column-name")), (Column::Size, t_id!("file-manager-column-size")), (Column::Kind, t_id!("file-manager-column-type")), (Column::Version, t_id!("file-manager-column-version")), (Column::Date, t_id!("file-manager-column-modified"))];
 
 /// How big an entry is: bytes for a file, pages for a drawer, entries for
 /// a folder.
@@ -216,8 +216,8 @@ impl Size {
         match self {
             Size::Unknown => "—".into(),
             Size::Bytes(b) => kit::bytes(b as f64),
-            Size::Pages(p) => t!("browse-size-pages", count = p, shown = kit::count(p as f64)),
-            Size::Items(n) => t!("browse-size-items", count = n),
+            Size::Pages(p) => t!("file-manager-size-pages", count = p, shown = kit::count(p as f64)),
+            Size::Items(n) => t!("file-manager-size-items", count = n),
         }
     }
 }
@@ -283,12 +283,12 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
     };
     let application = !top && e.is_directory && e.file_type == Some(file_types::APPLICATION);
     let kind = match (top, e.is_directory, e.file_type) {
-        (true, _, _) => t!("browse-kind-drawer"),
-        _ if pages.is_some() => t!("floppy-incomplete"),
-        _ if application => t!("browse-kind-application"),
+        (true, _, _) => t!("file-manager-kind-drawer"),
+        _ if pages.is_some() => t!("file-manager-floppy-incomplete"),
+        _ if application => t!("file-manager-kind-application"),
         (false, _, Some(t)) if t != 1 && file_types::is_container(t) => file_types::name(t),
-        (false, true, _) => t!("browse-kind-folder"),
-        (false, false, t) => t.map_or_else(|| t!("browse-kind-file"), file_types::name),
+        (false, true, _) => t!("file-manager-kind-folder"),
+        (false, false, t) => t.map_or_else(|| t!("file-manager-kind-file"), file_types::name),
     };
     Item { key: e.path_name(), name: e.name.clone(), folder: (e.is_directory && !application) || top, size, kind, version: e.version, modified: e.modified_on, pages, source: Source::Server(Box::new(e.clone())) }
 }
@@ -308,14 +308,14 @@ fn host_item(path: &Path) -> Item {
     };
     let pages = if folder { None } else { floppy::pages(path) };
     let kind = if folder {
-        t!("browse-kind-folder")
+        t!("file-manager-kind-folder")
     } else if pages.is_some() {
-        t!("floppy-incomplete")
+        t!("file-manager-floppy-incomplete")
     } else {
         match (file_types::for_file_name(&name), Path::new(&name).extension().map(|e| e.to_string_lossy().to_uppercase())) {
             (Some(t), _) => file_types::name(t),
-            (None, Some(e)) if !e.is_empty() => t!("browse-kind-suffix-file", suffix = e),
-            (None, Some(_) | None) => t!("browse-kind-file"),
+            (None, Some(e)) if !e.is_empty() => t!("file-manager-kind-suffix-file", suffix = e),
+            (None, Some(_) | None) => t!("file-manager-kind-file"),
         }
     };
     let size = match (&pages, &meta) {
@@ -328,7 +328,7 @@ fn host_item(path: &Path) -> Item {
 
 /// The entries of a folder of this computer, hidden ones left out.
 fn list_host(dir: &Path) -> Result<Vec<Item>, String> {
-    let entries = host::fs::read_dir(dir).and_then(Iterator::collect::<Result<Vec<_>, _>>).map_err(|e| t!("browse-cannot-read", path = dir.display().to_string(), error = e.to_string()))?;
+    let entries = host::fs::read_dir(dir).and_then(Iterator::collect::<Result<Vec<_>, _>>).map_err(|e| t!("file-manager-cannot-read", path = dir.display().to_string(), error = e.to_string()))?;
     Ok(entries.iter().filter(|e| !is_clutter(&e.file_name().to_string_lossy())).map(|e| host_item(&e.path())).collect())
 }
 
@@ -354,8 +354,8 @@ fn subfolders(dir: &Path) -> Vec<PathBuf> {
 /// The folders of this computer a pane can jump to, with their labels.
 fn favourites() -> Vec<(Icon, String, PathBuf)> {
     let home = home();
-    let mut list = vec![(Icon::Home, t!("browse-favourite-home"), home.clone())];
-    for (icon, folder, label) in [(Icon::Download, "Downloads", t!("browse-favourite-downloads")), (Icon::Desktop, "Desktop", t!("browse-favourite-desktop"))] {
+    let mut list = vec![(Icon::Home, t!("file-manager-favourite-home"), home.clone())];
+    for (icon, folder, label) in [(Icon::Download, "Downloads", t!("file-manager-favourite-downloads")), (Icon::Desktop, "Desktop", t!("file-manager-favourite-desktop"))] {
         let d = home.join(folder);
         if host::fs::is_dir(&d) {
             list.push((icon, label, d));
@@ -416,7 +416,7 @@ fn selection_kind(items: &[Item]) -> &'static str {
 /// The Inspector's name for several items: "3 files", "2 folders" or
 /// "5 items" of both.
 fn selection_name(items: &[Item]) -> String {
-    t!("browse-selection", kind = selection_kind(items), count = items.len())
+    t!("file-manager-selection", kind = selection_kind(items), count = items.len())
 }
 
 struct Pane {
@@ -672,7 +672,7 @@ impl Default for State {
 /// The commands that ask for files to put in a pane; what to ask for.
 fn add_buttons(ui: &mut egui::Ui, may: bool) -> Option<host::Pick> {
     let mut asked = None;
-    for (label, what) in [(t!("browse-add-files"), host::Pick::Files), (t!("browse-add-folder"), host::Pick::Folders)] {
+    for (label, what) in [(t!("file-manager-add-files"), host::Pick::Files), (t!("file-manager-add-folder"), host::Pick::Folders)] {
         if ui.add_enabled(may, egui::Button::new(label)).clicked() {
             asked = Some(what);
         }
@@ -797,7 +797,7 @@ impl State {
 
     /// Ask for files to put in a pane.
     fn pick(&mut self, side: Side, what: host::Pick) {
-        let title = if what == host::Pick::Folders { t!("browse-add-folder-title") } else { t!("browse-add-files-title") };
+        let title = if what == host::Pick::Folders { t!("file-manager-add-folder-title") } else { t!("file-manager-add-files-title") };
         self.picking = Some((side, host::pick(&title, what)));
     }
 
@@ -822,7 +822,7 @@ impl State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
     match here.allowed("fs.browse") {
         Allowed::Yes => {}
-        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, kit::Subject::Files, other),
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, other),
     }
     // A pane on a volume that is gone goes to the first one there is.
     for side in Side::BOTH {
@@ -948,7 +948,7 @@ fn draw_drag_tooltip(ctx: &egui::Context) {
     let label = if count == 1 {
         payload.1.first().cloned().unwrap_or_default()
     } else {
-        t!("browse-selection", kind = "items", count = count)
+        t!("file-manager-selection", kind = "items", count = count)
     };
     egui::Area::new(egui::Id::unique("browse-drag-tip"))
         .order(egui::Order::Tooltip)
@@ -963,28 +963,28 @@ fn draw_drag_tooltip(ctx: &egui::Context) {
 
 /// The choice of how files leave a server, here and in the settings.
 pub fn save_as(ui: &mut egui::Ui, format: &mut FileFormat) {
-    let formats = [(FileFormat::Pcfa, t!("browse-format-pcfa")), (FileFormat::Raw, t!("browse-format-plain"))];
-    ui.scope(|ui| frame::choice(ui, "browse-export", 190., format, &formats)).response.on_hover_text(t!("browse-format-hint"));
+    let formats = [(FileFormat::Pcfa, t!("file-manager-format-pcfa")), (FileFormat::Raw, t!("file-manager-format-plain"))];
+    frame::choice(ui, "browse-export", 150., format, &formats);
 }
 
 fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
-    ui.label(t!("browse-save-as"));
+    ui.label(t!("file-manager-save-as"));
     save_as(ui, &mut st.export);
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 4.;
-        if widgets::icon_button(ui, Icon::Info, st.inspector, &t!("browse-inspector")).clicked() {
+        if widgets::icon_button(ui, Icon::Info, st.inspector, &t!("file-manager-inspector")).clicked() {
             st.inspector = !st.inspector;
         }
         let hint = match (st.transfers.running(), st.transfers.waiting()) {
-            (0, 0) => t!("browse-activity"),
-            (r, 0) => t!("browse-activity-running", running = r),
-            (r, w) => t!("browse-activity-running-waiting", running = r, waiting = w),
+            (0, 0) => t!("file-manager-activity"),
+            (r, 0) => t!("file-manager-activity-running", running = r),
+            (r, w) => t!("file-manager-activity-running-waiting", running = r, waiting = w),
         };
         if widgets::icon_button(ui, Icon::Activity, st.activity, &hint).clicked() {
             st.activity = !st.activity;
         }
         ui.add_space(style::GAP);
-        kit::filter(ui, &mut st.filter, &t!("browse-filter"), 200.);
+        kit::filter(ui, &mut st.filter, &t!("file-manager-filter"), 200.);
     });
 }
 
@@ -992,24 +992,24 @@ fn status_line(ui: &mut egui::Ui, st: &State) {
     match st.transfers.current() {
         Some(job) => {
             ui.spinner();
-            ui.label(t!("browse-job-progress", job = job.label));
+            ui.label(t!("file-manager-job-progress", job = job.label));
             let waiting = st.transfers.waiting();
             if waiting > 0 {
-                widgets::quiet(ui, t!("browse-more-waiting", count = waiting));
+                widgets::quiet(ui, t!("file-manager-more-waiting", count = waiting));
             }
         }
         None => {
             let pane = st.pane(st.focus);
             let n = st.visible(st.focus).len();
             widgets::quiet(ui, match pane.selected.len() {
-                0 => t!("browse-status-items", count = n),
-                s => t!("browse-status-selected", selected = s, count = n),
+                0 => t!("file-manager-status-items", count = n),
+                s => t!("file-manager-status-selected", selected = s, count = n),
             });
         }
     }
     let failed = st.transfers.failed();
     if failed > 0 {
-        ui.colored_label(ui.visuals().error_fg_color, t!("browse-status-failed", count = failed));
+        ui.colored_label(ui.visuals().error_fg_color, t!("file-manager-status-failed", count = failed));
     }
 }
 
@@ -1078,14 +1078,14 @@ fn places(ui: &mut egui::Ui, here: &Here, st: &mut State, side: Side, volumes: &
     ui.horizontal(|ui| {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 2.;
-            if widgets::icon_button(ui, Icon::Refresh, false, &t!("browse-refresh")).clicked() {
+            if widgets::icon_button(ui, Icon::Refresh, false, &t!("file-manager-refresh")).clicked() {
                 st.pane_mut(side).relist();
             }
             let pane = st.pane_mut(side);
-            if widgets::icon_button(ui, Icon::Grid, pane.view == View::Icons, &t!("browse-view-icons")).clicked() {
+            if widgets::icon_button(ui, Icon::Grid, pane.view == View::Icons, &t!("file-manager-view-icons")).clicked() {
                 pane.view = View::Icons;
             }
-            if widgets::icon_button(ui, Icon::List, pane.view == View::List, &t!("browse-view-list")).clicked() {
+            if widgets::icon_button(ui, Icon::List, pane.view == View::List, &t!("file-manager-view-list")).clicked() {
                 pane.view = View::List;
             }
             ui.add_space(6.);
@@ -1094,8 +1094,8 @@ fn places(ui: &mut egui::Ui, here: &Here, st: &mut State, side: Side, volumes: &
                 Side::Right => Icon::ArrowLeft,
             };
             let has_sel = !st.pane(side).selected.is_empty();
-            let copy = ui.add_enabled_ui(has_sel, |ui| widgets::icon_text_button(ui, icon, &t!("browse-copy"), true, false));
-            if copy.inner.on_hover_text(t!("browse-copy-hint")).clicked() {
+            let copy = ui.add_enabled_ui(has_sel, |ui| widgets::icon_text_button(ui, icon, &t!("file-manager-copy"), true, false));
+            if copy.inner.clicked() {
                 st.focus = side;
                 st.transfer(side);
             }
@@ -1106,16 +1106,16 @@ fn places(ui: &mut egui::Ui, here: &Here, st: &mut State, side: Side, volumes: &
                         st.pane_mut(side).go(Place::Host(path));
                     }
                 }
-                let r = widgets::icon_text_button(ui, Icon::Disk, &t!("browse-volumes"), false, false);
+                let r = widgets::icon_text_button(ui, Icon::Disk, &t!("file-manager-volumes"), false, false);
                 egui::Popup::menu(&r).show(|ui| {
-                    widgets::caption(ui, &t!("browse-volumes-on", server = here.conn.label));
+                    widgets::caption(ui, &t!("file-manager-volumes-on", server = here.conn.label));
                     for v in volumes {
                         if widgets::menu_item(ui, volume_name(&v.name, volumes), true).clicked() {
                             st.pane_mut(side).go(Place::Server { volume: v.name.clone(), path: Vec::new() });
                         }
                     }
                     if volumes.is_empty() {
-                        widgets::menu_item(ui, t!("browse-no-volumes"), false);
+                        widgets::menu_item(ui, t!("file-manager-no-volumes"), false);
                     }
                 });
             });
@@ -1141,7 +1141,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
     }
     background.context_menu(|ui| {
         let folder = st.pane(side).place.drop_folder();
-        if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new(t!("browse-new-folder"))).clicked() {
+        if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new(t!("file-manager-new-folder"))).clicked() {
             st.new_folder = Some(NewFolder { side, name: String::new() });
         }
         let takes = st.pane(side).place.fixed().is_none();
@@ -1149,10 +1149,10 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
             st.pick(side, what);
         }
         let can_paste = st.clipboard.is_some() && st.pane(side).place.fixed().is_none();
-        if ui.add_enabled(can_paste, egui::Button::new(t!("browse-paste"))).clicked() {
+        if ui.add_enabled(can_paste, egui::Button::new(t!("file-manager-paste"))).clicked() {
             paste_clipboard(st, side);
         }
-        if ui.button(t!("browse-refresh")).clicked() {
+        if ui.button(t!("file-manager-refresh")).clicked() {
             st.pane_mut(side).relist();
         }
     });
@@ -1162,7 +1162,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
             None => frame::padded(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    widgets::quiet(ui, t!("browse-asking"));
+                    widgets::quiet(ui, t!("file-manager-asking"));
                 });
             }),
             Some(Err(e)) => frame::padded(ui, |ui| widgets::warning(ui, &e)),
@@ -1199,7 +1199,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side, volumes: &[Volume]) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.;
         let parent = st.pane(side).place.parent();
-        let up = ui.add_enabled_ui(parent.is_some(), |ui| widgets::icon_button(ui, Icon::Up, false, &t!("browse-up")));
+        let up = ui.add_enabled_ui(parent.is_some(), |ui| widgets::icon_button(ui, Icon::Up, false, &t!("file-manager-up")));
         if up.inner.clicked() {
             st.pane_mut(side).go_up();
         }
@@ -1296,7 +1296,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side, volumes: &[Volume]) {
             egui::Popup::menu(&arrow).show(|ui| {
                 let folders = subfolders(folder);
                 if folders.is_empty() {
-                    widgets::menu_item(ui, t!("browse-no-folders"), false);
+                    widgets::menu_item(ui, t!("file-manager-no-folders"), false);
                 }
                 egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
                     for sub in folders {
@@ -1328,7 +1328,7 @@ fn crumbs(place: &Place, volumes: &[Volume]) -> Vec<(String, Place)> {
             let mut list: Vec<_> = path
                 .ancestors()
                 .map(|a| {
-                    let name = a.file_name().map_or_else(|| if a == Path::new("/") { t!("browse-computer") } else { a.display().to_string() }, |n| n.to_string_lossy().into_owned());
+                    let name = a.file_name().map_or_else(|| if a == Path::new("/") { t!("file-manager-computer") } else { a.display().to_string() }, |n| n.to_string_lossy().into_owned());
                     (name, Place::Host(a.to_path_buf()))
                 })
                 .collect();
@@ -1378,7 +1378,7 @@ pub fn typed_place(place: &Place, typed: &str, volumes: &[Volume]) -> Result<Pla
         let names = || volumes.iter().map(|v| v.name.as_str());
         let short = |v: &&str| xerox_path::short(v).eq_ignore_ascii_case(named);
         let volume = names().find(|v| v.eq_ignore_ascii_case(named)).or(here.filter(short)).or_else(|| names().find(short));
-        return volume.map(|v| Place::Server { volume: v.to_string(), path }).ok_or_else(|| t!("browse-no-volume", volume = named));
+        return volume.map(|v| Place::Server { volume: v.to_string(), path }).ok_or_else(|| t!("file-manager-no-volume", volume = named));
     }
     match place {
         Place::Host(_) => {
@@ -1388,11 +1388,11 @@ pub fn typed_place(place: &Place, typed: &str, volumes: &[Volume]) -> Result<Pla
             } else if host::fs::is_file(&p) && floppy::is_image(typed) {
                 Ok(Place::Floppy { image: floppy::Image::Host(p), path: Vec::new() })
             } else {
-                Err(t!("browse-no-folder-at", path = typed))
+                Err(t!("file-manager-no-folder-at", path = typed))
             }
         }
         Place::Server { volume, .. } => Ok(Place::Server { volume: volume.clone(), path }),
-        Place::Floppy { .. } => Err(t!("browse-no-folder-at", path = typed)),
+        Place::Floppy { .. } => Err(t!("file-manager-no-folder-at", path = typed)),
     }
 }
 
@@ -1451,7 +1451,7 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
                 st.pick(side, what);
             }
         } else if items.is_empty() {
-            frame::padded(ui, |ui| widgets::quiet(ui, if st.filter.trim().is_empty() { t!("browse-empty") } else { t!("browse-nothing-matches") }));
+            frame::padded(ui, |ui| widgets::quiet(ui, if st.filter.trim().is_empty() { t!("file-manager-empty") } else { t!("file-manager-nothing-matches") }));
         }
         let mut area = egui::ScrollArea::vertical().id_salt(("browse-list", side)).auto_shrink([false, false]);
         if let Some(offset) = st.pane_mut(side).scroll_offset(&items, 1, grid::ROW) {
@@ -1634,19 +1634,19 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         response.dnd_set_drag_payload((side, keys));
     }
     response.context_menu(|ui| {
-        if ui.add_enabled(st.pane(side).place.opened(item).is_some(), egui::Button::new(t!("browse-open"))).clicked() {
+        if ui.add_enabled(st.pane(side).place.opened(item).is_some(), egui::Button::new(t!("file-manager-open"))).clicked() {
             open_item(st, side, item);
         }
         ui.separator();
         let can_cut = st.pane(side).place.fixed().is_none();
-        if ui.add_enabled(can_cut, egui::Button::new(t!("browse-cut"))).clicked() {
+        if ui.add_enabled(can_cut, egui::Button::new(t!("file-manager-cut"))).clicked() {
             copy_selected(ui.ctx(), st, side, true);
         }
-        if ui.button(t!("browse-copy")).clicked() {
+        if ui.button(t!("file-manager-copy")).clicked() {
             copy_selected(ui.ctx(), st, side, false);
         }
         let can_paste_into = item.folder && st.clipboard.is_some() && st.pane(side).place.inside(&item.key).fixed().is_none();
-        if ui.add_enabled(can_paste_into, egui::Button::new(t!("browse-paste"))).clicked() {
+        if ui.add_enabled(can_paste_into, egui::Button::new(t!("file-manager-paste"))).clicked() {
             if let Some(cb) = st.clipboard.clone() {
                 let dest = st.pane(side).place.inside(&item.key);
                 let cut = cb.cut;
@@ -1657,30 +1657,30 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
             }
         }
         ui.separator();
-        if ui.button(t!("browse-copy-to-other-side")).clicked() {
+        if ui.button(t!("file-manager-copy-to-other-side")).clicked() {
             st.transfer(side);
         }
         let other = st.pane(side.other()).place.clone();
         let here_place = st.pane(side).place.clone();
         let can_move_other = here_place.moves_to(&other);
-        if ui.add_enabled(can_move_other && can_cut, egui::Button::new(t!("browse-move-to-other-side"))).clicked() {
+        if ui.add_enabled(can_move_other && can_cut, egui::Button::new(t!("file-manager-move-to-other-side"))).clicked() {
             let items = st.selected_items(side);
             st.transfer_to(side, here_place, other, items, true);
         }
-        if ui.button(t!("browse-copy-name")).clicked() {
+        if ui.button(t!("file-manager-copy-name")).clicked() {
             ui.ctx().copy_text(item.name.clone());
         }
-        if ui.button(t!("browse-copy-path")).clicked() {
+        if ui.button(t!("file-manager-copy-path")).clicked() {
             ui.ctx().copy_text(item_path(&st.pane(side).place, item));
         }
         match (st.pane(side).place.clone(), &item.source) {
             (Place::Server { volume, path }, Source::Server(_)) => {
-                if ui.add_enabled(!path.is_empty() && here.may("fs.file.delete"), egui::Button::new(t!("browse-delete-menu"))).clicked() {
+                if ui.add_enabled(!path.is_empty() && here.may("fs.file.delete"), egui::Button::new(t!("file-manager-delete-menu"))).clicked() {
                     delete(here, st, side, &volume, &path);
                 }
             }
             (Place::Host(_), Source::Host(_)) => {
-                if ui.button(t!("browse-delete-menu")).clicked() {
+                if ui.button(t!("file-manager-delete-menu")).clicked() {
                     st.deleting = Some(st.selected_items(side));
                 }
             }
@@ -1713,18 +1713,18 @@ fn open_item(st: &mut State, side: Side, item: &Item) {
 fn delete(here: &mut Here, st: &mut State, side: Side, volume: &str, path: &[String]) {
     let items = st.selected_items(side);
     let question = match items.as_slice() {
-        [one] if one.folder => t!("browse-delete-server-folder", name = one.name),
-        [one] if one.incomplete() => t!("floppy-delete-incomplete", name = one.name),
-        [one] => t!("browse-delete-server-file", name = one.name, version = one.version.unwrap_or(0)),
-        many => t!("browse-delete-server-many", kind = selection_kind(many), count = many.len()),
+        [one] if one.folder => t!("file-manager-delete-server-folder", name = one.name),
+        [one] if one.incomplete() => t!("file-manager-floppy-delete-incomplete", name = one.name),
+        [one] => t!("file-manager-delete-server-file", name = one.name, version = one.version.unwrap_or(0)),
+        many => t!("file-manager-delete-server-many", kind = selection_kind(many), count = many.len()),
     };
     let calls = items.iter().map(|i| ("fs.file.delete", server_params(volume, path, i))).collect();
     let done = match items.as_slice() {
-        [one] => t!("browse-deleted-one", name = one.name),
-        many => t!("browse-deleted-many", kind = selection_kind(many), count = many.len()),
+        [one] => t!("file-manager-deleted-one", name = one.name),
+        many => t!("file-manager-deleted-many", kind = selection_kind(many), count = many.len()),
     };
     st.reread = true;
-    here.confirm(&t!("browse-delete-title"), question, &t!("browse-delete-button"), true, done, calls);
+    here.confirm(&t!("file-manager-delete-title"), question, &t!("file-manager-delete-button"), true, done, calls);
 }
 
 fn side_panel(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
@@ -1738,7 +1738,7 @@ fn side_panel(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vol
         }
         let mut c = ui.new_child(egui::UiBuilder::new().id_salt("inspector").max_rect(r).layout(egui::Layout::top_down(egui::Align::Min)));
         c.set_clip_rect(r.intersect(ui.clip_rect()));
-        frame::band(&mut c, &t!("browse-inspector"), |_| {});
+        frame::band(&mut c, &t!("file-manager-inspector"), |_| {});
         egui::ScrollArea::vertical().id_salt("inspector-scroll").auto_shrink([false, false]).show(&mut c, |ui| frame::padded(ui, |ui| inspector::show(ui, here, st, volumes)));
     }
     if st.activity {
@@ -1749,7 +1749,7 @@ fn side_panel(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vol
         }
         let mut c = ui.new_child(egui::UiBuilder::new().id_salt("activity").max_rect(r).layout(egui::Layout::top_down(egui::Align::Min)));
         c.set_clip_rect(r.intersect(ui.clip_rect()));
-        frame::band(&mut c, &t!("browse-activity"), |ui| {
+        frame::band(&mut c, &t!("file-manager-activity"), |ui| {
             frame::right(ui, |ui| {
                 transfer::activity_buttons(ui, &mut st.transfers);
             });
@@ -1763,18 +1763,18 @@ fn side_panel(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vol
 fn delete_dialog(ctx: &egui::Context, st: &mut State) {
     let Some(items) = &st.deleting else { return };
     let question = match items.as_slice() {
-        [one] if one.folder => t!("browse-delete-local-folder", name = one.name),
-        [one] => t!("browse-delete-local-file", name = one.name),
-        many => t!("browse-delete-local-many", kind = selection_kind(many), count = many.len()),
+        [one] if one.folder => t!("file-manager-delete-local-folder", name = one.name),
+        [one] => t!("file-manager-delete-local-file", name = one.name),
+        many => t!("file-manager-delete-local-many", kind = selection_kind(many), count = many.len()),
     };
     let mut answer = None;
     egui::Modal::new(egui::Id::unique("browse-delete")).show(ctx, |ui| {
         ui.set_width(360.);
         ui.label(widgets::strong(ui, question));
         ui.add_space(style::GAP);
-        widgets::hint(ui, &t!("browse-delete-local-hint"));
+        widgets::hint(ui, &t!("file-manager-delete-local-hint"));
         ui.add_space(style::GAP);
-        answer = widgets::dialog_buttons_here(ui, &t!("browse-delete-button"), true, true);
+        answer = widgets::dialog_buttons_here(ui, &t!("file-manager-delete-button"), true, true);
         if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
             answer = Some(false);
         }
@@ -1783,7 +1783,7 @@ fn delete_dialog(ctx: &egui::Context, st: &mut State) {
         Some(true) => {
             let items = st.deleting.take().unwrap_or_default();
             for why in remove_local(&items) {
-                st.transfers.queue(Err((t!("browse-job-delete"), why)));
+                st.transfers.queue(Err((t!("file-manager-job-delete"), why)));
                 st.activity = true;
             }
             for side in Side::BOTH {
@@ -1809,10 +1809,10 @@ fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     let mut submitted = false;
-    widgets::dialog(&t!("browse-new-folder-title"), &mut open).show(ctx, |ui| {
+    widgets::dialog(&t!("file-manager-new-folder-title"), &mut open).show(ctx, |ui| {
         let mut enter = false;
         widgets::form(ui, "folder", |ui| {
-            widgets::row(ui, &t!("browse-new-folder-name"), |ui| {
+            widgets::row(ui, &t!("file-manager-new-folder-name"), |ui| {
                 let r = ui.add(widgets::text_edit(&mut nf.name).desired_width(260.));
                 if !r.has_focus() && !r.lost_focus() {
                     r.request_focus();
@@ -1821,7 +1821,7 @@ fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             })
         });
         let ready = !nf.name.trim().is_empty();
-        match widgets::dialog_buttons(ui, &t!("browse-new-folder-make"), ready, false) {
+        match widgets::dialog_buttons(ui, &t!("file-manager-new-folder-make"), ready, false) {
             Some(true) => submitted = true,
             Some(false) => close = true,
             None if enter && ready => submitted = true,
@@ -1829,7 +1829,7 @@ fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         }
     });
     if submitted {
-        here.change(t!("browse-made-folder", name = nf.name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": nf.name.trim()}));
+        here.change(t!("file-manager-made-folder", name = nf.name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": nf.name.trim()}));
         st.reread = true;
         close = true;
     }

@@ -150,7 +150,7 @@ fn zip_name(entries: &[zip::Entry]) -> String {
     let first = entries.first().and_then(top);
     match first.filter(|t| entries.iter().all(|e| top(e).as_ref() == Some(t))) {
         Some(folder) => format!("{folder}.zip"),
-        None => "Files.zip".into(),
+        None => format!("{}.zip", t!("file-manager-files")),
     }
 }
 

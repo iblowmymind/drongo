@@ -66,7 +66,7 @@ pub fn domain_choice(ui: &mut egui::Ui, servers: &[Managed], domain: &mut String
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut super::Global, view: &mut View) {
     let s = &mut g.dashboard;
-    frame::title(ui, &t!("dashboard-title"), |ui| {
+    frame::title(ui, &t!("page-names-dashboard"), |ui| {
         frame::right(ui, |ui| {
             frame::choice(ui, "span", 110., &mut s.span, &[Span::Minutes15, Span::Hour].map(|sp| (sp, sp.text())));
             domain_choice(ui, servers, &mut s.domain);
@@ -218,7 +218,7 @@ fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book,
                 (Some(s), _) => drop(ui.label(kit::duration(s.info.uptime()))),
                 (None, Link::Online | Link::Connecting) => drop(ui.label(t!("dashboard-unknown"))),
                 (None, Link::Unreachable(_)) => failed(ui, t!("dashboard-unreachable")),
-                (None, Link::LoggedOff(_)) => drop(widgets::quiet(ui, t!("fleet-logged-off"))),
+                (None, Link::LoggedOff(_)) => drop(widgets::quiet(ui, t!("connection-logged-off"))),
                 (None, Link::NotSetUp) => failed(ui, t!("dashboard-not-set-up")),
             },
         }

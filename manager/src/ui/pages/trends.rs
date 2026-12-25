@@ -15,19 +15,19 @@ struct Chart {
 }
 
 fn per_second(v: f64) -> String {
-    t!("trends-bytes-per-second", amount = kit::bytes(v))
+    t!("dashboard-graph-bytes-per-second", amount = kit::bytes(v))
 }
 
 fn charts() -> [Chart; 3] {
-    let (received, sent) = (t!("trends-received"), t!("trends-sent"));
+    let (received, sent) = (t!("dashboard-graph-received"), t!("dashboard-graph-sent"));
     [
-        Chart { title: t!("trends-network"), per: 1., series: [(sent.clone(), "ethernet.bytesSent"), (received.clone(), "ethernet.bytesReceived")], text: per_second },
-        Chart { title: t!("trends-serial"), per: 1., series: [(received, "ecs.received"), (sent, "ecs.sent")], text: per_second },
+        Chart { title: t!("dashboard-graph-network"), per: 1., series: [(sent.clone(), "ethernet.bytesSent"), (received.clone(), "ethernet.bytesReceived")], text: per_second },
+        Chart { title: t!("dashboard-graph-serial"), per: 1., series: [(sent, "ecs.sent"), (received, "ecs.received")], text: per_second },
         Chart {
-            title: t!("trends-files"),
+            title: t!("dashboard-graph-files"),
             per: 60.,
-            series: [(t!("trends-retrieved"), "file.retrieves"), (t!("trends-stored"), "file.stores")],
-            text: |v| t!("trends-files-per-minute", rate = if v < 10. && v.fract() > 0.05 { format!("{v:.1}") } else { kit::count(v) }),
+            series: [(t!("dashboard-graph-retrieved"), "file.retrieves"), (t!("dashboard-graph-stored"), "file.stores")],
+            text: |v| t!("dashboard-graph-files-per-minute", rate = if v < 10. && v.fract() > 0.05 { format!("{v:.1}") } else { kit::count(v) }),
         },
     ]
 }
@@ -51,10 +51,10 @@ pub fn serial(ui: &mut egui::Ui, server: &Connection, since: i64) {
 /// The packets one server routes over its circuits.
 pub fn routed(ui: &mut egui::Ui, server: &Connection, since: i64) {
     let chart = Chart {
-        title: t!("trends-routed"),
+        title: t!("dashboard-graph-routed"),
         per: 1.,
-        series: [(t!("trends-sent"), "irs.sent"), (t!("trends-received"), "irs.received")],
-        text: |v| t!("trends-packets-per-second", rate = if v < 10. && v.fract() > 0.05 { format!("{v:.1}") } else { kit::count(v) }),
+        series: [(t!("dashboard-graph-sent"), "irs.sent"), (t!("dashboard-graph-received"), "irs.received")],
+        text: |v| t!("dashboard-graph-packets-per-second", rate = if v < 10. && v.fract() > 0.05 { format!("{v:.1}") } else { kit::count(v) }),
     };
     draw(ui, &chart, &[server], since);
 }

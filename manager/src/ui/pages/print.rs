@@ -111,13 +111,13 @@ enum PdfUse {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "PS", &t!("print-title"), |ui, here| {
+    super::services::title(ui, here, "PS", &t!("page-names-print"), |ui, here| {
         if here.button(ui, "print.printer.add", &t!("print-add-printer")) {
             st.dialog = Dialog::AddPrinter { name: String::new() };
         }
     });
     let Some(printers) = here.snap.printers.clone() else {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Printers, here.allowed("print.printers")));
+        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("print.printers")));
         return;
     };
     let stopped = printers.iter().filter(|p| !p.printing.started() || !p.queuing.started()).count();

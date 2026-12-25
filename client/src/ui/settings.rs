@@ -158,9 +158,9 @@ fn miniature(ui: &egui::Ui, rect: Rect, mini: Mini) {
 fn appearance(ui: &mut egui::Ui, here: &mut Here) {
     panel(ui, &t!("settings-appearance"), |ui| {
         pictures(ui, &mut here.set.light, &[(Light::System, Mini::System, t!("settings-system")), (Light::Light, Mini::Light, t!("settings-light")), (Light::Dark, Mini::Dark, t!("settings-dark"))]);
+        let Some(all) = i18n::choices(t!("settings-system")) else { return };
         ui.add_space(16.);
         row(ui, &t!("settings-language"), |ui| {
-            let all: Vec<(Option<String>, String)> = std::iter::once((None, t!("settings-follow-system"))).chain(i18n::locales().into_iter().map(|l| (Some(l.to_string()), i18n::language_name(l)))).collect();
             if frame::choice(ui, "language", field(ui), &mut here.set.language, &all) {
                 i18n::set_locale(here.set.language.as_deref());
             }

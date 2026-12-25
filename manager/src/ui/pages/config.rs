@@ -24,15 +24,15 @@ pub fn check(kind: &Kind, v: &str) -> Option<String> {
         Kind::Text | Kind::Addresses | Kind::Zone | Kind::Offset | Kind::Processor => None,
         Kind::Name => {
             let parts: Vec<&str> = v.split(':').map(str::trim).collect();
-            (parts.len() != 3 || parts.iter().any(|p| p.is_empty() || p.len() > 40)).then(|| t!("config-check-name"))
+            (parts.len() != 3 || parts.iter().any(|p| p.is_empty() || p.len() > 40)).then(|| t!("configuration-check-name"))
         }
         Kind::Number { min, max } => match v.parse::<i64>() {
             Ok(n) if (*min..=*max).contains(&n) => None,
-            Ok(_) | Err(_) => Some(t!("config-check-number", min = *min, max = *max)),
+            Ok(_) | Err(_) => Some(t!("configuration-check-number", min = *min, max = *max)),
         },
         Kind::Network => network_number::read(v).err(),
-        Kind::Choice { choices } => (!choices.iter().any(|c| c.eq_ignore_ascii_case(v))).then(|| t!("config-check-choice", choices = choices.join(", "))),
-        Kind::Address => (!v.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok())).then(|| t!("config-check-address")),
+        Kind::Choice { choices } => (!choices.iter().any(|c| c.eq_ignore_ascii_case(v))).then(|| t!("configuration-check-choice", choices = choices.join(", "))),
+        Kind::Address => (!v.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok())).then(|| t!("configuration-check-address")),
     }
 }
 
@@ -89,19 +89,19 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let changed = st.edits.len();
     let fits = entries.iter().all(|e| st.edits.get(&(e.section.clone(), e.entry.clone())).is_none_or(|v| check(&e.kind, v).is_none()));
     let may = here.may("profile.set");
-    frame::title(ui, &t!("config-title"), |ui| {
+    frame::title(ui, &t!("page-names-configuration"), |ui| {
         frame::right(ui, |ui| {
-            let apply = ui.add_enabled_ui(changed > 0 && fits, |ui| here.primary(ui, "profile.set", &t!("config-apply", count = changed), false)).inner;
-            if ui.add_enabled(changed > 0, egui::Button::new(t!("config-revert"))).clicked() {
+            let apply = ui.add_enabled_ui(changed > 0 && fits, |ui| here.primary(ui, "profile.set", &t!("configuration-apply", count = changed), false)).inner;
+            if ui.add_enabled(changed > 0, egui::Button::new(t!("configuration-revert"))).clicked() {
                 st.edits.clear();
             } else if apply {
                 for ((section, entry), value) in std::mem::take(&mut st.edits) {
                     let known = entries.iter().find(|e| e.section == section && e.entry == entry);
                     let shown = known.map_or_else(|| value.clone(), |e| written(&e.kind, &value));
-                    let done = t!("config-set-done", entry = &entry, value = &shown);
+                    let done = t!("configuration-set-done", entry = &entry, value = &shown);
                     let set = json!({"section": section, "entry": entry, "value": value});
                     match known.and_then(|e| risk(e, &value)) {
-                        Some(why) => here.confirm(&t!("config-risk", entry = &entry, value = shown), why.to_string(), &t!("config-risk-set"), true, done, vec![("profile.set", set)]),
+                        Some(why) => here.confirm(&t!("configuration-risk", entry = &entry, value = shown), why.to_string(), &t!("configuration-risk-set"), true, done, vec![("profile.set", set)]),
                         None => here.change(done, "profile.set", set),
                     }
                 }
@@ -110,7 +110,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     });
     if changed > 0 {
-        here.status.push(t!("config-unsaved", count = changed));
+        here.status.push(t!("configuration-unsaved", count = changed));
     }
     if st.profile.ok().is_none() {
         frame::padded(ui, |ui| {
@@ -123,7 +123,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         frame::row_of(ui, columns.len(), |ui, n| {
             ui.spacing_mut().item_spacing.y = 10.;
             for (section, list) in columns.get(n).into_iter().flatten() {
-                frame::panel(ui, section, |ui| drop(widgets::quiet(ui, t!("config-default"))), |ui| {
+                let head = |ui: &mut egui::Ui| {
+                    if list.iter().any(|e| default_beside(e).is_some()) {
+                        widgets::quiet(ui, t!("configuration-default"));
+                    }
+                };
+                frame::panel(ui, section, head, |ui| {
                     frame::padded(ui, |ui| {
                         widgets::form(ui, &format!("profile-{section}"), |ui| {
                             for e in list {
@@ -142,15 +147,28 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 fn row(ui: &mut egui::Ui, e: &ProfileEntry, may: bool, edits: &mut BTreeMap<(String, String), String>) {
     let edited = edits.contains_key(&(e.section.clone(), e.entry.clone()));
     let name = if edited { widgets::strong(ui, &e.entry).color(style::accent(ui.visuals())) } else { RichText::new(&e.entry) };
-    ui.label(name).on_hover_text(e.kind.hint());
+    hinted(ui.label(name), e);
     ui.horizontal(|ui| {
         ui.add_enabled_ui(may, |ui| entry(ui, e, edits));
-        let beside = if edited { Some(t!("config-was", value = written(&e.kind, &e.value))) } else { Some(&e.default).filter(|d| !d.is_empty() && **d != e.value).map(|d| written(&e.kind, d)) };
+        let beside = if edited { Some(t!("configuration-was", value = written(&e.kind, &e.value))) } else { default_beside(e) };
         if let Some(text) = beside {
             frame::right(ui, |ui| ui.add(egui::Label::new(RichText::new(text).color(style::secondary(ui.visuals()))).truncate()));
         }
     });
     ui.end_row();
+}
+
+/// The default, when the entry's value is another.
+fn default_beside(e: &ProfileEntry) -> Option<String> {
+    Some(&e.default).filter(|d| !d.is_empty() && **d != e.value).map(|d| written(&e.kind, d))
+}
+
+/// With the form of the entry's value as a tooltip, if it needs one.
+fn hinted(r: egui::Response, e: &ProfileEntry) -> egui::Response {
+    match e.kind.hint() {
+        Some(hint) => r.on_hover_text(hint),
+        None => r,
+    }
 }
 
 fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, String), String>) {
@@ -166,14 +184,14 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
             });
         }
         Kind::Network => {
-            let r = network_number::field(ui, &mut v, |t| t.desired_width(100.)).on_hover_text(e.kind.hint());
+            let r = hinted(network_number::field(ui, &mut v, |t| t.desired_width(100.)), e);
             if let Some(p) = Some(&v).filter(|v| **v != now).and_then(|v| network_number::problem(v, &r)) {
                 ui.label(RichText::new(p).small().color(style::error(ui.visuals())));
             }
         }
         Kind::Number { .. } | Kind::Text | Kind::Name | Kind::Address | Kind::Addresses | Kind::Processor | Kind::Offset | Kind::Zone => {
             let width = if matches!(e.kind, Kind::Number { .. }) { 100. } else { 200. };
-            ui.add(widgets::text_edit(&mut v).desired_width(width)).on_hover_text(e.kind.hint());
+            hinted(ui.add(widgets::text_edit(&mut v).desired_width(width)), e);
             if let Some(p) = Some(&v).filter(|v| **v != e.value).and_then(|v| check(&e.kind, v)) {
                 ui.label(RichText::new(p).small().color(style::error(ui.visuals())));
             }

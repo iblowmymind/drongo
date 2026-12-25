@@ -17,7 +17,7 @@ fn digits(text: &str) -> String {
 
 /// The number in the box, or why there is none.
 pub fn read(text: &str) -> Result<u32, String> {
-    digits(text).parse::<u32>().ok().filter(|n| (1..u32::MAX).contains(n)).ok_or_else(|| t!("network-number-range", max = kit::xerox_number(u64::from(u32::MAX - 1))))
+    digits(text).parse::<u32>().ok().filter(|n| (1..u32::MAX).contains(n)).ok_or_else(|| t!("shared-network-number-range", max = kit::xerox_number(u64::from(u32::MAX - 1))))
 }
 
 /// What to say beside the box `r`: nothing yet of a number that begins
@@ -157,7 +157,7 @@ mod tests {
         }
         assert_eq!(settled(""), "");
         for out in ["", "0-000", "4-294-967-295", "9-999-999-999"] {
-            assert_eq!(read(out), Err(t!("network-number-range", max = "4-294-967-294")), "{out}");
+            assert_eq!(read(out), Err(t!("shared-network-number-range", max = "4-294-967-294")), "{out}");
         }
     }
 

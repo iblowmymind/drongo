@@ -217,8 +217,8 @@ pub enum Edited {
 
 pub fn revert_save(ui: &mut egui::Ui, changed: bool, can_save: bool) -> Option<Edited> {
     right(ui, |ui| {
-        let save = ui.add_enabled(changed && can_save, egui::Button::new(t!("frame-save"))).clicked();
-        let revert = ui.add_enabled(changed, egui::Button::new(t!("frame-revert"))).clicked();
+        let save = ui.add_enabled(changed && can_save, egui::Button::new(t!("shared-save"))).clicked();
+        let revert = ui.add_enabled(changed, egui::Button::new(t!("shared-revert"))).clicked();
         match (save, revert) {
             (true, _) => Some(Edited::Save),
             (false, true) => Some(Edited::Revert),
@@ -348,7 +348,7 @@ pub fn pager(ui: &mut egui::Ui, offset: &mut usize, shown: usize, total: usize, 
     }
     let n = |x: usize| super::kit::count(x as f64);
     let first = if shown == 0 { 0 } else { was + 1 };
-    ui.label(if page == 1 { t!("frame-page-one", page = n(first), total = n(total)) } else { t!("frame-page-of", first = n(first), last = n(was + shown), total = n(total)) });
+    ui.label(if page == 1 { t!("shared-page-one", page = n(first), total = n(total)) } else { t!("shared-page-of", first = n(first), last = n(was + shown), total = n(total)) });
     *offset != was
 }
 

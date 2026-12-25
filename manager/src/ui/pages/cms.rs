@@ -18,29 +18,29 @@ const FORMATS: &[&str] = &["hex", "octal", "ascii", "ebcdic"];
 
 fn protocol_label(p: &str) -> String {
     match p {
-        "rs232c" => t!("cms-protocol-rs232c"),
-        "sna" => t!("cms-protocol-sna"),
-        "x25" => t!("cms-protocol-x25"),
+        "rs232c" => t!("communications-monitoring-protocol-rs232c"),
+        "sna" => t!("communications-monitoring-protocol-sna"),
+        "x25" => t!("communications-monitoring-protocol-x25"),
         other => other.to_string(),
     }
 }
 
 fn level_label(l: &str) -> String {
     match l {
-        "sdlc" => t!("cms-level-sdlc"),
-        "pathLuPu" => t!("cms-level-path-lu-pu"),
-        "pathPu" => t!("cms-level-path-pu"),
-        "all" => t!("cms-level-all"),
+        "sdlc" => t!("communications-monitoring-level-sdlc"),
+        "pathLuPu" => t!("communications-monitoring-level-path-lu-pu"),
+        "pathPu" => t!("communications-monitoring-level-path-pu"),
+        "all" => t!("communications-monitoring-level-all"),
         other => other.to_string(),
     }
 }
 
 fn format_label(f: &str) -> String {
     match f {
-        "hex" => t!("cms-format-hex"),
-        "octal" => t!("cms-format-octal"),
-        "ascii" => t!("cms-format-ascii"),
-        "ebcdic" => t!("cms-format-ebcdic"),
+        "hex" => t!("communications-monitoring-format-hex"),
+        "octal" => t!("communications-monitoring-format-octal"),
+        "ascii" => t!("communications-monitoring-format-ascii"),
+        "ebcdic" => t!("communications-monitoring-format-ebcdic"),
         other => other.to_string(),
     }
 }
@@ -56,7 +56,7 @@ fn default_log_name(protocol: &str, line: u32) -> String {
 }
 
 fn port_label(ports: &[CmsPort], line: u32) -> String {
-    ports.iter().find(|p| p.line == line).map_or_else(|| t!("cms-line-number", line = line), |p| p.label.clone())
+    ports.iter().find(|p| p.line == line).map_or_else(|| t!("communications-monitoring-line-number", line = line), |p| p.label.clone())
 }
 
 /// The profile as edited; numbers are as typed.
@@ -137,10 +137,10 @@ pub struct State {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "CMS", &t!("cms-title"), |_, _| {});
+    super::services::title(ui, here, "CMS", &t!("communications-monitoring-title"), |_, _| {});
     let allowed = here.allowed("cms.status");
     if allowed != Allowed::Yes {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Monitoring, allowed));
+        frame::padded(ui, |ui| kit::unavailable(ui, allowed));
         return;
     }
     if st.stale && here.settled() {
@@ -154,7 +154,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
         return;
     };
-    here.status.push(t!("cms-status", port = port_label(&s.ports, s.profile.line), protocol = protocol_label(&s.profile.protocol)));
+    here.status.push(t!("communications-monitoring-status", port = port_label(&s.ports, s.profile.line), protocol = protocol_label(&s.profile.protocol)));
     let started = here.snap.service("CMS").is_some_and(|s| s.state == RunState::Started);
     frame::bar(ui, |ui| logging(ui, here, st, &s, started));
     frame::pane(ui, frame::At::Bottom, "cms-profile", 236., |ui| profile_pane(ui, here, st, &s, started));
@@ -164,12 +164,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 /// Start and stop logging, what it does now, and the logs stored.
 fn logging(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &CmsStatus, started: bool) {
     if s.active.is_some_and(|a| a.logging) {
-        if here.button_when(ui, started, "cms.logging.stop", &t!("cms-stop-logging")) {
-            here.change(t!("cms-logging-stopped"), "cms.logging.stop", json!({}));
+        if here.button_when(ui, started, "cms.logging.stop", &t!("communications-monitoring-stop-logging")) {
+            here.change(t!("communications-monitoring-logging-stopped"), "cms.logging.stop", json!({}));
             st.stale = true;
         }
-    } else if here.button_when(ui, started, "cms.logging.start", &t!("cms-start-logging")) {
-        here.change(t!("cms-logging-started"), "cms.logging.start", json!({}));
+    } else if here.button_when(ui, started, "cms.logging.start", &t!("communications-monitoring-start-logging")) {
+        here.change(t!("communications-monitoring-logging-started"), "cms.logging.start", json!({}));
         st.stale = true;
     }
     let v = ui.visuals();
@@ -177,21 +177,21 @@ fn logging(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &CmsStatus, st
     match s.active.filter(|a| a.logging) {
         Some(a) => {
             kit::lamp(ui, Some(ok));
-            ui.label(widgets::strong(ui, t!("cms-logging-into", log = a.log)));
+            ui.label(widgets::strong(ui, t!("communications-monitoring-logging-into", log = a.log)));
         }
-        None => kit::state(ui, None, &t!("cms-not-logging")),
+        None => kit::state(ui, None, &t!("communications-monitoring-not-logging")),
     }
     if s.filing {
-        kit::state(ui, Some(busy), &t!("cms-filing"));
+        kit::state(ui, Some(busy), &t!("communications-monitoring-filing"));
     }
     if let Some(r) = &s.profile.remote {
         frame::right(ui, |ui| {
-            let stored = t!("cms-stored", filed = s.profile.filed, max = r.max_logs);
+            let stored = t!("communications-monitoring-stored", filed = s.profile.filed, max = r.max_logs);
             if s.profile.threshold {
-                ui.label(widgets::strong(ui, t!("cms-stored-threshold")).color(style::warn(ui.visuals())));
+                ui.label(widgets::strong(ui, t!("communications-monitoring-stored-threshold")).color(style::warn(ui.visuals())));
             }
             ui.label(widgets::strong(ui, stored));
-            widgets::quiet(ui, t!("cms-row-stored"));
+            widgets::quiet(ui, t!("communications-monitoring-row-stored"));
         });
     }
 }
@@ -199,7 +199,7 @@ fn logging(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &CmsStatus, st
 /// The two working logs.
 fn working_logs(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &CmsStatus) {
     let (mut log, mut format) = st.shown.clone().unwrap_or_else(|| (s.active.map_or(1, |a| a.log), s.profile.format.clone()));
-    let tabs: Vec<_> = [1, 2].into_iter().zip(&s.entries).map(|(n, entries)| frame::Tab::new(n, t!("cms-log-tab", log = n)).count(usize::try_from(*entries).unwrap_or(usize::MAX))).collect();
+    let tabs: Vec<_> = [1, 2].into_iter().zip(&s.entries).map(|(n, entries)| frame::Tab::new(n, t!("communications-monitoring-log-tab", log = n)).count(usize::try_from(*entries).unwrap_or(usize::MAX))).collect();
     let mut picked = false;
     let changed = frame::tabs_over(ui, &tabs, &mut log, |ui| {
         if s.profile.protocol == "rs232c" {
@@ -211,7 +211,7 @@ fn working_logs(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &CmsStatu
     }
     let allowed = here.allowed("cms.log");
     if allowed != Allowed::Yes {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Monitoring, allowed));
+        frame::padded(ui, |ui| kit::unavailable(ui, allowed));
         return;
     }
     // Neither is used until logging first starts.
@@ -233,9 +233,9 @@ fn profile_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &CmsStatu
     st.edit.follow("cms", Edit::of(&s.profile));
     let may = started && !s.filing && here.may("cms.profile.set");
     let profile = st.edit.now.json();
-    let save = frame::band(ui, &t!("cms-profile-title"), |ui| frame::right(ui, |ui| st.edit.buttons(ui, may && profile.is_some())));
+    let save = frame::band(ui, &t!("communications-monitoring-profile-title"), |ui| frame::right(ui, |ui| st.edit.buttons(ui, may && profile.is_some())));
     if let Some(p) = profile.filter(|_| save) {
-        here.change(t!("cms-saved-profile"), "cms.profile.set", json!({"profile": p}));
+        here.change(t!("communications-monitoring-saved-profile"), "cms.profile.set", json!({"profile": p}));
         st.stale = true;
     }
     egui::ScrollArea::vertical().id_salt("cms-profile").auto_shrink([false, false]).show(ui, |ui| {
@@ -253,30 +253,30 @@ fn profile_form(ui: &mut egui::Ui, e: &mut Edit, s: &CmsStatus) {
     let named_by_rule = e.log_name == default_log_name(&e.protocol, e.line);
     frame::row_of(ui, 2, |ui, n| match n {
         0 => widgets::form(ui, "cms-profile-a", |ui| {
-            widgets::row(ui, &t!("cms-row-protocol"), |ui| frame::setting(ui, "cms-protocol", WIDE, &mut e.protocol, PROTOCOLS, protocol_label));
+            widgets::row(ui, &t!("communications-monitoring-row-protocol"), |ui| frame::setting(ui, "cms-protocol", WIDE, &mut e.protocol, PROTOCOLS, protocol_label));
             if e.protocol == "sna" {
-                widgets::row(ui, &t!("cms-row-level"), |ui| frame::setting(ui, "cms-level", WIDE, &mut e.level, LEVELS, level_label));
-                widgets::row(ui, "", |ui| ui.checkbox(&mut e.statistics, t!("cms-include-statistics")));
+                widgets::row(ui, &t!("communications-monitoring-row-level"), |ui| frame::setting(ui, "cms-level", WIDE, &mut e.level, LEVELS, level_label));
+                widgets::row(ui, "", |ui| ui.checkbox(&mut e.statistics, t!("communications-monitoring-include-statistics")));
             }
             let ports: Vec<_> = s.ports.iter().map(|p| (p.line, p.label.clone())).collect();
-            widgets::row(ui, &t!("cms-row-port"), |ui| frame::choice(ui, "cms-port", WIDE, &mut e.line, &ports));
+            widgets::row(ui, &t!("communications-monitoring-row-port"), |ui| frame::choice(ui, "cms-port", WIDE, &mut e.line, &ports));
             if e.protocol == "rs232c" {
-                widgets::row(ui, &t!("cms-row-format"), |ui| frame::setting(ui, "cms-format", WIDE, &mut e.format, FORMATS, format_label));
+                widgets::row(ui, &t!("communications-monitoring-row-format"), |ui| frame::setting(ui, "cms-format", WIDE, &mut e.format, FORMATS, format_label));
             }
-            text(ui, t!("cms-row-entry-size"), &mut e.bytes, 90.);
-            text(ui, t!("cms-row-log-size"), &mut e.entries, 90.);
-            text(ui, t!("cms-row-log-name"), &mut e.log_name, WIDE);
+            text(ui, t!("communications-monitoring-row-entry-size"), &mut e.bytes, 90.);
+            text(ui, t!("communications-monitoring-row-log-size"), &mut e.entries, 90.);
+            text(ui, t!("communications-monitoring-row-log-name"), &mut e.log_name, WIDE);
         }),
         _ => widgets::form(ui, "cms-profile-b", |ui| {
-            widgets::row(ui, &t!("cms-row-auto"), |ui| ui.checkbox(&mut e.auto, t!("cms-auto-logging")));
+            widgets::row(ui, &t!("communications-monitoring-row-auto"), |ui| ui.checkbox(&mut e.auto, t!("communications-monitoring-auto-logging")));
             if e.auto {
-                widgets::row(ui, &t!("cms-row-remote"), |ui| ui.add(widgets::text_edit(&mut e.dir).hint_text(t!("cms-remote-placeholder")).desired_width(WIDE)));
-                text(ui, t!("cms-row-store-every"), &mut e.every, 90.);
-                text(ui, t!("cms-row-max-logs"), &mut e.max_logs, 90.);
+                widgets::row(ui, &t!("communications-monitoring-row-remote"), |ui| ui.add(widgets::text_edit(&mut e.dir).hint_text(t!("communications-monitoring-remote-placeholder")).desired_width(WIDE)));
+                text(ui, t!("communications-monitoring-row-store-every"), &mut e.every, 90.);
+                text(ui, t!("communications-monitoring-row-max-logs"), &mut e.max_logs, 90.);
             }
-            text(ui, t!("cms-row-comment"), &mut e.comment, WIDE);
+            text(ui, t!("communications-monitoring-row-comment"), &mut e.comment, WIDE);
             if !s.profile.set_by.is_empty() {
-                widgets::row(ui, &t!("cms-row-set-by"), |ui| ui.label(&s.profile.set_by));
+                widgets::row(ui, &t!("communications-monitoring-row-set-by"), |ui| ui.label(&s.profile.set_by));
             }
         }),
     });

@@ -232,3 +232,52 @@ fn a_message_formats_with_its_variables_and_a_missing_one_shows_its_id() {
     assert_eq!(nearest("en_GB.UTF-8").as_deref(), Some("en-US"), "the language alone finds it");
     assert_eq!(nearest("xx_YY"), None);
 }
+
+/// Which file a message is in is told by its id, so that a text seen in
+/// the code leads to its line and back.
+#[test]
+fn every_id_begins_with_its_files_name() {
+    let astray: Vec<String> = messages(BASE).into_iter().filter(|(id, m)| id != "language-name" && !id.starts_with(&m.2.replace(".ftl", "-"))).map(|(id, m)| format!("{}: {id}", m.2)).collect();
+    assert_eq!(astray, Vec::<String>::new());
+}
+
+/// The words written into the code of `text` where they would be shown:
+/// `.label("Stop")`, `RichText::new("Stop")`, `quiet(ui, "Stop")`.
+fn words_in_code(text: &str) -> Vec<&str> {
+    const SHOWN: [&str; 24] = [
+        ".label(", ".button(", ".small_button(", ".menu_button(", ".heading(", ".link(", ".strong(", ".weak(", ".monospace(", ".on_hover_text(", ".on_disabled_hover_text(", ".hint_text(", ".selected_text(", "RichText::new(", "Button::new(", "Label::new(", "Col::new(", "Col::rest(", "menu_item(ui, ", "caption(ui, ", "quiet(ui, ",
+        "strong(ui, ", "warning(ui, ", "subheading(ui, ",
+    ];
+    // What a test draws is nobody's to read.
+    let text = text.split("#[cfg(test)]").next().unwrap_or(text);
+    let mut out = Vec::new();
+    for call in SHOWN {
+        for (at, _) in text.match_indices(call) {
+            let given = text[at + call.len()..].trim_start().trim_start_matches('&').trim_start_matches("format!(");
+            let Some(literal) = given.strip_prefix('"').and_then(|l| l.split('"').next()) else { continue };
+            // What stands in braces is a value.
+            let own: String = literal.split('{').enumerate().map(|(i, p)| if i == 0 { p } else { p.split_once('}').map_or("", |x| x.1) }).collect();
+            if own.split(|c: char| !c.is_alphabetic()).any(|w| w.chars().count() > 1) {
+                out.push(literal);
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn no_word_on_screen_is_written_in_the_code() {
+    assert_eq!(words_in_code("ui.label(\"Stop it\"); ui.label(format!(\"{a} · {b}\")); quiet(ui, &format!(\"{n} left\"))"), ["Stop it", "{n} left"]);
+    // The form of an address, not a word.
+    const VALUES: [&str; 1] = ["localhost:3335"];
+    let mut files = Vec::new();
+    for program in ["src", "../client/src"] {
+        sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join(program), &mut files);
+    }
+    assert!(files.iter().any(|f| f.ends_with("client/src/ui/mail.rs")), "the client's sources are read too");
+    for f in files.iter().filter(|f| !f.ends_with("tests.rs")) {
+        let text = std::fs::read_to_string(f).unwrap_or_default();
+        let found: Vec<&str> = words_in_code(&text).into_iter().filter(|w| !VALUES.contains(w)).collect();
+        assert_eq!(found, Vec::<&str>::new(), "{}: words belong in locales/en-US", f.display());
+    }
+}

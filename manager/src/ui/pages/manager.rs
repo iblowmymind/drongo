@@ -21,8 +21,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.addresses.expire();
     }
     st.addresses.follow(here, SERVICE);
-    super::services::title(ui, here, SERVICE, &t!("pages-manager"), |_, _| {});
-    frame::band(ui, &t!("manager-addresses"), |ui| {
+    super::services::title(ui, here, SERVICE, &t!("page-names-manager"), |_, _| {});
+    frame::band(ui, &t!("manager-service-addresses"), |ui| {
         frame::right(ui, |ui| {
             if let Some(all) = st.addresses.buttons(ui, here) {
                 save(here, &all);
@@ -35,12 +35,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 /// Move the service, after asking if that disconnects this Manager.
 fn save(here: &mut Here, all: &[String]) {
     let params = json!({"service": SERVICE, "addresses": all});
-    let (done, method) = (t!("manager-moved"), "services.addresses.set");
+    let (done, method) = (t!("manager-service-moved"), "services.addresses.set");
     let by = here.conn.endpoint.address.clone();
     if still_reached(&by, all) {
         here.change(done, method, params);
     } else {
-        here.confirm(&t!("manager-move-title"), t!("manager-move-text", address = by), &t!("manager-move"), true, done, vec![(method, params)]);
+        here.confirm(&t!("manager-service-move-title"), t!("manager-service-move-text", address = by), &t!("manager-service-move"), true, done, vec![(method, params)]);
     }
 }
 

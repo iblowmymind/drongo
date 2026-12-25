@@ -174,9 +174,7 @@ fn elsewhere(ui: &mut egui::Ui, here: &mut Here, p: &Printer, dialog: &mut Dialo
     widgets::row(ui, &t!("print-row-default-action"), |ui| {
         let mut a = here.printer_actions.get(&p.name).copied().unwrap_or_default();
         let actions = PrinterAction::ALL.map(|a| (a, action_label(a)));
-        let picked = ui.scope(|ui| frame::choice(ui, "action", WIDTH, &mut a, &actions));
-        picked.response.on_hover_text(t!("print-default-action-hint"));
-        match (picked.inner, a) {
+        match (frame::choice(ui, "action", WIDTH, &mut a, &actions), a) {
             (false, _) => {}
             (true, PrinterAction::None) => drop(here.printer_actions.remove(&p.name)),
             (true, a) => drop(here.printer_actions.insert(p.name.clone(), a)),

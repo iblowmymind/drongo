@@ -113,10 +113,10 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Error::Unreachable(why) => f.write_str(&t!("client-unreachable", why = why)),
-            Error::LoggedOff(_) => f.write_str(&t!("client-logged-off")),
+            Error::Unreachable(why) => f.write_str(&t!("connection-error-unreachable", why = why)),
+            Error::LoggedOff(_) => f.write_str(&t!("connection-error-logged-off")),
             Error::Refused { why, .. } => f.write_str(why),
-            Error::Protocol(why) => f.write_str(&t!("client-not-understood", why = why)),
+            Error::Protocol(why) => f.write_str(&t!("connection-error-not-understood", why = why)),
             Error::Fault(fault) => f.write_str(&fault.message),
         }
     }
@@ -168,13 +168,13 @@ fn result_of(r: &Value) -> Result<Value, Error> {
     match (r.get("result"), r.get("error")) {
         (_, Some(e)) => Err(Error::Fault(fault_of(e))),
         (Some(v), None) => Ok(v.clone()),
-        (None, None) => Err(Error::Protocol(t!("client-no-result"))),
+        (None, None) => Err(Error::Protocol(t!("connection-error-no-result"))),
     }
 }
 
 fn fault_of(v: &Value) -> Fault {
     let code = v.get("code").and_then(Value::as_i64).unwrap_or(0);
-    let message = v.get("message").and_then(Value::as_str).map_or_else(|| t!("client-no-reason"), str::to_string);
+    let message = v.get("message").and_then(Value::as_str).map_or_else(|| t!("connection-error-no-reason"), str::to_string);
     let field = v.get("data").and_then(|d| d.get("field")).and_then(Value::as_str).map(str::to_string);
     Fault { kind: FaultKind::from_code(code), message, field }
 }
@@ -217,7 +217,7 @@ impl Client {
         let r = self.wire.post(&self.endpoint, "/logon", &json!({"name": name, "password": password}).to_string(), ANSWER).await?;
         match r.status {
             200 => Ok(()),
-            status => Err(Error::Refused { status, why: r.text("message").unwrap_or_else(|| t!("client-http-status", status = status)) }),
+            status => Err(Error::Refused { status, why: r.text("message").unwrap_or_else(|| t!("connection-error-http-status", status = status)) }),
         }
     }
 
@@ -260,11 +260,11 @@ impl Client {
             // A whole batch refused with one error.
             Value::Object(o) => match o.get("error") {
                 Some(e) => return Err(Error::Fault(fault_of(e))),
-                None => return Err(Error::Protocol(t!("client-batch-one-result"))),
+                None => return Err(Error::Protocol(t!("connection-error-batch-one-result"))),
             },
-            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return Err(Error::Protocol(t!("client-not-json-rpc"))),
+            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return Err(Error::Protocol(t!("connection-error-not-json-rpc"))),
         };
-        let mut out: Vec<Result<Value, Error>> = (0..calls.len()).map(|_| Err(Error::Protocol(t!("client-no-answer")))).collect();
+        let mut out: Vec<Result<Value, Error>> = (0..calls.len()).map(|_| Err(Error::Protocol(t!("connection-error-no-answer")))).collect();
         for r in list {
             let Some(id) = r.get("id").and_then(Value::as_u64) else { continue };
             let Some(slot) = id.checked_sub(first).and_then(|i| usize::try_from(i).ok()).and_then(|i| out.get_mut(i)) else { continue };
@@ -283,7 +283,7 @@ impl Client {
             // An error body may still say what went wrong.
             status => match r.json().and_then(|v| v.get("error").map(fault_of)) {
                 Some(f) => Err(Error::Fault(f)),
-                None => Err(Error::Protocol(t!("client-http-status", status = status))),
+                None => Err(Error::Protocol(t!("connection-error-http-status", status = status))),
             },
         }
     }

@@ -94,7 +94,7 @@ pub fn condition(here: &Here, s: &Service) -> String {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    frame::title(ui, &t!("services-title"), |_| {});
+    frame::title(ui, &t!("page-names-services"), |_| {});
     let snap = here.snap.clone();
     let alarm = |a: &str| here.alarms.iter().any(|x| x.condition.service() == Some(a));
     let mut rows: Vec<(Health, Service)> = snap.services.iter().map(|s| (Health::of(s, alarm(&s.acronym)), s.clone())).collect();
@@ -179,7 +179,7 @@ fn toolbar(ui: &mut egui::Ui, here: &mut Here, chosen: Option<&Service>) {
         here.confirm(
             &t!("services-disable-title"),
             match s.acronym.as_str() {
-                super::manager::SERVICE => t!("manager-disable-text"),
+                super::manager::SERVICE => t!("manager-service-disable-text"),
                 _ => t!("services-disable-text", name = &s.name),
             },
             &t!("services-disable"),
@@ -208,7 +208,7 @@ fn start_method(s: &Service) -> &'static str {
 fn stop(here: &mut Here, s: &Service) {
     let (done, params) = (t!("services-stopped-done", name = &s.name), json!({"service": s.acronym}));
     match s.acronym.as_str() {
-        super::manager::SERVICE => here.confirm(&t!("manager-stop-title"), t!("manager-stop-text"), &t!("services-stop"), true, done, vec![("services.stop", params)]),
+        super::manager::SERVICE => here.confirm(&t!("manager-service-stop-title"), t!("manager-service-stop-text"), &t!("services-stop"), true, done, vec![("services.stop", params)]),
         _ => here.change(done, "services.stop", params),
     }
 }
@@ -227,12 +227,7 @@ pub fn start_stop(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
     let method = if started { "services.stop" } else { start_method(s) };
     let allowed = here.allowed(method);
     let r = kit::switch(ui, started, allowed == Allowed::Yes);
-    let r = match allowed {
-        Allowed::Yes => r.on_hover_text(if started { t!("services-stop-this") } else { t!("services-start-this") }),
-        Allowed::Scope(sc) => r.on_hover_text(t!("services-cant-start-stop", scope = sc.name())),
-        Allowed::Missing => r.on_hover_text(t!("services-too-old")),
-        Allowed::Unknown => r.on_hover_text(t!("services-waiting")),
-    };
+    let r = r.on_hover_text(kit::why_not(allowed).unwrap_or_else(|| if started { t!("services-stop") } else { t!("services-start") }));
     if r.clicked() {
         if started {
             stop(here, s);

@@ -81,7 +81,6 @@ fn alarms(ui: &mut egui::Ui, here: &mut Here) {
 fn services(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let alarm = |here: &Here, a: &str| here.alarms.iter().any(|x| x.condition.service() == Some(a));
     let mut rows: Vec<_> = here.snap.services.iter().map(|s| (Health::of(s, alarm(here, &s.acronym)), s.clone())).filter(|(h, _)| *h != Health::Disabled).collect();
-    let disabled = here.snap.services.len() - rows.len();
     if let Some(sort) = st.sort {
         sort.apply(&mut rows, |(h, s), c| match c {
             0 => kit::SortKey::Number(f64::from(*h as u8)),
@@ -90,7 +89,7 @@ fn services(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     }
     let mut manage = false;
-    frame::panel(ui, &t!("overview-services"), |ui| manage = ui.link(t!("overview-services-disabled", count = disabled)).clicked(), |ui| {
+    frame::panel(ui, &t!("overview-services"), |ui| manage = ui.link(t!("overview-all-services")).clicked(), |ui| {
         let columns = [Col::new(t!("services-column-state"), 100.), Col::new(t!("services-column-service"), 230.), Col::rest(t!("services-column-condition"))];
         let mut marked = st.sort.unwrap_or(Sort { column: usize::MAX, descending: false });
         let clicked = Grid::new("overview-services", &columns).sort(&mut marked).fit((HEAD + 20. * ROW).max(ROW)).show(ui, rows.len(), |r, c, ui| {
@@ -128,7 +127,7 @@ fn details(ui: &mut egui::Ui, here: &Here) {
         (t!("overview-attachment"), Some(info.network.clone())),
         (t!("overview-address"), Some(here.conn.endpoint.address.clone())),
         (t!("overview-drongo"), Some(s.version.as_ref().map_or_else(|| info.version.clone(), |v| v.drongo.clone()))),
-        (t!("overview-signed-in-as"), s.whoami.as_ref().map(|w| t!("overview-signed-in-as-value", name = &w.name, scope = w.scope.name()))),
+        (t!("overview-logged-on-as"), s.whoami.as_ref().map(|w| t!("overview-logged-on-as-value", name = &w.name, scope = w.scope.name()))),
     ];
     frame::padded(ui, |ui| {
         widgets::form(ui, "ov-server", |ui| {

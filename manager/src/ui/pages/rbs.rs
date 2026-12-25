@@ -32,50 +32,50 @@ pub(super) fn is_address(text: &str) -> bool {
 
 /// A line speed's label ("9600 bps").
 pub(super) fn speed_label(speed: &str) -> String {
-    speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("rbs-speed-bps", rate = rate))
+    speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("remote-batch-speed-bps", rate = rate))
 }
 
 /// `full` or `half` duplex.
 pub(super) fn duplex_label(d: &str) -> String {
     match d {
-        "half" => t!("rbs-duplex-half"),
-        "full" => t!("rbs-duplex-full"),
+        "half" => t!("remote-batch-duplex-half"),
+        "full" => t!("remote-batch-duplex-full"),
         other => other.to_string(),
     }
 }
 
 fn interp_label(i: &str) -> String {
     match i {
-        "dp" => t!("rbs-interp-dp"),
-        "wp" => t!("rbs-interp-wp"),
-        "xns" => t!("rbs-interp-xns"),
-        "uninterpreted" => t!("rbs-interp-uninterpreted"),
+        "dp" => t!("remote-batch-interp-dp"),
+        "wp" => t!("remote-batch-interp-wp"),
+        "xns" => t!("remote-batch-interp-xns"),
+        "uninterpreted" => t!("remote-batch-interp-uninterpreted"),
         other => other.to_string(),
     }
 }
 
 fn usage_label(u: &str) -> String {
     match u {
-        "dedicated" => t!("rbs-usage-dedicated"),
-        "automatic dialing" => t!("rbs-usage-automatic-dialing"),
-        "manual dialing" => t!("rbs-usage-manual-dialing"),
-        "answer only" => t!("rbs-usage-answer-only"),
+        "dedicated" => t!("remote-batch-usage-dedicated"),
+        "automatic dialing" => t!("remote-batch-usage-automatic-dialing"),
+        "manual dialing" => t!("remote-batch-usage-manual-dialing"),
+        "answer only" => t!("remote-batch-usage-answer-only"),
         other => other.to_string(),
     }
 }
 
 fn peer_label(p: &str) -> String {
     match p {
-        "mainframe" => t!("rbs-peer-mainframe"),
-        "word processor" => t!("rbs-peer-word-processor"),
+        "mainframe" => t!("remote-batch-peer-mainframe"),
+        "word processor" => t!("remote-batch-peer-word-processor"),
         other => other.to_string(),
     }
 }
 
 fn station_label(s: &str) -> String {
     match s {
-        "primary" => t!("rbs-station-primary"),
-        "secondary" => t!("rbs-station-secondary"),
+        "primary" => t!("remote-batch-station-primary"),
+        "secondary" => t!("remote-batch-station-secondary"),
         other => other.to_string(),
     }
 }
@@ -83,9 +83,9 @@ fn station_label(s: &str) -> String {
 /// A file type: `text`, `unspecified` or a number given beside it.
 fn file_type_label(t: &str) -> String {
     match t {
-        "text" => t!("rbs-file-type-text"),
-        "unspecified" => t!("rbs-file-type-unspecified"),
-        _ => t!("rbs-file-type-number"),
+        "text" => t!("remote-batch-file-type-text"),
+        "unspecified" => t!("remote-batch-file-type-unspecified"),
+        _ => t!("remote-batch-file-type-number"),
     }
 }
 
@@ -181,10 +181,10 @@ pub struct State {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "RBS", &t!("rbs-title"), |_, _| {});
+    super::services::title(ui, here, "RBS", &t!("remote-batch-title"), |_, _| {});
     let allowed = here.allowed("rbs.status");
     if allowed != Allowed::Yes {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::RemoteBatch, allowed));
+        frame::padded(ui, |ui| kit::unavailable(ui, allowed));
         return;
     }
     if st.stale && here.settled() {
@@ -203,17 +203,17 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         return;
     };
     let partners = st.partners.ok().cloned().unwrap_or_default();
-    here.status.push(t!("rbs-status-partners", count = partners.len()));
+    here.status.push(t!("remote-batch-status-partners", count = partners.len()));
     if let Some(s) = st.stats.ok() {
-        here.status.push(t!("rbs-status-jobs", sent = s.count("jobsSent"), received = s.count("jobsReceived")));
+        here.status.push(t!("remote-batch-status-jobs", sent = s.count("jobsSent"), received = s.count("jobsReceived")));
         if s.count("aborted") > 0 {
-            here.status.push(t!("rbs-status-aborted", count = s.count("aborted")));
+            here.status.push(t!("remote-batch-status-aborted", count = s.count("aborted")));
         }
     }
-    let mut facts = vec![(t!("rbs-running-with"), status.current.clone().unwrap_or_else(|| t!("rbs-no-partner")))];
+    let mut facts = vec![(t!("remote-batch-running-with"), status.current.clone().unwrap_or_else(|| t!("remote-batch-no-partner")))];
     if let Some(p) = &status.port {
-        facts.push((t!("rbs-port"), p.name.clone()));
-        facts.push((t!("rbs-line"), t!("rbs-line-settings", address = &p.address, speed = speed_label(&p.speed), duplex = duplex_label(&p.duplex).to_lowercase())));
+        facts.push((t!("remote-batch-port"), p.name.clone()));
+        facts.push((t!("remote-batch-line"), t!("remote-batch-line-settings", address = &p.address, speed = speed_label(&p.speed), duplex = duplex_label(&p.duplex).to_lowercase())));
     }
     frame::facts(ui, &facts, |_| {});
     let mut rows: Vec<&RbsPartner> = partners.iter().collect();
@@ -237,20 +237,20 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let size = (ui.available_height() * 0.6).max(200.);
     frame::pane(ui, frame::At::Bottom, "rbs", size, |ui| lower_pane(ui, here, st, &status, chosen, started));
     let columns = [
-        Col::new(t!("rbs-col-partner"), 140.),
+        Col::new(t!("remote-batch-col-partner"), 140.),
         Col::new("", 64.),
-        Col::new(t!("rbs-col-file-service"), 170.),
-        Col::new(t!("rbs-col-drawer"), 110.),
-        Col::rest(t!("rbs-col-device")),
-        Col::new(t!("rbs-col-usage"), 120.),
-        Col::new(t!("rbs-col-phone"), 120.),
-        Col::new(t!("rbs-col-hours"), 110.),
+        Col::new(t!("remote-batch-col-file-service"), 170.),
+        Col::new(t!("remote-batch-col-drawer"), 110.),
+        Col::rest(t!("remote-batch-col-device")),
+        Col::new(t!("remote-batch-col-usage"), 120.),
+        Col::new(t!("remote-batch-col-phone"), 120.),
+        Col::new(t!("remote-batch-col-hours"), 110.),
     ];
     let clicked = Grid::new("rbs-partners", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(p) = rows.get(r) else { return };
         match c {
             0 => drop(ui.label(widgets::strong(ui, &p.name)).on_hover_text(&p.name)),
-            1 if p.default => drop(widgets::quiet(ui, t!("rbs-default-mark"))),
+            1 if p.default => drop(widgets::quiet(ui, t!("remote-batch-default-mark"))),
             1 => {}
             2 => drop(ui.label(&p.file_service).on_hover_text(&p.file_service)),
             3 => drop(ui.label(&p.submission).on_hover_text(&p.submission)),
@@ -266,11 +266,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 }
 
 fn device(p: &RbsPartner) -> String {
-    t!("rbs-device-with", device = p.device, peer = peer_label(&p.peer))
+    t!("remote-batch-device-with", device = p.device, peer = peer_label(&p.peer))
 }
 
 fn hours(p: &RbsPartner) -> String {
-    p.hours.as_ref().map_or_else(|| t!("rbs-all-hours"), |h| t!("rbs-hours", start = h.start, end = h.end))
+    p.hours.as_ref().map_or_else(|| t!("remote-batch-all-hours"), |h| t!("remote-batch-hours", start = h.start, end = h.end))
 }
 
 /// The chosen partner, the port, the interpretation and the statistics.
@@ -283,16 +283,16 @@ fn lower_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, status: &RbsSt
     if let (Some(p), Some(i)) = (chosen, taken) {
         st.interpretation.follow(&p.name, InterpEdit::of(i));
     }
-    frame::band(ui, chosen.map_or(&t!("rbs-title"), |p| &p.name), |_| {});
+    frame::band(ui, chosen.map_or(&t!("remote-batch-title"), |p| &p.name), |_| {});
     let mut tabs = Vec::new();
     if chosen.is_some() {
-        tabs.extend([frame::Tab::new(Tab::Partner, t!("rbs-tab-partner"))]);
+        tabs.extend([frame::Tab::new(Tab::Partner, t!("remote-batch-tab-partner"))]);
     }
-    tabs.push(frame::Tab::new(Tab::Port, t!("rbs-port")));
+    tabs.push(frame::Tab::new(Tab::Port, t!("remote-batch-port")));
     if chosen.is_some() {
-        tabs.push(frame::Tab::new(Tab::Interpretation, t!("rbs-tab-interpretation")));
+        tabs.push(frame::Tab::new(Tab::Interpretation, t!("remote-batch-tab-interpretation")));
     }
-    tabs.push(frame::Tab::new(Tab::Statistics, t!("rbs-tab-statistics")));
+    tabs.push(frame::Tab::new(Tab::Statistics, t!("remote-batch-tab-statistics")));
     // Without partners there is the port to add first.
     let tab = if chosen.is_none() && matches!(st.tab, Tab::Partner | Tab::Interpretation) { Tab::Port } else { st.tab };
     let mut to = tab;
@@ -331,21 +331,21 @@ fn lower_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, status: &RbsSt
 fn pane_buttons(ui: &mut egui::Ui, here: &mut Here, st: &mut State, tab: Tab, status: &RbsStatus, chosen: Option<&RbsPartner>, started: bool, running: bool) {
     match tab {
         Tab::Partner => {
-            let pressed = here.button_when(ui, started, "rbs.partner.delete", &t!("rbs-delete-partner-ask"));
+            let pressed = here.button_when(ui, started, "rbs.partner.delete", &t!("remote-batch-delete-partner-ask"));
             if let Some(p) = chosen.filter(|_| pressed) {
-                here.confirm(&t!("rbs-delete-partner-title"), t!("rbs-delete-partner-text", name = p.name), &t!("rbs-delete-button"), true, t!("rbs-deleted-partner", name = p.name), vec![("rbs.partner.delete", json!({"name": p.name}))]);
+                here.confirm(&t!("remote-batch-delete-partner-title"), t!("remote-batch-delete-partner-text", name = p.name), &t!("remote-batch-delete-button"), true, t!("remote-batch-deleted-partner", name = p.name), vec![("rbs.partner.delete", json!({"name": p.name}))]);
                 st.stale = true;
             }
         }
         Tab::Port => {
             let can = started && here.may("rbs.port.put") && st.port.now.complete();
             if st.port.buttons(ui, can) {
-                here.change(t!("rbs-saved-port", name = st.port.now.name.trim()), "rbs.port.put", json!({"port": st.port.now.json()}));
+                here.change(t!("remote-batch-saved-port", name = st.port.now.name.trim()), "rbs.port.put", json!({"port": st.port.now.json()}));
                 st.stale = true;
             }
             if let Some(p) = &status.port {
-                if here.button_when(ui, started, "rbs.port.delete", &t!("rbs-delete-port-ask")) {
-                    here.confirm(&t!("rbs-delete-port-title"), t!("rbs-delete-port-text", name = p.name), &t!("rbs-delete-button"), true, t!("rbs-deleted-port", name = p.name), vec![("rbs.port.delete", json!({}))]);
+                if here.button_when(ui, started, "rbs.port.delete", &t!("remote-batch-delete-port-ask")) {
+                    here.confirm(&t!("remote-batch-delete-port-title"), t!("remote-batch-delete-port-text", name = p.name), &t!("remote-batch-delete-button"), true, t!("remote-batch-deleted-port", name = p.name), vec![("rbs.port.delete", json!({}))]);
                     st.stale = true;
                 }
             }
@@ -353,20 +353,20 @@ fn pane_buttons(ui: &mut egui::Ui, here: &mut Here, st: &mut State, tab: Tab, st
         Tab::Interpretation => {
             let can = running && started && here.may("rbs.interpretation.set") && st.interpretation.now.complete();
             if st.interpretation.buttons(ui, can) {
-                here.change(t!("rbs-interpretation-set"), "rbs.interpretation.set", json!({"interpretation": st.interpretation.now.json()}));
+                here.change(t!("remote-batch-interpretation-set"), "rbs.interpretation.set", json!({"interpretation": st.interpretation.now.json()}));
                 st.stale = true;
             }
         }
         Tab::Statistics => {
-            if here.button_when(ui, started, "rbs.statistics.reset", &t!("rbs-reset-statistics")) {
-                here.change(t!("rbs-statistics-reset"), "rbs.statistics.reset", json!({}));
+            if here.button_when(ui, started, "rbs.statistics.reset", &t!("remote-batch-reset-statistics")) {
+                here.change(t!("remote-batch-statistics-reset"), "rbs.statistics.reset", json!({}));
                 st.stale = true;
             }
-            if frame::choice(ui, "rbs-since", 130., &mut st.since_reset, &[(false, t!("rbs-since-start")), (true, t!("rbs-since-reset"))]) {
+            if frame::choice(ui, "rbs-since", 130., &mut st.since_reset, &[(false, t!("remote-batch-since-start")), (true, t!("remote-batch-since-reset"))]) {
                 st.stats.expire();
             }
             if let Some(s) = st.stats.ok() {
-                widgets::quiet(ui, t!("rbs-statistics-span", since = kit::stamp(s.since), span = kit::duration(s.now - s.since)));
+                widgets::quiet(ui, t!("remote-batch-statistics-span", since = kit::stamp(s.since), span = kit::duration(s.now - s.since)));
             }
         }
     }
@@ -382,48 +382,48 @@ fn partner_terms(ui: &mut egui::Ui, p: &RbsPartner) {
     frame::row_of(ui, 2, |ui, n| match n {
         0 => widgets::form(ui, "rbs-partner-a", |ui| {
             if !p.description.is_empty() {
-                row(ui, t!("rbs-row-description"), p.description.clone());
+                row(ui, t!("remote-batch-row-description"), p.description.clone());
             }
-            row(ui, t!("rbs-row-file-service"), p.file_service.clone());
-            row(ui, t!("rbs-row-submission"), p.submission.clone());
-            row(ui, t!("rbs-row-check"), t!("rbs-minutes", minutes = p.check));
-            row(ui, t!("rbs-row-output"), p.output.clone());
-            row(ui, t!("rbs-row-device"), device(p));
+            row(ui, t!("remote-batch-row-file-service"), p.file_service.clone());
+            row(ui, t!("remote-batch-row-submission"), p.submission.clone());
+            row(ui, t!("remote-batch-row-check"), t!("remote-batch-minutes", minutes = p.check));
+            row(ui, t!("remote-batch-row-output"), p.output.clone());
+            row(ui, t!("remote-batch-row-device"), device(p));
             if let Some(s) = &p.spooler {
-                row(ui, t!("rbs-row-spooler"), s.clone());
+                row(ui, t!("remote-batch-row-spooler"), s.clone());
             }
-            row(ui, t!("rbs-row-block"), t!("rbs-bytes", bytes = p.block));
-            row(ui, t!("rbs-row-station"), station_label(&p.station));
+            row(ui, t!("remote-batch-row-block"), t!("remote-batch-bytes", bytes = p.block));
+            row(ui, t!("remote-batch-row-station"), station_label(&p.station));
             if let Some(b) = &p.bid {
-                row(ui, t!("rbs-row-bid"), b.clone());
+                row(ui, t!("remote-batch-row-bid"), b.clone());
             }
         }),
         _ => widgets::form(ui, "rbs-partner-b", |ui| {
-            row(ui, t!("rbs-row-usage"), usage_label(&p.usage));
+            row(ui, t!("remote-batch-row-usage"), usage_label(&p.usage));
             if !p.phone.is_empty() {
-                row(ui, t!("rbs-row-phone"), p.phone.clone());
+                row(ui, t!("remote-batch-row-phone"), p.phone.clone());
             }
-            row(ui, t!("rbs-row-hours"), hours(p));
+            row(ui, t!("remote-batch-row-hours"), hours(p));
             if p.usage != "dedicated" {
-                row(ui, t!("rbs-row-recreate"), t!("rbs-recreate", jobs = p.recreate.jobs, minutes = p.recreate.minutes));
+                row(ui, t!("remote-batch-row-recreate"), t!("remote-batch-recreate", jobs = p.recreate.jobs, minutes = p.recreate.minutes));
             }
             if let Some(n) = p.inactivity {
-                row(ui, t!("rbs-row-inactivity"), t!("rbs-seconds", seconds = n));
+                row(ui, t!("remote-batch-row-inactivity"), t!("remote-batch-seconds", seconds = n));
             }
             if let (Some(t), Some(u)) = (&p.terminal, &p.security) {
-                row(ui, t!("rbs-row-terminal"), t.clone());
-                row(ui, t!("rbs-row-security"), u.clone());
+                row(ui, t!("remote-batch-row-terminal"), t.clone());
+                row(ui, t!("remote-batch-row-security"), u.clone());
             }
             match &p.signon {
-                Some(Value::String(on)) => row(ui, t!("rbs-row-signon"), on.clone()),
-                Some(_) => row(ui, t!("rbs-row-signon"), t!("rbs-signon-hidden")),
+                Some(Value::String(on)) => row(ui, t!("remote-batch-row-signon"), on.clone()),
+                Some(_) => row(ui, t!("remote-batch-row-signon"), t!("remote-batch-signon-hidden")),
                 None => {}
             }
             if let Some(off) = &p.signoff {
-                row(ui, t!("rbs-row-signoff"), off.clone());
+                row(ui, t!("remote-batch-row-signoff"), off.clone());
             }
             if p.modified > 0 {
-                row(ui, t!("rbs-row-modified"), kit::stamp(p.modified));
+                row(ui, t!("remote-batch-row-modified"), kit::stamp(p.modified));
             }
         }),
     });
@@ -432,16 +432,16 @@ fn partner_terms(ui: &mut egui::Ui, p: &RbsPartner) {
 fn port_form(ui: &mut egui::Ui, e: &mut PortEdit) {
     frame::row_of(ui, 2, |ui, n| match n {
         0 => widgets::form(ui, "rbs-port-a", |ui| {
-            widgets::row(ui, &t!("rbs-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
-            widgets::row(ui, &t!("rbs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
-            widgets::row(ui, &t!("rbs-row-address"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("rbs-address-placeholder")).desired_width(240.)));
+            widgets::row(ui, &t!("remote-batch-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
+            widgets::row(ui, &t!("remote-batch-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
+            widgets::row(ui, &t!("remote-batch-row-address"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("remote-batch-address-placeholder")).desired_width(240.)));
         }),
         _ => widgets::form(ui, "rbs-port-b", |ui| {
-            widgets::row(ui, &t!("rbs-row-speed"), |ui| frame::setting(ui, "rbs-speed", 140., &mut e.speed, SPEEDS, speed_label));
-            widgets::row(ui, &t!("rbs-row-duplex"), |ui| frame::setting(ui, "rbs-duplex", 140., &mut e.duplex, &["full", "half"], duplex_label));
-            widgets::row(ui, &t!("rbs-row-options"), |ui| {
-                ui.checkbox(&mut e.autodialer, t!("rbs-autodialer"));
-                ui.checkbox(&mut e.autostart, t!("rbs-autostart"))
+            widgets::row(ui, &t!("remote-batch-row-speed"), |ui| frame::setting(ui, "rbs-speed", 140., &mut e.speed, SPEEDS, speed_label));
+            widgets::row(ui, &t!("remote-batch-row-duplex"), |ui| frame::setting(ui, "rbs-duplex", 140., &mut e.duplex, &["full", "half"], duplex_label));
+            widgets::row(ui, &t!("remote-batch-row-options"), |ui| {
+                ui.checkbox(&mut e.autodialer, t!("remote-batch-autodialer"));
+                ui.checkbox(&mut e.autostart, t!("remote-batch-autostart"))
             });
         }),
     });
@@ -449,22 +449,22 @@ fn port_form(ui: &mut egui::Ui, e: &mut PortEdit) {
 
 fn interpretation_form(ui: &mut egui::Ui, e: &mut InterpEdit) {
     widgets::form(ui, "rbs-interp", |ui| {
-        widgets::row(ui, &t!("rbs-row-received"), |ui| frame::setting(ui, "rbs-default", 160., &mut e.default, INTERPRETATIONS, interp_label));
+        widgets::row(ui, &t!("remote-batch-row-received"), |ui| frame::setting(ui, "rbs-default", 160., &mut e.default, INTERPRETATIONS, interp_label));
         if e.default == "uninterpreted" {
-            widgets::row(ui, &t!("rbs-row-file-type"), |ui| {
+            widgets::row(ui, &t!("remote-batch-row-file-type"), |ui| {
                 frame::setting(ui, "rbs-file-type", 160., &mut e.file_type, &["text", "unspecified", "number"], file_type_label);
                 if e.file_type == "number" {
                     ui.add(widgets::text_edit(&mut e.number).desired_width(90.));
                 }
             });
         }
-        widgets::row(ui, &t!("rbs-row-options"), |ui| {
-            ui.checkbox(&mut e.dcn, t!("rbs-dcn"));
-            ui.checkbox(&mut e.etx, t!("rbs-etx"))
+        widgets::row(ui, &t!("remote-batch-row-options"), |ui| {
+            ui.checkbox(&mut e.dcn, t!("remote-batch-dcn"));
+            ui.checkbox(&mut e.etx, t!("remote-batch-etx"))
         });
         if e.dcn {
-            widgets::row(ui, &t!("rbs-row-print"), |ui| frame::setting(ui, "rbs-print", 160., &mut e.print, INTERPRETATIONS, interp_label));
-            widgets::row(ui, &t!("rbs-row-punch"), |ui| frame::setting(ui, "rbs-punch", 160., &mut e.punch, INTERPRETATIONS, interp_label));
+            widgets::row(ui, &t!("remote-batch-row-print"), |ui| frame::setting(ui, "rbs-print", 160., &mut e.print, INTERPRETATIONS, interp_label));
+            widgets::row(ui, &t!("remote-batch-row-punch"), |ui| frame::setting(ui, "rbs-punch", 160., &mut e.punch, INTERPRETATIONS, interp_label));
         }
     });
 }

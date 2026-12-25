@@ -186,7 +186,7 @@ fn container(drawer: &str) -> String {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
     if !here.may("fs.backup.list") {
-        kit::unavailable(ui, kit::Subject::Backups, here.allowed("fs.backup.list"));
+        kit::unavailable(ui, here.allowed("fs.backup.list"));
         return;
     }
     if st.reread && here.settled() {
@@ -206,7 +206,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         progress(ui, here, st, &list);
         frame::row_of(ui, 2, |ui, n| match n {
             0 => frame::panel(ui, &t!("backup-title"), |_| {}, |ui| frame::padded(ui, |ui| backup_card(ui, here, st, volumes))),
-            _ => frame::panel(ui, &t!("restore-title"), |_| {}, |ui| frame::padded(ui, |ui| restore_card(ui, here, st, volumes, &list))),
+            _ => frame::panel(ui, &t!("backup-restore-title"), |_| {}, |ui| frame::padded(ui, |ui| restore_card(ui, here, st, volumes, &list))),
         });
         schedules(ui, here, st, &list);
         made(ui, here, st, &list);
@@ -224,7 +224,7 @@ fn progress(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &Backups) 
                 ui,
                 match r.kind {
                     BackupKind::Backup => t!("backup-running", target = name),
-                    BackupKind::Restore => t!("restore-running", target = name),
+                    BackupKind::Restore => t!("backup-restore-running", target = name),
                     BackupKind::Copy => t!("backup-copying", target = name),
                 },
             ));
@@ -341,18 +341,18 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
                 });
             });
         }
-        widgets::row(ui, &t!("restore-row-what"), |ui| {
+        widgets::row(ui, &t!("backup-restore-row-what"), |ui| {
             ui.add_enabled_ui(known.is_some(), |ui| {
-                let shown = f.drawer.as_ref().map(|d| if d.is_empty() { t!("restore-everything") } else { d.clone() }).unwrap_or_default();
+                let shown = f.drawer.as_ref().map(|d| if d.is_empty() { t!("backup-restore-everything") } else { d.clone() }).unwrap_or_default();
                 egui::ComboBox::from_id_salt("restore-what").width(260.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut f.drawer, Some(String::new()), t!("restore-everything"));
+                    ui.selectable_value(&mut f.drawer, Some(String::new()), t!("backup-restore-everything"));
                     for d in known.iter().flat_map(|c| &c.drawers) {
                         ui.selectable_value(&mut f.drawer, Some(d.clone()), d);
                     }
                 });
             });
         });
-        widgets::row(ui, &t!("restore-row-volume"), |ui| {
+        widgets::row(ui, &t!("backup-restore-row-volume"), |ui| {
             let shown = f.volume.as_deref().map(|v| v.split(':').next().unwrap_or(v).to_string()).unwrap_or_default();
             egui::ComboBox::from_id_salt("restore-volume").width(260.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
                 for v in volumes {
@@ -360,8 +360,8 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
                 }
             });
         });
-        widgets::row(ui, &t!("restore-row-existing"), |ui| {
-            let items = [(Existing::Newer, t!("restore-newer")), (Existing::Overwrite, t!("restore-overwrite")), (Existing::Version, t!("restore-version"))];
+        widgets::row(ui, &t!("backup-restore-row-existing"), |ui| {
+            let items = [(Existing::Newer, t!("backup-restore-newer")), (Existing::Overwrite, t!("backup-restore-overwrite")), (Existing::Version, t!("backup-restore-version"))];
             kit::segmented(ui, &items, &mut f.existing, true)
         });
     });
@@ -380,16 +380,16 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
     let ready = known.is_some().then(|| Some((f.volume.clone()?, f.drawer.clone()?, f.existing))).flatten();
     ui.horizontal(|ui| {
         ui.add_enabled_ui(ready.is_some(), |ui| {
-            if here.primary(ui, "fs.restore", &t!("restore-button"), false) {
+            if here.primary(ui, "fs.restore", &t!("backup-restore-button"), false) {
                 if let Some((volume, drawer, existing)) = ready {
                     let what = target_of(&volume, &drawer).text();
                     let text = match existing {
-                        Existing::Newer => t!("restore-confirm-newer", target = what.as_str()),
-                        Existing::Overwrite => t!("restore-confirm-overwrite", target = what.as_str()),
-                        Existing::Version => t!("restore-confirm-version", target = what.as_str()),
+                        Existing::Newer => t!("backup-restore-confirm-newer", target = what.as_str()),
+                        Existing::Overwrite => t!("backup-restore-confirm-overwrite", target = what.as_str()),
+                        Existing::Version => t!("backup-restore-confirm-version", target = what.as_str()),
                     };
                     let params = json!({"path": path, "volume": volume, "container": container(&drawer), "existing": existing.api()});
-                    here.confirm(&t!("restore-title"), text, &t!("restore-confirm-button"), existing == Existing::Overwrite, t!("restore-started", target = what.as_str()), vec![("fs.restore", params)]);
+                    here.confirm(&t!("backup-restore-title"), text, &t!("backup-restore-confirm-button"), existing == Existing::Overwrite, t!("backup-restore-started", target = what.as_str()), vec![("fs.restore", params)]);
                     st.reread = true;
                 }
             }
@@ -397,8 +397,8 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
         if let Some(r) = &list.restored {
             let volume = r.volume.split(':').next().unwrap_or(&r.volume);
             match &r.problem {
-                None => kit::state(ui, Some(style::ok(ui.visuals())), &t!("restore-done", count = r.files, volume = volume, ago = kit::ago(r.finished, now_unix()))),
-                Some(why) => kit::state(ui, Some(style::error(ui.visuals())), &t!("restore-ended", count = r.files, why = why)),
+                None => kit::state(ui, Some(style::ok(ui.visuals())), &t!("backup-restore-done", count = r.files, volume = volume, ago = kit::ago(r.finished, now_unix()))),
+                Some(why) => kit::state(ui, Some(style::error(ui.visuals())), &t!("backup-restore-ended", count = r.files, why = why)),
             }
         }
     });
@@ -407,13 +407,13 @@ fn restore_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[V
 /// What an archive holds.
 fn contents(ui: &mut egui::Ui, c: &BackupContents) {
     let volume = c.volume.split(':').next().unwrap_or(&c.volume);
-    let line = if c.full { t!("restore-holds-full", volume = volume, when = kit::stamp(c.started), count = c.files) } else { t!("restore-holds-changed", volume = volume, when = kit::stamp(c.started), count = c.files) };
+    let line = if c.full { t!("backup-restore-holds-full", volume = volume, when = kit::stamp(c.started), count = c.files) } else { t!("backup-restore-holds-changed", volume = volume, when = kit::stamp(c.started), count = c.files) };
     ui.label(line);
     if c.before > 0 {
-        ui.label(t!("restore-with-before", count = c.before));
+        ui.label(t!("backup-restore-with-before", count = c.before));
     }
     for m in &c.missing {
-        widgets::warning(ui, &t!("restore-missing", path = m));
+        widgets::warning(ui, &t!("backup-restore-missing", path = m));
     }
 }
 
@@ -465,7 +465,7 @@ fn schedules(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &Backups)
         here.confirm(
             &t!("backup-schedule-delete-title"),
             t!("backup-schedule-delete-text", target = t.text()),
-            &t!("files-delete-button"),
+            &t!("file-service-delete-button"),
             true,
             t!("backup-schedule-deleted", target = t.text()),
             vec![("fs.backup.schedule.delete", params.clone())],
@@ -550,7 +550,7 @@ fn made(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &Backups) {
     }
     let Some(i) = chosen else { return };
     if delete {
-        here.confirm(&t!("backup-made-delete-title"), t!("backup-made-delete-text", path = &i.to), &t!("files-delete-button"), true, t!("backup-made-deleted", path = &i.to), vec![("fs.backup.increment.delete", json!({"id": i.id}))]);
+        here.confirm(&t!("backup-made-delete-title"), t!("backup-made-delete-text", path = &i.to), &t!("file-service-delete-button"), true, t!("backup-made-deleted", path = &i.to), vec![("fs.backup.increment.delete", json!({"id": i.id}))]);
         st.reread = true;
     }
     if restore {
@@ -562,7 +562,7 @@ fn schedule_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, volumes
     let Some(s) = &mut st.schedule else { return };
     let mut open = true;
     let mut decision = None;
-    let (title, button) = if s.old { (t!("backup-schedule-edit-title"), t!("files-save-button")) } else { (t!("backup-schedule-add-title"), t!("files-add-button")) };
+    let (title, button) = if s.old { (t!("backup-schedule-edit-title"), t!("file-service-save-button")) } else { (t!("backup-schedule-add-title"), t!("file-service-add-button")) };
     widgets::dialog(&title, &mut open).default_width(520.).show(ctx, |ui| {
         widgets::form(ui, "backup-schedule", |ui| {
             widgets::row(ui, &t!("backup-row-target"), |ui| match &s.target {

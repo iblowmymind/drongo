@@ -34,7 +34,7 @@ impl Since {
     }
 
     pub fn choice(&mut self, ui: &mut egui::Ui) -> bool {
-        let all = [(Since::Always, t!("log-any-time")), (Since::Hour, t!("log-last-hour")), (Since::Today, t!("log-today")), (Since::Week, t!("log-last-week"))];
+        let all = [(Since::Always, t!("event-log-any-time")), (Since::Hour, t!("event-log-last-hour")), (Since::Today, t!("event-log-today")), (Since::Week, t!("event-log-last-week"))];
         frame::choice(ui, "since", 110., self, &all)
     }
 }
@@ -66,7 +66,7 @@ pub fn events<'a>(newest_first: impl IntoIterator<Item = &'a LogLine>) -> Vec<Ev
 
 /// A table of events; `id` is its own among tables.
 pub fn table(ui: &mut egui::Ui, id: &str, events: &[Event], selected: Option<usize>) -> Clicked {
-    let columns = [Col::new(t!("log-column-time"), 130.), Col::new(t!("log-column-source"), 200.), Col::rest(t!("log-column-message")), Col::new(t!("log-column-count"), 64.).right()];
+    let columns = [Col::new(t!("event-log-column-time"), 130.), Col::new(t!("event-log-column-source"), 200.), Col::rest(t!("event-log-column-message")), Col::new(t!("event-log-column-count"), 64.).right()];
     Grid::new(id, &columns).selected(selected).show(ui, events.len(), |r, c, ui| {
         let Some(e) = events.get(r) else { return };
         match c {
@@ -132,15 +132,15 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         .filter(|l| st.kind == Kind::All || l.failed)
         .filter(|l| kit::matches(&st.filter, &format!("{} {}", l.source, l.message)))
         .collect();
-    frame::title(ui, &t!("log-title"), |ui| {
+    frame::title(ui, &t!("page-names-log"), |ui| {
         frame::right(ui, |ui| {
-            if ui.add_enabled(!shown.is_empty(), egui::Button::new(t!("log-copy-csv"))).clicked() {
+            if ui.add_enabled(!shown.is_empty(), egui::Button::new(t!("event-log-copy-csv"))).clicked() {
                 let rows: Vec<Vec<String>> = shown.iter().map(|l| vec![kit::stamp(l.time), l.source.clone(), l.message.clone()]).collect();
-                let headers = [t!("log-column-time"), t!("log-column-source"), t!("log-column-message")];
+                let headers = [t!("event-log-column-time"), t!("event-log-column-source"), t!("event-log-column-message")];
                 ui.ctx().copy_text(kit::csv(&headers.each_ref().map(String::as_str), &rows));
             }
             let first = lines.keys().next().copied().filter(|f| *f > 1);
-            if ui.add_enabled(!st.older.loading() && first.is_some(), egui::Button::new(t!("log-load-older"))).clicked() {
+            if ui.add_enabled(!st.older.loading() && first.is_some(), egui::Button::new(t!("event-log-load-older"))).clicked() {
                 if let Some(f) = first {
                     st.older.request(here.conn, "server.log", json!({"before": f, "limit": 500}));
                 }
@@ -148,15 +148,15 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     });
     frame::bar(ui, |ui| {
-        kit::filter(ui, &mut st.filter, &t!("log-filter"), 260.);
-        let mut all = vec![(None, t!("log-every-source"))];
+        kit::filter(ui, &mut st.filter, &t!("event-log-filter"), 260.);
+        let mut all = vec![(None, t!("event-log-every-source"))];
         all.extend(sources.iter().map(|s| (Some(s.clone()), s.clone())));
         frame::choice(ui, "source", 210., &mut st.source, &all);
-        frame::choice(ui, "kind", 100., &mut st.kind, &[(Kind::All, t!("log-all-events")), (Kind::Failures, t!("log-failures"))]);
+        frame::choice(ui, "kind", 100., &mut st.kind, &[(Kind::All, t!("event-log-all-events")), (Kind::Failures, t!("event-log-failures"))]);
         st.since.choice(ui);
         frame::right(ui, |ui| {
             let mut follow = st.held.is_none();
-            if ui.checkbox(&mut follow, t!("log-follow")).changed() {
+            if ui.checkbox(&mut follow, t!("event-log-follow")).changed() {
                 st.held = if follow { None } else { lines.keys().next_back().copied() };
             }
         });
@@ -167,7 +167,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.selected = Some(e.id);
     }
     let failures = shown.iter().filter(|l| l.failed).count();
-    here.status.push(t!("log-status", count = shown.len(), shown = kit::count(shown.len() as f64), failures = failures));
+    here.status.push(t!("event-log-status", count = shown.len(), shown = kit::count(shown.len() as f64), failures = failures));
 }
 
 #[cfg(test)]

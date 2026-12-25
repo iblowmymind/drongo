@@ -82,7 +82,7 @@ impl Disk {
                     }
                     return Ok(());
                 };
-                crate::base64::decode(&answer?.data).ok_or_else(|| t!("kit-damaged-file"))?
+                crate::base64::decode(&answer?.data).ok_or_else(|| t!("shared-damaged-file"))?
             }
         };
         self.floppy = Some(open(&self.image.name(), &bytes)?);
@@ -93,8 +93,8 @@ impl Disk {
 /// The floppy in the image `name`.
 pub fn open(name: &str, image: &[u8]) -> Result<Floppy, String> {
     drongo::floppy::open(image).map_err(|e| match e {
-        Unreadable::NotXerox => t!("floppy-not-xerox", name = name),
-        Unreadable::Damaged => t!("floppy-damaged", name = name),
+        Unreadable::NotXerox => t!("file-manager-floppy-not-xerox", name = name),
+        Unreadable::Damaged => t!("file-manager-floppy-damaged", name = name),
     })
 }
 
@@ -102,12 +102,12 @@ pub fn open(name: &str, image: &[u8]) -> Result<Floppy, String> {
 /// for.
 pub fn boot_name(role: BootRole) -> String {
     match role {
-        BootRole::InitialMicrocode => t!("floppy-initial-microcode"),
-        BootRole::PilotMicrocode => t!("floppy-pilot-microcode"),
-        BootRole::DiagnosticMicrocode => t!("floppy-diagnostic-microcode"),
-        BootRole::Germ => t!("floppy-germ"),
-        BootRole::BootFile => t!("floppy-boot-file"),
-        BootRole::Other(n) => t!("floppy-unnamed", number = n),
+        BootRole::InitialMicrocode => t!("file-manager-floppy-initial-microcode"),
+        BootRole::PilotMicrocode => t!("file-manager-floppy-pilot-microcode"),
+        BootRole::DiagnosticMicrocode => t!("file-manager-floppy-diagnostic-microcode"),
+        BootRole::Germ => t!("file-manager-floppy-germ"),
+        BootRole::BootFile => t!("file-manager-floppy-boot-file"),
+        BootRole::Other(n) => t!("file-manager-floppy-unnamed", number = n),
     }
 }
 
@@ -250,7 +250,7 @@ impl Pages {
     /// For the Inspector: which pages of how many.
     pub fn of_text(&self) -> String {
         match self.total {
-            Some(total) => t!("floppy-pages-of", pages = self.text(), total = kit::count(f64::from(total))),
+            Some(total) => t!("file-manager-floppy-pages-of", pages = self.text(), total = kit::count(f64::from(total))),
             None => self.text(),
         }
     }
@@ -280,7 +280,7 @@ pub fn is_incomplete(bytes: &[u8]) -> bool {
 
 /// Read an incomplete file, called `name`.
 pub fn decode(name: &str, bytes: &[u8]) -> Result<Parts, String> {
-    Parts::decode(bytes).ok_or_else(|| t!("floppy-incomplete-damaged", name = name))
+    Parts::decode(bytes).ok_or_else(|| t!("file-manager-floppy-incomplete-damaged", name = name))
 }
 
 /// Put a file in the folder `into` of this computer, as PCFA or plain as
@@ -297,21 +297,21 @@ pub fn save(into: &Path, file: &OnFloppy, format: FileFormat) -> Result<String, 
 }
 
 fn saved(made: &Path) -> String {
-    t!("browse-saved-as", file = made.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
+    t!("file-manager-saved-as", file = made.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
 }
 
 /// Put `parts` of a file in the folder `into`, together with those of it
 /// already there.  Once none is missing the file is written.
 fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, String> {
     let name = String::from_utf8_lossy(&parts.file.name).into_owned();
-    let unreadable = |e: std::io::Error| t!("browse-cannot-read", path = into.display().to_string(), error = e.to_string());
+    let unreadable = |e: std::io::Error| t!("file-manager-cannot-read", path = into.display().to_string(), error = e.to_string());
     let entries = host::fs::read_dir(into).map_err(unreadable)?.collect::<Result<Vec<_>, _>>().map_err(unreadable)?;
     let there = entries.iter().map(host::fs::DirEntry::path).find(|p| head(p).is_some_and(|h| h.file == parts.file));
     if let Some(path) = &there {
         let before = decode(&path.display().to_string(), &kit::read_file(path)?)?;
         parts.add(before).map_err(|e| match e {
-            Mismatch::OtherFile => t!("floppy-other-edition", name = name),
-            Mismatch::TooLarge => t!("floppy-too-large", name = name),
+            Mismatch::OtherFile => t!("file-manager-floppy-other-edition", name = name),
+            Mismatch::TooLarge => t!("file-manager-floppy-too-large", name = name),
         })?;
     }
     let Some(whole) = parts.item() else {
@@ -319,14 +319,14 @@ fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, Str
             Some(path) => path,
             None => kit::create_new(into, &kit::safe_name(&format!("{name}{SUFFIX}")))?.0,
         };
-        host::fs::replace(&path, &parts.encode()).map_err(|e| t!("kit-cannot-write", error = e.to_string()))?;
-        return Ok(t!("floppy-saved-incomplete", saved = saved(&path), pages = Pages::of(&parts).of_text()));
+        host::fs::replace(&path, &parts.encode()).map_err(|e| t!("shared-cannot-write", error = e.to_string()))?;
+        return Ok(t!("file-manager-floppy-saved-incomplete", saved = saved(&path), pages = Pages::of(&parts).of_text()));
     };
-    let mut item = whole.map_err(|_| t!("floppy-do-not-fit", name = name))?;
+    let mut item = whole.map_err(|_| t!("file-manager-floppy-do-not-fit", name = name))?;
     item.modified = parts.written;
     let made = write(into, &item, format)?;
     if let Some(path) = there {
-        host::fs::remove_file(&path).map_err(|e| t!("browse-not-deleted", name = path.display().to_string(), error = e.to_string()))?;
+        host::fs::remove_file(&path).map_err(|e| t!("file-manager-not-deleted", name = path.display().to_string(), error = e.to_string()))?;
     }
     Ok(saved(&made))
 }

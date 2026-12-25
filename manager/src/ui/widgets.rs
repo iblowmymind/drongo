@@ -32,7 +32,7 @@ pub fn command(ui: &mut egui::Ui, command: &str) {
                 .selectable(true),
         );
         ui.add_space(2.);
-        if ui.small_button(t!("widgets-copy-command")).clicked() {
+        if ui.small_button(t!("shared-copy-command")).clicked() {
             ui.ctx().copy_text(command.to_owned());
         }
     });
@@ -151,6 +151,25 @@ pub fn dialog_buttons(
     )
     .inner
 }
+/// Holds what is behind the dialog that `ui` is in until it is answered.
+/// Escape cancels the topmost dialog, but first closes a menu open in it.
+fn held_until_answered(ui: &egui::Ui) -> bool {
+    let (ctx, layer) = (ui.ctx(), ui.layer_id());
+    ctx.memory_mut(|m| m.set_modal_layer(layer));
+    // The modal layer keeps the keys; this keeps the clicks.
+    let behind = egui::Id::unique(("behind-dialog", layer));
+    let area = egui::Area::new(behind).order(layer.order).fixed_pos(ctx.content_rect().min).constrain(false);
+    let under = area.show(ctx, |ui| ui.allocate_response(ctx.content_rect().size(), egui::Sense::click_and_drag())).response.layer_id;
+    ctx.set_sublayer(under, layer);
+    let top = ctx.memory(|m| m.top_modal_layer() == Some(layer));
+    // The menu itself may have closed on the same key by now.
+    let menu = egui::Id::unique("dialog-menu");
+    let was_open = ctx.data(|d| d.get_temp::<bool>(menu)).unwrap_or(false);
+    let open = egui::Popup::is_any_open(ctx);
+    ctx.data_mut(|d| d.insert_temp(menu, open));
+    top && !was_open && ui.input(|i| i.key_pressed(egui::Key::Escape))
+}
+
 /// The same two buttons, added to a right-to-left row that holds more.
 pub fn dialog_buttons_here(
     ui: &mut egui::Ui,
@@ -158,7 +177,7 @@ pub fn dialog_buttons_here(
     can_confirm: bool,
     destructive: bool,
 ) -> Option<bool> {
-    let mut decision = None;
+    let mut decision = held_until_answered(ui).then_some(false);
     {
         let mut confirm_button = |ui: &mut egui::Ui| {
             let button = primary_button(ui, confirm, destructive);
@@ -166,7 +185,7 @@ pub fn dialog_buttons_here(
                 decision = Some(true);
             }
         };
-        let cancel = egui::Button::new(t!("widgets-cancel")).min_size(egui::vec2(84., style::CONTROL));
+        let cancel = egui::Button::new(t!("shared-cancel")).min_size(egui::vec2(84., style::CONTROL));
         if cfg!(target_os = "macos") {
             confirm_button(ui);
             if ui.add(cancel).clicked() {
@@ -405,4 +424,54 @@ pub fn lamp(painter: &egui::Painter, center: egui::Pos2, lit: Option<Color32>, u
 /// that suits a title bar.
 pub fn window_title(title: &str) -> RichText {
     RichText::new(title).heading().size(15.)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// One frame of a page with a button and, over it, a dialog whose menu
+    /// is open or not; the button's click and the dialog's answer.
+    fn frame(ctx: &egui::Context, menu: bool, events: Vec<egui::Event>) -> (bool, Option<bool>) {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.))), events, ..Default::default() };
+        let (mut behind, mut said) = (false, None);
+        let mut out = ctx.run_ui(input, |ui| {
+            behind = ui.button("Behind").clicked();
+            let mut open = true;
+            dialog("Dialog", &mut open).show(ui.ctx(), |ui| {
+                let field = ui.label("Choice");
+                egui::Popup::from_response(&field).open_memory(Some(egui::SetOpenCommand::Bool(menu))).show(|ui| ui.label("Item"));
+                said = dialog_buttons(ui, "Add", true, false);
+            });
+        });
+        out.textures_delta.clear();
+        (behind, said)
+    }
+
+    fn escape() -> Vec<egui::Event> {
+        vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }]
+    }
+
+    #[test]
+    fn escape_cancels_a_dialog_but_first_closes_the_menu_open_in_it() {
+        let ctx = egui::Context::default();
+        for _ in 0..3 {
+            assert_eq!(frame(&ctx, true, Vec::new()).1, None);
+        }
+        assert_eq!(frame(&ctx, false, escape()).1, None, "the menu took it");
+        assert_eq!(frame(&ctx, false, Vec::new()).1, None);
+        assert_eq!(frame(&ctx, false, escape()).1, Some(false));
+    }
+
+    #[test]
+    fn a_dialog_holds_what_is_behind_it() {
+        let ctx = egui::Context::default();
+        for _ in 0..3 {
+            frame(&ctx, false, Vec::new());
+        }
+        let at = egui::pos2(20., 12.);
+        let press = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+        let clicked = [vec![egui::Event::PointerMoved(at)], vec![press(true)], vec![press(false)]].into_iter().any(|e| frame(&ctx, false, e).0);
+        assert!(!clicked);
+    }
 }

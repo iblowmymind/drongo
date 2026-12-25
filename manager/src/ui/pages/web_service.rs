@@ -61,10 +61,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let status = st.status.ok().cloned();
     st.addresses.follow(here, "WS");
     let reached: Vec<String> = st.addresses.reached().map(str::to_string).collect();
-    super::services::title(ui, here, "WS", &t!("pages-web-service"), |ui, here| open(ui, here, &reached));
+    super::services::title(ui, here, "WS", &t!("page-names-web-service"), |ui, here| open(ui, here, &reached));
     match allowed {
         Allowed::Yes => {}
-        Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::WebClient, allowed)),
+        Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown => return frame::padded(ui, |ui| kit::unavailable(ui, allowed)),
     }
     let Some(status) = status else {
         return frame::padded(ui, |ui| {

@@ -88,5 +88,5 @@ fn databases_raise_alarms_only_for_damage_and_backups_that_keep_failing() {
     let c = conditions(&Link::Online, Some(&s), &Rules::default());
     let seen: Vec<_> = c.iter().map(|c| (c.source.as_str(), c.severity, c.restorable(&s).is_some())).collect();
     assert_eq!(seen, [("a", Severity::Critical, true), ("b", Severity::Critical, false), ("c", Severity::Critical, false), ("Server", Severity::Major, false), ("d", Severity::Warning, false)]);
-    assert_eq!(c[3].text, "Databases can't be backed up: disk full");
+    assert_eq!(c[3].text, "Databases not backed up: disk full");
 }

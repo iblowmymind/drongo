@@ -156,14 +156,14 @@ fn menus(st: &MenuState) -> Vec<(String, Vec<Node>)> {
         file.extend([Node::Separator, item(MenuAction::Quit, quit, true)]);
     }
     let view = vec![
-        item(MenuAction::Dashboard, t!("menu-dashboard"), true),
-        item(MenuAction::Alarms, t!("menu-alarms"), true),
-        item(MenuAction::Activity, t!("menu-activity"), true),
+        item(MenuAction::Dashboard, t!("page-names-dashboard"), true),
+        item(MenuAction::Alarms, t!("page-names-alarms"), true),
+        item(MenuAction::Activity, t!("page-names-activity"), true),
         Node::Separator,
         item(MenuAction::Search, t!("menu-search"), true),
         item(MenuAction::Refresh, t!("menu-refresh"), true),
     ];
-    let tools = vec![item(MenuAction::ApiConsole, t!("menu-api-console"), true)];
+    let tools = vec![item(MenuAction::ApiConsole, t!("page-names-console"), true)];
     let help = vec![item(MenuAction::About, t!("menu-about"), true)];
     vec![(t!("menu-file"), file), (t!("menu-view"), view), (t!("menu-tools"), tools), (t!("menu-help"), help)]
 }
@@ -520,7 +520,7 @@ mod native {
             let app = vec![app_item(MenuAction::About), app_item(MenuAction::Settings), app_item(MenuAction::Quit)];
             let [about, settings, quit] = [&app.first()?.1, &app.get(1)?.1, &app.get(2)?.1];
             let app_menu = Submenu::with_items(
-                t!("app-title"),
+                t!("window-title"),
                 true,
                 &[about, &P::separator(), settings, &P::separator(), &P::services(None), &P::separator(), &P::hide(None), &P::hide_others(None), &P::show_all(None), &P::separator(), quit],
             )

@@ -48,7 +48,7 @@ const APP_ID: &str = "drongo-manager";
 /// The manager's own window.
 #[cfg(not(target_family = "wasm"))]
 fn viewport() -> egui::ViewportBuilder {
-    let viewport = egui::ViewportBuilder::default().with_app_id(APP_ID).with_title(t!("app-title")).with_inner_size([1280.0, 800.0]).with_min_inner_size([900.0, 560.0]);
+    let viewport = egui::ViewportBuilder::default().with_app_id(APP_ID).with_title(t!("window-title")).with_inner_size([1280.0, 800.0]).with_min_inner_size([900.0, 560.0]);
     #[cfg(target_os = "macos")]
     let icon = egui::IconData::default();
     #[cfg(not(target_os = "macos"))]
@@ -60,7 +60,7 @@ fn viewport() -> egui::ViewportBuilder {
 #[cfg(not(target_family = "wasm"))]
 pub fn run(launch: Launch) -> Result<(), String> {
     let options = eframe::NativeOptions { viewport: viewport(), ..Default::default() };
-    eframe::run_native(&t!("app-title"), options, Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, launch))))).map_err(|e| t!("app-no-window", error = e.to_string()))
+    eframe::run_native(&t!("window-title"), options, Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, launch))))).map_err(|e| t!("window-no-window", error = e.to_string()))
 }
 
 /// What the middle of the window shows.
@@ -187,7 +187,7 @@ impl App {
         let settings = match path.as_deref().map(saved::load) {
             Some(Ok(s)) => s,
             Some(Err(e)) => {
-                toasts.push(Toast::new(ToastKind::Error, t!("app-settings-unreadable", error = e)));
+                toasts.push(Toast::new(ToastKind::Error, t!("window-settings-unreadable", error = e)));
                 Settings::default()
             }
             None => Settings::default(),
@@ -257,11 +257,11 @@ impl App {
 
     fn save(&mut self) {
         let Some(p) = self.path.clone() else {
-            self.toast(ToastKind::Error, t!("app-settings-no-home"));
+            self.toast(ToastKind::Error, t!("window-settings-no-home"));
             return;
         };
         if let Err(e) = saved::save(&p, &self.settings) {
-            self.toast(ToastKind::Error, t!("app-settings-not-saved", error = e.to_string()));
+            self.toast(ToastKind::Error, t!("window-settings-not-saved", error = e.to_string()));
         }
     }
 
@@ -284,8 +284,8 @@ impl App {
         });
         for (server, label, r) in done {
             match r {
-                Ok(_) => self.toast(ToastKind::Done, t!("app-change-done", server = server, change = label)),
-                Err(e) => self.toast(ToastKind::Error, t!("app-change-failed", server = server, change = label, error = e.to_string())),
+                Ok(_) => self.toast(ToastKind::Done, t!("window-change-done", server = server, change = label)),
+                Err(e) => self.toast(ToastKind::Error, t!("window-change-failed", server = server, change = label, error = e.to_string())),
             }
         }
         for m in &mut self.servers {
@@ -298,7 +298,7 @@ impl App {
                     Ok(t) => (ToastKind::Done, t),
                     Err(t) => (ToastKind::Error, t),
                 };
-                self.toasts.push(Toast::new(kind, t!("app-change-done", server = label, change = text)));
+                self.toasts.push(Toast::new(kind, t!("window-change-done", server = label, change = text)));
             }
         }
         self.learn_names();
@@ -337,7 +337,7 @@ impl App {
         let admin = std::mem::take(&mut m.pages.genesis.admin);
         m.pages = pages::ServerPages { logon: pages::logon::State::of(admin), ..Default::default() };
         m.conn.refresh();
-        let note = t!("app-set-up", server = m.conn.label, name = g.server, network = kit::xerox_number(u64::from(g.network)));
+        let note = t!("window-set-up", server = m.conn.label, name = g.server, network = kit::xerox_number(u64::from(g.network)));
         self.view = View::Server(i, Page::Overview);
         self.toast(ToastKind::Done, note);
     }
@@ -371,7 +371,7 @@ impl App {
             self.settings.servers.retain(|s| s.label != m.conn.label);
             self.save();
             self.view = View::Dashboard;
-            self.toast(ToastKind::Done, t!("app-removed-server", server = m.conn.label));
+            self.toast(ToastKind::Done, t!("window-removed-server", server = m.conn.label));
         }
     }
 
@@ -436,8 +436,8 @@ impl App {
             return;
         }
         let mut open = true;
-        widgets::dialog(&t!("app-about-title"), &mut open).show(ctx, |ui| {
-            ui.label(widgets::strong(ui, t!("app-about-version", version = env!("DRONGO_VERSION"))));
+        widgets::dialog(&t!("window-about-title"), &mut open).show(ctx, |ui| {
+            ui.label(widgets::strong(ui, t!("window-about-version", version = env!("DRONGO_VERSION"))));
         });
         self.about = open;
     }
@@ -475,7 +475,7 @@ impl App {
             if all > 0 {
                 let serious = counts.keys().any(|s| *s >= Severity::Major);
                 let color = if serious { style::error(right.visuals()) } else { style::warn(right.visuals()) };
-                let text = widgets::strong(&right, t!("app-alarm-count", count = all)).color(color);
+                let text = widgets::strong(&right, t!("window-alarm-count", count = all)).color(color);
                 if right.add(egui::Button::new(text).frame(false)).clicked() {
                     self.view = View::Alarms;
                 }
@@ -509,7 +509,7 @@ impl App {
         ui.spacing_mut().item_spacing.y = 0.;
         ui.add_space(6.);
         let open = self.alarms.open().iter().filter(|a| a.acknowledged.is_none()).count();
-        for (v, name) in [(View::Dashboard, t!("app-dashboard")), (View::Alarms, t!("app-alarms")), (View::Activity, t!("app-activity")), (View::Console, t!("app-console")), (View::Settings, t!("app-settings"))] {
+        for (v, name) in [(View::Dashboard, t!("page-names-dashboard")), (View::Alarms, t!("page-names-alarms")), (View::Activity, t!("page-names-activity")), (View::Console, t!("page-names-console")), (View::Settings, t!("page-names-settings"))] {
             let r = name_row(ui, 12., RichText::new(name), self.view == v);
             if v == View::Alarms && open > 0 {
                 let color = style::error(ui.visuals());
@@ -522,12 +522,12 @@ impl App {
         ui.add_space(8.);
         ui.horizontal(|ui| {
             ui.add_space(12.);
-            widgets::caption(ui, &t!("app-sidebar-servers"));
+            widgets::caption(ui, &t!("window-sidebar-servers"));
             frame::right(ui, |ui| {
                 ui.add_space(4.);
                 let plus = RichText::new("+").small().color(style::secondary(ui.visuals()));
-                let r = ui.add(egui::Button::new(plus).frame_when_inactive(false).min_size(egui::vec2(18., 0.)).small()).on_hover_text(t!("app-add-server-title"));
-                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("app-add-server-title")));
+                let r = ui.add(egui::Button::new(plus).frame_when_inactive(false).min_size(egui::vec2(18., 0.)).small()).on_hover_text(t!("window-add-server-title"));
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("window-add-server-title")));
                 if r.clicked() {
                     self.add = Some(AddServer::default());
                 }
@@ -535,7 +535,7 @@ impl App {
         });
         ui.add_space(4.);
         egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 10, top: 0, bottom: 5 }).show(ui, |ui| {
-            kit::filter(ui, &mut self.filter, &t!("app-filter"), f32::INFINITY);
+            kit::filter(ui, &mut self.filter, &t!("window-filter"), f32::INFINITY);
         });
         let filter = self.filter.trim().to_string();
         let tree = self.tree();
@@ -590,7 +590,7 @@ impl App {
                     ui.add_space(4.);
                     ui.horizontal(|ui| {
                         ui.add_space(8.);
-                        widgets::quiet(ui, t!("app-no-servers"));
+                        widgets::quiet(ui, t!("window-no-servers"));
                     });
                 });
             }
@@ -634,10 +634,10 @@ impl App {
             if self.is_home(i) {
                 return ui.close();
             }
-            if ui.button(t!("app-edit-server")).clicked() {
+            if ui.button(t!("window-edit-server")).clicked() {
                 *go = Some(Go::Edit(i));
             }
-            if ui.button(t!("app-remove-server")).clicked() {
+            if ui.button(t!("window-remove-server")).clicked() {
                 *go = Some(Go::Remove(i));
             }
         });
@@ -670,7 +670,7 @@ impl App {
                 View::Server(i, _) => said.insert(0, self.servers.get(i).map(Managed::name).unwrap_or_default()),
                 View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => {
                     let online = self.servers.iter().filter(|m| m.conn.link() == Link::Online).count();
-                    said.insert(0, t!("app-servers-online", online = online, total = self.servers.len()));
+                    said.insert(0, t!("window-servers-online", online = online, total = self.servers.len()));
                 }
             }
             for s in said.iter().filter(|s| !s.is_empty()) {
@@ -682,7 +682,7 @@ impl App {
                     View::Dashboard | View::Alarms | View::Activity | View::Console | View::Settings => self.servers.iter().filter_map(|m| m.conn.polled()).min(),
                 };
                 if let Some(d) = newest {
-                    widgets::quiet(ui, t!("app-updated-at", time = kit::clock(fleet::now_unix() - i64::try_from(d.as_secs()).unwrap_or(0))));
+                    widgets::quiet(ui, t!("window-updated-at", time = kit::clock(fleet::now_unix() - i64::try_from(d.as_secs()).unwrap_or(0))));
                 }
             });
         });
@@ -806,18 +806,18 @@ impl App {
         let Some(a) = &mut self.add else { return };
         let mut open = true;
         let mut decision = None;
-        let title = if a.editing.is_some() { t!("app-edit-server-title") } else { t!("app-add-server-title") };
+        let title = if a.editing.is_some() { t!("window-edit-server-title") } else { t!("window-add-server-title") };
         widgets::dialog(&title, &mut open).default_width(420.).show(ctx, |ui| {
             widgets::form(ui, "add-server", |ui| {
-                widgets::row(ui, &t!("app-server-name"), |ui| ui.add(widgets::text_edit(&mut a.label).desired_width(260.)));
-                widgets::row(ui, &t!("app-server-address"), |ui| ui.add(widgets::text_edit(&mut a.address).hint_text("localhost:3335").desired_width(260.)));
+                widgets::row(ui, &t!("window-server-name"), |ui| ui.add(widgets::text_edit(&mut a.label).desired_width(260.)));
+                widgets::row(ui, &t!("window-server-address"), |ui| ui.add(widgets::text_edit(&mut a.address).hint_text("localhost:3335").desired_width(260.)));
             });
             if let Some(e) = &a.error {
                 widgets::warning(ui, e);
             }
             ui.add_space(8.);
             let ok = !a.address.trim().is_empty();
-            decision = widgets::dialog_buttons(ui, &if a.editing.is_some() { t!("app-save") } else { t!("app-add") }, ok, false);
+            decision = widgets::dialog_buttons(ui, &if a.editing.is_some() { t!("window-save") } else { t!("window-add") }, ok, false);
         });
         if !open || decision == Some(false) {
             self.add = None;
@@ -828,14 +828,14 @@ impl App {
         }
         let address = a.address.trim().to_string();
         if !address.rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok()) {
-            a.error = Some(t!("app-bad-address"));
+            a.error = Some(t!("window-bad-address"));
             return;
         }
         let label = if a.label.trim().is_empty() { address.clone() } else { a.label.trim().to_string() };
         let editing = a.editing;
         let taken = self.servers.iter().enumerate().any(|(i, m)| m.conn.label.eq_ignore_ascii_case(&label) && Some(i) != editing);
         if taken {
-            a.error = Some(t!("app-server-name-taken", server = label));
+            a.error = Some(t!("window-server-name-taken", server = label));
             return;
         }
         let s = SavedServer { label, address, ..SavedServer::default() };
@@ -871,7 +871,7 @@ impl App {
         let typing = ctx.memory(|m| m.has_focus(id));
         let key = |k| typing && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, k));
         let (down, up, enter, escape) = (key(egui::Key::ArrowDown), key(egui::Key::ArrowUp), key(egui::Key::Enter), key(egui::Key::Escape));
-        let r = kit::filter_as(ui, Some(id), &mut self.search.text, &t!("app-search"), WIDTH);
+        let r = kit::filter_as(ui, Some(id), &mut self.search.text, &t!("window-search"), WIDTH);
         if r.changed() || r.gained_focus() {
             self.search.chosen = 0;
             self.search.open = true;
@@ -906,7 +906,7 @@ impl App {
                     ui.add_space(4.);
                     ui.horizontal(|ui| {
                         ui.add_space(8.);
-                        widgets::quiet(ui, t!("app-nothing-matches"));
+                        widgets::quiet(ui, t!("window-nothing-matches"));
                     });
                     ui.add_space(4.);
                 }

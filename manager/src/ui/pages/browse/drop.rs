@@ -33,7 +33,7 @@ pub fn dropped_files(ctx: &egui::Context, st: &mut State) {
     }
     let drop = host::take_dropped(ctx);
     for unread in drop.unread {
-        st.transfers.queue(Err((t!("browse-job-read", name = unread.0), unread.1)));
+        st.transfers.queue(Err((t!("file-manager-job-read", name = unread.0), unread.1)));
     }
     if !drop.paths.is_empty() && st.new_folder.is_none() {
         st.dropped = Some(Dropped { files: drop.paths, at: Instant::now() });

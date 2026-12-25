@@ -186,7 +186,7 @@ pub fn trusted() -> bool {
 
 /// Print a PDF, always through the browser's print dialog.
 pub fn print_pdf(_name: &str, data: &str, _dialog: bool) -> Result<(), String> {
-    let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
+    let bytes = crate::base64::decode(data).ok_or_else(|| t!("shared-damaged-file"))?;
     js::print_pdf(&bytes);
     Ok(())
 }

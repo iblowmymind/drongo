@@ -17,10 +17,10 @@ pub enum Severity {
 impl Severity {
     pub fn text(self) -> String {
         match self {
-            Severity::Warning => t!("alarm-severity-warning"),
-            Severity::Minor => t!("alarm-severity-minor"),
-            Severity::Major => t!("alarm-severity-major"),
-            Severity::Critical => t!("alarm-severity-critical"),
+            Severity::Warning => t!("alarms-severity-warning"),
+            Severity::Minor => t!("alarms-severity-minor"),
+            Severity::Major => t!("alarms-severity-major"),
+            Severity::Critical => t!("alarms-severity-critical"),
         }
     }
 }
@@ -85,55 +85,55 @@ impl Default for Rules {
 pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Condition> {
     let mut out = Vec::new();
     let mut add = |key: String, severity, source: &str, text: String| out.push(Condition { key, severity, source: source.to_string(), text });
-    let server = t!("alarm-source-server");
+    let server = t!("alarms-source-server");
     match link {
         // Its own page asks for the log on.
         Link::Online | Link::Connecting | Link::LoggedOff(_) => {}
-        Link::NotSetUp => add("link".into(), Severity::Warning, &server, t!("alarm-not-set-up")),
-        Link::Unreachable(why) => add("link".into(), Severity::Major, &server, t!("alarm-unreachable", why = why)),
+        Link::NotSetUp => add("link".into(), Severity::Warning, &server, t!("alarms-condition-not-set-up")),
+        Link::Unreachable(why) => add("link".into(), Severity::Major, &server, t!("alarms-condition-unreachable", why = why)),
     }
     let Some(s) = snap else { return out };
     if let Some(v) = s.version.as_ref().filter(|v| v.api != crate::model::API_VERSION) {
-        add("api".into(), Severity::Warning, &server, t!("alarm-unknown-version", version = v.drongo));
+        add("api".into(), Severity::Warning, &server, t!("alarms-condition-unknown-version", version = v.drongo));
     }
     for svc in &s.services {
         if svc.active && svc.state != RunState::Started {
             add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, match svc.state {
-                RunState::Stopped => t!("alarm-service-stopped"),
-                RunState::NotRun | RunState::Started => t!("alarm-service-not-run"),
+                RunState::Stopped => t!("alarms-condition-service-stopped"),
+                RunState::NotRun | RunState::Started => t!("alarms-condition-service-not-run"),
             });
         }
     }
     for p in s.printers.iter().flatten() {
         if let crate::model::Switch::Stopped { by, reason } = &p.printing {
-            let text = if reason.is_empty() { t!("alarm-printing-stopped", by = by) } else { t!("alarm-printing-stopped-because", by = by, reason = reason) };
+            let text = if reason.is_empty() { t!("alarms-condition-printing-stopped", by = by) } else { t!("alarms-condition-printing-stopped-because", by = by, reason = reason) };
             add(format!("print.printing:{}", p.name), Severity::Major, &p.name, text);
         }
         if !p.queuing.started() {
-            add(format!("print.queuing:{}", p.name), Severity::Minor, &p.name, t!("alarm-queuing-stopped"));
+            add(format!("print.queuing:{}", p.name), Severity::Minor, &p.name, t!("alarms-condition-queuing-stopped"));
         }
         if rules.queue_long > 0 && p.pending >= rules.queue_long {
-            add(format!("print.queue:{}", p.name), Severity::Warning, &p.name, t!("alarm-queue-long", count = p.pending));
+            add(format!("print.queue:{}", p.name), Severity::Warning, &p.name, t!("alarms-condition-queue-long", count = p.pending));
         }
     }
     if let Some(volumes) = &s.volumes {
         let offline = volumes.iter().filter(|v| v.state != VolumeState::Online).count();
         if offline > 0 {
             let service = s.service("FS").map_or("", |f| f.name.as_str());
-            add("fs.volumes".into(), Severity::Major, service, t!("alarm-volumes-offline", count = offline, all = volumes.len()));
+            add("fs.volumes".into(), Severity::Major, service, t!("alarms-condition-volumes-offline", count = offline, all = volumes.len()));
         }
         for v in volumes {
             for d in v.filling.iter().filter(|d| d.fill() >= rules.drawer_full) {
-                let source = t!("alarm-source-drawer", drawer = d.name, volume = v.name);
-                add(format!("fs.drawer:{}:{}", v.name, d.name), Severity::Warning, &source, t!("alarm-drawer-full", percent = format!("{:.0}", d.fill() * 100.), pages = crate::ui::kit::count(d.pages as f64), limit = crate::ui::kit::count(d.page_limit as f64)));
+                let source = t!("alarms-source-drawer", drawer = d.name, volume = v.name);
+                add(format!("fs.drawer:{}:{}", v.name, d.name), Severity::Warning, &source, t!("alarms-condition-drawer-full", percent = format!("{:.0}", d.fill() * 100.), pages = crate::ui::kit::count(d.pages as f64), limit = crate::ui::kit::count(d.page_limit as f64)));
             }
         }
     }
     for c in s.circuits.iter().flatten().filter(|c| c.autostart) {
         let (severity, text) = match c.status {
             CircuitState::Up { .. } => continue,
-            CircuitState::Acquired => (Severity::Warning, t!("alarm-circuit-waiting")),
-            CircuitState::Stopped => (Severity::Major, t!("alarm-circuit-stopped")),
+            CircuitState::Acquired => (Severity::Warning, t!("alarms-condition-circuit-waiting")),
+            CircuitState::Stopped => (Severity::Major, t!("alarms-condition-circuit-stopped")),
         };
         add(format!("irs.circuit:{}", c.id), severity, &c.description, text);
     }
@@ -141,21 +141,21 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
         let made = crate::ui::kit::when;
         for x in &d.damaged {
             let text = match x.copy {
-                Some(_) if x.waits => t!("alarm-database-waits"),
-                Some(copy) => t!("alarm-database-damaged", made = made(copy)),
-                None => t!("alarm-database-lost"),
+                Some(_) if x.waits => t!("alarms-condition-database-waits"),
+                Some(copy) => t!("alarms-condition-database-damaged", made = made(copy)),
+                None => t!("alarms-condition-database-lost"),
             };
             add(format!("{DAMAGED}{}", x.path), Severity::Critical, &x.title, text);
         }
         if let Some(u) = &d.unsaved {
             let text = match u.last {
-                Some(last) => t!("alarm-databases-unsaved", made = made(last), why = &u.why),
-                None => t!("alarm-databases-never-saved", why = &u.why),
+                Some(last) => t!("alarms-condition-databases-unsaved", made = made(last), why = &u.why),
+                None => t!("alarms-condition-databases-never-saved", why = &u.why),
             };
             add("databases.unsaved".into(), Severity::Major, &server, text);
         }
         for x in &d.mended {
-            add(format!("databases.mended:{}", x.path), Severity::Warning, &x.title, t!("alarm-database-mended", made = made(x.copy)));
+            add(format!("databases.mended:{}", x.path), Severity::Warning, &x.title, t!("alarms-condition-database-mended", made = made(x.copy)));
         }
     }
     // Only the last request for a number counts: one answered clears it.
@@ -166,20 +166,20 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
         }
         seen.push((r.xns, r.number));
         let what = match r.result {
-            BootResult::FileMissing => Some(t!("alarm-boot-file-missing", count = r.count)),
-            BootResult::FileEmpty => Some(t!("alarm-boot-file-empty", count = r.count)),
+            BootResult::FileMissing => Some(t!("alarms-condition-boot-file-missing", count = r.count)),
+            BootResult::FileEmpty => Some(t!("alarms-condition-boot-file-empty", count = r.count)),
             BootResult::Sent | BootResult::NoMapping | BootResult::ServiceOff | BootResult::Failed => None,
         };
         if let Some(what) = what {
             let file = r.file.clone().unwrap_or_default();
             let number = crate::ui::kit::boot_number_short(r.xns, r.number);
-            add(format!("boot.request:{}:{}", r.xns, r.number), Severity::Warning, &t!("alarm-source-boot-file", file = file, number = number), what);
+            add(format!("boot.request:{}:{}", r.xns, r.number), Severity::Warning, &t!("alarms-source-boot-file", file = file, number = number), what);
         }
     }
     if rules.mail_unread > 0 {
         for m in s.mailboxes.iter().flatten() {
             if m.new >= rules.mail_unread {
-                add(format!("mail.unread:{}", m.name), Severity::Warning, &m.name, t!("alarm-mail-unread", count = m.new));
+                add(format!("mail.unread:{}", m.name), Severity::Warning, &m.name, t!("alarms-condition-mail-unread", count = m.new));
             }
         }
     }

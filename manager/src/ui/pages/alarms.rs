@@ -62,14 +62,14 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
             _ => kit::SortKey::Number(r.cleared.or(r.alarm.acknowledged).unwrap_or(0) as f64),
         });
     }
-    frame::title(ui, &t!("alarms-page-title"), |ui| {
+    frame::title(ui, &t!("page-names-alarms"), |ui| {
         frame::right(ui, |ui| {
-            if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("alarms-page-copy-csv"))).clicked() {
+            if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("alarms-copy-csv"))).clicked() {
                 ui.ctx().copy_text(csv(&rows, s.tab));
             }
         });
     });
-    if frame::tabs(ui, &[frame::Tab::new(Tab::Open, t!("alarms-page-tab-open")).count(all), frame::Tab::new(Tab::Cleared, t!("alarms-page-tab-cleared")).count(book.cleared.len())], &mut s.tab) {
+    if frame::tabs(ui, &[frame::Tab::new(Tab::Open, t!("alarms-tab-open")).count(all), frame::Tab::new(Tab::Cleared, t!("alarms-tab-cleared")).count(book.cleared.len())], &mut s.tab) {
         s.selected = None;
         s.sort = None;
         return Vec::new();
@@ -80,19 +80,19 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
     frame::bar(ui, |ui| {
         if s.tab == Tab::Open {
             let one = chosen.and_then(|i| rows.get(i)).filter(|r| r.alarm.acknowledged.is_none());
-            if ui.add_enabled(one.is_some(), egui::Button::new(t!("alarms-page-acknowledge"))).clicked() {
+            if ui.add_enabled(one.is_some(), egui::Button::new(t!("alarms-acknowledge"))).clicked() {
                 acknowledge.extend(one);
             }
-            if ui.add_enabled(rows.iter().any(|r| r.alarm.acknowledged.is_none()), egui::Button::new(t!("alarms-page-acknowledge-all"))).clicked() {
+            if ui.add_enabled(rows.iter().any(|r| r.alarm.acknowledged.is_none()), egui::Button::new(t!("alarms-acknowledge-all"))).clicked() {
                 acknowledge.extend(rows.iter());
             }
         }
         frame::right(ui, |ui| {
             domain_choice(ui, servers, &mut s.domain);
-            let mut severities = vec![(None, t!("alarms-page-all-severities"))];
+            let mut severities = vec![(None, t!("alarms-all-severities"))];
             severities.extend([Severity::Critical, Severity::Major, Severity::Minor, Severity::Warning].map(|x| (Some(x), x.text())));
             frame::choice(ui, "severity", 110., &mut s.severity, &severities);
-            kit::filter(ui, &mut s.filter, &t!("alarms-page-filter"), 220.);
+            kit::filter(ui, &mut s.filter, &t!("alarms-filter"), 220.);
         });
     });
     for r in acknowledge {
@@ -102,16 +102,16 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
         frame::pane(ui, frame::At::Bottom, "alarm", 190., |ui| about(ui, servers, r, view, confirm));
     }
     if all == 0 && s.tab == Tab::Open {
-        kit::nothing(ui, &t!("alarms-page-none-open"));
+        kit::nothing(ui, &t!("alarms-none-open"));
         return Vec::new();
     }
-    let last = if s.tab == Tab::Open { t!("alarms-page-column-acknowledged") } else { t!("alarms-page-column-cleared") };
+    let last = if s.tab == Tab::Open { t!("alarms-column-acknowledged") } else { t!("alarms-column-cleared") };
     let columns = [
-        Col::new(t!("alarms-page-column-severity"), 96.),
-        Col::new(t!("alarms-page-column-server"), 190.),
-        Col::new(t!("alarms-page-column-source"), 260.),
-        Col::rest(t!("alarms-page-column-condition")),
-        Col::new(t!("alarms-page-column-since"), 76.).right(),
+        Col::new(t!("alarms-column-severity"), 96.),
+        Col::new(t!("alarms-column-server"), 190.),
+        Col::new(t!("alarms-column-source"), 260.),
+        Col::rest(t!("alarms-column-condition")),
+        Col::new(t!("alarms-column-since"), 76.).right(),
         Col::new(last, 104.).right(),
     ];
     let mut marked = s.sort.unwrap_or(Sort { column: usize::MAX, descending: false });
@@ -143,7 +143,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut sup
             *view = View::Server(i, page_of(&r.alarm));
         }
     }
-    vec![t!("alarms-page-status", open = all, acknowledged = acknowledged)]
+    vec![t!("alarms-status", open = all, acknowledged = acknowledged)]
 }
 
 /// The chosen alarm: what its server logged about it, the way to the page
@@ -154,12 +154,12 @@ fn about(ui: &mut egui::Ui, servers: &[Managed], r: &Row, view: &mut View, confi
     let page = page_of(&r.alarm);
     frame::band(ui, &c.text, |ui| {
         frame::right(ui, |ui| {
-            if ui.button(t!("alarms-page-open-page", page = page.label())).clicked() {
+            if ui.button(t!("alarms-open-page", page = page.label())).clicked() {
                 *view = View::Server(i, page);
             }
             let snap = m.conn.snapshot().filter(|_| r.cleared.is_none());
             if let Some(d) = snap.as_ref().and_then(|s| c.restorable(s)) {
-                if kit::button(ui, m.conn.can("databases.restore"), &t!("alarms-page-restore")) {
+                if kit::button(ui, m.conn.can("databases.restore"), &t!("alarms-restore")) {
                     *confirm = Some(restore(m, d));
                 }
             }
@@ -173,13 +173,13 @@ fn about(ui: &mut egui::Ui, servers: &[Managed], r: &Row, view: &mut View, confi
 fn restore(m: &Managed, d: &crate::model::DamagedDatabase) -> Confirm {
     let made = d.copy.map(kit::stamp).unwrap_or_default();
     Confirm {
-        title: t!("alarms-page-restore-title", database = &d.title),
-        text: t!("alarms-page-restore-text", made = made),
-        button: t!("alarms-page-restore-button"),
+        title: t!("alarms-restore-title", database = &d.title),
+        text: t!("alarms-restore-text", made = made),
+        button: t!("alarms-restore-button"),
         destructive: true,
         server: m.conn.label.clone(),
         calls: vec![("databases.restore".into(), serde_json::json!({"database": d.path}))],
-        done: t!("alarms-page-restore-done", database = &d.title),
+        done: t!("alarms-restore-done", database = &d.title),
         forget: None,
     }
 }
@@ -193,8 +193,8 @@ fn events_about(log: &[crate::model::LogLine], source: &str, service: &str) -> V
 }
 
 fn csv(rows: &[Row], tab: Tab) -> String {
-    let last = if tab == Tab::Open { t!("alarms-page-column-acknowledged") } else { t!("alarms-page-column-cleared") };
-    let headers = [t!("alarms-page-column-severity"), t!("alarms-page-column-server"), t!("alarms-page-column-source"), t!("alarms-page-column-condition"), t!("alarms-page-column-since"), last];
+    let last = if tab == Tab::Open { t!("alarms-column-acknowledged") } else { t!("alarms-column-cleared") };
+    let headers = [t!("alarms-column-severity"), t!("alarms-column-server"), t!("alarms-column-source"), t!("alarms-column-condition"), t!("alarms-column-since"), last];
     let rows: Vec<Vec<String>> = rows
         .iter()
         .map(|r| {

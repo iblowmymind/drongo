@@ -229,7 +229,7 @@ impl<'a> Grid<'a> {
                 let mut on = ticked == Ticked::All;
                 let mut child = ui.new_child(egui::UiBuilder::new().id_salt("every row").max_rect(rect.shrink2(egui::vec2(PAD, 0.))).layout(Layout::left_to_right(egui::Align::Center)));
                 let every = child.add(egui::Checkbox::without_text(&mut on).indeterminate(ticked == Ticked::Some));
-                every.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, t!("grid-every-row")));
+                every.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, t!("shared-every-row")));
                 if every.clicked() {
                     clicked.heading = Some(0);
                 }

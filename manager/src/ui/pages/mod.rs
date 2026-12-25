@@ -102,29 +102,29 @@ impl Page {
 
     pub fn label(self) -> String {
         match self {
-            Page::Overview => t!("pages-overview"),
-            Page::Services => t!("pages-services"),
-            Page::Clearinghouse => t!("pages-clearinghouse"),
-            Page::Files => t!("pages-files"),
-            Page::Print => t!("pages-print"),
-            Page::Mail => t!("pages-mail"),
-            Page::Web => t!("pages-web-service"),
-            Page::Communication => t!("pages-communication"),
-            Page::Routing => t!("pages-routing"),
-            Page::Boot => t!("pages-boot"),
-            Page::ServerMonitor => t!("pages-server-monitor"),
-            Page::InteractiveTerminal => t!("pages-interactive-terminal"),
-            Page::Librarian => t!("pages-librarian"),
-            Page::RemoteBatch => t!("pages-remote-batch"),
-            Page::Gateway => t!("pages-gateway"),
-            Page::CommsMonitoring => t!("pages-comms-monitoring"),
-            Page::Adobe => t!("pages-adobe"),
-            Page::Manager => t!("pages-manager"),
-            Page::Network => t!("pages-network"),
-            Page::Configuration => t!("pages-configuration"),
-            Page::Executive => t!("pages-executive"),
-            Page::Log => t!("pages-log"),
-            Page::Security => t!("pages-security"),
+            Page::Overview => t!("page-names-overview"),
+            Page::Services => t!("page-names-services"),
+            Page::Clearinghouse => t!("page-names-clearinghouse"),
+            Page::Files => t!("page-names-files"),
+            Page::Print => t!("page-names-print"),
+            Page::Mail => t!("page-names-mail"),
+            Page::Web => t!("page-names-web-service"),
+            Page::Communication => t!("page-names-communication"),
+            Page::Routing => t!("page-names-routing"),
+            Page::Boot => t!("page-names-boot"),
+            Page::ServerMonitor => t!("page-names-server-monitor"),
+            Page::InteractiveTerminal => t!("page-names-interactive-terminal"),
+            Page::Librarian => t!("page-names-librarian"),
+            Page::RemoteBatch => t!("page-names-remote-batch"),
+            Page::Gateway => t!("page-names-gateway"),
+            Page::CommsMonitoring => t!("page-names-comms-monitoring"),
+            Page::Adobe => t!("page-names-adobe"),
+            Page::Manager => t!("page-names-manager"),
+            Page::Network => t!("page-names-network"),
+            Page::Configuration => t!("page-names-configuration"),
+            Page::Executive => t!("page-names-executive"),
+            Page::Log => t!("page-names-log"),
+            Page::Security => t!("page-names-security"),
         }
     }
 
@@ -274,10 +274,10 @@ pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
         Link::Connecting => {
             ui.horizontal(|ui| {
                 ui.spinner();
-                widgets::quiet(ui, t!("pages-connecting"));
+                widgets::quiet(ui, t!("window-connecting"));
             });
         }
-        Link::NotSetUp => drop(widgets::quiet(ui, t!("pages-not-set-up"))),
+        Link::NotSetUp => drop(widgets::quiet(ui, t!("window-not-set-up"))),
         l @ (Link::Online | Link::LoggedOff(_) | Link::Unreachable(_)) => widgets::warning(ui, &l.text()),
     });
 }
@@ -290,11 +290,11 @@ pub struct Entry {
 
 pub fn search_entries(servers: &[Managed]) -> Vec<Entry> {
     let mut out: Vec<Entry> = [
-        (t!("pages-dashboard"), View::Dashboard),
-        (t!("pages-alarms"), View::Alarms),
-        (t!("pages-activity"), View::Activity),
-        (t!("pages-console"), View::Console),
-        (t!("pages-settings"), View::Settings),
+        (t!("page-names-dashboard"), View::Dashboard),
+        (t!("page-names-alarms"), View::Alarms),
+        (t!("page-names-activity"), View::Activity),
+        (t!("page-names-console"), View::Console),
+        (t!("page-names-settings"), View::Settings),
     ]
     .into_iter()
     .map(|(text, view)| Entry { text, view })
@@ -302,23 +302,23 @@ pub fn search_entries(servers: &[Managed]) -> Vec<Entry> {
     for (i, m) in servers.iter().enumerate() {
         let l = &m.name();
         for p in Page::ALL.into_iter().filter(|p| !p.hidden(&m.conn)) {
-            out.push(Entry { text: t!("pages-goto-page", server = l, page = p.label()), view: View::Server(i, p) });
+            out.push(Entry { text: t!("window-find-page", server = l, page = p.label()), view: View::Server(i, p) });
         }
         let Some(s) = m.conn.snapshot() else { continue };
         for p in s.printers.iter().flatten() {
-            out.push(Entry { text: t!("pages-goto-printer", server = l, name = &p.name), view: View::Server(i, Page::Print) });
+            out.push(Entry { text: t!("window-find-printer", server = l, name = &p.name), view: View::Server(i, Page::Print) });
         }
         for v in s.volumes.iter().flatten() {
-            out.push(Entry { text: t!("pages-goto-volume", server = l, name = &v.name), view: View::Server(i, Page::Files) });
+            out.push(Entry { text: t!("window-find-volume", server = l, name = &v.name), view: View::Server(i, Page::Files) });
         }
         for mb in s.mailboxes.iter().flatten() {
-            out.push(Entry { text: t!("pages-goto-mailbox", server = l, name = &mb.name), view: View::Server(i, Page::Mail) });
+            out.push(Entry { text: t!("window-find-mailbox", server = l, name = &mb.name), view: View::Server(i, Page::Mail) });
         }
         for p in s.ports.iter().flatten() {
-            out.push(Entry { text: t!("pages-goto-port", server = l, name = &p.name), view: View::Server(i, Page::Communication) });
+            out.push(Entry { text: t!("window-find-port", server = l, name = &p.name), view: View::Server(i, Page::Communication) });
         }
         for svc in &s.services {
-            out.push(Entry { text: t!("pages-goto-service", server = l, name = &svc.name), view: View::Server(i, Page::Services) });
+            out.push(Entry { text: t!("window-find-service", server = l, name = &svc.name), view: View::Server(i, Page::Services) });
         }
     }
     out

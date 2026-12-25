@@ -55,7 +55,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], g: &mut super::Global) -> Ve
         _ => kit::text_key(&result(a)),
     });
     let columns = [Col::new(t!("activity-column-time"), 130.), Col::new(t!("activity-column-server"), 210.), Col::rest(t!("activity-column-change")), Col::new(t!("activity-column-result"), 260.)];
-    frame::title(ui, &t!("activity-title"), |ui| {
+    frame::title(ui, &t!("page-names-activity"), |ui| {
         frame::right(ui, |ui| {
             if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("activity-copy-csv"))).clicked() {
                 let r: Vec<Vec<String>> = rows.iter().map(|(server, a)| vec![kit::stamp(a.time), server.clone(), a.change.clone(), result(a)]).collect();

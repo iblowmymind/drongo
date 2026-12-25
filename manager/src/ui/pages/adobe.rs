@@ -125,7 +125,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     super::services::title(ui, here, "Adobe", &t!("adobe-title"), |_, _| {});
     let allowed = here.allowed("adobe.systems");
     if allowed != Allowed::Yes {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::ArSystems, allowed));
+        frame::padded(ui, |ui| kit::unavailable(ui, allowed));
         return;
     }
     if st.stale && here.settled() {
@@ -250,7 +250,7 @@ fn system_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, x: &ArSystem,
         Tab::Description => {
             let allowed = here.allowed("adobe.system.description");
             if allowed != Allowed::Yes {
-                frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::ArSystems, allowed));
+                frame::padded(ui, |ui| kit::unavailable(ui, allowed));
             } else {
                 if st.described.as_ref() != Some(&x.name) {
                     st.described = Some(x.name.clone());

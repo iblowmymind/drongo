@@ -662,7 +662,7 @@ fn either_file_applies_alone_its_bad_lines_are_reported_and_one_that_is_not_an_a
     std::fs::write(root.join("dircase.tsv"), "nonsense\ntop\t[Cyan]<Cedar6.1>Top>\n").unwrap();
     among(&mut tr);
     assert_eq!(tr.failures().len(), 1);
-    assert!(tr.failures()[0].starts_with("Read dircase.tsv: One line"), "{:?}", tr.failures());
+    assert!(tr.failures()[0].starts_with("Read dircase.tsv: 1 line"), "{:?}", tr.failures());
 
     let (alone, _) = tr.archive_among(vec![host_item(&root.join("dircase.tsv"))], None);
     assert_eq!(alone.len(), 1, "picked by itself, it is copied");

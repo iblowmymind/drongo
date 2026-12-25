@@ -22,7 +22,7 @@ impl Types {
     /// Give the files among `chosen`, in `folder` of a volume, one type.
     pub fn set(&mut self, volume: &str, folder: &str, chosen: &[Item], file_type: u64) {
         let job = |(item, _): &(&Item, Option<u64>)| kit::Job { label: item.name.clone(), method: "fs.file.attributes.set", params: json!({"volume": volume, "path": format!("{folder}/{}", item.key), "type": file_type}), file: None, parts: false };
-        self.batch = kit::Batch::new(&t!("browse-setting-types"), files(chosen).iter().map(job).collect());
+        self.batch = kit::Batch::new(&t!("file-manager-setting-types"), files(chosen).iter().map(job).collect());
     }
 
     pub fn busy(&self) -> bool {
@@ -37,7 +37,7 @@ pub fn pump(here: &mut Here, st: &mut State) {
 
 /// The field and button that give the files selected one type.
 fn types(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: &[Item]) {
-    if st.types.batch.show(ui, &t!("browse-types-set")) {
+    if st.types.batch.show(ui, &t!("file-manager-types-set")) {
         st.types.batch = kit::Batch::default();
     }
     let Some((volume, folder)) = st.pane(st.focus).place.drop_folder() else { return };
@@ -55,12 +55,12 @@ fn types(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: &[Item]) {
     ui.add_space(4.);
     ui.add_enabled_ui(may, |ui| {
         ui.horizontal(|ui| {
-            widgets::quiet(ui, t!("browse-attr-type"));
-            ui.add(widgets::text_edit(&mut t.text).hint_text(t!("browse-attr-type-hint")).desired_width(f32::INFINITY));
+            widgets::quiet(ui, t!("file-manager-attr-type"));
+            ui.add(widgets::text_edit(&mut t.text).hint_text(t!("file-manager-attr-type-hint")).desired_width(f32::INFINITY));
         });
         ui.add_space(4.);
         let ready = !t.text.trim().is_empty();
-        if ui.add_enabled(ready, egui::Button::new(t!("browse-set-type", count = t.files.len()))).clicked() {
+        if ui.add_enabled(ready, egui::Button::new(t!("file-manager-set-type", count = t.files.len()))).clicked() {
             match parse_type(&t.text) {
                 Ok(Some(number)) => {
                     t.set(&volume, &folder, chosen, number);
@@ -81,7 +81,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     let item = match chosen.as_slice() {
         [] => {
             st.inspecting = None;
-            widgets::quiet(ui, t!("browse-no-selection"));
+            widgets::quiet(ui, t!("file-manager-no-selection"));
             return;
         }
         [one] => one.clone(),
@@ -90,7 +90,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
             ui.add(egui::Label::new(widgets::strong(ui, selection_name(many))).wrap());
             ui.add_space(4.);
             let bytes: Option<u64> = many.iter().map(|i| if let Size::Bytes(b) = i.size { Some(b) } else { None }).sum();
-            grid(ui, |row| row(&t!("browse-fact-size"), bytes.map_or_else(|| "—".into(), |b| kit::bytes(b as f64))));
+            grid(ui, |row| row(&t!("file-manager-fact-size"), bytes.map_or_else(|| "—".into(), |b| kit::bytes(b as f64))));
             types(ui, here, st, many);
             return;
         }
@@ -109,22 +109,21 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         (Source::Host(path), _) if item.pages.is_some() => fixed_facts(ui, &item, None, &path.display().to_string()),
         (Source::Host(path), _) => {
             grid(ui, |row| {
-                row(&t!("browse-fact-kind"), item.kind.clone());
-                row(&t!("browse-fact-size"), item.size.text());
-                row(&t!("browse-fact-modified"), date_text(item.modified));
+                row(&t!("file-manager-fact-kind"), item.kind.clone());
+                row(&t!("file-manager-fact-size"), item.size.text());
+                row(&t!("file-manager-fact-modified"), date_text(item.modified));
             });
             ui.add_space(4.);
-            widgets::quiet(ui, t!("browse-fact-where"));
+            widgets::quiet(ui, t!("file-manager-fact-where"));
             ui.add(egui::Label::new(path.display().to_string()).wrap());
         }
         (Source::Server(e), Place::Server { volume, path }) => {
             let at = server_path(&path, &item.key);
             if path.is_empty() {
                 grid(ui, |row| {
-                    row(&t!("browse-fact-kind"), item.kind.clone());
-                    row(&t!("browse-fact-size"), item.size.text());
+                    row(&t!("file-manager-fact-kind"), item.kind.clone());
+                    row(&t!("file-manager-fact-size"), item.size.text());
                 });
-                widgets::hint(ui, &t!("browse-drawer-hint"));
                 return;
             }
             if st.inspecting.as_ref().is_none_or(|a| a.path != at || a.was != **e) {
@@ -140,20 +139,20 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
                         ui.add(widgets::text_edit(text).hint_text(hint).desired_width(wide));
                         ui.end_row();
                     };
-                    edit(ui, &t!("browse-attr-name"), &mut a.name, "");
-                    edit(ui, &t!("browse-attr-version"), &mut a.version, "");
-                    widgets::quiet(ui, t!("browse-attr-type"));
+                    edit(ui, &t!("file-manager-attr-name"), &mut a.name, "");
+                    edit(ui, &t!("file-manager-attr-version"), &mut a.version, "");
+                    widgets::quiet(ui, t!("file-manager-attr-type"));
                     ui.horizontal(|ui| {
                         let num_text = parse_type(&a.file_type).ok().flatten().map(|t| format!("[{t}]"));
                         let box_w = if num_text.is_some() { (wide - 56.).max(60.) } else { wide };
-                        ui.add(widgets::text_edit(&mut a.file_type).hint_text(t!("browse-attr-type-hint")).desired_width(box_w));
+                        ui.add(widgets::text_edit(&mut a.file_type).hint_text(t!("file-manager-attr-type-hint")).desired_width(box_w));
                         if let Some(num) = num_text {
                             widgets::quiet(ui, egui::RichText::new(num).monospace());
                         }
                     });
                     ui.end_row();
-                    edit(ui, &t!("browse-attr-created"), &mut a.created_on, &t!("browse-attr-time-hint"));
-                    edit(ui, &t!("browse-attr-modified"), &mut a.modified_on, &t!("browse-attr-time-hint"));
+                    edit(ui, &t!("file-manager-attr-created"), &mut a.created_on, &t!("file-manager-attr-time-hint"));
+                    edit(ui, &t!("file-manager-attr-modified"), &mut a.modified_on, &t!("file-manager-attr-time-hint"));
                 });
             });
             if let Some(err) = &a.error {
@@ -161,12 +160,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
             }
             let changed = matches!(a.params(&volume), Ok(Some(_)) | Err(_));
             ui.horizontal(|ui| {
-                let save_label = t!("browse-save");
+                let save_label = t!("file-manager-save");
                 let save = if may && changed { widgets::primary_button(ui, &save_label, false) } else { egui::Button::new(save_label) };
                 if ui.add_enabled(may && changed, save).clicked() {
                     match a.params(&volume) {
                         Ok(Some(p)) => {
-                            here.change(t!("browse-changed", name = a.was.name), "fs.file.attributes.set", p);
+                            here.change(t!("file-manager-changed", name = a.was.name), "fs.file.attributes.set", p);
                             st.reread = true;
                             a.error = None;
                         }
@@ -174,27 +173,27 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
                         Err(err) => a.error = Some(err),
                     }
                 }
-                if ui.add_enabled(changed, egui::Button::new(t!("browse-revert"))).clicked() {
+                if ui.add_enabled(changed, egui::Button::new(t!("file-manager-revert"))).clicked() {
                     *a = Attributes::new(a.path.clone(), &a.was);
                 }
             });
             if !may {
-                widgets::hint(ui, &t!("browse-attrs-not-allowed"));
+                widgets::hint(ui, &t!("file-manager-attrs-not-allowed"));
             }
             ui.add_space(4.);
             grid(ui, |row| {
-                row(&t!("browse-fact-size"), item.size.text());
-                row(&t!("browse-fact-created-by"), e.created_by.clone().unwrap_or_else(|| "—".into()));
-                row(&t!("browse-fact-modified-by"), e.modified_by.clone().unwrap_or_else(|| "—".into()));
+                row(&t!("file-manager-fact-size"), item.size.text());
+                row(&t!("file-manager-fact-created-by"), e.created_by.clone().unwrap_or_else(|| "—".into()));
+                row(&t!("file-manager-fact-modified-by"), e.modified_by.clone().unwrap_or_else(|| "—".into()));
                 let read = match (e.read_on, e.read_by.as_deref()) {
-                    (None, _) => t!("browse-read-never"),
+                    (None, _) => t!("file-manager-read-never"),
                     (Some(t), None) => date_text(Some(t)),
-                    (Some(t), Some(b)) => t!("browse-read-on-by", date = date_text(Some(t)), who = b),
+                    (Some(t), Some(b)) => t!("file-manager-read-on-by", date = date_text(Some(t)), who = b),
                 };
-                row(&t!("browse-fact-read"), read);
+                row(&t!("file-manager-fact-read"), read);
             });
             ui.add_space(4.);
-            widgets::quiet(ui, t!("browse-fact-where"));
+            widgets::quiet(ui, t!("file-manager-fact-where"));
             ui.add(egui::Label::new(xerox_path::folder(volume_name(&volume, volumes), &path)).wrap());
         }
         (Source::Server(_), Place::Host(_) | Place::Floppy { .. }) | (Source::Floppy(..), _) => {}
@@ -205,14 +204,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
 /// a floppy.
 fn fixed_facts(ui: &mut egui::Ui, item: &Item, e: Option<&FileEntry>, place: &str) {
     if item.incomplete() {
-        ui.label(widgets::strong(ui, t!("floppy-incomplete")));
+        ui.label(widgets::strong(ui, t!("file-manager-floppy-incomplete")));
         ui.add_space(4.);
     }
     grid(ui, |row| {
         if let Some(pages) = &item.pages {
-            row(&t!("floppy-fact-pages"), pages.of_text());
+            row(&t!("file-manager-floppy-fact-pages"), pages.of_text());
         } else {
-            row(&t!("browse-fact-size"), item.size.text());
+            row(&t!("file-manager-fact-size"), item.size.text());
         }
         match e {
             Some(e) => {
@@ -221,17 +220,17 @@ fn fixed_facts(ui: &mut egui::Ui, item: &Item, e: Option<&FileEntry>, place: &st
                         row(label, text);
                     }
                 };
-                known(&t!("browse-attr-type"), e.file_type.map(file_types::name));
-                known(&t!("browse-attr-created"), e.created_on.map(|t| date_text(Some(t))));
-                known(&t!("browse-fact-created-by"), e.created_by.clone());
-                known(&t!("browse-attr-modified"), e.modified_on.map(|t| date_text(Some(t))));
-                known(&t!("browse-fact-modified-by"), e.modified_by.clone());
+                known(&t!("file-manager-attr-type"), e.file_type.map(file_types::name));
+                known(&t!("file-manager-attr-created"), e.created_on.map(|t| date_text(Some(t))));
+                known(&t!("file-manager-fact-created-by"), e.created_by.clone());
+                known(&t!("file-manager-attr-modified"), e.modified_on.map(|t| date_text(Some(t))));
+                known(&t!("file-manager-fact-modified-by"), e.modified_by.clone());
             }
-            None => row(&t!("browse-fact-modified"), date_text(item.modified)),
+            None => row(&t!("file-manager-fact-modified"), date_text(item.modified)),
         }
     });
     ui.add_space(4.);
-    widgets::quiet(ui, t!("browse-fact-where"));
+    widgets::quiet(ui, t!("file-manager-fact-where"));
     ui.add(egui::Label::new(place).wrap());
 }
 
@@ -272,13 +271,13 @@ impl Attributes {
         let e = &self.was;
         if self.name.trim() != e.name {
             if self.name.trim().is_empty() {
-                return Err(t!("browse-name-needed"));
+                return Err(t!("file-manager-name-needed"));
             }
             p.insert("name".into(), json!(self.name.trim()));
         }
         let version = self.version.trim();
         if !version.is_empty() {
-            let v = version.parse::<u32>().ok().filter(|v| (1..=65534).contains(v)).ok_or_else(|| t!("browse-not-a-version", text = version))?;
+            let v = version.parse::<u32>().ok().filter(|v| (1..=65534).contains(v)).ok_or_else(|| t!("file-manager-not-a-version", text = version))?;
             if Some(v) != e.version {
                 p.insert("version".into(), json!(v));
             }
@@ -291,7 +290,7 @@ impl Attributes {
             if text.trim().is_empty() {
                 continue;
             }
-            let t = kit::parse_stamp(text).ok_or_else(|| t!("browse-not-a-time", text = text))?;
+            let t = kit::parse_stamp(text).ok_or_else(|| t!("file-manager-not-a-time", text = text))?;
             if Some(t) != was {
                 p.insert(key.into(), json!(t));
             }
@@ -322,5 +321,5 @@ pub fn parse_type(text: &str) -> Result<Option<u64>, String> {
     } else {
         t.parse().ok()
     };
-    n.filter(|&n| n <= u64::from(u32::MAX)).map(Some).ok_or_else(|| t!("browse-not-a-type", text = t))
+    n.filter(|&n| n <= u64::from(u32::MAX)).map(Some).ok_or_else(|| t!("file-manager-not-a-type", text = t))
 }

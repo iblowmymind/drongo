@@ -24,15 +24,15 @@ impl Tab {
 
     pub fn title(self) -> String {
         match self {
-            Tab::All => t!("entries-all"),
-            Tab::Users => t!("entries-users"),
-            Tab::Groups => t!("entries-groups"),
-            Tab::Workstations => t!("entries-workstations"),
-            Tab::Servers => t!("entries-servers"),
-            Tab::Volumes => t!("entries-volumes"),
-            Tab::Printers => t!("entries-printers"),
-            Tab::Services => t!("entries-services"),
-            Tab::Connections => t!("entries-connections"),
+            Tab::All => t!("clearinghouse-list-all"),
+            Tab::Users => t!("clearinghouse-list-users"),
+            Tab::Groups => t!("clearinghouse-list-groups"),
+            Tab::Workstations => t!("clearinghouse-list-workstations"),
+            Tab::Servers => t!("clearinghouse-list-servers"),
+            Tab::Volumes => t!("clearinghouse-list-volumes"),
+            Tab::Printers => t!("clearinghouse-list-printers"),
+            Tab::Services => t!("clearinghouse-list-services"),
+            Tab::Connections => t!("clearinghouse-list-connections"),
         }
     }
 
@@ -89,7 +89,7 @@ pub enum Scope {
 impl Scope {
     fn text(&self) -> String {
         match self {
-            Scope::Everywhere => t!("entries-all-domains"),
+            Scope::Everywhere => t!("clearinghouse-list-all-domains"),
             Scope::Organization(o) => o.clone(),
             Scope::Domain(d, o) => format!("{d}:{o}"),
         }
@@ -169,7 +169,7 @@ impl Browser {
     /// The organizations and their domains; `menu` is what a domain's
     /// context menu offers. True when another was chosen.
     pub fn tree(&mut self, ui: &mut egui::Ui, domains: &[Domain], mut menu: impl FnMut(&mut egui::Ui, &Domain)) -> bool {
-        frame::bar(ui, |ui| kit::filter(ui, &mut self.domain_filter, &t!("entries-filter-domains"), f32::INFINITY));
+        frame::bar(ui, |ui| kit::filter(ui, &mut self.domain_filter, &t!("clearinghouse-list-filter-domains"), f32::INFINITY));
         let mut organizations: BTreeMap<&str, Vec<&Domain>> = BTreeMap::new();
         for d in domains.iter().filter(|d| kit::matches(&self.domain_filter, &format!("{}:{}", d.domain, d.organization))) {
             organizations.entry(&d.organization).or_default().push(d);
@@ -185,7 +185,7 @@ impl Browser {
                 }
                 r
             };
-            row(ui, frame::EDGE, t!("entries-all-organizations"), domains.iter().map(|d| d.objects).sum(), Scope::Everywhere);
+            row(ui, frame::EDGE, t!("clearinghouse-list-all-organizations"), domains.iter().map(|d| d.objects).sum(), Scope::Everywhere);
             for (organization, all) in &organizations {
                 let open = !self.closed.contains(*organization) || !self.domain_filter.trim().is_empty();
                 let r = row(ui, 24., (*organization).to_string(), all.iter().map(|d| d.objects).sum(), Scope::Organization((*organization).to_string()));
@@ -213,11 +213,11 @@ impl Browser {
     /// right of them.
     pub fn search_bar(&mut self, ui: &mut egui::Ui, right: impl FnOnce(&mut egui::Ui, &Wanted)) -> egui::Response {
         frame::bar(ui, |ui| {
-            let r = kit::filter(ui, &mut self.wanted.text, &t!("entries-search-hint"), 300.);
+            let r = kit::filter(ui, &mut self.wanted.text, &t!("clearinghouse-list-search-hint"), 300.);
             if r.changed() {
                 self.wanted.offset = 0;
             }
-            ui.label(t!("entries-search-in"));
+            ui.label(t!("clearinghouse-list-search-in"));
             ui.label(widgets::strong(ui, self.wanted.scope.text()));
             frame::right(ui, |ui| right(ui, &self.wanted));
             r
@@ -253,11 +253,11 @@ impl Browser {
         let first = if ticked.is_some() { TICK } else { NAME };
         let all = [
             Col::new("", 30.),
-            Col::rest(t!("entries-column-name")),
-            Col::new(t!("entries-column-domain"), 130.),
-            Col::new(t!("entries-column-organization"), 130.),
-            Col::new(t!("entries-column-access"), 100.).right(),
-            Col::new(t!("entries-column-owner"), 80.).right(),
+            Col::rest(t!("clearinghouse-list-column-name")),
+            Col::new(t!("clearinghouse-list-column-domain"), 130.),
+            Col::new(t!("clearinghouse-list-column-organization"), 130.),
+            Col::new(t!("clearinghouse-list-column-access"), 100.).right(),
+            Col::new(t!("clearinghouse-list-column-owner"), 80.).right(),
         ];
         // What an object reaches is for the page about it.
         let columns: Vec<Col> = all.into_iter().take(if ticked.is_some() { DIRECT + 2 } else { DIRECT }).skip(first).collect();
@@ -409,7 +409,7 @@ impl Folder {
         }
         self.list.keep_fresh(here.conn, "fs.browse", json!({"volume": self.volume, "path": self.path.join("/")}), Duration::from_secs(30));
         frame::bar(ui, |ui| {
-            if widgets::icon_edge_button(ui, Icon::Up, &t!("entries-up")).clicked() && self.path.pop().is_none() {
+            if widgets::icon_edge_button(ui, Icon::Up, &t!("clearinghouse-list-up")).clicked() && self.path.pop().is_none() {
                 step = Some(Step::Volumes);
             }
             ui.label(widgets::strong(ui, self.text()));
@@ -417,7 +417,7 @@ impl Folder {
         frame::foot(ui, "entries-folder-foot", |ui| {
             frame::right(ui, |ui| {
                 let there = self.list.ok().is_some();
-                if ui.add_enabled(there, widgets::primary_button(ui, &t!("entries-choose-folder"), false)).clicked() {
+                if ui.add_enabled(there, widgets::primary_button(ui, &t!("clearinghouse-list-choose-folder"), false)).clicked() {
                     step = Some(Step::Choose);
                 }
             });
@@ -427,7 +427,7 @@ impl Folder {
             return step;
         }
         let rows = self.list.ok().map(|l| kit::newest(l)).unwrap_or_default();
-        let columns = [Col::rest(t!("entries-column-name")), Col::new(t!("entries-column-size"), 100.).right()];
+        let columns = [Col::rest(t!("clearinghouse-list-column-name")), Col::new(t!("clearinghouse-list-column-size"), 100.).right()];
         let clicked = Grid::new("entries-folder", &columns).show(ui, rows.len(), |r, c, ui| {
             let Some(e) = rows.get(r) else { return };
             match (c, e.is_directory) {
@@ -477,7 +477,7 @@ impl Finder {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.;
             let r = ui.add(widgets::text_edit(text).hint_text(hint).desired_width(width));
-            let open = ui.add_enabled_ui(here.may("chs.search"), |ui| widgets::icon_edge_button(ui, Icon::Search, &t!("entries-choose"))).inner;
+            let open = ui.add_enabled_ui(here.may("chs.search"), |ui| widgets::icon_edge_button(ui, Icon::Search, &t!("clearinghouse-list-choose"))).inner;
             if open.clicked() {
                 self.typing = None;
                 let wanted = Wanted { tab: takes.tab(), ..Wanted::default() };
@@ -547,7 +547,7 @@ impl Finder {
             ui.set_min_size(size);
             ui.set_max_size(size);
             ui.spacing_mut().item_spacing.y = 0.;
-            let title = frame::title(ui, &t!("entries-choose"), |ui| frame::right(ui, |ui| widgets::icon_button(ui, Icon::Cross, false, &t!("entries-close"))));
+            let title = frame::title(ui, &t!("clearinghouse-list-choose"), |ui| frame::right(ui, |ui| widgets::icon_button(ui, Icon::Cross, false, &t!("clearinghouse-list-close"))));
             close = title.clicked();
             let top = ui.cursor().top();
             ui.painter().hline(ui.max_rect().x_range(), top - 0.5, style::line(ui.visuals()));

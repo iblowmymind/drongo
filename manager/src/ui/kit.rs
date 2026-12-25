@@ -42,9 +42,9 @@ pub struct Confirm {
 impl Confirm {
     pub fn forget(label: &str) -> Confirm {
         Confirm {
-            title: t!("kit-remove-server-title"),
-            text: t!("kit-remove-server-text", server = label),
-            button: t!("kit-remove-server-button"),
+            title: t!("window-remove-server-title"),
+            text: t!("window-remove-server-text", server = label),
+            button: t!("window-remove-server-button"),
             destructive: true,
             server: String::new(),
             calls: Vec::new(),
@@ -240,9 +240,9 @@ impl<T: Clone + PartialEq> Draft<T> {
 pub fn why_not(allowed: Allowed) -> Option<String> {
     match allowed {
         Allowed::Yes => None,
-        Allowed::Scope(s) => Some(t!("kit-needs-scope", scope = s.name())),
-        Allowed::Missing => Some(t!("kit-too-old")),
-        Allowed::Unknown => Some(t!("kit-waiting-for-server")),
+        Allowed::Scope(s) => Some(t!("shared-needs-scope", scope = s.name())),
+        Allowed::Missing => Some(t!("shared-too-old")),
+        Allowed::Unknown => Some(t!("shared-waiting-for-server")),
     }
 }
 
@@ -322,7 +322,7 @@ impl<T: DeserializeOwned> Fetch<T> {
             None => {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    widgets::quiet(ui, t!("kit-asking-server"));
+                    widgets::quiet(ui, t!("shared-asking-server"));
                 });
                 None
             }
@@ -431,16 +431,16 @@ pub fn duration(secs: i64) -> String {
     let s = secs.max(0);
     let (d, h, m, s) = (s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
     match (d, h, m) {
-        (0, 0, 0) => t!("kit-duration-s", s = s),
-        (0, 0, m) => if s == 0 { t!("kit-duration-m", m = m) } else { t!("kit-duration-m-s", m = m, s = s) },
-        (0, h, m) => t!("kit-duration-h-m", h = h, m = m),
-        (d, h, _) => t!("kit-duration-d-h", d = d, h = h),
+        (0, 0, 0) => t!("shared-duration-s", s = s),
+        (0, 0, m) => if s == 0 { t!("shared-duration-m", m = m) } else { t!("shared-duration-m-s", m = m, s = s) },
+        (0, h, m) => t!("shared-duration-h-m", h = h, m = m),
+        (d, h, _) => t!("shared-duration-d-h", d = d, h = h),
     }
 }
 
 /// How long ago a Unix time was, from `now`.
 pub fn ago(time: i64, now: i64) -> String {
-    t!("kit-ago", span = duration(now - time))
+    t!("shared-ago", span = duration(now - time))
 }
 
 /// A Unix time as "2026-12-19 21:04:11" in this computer's time zone.
@@ -474,7 +474,7 @@ pub fn clock(time: i64) -> String {
 /// When something was logged: the time today, the day and the time before.
 pub fn moment(time: i64) -> String {
     let day = |t: i64| stamp(t).split(' ').next().map(str::to_string);
-    if day(time) == day(crate::fleet::now_unix()) { clock(time) } else { t!("kit-day-and-time", day = when(time), time = clock(time)) }
+    if day(time) == day(crate::fleet::now_unix()) { clock(time) } else { t!("shared-day-and-time", day = when(time), time = clock(time)) }
 }
 
 /// When something happened: the time today, the day (and year, if it is
@@ -523,13 +523,13 @@ pub fn bytes(n: f64) -> String {
         v /= 1000.;
         u += 1;
     }
-    let shown = if u == 0 { format!("{v:.0}") } else { format!("{v:.1}").replace('.', &t!("kit-decimal-point")) };
+    let shown = if u == 0 { format!("{v:.0}") } else { format!("{v:.1}").replace('.', &t!("shared-decimal-point")) };
     match u {
-        0 => t!("kit-bytes-b", n = shown),
-        1 => t!("kit-bytes-kb", n = shown),
-        2 => t!("kit-bytes-mb", n = shown),
-        3 => t!("kit-bytes-gb", n = shown),
-        _ => t!("kit-bytes-tb", n = shown),
+        0 => t!("shared-bytes-b", n = shown),
+        1 => t!("shared-bytes-kb", n = shown),
+        2 => t!("shared-bytes-mb", n = shown),
+        3 => t!("shared-bytes-gb", n = shown),
+        _ => t!("shared-bytes-tb", n = shown),
     }
 }
 
@@ -555,7 +555,7 @@ pub fn xerox_number(n: u64) -> String {
 pub fn count(n: f64) -> String {
     let whole = n.round() as i64;
     let s = whole.unsigned_abs().to_string();
-    let sep = t!("kit-thousands-separator");
+    let sep = t!("shared-thousands-separator");
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
         if i > 0 && (s.len() - i).is_multiple_of(3) {
@@ -672,7 +672,7 @@ pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)],
     let t0 = series.iter().flat_map(|(_, s)| s.first().map(|x| x.0)).min();
     let t1 = series.iter().flat_map(|(_, s)| s.last().map(|x| x.0)).max();
     let (Some(t0), Some(t1)) = (t0, t1) else {
-        p.text(rect.center(), egui::Align2::CENTER_CENTER, t!("kit-collecting"), small, quiet);
+        p.text(rect.center(), egui::Align2::CENTER_CENTER, t!("shared-collecting"), small, quiet);
         return;
     };
     let top = scale(series.iter().flat_map(|(_, s)| s.iter().map(|x| x.1)).fold(0., f64::max));
@@ -689,15 +689,16 @@ pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)],
         }
     }
     let span = (t1 - t0).max(1) as f32;
-    let times = ((plot.width() / 90.) as i64).clamp(1, 6);
+    // No two labels the same: a graph just begun has one.
+    let times = ((plot.width() / 90.) as i64).clamp(1, 6).min(t1 - t0);
     for n in 0..=times {
-        let x = plot.left() + plot.width() * n as f32 / times as f32;
+        let x = plot.left() + plot.width() * n as f32 / times.max(1) as f32;
         let align = match n {
             0 => egui::Align2::LEFT_TOP,
             n if n == times => egui::Align2::RIGHT_TOP,
             _ => egui::Align2::CENTER_TOP,
         };
-        let text = clock(t0 + (t1 - t0) * n / times);
+        let text = clock(t0 + (t1 - t0) * n / times.max(1));
         // Seconds matter only while the graph spans a few minutes.
         let text = if t1 - t0 > 600 { text.rsplit_once(':').map(|(t, _)| t.to_string()).unwrap_or(text) } else { text };
         p.text(egui::pos2(x, plot.bottom() + 3.), align, text, small.clone(), quiet);
@@ -744,7 +745,7 @@ pub fn graph_legend(ui: &mut egui::Ui, series: &[(&str, Vec<(i64, f64)>)], fmt: 
         .iter()
         .map(|(name, s)| {
             let now = s.last().map(|(_, now)| fmt(*now)).unwrap_or_default();
-            let peak = if s.is_empty() { String::new() } else { t!("kit-peak", value = fmt(s.iter().map(|x| x.1).fold(0., f64::max))) };
+            let peak = if s.is_empty() { String::new() } else { t!("shared-peak", value = fmt(s.iter().map(|x| x.1).fold(0., f64::max))) };
             let laid = |ui: &egui::Ui, text: RichText| egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
             let quiet = style::secondary(ui.visuals());
             (laid(ui, RichText::new(*name).color(quiet)), laid(ui, widgets::strong(ui, now).size(16.)), laid(ui, RichText::new(peak).small().color(quiet)))
@@ -872,7 +873,7 @@ pub fn filter_as(ui: &mut egui::Ui, id: Option<egui::Id>, text: &mut String, hin
     }
     let at = egui::pos2(r.rect.right() - ICON / 2. - 1., r.rect.center().y);
     let clear = ui.interact(egui::Rect::from_center_size(at, egui::vec2(ICON - 4., style::CONTROL - 2.)), r.id.with("clear"), egui::Sense::click()).on_hover_cursor(egui::CursorIcon::Default);
-    clear.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("kit-clear")));
+    clear.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("shared-clear")));
     let round = if clear.hovered() { ui.visuals().text_color() } else { quiet };
     ui.painter().circle_filled(at, 6.5, round);
     let cross = egui::Stroke::new(1.4_f32, style::field_fill(ui.visuals()));
@@ -935,73 +936,10 @@ pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
     out
 }
 
-/// What a page shows that the person may not read or the server may not
-/// offer, for `unavailable`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Subject {
-    Backups,
-    BootRequests,
-    Circuits,
-    Executive,
-    Executives,
-    Files,
-    Mailboxes,
-    Messages,
-    Ports,
-    Printers,
-    Sessions,
-    LogOns,
-    Volumes,
-    MonitoredServers,
-    Terminal,
-    Databases,
-    RemoteBatch,
-    Gateway,
-    Monitoring,
-    ArSystems,
-    WebClient,
-}
-
-impl Subject {
-    /// Its key in the `kit-unavailable-*` messages, which choose a whole
-    /// sentence for each.
-    fn key(self) -> &'static str {
-        match self {
-            Subject::Backups => "backups",
-            Subject::BootRequests => "boot-requests",
-            Subject::Circuits => "circuits",
-            Subject::Executive => "executive",
-            Subject::Executives => "executives",
-            Subject::Files => "files",
-            Subject::Mailboxes => "mailboxes",
-            Subject::Messages => "messages",
-            Subject::Ports => "ports",
-            Subject::Printers => "printers",
-            Subject::Sessions => "sessions",
-            Subject::LogOns => "log-ons",
-            Subject::Volumes => "volumes",
-            Subject::MonitoredServers => "monitored",
-            Subject::Terminal => "terminal",
-            Subject::Databases => "databases",
-            Subject::RemoteBatch => "remote-batch",
-            Subject::Gateway => "gateway",
-            Subject::Monitoring => "monitoring",
-            Subject::ArSystems => "ar-systems",
-            Subject::WebClient => "web-client",
-        }
-    }
-}
-
 /// A note that a part is missing: the person may not read it, or the
 /// server does not offer it.
-pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
-    let subject = what.key();
-    let why = match allowed {
-        Allowed::Scope(s) => t!("kit-unavailable-scope", subject = subject, scope = s.name()),
-        Allowed::Missing => t!("kit-unavailable-old", subject = subject),
-        Allowed::Yes | Allowed::Unknown => t!("kit-unavailable-none", subject = subject),
-    };
-    widgets::hint(ui, &why);
+pub fn unavailable(ui: &mut egui::Ui, allowed: Allowed) {
+    widgets::hint(ui, &why_not(allowed).unwrap_or_else(|| t!("shared-nothing-reported")));
 }
 
 /// The most a file sent through the API may hold, as Drongo caps it.
@@ -1129,7 +1067,7 @@ impl Batch {
                     }
                 }
             }
-            let id = conn.change(t!("kit-batch-change", batch = &self.title, item = &job.label), job.method, job.params.clone());
+            let id = conn.change(t!("shared-batch-change", batch = &self.title, item = &job.label), job.method, job.params.clone());
             // The file's bytes need not stay in memory while it goes.
             if let Some(o) = job.params.as_object_mut() {
                 o.remove("data");
@@ -1150,7 +1088,7 @@ impl Batch {
             o.extend([("at".into(), (*sent).into()), ("size".into(), bytes.len().into()), ("data".into(), crate::base64::encode(part).into())]);
         }
         *sent += part.len();
-        let id = if *sent < bytes.len() { conn.ask(job.method, params) } else { conn.change(t!("kit-batch-change", batch = &self.title, item = &job.label), job.method, params) };
+        let id = if *sent < bytes.len() { conn.ask(job.method, params) } else { conn.change(t!("shared-batch-change", batch = &self.title, item = &job.label), job.method, params) };
         self.out = Some((id, job));
     }
 
@@ -1170,21 +1108,21 @@ impl Batch {
             if !self.finished {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(t!("kit-batch-progress", title = self.title, at = self.done.len() + self.failed.len() + 1, total = self.total));
+                    ui.label(t!("shared-batch-progress", title = self.title, at = self.done.len() + self.failed.len() + 1, total = self.total));
                 });
                 return;
             }
             ui.horizontal(|ui| {
                 ui.label(RichText::new(done_text).strong());
-                if ui.button(t!("kit-dismiss")).clicked() {
+                if ui.button(t!("shared-dismiss")).clicked() {
                     dismissed = true;
                 }
             });
             if !self.failed.is_empty() {
-                widgets::warning(ui, &t!("kit-batch-failed", failed = self.failed.len(), total = self.total));
+                widgets::warning(ui, &t!("shared-batch-failed", failed = self.failed.len(), total = self.total));
                 egui::ScrollArea::vertical().max_height(160.).id_salt("batch-failed").show(ui, |ui| {
                     for (what, why) in &self.failed {
-                        ui.label(t!("kit-batch-failure", what = what, why = why));
+                        ui.label(t!("shared-batch-failure", what = what, why = why));
                     }
                 });
             }
@@ -1205,12 +1143,12 @@ pub fn parse_boot_number(text: &str) -> Result<u64, String> {
     let hex = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")).or_else(|| t.strip_suffix(['H', 'h']));
     let octal = || t.strip_suffix(['B', 'b']).or_else(|| t.strip_prefix('0').filter(|r| !r.is_empty())).filter(|r| r.bytes().all(|b| (b'0'..=b'7').contains(&b)));
     let n = match (hex, octal()) {
-        (Some(h), _) if !h.is_empty() => u64::from_str_radix(h, 16).map_err(|_| t!("kit-not-hexadecimal", text = text))?,
-        (_, Some(o)) => u64::from_str_radix(o, 8).map_err(|_| t!("kit-not-octal", text = text))?,
-        _ => return Err(t!("kit-number-radix")),
+        (Some(h), _) if !h.is_empty() => u64::from_str_radix(h, 16).map_err(|_| t!("shared-not-hexadecimal", text = text))?,
+        (_, Some(o)) => u64::from_str_radix(o, 8).map_err(|_| t!("shared-not-octal", text = text))?,
+        _ => return Err(t!("shared-number-radix")),
     };
     if n > 0xffff_ffff_ffff {
-        return Err(t!("kit-number-too-big", text = text));
+        return Err(t!("shared-number-too-big", text = text));
     }
     Ok(n)
 }
@@ -1249,16 +1187,16 @@ pub fn boot_number(n: u64) -> String {
 /// A file of this computer to send to a server, or why it cannot be sent.
 pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
     let shown = path.display();
-    let meta = host::fs::metadata(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))?;
+    let meta = host::fs::metadata(path).map_err(|e| t!("shared-cannot-read", file = shown.to_string(), error = e.to_string()))?;
     if meta.len() > MAX_PAYLOAD {
-        return Err(t!("kit-file-too-big", file = shown.to_string(), size = bytes(meta.len() as f64), most = bytes(MAX_PAYLOAD as f64)));
+        return Err(t!("shared-file-too-big", file = shown.to_string(), size = bytes(meta.len() as f64), most = bytes(MAX_PAYLOAD as f64)));
     }
-    host::fs::read(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))
+    host::fs::read(path).map_err(|e| t!("shared-cannot-read", file = shown.to_string(), error = e.to_string()))
 }
 
 /// A file that goes to a server in parts.
 fn read_whole(path: &std::path::Path) -> Result<Vec<u8>, String> {
-    host::fs::read(path).map_err(|e| t!("kit-cannot-read", file = path.display().to_string(), error = e.to_string()))
+    host::fs::read(path).map_err(|e| t!("shared-cannot-read", file = path.display().to_string(), error = e.to_string()))
 }
 
 /// Save a base64 PDF where the user picks in the system's Save As
@@ -1268,8 +1206,8 @@ fn read_whole(path: &std::path::Path) -> Result<Vec<u8>, String> {
 pub fn save_pdf(name: &str, data: &str) -> Result<Option<std::path::PathBuf>, String> {
     let stem = name.strip_suffix(".pdf").unwrap_or(name);
     let safe: String = stem.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
-    let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
-    host::save_as(&t!("kit-save-pdf-title"), &format!("{}.pdf", safe.trim()), (&t!("kit-pdf-filter"), &["pdf"]), &bytes).map_err(|e| t!("kit-cannot-write", error = e.to_string()))
+    let bytes = crate::base64::decode(data).ok_or_else(|| t!("shared-damaged-file"))?;
+    host::save_as(&t!("shared-save-pdf-title"), &format!("{}.pdf", safe.trim()), (&t!("shared-pdf-filter"), &["pdf"]), &bytes).map_err(|e| t!("shared-cannot-write", error = e.to_string()))
 }
 
 /// Save base64 `data` as `name` in `dir`, never over a file already
@@ -1277,7 +1215,7 @@ pub fn save_pdf(name: &str, data: &str) -> Result<Option<std::path::PathBuf>, St
 /// (seconds since 1970) when given; returns where it went.  A file that
 /// can't be written whole is not left behind.
 pub fn save_in(dir: &std::path::Path, name: &str, data: &str, modified: Option<i64>) -> Result<std::path::PathBuf, String> {
-    save_bytes(dir, name, &crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?, modified)
+    save_bytes(dir, name, &crate::base64::decode(data).ok_or_else(|| t!("shared-damaged-file"))?, modified)
 }
 
 /// `save_in` for bytes.
@@ -1289,7 +1227,7 @@ pub fn save_bytes(dir: &std::path::Path, name: &str, bytes: &[u8], modified: Opt
     })
     .map_err(|e| match e {
         NotWritten::Refused(why) => why,
-        NotWritten::Broken(e) => t!("kit-cannot-write", error = e.to_string()),
+        NotWritten::Broken(e) => t!("shared-cannot-write", error = e.to_string()),
     })
 }
 
@@ -1341,10 +1279,10 @@ pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathB
         match host::fs::File::create_new(&path) {
             Ok(f) => return Ok((path, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(t!("kit-cannot-save-in", folder = dir.display().to_string(), error = e.to_string())),
+            Err(e) => return Err(t!("shared-cannot-save-in", folder = dir.display().to_string(), error = e.to_string())),
         }
     }
-    Err(t!("kit-too-many-copies", file = name, folder = dir.display().to_string()))
+    Err(t!("shared-too-many-copies", file = name, folder = dir.display().to_string()))
 }
 
 #[cfg(test)]

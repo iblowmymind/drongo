@@ -44,10 +44,10 @@ pub struct State {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "ITS", &t!("its-title"), |_, _| {});
+    super::services::title(ui, here, "ITS", &t!("interactive-terminal-title"), |_, _| {});
     let allowed = here.allowed("its.status");
     if allowed != Allowed::Yes {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Terminal, allowed));
+        frame::padded(ui, |ui| kit::unavailable(ui, allowed));
         return;
     }
     if st.stale && here.settled() {
@@ -62,15 +62,15 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         return;
     };
     let on = s.sessions.iter().filter(|x| x.user.is_some()).count();
-    here.status.push(t!("its-status", count = s.sessions.len()));
-    let mut facts = vec![(t!("its-logged-on"), t!("its-users-of", on = on, max = s.max_users))];
+    here.status.push(t!("interactive-terminal-status", count = s.sessions.len()));
+    let mut facts = vec![(t!("interactive-terminal-logged-on"), t!("interactive-terminal-users-of", on = on, max = s.max_users))];
     if !s.address.is_empty() {
-        facts.push((t!("its-row-address"), s.address.clone()));
+        facts.push((t!("interactive-terminal-row-address"), s.address.clone()));
     }
     frame::facts(ui, &facts, |_| {});
     frame::pane(ui, frame::At::Bottom, "its-settings", 130., |ui| settings(ui, here, st, &s));
     let now = here.snap.info.now;
-    let columns = [Col::new(t!("its-col-session"), 74.).right(), Col::rest(t!("its-col-user")), Col::new(t!("its-col-since"), 90.).right(), Col::new(t!("its-col-time-on"), 110.).right(), Col::new(t!("its-col-state"), 140.)];
+    let columns = [Col::new(t!("interactive-terminal-col-session"), 74.).right(), Col::rest(t!("interactive-terminal-col-user")), Col::new(t!("interactive-terminal-col-since"), 90.).right(), Col::new(t!("interactive-terminal-col-time-on"), 110.).right(), Col::new(t!("interactive-terminal-col-state"), 140.)];
     Grid::new("its-sessions", &columns).show(ui, s.sessions.len(), |r, col, ui| {
         let Some(x) = s.sessions.get(r) else { return };
         match col {
@@ -87,11 +87,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 fn state_cell(ui: &mut egui::Ui, x: &TerminalSession) {
     let (on, waiting) = (style::ok(ui.visuals()), style::amber(ui.visuals()));
     if x.ending {
-        kit::state(ui, Some(waiting), &t!("its-state-ending"));
+        kit::state(ui, Some(waiting), &t!("interactive-terminal-state-ending"));
     } else if x.user.is_some() {
-        kit::state(ui, Some(on), &t!("its-state-on"));
+        kit::state(ui, Some(on), &t!("interactive-terminal-state-on"));
     } else {
-        kit::state(ui, Some(waiting), &t!("its-state-logging-on"));
+        kit::state(ui, Some(waiting), &t!("interactive-terminal-state-logging-on"));
     }
 }
 
@@ -100,10 +100,10 @@ fn settings(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Terminal) {
     let started = here.snap.service("ITS").is_some_and(|s| s.state == RunState::Started);
     let may = here.may("its.resources.set");
     let wanted = st.resources.now.read(s);
-    let (save, rename) = frame::band(ui, &t!("its-settings"), |ui| {
+    let (save, rename) = frame::band(ui, &t!("interactive-terminal-settings"), |ui| {
         frame::right(ui, |ui| {
             let save = st.resources.buttons(ui, may && wanted.is_some());
-            let rename = here.button_when(ui, started, "its.rename", &t!("its-rename"));
+            let rename = here.button_when(ui, started, "its.rename", &t!("interactive-terminal-rename"));
             (save, rename)
         })
     });
@@ -111,19 +111,19 @@ fn settings(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Terminal) {
         st.rename = Some((s.name.split(':').next().unwrap_or_default().to_string(), s.description.clone()));
     }
     if let Some((users, pages)) = wanted.filter(|_| save) {
-        here.change(t!("its-saved-resources", users = users), "its.resources.set", json!({"users": users, "pages": pages}));
+        here.change(t!("interactive-terminal-saved-resources", users = users), "its.resources.set", json!({"users": users, "pages": pages}));
         st.stale = true;
     }
     frame::padded(ui, |ui| {
         frame::row_of(ui, 2, |ui, n| match n {
             0 => widgets::form(ui, "its-service", |ui| {
-                widgets::row(ui, &t!("its-row-name"), |ui| ui.label(&s.name));
-                widgets::row(ui, &t!("its-row-description"), |ui| ui.label(&s.description));
+                widgets::row(ui, &t!("interactive-terminal-row-name"), |ui| ui.label(&s.name));
+                widgets::row(ui, &t!("interactive-terminal-row-description"), |ui| ui.label(&s.description));
             }),
             _ => widgets::form(ui, "its-resources", |ui| {
                 let r = &mut st.resources.now;
-                widgets::row(ui, &t!("its-row-users"), |ui| ui.add_enabled(may, widgets::text_edit(&mut r.users).desired_width(90.)));
-                widgets::row(ui, &t!("its-row-pages"), |ui| ui.add_enabled(may, widgets::text_edit(&mut r.pages).hint_text(t!("its-pages-most")).desired_width(90.)));
+                widgets::row(ui, &t!("interactive-terminal-row-users"), |ui| ui.add_enabled(may, widgets::text_edit(&mut r.users).desired_width(90.)));
+                widgets::row(ui, &t!("interactive-terminal-row-pages"), |ui| ui.add_enabled(may, widgets::text_edit(&mut r.pages).hint_text(t!("interactive-terminal-pages-most")).desired_width(90.)));
             }),
         });
     });
@@ -133,15 +133,15 @@ fn rename(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let Some((name, description)) = &mut st.rename else { return };
     let mut open = true;
     let mut close = false;
-    widgets::dialog(&t!("its-rename-title"), &mut open).default_width(420.).show(ctx, |ui| {
+    widgets::dialog(&t!("interactive-terminal-rename-title"), &mut open).default_width(420.).show(ctx, |ui| {
         widgets::form(ui, "its-rename", |ui| {
-            widgets::row(ui, &t!("its-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
-            widgets::row(ui, &t!("its-row-description"), |ui| ui.add(widgets::text_edit(description).desired_width(240.)));
+            widgets::row(ui, &t!("interactive-terminal-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
+            widgets::row(ui, &t!("interactive-terminal-row-description"), |ui| ui.add(widgets::text_edit(description).desired_width(240.)));
         });
         ui.add_space(8.);
-        match widgets::dialog_buttons(ui, &t!("its-rename-button"), !name.trim().is_empty(), false) {
+        match widgets::dialog_buttons(ui, &t!("interactive-terminal-rename-button"), !name.trim().is_empty(), false) {
             Some(true) => {
-                here.change(t!("its-renamed", name = name.trim()), "its.rename", json!({"name": name.trim(), "description": description.trim()}));
+                here.change(t!("interactive-terminal-renamed", name = name.trim()), "its.rename", json!({"name": name.trim(), "description": description.trim()}));
                 st.stale = true;
                 close = true;
             }

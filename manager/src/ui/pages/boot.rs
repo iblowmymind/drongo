@@ -180,7 +180,7 @@ fn key(e: &BootEntry) -> Key {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "BS", &t!("boot-title"), |_, _| {});
+    super::services::title(ui, here, "BS", &t!("page-names-boot"), |_, _| {});
     st.files.keep_fresh(here.conn, "boot.files", json!({}), Duration::from_secs(10));
     if st.reread && here.settled() {
         st.reread = false;
@@ -274,7 +274,7 @@ fn mappings_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, all: &[BootE
     }
     let columns = [
         Col::new(t!("boot-col-state"), 90.),
-        Col::new(t!("boot-col-number"), 130.),
+        Col::new(t!("boot-col-number"), 190.),
         Col::new(t!("boot-col-machine"), 100.),
         Col::new(t!("boot-col-type"), 90.),
         Col::rest(t!("boot-col-file")),
@@ -331,7 +331,7 @@ pub(super) fn request_number(r: &BootRequest) -> String {
 
 fn requests_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(all) = here.snap.boot_requests.clone() else {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::BootRequests, here.allowed("boot.requests")));
+        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("boot.requests")));
         return;
     };
     frame::bar(ui, |ui| frame::right(ui, |ui| kit::filter(ui, &mut st.request_filter, &t!("boot-request-filter"), 220.)));
@@ -651,7 +651,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             return;
         }
         ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), style::CONTROL), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.button(t!("widgets-cancel")).clicked() {
+            if ui.button(t!("shared-cancel")).clicked() {
                 cancelled = true;
             }
         });

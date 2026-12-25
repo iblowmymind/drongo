@@ -21,7 +21,7 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let who = here.snap.whoami.clone();
-    frame::title(ui, &t!("security-title"), |_| {});
+    frame::title(ui, &t!("page-names-security"), |_| {});
     let mut facts: Vec<(String, String)> = who.iter().map(|w| (t!("security-logged-on-as"), t!("security-logged-on-as-value", name = &w.name, scope = w.scope.name()))).collect();
     facts.push((t!("security-address-label"), here.conn.endpoint.address.clone()));
     frame::facts(ui, &facts, |ui| {
@@ -32,7 +32,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     });
     if !here.may("sessions.list") {
-        return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::LogOns, here.allowed("sessions.list")));
+        return frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("sessions.list")));
     }
     if st.reread && here.settled() {
         st.reread = false;

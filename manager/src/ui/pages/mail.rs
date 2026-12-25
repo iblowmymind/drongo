@@ -39,13 +39,13 @@ fn parts(name: &str) -> [&str; 3] {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "MS", &t!("mail-title"), |ui, here| {
+    super::services::title(ui, here, "MS", &t!("page-names-mail"), |ui, here| {
         if here.button(ui, "mail.mailbox.add", &t!("mail-add-mailbox-button")) {
             st.adding = Some(String::new());
         }
     });
     let Some(boxes) = here.snap.mailboxes.clone() else {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Mailboxes, here.allowed("mail.mailboxes")));
+        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("mail.mailboxes")));
         return;
     };
     let new: u64 = boxes.iter().map(|b| b.new).sum();
@@ -109,7 +109,7 @@ fn messages(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str) {
     frame::band(ui, name, |_| {});
     match here.allowed("mail.messages") {
         Allowed::Yes => {}
-        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Messages, other)),
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, other)),
     }
     if st.asked.as_deref() != Some(name) {
         st.messages = Fetch::default();

@@ -107,7 +107,7 @@ impl Files {
         match here.allowed("print.files") {
             Allowed::Yes => {}
             other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => {
-                frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Files, other));
+                frame::padded(ui, |ui| kit::unavailable(ui, other));
                 return false;
             }
         }

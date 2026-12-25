@@ -45,9 +45,9 @@ pub enum RunState {
 impl RunState {
     pub fn text(self) -> String {
         match self {
-            RunState::NotRun => t!("model-run-not-run"),
-            RunState::Started => t!("model-run-started"),
-            RunState::Stopped => t!("model-run-stopped"),
+            RunState::NotRun => t!("services-run-not-run"),
+            RunState::Started => t!("services-run-started"),
+            RunState::Stopped => t!("services-run-stopped"),
         }
     }
 }
@@ -214,9 +214,9 @@ impl VolumeState {
 
     pub fn text(self) -> String {
         match self {
-            VolumeState::Closed => t!("model-volume-closed"),
-            VolumeState::Open => t!("model-volume-open"),
-            VolumeState::Online => t!("model-volume-online"),
+            VolumeState::Closed => t!("file-service-volume-closed"),
+            VolumeState::Open => t!("file-service-volume-open"),
+            VolumeState::Online => t!("file-service-volume-online"),
         }
     }
 }
@@ -233,21 +233,21 @@ impl Rights {
     /// A right's name on screen.
     pub fn label(bit: u8) -> String {
         match bit {
-            1 => t!("model-right-read"),
-            2 => t!("model-right-write"),
-            4 => t!("model-right-owner"),
-            8 => t!("model-right-add"),
-            16 => t!("model-right-remove"),
+            1 => t!("file-service-right-read"),
+            2 => t!("file-service-right-write"),
+            4 => t!("file-service-right-owner"),
+            8 => t!("file-service-right-add"),
+            16 => t!("file-service-right-remove"),
             other => other.to_string(),
         }
     }
 
     pub fn text(self) -> String {
         if self.0 & 31 == 31 {
-            return t!("model-rights-all");
+            return t!("file-service-rights-all");
         }
         let names: Vec<String> = Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(bit, _)| Rights::label(*bit)).collect();
-        if names.is_empty() { t!("model-rights-none") } else { names.join(&t!("model-list-separator")) }
+        if names.is_empty() { t!("file-service-rights-none") } else { names.join(&t!("shared-list-separator")) }
     }
 
     /// As `fs.drawer.access.set` takes them: `["read", "add"]`; none
@@ -502,7 +502,7 @@ pub struct PrintCount {
 
 /// The printers a Print Service can print on, by `model` code.
 /// Each printer model's code and its name's message id (`i18n::text`).
-pub const PRINTER_MODELS: [(&str, &str); 2] = [("4045", t_id!("model-printer-4045")), ("color", t_id!("model-printer-color"))];
+pub const PRINTER_MODELS: [(&str, &str); 2] = [("4045", t_id!("print-model-4045")), ("color", t_id!("print-model-color"))];
 
 /// Where a document is (the Print Service's status text).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -522,15 +522,15 @@ pub enum JobStatus {
 impl JobStatus {
     pub fn text(self) -> String {
         match self {
-            JobStatus::Queued => t!("model-job-queued"),
-            JobStatus::Formatting => t!("model-job-formatting"),
-            JobStatus::Completed => t!("model-job-completed"),
-            JobStatus::CompletedWithWarnings => t!("model-job-completed-with-warnings"),
-            JobStatus::Unknown => t!("model-job-unknown"),
-            JobStatus::Rejected => t!("model-job-rejected"),
-            JobStatus::Aborted => t!("model-job-aborted"),
-            JobStatus::Canceled => t!("model-job-canceled"),
-            JobStatus::Held => t!("model-job-held"),
+            JobStatus::Queued => t!("print-job-queued"),
+            JobStatus::Formatting => t!("print-job-formatting"),
+            JobStatus::Completed => t!("print-job-completed"),
+            JobStatus::CompletedWithWarnings => t!("print-job-completed-with-warnings"),
+            JobStatus::Unknown => t!("print-job-unknown"),
+            JobStatus::Rejected => t!("print-job-rejected"),
+            JobStatus::Aborted => t!("print-job-aborted"),
+            JobStatus::Canceled => t!("print-job-canceled"),
+            JobStatus::Held => t!("print-job-held"),
         }
     }
     /// Whether the document can still be canceled.
@@ -577,12 +577,12 @@ impl Priority {
 
     pub fn text(self) -> String {
         match self {
-            Priority::SaLow => t!("model-priority-sa-low"),
-            Priority::Low => t!("model-priority-low"),
-            Priority::Normal => t!("model-priority-normal"),
-            Priority::High => t!("model-priority-high"),
-            Priority::SaHigh => t!("model-priority-sa-high"),
-            Priority::SystemHigher => t!("model-priority-system-higher"),
+            Priority::SaLow => t!("print-priority-sa-low"),
+            Priority::Low => t!("print-priority-low"),
+            Priority::Normal => t!("print-priority-normal"),
+            Priority::High => t!("print-priority-high"),
+            Priority::SaHigh => t!("print-priority-sa-high"),
+            Priority::SystemHigher => t!("print-priority-system-higher"),
         }
     }
 }
@@ -657,9 +657,9 @@ pub enum CircuitState {
 impl CircuitState {
     pub fn text(&self) -> String {
         match self {
-            CircuitState::Stopped => t!("model-circuit-stopped"),
-            CircuitState::Acquired => t!("model-circuit-acquired"),
-            CircuitState::Up { router, network, .. } => t!("model-circuit-up", router = router, network = network),
+            CircuitState::Stopped => t!("internetwork-routing-circuit-stopped"),
+            CircuitState::Acquired => t!("internetwork-routing-circuit-acquired"),
+            CircuitState::Up { router, network, .. } => t!("internetwork-routing-circuit-up", router = router, network = network),
         }
     }
 }
@@ -897,12 +897,12 @@ pub enum BootResult {
 impl BootResult {
     pub fn text(self) -> String {
         match self {
-            BootResult::Sent => t!("model-boot-sent"),
-            BootResult::NoMapping => t!("model-boot-no-mapping"),
-            BootResult::FileMissing => t!("model-boot-file-missing"),
-            BootResult::FileEmpty => t!("model-boot-file-empty"),
-            BootResult::ServiceOff => t!("model-boot-service-off"),
-            BootResult::Failed => t!("model-boot-failed"),
+            BootResult::Sent => t!("boot-result-sent"),
+            BootResult::NoMapping => t!("boot-result-no-mapping"),
+            BootResult::FileMissing => t!("boot-result-file-missing"),
+            BootResult::FileEmpty => t!("boot-result-file-empty"),
+            BootResult::ServiceOff => t!("boot-result-service-off"),
+            BootResult::Failed => t!("boot-result-failed"),
         }
     }
 }
@@ -965,7 +965,7 @@ impl BootRequest {
     pub fn who(&self) -> String {
         match &self.name {
             Some(n) => n.clone(),
-            None if self.xns => t!("model-boot-unnamed"),
+            None if self.xns => t!("boot-result-unnamed"),
             None => self.from.clone(),
         }
     }
@@ -993,16 +993,9 @@ impl Scope {
     /// Its name on screen.
     pub fn name(self) -> String {
         match self {
-            Scope::Read => t!("model-scope-read"),
-            Scope::Operate => t!("model-scope-operate"),
-            Scope::Admin => t!("model-scope-admin"),
-        }
-    }
-    pub fn describe(self) -> String {
-        match self {
-            Scope::Read => t!("model-scope-read-about"),
-            Scope::Operate => t!("model-scope-operate-about"),
-            Scope::Admin => t!("model-scope-admin-about"),
+            Scope::Read => t!("security-role-read"),
+            Scope::Operate => t!("security-role-operate"),
+            Scope::Admin => t!("security-role-admin"),
         }
     }
 }
@@ -1080,7 +1073,7 @@ impl Station {
     /// Its name or its Pup address.  An XNS station without a name is only
     /// that.
     pub fn who(&self) -> String {
-        self.name.clone().or_else(|| self.address.clone()).unwrap_or_else(|| if self.protocol.is_some() { t!("model-boot-unnamed") } else { t!("model-station-silent") })
+        self.name.clone().or_else(|| self.address.clone()).unwrap_or_else(|| if self.protocol.is_some() { t!("boot-result-unnamed") } else { t!("network-station-silent") })
     }
 
     /// Whether this station made a boot request.
@@ -1118,17 +1111,16 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub fn hint(&self) -> String {
+    /// The form a value is typed in, where its name does not tell.
+    pub fn hint(&self) -> Option<String> {
         match self {
-            Kind::Text => t!("model-kind-text"),
-            Kind::Name => t!("model-kind-name"),
-            Kind::Number { min, max } => t!("model-kind-number", min = min, max = max),
-            Kind::Network => t!("model-kind-network"),
-            Kind::Choice { choices } => t!("model-kind-choice", choices = choices.join(", ")),
-            Kind::Address | Kind::Addresses => t!("model-kind-address"),
-            Kind::Processor => t!("model-kind-processor"),
-            Kind::Offset => t!("model-kind-offset"),
-            Kind::Zone => t!("model-kind-zone"),
+            Kind::Name => Some(t!("configuration-kind-name")),
+            Kind::Number { min, max } => Some(t!("configuration-kind-number", min = min, max = max)),
+            Kind::Network => Some(t!("configuration-kind-network")),
+            Kind::Address | Kind::Addresses => Some(t!("configuration-kind-address")),
+            Kind::Processor => Some(t!("configuration-kind-processor")),
+            Kind::Offset => Some(t!("configuration-kind-offset")),
+            Kind::Text | Kind::Choice { .. } | Kind::Zone => None,
         }
     }
 }
@@ -1422,10 +1414,10 @@ pub enum Health {
 impl Health {
     pub fn text(self) -> String {
         match self {
-            Health::Unknown => t!("model-health-unknown"),
-            Health::Responding => t!("model-health-responding"),
-            Health::NotSure => t!("model-health-not-sure"),
-            Health::NotResponding => t!("model-health-not-responding"),
+            Health::Unknown => t!("server-monitor-state-unknown"),
+            Health::Responding => t!("server-monitor-state-responding"),
+            Health::NotSure => t!("server-monitor-state-not-sure"),
+            Health::NotResponding => t!("server-monitor-state-not-responding"),
         }
     }
 }

@@ -41,7 +41,7 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
     let s = &mut g.console;
-    frame::title(ui, &t!("console-title"), |_| {});
+    frame::title(ui, &t!("page-names-console"), |_| {});
     let line = style::line(ui.visuals());
     ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top(), line);
     if !servers.iter().any(|m| m.conn.label == s.server) {
@@ -69,7 +69,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
         }
         frame::right(ui, |ui| {
             let can = params.is_ok() && !s.method.is_empty() && s.waiting.is_none();
-            call = ui.add_enabled(can, egui::Button::new(t!("console-call-button"))).clicked();
+            call = ui.add_enabled(can, egui::Button::new(t!("api-console-call-button"))).clicked();
             if s.waiting.is_some() {
                 ui.spinner();
             }
@@ -77,7 +77,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
     });
     if let (true, Ok(p), Some(m)) = (call, params.clone(), servers.iter_mut().find(|m| m.conn.label == s.server)) {
         let reads = info.is_some_and(|i| i.scope == Scope::Read);
-        let id = if reads { m.conn.ask(&s.method, p) } else { m.conn.change(t!("console-called", method = &s.method), &s.method, p) };
+        let id = if reads { m.conn.ask(&s.method, p) } else { m.conn.change(t!("api-console-called", method = &s.method), &s.method, p) };
         s.waiting = Some(Waiting { server: s.server.clone(), id, since: Instant::now() });
         s.recent.insert(0, Call { time: crate::fleet::now_unix(), server: s.server.clone(), method: s.method.clone(), params: s.params.clone() });
         s.recent.truncate(RECENT);
@@ -85,7 +85,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
     if !s.recent.is_empty() {
         frame::pane(ui, frame::At::Bottom, "console-recent", 150., |ui| recent(ui, s, &names));
     }
-    frame::band(ui, &t!("console-parameters"), |ui| {
+    frame::band(ui, &t!("api-console-parameters"), |ui| {
         if let Some(m) = info {
             ui.add(egui::Label::new(RichText::new(&m.summary).color(style::secondary(ui.visuals()))).truncate()).on_hover_text(&m.summary);
         }
@@ -93,16 +93,16 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
     frame::padded(ui, |ui| {
         ui.add(egui::TextEdit::multiline(&mut s.params).font(egui::TextStyle::Monospace).desired_rows(5).desired_width(f32::INFINITY));
         if let Err(e) = &params {
-            widgets::warning(ui, &t!("console-not-json", error = e));
+            widgets::warning(ui, &t!("api-console-not-json", error = e));
         }
     });
-    frame::band(ui, &t!("console-answer"), |ui| {
+    frame::band(ui, &t!("api-console-answer"), |ui| {
         if s.answer.is_some() {
-            widgets::quiet(ui, t!("console-took", ms = s.took.to_string()));
+            widgets::quiet(ui, t!("api-console-took", ms = s.took.to_string()));
         }
         frame::right(ui, |ui| {
             let text = s.answer.as_ref().and_then(|a| a.as_ref().ok());
-            if ui.add_enabled(text.is_some(), egui::Button::new(t!("console-copy"))).clicked() {
+            if ui.add_enabled(text.is_some(), egui::Button::new(t!("api-console-copy"))).clicked() {
                 ui.ctx().copy_text(text.cloned().unwrap_or_default());
             }
         });
@@ -117,11 +117,11 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
 fn method_list(ui: &mut egui::Ui, s: &mut State, methods: &[MethodInfo]) {
     frame::bar(ui, |ui| {
         let width = ui.available_width();
-        kit::filter(ui, &mut s.filter, &t!("console-col-method"), width);
+        kit::filter(ui, &mut s.filter, &t!("api-console-col-method"), width);
     });
     let rows: Vec<&MethodInfo> = methods.iter().filter(|m| kit::matches(&s.filter, &m.name) || kit::matches(&s.filter, &m.summary)).collect();
     let selected = rows.iter().position(|m| m.name == s.method);
-    let columns = [Col::rest(t!("console-col-method")), Col::new(t!("console-col-scope"), 74.)];
+    let columns = [Col::rest(t!("api-console-col-method")), Col::new(t!("api-console-col-scope"), 74.)];
     let clicked = Grid::new("console-methods", &columns).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(m) = rows.get(r) else { return };
         match c {
@@ -138,8 +138,8 @@ fn method_list(ui: &mut egui::Ui, s: &mut State, methods: &[MethodInfo]) {
 
 /// The calls made, the last first; one clicked is filled in again.
 fn recent(ui: &mut egui::Ui, s: &mut State, names: &[(String, String)]) {
-    frame::band(ui, &t!("console-recent"), |_| {});
-    let columns = [Col::new(t!("console-col-time"), 80.), Col::new(t!("console-col-server"), 210.), Col::new(t!("console-col-method"), 200.), Col::rest(t!("console-parameters"))];
+    frame::band(ui, &t!("api-console-recent"), |_| {});
+    let columns = [Col::new(t!("api-console-col-time"), 80.), Col::new(t!("api-console-col-server"), 210.), Col::new(t!("api-console-col-method"), 200.), Col::rest(t!("api-console-parameters"))];
     let clicked = Grid::new("console-recent", &columns).show(ui, s.recent.len(), |r, c, ui| {
         let Some(x) = s.recent.get(r) else { return };
         match c {

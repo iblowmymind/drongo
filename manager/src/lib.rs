@@ -51,7 +51,16 @@
 //!   and the Edit menu.  Commands live once, in `ui::menu`'s table, which
 //!   makes both the in-window menu bar and the macOS menu bar.
 //! - Every word on screen is a Fluent message (`t!`, see `i18n`), in
-//!   `locales/en-US/<the module>.ftl`; what is sent to a server never is.
+//!   `locales/en-US/<the page>.ftl`, and its id begins with that file's
+//!   name; what is sent to a server never is.  How to edit them is in
+//!   `locales/README.md`.
+//! - Text is short: a label, a value, a state.  No sentence says what a
+//!   page is for, repeats a label or tells how the program works.  A
+//!   sentence stays where someone would do the wrong thing without it:
+//!   before something is lost, and when something failed.  A tooltip only
+//!   names an icon, says why a control is off, or how to write a value.
+//! - A dialog holds what is behind it until it is answered; Escape
+//!   cancels it (`ui::widgets::dialog_buttons`).
 //! - Times are shown, copied and typed in this computer's time zone,
 //!   through `ui::kit::stamp` and `ui::kit::parse_stamp`.
 

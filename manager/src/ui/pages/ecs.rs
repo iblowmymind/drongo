@@ -24,9 +24,9 @@ const SPEEDS: &[&str] = &["50 bps", "75 bps", "110 bps", "134.5 bps", "150 bps",
 /// A port use's label.
 fn use_label(usage: &str) -> String {
     match usage {
-        "Asynchronous Terminal Emulation" => t!("ecs-use-terminal"),
-        "Asynchronous Dial-in" => t!("ecs-use-dial-in"),
-        "Asynchronous Terminal Emulation and Dial-in" => t!("ecs-use-terminal-and-dial-in"),
+        "Asynchronous Terminal Emulation" => t!("external-communication-use-terminal"),
+        "Asynchronous Dial-in" => t!("external-communication-use-dial-in"),
+        "Asynchronous Terminal Emulation and Dial-in" => t!("external-communication-use-terminal-and-dial-in"),
         other => other.to_string(),
     }
 }
@@ -34,10 +34,10 @@ fn use_label(usage: &str) -> String {
 /// A count of data bits' label.
 fn data_bits_label(bits: &str) -> String {
     match bits {
-        "five" => t!("ecs-data-bits-five"),
-        "six" => t!("ecs-data-bits-six"),
-        "seven" => t!("ecs-data-bits-seven"),
-        "eight" => t!("ecs-data-bits-eight"),
+        "five" => t!("external-communication-data-bits-five"),
+        "six" => t!("external-communication-data-bits-six"),
+        "seven" => t!("external-communication-data-bits-seven"),
+        "eight" => t!("external-communication-data-bits-eight"),
         other => other.to_string(),
     }
 }
@@ -45,9 +45,9 @@ fn data_bits_label(bits: &str) -> String {
 /// A parity's label.
 fn parity_label(parity: &str) -> String {
     match parity {
-        "none" => t!("ecs-parity-none"),
-        "odd" => t!("ecs-parity-odd"),
-        "even" => t!("ecs-parity-even"),
+        "none" => t!("external-communication-parity-none"),
+        "odd" => t!("external-communication-parity-odd"),
+        "even" => t!("external-communication-parity-even"),
         other => other.to_string(),
     }
 }
@@ -55,15 +55,15 @@ fn parity_label(parity: &str) -> String {
 /// A count of stop bits' label.
 fn stop_bits_label(bits: &str) -> String {
     match bits {
-        "one" => t!("ecs-stop-bits-one"),
-        "two" => t!("ecs-stop-bits-two"),
+        "one" => t!("external-communication-stop-bits-one"),
+        "two" => t!("external-communication-stop-bits-two"),
         other => other.to_string(),
     }
 }
 
 /// A line speed's label ("9600 bps").
 fn speed_label(speed: &str) -> String {
-    speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("ecs-speed-bps", rate = rate))
+    speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("external-communication-speed-bps", rate = rate))
 }
 
 /// A port's settings as edited; a new one's start empty.
@@ -152,28 +152,28 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         st.tcp.keep_fresh(here.conn, "ecs.tcp", json!({}), Duration::from_secs(10));
     }
-    super::services::title(ui, here, "ECS", &t!("ecs-title"), |ui, here| {
+    super::services::title(ui, here, "ECS", &t!("external-communication-title"), |ui, here| {
         ui.add_enabled_ui(!running, |ui| {
-            if here.button(ui, "ecs.port.put", &t!("ecs-add-port")) {
+            if here.button(ui, "ecs.port.put", &t!("external-communication-add-port")) {
                 st.adding = Some(Edit::default());
             }
             let known = st.tcp.ok().is_some();
-            if here.button_when(ui, known, "ecs.tcp.put", &t!("ecs-tcp-entry")) {
+            if here.button_when(ui, known, "ecs.tcp.put", &t!("external-communication-tcp-entry")) {
                 let mut e = st.tcp.ok().cloned().flatten().unwrap_or_default();
                 e.name = short(&e.name).to_string();
                 st.tcp_edit = Some(e);
             }
         })
         .response
-        .on_disabled_hover_text(t!("ecs-stop-to-change"));
+        .on_disabled_hover_text(t!("external-communication-stop-to-change"));
     });
     tcp_dialog(ui.ctx(), here, st);
     let Some(ports) = here.snap.ports.clone() else {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Ports, here.allowed("ecs.ports")));
+        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("ecs.ports")));
         return;
     };
     let in_use = ports.iter().filter(|p| p.statistics.in_use > 0).count();
-    here.status.push(t!("ecs-status", count = ports.len(), used = in_use));
+    here.status.push(t!("external-communication-status", count = ports.len(), used = in_use));
     if let Some(s) = service.filter(|_| !running) {
         frame::bar(ui, |ui| Health::of(&s, false).show(ui));
     }
@@ -198,16 +198,16 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         frame::pane(ui, frame::At::Bottom, "port", 300., |ui| port_pane(ui, here, st, p, running));
     }
     let columns = [
-        Col::new(t!("ecs-col-line"), 58.).right(),
-        Col::new(t!("ecs-col-port"), 120.),
-        Col::rest(t!("ecs-col-use")),
-        Col::new(t!("ecs-col-settings"), 190.),
-        Col::new(t!("ecs-col-host"), 130.),
-        Col::new(t!("ecs-col-in-use"), 60.).right(),
-        Col::new(t!("ecs-col-connections"), 90.).right(),
-        Col::new(t!("ecs-col-denied"), 62.).right(),
-        Col::new(t!("ecs-col-sent"), 76.).right(),
-        Col::new(t!("ecs-col-received"), 76.).right(),
+        Col::new(t!("external-communication-col-line"), 58.).right(),
+        Col::new(t!("external-communication-col-port"), 120.),
+        Col::rest(t!("external-communication-col-use")),
+        Col::new(t!("external-communication-col-settings"), 190.),
+        Col::new(t!("external-communication-col-host"), 130.),
+        Col::new(t!("external-communication-col-in-use"), 60.).right(),
+        Col::new(t!("external-communication-col-connections"), 90.).right(),
+        Col::new(t!("external-communication-col-denied"), 62.).right(),
+        Col::new(t!("external-communication-col-sent"), 76.).right(),
+        Col::new(t!("external-communication-col-received"), 76.).right(),
     ];
     let clicked = Grid::new("ports", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(p) = rows.get(r) else { return };
@@ -216,7 +216,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             0 => drop(ui.label(p.line.to_string())),
             1 => drop(ui.label(widgets::strong(ui, short(&p.name))).on_hover_text(&p.name)),
             2 => drop(ui.label(use_label(&p.usage)).on_hover_text(use_label(&p.usage))),
-            3 => drop(ui.label(t!("ecs-line-settings", speed = speed_label(&p.speed), bits = data_bits_label(&p.data_bits), parity = &p.parity))),
+            3 => drop(ui.label(t!("external-communication-line-settings", speed = speed_label(&p.speed), bits = data_bits_label(&p.data_bits), parity = &p.parity))),
             4 => drop(ui.label(&p.host)),
             5 if s.in_use > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.in_use as f64)))),
             5 => {}
@@ -243,7 +243,7 @@ fn put(here: &mut Here, e: &Edit) {
     if let (Some(w), Some(o)) = (&e.was, p.as_object_mut()) {
         o.insert("was".into(), json!(w));
     }
-    here.change(t!("ecs-saved-port", name = e.name.trim()), "ecs.port.put", p);
+    here.change(t!("external-communication-saved-port", name = e.name.trim()), "ecs.port.put", p);
 }
 
 /// The chosen port's settings, beside what goes over the lines.
@@ -255,15 +255,15 @@ fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, runni
         frame::right(ui, |ui| {
             let complete = st.edit.now.complete();
             let save = st.edit.buttons(ui, may && complete);
-            delete = here.button_when(ui, !running, "ecs.port.delete", &t!("ecs-delete-port-ask"));
+            delete = here.button_when(ui, !running, "ecs.port.delete", &t!("external-communication-delete-port-ask"));
             if running {
-                widgets::quiet(ui, t!("ecs-stop-to-change"));
+                widgets::quiet(ui, t!("external-communication-stop-to-change"));
             }
             save
         })
     });
     if delete {
-        here.confirm(&t!("ecs-delete-port"), t!("ecs-delete-port-text", name = p.name), &t!("ecs-delete-button"), true, t!("ecs-deleted-port", name = p.name), vec![("ecs.port.delete", json!({"name": p.name}))]);
+        here.confirm(&t!("external-communication-delete-port"), t!("external-communication-delete-port-text", name = p.name), &t!("external-communication-delete-button"), true, t!("external-communication-deleted-port", name = p.name), vec![("ecs.port.delete", json!({"name": p.name}))]);
     }
     if save {
         put(here, &st.edit.now);
@@ -288,27 +288,27 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
             let text = |ui: &mut egui::Ui, label: String, value: &mut String, hint: String| {
                 widgets::row(ui, &label, |ui| ui.add(widgets::text_edit(value).hint_text(hint).desired_width(WIDE)));
             };
-            text(ui, t!("ecs-row-name"), &mut e.name, String::new());
-            text(ui, t!("ecs-row-description"), &mut e.description, String::new());
-            text(ui, t!("ecs-row-line-number"), &mut e.line, String::new());
-            widgets::row(ui, &t!("ecs-row-use"), |ui| frame::setting(ui, &format!("{id}-use"), WIDE, &mut e.usage, USES, use_label));
-            text(ui, t!("ecs-row-host"), &mut e.host, t!("ecs-host-hint"));
-            widgets::row(ui, &t!("ecs-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(Tab::Groups), &t!("ecs-access-hint")));
+            text(ui, t!("external-communication-row-name"), &mut e.name, String::new());
+            text(ui, t!("external-communication-row-description"), &mut e.description, String::new());
+            text(ui, t!("external-communication-row-line-number"), &mut e.line, String::new());
+            widgets::row(ui, &t!("external-communication-row-use"), |ui| frame::setting(ui, &format!("{id}-use"), WIDE, &mut e.usage, USES, use_label));
+            text(ui, t!("external-communication-row-host"), &mut e.host, t!("external-communication-host-hint"));
+            widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(Tab::Groups), &t!("external-communication-access-hint")));
         }),
         _ => widgets::form(ui, &format!("{id}-1"), |ui| {
             const WIDE: f32 = 130.;
-            widgets::row(ui, &t!("ecs-row-speed"), |ui| frame::setting(ui, &format!("{id}-speed"), WIDE, &mut e.speed, SPEEDS, speed_label));
-            widgets::row(ui, &t!("ecs-row-data-bits"), |ui| frame::setting(ui, &format!("{id}-bits"), WIDE, &mut e.data_bits, DATA_BITS, data_bits_label));
-            widgets::row(ui, &t!("ecs-row-parity"), |ui| frame::setting(ui, &format!("{id}-parity"), WIDE, &mut e.parity, PARITIES, parity_label));
-            widgets::row(ui, &t!("ecs-row-stop-bits"), |ui| frame::setting(ui, &format!("{id}-stop"), WIDE, &mut e.stop_bits, STOP_BITS, stop_bits_label));
-            widgets::row(ui, &t!("ecs-row-line"), |ui| {
-                ui.checkbox(&mut e.full_duplex, t!("ecs-full-duplex"));
-                ui.checkbox(&mut e.flow, t!("ecs-xon-xoff"))
+            widgets::row(ui, &t!("external-communication-row-speed"), |ui| frame::setting(ui, &format!("{id}-speed"), WIDE, &mut e.speed, SPEEDS, speed_label));
+            widgets::row(ui, &t!("external-communication-row-data-bits"), |ui| frame::setting(ui, &format!("{id}-bits"), WIDE, &mut e.data_bits, DATA_BITS, data_bits_label));
+            widgets::row(ui, &t!("external-communication-row-parity"), |ui| frame::setting(ui, &format!("{id}-parity"), WIDE, &mut e.parity, PARITIES, parity_label));
+            widgets::row(ui, &t!("external-communication-row-stop-bits"), |ui| frame::setting(ui, &format!("{id}-stop"), WIDE, &mut e.stop_bits, STOP_BITS, stop_bits_label));
+            widgets::row(ui, &t!("external-communication-row-line"), |ui| {
+                ui.checkbox(&mut e.full_duplex, t!("external-communication-full-duplex"));
+                ui.checkbox(&mut e.flow, t!("external-communication-xon-xoff"))
             });
             widgets::row(ui, "", |ui| {
-                ui.checkbox(&mut e.dce, t!("ecs-dce"));
-                ui.checkbox(&mut e.autodialer, t!("ecs-autodialer"));
-                ui.checkbox(&mut e.auto_its, t!("ecs-auto-its"))
+                ui.checkbox(&mut e.dce, t!("external-communication-dce"));
+                ui.checkbox(&mut e.autodialer, t!("external-communication-autodialer"));
+                ui.checkbox(&mut e.auto_its, t!("external-communication-auto-its"))
             });
         }),
     });
@@ -318,10 +318,10 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let Some(e) = &mut st.adding else { return };
     let mut open = true;
     let mut close = false;
-    widgets::dialog(&t!("ecs-add-port-title"), &mut open).default_width(660.).show(ctx, |ui| {
+    widgets::dialog(&t!("external-communication-add-port-title"), &mut open).default_width(660.).show(ctx, |ui| {
         form(ui, here, "new-port", e);
         ui.add_space(8.);
-        match widgets::dialog_buttons(ui, &t!("ecs-add-button"), e.complete(), false) {
+        match widgets::dialog_buttons(ui, &t!("external-communication-add-button"), e.complete(), false) {
             Some(true) => {
                 put(here, e);
                 close = true;
@@ -341,26 +341,26 @@ fn tcp_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let set = st.tcp.ok().is_some_and(Option::is_some);
     let mut open = true;
     let mut close = false;
-    widgets::dialog(&t!("ecs-tcp-title"), &mut open).default_width(420.).show(ctx, |ui| {
+    widgets::dialog(&t!("external-communication-tcp-title"), &mut open).default_width(420.).show(ctx, |ui| {
         widgets::form(ui, "tcp-entry", |ui| {
-            widgets::row(ui, &t!("ecs-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
-            widgets::row(ui, &t!("ecs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
+            widgets::row(ui, &t!("external-communication-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
+            widgets::row(ui, &t!("external-communication-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
         });
         ui.add_space(8.);
         // One row, however tall the space left is.
         let row = egui::vec2(ui.available_width(), style::CONTROL);
         ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let name = e.name.trim();
-            match widgets::dialog_buttons_here(ui, &t!("ecs-tcp-save"), !name.is_empty(), false) {
+            match widgets::dialog_buttons_here(ui, &t!("external-communication-tcp-save"), !name.is_empty(), false) {
                 Some(true) => {
-                    here.change(t!("ecs-tcp-saved", name = name), "ecs.tcp.put", json!({"name": name, "description": e.description.trim()}));
+                    here.change(t!("external-communication-tcp-saved", name = name), "ecs.tcp.put", json!({"name": name, "description": e.description.trim()}));
                     close = true;
                 }
                 Some(false) => close = true,
                 None => {}
             }
-            if set && here.button(ui, "ecs.tcp.delete", &t!("ecs-delete-button")) {
-                here.change(t!("ecs-tcp-deleted"), "ecs.tcp.delete", json!({}));
+            if set && here.button(ui, "ecs.tcp.delete", &t!("external-communication-delete-button")) {
+                here.change(t!("external-communication-tcp-deleted"), "ecs.tcp.delete", json!({}));
                 close = true;
             }
         });

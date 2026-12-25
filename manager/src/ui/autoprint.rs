@@ -74,8 +74,8 @@ impl AutoPrint {
             if f.poll(conn) {
                 notes.push(match f.value.take() {
                     Some(Ok(pdf)) => print_pdf(&pdf, order.action == PrinterAction::Dialog),
-                    Some(Err(e)) => Err(t!("autoprint-failed", name = order.name, error = e)),
-                    None => Err(t!("autoprint-failed", name = order.name, error = t!("autoprint-no-answer"))),
+                    Some(Err(e)) => Err(t!("print-here-failed", name = order.name, error = e)),
+                    None => Err(t!("print-here-failed", name = order.name, error = t!("print-here-no-answer"))),
                 });
             } else {
                 self.fetching = Some((order, f));
@@ -95,8 +95,8 @@ impl AutoPrint {
 /// Save a document's PDF in the print folder and print it; what happened.
 pub fn print_pdf(pdf: &Pdf, dialog: bool) -> Result<String, String> {
     let stem = pdf.name.strip_suffix(".pdf").unwrap_or(&pdf.name);
-    crate::host::print_pdf(&format!("{stem}.pdf"), &pdf.pdf, dialog).map_err(|e| t!("autoprint-failed", name = pdf.name, error = e))?;
-    Ok(if dialog { t!("autoprint-dialog-opened", name = pdf.name) } else { t!("autoprint-printed", name = pdf.name) })
+    crate::host::print_pdf(&format!("{stem}.pdf"), &pdf.pdf, dialog).map_err(|e| t!("print-here-failed", name = pdf.name, error = e))?;
+    Ok(if dialog { t!("print-here-dialog-opened", name = pdf.name) } else { t!("print-here-printed", name = pdf.name) })
 }
 
 #[cfg(test)]

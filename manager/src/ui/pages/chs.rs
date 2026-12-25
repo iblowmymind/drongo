@@ -15,39 +15,39 @@ use std::time::Duration;
 
 /// The well-known property numbers, by their names' message ids.
 pub const PROPERTIES: &[(u32, &str)] = &[
-    (3, t_id!("chs-property-members")),
-    (4, t_id!("chs-property-address-list")),
-    (6, t_id!("chs-property-authentication-keys")),
-    (8, t_id!("chs-property-authentication-level")),
-    (31, t_id!("chs-property-mailboxes")),
-    (10000, t_id!("chs-property-file-service")),
-    (10001, t_id!("chs-property-print-service")),
-    (10002, t_id!("chs-property-internetwork-routing-service")),
-    (10003, t_id!("chs-property-user")),
-    (10004, t_id!("chs-property-mail-service")),
-    (10005, t_id!("chs-property-workstation")),
-    (10006, t_id!("chs-property-external-communication-service")),
-    (10007, t_id!("chs-property-rs232c-port")),
-    (10008, t_id!("chs-property-interactive-terminal-service")),
-    (10009, t_id!("chs-property-gateway-service")),
-    (10010, t_id!("chs-property-ibm-3270-host")),
-    (10011, t_id!("chs-property-mail-gateway")),
-    (10016, t_id!("chs-property-authentication-service")),
-    (10017, t_id!("chs-property-remote-batch-service")),
-    (10018, t_id!("chs-property-network")),
-    (10020, t_id!("chs-property-communications-interface-unit")),
-    (10021, t_id!("chs-property-clearinghouse-service")),
-    (10022, t_id!("chs-property-user-group")),
-    (10026, t_id!("chs-property-boot-service")),
-    (20000, t_id!("chs-property-user-data")),
-    (20001, t_id!("chs-property-rs232c-data")),
-    (20101, t_id!("chs-property-user-password")),
-    (30005, t_id!("chs-property-associated-workstation")),
-    (0x4452_0001, t_id!("chs-property-workarounds")),
+    (3, t_id!("clearinghouse-property-members")),
+    (4, t_id!("clearinghouse-property-address-list")),
+    (6, t_id!("clearinghouse-property-authentication-keys")),
+    (8, t_id!("clearinghouse-property-authentication-level")),
+    (31, t_id!("clearinghouse-property-mailboxes")),
+    (10000, t_id!("clearinghouse-property-file-service")),
+    (10001, t_id!("clearinghouse-property-print-service")),
+    (10002, t_id!("clearinghouse-property-internetwork-routing-service")),
+    (10003, t_id!("clearinghouse-property-user")),
+    (10004, t_id!("clearinghouse-property-mail-service")),
+    (10005, t_id!("clearinghouse-property-workstation")),
+    (10006, t_id!("clearinghouse-property-external-communication-service")),
+    (10007, t_id!("clearinghouse-property-rs232c-port")),
+    (10008, t_id!("clearinghouse-property-interactive-terminal-service")),
+    (10009, t_id!("clearinghouse-property-gateway-service")),
+    (10010, t_id!("clearinghouse-property-ibm-3270-host")),
+    (10011, t_id!("clearinghouse-property-mail-gateway")),
+    (10016, t_id!("clearinghouse-property-authentication-service")),
+    (10017, t_id!("clearinghouse-property-remote-batch-service")),
+    (10018, t_id!("clearinghouse-property-network")),
+    (10020, t_id!("clearinghouse-property-communications-interface-unit")),
+    (10021, t_id!("clearinghouse-property-clearinghouse-service")),
+    (10022, t_id!("clearinghouse-property-user-group")),
+    (10026, t_id!("clearinghouse-property-boot-service")),
+    (20000, t_id!("clearinghouse-property-user-data")),
+    (20001, t_id!("clearinghouse-property-rs232c-data")),
+    (20101, t_id!("clearinghouse-property-user-password")),
+    (30005, t_id!("clearinghouse-property-associated-workstation")),
+    (0x4452_0001, t_id!("clearinghouse-property-workarounds")),
 ];
 
 pub fn property_name(n: u32) -> String {
-    PROPERTIES.iter().find(|(p, _)| *p == n).map_or_else(|| t!("chs-property-unknown", number = n), |(_, id)| crate::i18n::text(id, None))
+    PROPERTIES.iter().find(|(p, _)| *p == n).map_or_else(|| t!("clearinghouse-property-unknown", number = n), |(_, id)| crate::i18n::text(id, None))
 }
 
 /// The kinds of object with a form of their own, as the server names them.
@@ -72,13 +72,13 @@ impl Kind {
 
     fn text(self) -> String {
         match self {
-            Kind::User => t!("chs-kind-user"),
-            Kind::Group => t!("chs-kind-group"),
-            Kind::Workstation => t!("chs-kind-workstation"),
-            Kind::Alias => t!("chs-kind-alias"),
-            Kind::Member => t!("chs-kind-member"),
-            Kind::Domain => t!("chs-kind-domain"),
-            Kind::Other => t!("chs-kind-other"),
+            Kind::User => t!("clearinghouse-kind-user"),
+            Kind::Group => t!("clearinghouse-kind-group"),
+            Kind::Workstation => t!("clearinghouse-kind-workstation"),
+            Kind::Alias => t!("clearinghouse-kind-alias"),
+            Kind::Member => t!("clearinghouse-kind-member"),
+            Kind::Domain => t!("clearinghouse-kind-domain"),
+            Kind::Other => t!("clearinghouse-kind-other"),
         }
     }
 
@@ -120,14 +120,14 @@ struct AddForm {
 
 impl AddForm {
     /// The change to send, with what to say when it is done, or why it
-    /// can't be sent yet. `qualify` completes a name in the domain shown.
-    fn request(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), String> {
+    /// can't be sent, None while a field is left to fill in. `qualify` completes a name in the domain shown.
+    fn request(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), Option<String>> {
         let (done, params) = self.change(qualify)?;
         let named = |k: &str| params.get(k).and_then(Value::as_str).is_none_or(|n| n.contains(':'));
-        if ["name", "alias", "member"].into_iter().all(named) { Ok((done, params)) } else { Err(t!("chs-error-no-domain")) }
+        if ["name", "alias", "member"].into_iter().all(named) { Ok((done, params)) } else { Err(None) }
     }
 
-    fn change(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), String> {
+    fn change(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), Option<String>> {
         let given = |s: &str| !s.trim().is_empty();
         let name = || qualify(&self.name);
         let description = self.description.trim();
@@ -135,16 +135,16 @@ impl AddForm {
             Kind::User => {
                 let full = [self.first.trim(), self.last.trim()].iter().filter(|p| !p.is_empty()).copied().collect::<Vec<_>>().join(" ");
                 if full.is_empty() {
-                    return Err(t!("chs-error-user-name"));
+                    return Err(None);
                 }
                 if full.len() > 40 {
-                    return Err(t!("chs-error-name-too-long"));
+                    return Err(Some(t!("clearinghouse-error-name-too-long")));
                 }
                 if self.password.is_empty() {
-                    return Err(t!("chs-error-password"));
+                    return Err(None);
                 }
                 if self.password != self.again {
-                    return Err(t!("chs-error-passwords-differ"));
+                    return Err((!self.again.is_empty()).then(|| t!("clearinghouse-error-passwords-differ")));
                 }
                 let full = qualify(&full);
                 let mut p = serde_json::Map::new();
@@ -158,52 +158,52 @@ impl AddForm {
                 if !aliases.is_empty() {
                     p.insert("aliases".into(), json!(aliases));
                 }
-                Ok((t!("chs-added-user", name = full), Value::Object(p)))
+                Ok((t!("clearinghouse-added-user", name = full), Value::Object(p)))
             }
             Kind::Group => {
                 if !given(&self.name) {
-                    return Err(t!("chs-error-name"));
+                    return Err(None);
                 }
-                Ok((t!("chs-added-group", name = name()), json!({"name": name(), "description": description})))
+                Ok((t!("clearinghouse-added-group", name = name()), json!({"name": name(), "description": description})))
             }
             Kind::Workstation => {
                 if !given(&self.name) {
-                    return Err(t!("chs-error-name"));
+                    return Err(None);
                 }
                 let processor = self.processor.trim();
                 if !processor_or_blank(processor) {
-                    return Err(t!("chs-error-processor"));
+                    return Err(Some(t!("clearinghouse-error-processor")));
                 }
-                Ok((t!("chs-added-workstation", name = name()), json!({"name": name(), "description": description, "processor": processor})))
+                Ok((t!("clearinghouse-added-workstation", name = name()), json!({"name": name(), "description": description, "processor": processor})))
             }
             Kind::Alias => {
                 if !given(&self.target) || !given(&self.name) {
-                    return Err(t!("chs-error-alias"));
+                    return Err(None);
                 }
                 let alias = name();
-                Ok((t!("chs-added-alias", alias = alias), json!({"alias": alias, "name": qualify(&self.target)})))
+                Ok((t!("clearinghouse-added-alias", alias = alias), json!({"alias": alias, "name": qualify(&self.target)})))
             }
             Kind::Member => {
                 if !given(&self.target) || !given(&self.name) {
-                    return Err(t!("chs-error-member"));
+                    return Err(None);
                 }
                 let (group, member) = (qualify(&self.target), qualify(&self.name));
-                Ok((t!("chs-added-member", member = member, group = group), json!({"name": group, "property": 3, "member": member})))
+                Ok((t!("clearinghouse-added-member", member = member, group = group), json!({"name": group, "property": 3, "member": member})))
             }
             Kind::Domain => {
                 // A blank organization is the one shown.
                 let d = self.name.trim();
                 let o = if self.organization.trim().is_empty() { self.current_organization.trim() } else { self.organization.trim() };
                 if d.is_empty() || o.is_empty() || d.contains(':') || o.contains(':') {
-                    return Err(t!("chs-error-domain"));
+                    return Err(None);
                 }
-                Ok((t!("chs-added-domain", domain = format!("{d}:{o}")), json!({"domain": format!("{d}:{o}")})))
+                Ok((t!("clearinghouse-added-domain", domain = format!("{d}:{o}")), json!({"domain": format!("{d}:{o}")})))
             }
             Kind::Other => {
                 if !given(&self.name) {
-                    return Err(t!("chs-error-name"));
+                    return Err(None);
                 }
-                Ok((t!("chs-created", name = name()), json!({"name": name()})))
+                Ok((t!("clearinghouse-created", name = name()), json!({"name": name()})))
             }
         }
     }
@@ -318,20 +318,20 @@ pub fn domain_part(name: &str) -> &str {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "CHS", &t!("chs-title"), |ui, here| {
-        if here.button(ui, "chs.create", &t!("chs-add-object-button")) {
+    super::services::title(ui, here, "CHS", &t!("page-names-clearinghouse"), |ui, here| {
+        if here.button(ui, "chs.create", &t!("clearinghouse-add-object-button")) {
             let domain = match &st.browser.wanted.scope {
                 Scope::Domain(d, o) => format!("{d}:{o}"),
                 Scope::Everywhere | Scope::Organization(_) => String::new(),
             };
             st.dialog = Dialog::Add(Box::new(AddForm { domain, ..AddForm::default() }));
         }
-        if here.button(ui, "chs.join", &t!("chs-join-network-button")) {
+        if here.button(ui, "chs.join", &t!("clearinghouse-join-network-button")) {
             st.dialog = Dialog::Network { name: String::new(), password: String::new() };
         }
     });
     let domains = here.snap.domains.clone().unwrap_or_default();
-    here.status.push(t!("chs-status", count = kit::count(domains.iter().map(|d| d.objects as f64).sum())));
+    here.status.push(t!("clearinghouse-status", count = kit::count(domains.iter().map(|d| d.objects as f64).sum())));
     if st.reread && here.settled() {
         st.reread = false;
         st.browser.found.expire();
@@ -370,7 +370,7 @@ fn tree(ui: &mut egui::Ui, here: &mut Here, st: &mut State, domains: &[Domain]) 
     }
     let mut deleted = false;
     st.browser.tree(ui, domains, |ui, d| {
-        if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
+        if here.button(ui, "chs.domain.delete", &t!("clearinghouse-delete-domain-button")) {
             delete_domain(here, d);
             deleted = true;
         }
@@ -380,20 +380,20 @@ fn tree(ui: &mut egui::Ui, here: &mut Here, st: &mut State, domains: &[Domain]) 
 
 /// The servers that keep a domain, as one line.
 fn served_by(d: &Domain) -> String {
-    let one = |k: &Keeper| if k.up { short(&k.name).to_string() } else { t!("chs-server-down", server = short(&k.name)) };
-    t!("chs-served-by", servers = d.servers.iter().map(one).collect::<Vec<_>>().join(", "))
+    let one = |k: &Keeper| if k.up { short(&k.name).to_string() } else { t!("clearinghouse-server-down", server = short(&k.name)) };
+    t!("clearinghouse-served-by", servers = d.servers.iter().map(one).collect::<Vec<_>>().join(", "))
 }
 
 /// Take a domain off this server; its objects go only with the last copy.
 fn delete_domain(here: &mut Here, d: &Domain) {
     let full = &format!("{}:{}", d.domain, d.organization);
-    let text = if d.servers.len() > 1 { t!("chs-delete-copy-text", domain = full) } else { t!("chs-delete-domain-text", domain = full) };
+    let text = if d.servers.len() > 1 { t!("clearinghouse-delete-copy-text", domain = full) } else { t!("clearinghouse-delete-domain-text", domain = full) };
     here.confirm(
-        &t!("chs-delete-domain-title"),
+        &t!("clearinghouse-delete-domain-title"),
         text,
-        &t!("chs-delete-button"),
+        &t!("clearinghouse-delete-button"),
         true,
-        t!("chs-deleted-domain", domain = full),
+        t!("clearinghouse-deleted-domain", domain = full),
         vec![("chs.domain.delete", json!({"domain": full}))],
     );
 }
@@ -404,7 +404,7 @@ fn saved_searches(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     ui.add_space(6.);
     ui.horizontal(|ui| {
         ui.add_space(4.);
-        widgets::caption(ui, &t!("chs-saved-searches"));
+        widgets::caption(ui, &t!("clearinghouse-saved-searches"));
     });
     let mut remove = None;
     egui::ScrollArea::vertical().id_salt("saved").show(ui, |ui| {
@@ -414,7 +414,7 @@ fn saved_searches(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             let on = (wanted.text.as_str(), wanted.tab, &wanted.scope) == (s.text.as_str(), s.tab, &scope);
             let r = frame::name_row(ui, frame::EDGE, RichText::new(&s.name), on);
             r.context_menu(|ui| {
-                if ui.button(t!("chs-remove-button")).clicked() {
+                if ui.button(t!("clearinghouse-remove-button")).clicked() {
                     remove = Some(n);
                 }
             });
@@ -434,9 +434,9 @@ fn search_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let domains = here.snap.domains.clone().unwrap_or_default();
     st.browser.search_bar(ui, |ui, wanted| {
         let kept = !wanted.text.trim().is_empty() || wanted.tab != Tab::All || wanted.scope != Scope::Everywhere;
-        save = ui.add_enabled(kept, egui::Button::new(t!("chs-save-search"))).clicked();
+        save = ui.add_enabled(kept, egui::Button::new(t!("clearinghouse-save-search"))).clicked();
         if let Some(d) = domains.iter().find(|d| wanted.scope == Scope::Domain(d.domain.clone(), d.organization.clone())) {
-            if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
+            if here.button(ui, "chs.domain.delete", &t!("clearinghouse-delete-domain-button")) {
                 delete = Some(d);
             }
             widgets::quiet(ui, served_by(d));
@@ -455,26 +455,26 @@ fn search_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 fn selection_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State, rows: &[Found]) {
     let names: Vec<String> = if st.ticked.is_empty() { st.selected.iter().cloned().collect() } else { st.ticked.iter().cloned().collect() };
     {
-        ui.label(widgets::strong(ui, t!("chs-selected", count = names.len())));
+        ui.label(widgets::strong(ui, t!("clearinghouse-selected", count = names.len())));
         ui.add_space(4.);
         ui.add_enabled_ui(!names.is_empty(), |ui| {
-            if here.button(ui, "chs.member.add", &t!("chs-add-to-group-button")) {
+            if here.button(ui, "chs.member.add", &t!("clearinghouse-add-to-group-button")) {
                 st.dialog = Dialog::Join { names: names.clone(), group: String::new() };
             }
-            if here.button(ui, "chs.home.set", &t!("chs-set-home-button")) {
+            if here.button(ui, "chs.home.set", &t!("clearinghouse-set-home-button")) {
                 st.dialog = Dialog::Home { names: names.clone(), home: String::new() };
             }
-            if here.button(ui, "chs.delete", &t!("chs-delete-button")) {
+            if here.button(ui, "chs.delete", &t!("clearinghouse-delete-button")) {
                 let calls = names.iter().map(|n| ("chs.delete", json!({"name": n}))).collect();
                 let (text, done) = match names.as_slice() {
-                    [one] => (t!("chs-delete-object-text", name = one.as_str()), t!("chs-deleted-object", name = one.as_str())),
-                    all => (t!("chs-delete-objects-text", count = all.len()), t!("chs-deleted-objects", count = all.len())),
+                    [one] => (t!("clearinghouse-delete-object-text", name = one.as_str()), t!("clearinghouse-deleted-object", name = one.as_str())),
+                    all => (t!("clearinghouse-delete-objects-text", count = all.len()), t!("clearinghouse-deleted-objects", count = all.len())),
                 };
-                here.confirm(&t!("chs-delete-object-title"), text, &t!("chs-delete-button"), true, done, calls);
+                here.confirm(&t!("clearinghouse-delete-object-title"), text, &t!("clearinghouse-delete-button"), true, done, calls);
                 st.reread = true;
             }
         });
-        if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("chs-copy-csv"))).clicked() {
+        if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("clearinghouse-copy-csv"))).clicked() {
             let chosen = rows.iter().filter(|f| st.ticked.is_empty() || st.ticked.contains(&f.name));
             let lines: Vec<Vec<String>> = chosen
                 .map(|f| {
@@ -483,7 +483,7 @@ fn selection_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State, rows: &[Fou
                     line
                 })
                 .collect();
-            let headers = [t!("entries-column-name"), t!("entries-column-domain"), t!("entries-column-organization"), t!("chs-type-label"), t!("chs-description-label"), t!("entries-column-access"), t!("entries-column-owner")];
+            let headers = [t!("clearinghouse-list-column-name"), t!("clearinghouse-list-column-domain"), t!("clearinghouse-list-column-organization"), t!("clearinghouse-type-label"), t!("clearinghouse-description-label"), t!("clearinghouse-list-column-access"), t!("clearinghouse-list-column-owner")];
             let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
             ui.ctx().copy_text(kit::csv(&headers, &lines));
         }
@@ -536,15 +536,15 @@ fn save(here: &mut Here, st: &mut State, name: &str) {
     let was = st.was.clone().unwrap_or_default();
     let description = st.edit.description.trim();
     if description != was.description {
-        here.change(t!("chs-changed-description", name = name), "chs.description.set", json!({"name": name, "description": description}));
+        here.change(t!("clearinghouse-changed-description", name = name), "chs.description.set", json!({"name": name, "description": description}));
     }
     // A File Service named without its domain is in the object's.
     let home = qualified(&st.edit.home, domain_part(name));
     if home != was.home {
-        here.change(t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": home}));
+        here.change(t!("clearinghouse-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": home}));
     }
     if let Some(params) = st.edit.machine(&was, name) {
-        here.change(t!("chs-changed-workstation", name = name), "chs.workstation.set", params);
+        here.change(t!("clearinghouse-changed-workstation", name = name), "chs.workstation.set", params);
     }
     st.was = None;
     st.reread = true;
@@ -560,21 +560,21 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
     let user = o.kind.as_deref() == Some(USER);
     let width = (ui.available_width() - 150.).clamp(160., 420.);
     widgets::form(ui, "ch-obj", |ui| {
-        widgets::row(ui, &t!("chs-type-label"), |ui| ui.label(o.kind.clone().unwrap_or_else(|| t!("chs-kind-other"))));
+        widgets::row(ui, &t!("clearinghouse-type-label"), |ui| ui.label(o.kind.clone().unwrap_or_else(|| t!("clearinghouse-kind-other"))));
         if o.kind.is_some() {
-            widgets::row(ui, &t!("chs-description-label"), |ui| ui.add_enabled(here.may("chs.description.set"), widgets::text_edit(&mut st.edit.description).desired_width(width)));
+            widgets::row(ui, &t!("clearinghouse-description-label"), |ui| ui.add_enabled(here.may("chs.description.set"), widgets::text_edit(&mut st.edit.description).desired_width(width)));
         }
         if user {
-            widgets::row(ui, &t!("chs-home-label"), |ui| {
+            widgets::row(ui, &t!("clearinghouse-home-label"), |ui| {
                 ui.add_enabled_ui(here.may("chs.home.set"), |ui| field(ui, here, &mut st.edit.home, width - 30., Takes::One(Tab::Volumes)));
             });
         }
         if st.machine.ok().is_some() {
             let may = here.may("chs.workstation.set");
-            widgets::row(ui, &t!("chs-processor-label"), |ui| ui.add_enabled(may, widgets::text_edit(&mut st.edit.processor).desired_width(width.min(200.))));
+            widgets::row(ui, &t!("clearinghouse-processor-label"), |ui| ui.add_enabled(may, widgets::text_edit(&mut st.edit.processor).desired_width(width.min(200.))));
             // One to a row of the form, so what follows starts below the last.
             for (i, w) in st.workarounds.ok().into_iter().flatten().enumerate() {
-                let label = if i == 0 { t!("chs-workarounds-label") } else { String::new() };
+                let label = if i == 0 { t!("clearinghouse-workarounds-label") } else { String::new() };
                 widgets::row(ui, &label, |ui| {
                     let mut on = st.edit.workarounds.contains(w);
                     // One on can always be turned off.
@@ -594,18 +594,18 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
             }
         }
         if user || o.password {
-            widgets::row(ui, &t!("chs-password-label"), |ui| {
-                if here.button(ui, "chs.password.set", &if o.password { t!("chs-change-button") } else { t!("chs-set-button") }) {
+            widgets::row(ui, &t!("clearinghouse-password-label"), |ui| {
+                if here.button(ui, "chs.password.set", &if o.password { t!("clearinghouse-change-button") } else { t!("clearinghouse-set-button") }) {
                     st.dialog = Dialog::Password { password: String::new(), again: String::new() };
                 }
             });
         }
-        widgets::row(ui, &t!("chs-aliases-label"), |ui| {
+        widgets::row(ui, &t!("clearinghouse-aliases-label"), |ui| {
             let names: Vec<&str> = o.aliases.iter().map(|a| if domain_part(a) == domain_part(&o.name) { short(a) } else { a }).collect();
             if !names.is_empty() {
-                ui.add(egui::Label::new(names.join(&t!("model-list-separator"))).wrap());
+                ui.add(egui::Label::new(names.join(&t!("shared-list-separator"))).wrap());
             }
-            if here.button(ui, "chs.alias.add", &t!("chs-edit-button")) {
+            if here.button(ui, "chs.alias.add", &t!("clearinghouse-edit-button")) {
                 st.dialog = Dialog::Aliases { alias: String::new() };
             }
         });
@@ -615,8 +615,8 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
 /// What a workaround does, for those the manager knows.
 fn workaround_text(name: &str) -> Option<String> {
     match name {
-        "Hide Clearinghouse" => Some(t!("chs-workaround-hide-clearinghouse")),
-        "Fix Color Canvas" => Some(t!("chs-workaround-fix-color-canvas")),
+        "Hide Clearinghouse" => Some(t!("clearinghouse-workaround-hide-clearinghouse")),
+        "Fix Color Canvas" => Some(t!("clearinghouse-workaround-fix-color-canvas")),
         _ => None,
     }
 }
@@ -638,37 +638,37 @@ fn about(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject) {
     }
     let mut tabs = Vec::new();
     if let Some(m) = &group {
-        tabs.push(frame::Tab::new(About::Members, t!("chs-members-title")).count(m.len()));
+        tabs.push(frame::Tab::new(About::Members, t!("clearinghouse-members-title")).count(m.len()));
     }
     let counted = |tab: frame::Tab<About>, n: Option<usize>| match n {
         Some(n) => tab.count(n),
         None => tab,
     };
-    tabs.push(counted(frame::Tab::new(About::Access, t!("chs-access-title")), reach.as_ref().map(|r| r.drawers.len())));
-    tabs.push(counted(frame::Tab::new(About::MemberOf, t!("chs-member-of-title")), reach.as_ref().map(|r| r.groups.len())));
-    tabs.push(frame::Tab::new(About::Properties, t!("chs-properties-title")));
+    tabs.push(counted(frame::Tab::new(About::Access, t!("clearinghouse-access-title")), reach.as_ref().map(|r| r.drawers.len())));
+    tabs.push(counted(frame::Tab::new(About::MemberOf, t!("clearinghouse-member-of-title")), reach.as_ref().map(|r| r.groups.len())));
+    tabs.push(frame::Tab::new(About::Properties, t!("clearinghouse-properties-title")));
     let shown = st.about;
     let chosen = st.member.clone();
     if frame::tabs_over(ui, &tabs, &mut st.about, |ui| {
         if shown != About::Properties {
-            kit::filter(ui, &mut st.about_filter, &t!("chs-filter"), 130.);
+            kit::filter(ui, &mut st.about_filter, &t!("clearinghouse-filter"), 130.);
         }
         if shown == About::Members {
             ui.add_enabled_ui(chosen.is_some(), |ui| {
-                if here.button(ui, "chs.member.delete", &t!("chs-remove-button")) {
+                if here.button(ui, "chs.member.delete", &t!("clearinghouse-remove-button")) {
                     if let Some(m) = &chosen {
                         leave(here, m, &o.name);
                         st.reread = true;
                     }
                 }
             });
-            if here.button(ui, "chs.member.add", &t!("chs-add-member-button")) {
+            if here.button(ui, "chs.member.add", &t!("clearinghouse-add-member-button")) {
                 st.dialog = Dialog::Member { property: 3, member: String::new() };
             }
         }
         if shown == About::MemberOf {
             ui.add_enabled_ui(chosen.is_some(), |ui| {
-                if here.button(ui, "chs.member.delete", &t!("chs-remove-button")) {
+                if here.button(ui, "chs.member.delete", &t!("clearinghouse-remove-button")) {
                     if let Some(g) = &chosen {
                         leave(here, &o.name, g);
                         st.reread = true;
@@ -683,12 +683,12 @@ fn about(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject) {
     match st.about {
         About::Members => {
             let rows: Vec<&String> = group.iter().flatten().filter(|m| kit::matches(&filter, m)).collect();
-            names_grid(ui, "chs-members", t!("entries-column-name"), &rows, &mut st.member);
+            names_grid(ui, "chs-members", t!("clearinghouse-list-column-name"), &rows, &mut st.member);
         }
         About::MemberOf => {
             let Some(r) = st.reach.show(ui) else { return };
             let rows: Vec<&String> = r.groups.iter().map(|m| &m.group).filter(|g| kit::matches(&filter, g)).collect();
-            names_grid(ui, "chs-member-of", t!("chs-group-label"), &rows, &mut st.member);
+            names_grid(ui, "chs-member-of", t!("clearinghouse-group-label"), &rows, &mut st.member);
         }
         About::Access => {
             let Some(r) = st.reach.show(ui) else { return };
@@ -701,12 +701,12 @@ fn about(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject) {
 }
 
 fn leave(here: &mut Here, member: &str, group: &str) {
-    here.change(t!("chs-removed-member", member = member, group = group), "chs.member.delete", json!({"name": group, "property": 3, "member": member}));
+    here.change(t!("clearinghouse-removed-member", member = member, group = group), "chs.member.delete", json!({"name": group, "property": 3, "member": member}));
 }
 
 /// Full names in their three parts, one of them chosen.
 fn names_grid(ui: &mut egui::Ui, id: &str, title: String, rows: &[&String], chosen: &mut Option<String>) {
-    let columns = [Col::rest(title), Col::new(t!("entries-column-domain"), 110.), Col::new(t!("entries-column-organization"), 110.)];
+    let columns = [Col::rest(title), Col::new(t!("clearinghouse-list-column-domain"), 110.), Col::new(t!("clearinghouse-list-column-organization"), 110.)];
     let selected = rows.iter().position(|m| Some(*m) == chosen.as_ref());
     let clicked = Grid::new(id, &columns).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(part) = rows.get(r).and_then(|m| m.split(':').nth(c)) else { return };
@@ -720,10 +720,10 @@ fn names_grid(ui: &mut egui::Ui, id: &str, title: String, rows: &[&String], chos
 /// The drawers a name can use, with what gives it each.
 fn access(ui: &mut egui::Ui, r: &Reach, filter: &str) {
     if r.administrator {
-        frame::padded(ui, |ui| ui.label(widgets::strong(ui, t!("chs-access-administrator"))));
+        frame::padded(ui, |ui| ui.label(widgets::strong(ui, t!("clearinghouse-access-administrator"))));
     }
     let rows: Vec<_> = r.drawers.iter().filter(|d| kit::matches(filter, &format!("{} {}", d.volume, d.drawer))).collect();
-    let columns = [Col::rest(t!("chs-column-drawer")), Col::new(t!("chs-column-volume"), 100.), Col::new(t!("chs-column-rights"), 130.), Col::rest(t!("chs-column-through"))];
+    let columns = [Col::rest(t!("clearinghouse-column-drawer")), Col::new(t!("clearinghouse-column-volume"), 100.), Col::new(t!("clearinghouse-column-rights"), 130.), Col::rest(t!("clearinghouse-column-through"))];
     Grid::new("chs-access", &columns).show(ui, rows.len(), |n, c, ui| {
         let Some(d) = rows.get(n) else { return };
         match c {
@@ -733,7 +733,7 @@ fn access(ui: &mut egui::Ui, r: &Reach, filter: &str) {
                 let rights = if d.owner { Rights(d.rights.0 | 4) } else { d.rights };
                 ui.label(rights.text());
             }
-            _ => drop(ui.label(d.through.join(&t!("model-list-separator")))),
+            _ => drop(ui.label(d.through.join(&t!("shared-list-separator")))),
         }
     });
 }
@@ -744,26 +744,26 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
         widgets::divider(ui, 4.);
         ui.horizontal(|ui| {
             ui.label(widgets::strong(ui, property_name(p.number())));
-            widgets::quiet(ui, RichText::new(match p { Property::Item { .. } => t!("chs-property-item", number = p.number()), Property::Group { .. } => t!("chs-property-group", number = p.number()) }).small());
+            widgets::quiet(ui, RichText::new(match p { Property::Item { .. } => t!("clearinghouse-property-item", number = p.number()), Property::Group { .. } => t!("clearinghouse-property-group", number = p.number()) }).small());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if here.button(ui, "chs.property.delete", &t!("chs-delete-button")) {
+                if here.button(ui, "chs.property.delete", &t!("clearinghouse-delete-button")) {
                     here.confirm(
-                        &t!("chs-delete-property-title"),
-                        t!("chs-delete-property-text", property = property_name(p.number()), name = name),
-                        &t!("chs-delete-button"),
+                        &t!("clearinghouse-delete-property-title"),
+                        t!("clearinghouse-delete-property-text", property = property_name(p.number()), name = name),
+                        &t!("clearinghouse-delete-button"),
                         true,
-                        t!("chs-deleted-property", property = property_name(p.number()), name = name),
+                        t!("clearinghouse-deleted-property", property = property_name(p.number()), name = name),
                         vec![("chs.property.delete", json!({"name": name, "property": p.number()}))],
                     );
                 }
                 match p {
                     Property::Item { property, text, .. } => {
-                        if here.button(ui, "chs.item.set", &t!("chs-edit-button")) {
+                        if here.button(ui, "chs.item.set", &t!("clearinghouse-edit-button")) {
                             st.dialog = Dialog::Item { property: *property, text: text.clone() };
                         }
                     }
                     Property::Group { property, .. } => {
-                        if here.button(ui, "chs.member.add", &t!("chs-add-member-button")) {
+                        if here.button(ui, "chs.member.add", &t!("clearinghouse-add-member-button")) {
                             st.dialog = Dialog::Member { property: *property, member: String::new() };
                         }
                     }
@@ -773,11 +773,11 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
         match p {
             Property::Item { property, text, words } => {
                 let shown = if *property == 6 || *property == 20101 {
-                    t!("chs-hidden")
+                    t!("clearinghouse-hidden")
                 } else if text.chars().all(|c| !c.is_control()) && !text.is_empty() {
                     text.clone()
                 } else {
-                    t!("chs-property-words", count = words.len(), words = words.iter().take(12).map(|w| format!("{w:04x}")).collect::<Vec<_>>().join(" "))
+                    t!("clearinghouse-property-words", count = words.len(), words = words.iter().take(12).map(|w| format!("{w:04x}")).collect::<Vec<_>>().join(" "))
                 };
                 ui.add(egui::Label::new(RichText::new(shown).monospace()).wrap());
             }
@@ -786,13 +786,13 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
                     ui.label(m);
                 }
                 if members.is_empty() {
-                    widgets::quiet(ui, t!("chs-no-members"));
+                    widgets::quiet(ui, t!("clearinghouse-no-members"));
                 }
             }
         }
     }
     ui.add_space(6.);
-    if here.button(ui, "chs.item.set", &t!("chs-add-property-button")) {
+    if here.button(ui, "chs.item.set", &t!("clearinghouse-add-property-button")) {
         st.dialog = Dialog::Item { property: 10003, text: String::new() };
     }
 }
@@ -800,7 +800,7 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
 fn property_picker(ui: &mut egui::Ui, property: &mut u32) {
     egui::ComboBox::from_id_salt("prop-pick").selected_text(property_name(*property)).width(240.).show_ui(ui, |ui| {
         for (p, id) in PROPERTIES {
-            ui.selectable_value(property, *p, t!("chs-property-choice", name = crate::i18n::text(id, None), number = *p));
+            ui.selectable_value(property, *p, t!("clearinghouse-property-choice", name = crate::i18n::text(id, None), number = *p));
         }
     });
     ui.add(egui::DragValue::new(property).range(0..=u32::MAX));
@@ -809,7 +809,7 @@ fn property_picker(ui: &mut egui::Ui, property: &mut u32) {
 /// Add Object: the kind first, then the fields the Executive asks for it.
 fn add_form(ui: &mut egui::Ui, here: &mut Here, f: &mut AddForm, domains: &[(String, String)]) {
     widgets::form(ui, "add-obj", |ui| {
-        widgets::row(ui, &t!("chs-kind-label"), |ui| {
+        widgets::row(ui, &t!("clearinghouse-kind-label"), |ui| {
             egui::ComboBox::from_id_salt("add-kind").selected_text(f.kind.text()).width(260.).height(400.).show_ui(ui, |ui| {
                 for k in Kind::ALL {
                     ui.selectable_value(&mut f.kind, k, k.text());
@@ -823,41 +823,41 @@ fn add_form(ui: &mut egui::Ui, here: &mut Here, f: &mut AddForm, domains: &[(Str
             widgets::row(ui, label, |ui| ui.add(widgets::text_edit(text).password(true).desired_width(260.)));
         };
         if !matches!(f.kind, Kind::Domain | Kind::Alias | Kind::Member) {
-            widgets::row(ui, &t!("chs-domain-label"), |ui| frame::choice(ui, "add-domain", 260., &mut f.domain, domains));
+            widgets::row(ui, &t!("clearinghouse-domain-label"), |ui| frame::choice(ui, "add-domain", 260., &mut f.domain, domains));
         }
         match f.kind {
             Kind::User => {
-                plain(ui, &t!("chs-first-names-label"), &mut f.first, "");
-                plain(ui, &t!("chs-last-name-label"), &mut f.last, "");
-                secret(ui, &t!("chs-password-label"), &mut f.password);
-                secret(ui, &t!("chs-again-label"), &mut f.again);
-                plain(ui, &t!("chs-description-label"), &mut f.description, "");
-                widgets::row(ui, &t!("chs-home-label"), |ui| field(ui, here, &mut f.home, 260., Takes::One(Tab::Volumes)));
-                plain(ui, &t!("chs-aliases-label"), &mut f.aliases, &t!("chs-aliases-hint"));
+                plain(ui, &t!("clearinghouse-first-names-label"), &mut f.first, "");
+                plain(ui, &t!("clearinghouse-last-name-label"), &mut f.last, "");
+                secret(ui, &t!("clearinghouse-password-label"), &mut f.password);
+                secret(ui, &t!("clearinghouse-again-label"), &mut f.again);
+                plain(ui, &t!("clearinghouse-description-label"), &mut f.description, "");
+                widgets::row(ui, &t!("clearinghouse-home-label"), |ui| field(ui, here, &mut f.home, 260., Takes::One(Tab::Volumes)));
+                plain(ui, &t!("clearinghouse-aliases-label"), &mut f.aliases, &t!("clearinghouse-aliases-hint"));
             }
             Kind::Group => {
-                plain(ui, &t!("chs-name-label"), &mut f.name, "");
-                plain(ui, &t!("chs-description-label"), &mut f.description, "");
+                plain(ui, &t!("clearinghouse-name-label"), &mut f.name, "");
+                plain(ui, &t!("clearinghouse-description-label"), &mut f.description, "");
             }
             Kind::Workstation => {
-                plain(ui, &t!("chs-name-label"), &mut f.name, "");
-                plain(ui, &t!("chs-processor-label"), &mut f.processor, "");
-                plain(ui, &t!("chs-description-label"), &mut f.description, "");
+                plain(ui, &t!("clearinghouse-name-label"), &mut f.name, "");
+                plain(ui, &t!("clearinghouse-processor-label"), &mut f.processor, "");
+                plain(ui, &t!("clearinghouse-description-label"), &mut f.description, "");
             }
             Kind::Alias => {
-                widgets::row(ui, &t!("chs-alias-for-label"), |ui| field(ui, here, &mut f.target, 260., Takes::One(Tab::All)));
-                plain(ui, &t!("chs-new-alias-label"), &mut f.name, "");
+                widgets::row(ui, &t!("clearinghouse-alias-for-label"), |ui| field(ui, here, &mut f.target, 260., Takes::One(Tab::All)));
+                plain(ui, &t!("clearinghouse-new-alias-label"), &mut f.name, "");
             }
             Kind::Member => {
-                widgets::row(ui, &t!("chs-group-label"), |ui| field(ui, here, &mut f.target, 260., Takes::One(Tab::Groups)));
-                widgets::row(ui, &t!("chs-member-label"), |ui| field(ui, here, &mut f.name, 260., Takes::Member));
+                widgets::row(ui, &t!("clearinghouse-group-label"), |ui| field(ui, here, &mut f.target, 260., Takes::One(Tab::Groups)));
+                widgets::row(ui, &t!("clearinghouse-member-label"), |ui| field(ui, here, &mut f.name, 260., Takes::Member));
             }
             Kind::Domain => {
-                plain(ui, &t!("chs-domain-label"), &mut f.name, "");
+                plain(ui, &t!("clearinghouse-domain-label"), &mut f.name, "");
                 let current = f.current_organization.clone();
-                plain(ui, &t!("chs-organization-label"), &mut f.organization, &current);
+                plain(ui, &t!("clearinghouse-organization-label"), &mut f.organization, &current);
             }
-            Kind::Other => plain(ui, &t!("chs-name-label"), &mut f.name, ""),
+            Kind::Other => plain(ui, &t!("clearinghouse-name-label"), &mut f.name, ""),
         }
     });
 }
@@ -896,18 +896,15 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             let request = f.request(&|n| qualified(n, &within));
             let method = f.kind.method();
             let mut send = None;
-            widgets::dialog(&t!("chs-add-object-title"), &mut open).default_width(480.).show(ctx, |ui| {
+            widgets::dialog(&t!("clearinghouse-add-object-title"), &mut open).default_width(480.).show(ctx, |ui| {
                 add_form(ui, here, f, &domains);
                 ui.add_space(4.);
-                let typed = !(f.first.is_empty() && f.last.is_empty() && f.name.is_empty() && f.target.is_empty());
-                match &request {
-                    Err(why) if typed => widgets::quiet(ui, why.as_str()),
-                    Ok((_, p)) if f.kind != Kind::Domain => widgets::quiet(ui, t!("chs-full-name-preview", name = p.get("alias").or(p.get("name")).and_then(Value::as_str).unwrap_or(""))),
-                    _ => ui.label(""),
-                };
+                if let Err(Some(why)) = &request {
+                    widgets::warning(ui, why);
+                }
                 ui.add_space(8.);
                 let allowed = here.may(method);
-                match widgets::dialog_buttons(ui, &t!("chs-add-button"), request.is_ok() && allowed, false) {
+                match widgets::dialog_buttons(ui, &t!("clearinghouse-add-button"), request.is_ok() && allowed, false) {
                     Some(true) => send = request.clone().ok(),
                     Some(false) => close = true,
                     None => {}
@@ -920,7 +917,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 here.change(done, method, params);
                 if let Some(name) = mailbox {
                     let shown = name.as_str().unwrap_or("").to_string();
-                    here.change(t!("chs-added-mailbox", name = shown), "mail.mailbox.add", json!({"name": name}));
+                    here.change(t!("clearinghouse-added-mailbox", name = shown), "mail.mailbox.add", json!({"name": name}));
                 }
                 close = true;
             }
@@ -931,14 +928,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             simple(
                 here,
                 "password",
-                &t!("chs-set-password-title"),
-                &t!("chs-set-confirm"),
+                &t!("clearinghouse-set-password-title"),
+                &t!("clearinghouse-set-confirm"),
                 ok,
                 &mut |ui, _| {
-                    widgets::row(ui, &t!("chs-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
-                    widgets::row(ui, &t!("chs-again-label"), |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
+                    widgets::row(ui, &t!("clearinghouse-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
+                    widgets::row(ui, &t!("clearinghouse-again-label"), |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
                 },
-                &mut || vec![(t!("chs-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p}))],
+                &mut || vec![(t!("clearinghouse-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p}))],
             );
         }
         Dialog::Network { name, password } => {
@@ -946,26 +943,26 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             simple(
                 here,
                 "network",
-                &t!("chs-join-network-title"),
-                &t!("chs-join-network-confirm"),
+                &t!("clearinghouse-join-network-title"),
+                &t!("clearinghouse-join-network-confirm"),
                 !name.trim().is_empty() && !password.is_empty(),
                 &mut |ui, _| {
-                    widgets::row(ui, &t!("chs-join-administrator-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
-                    widgets::row(ui, &t!("chs-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
+                    widgets::row(ui, &t!("clearinghouse-join-administrator-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
+                    widgets::row(ui, &t!("clearinghouse-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
                 },
-                &mut || vec![(t!("chs-joined-network"), "chs.join", send.clone())],
+                &mut || vec![(t!("clearinghouse-joined-network"), "chs.join", send.clone())],
             );
         }
         Dialog::Aliases { alias } => {
             let volume = object.as_ref().and_then(|o| o.kind.as_deref()).is_some_and(|k| Tab::Volumes.kinds().contains(&k));
             let aliases = object.map(|o| o.aliases).unwrap_or_default();
-            widgets::dialog(&t!("chs-aliases-title"), &mut open).default_width(420.).show(ctx, |ui| {
+            widgets::dialog(&t!("clearinghouse-aliases-title"), &mut open).default_width(420.).show(ctx, |ui| {
                 for a in &aliases {
                     ui.horizontal(|ui| {
                         ui.label(widgets::strong(ui, a));
                         frame::right(ui, |ui| {
-                            if here.button(ui, "chs.alias.delete", &t!("chs-remove-button")) {
-                                here.change(t!("chs-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a}));
+                            if here.button(ui, "chs.alias.delete", &t!("clearinghouse-remove-button")) {
+                                here.change(t!("clearinghouse-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a}));
                                 st.reread = true;
                             }
                         });
@@ -976,8 +973,8 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 ui.horizontal(|ui| {
                     ui.add(widgets::text_edit(alias).desired_width(280.));
                     ui.add_enabled_ui(!full.is_empty(), |ui| {
-                        if here.button(ui, "chs.alias.add", &t!("chs-add-button")) {
-                            here.change(t!("chs-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name}));
+                        if here.button(ui, "chs.alias.add", &t!("clearinghouse-add-button")) {
+                            here.change(t!("clearinghouse-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name}));
                             alias.clear();
                             st.reread = true;
                         }
@@ -985,22 +982,22 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 });
                 if volume {
                     ui.add_space(4.);
-                    widgets::hint(ui, &t!("chs-aliases-installation-hint"));
+                    widgets::hint(ui, &t!("clearinghouse-aliases-installation-hint"));
                 }
             });
         }
         Dialog::Join { names, group } => {
             let full = qualify(group);
             let send = names.clone();
-            simple(here, "join", &t!("chs-add-to-group-title"), &t!("chs-add-button"), !full.is_empty(), &mut |ui, here| widgets::row(ui, &t!("chs-group-label"), |ui| field(ui, here, group, 260., Takes::One(Tab::Groups))), &mut || {
-                send.iter().map(|n| (t!("chs-added-member", member = n, group = full), "chs.member.add", json!({"name": full, "property": 3, "member": n}))).collect()
+            simple(here, "join", &t!("clearinghouse-add-to-group-title"), &t!("clearinghouse-add-button"), !full.is_empty(), &mut |ui, here| widgets::row(ui, &t!("clearinghouse-group-label"), |ui| field(ui, here, group, 260., Takes::One(Tab::Groups))), &mut || {
+                send.iter().map(|n| (t!("clearinghouse-added-member", member = n, group = full), "chs.member.add", json!({"name": full, "property": 3, "member": n}))).collect()
             });
         }
         Dialog::Home { names, home } => {
             let full = qualify(home);
             let send = names.clone();
-            simple(here, "home", &t!("chs-set-home-title"), &t!("chs-set-confirm"), !full.is_empty(), &mut |ui, here| widgets::row(ui, &t!("chs-home-label"), |ui| field(ui, here, home, 260., Takes::One(Tab::Volumes))), &mut || {
-                send.iter().map(|n| (t!("chs-changed-home", name = n), "chs.home.set", json!({"name": n, "fileService": full}))).collect()
+            simple(here, "home", &t!("clearinghouse-set-home-title"), &t!("clearinghouse-set-confirm"), !full.is_empty(), &mut |ui, here| widgets::row(ui, &t!("clearinghouse-home-label"), |ui| field(ui, here, home, 260., Takes::One(Tab::Volumes))), &mut || {
+                send.iter().map(|n| (t!("clearinghouse-changed-home", name = n), "chs.home.set", json!({"name": n, "fileService": full}))).collect()
             });
         }
         Dialog::Item { property, text } => {
@@ -1008,14 +1005,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             simple(
                 here,
                 "property",
-                &t!("chs-set-property-title"),
-                &t!("chs-set-confirm"),
+                &t!("clearinghouse-set-property-title"),
+                &t!("clearinghouse-set-confirm"),
                 true,
                 &mut |ui, _| {
-                    widgets::row(ui, &t!("chs-property-label"), |ui| property_picker(ui, property));
-                    widgets::row(ui, &t!("chs-text-label"), |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
+                    widgets::row(ui, &t!("clearinghouse-property-label"), |ui| property_picker(ui, property));
+                    widgets::row(ui, &t!("clearinghouse-text-label"), |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
                 },
-                &mut || vec![(t!("chs-set-property-done", property = property_name(p), name = name), "chs.item.set", json!({"name": name, "property": p, "text": t}))],
+                &mut || vec![(t!("clearinghouse-set-property-done", property = property_name(p), name = name), "chs.item.set", json!({"name": name, "property": p, "text": t}))],
             );
         }
         Dialog::Member { property, member } => {
@@ -1023,19 +1020,19 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             simple(
                 here,
                 "member",
-                &t!("chs-add-member-title"),
-                &t!("chs-add-button"),
+                &t!("clearinghouse-add-member-title"),
+                &t!("clearinghouse-add-button"),
                 !full.is_empty(),
-                &mut |ui, here| widgets::row(ui, &t!("chs-member-label"), |ui| field(ui, here, member, 260., Takes::Member)),
-                &mut || vec![(t!("chs-added-member", member = full, group = name), "chs.member.add", json!({"name": name, "property": p, "member": full}))],
+                &mut |ui, here| widgets::row(ui, &t!("clearinghouse-member-label"), |ui| field(ui, here, member, 260., Takes::Member)),
+                &mut || vec![(t!("clearinghouse-added-member", member = full, group = name), "chs.member.add", json!({"name": name, "property": p, "member": full}))],
             );
         }
         Dialog::Save { name } => {
             let wanted = &st.browser.wanted;
             let mut keep = false;
-            widgets::dialog(&t!("chs-save-search-title"), &mut open).show(ctx, |ui| {
-                widgets::form(ui, "save-search", |ui| widgets::row(ui, &t!("chs-name-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.))));
-                match widgets::dialog_buttons(ui, &t!("frame-save"), !name.trim().is_empty(), false) {
+            widgets::dialog(&t!("clearinghouse-save-search-title"), &mut open).show(ctx, |ui| {
+                widgets::form(ui, "save-search", |ui| widgets::row(ui, &t!("clearinghouse-name-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.))));
+                match widgets::dialog_buttons(ui, &t!("shared-save"), !name.trim().is_empty(), false) {
                     Some(true) => keep = true,
                     Some(false) => close = true,
                     None => {}
@@ -1075,7 +1072,7 @@ mod tests {
         let (_, p) = f.request(&qualify).unwrap();
         assert_eq!((p["fileService"].as_str(), p["aliases"].clone()), (Some("Aqua:Home:Chaos"), json!(["Alice:Home:Chaos", "AA:Home:Chaos"])));
         f.again = "other".into();
-        assert_eq!(f.request(&qualify), Err(t!("chs-error-passwords-differ")));
+        assert_eq!(f.request(&qualify), Err(Some(t!("clearinghouse-error-passwords-differ"))));
     }
 
     #[test]
@@ -1102,11 +1099,11 @@ mod tests {
         let Dialog::Add(f) = &mut st.dialog else { panic!("Add Object is not open") };
         let in_domain = f.domain.clone();
         let request = |f: &AddForm| f.request(&|n| qualified(n, &in_domain));
-        assert_eq!(request(f), Err(t!("chs-error-name")), "only the name is left to type");
+        assert_eq!(request(f), Err(None), "only the name is left to type");
         f.name = "Lab".into();
         assert_eq!(request(f).map(|(_, p)| p), Ok(json!({"name": "Lab:Home:Chaos", "description": "", "processor": "00-00-AA-00-15-2D"})));
         f.processor = "the lab's".into();
-        assert_eq!(request(f), Err(t!("chs-error-processor")));
+        assert_eq!(request(f), Err(Some(t!("clearinghouse-error-processor"))));
         f.kind = Kind::Group;
         assert_eq!(request(f).map(|(_, p)| p), Ok(json!({"name": "Lab:Home:Chaos", "description": ""})), "a group has no machine");
     }

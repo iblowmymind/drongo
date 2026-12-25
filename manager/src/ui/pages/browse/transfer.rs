@@ -193,7 +193,7 @@ impl Transfers {
             return (told, around);
         }
         for (name, lines) in unread.into_iter().filter(|(_, lines)| *lines > 0) {
-            self.queue(Err((t!("browse-job-read", name = name), t!("browse-lines-unread", count = lines))));
+            self.queue(Err((t!("file-manager-job-read", name = name), t!("file-manager-lines-unread", count = lines))));
         }
         (send, Some(Arc::new(own)))
     }
@@ -287,14 +287,14 @@ pub fn plan_move(source: &Place, to: &Place, item: &Item, export: FileFormat) ->
         return plan_join(source, to, item, export, Relocation::Move);
     }
     match (source, to, &item.source) {
-        (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("browse-job-move", name = item.name), Task::MoveLocal { from: file.clone(), into: into.clone() })),
+        (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("file-manager-job-move", name = item.name), Task::MoveLocal { from: file.clone(), into: into.clone() })),
         (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
             if to_path.is_empty() {
-                return Err((t!("browse-job-move", name = item.name), t!("browse-open-a-drawer")));
+                return Err((t!("file-manager-job-move", name = item.name), t!("file-manager-open-a-drawer")));
             }
-            Ok((t!("browse-job-move-to", name = item.name, folder = to.folder_text()), Task::Move { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
+            Ok((t!("file-manager-job-move-to", name = item.name, folder = to.folder_text()), Task::Move { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
         }
-        _ => Err((t!("browse-job-move", name = item.name), t!("browse-move-same-side"))),
+        _ => Err((t!("file-manager-job-move", name = item.name), t!("file-manager-move-same-side"))),
     }
 }
 
@@ -302,18 +302,18 @@ pub fn plan_move(source: &Place, to: &Place, item: &Item, export: FileFormat) ->
 /// it.
 fn plan_join(source: &Place, to: &Place, item: &Item, format: FileFormat, how: Relocation) -> Result<(String, Task), (String, String)> {
     let label = match how {
-        Relocation::Copy => t!("browse-job-copy-to", name = item.shown_name(), folder = to.folder_text()),
-        Relocation::Move => t!("browse-job-move-to", name = item.shown_name(), folder = to.folder_text()),
+        Relocation::Copy => t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()),
+        Relocation::Move => t!("file-manager-job-move-to", name = item.shown_name(), folder = to.folder_text()),
     };
     if source == to {
-        return Err((label, t!("floppy-already-there")));
+        return Err((label, t!("file-manager-floppy-already-there")));
     }
     match (source, to, &item.source) {
         (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((label, Task::JoinLocal { file: file.clone(), how, format, into: into.clone() })),
         (Place::Server { volume, path }, Place::Host(_) | Place::Server { .. }, Source::Server(_)) => {
             Ok((label, Task::Join { params: server_params(volume, path, item), from: source.clone(), how, format, into: to.clone() }))
         }
-        _ => Err((label, t!("browse-not-in-its-pane"))),
+        _ => Err((label, t!("file-manager-not-in-its-pane"))),
     }
 }
 
@@ -321,34 +321,34 @@ fn plan_join(source: &Place, to: &Place, item: &Item, format: FileFormat, how: R
 /// for Activity; or the label and why it cannot be done.
 pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
     match (source, to, &item.source) {
-        (_, Place::Floppy { .. }, _) => Err((t!("browse-job-copy", name = item.name), t!("floppy-read-only"))),
-        (Place::Floppy { .. }, Place::Host(into), Source::Floppy(_, file)) => Ok((t!("browse-job-copy", name = item.shown_name()), Task::Save { file: file.clone(), format: export, into: into.clone() })),
+        (_, Place::Floppy { .. }, _) => Err((t!("file-manager-job-copy", name = item.name), t!("file-manager-floppy-read-only"))),
+        (Place::Floppy { .. }, Place::Host(into), Source::Floppy(_, file)) => Ok((t!("file-manager-job-copy", name = item.shown_name()), Task::Save { file: file.clone(), format: export, into: into.clone() })),
         (Place::Floppy { .. }, Place::Server { volume, path }, Source::Floppy(_, file)) => {
-            Ok((t!("browse-job-copy-to", name = item.shown_name(), folder = to.folder_text()), Task::Store { file: file.clone(), volume: volume.clone(), folder: path.join("/") }))
+            Ok((t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()), Task::Store { file: file.clone(), volume: volume.clone(), folder: path.join("/") }))
         }
         // One of this computer is stored in a volume as any file is.
         (Place::Host(_), Place::Host(_), _) | (Place::Server { .. }, _, _) if item.incomplete() => plan_join(source, to, item, export, Relocation::Copy),
-        (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("browse-job-copy", name = item.name), Task::Local { file: file.clone(), into: into.clone() })),
+        (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("file-manager-job-copy", name = item.name), Task::Local { file: file.clone(), into: into.clone() })),
         (Place::Host(_), Place::Server { volume, path }, Source::Host(file)) => {
-            let label = t!("browse-job-copy-to", name = item.name, folder = to.folder_text());
+            let label = t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text());
             let (volume, folder) = (volume.clone(), path.join("/"));
             Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: None } } else { Task::Import { file: file.clone(), volume, folder, version: None, archive: None } }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) if item.application() && export == FileFormat::Raw => {
-            Ok((t!("browse-job-save-as-folder", name = item.name), Task::ExportFolder { volume: volume.clone(), path: server_path(path, &item.key), name: item.name.clone(), into: into.clone() }))
+            Ok((t!("file-manager-job-save-as-folder", name = item.name), Task::ExportFolder { volume: volume.clone(), path: server_path(path, &item.key), name: item.name.clone(), into: into.clone() }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) => {
             let format = if item.folder { FileFormat::Pcfa } else { export };
             let label = match format {
-                FileFormat::Raw => t!("browse-job-save", name = item.name),
-                FileFormat::Pcfa => t!("browse-job-save-as-pcfa", name = item.name),
+                FileFormat::Raw => t!("file-manager-job-save", name = item.name),
+                FileFormat::Pcfa => t!("file-manager-job-save-as-pcfa", name = item.name),
             };
             Ok((label, Task::Export { volume: volume.clone(), path: server_path(path, &item.key), format, into: into.clone() }))
         }
         (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
-            Ok((t!("browse-job-copy-to", name = item.name, folder = to.folder_text()), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
+            Ok((t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text()), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
         }
-        (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) | (Place::Floppy { .. }, _, Source::Host(_) | Source::Server(_)) | (_, _, Source::Floppy(..)) => Err((t!("browse-job-copy", name = item.name), t!("browse-not-in-its-pane"))),
+        (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) | (Place::Floppy { .. }, _, Source::Host(_) | Source::Server(_)) | (_, _, Source::Floppy(..)) => Err((t!("file-manager-job-copy", name = item.name), t!("file-manager-not-in-its-pane"))),
     }
 }
 
@@ -398,21 +398,21 @@ fn give(params: &mut Value, facts: &Facts) {
 /// What a finished store says in Activity.
 fn put_text(p: &Put) -> String {
     match p {
-        Put::Incomplete { name, .. } => t!("floppy-stored-incomplete", name = name),
+        Put::Incomplete { name, .. } => t!("file-manager-floppy-stored-incomplete", name = name),
         Put::Stored(s) => stored_text(s),
     }
 }
 
 fn stored_text(s: &Stored) -> String {
-    let text = if s.items > 1 { t!("browse-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("browse-stored", name = s.name, version = s.version) };
+    let text = if s.items > 1 { t!("file-manager-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("file-manager-stored", name = s.name, version = s.version) };
     match &s.not_kept {
-        Some(note) => t!("browse-stored-note", stored = text, note = note),
+        Some(note) => t!("file-manager-stored-note", stored = text, note = note),
         None => text,
     }
 }
 
 fn unreadable(path: &Path, e: &std::io::Error) -> String {
-    t!("browse-cannot-read", path = path.display().to_string(), error = e.to_string())
+    t!("file-manager-cannot-read", path = path.display().to_string(), error = e.to_string())
 }
 
 fn file_name(path: &Path) -> String {
@@ -544,7 +544,7 @@ fn read_import(f: &ImportFile) -> Result<(Value, Option<u64>), String> {
 fn import_outcome(answer: Result<Value, String>, sent: Option<u64>) -> Result<Put, String> {
     let put: Put = answer.and_then(|v| crate::model::parse("fs.file.put", v))?;
     match (sent, &put) {
-        (Some(sent), Put::Stored(Stored { size: Some(held), .. })) if sent != *held => Err(t!("browse-stored-short", held = *held, sent = sent)),
+        (Some(sent), Put::Stored(Stored { size: Some(held), .. })) if sent != *held => Err(t!("file-manager-stored-short", held = *held, sent = sent)),
         (Some(_) | None, _) => Ok(put),
     }
 }
@@ -570,7 +570,7 @@ async fn send_import_batch(client: &mut Client, batch: Vec<ImportFile>, tx: &mps
         }
     };
     // One answer each: a file the server said nothing of has failed.
-    let answers = answers.into_iter().chain(std::iter::repeat_with(|| Err(t!("browse-no-answer"))));
+    let answers = answers.into_iter().chain(std::iter::repeat_with(|| Err(t!("file-manager-no-answer"))));
     for (r, answer) in ready.into_iter().zip(answers) {
         let _ = tx.send(ImportDone { id: r.id, outcome: import_outcome(answer, r.size), dest: r.dest });
     }
@@ -633,7 +633,7 @@ pub fn pump(here: &mut Here, st: &mut State) {
 }
 
 fn answered<T>(value: Option<Result<T, String>>) -> Result<T, String> {
-    value.unwrap_or_else(|| Err(t!("browse-no-answer")))
+    value.unwrap_or_else(|| Err(t!("file-manager-no-answer")))
 }
 
 fn pump_running(here: &mut Here, st: &mut State) {
@@ -645,7 +645,7 @@ fn pump_running(here: &mut Here, st: &mut State) {
                 return;
             }
             let saved = answered(f.value.take()).and_then(|data| kit::save_in(&into, &data.file_name(), &data.data, data.created_on));
-            st.transfers.finish(id, saved.map(|p| t!("browse-saved-as", file = file_name(&p))));
+            st.transfers.finish(id, saved.map(|p| t!("file-manager-saved-as", file = file_name(&p))));
             st.transfers.touched(Place::Host(into));
         }
         Running::Relocating(id, how, mut f, changed) => {
@@ -654,8 +654,8 @@ fn pump_running(here: &mut Here, st: &mut State) {
                 return;
             }
             let done = answered(f.value.take()).map(|made| match how {
-                Relocation::Copy => t!("browse-stored", name = made.name, version = made.version),
-                Relocation::Move => t!("browse-moved", name = made.name),
+                Relocation::Copy => t!("file-manager-stored", name = made.name, version = made.version),
+                Relocation::Move => t!("file-manager-moved", name = made.name),
             });
             st.transfers.answered(here.conn, id, done);
             for place in changed {
@@ -675,7 +675,7 @@ fn pump_running(here: &mut Here, st: &mut State) {
                     } else {
                         Task::Export { volume, path, format: FileFormat::Raw, into: made.clone() }
                     };
-                    st.transfers.queue(Ok((t!("browse-job-save", name = e.name), task)));
+                    st.transfers.queue(Ok((t!("file-manager-job-save", name = e.name), task)));
                 }
                 made_text(&file_name(&made), entries.len())
             });
@@ -702,7 +702,7 @@ fn pump_running(here: &mut Here, st: &mut State) {
                 return;
             }
             let parts = answered(f.value.take()).and_then(|data| {
-                let bytes = crate::base64::decode(&data.data).ok_or_else(|| t!("kit-damaged-file"))?;
+                let bytes = crate::base64::decode(&data.data).ok_or_else(|| t!("shared-damaged-file"))?;
                 floppy::decode(&data.name, &bytes).map(OnFloppy::Named)
             });
             match (parts, &into) {
@@ -715,7 +715,7 @@ fn pump_running(here: &mut Here, st: &mut State) {
                     st.transfers.finish(id, floppy::save(dir, &file, format));
                     st.transfers.touched(into);
                 }
-                (Ok(_), Place::Floppy { .. }) => st.transfers.finish(id, Err(t!("floppy-read-only"))),
+                (Ok(_), Place::Floppy { .. }) => st.transfers.finish(id, Err(t!("file-manager-floppy-read-only"))),
                 (Err(why), _) => st.transfers.finish(id, Err(why)),
             }
         }
@@ -747,8 +747,8 @@ fn pump_running(here: &mut Here, st: &mut State) {
 
 fn made_text(name: &str, entries: usize) -> String {
     match entries {
-        0 => t!("browse-made-folder-empty", name = name),
-        n => t!("browse-made-folder-queued", name = name, count = n),
+        0 => t!("file-manager-made-folder-empty", name = name),
+        n => t!("file-manager-made-folder-queued", name = name, count = n),
     }
 }
 
@@ -779,16 +779,16 @@ fn start_next(here: &mut Here, st: &mut State) {
         Task::Local { file, into } => {
             let done = copy_local(&file, &into).map(|c| {
                 for left in c.left_out {
-                    let label = t!("browse-job-copy", name = file_name(&left.file));
+                    let label = t!("file-manager-job-copy", name = file_name(&left.file));
                     st.transfers.add(label, Some(Task::Local { file: left.file, into: left.into }), JobState::Failed(left.why));
                 }
-                t!("browse-saved-as", file = file_name(&c.made))
+                t!("file-manager-saved-as", file = file_name(&c.made))
             });
             st.transfers.finish(id, done);
             st.transfers.touched(Place::Host(into));
         }
         Task::MoveLocal { from, into } => {
-            st.transfers.finish(id, move_local(&from, &into).map(|p| t!("browse-moved", name = file_name(&p))));
+            st.transfers.finish(id, move_local(&from, &into).map(|p| t!("file-manager-moved", name = file_name(&p))));
             if let Some(p) = from.parent() {
                 st.transfers.touched(Place::Host(p.to_path_buf()));
             }
@@ -854,7 +854,7 @@ fn queue_folder(transfers: &mut Transfers, items: &[Item], archive: &Option<Arc<
         let version = (!item.folder && item.version.is_none()).then(|| (1..=65534).find(|v| taken.insert((item.name.to_lowercase(), *v)))).flatten();
         let (volume, folder) = (volume.clone(), path.join("/"));
         let task = if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: archive.clone() } } else { Task::Import { file: file.clone(), volume, folder, version, archive: archive.clone() } };
-        transfers.queue(Ok((t!("browse-job-copy-to", name = item.name, folder = to.folder_text()), task)));
+        transfers.queue(Ok((t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text()), task)));
     }
 }
 
@@ -867,7 +867,7 @@ fn join_local(file: &Path, how: Relocation, format: FileFormat, into: &Path) -> 
     let done = floppy::save(into, &OnFloppy::Named(parts), format)?;
     match how {
         Relocation::Copy => {}
-        Relocation::Move => host::fs::remove_file(file).map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?,
+        Relocation::Move => host::fs::remove_file(file).map_err(|e| t!("file-manager-not-deleted", name = name, error = e.to_string()))?,
     }
     Ok(done)
 }
@@ -877,7 +877,7 @@ fn join_local(file: &Path, how: Relocation, format: FileFormat, into: &Path) -> 
 pub fn move_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
     let name = file_name(from);
     if host::fs::is_dir(from) && into.starts_with(from) {
-        return Err(t!("browse-copy-into-itself", name = name));
+        return Err(t!("file-manager-copy-into-itself", name = name));
     }
     if from.parent() == Some(into) {
         return Ok(from.to_path_buf());
@@ -892,7 +892,7 @@ pub fn move_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
         return Err(left.why);
     }
     let r = if host::fs::is_dir(from) { host::fs::remove_dir_all(from) } else { host::fs::remove_file(from) };
-    r.map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?;
+    r.map_err(|e| t!("file-manager-not-deleted", name = name, error = e.to_string()))?;
     Ok(copy.made)
 }
 
@@ -921,12 +921,12 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<LocalCopy, String> {
         let made = kit::write_new(into, &name, |out| host::fs::fill(out, from, &meta))
         .map_err(|e| match e {
             kit::NotWritten::Refused(why) => why,
-            kit::NotWritten::Broken(e) => t!("browse-copy-not-written", error = e.to_string()),
+            kit::NotWritten::Broken(e) => t!("file-manager-copy-not-written", error = e.to_string()),
         })?;
         return Ok(LocalCopy { made, left_out: Vec::new() });
     }
     if into.starts_with(from) {
-        return Err(t!("browse-copy-into-itself", name = name));
+        return Err(t!("file-manager-copy-into-itself", name = name));
     }
     let entries: Vec<_> = host::fs::read_dir(from).map_err(|e| unreadable(from, &e))?.collect::<Result<_, _>>().map_err(|e| unreadable(from, &e))?;
     let made = make_dir(into, &name)?;
@@ -952,9 +952,9 @@ pub fn make_dir(into: &Path, name: &str) -> Result<PathBuf, String> {
         .find_map(|p| match host::fs::create_dir(&p) {
             Ok(()) => Some(Ok(p)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
-            Err(e) => Some(Err(t!("browse-folder-not-made", path = into.display().to_string(), error = e.to_string()))),
+            Err(e) => Some(Err(t!("file-manager-folder-not-made", path = into.display().to_string(), error = e.to_string()))),
         })
-        .unwrap_or_else(|| Err(t!("browse-too-many-copies", name = name, path = into.display().to_string())))
+        .unwrap_or_else(|| Err(t!("file-manager-too-many-copies", name = name, path = into.display().to_string())))
 }
 
 /// Delete entries of this computer: files, and folders with everything in
@@ -965,7 +965,7 @@ pub fn remove_local(items: &[Item]) -> Vec<String> {
         .filter_map(|i| match &i.source {
             Source::Host(p) => {
                 let r = if host::fs::is_dir(p) { host::fs::remove_dir_all(p) } else { host::fs::remove_file(p) };
-                r.err().map(|e| t!("browse-not-deleted", name = i.name, error = e.to_string()))
+                r.err().map(|e| t!("file-manager-not-deleted", name = i.name, error = e.to_string()))
             }
             Source::Server(_) | Source::Floppy(..) => None,
         })
@@ -982,10 +982,10 @@ pub fn modified_on(meta: &host::fs::Metadata) -> Option<i64> {
 
 /// Activity's buttons.
 pub fn activity_buttons(ui: &mut egui::Ui, transfers: &mut Transfers) {
-    if !transfers.jobs.is_empty() && ui.button(t!("browse-clear")).clicked() {
+    if !transfers.jobs.is_empty() && ui.button(t!("file-manager-clear")).clicked() {
         transfers.clear();
     }
-    if transfers.can_retry() && ui.button(t!("browse-retry-failed")).clicked() {
+    if transfers.can_retry() && ui.button(t!("file-manager-retry-failed")).clicked() {
         transfers.retry_failed();
     }
 }
@@ -993,7 +993,7 @@ pub fn activity_buttons(ui: &mut egui::Ui, transfers: &mut Transfers) {
 /// The transfers, newest first, with the failed ones on top.
 pub fn activity(ui: &mut egui::Ui, transfers: &Transfers) {
     if transfers.jobs.is_empty() {
-        widgets::quiet(ui, t!("browse-no-transfers"));
+        widgets::quiet(ui, t!("file-manager-no-transfers"));
     }
     let (failed, others): (Vec<&Job>, Vec<&Job>) = transfers.jobs.iter().rev().partition(|j| matches!(j.state, JobState::Failed(_)));
     for (n, job) in failed.into_iter().chain(others).enumerate() {
@@ -1013,8 +1013,8 @@ pub fn activity(ui: &mut egui::Ui, transfers: &Transfers) {
                 ui.spacing_mut().item_spacing.y = 2.;
                 ui.add(egui::Label::new(&job.label).wrap());
                 let detail = match &job.state {
-                    JobState::Queued => t!("browse-job-waiting"),
-                    JobState::Running => t!("browse-job-under-way"),
+                    JobState::Queued => t!("file-manager-job-waiting"),
+                    JobState::Running => t!("file-manager-job-under-way"),
                     JobState::Done(t) | JobState::Failed(t) => t.clone(),
                 };
                 ui.add(egui::Label::new(egui::RichText::new(detail).small().color(style::secondary(ui.visuals()))).wrap());

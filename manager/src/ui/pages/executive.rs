@@ -186,7 +186,7 @@ impl State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let mut reopen = false;
-    frame::title(ui, &t!("executive-title"), |ui| {
+    frame::title(ui, &t!("page-names-executive"), |ui| {
         frame::right(ui, |ui| {
             if ui.button(t!("executive-clear")).clicked() {
                 st.screen = Screen::default();
@@ -198,7 +198,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     });
     if !here.may("executive.open") {
-        frame::padded(ui, |ui| super::super::kit::unavailable(ui, super::super::kit::Subject::Executive, here.allowed("executive.open")));
+        frame::padded(ui, |ui| super::super::kit::unavailable(ui, here.allowed("executive.open")));
         return;
     }
     if reopen {

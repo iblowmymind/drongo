@@ -30,11 +30,11 @@ pub enum Link {
 impl Link {
     pub fn text(&self) -> String {
         match self {
-            Link::Connecting => t!("fleet-connecting"),
-            Link::Online => t!("fleet-online"),
-            Link::LoggedOff(_) => t!("fleet-logged-off"),
-            Link::Unreachable(why) => t!("fleet-unreachable", why = why),
-            Link::NotSetUp => t!("fleet-not-set-up"),
+            Link::Connecting => t!("connection-connecting"),
+            Link::Online => t!("connection-online"),
+            Link::LoggedOff(_) => t!("connection-logged-off"),
+            Link::Unreachable(why) => t!("connection-unreachable", why = why),
+            Link::NotSetUp => t!("connection-not-set-up"),
         }
     }
 }
@@ -150,7 +150,7 @@ impl Users {
         if self.total() == 0 {
             return String::new();
         }
-        t!("fleet-users-note", filing = self.filing, executive = self.executive)
+        t!("overview-users-note", filing = self.filing, executive = self.executive)
     }
 }
 
@@ -260,7 +260,7 @@ impl Connection {
         let worker = Worker { client: Client::new(endpoint.clone()), label: label.clone(), shared: shared.clone(), wake: wake.clone(), interval: interval.clone() };
         let spawned = host::spawn(format!("manager: {label}"), move || Box::pin(worker.run(rx)));
         if let Err(e) = spawned {
-            lock(&shared).link = Some(Link::Unreachable(t!("fleet-no-thread", error = e.to_string())));
+            lock(&shared).link = Some(Link::Unreachable(t!("connection-no-thread", error = e.to_string())));
         }
         Connection { label, endpoint, shared, tasks: tx, next: 1, interval, wake }
     }
@@ -365,7 +365,7 @@ impl Connection {
         if !self.tasks.send(Task::Call { id, method: method.into(), params, purpose }) {
             let mut g = lock(&self.shared);
             g.busy = g.busy.saturating_sub(1);
-            g.answers.insert(id, Err(Error::Unreachable(t!("fleet-connection-closed"))));
+            g.answers.insert(id, Err(Error::Unreachable(t!("connection-connection-closed"))));
         }
         id
     }
@@ -553,7 +553,7 @@ impl Worker {
                     Ok(())
                 }
                 "server.log" => model::parse::<Vec<LogLine>>(method, v).map(|x| log_lines = x),
-                other => Err(t!("fleet-not-polled", method = other)),
+                other => Err(t!("connection-not-polled", method = other)),
             };
             if let Err(e) = part {
                 s.problems.push(((*method).to_string(), e));

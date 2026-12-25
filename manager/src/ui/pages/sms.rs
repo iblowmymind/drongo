@@ -58,11 +58,11 @@ pub struct State {
 /// Take the answers of the changes that say something.
 fn take_answers(here: &mut Here, st: &mut State) {
     if st.added.poll(here.conn) {
-        said(here, st.added.value.take(), t!("sms-added-server", name = st.asked.as_str()));
+        said(here, st.added.value.take(), t!("server-monitor-added-server", name = st.asked.as_str()));
         st.stale = true;
     }
     if st.removed.poll(here.conn) {
-        said(here, st.removed.value.take(), t!("sms-removed-server", name = st.asked.as_str()));
+        said(here, st.removed.value.take(), t!("server-monitor-removed-server", name = st.asked.as_str()));
         st.stale = true;
     }
     if st.verified.poll(here.conn) {
@@ -104,28 +104,28 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     }
     let started = here.snap.service("SMS").is_some_and(|s| s.state == RunState::Started);
     let servers = st.servers.ok().cloned().unwrap_or_default();
-    super::services::title(ui, here, "SMS", &t!("sms-title"), |ui, here| {
-        if here.button(ui, "sms.server.add", &t!("sms-add-server")) {
+    super::services::title(ui, here, "SMS", &t!("server-monitor-title"), |ui, here| {
+        if here.button(ui, "sms.server.add", &t!("server-monitor-add-server")) {
             st.dialog = Some(Dialog::Add { name: String::new(), rate: USUAL_RATE.to_string() });
         }
-        let verify = here.button_when(ui, started && !working && !servers.is_empty(), "sms.server.verify", &t!("sms-verify-all"));
+        let verify = here.button_when(ui, started && !working && !servers.is_empty(), "sms.server.verify", &t!("server-monitor-verify-all"));
         if verify {
-            st.verified.change(here.conn, t!("sms-verified-all"), "sms.server.verify", json!({}));
+            st.verified.change(here.conn, t!("server-monitor-verified-all"), "sms.server.verify", json!({}));
         }
         if working {
             ui.spinner();
         }
     });
     if allowed != Allowed::Yes {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::MonitoredServers, allowed));
+        frame::padded(ui, |ui| kit::unavailable(ui, allowed));
         return;
     }
     let down = servers.iter().filter(|w| w.health == Health::NotResponding).count();
-    here.status.push(t!("sms-status", count = servers.len(), down = down));
+    here.status.push(t!("server-monitor-status", count = servers.len(), down = down));
     let recipients: Vec<(u16, EsrRecipient)> = st.recipients.ok().into_iter().flatten().flat_map(|e| e.recipients.iter().map(|r| (e.entity, r.clone()))).collect();
-    let mut tabs = vec![frame::Tab::new(Tab::Servers, t!("sms-servers")).count(servers.len())];
+    let mut tabs = vec![frame::Tab::new(Tab::Servers, t!("server-monitor-servers")).count(servers.len())];
     if here.may("esr.recipients") {
-        tabs.push(frame::Tab::new(Tab::Recipients, t!("sms-recipients")).count(recipients.len()));
+        tabs.push(frame::Tab::new(Tab::Recipients, t!("server-monitor-recipients")).count(recipients.len()));
     } else {
         st.tab = Tab::Servers;
     }
@@ -184,13 +184,13 @@ fn server_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, servers: &[Mo
     let selected = rows.iter().position(|w| Some(&w.name) == st.selected.as_ref());
     let chosen = selected.and_then(|i| rows.get(i)).copied();
     frame::bar(ui, |ui| {
-        let verify = here.button_when(ui, chosen.is_some() && can_verify, "sms.server.verify", &t!("sms-verify"));
+        let verify = here.button_when(ui, chosen.is_some() && can_verify, "sms.server.verify", &t!("server-monitor-verify"));
         ui.add_enabled_ui(chosen.is_some(), |ui| {
-            let rate = here.button(ui, "sms.server.rate", &t!("sms-change-rate"));
-            let remove = here.button(ui, "sms.server.remove", &t!("sms-remove-server"));
+            let rate = here.button(ui, "sms.server.rate", &t!("server-monitor-change-rate"));
+            let remove = here.button(ui, "sms.server.remove", &t!("server-monitor-remove-server"));
             let Some(w) = chosen else { return };
             if verify {
-                st.verified.change(here.conn, t!("sms-verified", name = &w.name), "sms.server.verify", json!({"name": w.name}));
+                st.verified.change(here.conn, t!("server-monitor-verified", name = &w.name), "sms.server.verify", json!({"name": w.name}));
             }
             if rate {
                 st.dialog = Some(Dialog::Rate { server: w.name.clone(), rate: w.rate.to_string() });
@@ -199,21 +199,21 @@ fn server_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, servers: &[Mo
                 st.dialog = Some(Dialog::Remove { server: w.name.clone() });
             }
         });
-        frame::right(ui, |ui| kit::filter(ui, &mut st.filter, &t!("sms-col-server"), 200.));
+        frame::right(ui, |ui| kit::filter(ui, &mut st.filter, &t!("server-monitor-col-server"), 200.));
     });
     if let Some(w) = chosen {
         frame::pane(ui, frame::At::Bottom, "monitored", 220., |ui| user_list(ui, here, st, w));
     }
     let columns = [
-        Col::new(t!("sms-col-state"), 124.),
-        Col::rest(t!("sms-col-server")),
-        Col::new(t!("sms-col-network"), 76.).right(),
-        Col::new(t!("sms-col-rate"), 70.).right(),
-        Col::new(t!("sms-col-checked"), 74.).right(),
-        Col::new(t!("sms-col-answered"), 80.).right(),
-        Col::new(t!("sms-col-up"), 86.).right(),
-        Col::new(t!("sms-col-down"), 86.).right(),
-        Col::new(t!("sms-col-changes"), 108.).right(),
+        Col::new(t!("server-monitor-col-state"), 124.),
+        Col::rest(t!("server-monitor-col-server")),
+        Col::new(t!("server-monitor-col-network"), 76.).right(),
+        Col::new(t!("server-monitor-col-rate"), 70.).right(),
+        Col::new(t!("server-monitor-col-checked"), 74.).right(),
+        Col::new(t!("server-monitor-col-answered"), 80.).right(),
+        Col::new(t!("server-monitor-col-up"), 86.).right(),
+        Col::new(t!("server-monitor-col-down"), 86.).right(),
+        Col::new(t!("server-monitor-col-changes"), 108.).right(),
     ];
     let clicked = Grid::new("sms-servers", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, col, ui| {
         let Some(w) = rows.get(r) else { return };
@@ -222,13 +222,13 @@ fn server_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, servers: &[Mo
             0 => health_cell(ui, w.health),
             1 => drop(ui.label(widgets::strong(ui, &w.name)).on_hover_text(&w.name)),
             2 => drop(ui.label(kit::xerox_number(u64::from(w.network)))),
-            3 => drop(ui.label(t!("sms-minutes-short", minutes = w.rate))),
+            3 => drop(ui.label(t!("server-monitor-minutes-short", minutes = w.rate))),
             4 => moment(ui, w.last_checked, false),
             5 => moment(ui, w.last_response, missed),
             6 => {
                 let up = ui.label(kit::duration(w.up_time));
                 if let Some(at) = w.session_start {
-                    up.on_hover_text(t!("sms-since", time = kit::stamp(at)));
+                    up.on_hover_text(t!("server-monitor-since", time = kit::stamp(at)));
                 }
             }
             7 => drop(ui.label(kit::duration(w.down_time))),
@@ -253,23 +253,23 @@ fn user_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, w: &Monitored) 
     let list = &w.notifications;
     let selected = list.iter().position(|n| Some(&n.user) == st.user.as_ref());
     frame::band(ui, &w.name, |_| {});
-    frame::tabs_over(ui, &[frame::Tab::new((), t!("sms-users")).count(list.len())], &mut (), |ui| {
-        let remove = here.button_when(ui, selected.is_some(), "sms.notification.remove", &t!("sms-remove-user"));
+    frame::tabs_over(ui, &[frame::Tab::new((), t!("server-monitor-users")).count(list.len())], &mut (), |ui| {
+        let remove = here.button_when(ui, selected.is_some(), "sms.notification.remove", &t!("server-monitor-remove-user"));
         if let Some(n) = selected.and_then(|i| list.get(i)).filter(|_| remove) {
-            here.change(t!("sms-removed-user", user = &n.user, server = &w.name), "sms.notification.remove", json!({"server": w.name, "user": n.user}));
+            here.change(t!("server-monitor-removed-user", user = &n.user, server = &w.name), "sms.notification.remove", json!({"server": w.name, "user": n.user}));
             st.stale = true;
         }
-        if here.button(ui, "sms.notification.add", &t!("sms-add-user")) {
+        if here.button(ui, "sms.notification.add", &t!("server-monitor-add-user")) {
             st.dialog = Some(Dialog::User { server: w.name.clone(), user: String::new(), immediate: false, workstation: String::new() });
         }
     });
-    let columns = [Col::new(t!("sms-col-user"), 330.), Col::rest(t!("sms-col-told-by"))];
+    let columns = [Col::new(t!("server-monitor-col-user"), 330.), Col::rest(t!("server-monitor-col-notified-by"))];
     let clicked = Grid::new("sms-users", &columns).selected(selected).show(ui, list.len(), |r, col, ui| {
         let Some(n) = list.get(r) else { return };
         match col {
             0 => drop(ui.label(widgets::strong(ui, &n.user)).on_hover_text(&n.user)),
-            _ if n.workstation.is_empty() => drop(ui.label(t!("sms-by-mail"))),
-            _ => drop(ui.label(t!("sms-by-workstation", name = &n.workstation))),
+            _ if n.workstation.is_empty() => drop(ui.label(t!("server-monitor-by-mail"))),
+            _ => drop(ui.label(t!("server-monitor-by-workstation", name = &n.workstation))),
         }
     });
     if let Some(n) = clicked.row.and_then(|r| list.get(r)) {
@@ -279,11 +279,11 @@ fn user_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, w: &Monitored) 
 
 fn recipient_list(ui: &mut egui::Ui, rows: &[(u16, EsrRecipient)]) {
     let columns = [
-        Col::rest(t!("sms-col-recipient")),
-        Col::new(t!("sms-col-registered-by"), 300.),
-        Col::new(t!("sms-col-network"), 90.).right(),
-        Col::new(t!("sms-col-entity"), 80.).right(),
-        Col::new(t!("sms-col-privileged"), 90.),
+        Col::rest(t!("server-monitor-col-recipient")),
+        Col::new(t!("server-monitor-col-registered-by"), 300.),
+        Col::new(t!("server-monitor-col-network"), 90.).right(),
+        Col::new(t!("server-monitor-col-entity"), 80.).right(),
+        Col::new(t!("server-monitor-col-privileged"), 90.),
     ];
     Grid::new("sms-recipients", &columns).show(ui, rows.len(), |r, col, ui| {
         let Some((entity, x)) = rows.get(r) else { return };
@@ -292,7 +292,7 @@ fn recipient_list(ui: &mut egui::Ui, rows: &[(u16, EsrRecipient)]) {
             1 => drop(ui.label(&x.server).on_hover_text(&x.server)),
             2 => drop(ui.label(kit::xerox_number(u64::from(x.network)))),
             3 => drop(ui.label(entity.to_string())),
-            _ => drop(ui.label(if x.privileged { t!("sms-yes") } else { t!("sms-no") })),
+            _ => drop(ui.label(if x.privileged { t!("server-monitor-yes") } else { t!("server-monitor-no") })),
         }
     });
 }
@@ -307,75 +307,75 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     let title = match d {
-        Dialog::Add { .. } => t!("sms-add-title"),
-        Dialog::Rate { .. } => t!("sms-rate-title"),
-        Dialog::User { .. } => t!("sms-user-title"),
-        Dialog::Remove { .. } => t!("sms-remove-title"),
+        Dialog::Add { .. } => t!("server-monitor-add-title"),
+        Dialog::Rate { .. } => t!("server-monitor-rate-title"),
+        Dialog::User { .. } => t!("server-monitor-user-title"),
+        Dialog::Remove { .. } => t!("server-monitor-remove-title"),
     };
     widgets::dialog(&title, &mut open).default_width(420.).show(ctx, |ui| {
         let ready = match d {
             Dialog::Add { name, rate } => {
                 widgets::form(ui, "sms-add", |ui| {
-                    widgets::row(ui, &t!("sms-row-server-name"), |ui| entries::field(ui, here, name, 240., Takes::One(Entries::Servers)));
-                    widgets::row(ui, &t!("sms-row-rate"), |ui| {
+                    widgets::row(ui, &t!("server-monitor-row-server-name"), |ui| entries::field(ui, here, name, 240., Takes::One(Entries::Servers)));
+                    widgets::row(ui, &t!("server-monitor-row-rate"), |ui| {
                         ui.add(widgets::text_edit(rate).desired_width(60.));
-                        ui.label(t!("sms-minutes"))
+                        ui.label(t!("server-monitor-minutes"))
                     });
                 });
                 !name.trim().is_empty() && self::rate(rate).is_some()
             }
             Dialog::Rate { server, rate } => {
                 widgets::form(ui, "sms-rate", |ui| {
-                    widgets::row(ui, &t!("sms-row-server"), |ui| ui.label(server.as_str()));
-                    widgets::row(ui, &t!("sms-row-rate"), |ui| {
+                    widgets::row(ui, &t!("server-monitor-row-server"), |ui| ui.label(server.as_str()));
+                    widgets::row(ui, &t!("server-monitor-row-rate"), |ui| {
                         ui.add(widgets::text_edit(rate).desired_width(60.));
-                        ui.label(t!("sms-minutes"))
+                        ui.label(t!("server-monitor-minutes"))
                     });
                 });
                 self::rate(rate).is_some()
             }
             Dialog::User { server, user, immediate, workstation } => {
                 widgets::form(ui, "sms-user", |ui| {
-                    widgets::row(ui, &t!("sms-row-server"), |ui| ui.label(server.as_str()));
-                    widgets::row(ui, &t!("sms-row-user"), |ui| entries::field(ui, here, user, 240., Takes::One(Entries::Users)));
-                    widgets::row(ui, "", |ui| ui.checkbox(immediate, t!("sms-immediate")));
+                    widgets::row(ui, &t!("server-monitor-row-server"), |ui| ui.label(server.as_str()));
+                    widgets::row(ui, &t!("server-monitor-row-user"), |ui| entries::field(ui, here, user, 240., Takes::One(Entries::Users)));
+                    widgets::row(ui, "", |ui| ui.checkbox(immediate, t!("server-monitor-immediate")));
                     if *immediate {
-                        widgets::row(ui, &t!("sms-row-workstation"), |ui| entries::field(ui, here, workstation, 240., Takes::One(Entries::Workstations)));
+                        widgets::row(ui, &t!("server-monitor-row-workstation"), |ui| entries::field(ui, here, workstation, 240., Takes::One(Entries::Workstations)));
                     }
                 });
                 !user.trim().is_empty() && (!*immediate || !workstation.trim().is_empty())
             }
             Dialog::Remove { server } => {
                 ui.set_max_width(400.);
-                ui.add(egui::Label::new(t!("sms-remove-text", name = server.as_str())).wrap());
+                ui.add(egui::Label::new(t!("server-monitor-remove-text", name = server.as_str())).wrap());
                 true
             }
         };
         ui.add_space(8.);
         let (button, destructive) = match d {
-            Dialog::Add { .. } | Dialog::User { .. } => (t!("sms-add-button"), false),
-            Dialog::Rate { .. } => (t!("sms-save-button"), false),
-            Dialog::Remove { .. } => (t!("sms-remove-button"), true),
+            Dialog::Add { .. } | Dialog::User { .. } => (t!("server-monitor-add-button"), false),
+            Dialog::Rate { .. } => (t!("server-monitor-save-button"), false),
+            Dialog::Remove { .. } => (t!("server-monitor-remove-button"), true),
         };
         match widgets::dialog_buttons(ui, &button, ready, destructive) {
             Some(true) => {
                 match d {
                     Dialog::Add { name, rate } => {
                         st.asked = name.trim().to_string();
-                        st.added.change(here.conn, t!("sms-added-server", name = name.trim()), "sms.server.add", json!({"name": name.trim(), "rate": self::rate(rate)}));
+                        st.added.change(here.conn, t!("server-monitor-added-server", name = name.trim()), "sms.server.add", json!({"name": name.trim(), "rate": self::rate(rate)}));
                     }
                     Dialog::Rate { server, rate } => {
-                        here.change(t!("sms-changed-rate", name = server.as_str(), minutes = self::rate(rate).unwrap_or(0)), "sms.server.rate", json!({"name": server, "rate": self::rate(rate)}));
+                        here.change(t!("server-monitor-changed-rate", name = server.as_str(), minutes = self::rate(rate).unwrap_or(0)), "sms.server.rate", json!({"name": server, "rate": self::rate(rate)}));
                         st.stale = true;
                     }
                     Dialog::User { server, user, immediate, workstation } => {
                         let workstation = if *immediate { workstation.trim() } else { "" };
-                        here.change(t!("sms-added-user", user = user.trim(), server = server.as_str()), "sms.notification.add", json!({"server": server, "user": user.trim(), "workstation": workstation}));
+                        here.change(t!("server-monitor-added-user", user = user.trim(), server = server.as_str()), "sms.notification.add", json!({"server": server, "user": user.trim(), "workstation": workstation}));
                         st.stale = true;
                     }
                     Dialog::Remove { server } => {
                         st.asked = server.clone();
-                        st.removed.change(here.conn, t!("sms-removed-server", name = server.as_str()), "sms.server.remove", json!({"name": server}));
+                        st.removed.change(here.conn, t!("server-monitor-removed-server", name = server.as_str()), "sms.server.remove", json!({"name": server}));
                         st.selected = None;
                     }
                 }

@@ -19,16 +19,16 @@ const SPEEDS: &[&str] = &["1200 bps", "2400 bps", "3600 bps", "4800 bps", "7200 
 /// A circuit kind's label.
 fn kind_label(kind: &str) -> String {
     match kind {
-        "Auto-dialed" => t!("irs-kind-auto-dialed"),
-        "Manually dialed" => t!("irs-kind-manually-dialed"),
-        "Dedicated" => t!("irs-kind-dedicated"),
+        "Auto-dialed" => t!("internetwork-routing-kind-auto-dialed"),
+        "Manually dialed" => t!("internetwork-routing-kind-manually-dialed"),
+        "Dedicated" => t!("internetwork-routing-kind-dedicated"),
         other => other.to_string(),
     }
 }
 
 /// A line speed's label ("9600 bps").
 fn speed_label(speed: &str) -> String {
-    speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("irs-speed-bps", rate = rate))
+    speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("internetwork-routing-speed-bps", rate = rate))
 }
 
 /// A circuit's settings as edited; a new one's start empty.
@@ -108,20 +108,20 @@ pub struct State {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "IRS", &t!("irs-title"), |ui, here| {
-        if here.button(ui, "irs.circuit.put", &t!("irs-add-circuit")) {
+    super::services::title(ui, here, "IRS", &t!("internetwork-routing-title"), |ui, here| {
+        if here.button(ui, "irs.circuit.put", &t!("internetwork-routing-add-circuit")) {
             st.adding = Some(Edit::default());
         }
     });
     let Some(circuits) = here.snap.circuits.clone() else {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Circuits, here.allowed("irs.circuits")));
+        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("irs.circuits")));
         return;
     };
     let routes = here.snap.routes.clone().unwrap_or_default();
     let up = circuits.iter().filter(|c| matches!(c.status, CircuitState::Up { .. })).count();
-    here.status.push(t!("irs-status-circuits", count = circuits.len(), up = up));
-    here.status.push(t!("irs-status-networks", count = routes.len()));
-    frame::tabs(ui, &[frame::Tab::new(Tab::Circuits, t!("irs-circuits")).count(circuits.len()), frame::Tab::new(Tab::Routes, t!("irs-routes")).count(routes.len())], &mut st.tab);
+    here.status.push(t!("internetwork-routing-status-circuits", count = circuits.len(), up = up));
+    here.status.push(t!("internetwork-routing-status-networks", count = routes.len()));
+    frame::tabs(ui, &[frame::Tab::new(Tab::Circuits, t!("internetwork-routing-circuits")).count(circuits.len()), frame::Tab::new(Tab::Routes, t!("internetwork-routing-routes")).count(routes.len())], &mut st.tab);
     match st.tab {
         Tab::Circuits => circuit_list(ui, here, st, &circuits),
         Tab::Routes => route_list(ui, st, &circuits, &routes),
@@ -132,8 +132,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 /// A circuit's state: up, waiting for the other end, or stopped.
 fn state_cell(ui: &mut egui::Ui, s: &CircuitState) {
     match s {
-        CircuitState::Up { .. } => kit::state(ui, Some(style::ok(ui.visuals())), &t!("irs-state-up")),
-        CircuitState::Acquired => kit::state(ui, Some(style::amber(ui.visuals())), &t!("irs-state-waiting")),
+        CircuitState::Up { .. } => kit::state(ui, Some(style::ok(ui.visuals())), &t!("internetwork-routing-state-up")),
+        CircuitState::Acquired => kit::state(ui, Some(style::amber(ui.visuals())), &t!("internetwork-routing-state-waiting")),
         CircuitState::Stopped => Health::Stopped.show(ui),
     }
 }
@@ -176,16 +176,16 @@ fn circuit_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, circuits: &[
         frame::pane(ui, frame::At::Bottom, "circuit", 270., |ui| circuit_pane(ui, here, st, c));
     }
     let columns = [
-        Col::new(t!("irs-col-state"), 88.),
-        Col::rest(t!("irs-col-circuit")),
-        Col::new(t!("irs-col-kind"), 116.),
-        Col::new(t!("irs-col-speed"), 90.),
-        Col::new(t!("irs-col-router"), 130.),
-        Col::new(t!("irs-col-network"), 84.).right(),
-        Col::new(t!("irs-col-sent"), 74.).right(),
-        Col::new(t!("irs-col-received"), 78.).right(),
-        Col::new(t!("irs-col-rejected"), 76.).right(),
-        Col::new(t!("irs-col-unanswered"), 90.).right(),
+        Col::new(t!("internetwork-routing-col-state"), 88.),
+        Col::rest(t!("internetwork-routing-col-circuit")),
+        Col::new(t!("internetwork-routing-col-kind"), 116.),
+        Col::new(t!("internetwork-routing-col-speed"), 90.),
+        Col::new(t!("internetwork-routing-col-router"), 130.),
+        Col::new(t!("internetwork-routing-col-network"), 84.).right(),
+        Col::new(t!("internetwork-routing-col-sent"), 74.).right(),
+        Col::new(t!("internetwork-routing-col-received"), 78.).right(),
+        Col::new(t!("internetwork-routing-col-rejected"), 76.).right(),
+        Col::new(t!("internetwork-routing-col-unanswered"), 90.).right(),
     ];
     let clicked = Grid::new("circuits", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, col, ui| {
         let Some(c) = rows.get(r) else { return };
@@ -211,23 +211,23 @@ fn circuit_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, circuits: &[
 
 fn toolbar(ui: &mut egui::Ui, here: &mut Here, chosen: Option<&Circuit>, started: bool) {
     let stopped = chosen.map(|c| c.status == CircuitState::Stopped);
-    let start = here.button_when(ui, started && stopped == Some(true), "irs.circuit.start", &t!("irs-start"));
-    let stop = here.button_when(ui, stopped == Some(false), "irs.circuit.stop", &t!("irs-stop"));
-    let delete = here.button_when(ui, stopped == Some(true), "irs.circuit.delete", &t!("irs-delete-ask"));
+    let start = here.button_when(ui, started && stopped == Some(true), "irs.circuit.start", &t!("internetwork-routing-start"));
+    let stop = here.button_when(ui, stopped == Some(false), "irs.circuit.stop", &t!("internetwork-routing-stop"));
+    let delete = here.button_when(ui, stopped == Some(true), "irs.circuit.delete", &t!("internetwork-routing-delete-ask"));
     let Some(c) = chosen else { return };
     if start {
-        here.change(t!("irs-started-circuit", name = c.description), "irs.circuit.start", json!({"id": c.id}));
+        here.change(t!("internetwork-routing-started-circuit", name = c.description), "irs.circuit.start", json!({"id": c.id}));
     }
     if stop {
-        here.change(t!("irs-stopped-circuit", name = c.description), "irs.circuit.stop", json!({"id": c.id}));
+        here.change(t!("internetwork-routing-stopped-circuit", name = c.description), "irs.circuit.stop", json!({"id": c.id}));
     }
     if delete {
-        here.confirm(&t!("irs-delete-circuit-title"), t!("irs-delete-circuit-text", name = c.description), &t!("irs-delete-button"), true, t!("irs-deleted-circuit", name = c.description), vec![("irs.circuit.delete", json!({"id": c.id}))]);
+        here.confirm(&t!("internetwork-routing-delete-circuit-title"), t!("internetwork-routing-delete-circuit-text", name = c.description), &t!("internetwork-routing-delete-button"), true, t!("internetwork-routing-deleted-circuit", name = c.description), vec![("irs.circuit.delete", json!({"id": c.id}))]);
     }
 }
 
 fn put(here: &mut Here, e: &Edit) {
-    here.change(t!("irs-saved-circuit", name = e.description.trim()), "irs.circuit.put", json!({"circuit": e.json()}));
+    here.change(t!("internetwork-routing-saved-circuit", name = e.description.trim()), "irs.circuit.put", json!({"circuit": e.json()}));
 }
 
 /// The chosen circuit's settings, beside what is routed.
@@ -240,7 +240,7 @@ fn circuit_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, c: &Circuit)
             let complete = st.edit.now.complete();
             let save = st.edit.buttons(ui, may && complete);
             if !stopped {
-                widgets::quiet(ui, t!("irs-stop-to-change"));
+                widgets::quiet(ui, t!("internetwork-routing-stop-to-change"));
             }
             save
         })
@@ -263,18 +263,18 @@ fn circuit_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, c: &Circuit)
 fn form(ui: &mut egui::Ui, id: &str, e: &mut Edit) {
     const WIDE: f32 = 280.;
     widgets::form(ui, id, |ui| {
-        widgets::row(ui, &t!("irs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(WIDE)));
-        widgets::row(ui, &t!("irs-row-kind"), |ui| frame::setting(ui, &format!("{id}-kind"), WIDE, &mut e.kind, KINDS, kind_label));
-        widgets::row(ui, &t!("irs-row-speed"), |ui| frame::setting(ui, &format!("{id}-speed"), WIDE, &mut e.speed, SPEEDS, speed_label));
+        widgets::row(ui, &t!("internetwork-routing-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(WIDE)));
+        widgets::row(ui, &t!("internetwork-routing-row-kind"), |ui| frame::setting(ui, &format!("{id}-kind"), WIDE, &mut e.kind, KINDS, kind_label));
+        widgets::row(ui, &t!("internetwork-routing-row-speed"), |ui| frame::setting(ui, &format!("{id}-speed"), WIDE, &mut e.speed, SPEEDS, speed_label));
         if e.kind == AUTO_DIALED {
-            widgets::row(ui, &t!("irs-row-phones"), |ui| ui.add(widgets::text_edit(&mut e.phones).hint_text(t!("irs-phones-hint")).desired_width(WIDE)));
+            widgets::row(ui, &t!("internetwork-routing-row-phones"), |ui| ui.add(widgets::text_edit(&mut e.phones).hint_text(t!("internetwork-routing-phones-hint")).desired_width(WIDE)));
         } else {
-            widgets::row(ui, &t!("irs-row-line"), |ui| ui.add(widgets::text_edit(&mut e.line).hint_text(t!("irs-line-hint")).desired_width(WIDE)));
-            widgets::row(ui, &t!("irs-row-clusternet"), |ui| network_number::field(ui, &mut e.clusternet, |t| t.desired_width(WIDE)));
+            widgets::row(ui, &t!("internetwork-routing-row-line"), |ui| ui.add(widgets::text_edit(&mut e.line).hint_text(t!("internetwork-routing-line-hint")).desired_width(WIDE)));
+            widgets::row(ui, &t!("internetwork-routing-row-clusternet"), |ui| network_number::field(ui, &mut e.clusternet, |t| t.desired_width(WIDE)));
         }
-        widgets::row(ui, &t!("irs-row-options"), |ui| {
-            ui.checkbox(&mut e.autostart, t!("irs-autostart"));
-            ui.checkbox(&mut e.full_duplex, t!("irs-full-duplex"))
+        widgets::row(ui, &t!("internetwork-routing-row-options"), |ui| {
+            ui.checkbox(&mut e.autostart, t!("internetwork-routing-autostart"));
+            ui.checkbox(&mut e.full_duplex, t!("internetwork-routing-full-duplex"))
         });
     });
 }
@@ -290,7 +290,7 @@ fn route_list(ui: &mut egui::Ui, st: &mut State, circuits: &[Circuit], routes: &
         2 => kit::text_key(&circuit(r)),
         _ => kit::text_key(&router(r)),
     });
-    let columns = [Col::new(t!("irs-col-network"), 120.).right(), Col::new(t!("irs-col-hops"), 70.).right(), Col::new(t!("irs-col-circuit"), 260.), Col::rest(t!("irs-col-router"))];
+    let columns = [Col::new(t!("internetwork-routing-col-network"), 120.).right(), Col::new(t!("internetwork-routing-col-hops"), 70.).right(), Col::new(t!("internetwork-routing-col-circuit"), 260.), Col::rest(t!("internetwork-routing-col-router"))];
     Grid::new("routes", &columns).sort(&mut st.route_sort).show(ui, rows.len(), |r, col, ui| {
         let Some(x) = rows.get(r) else { return };
         match col {
@@ -306,10 +306,10 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let Some(e) = &mut st.adding else { return };
     let mut open = true;
     let mut close = false;
-    widgets::dialog(&t!("irs-add-circuit-title"), &mut open).default_width(460.).show(ctx, |ui| {
+    widgets::dialog(&t!("internetwork-routing-add-circuit-title"), &mut open).default_width(460.).show(ctx, |ui| {
         form(ui, "new-circuit", e);
         ui.add_space(8.);
-        match widgets::dialog_buttons(ui, &t!("irs-add-button"), e.complete(), false) {
+        match widgets::dialog_buttons(ui, &t!("internetwork-routing-add-button"), e.complete(), false) {
             Some(true) => {
                 put(here, e);
                 close = true;

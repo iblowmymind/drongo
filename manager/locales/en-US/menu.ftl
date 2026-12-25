@@ -1,4 +1,4 @@
-## The menus: src/ui/menu.rs
+### The menus
 
 menu-file = File
 menu-view = View
@@ -6,7 +6,6 @@ menu-tools = Tools
 menu-help = Help
 menu-edit = Edit
 menu-window = Window
-
 menu-add-server = Add Server…
 menu-edit-server = Edit Server…
 menu-remove-server = Remove Server…
@@ -16,16 +15,9 @@ menu-quit-app = Quit Drongo Manager
 menu-quit = Quit
 # When the manager is inside another program's window.
 menu-close-app = Close Drongo Manager
-
-menu-dashboard = Dashboard
-menu-alarms = Alarms
-menu-activity = Activity
 menu-search = Search
 menu-refresh = Refresh
-
-menu-api-console = API Console
 menu-about = About Drongo Manager
-
 menu-undo = Undo
 menu-redo = Redo
 menu-cut = Cut

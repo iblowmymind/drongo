@@ -1,55 +1,89 @@
-## Alarms worked out from each poll: src/alarms.rs
+### The Alarms page, and the alarms' texts
 
-alarm-severity-warning = Warning
-alarm-severity-minor = Minor
-alarm-severity-major = Major
-alarm-severity-critical = Critical
+## The page
+
+alarms-tab-open = Open
+alarms-tab-cleared = Cleared
+alarms-filter = Filter
+alarms-all-severities = All severities
+alarms-acknowledge-all = Acknowledge All
+alarms-acknowledge = Acknowledge
+alarms-copy-csv = Copy as CSV
+alarms-open-page = Open { $page }
+alarms-none-open = No open alarms
+alarms-status = { $open } open, { $acknowledged } acknowledged
+
+## The columns
+
+alarms-column-severity = Severity
+alarms-column-server = Server
+alarms-column-source = Source
+alarms-column-condition = Condition
+alarms-column-since = Since
+alarms-column-cleared = Cleared
+alarms-column-acknowledged = Acknowledged
+
+## Severity and Source
+
+alarms-severity-warning = Warning
+alarms-severity-minor = Minor
+alarms-severity-major = Major
+alarms-severity-critical = Critical
 # Where an alarm comes from, when it is about the server itself.
-alarm-source-server = Server
-
+alarms-source-server = Server
 # A file drawer and the volume it is on.
-alarm-source-drawer = { $drawer } on { $volume }
+alarms-source-drawer = { $drawer } on { $volume }
 # A boot file and its number.
-alarm-source-boot-file = { $file }, { $number }
+alarms-source-boot-file = { $file }, { $number }
 
-alarm-not-set-up = Not set up
+## Condition
+
+alarms-condition-not-set-up = Not set up
 # $why is the reason the connection failed.
-alarm-unreachable = Server unreachable ({ $why })
-alarm-unknown-version = Drongo { $version }, another version than this manager's
-alarm-service-stopped = Service stopped
-alarm-service-not-run = Service not run
+alarms-condition-unreachable = Server unreachable ({ $why })
+alarms-condition-unknown-version = Drongo { $version }, not the Manager's version
+alarms-condition-service-stopped = Service stopped
+alarms-condition-service-not-run = Service not run
 # $by is who stopped it, $reason what they gave as the reason.
-alarm-printing-stopped = Printing stopped by { $by }
-alarm-printing-stopped-because = Printing stopped by { $by }: { $reason }
-alarm-queuing-stopped = Queuing stopped
-alarm-queue-long = { $count ->
+alarms-condition-printing-stopped = Printing stopped by { $by }
+alarms-condition-printing-stopped-because = Printing stopped by { $by }: { $reason }
+alarms-condition-queuing-stopped = Queuing stopped
+alarms-condition-queue-long = { $count ->
     [one] { $count } document waiting
    *[other] { $count } documents waiting
 }
-alarm-volumes-offline = { $count } of { $all } volumes offline
+alarms-condition-volumes-offline = { $count } of { $all } volumes offline
 # $percent is a whole number.
-alarm-drawer-full = Drawer { $percent }% full, { $pages } of { $limit } pages
-alarm-circuit-waiting = Circuit waiting for the other end
-alarm-circuit-stopped = Circuit stopped
-alarm-mail-unread = { $count ->
+alarms-condition-drawer-full = Drawer { $percent }% full, { $pages } of { $limit } pages
+alarms-condition-circuit-waiting = Circuit waiting for the other end
+alarms-condition-circuit-stopped = Circuit stopped
+alarms-condition-mail-unread = { $count ->
     [one] { $count } message unread
    *[other] { $count } messages unread
 }
-alarm-boot-file-missing = { $count ->
+alarms-condition-boot-file-missing = { $count ->
     [one] Boot file not found
     [2] Boot file not found, requested twice
    *[other] Boot file not found, requested { $count } times
 }
-alarm-boot-file-empty = { $count ->
+alarms-condition-boot-file-empty = { $count ->
     [one] Boot file is empty
     [2] Boot file is empty, requested twice
    *[other] Boot file is empty, requested { $count } times
 }
 # The server's own databases. $made is a time today, or a day such as "22 Dec".
-alarm-database-damaged = Database damaged. Last good copy: { $made }
-alarm-database-waits = Restart the server to mend its damaged database
-alarm-database-lost = Database damaged, no good copy left
-alarm-database-mended = Damaged database put back from its copy of { $made }
+alarms-condition-database-damaged = Database damaged. Last good copy: { $made }
+alarms-condition-database-waits = Database damaged. Restart the server to repair it
+alarms-condition-database-lost = Database damaged, no good copy
+alarms-condition-database-mended = Damaged database restored from its copy of { $made }
 # $why is the reason, such as a full disk.
-alarm-databases-unsaved = Databases not backed up since { $made }: { $why }
-alarm-databases-never-saved = Databases can't be backed up: { $why }
+alarms-condition-databases-unsaved = Databases not backed up since { $made }: { $why }
+alarms-condition-databases-never-saved = Databases not backed up: { $why }
+
+## Restore Last Good Copy. $database is the database's name, $made a date and time.
+
+alarms-restore = Restore Last Good Copy…
+alarms-restore-title = Restore { $database }
+alarms-restore-text = The copy of { $made } is restored when the server next starts. Changes made since then are lost.
+alarms-restore-button = Restore
+alarms-restore-done = Restart the server to restore { $database }

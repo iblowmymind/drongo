@@ -82,7 +82,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if here.allowed("server.sessions") == Allowed::Yes {
         st.sessions.keep_fresh(here.conn, "server.sessions", json!({}), Duration::from_secs(5));
     }
-    frame::title(ui, &t!("network-title"), |_| {});
+    frame::title(ui, &t!("page-names-network"), |_| {});
     let mut facts = vec![(t!("network-xns"), kit::xerox_number(s.info.network_number))];
     facts.extend(s.info.pup_network.map(|n| (t!("network-pup"), format!("{n:o}#"))));
     facts.push((t!("network-attachment"), s.info.network.clone()));
@@ -114,11 +114,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 Some(list) => ("sessions", sessions(list)),
                 None => return,
             },
-            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Sessions, other)),
+            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, other)),
         },
         Tab::Executives => match executives(here) {
             Some(t) => ("executives", t),
-            None => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Executives, here.allowed("server.executives"))),
+            None => return frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("server.executives"))),
         },
     };
     let Table { columns, mut rows } = table;
@@ -182,7 +182,7 @@ fn station_pane(ui: &mut egui::Ui, here: &mut Here, w: &Station) {
         });
     });
     let Some(requests) = &here.snap.boot_requests else {
-        return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::BootRequests, here.allowed("boot.requests")));
+        return frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("boot.requests")));
     };
     let mut rows: Vec<&BootRequest> = requests.iter().filter(|r| w.asked(r)).collect();
     rows.sort_by_key(|r| std::cmp::Reverse(r.last));

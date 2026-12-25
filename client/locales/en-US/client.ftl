@@ -1,9 +1,11 @@
-## The client's words.  Few of them, and each says one thing.
+### Drongo Client
 
 # What this language calls itself.
 language-name = English
 app-client = Drongo Client
-app-not-kept = The server's address was not kept: { $why }
+app-not-kept = The server's address could not be saved: { $why }
+
+## The pages' names, in the bar at the top
 
 page-home = Home
 page-files = File Manager
@@ -17,8 +19,12 @@ page-settings = Settings
 page-document = Document
 top-log-off = Log Off
 
+## The log on
+
 logon-server = Server
 logon-ended = Your session has ended.
+
+## Home
 
 home-recent = Recent Documents
 home-mail = Mail
@@ -35,6 +41,8 @@ home-pages = { $count ->
    *[other] { $count } pages
 }
 
+## A printed document's status
+
 job-queued = Queued
 job-formatting = Formatting
 job-completed = Completed
@@ -44,40 +52,46 @@ job-aborted = Aborted
 job-canceled = Canceled
 job-held = Held
 
+## Why something failed
+
 problem-unreachable = The server does not answer. Trying again…
 problem-logged-off = Your session has ended.
 problem-wrong-password = The name or password is incorrect.
-problem-not-understood = The server is of another version.
-problem-not-found = It is no longer there.
-problem-not-allowed = You don't have access to it.
-problem-in-use = It is in use.
-problem-not-a-folder = It is not a folder.
+problem-not-understood = The server's version is not supported.
+problem-not-found = Not found.
+problem-not-allowed = No access.
+problem-in-use = In use.
+problem-not-a-folder = Not a folder.
 problem-name-taken = The name is taken.
 problem-bad-name = The name is not allowed.
 problem-drawer-full = The drawer is full.
 problem-disk-full = The disk is full.
-problem-into-itself = A folder does not go into itself.
-problem-too-large = It is too large.
-problem-damaged = It is damaged.
+problem-into-itself = A folder cannot be put into itself.
+problem-too-large = Too large.
+problem-damaged = Damaged.
 problem-no-mailbox = You have no mailbox on this server.
 problem-no-mail-service = The Mail Service is not running.
 problem-mailbox-in-use = A workstation is reading your mail. Try again in a moment.
-problem-no-recipient = The message is to nobody.
+problem-no-recipient = Add a recipient.
 problem-unknown-names = Not found: { $names }
-problem-unknown-characters = Xerox mail has no { $characters }
+problem-unknown-characters = Not possible in Xerox mail: { $characters }
 problem-too-long = The message is too long.
 problem-document-password = The password is incorrect.
-problem-unknown-type = It can't be opened here.
-problem-too-late = It has printed already.
-problem-held = It is held.
-problem-not-kept = It is no longer kept.
+problem-unknown-type = This type cannot be opened here.
+problem-too-late = Already printed.
+problem-held = Held.
+problem-not-kept = No longer kept.
 problem-unknown-font = A font is missing.
-problem-empty = It is empty.
+problem-empty = Empty.
 problem-queue-full = The printer's queue is full.
 problem-failed = The server could not do it.
 
+## How files are downloaded
+
 form-pcfa = PC File Access
 form-raw = Raw files
+
+## Uploads, downloads and copies, in Activity
 
 transfer-upload = Upload { $name }
 transfer-download = Download { $name }
@@ -85,6 +99,8 @@ transfer-copy = Copy { $name }
 transfer-move = Move { $name }
 transfer-saved = Saved as { $name }
 transfer-stored = Stored as { $name } (version { $version })
+
+## File Manager
 
 files-volumes = Volumes
 files-upload = Upload
@@ -106,7 +122,7 @@ files-path = Path
 files-opening = Opening…
 files-empty = Empty
 files-none-match = No matches
-files-no-access = You don't have access to this drawer.
+files-no-access = No access to this drawer
 files-name = Name
 files-size = Size
 files-type = Type
@@ -172,6 +188,8 @@ files-delete-menu = Delete…
 files-delete-one = Delete { $name } (version { $version })? This cannot be undone.
 files-delete-many = Delete { $count } items? This cannot be undone.
 
+## A document, opened
+
 document-back = Back
 document-before = Previous page
 document-next = Next page
@@ -192,9 +210,13 @@ document-sides = Sides
 document-one-side = One side
 document-both-sides = Both sides
 
-desktop-none = You have no stored desktop.
+## Desktop
+
+desktop-none = No stored desktop
 desktop-stored = Stored { $when }
 desktop-close = Close
+
+## Mail Manager
 
 mail-messages = { $count ->
     [one] { $count } message
@@ -227,6 +249,8 @@ mail-delete-title = Delete Message
 mail-delete-words = Delete { $subject }? This cannot be undone.
 mail-delete-no-subject = Delete this message? This cannot be undone.
 
+## Print Manager
+
 print-all-printers = All Printers
 print-idle = Idle
 print-none-waiting = No documents waiting
@@ -248,14 +272,15 @@ print-cancel-title = Cancel Document
 print-cancel-one = Cancel { $name }?
 print-release = Release…
 
+## Settings
+
 settings-appearance = Appearance
 settings-system = System
 settings-light = Light
 settings-dark = Dark
 settings-language = Language
-settings-follow-system = Follow the system
 settings-printing = Printing
 settings-one-pane = One pane
 settings-two-panes = Two panes
 settings-downloads = Downloads
-settings-save-as = Save files as
+settings-save-as = Download as

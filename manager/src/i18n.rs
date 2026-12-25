@@ -92,6 +92,13 @@ pub fn locales() -> Vec<&'static str> {
     v
 }
 
+/// What a choice of language offers, `system` (the system's own) first;
+/// None while there is only one language, and so nothing to choose.
+pub fn choices(system: String) -> Option<Vec<(Option<String>, String)>> {
+    let all = locales();
+    (all.len() > 1).then(|| std::iter::once((None, system)).chain(all.into_iter().map(|l| (Some(l.to_string()), language_name(l)))).collect())
+}
+
 /// The bundled locale nearest the system's language (`LC_ALL`,
 /// `LC_MESSAGES`, `LANG`, as `tr_TR.UTF-8`), else the base.
 pub fn system_locale() -> String {

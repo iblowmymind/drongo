@@ -116,17 +116,17 @@ fn short(name: &str) -> &str {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    super::services::title(ui, here, "FS", &t!("files-title"), |ui, here| {
-        if here.button(ui, "fs.volume.create", &t!("files-add-volume")) {
+    super::services::title(ui, here, "FS", &t!("page-names-files"), |ui, here| {
+        if here.button(ui, "fs.volume.create", &t!("file-service-add-volume")) {
             st.dialog = Dialog::NewVolume { name: String::new() };
         }
     });
     let Some(volumes) = here.snap.volumes.clone() else {
-        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Volumes, here.allowed("fs.volumes")));
+        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("fs.volumes")));
         return;
     };
     let offline = volumes.iter().filter(|v| v.state != VolumeState::Online).count();
-    here.status.push(t!("files-status", count = volumes.len(), offline = offline));
+    here.status.push(t!("file-service-status", count = volumes.len(), offline = offline));
     if st.reread && here.settled() {
         st.reread = false;
         st.drawers.expire();
@@ -134,10 +134,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.access.found.expire();
     }
     let tabs = [
-        frame::Tab::new(Tab::Volumes, t!("files-tab-volumes")),
-        frame::Tab::new(Tab::Access, t!("files-tab-access")),
-        frame::Tab::new(Tab::Browse, t!("files-tab-browse")),
-        frame::Tab::new(Tab::Backup, t!("files-tab-backup")),
+        frame::Tab::new(Tab::Volumes, t!("file-service-tab-volumes")),
+        frame::Tab::new(Tab::Access, t!("file-service-tab-access")),
+        frame::Tab::new(Tab::Browse, t!("file-service-tab-browse")),
+        frame::Tab::new(Tab::Backup, t!("file-service-tab-backup")),
     ];
     frame::tabs(ui, &tabs, &mut st.tab);
     match st.tab {
@@ -167,14 +167,14 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
             ui.add(egui::Label::new(d).truncate());
         }
         frame::right(ui, |ui| {
-            if ui.button(t!("files-properties")).clicked() {
+            if ui.button(t!("file-service-properties")).clicked() {
                 st.dialog = Dialog::Volume { was: v.name.clone(), description: v.description.clone().unwrap_or_default(), state: v.state };
             }
-            if here.button(ui, "fs.drawer.add", &t!("files-add-drawer")) {
+            if here.button(ui, "fs.drawer.add", &t!("file-service-add-drawer")) {
                 st.dialog = Dialog::NewDrawer { name: String::new(), owner: String::new(), limit: 0 };
             }
-            kit::filter(ui, &mut st.drawer_filter, &t!("files-filter-drawers"), 150.);
-            ui.label(t!("files-drawer-count", count = v.drawers));
+            kit::filter(ui, &mut st.drawer_filter, &t!("file-service-filter-drawers"), 150.);
+            ui.label(t!("file-service-drawer-count", count = v.drawers));
         });
     });
     let chosen = st.drawer.clone();
@@ -189,7 +189,7 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
         2 => kit::SortKey::Number(d.entries as f64),
         _ => kit::SortKey::Number(f64::from(d.everyone.0)),
     });
-    let columns = [Col::rest(t!("files-col-drawer")), Col::rest(t!("files-col-owner")), Col::new(t!("files-col-entries"), 70.).right(), Col::new(t!("files-col-everyone"), 190.)];
+    let columns = [Col::rest(t!("file-service-col-drawer")), Col::rest(t!("file-service-col-owner")), Col::new(t!("file-service-col-entries"), 70.).right(), Col::new(t!("file-service-col-everyone"), 190.)];
     let selected = rows.iter().position(|d| Some(&d.name) == chosen.as_ref());
     let clicked = Grid::new("fs-drawers", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(d) = rows.get(r) else { return };
@@ -220,9 +220,9 @@ fn everyone(ui: &mut egui::Ui, rights: Rights) {
 }
 
 fn volume_list(ui: &mut egui::Ui, st: &mut State, volumes: &[Volume]) {
-    frame::bar(ui, |ui| kit::filter(ui, &mut st.filter, &t!("files-filter-volumes"), f32::INFINITY));
+    frame::bar(ui, |ui| kit::filter(ui, &mut st.filter, &t!("file-service-filter-volumes"), f32::INFINITY));
     let offline = volumes.iter().filter(|v| v.state != VolumeState::Online).count();
-    let tabs = [frame::Tab::new(Which::All, t!("files-volumes-all")).count(volumes.len()), frame::Tab::new(Which::Offline, t!("files-volumes-offline")).count(offline)];
+    let tabs = [frame::Tab::new(Which::All, t!("file-service-volumes-all")).count(volumes.len()), frame::Tab::new(Which::Offline, t!("file-service-volumes-offline")).count(offline)];
     frame::tabs_over(ui, &tabs, &mut st.which, |_| {});
     let rows: Vec<&Volume> = volumes
         .iter()
@@ -296,28 +296,28 @@ fn drawer_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume, n
     frame::band(ui, name, |ui| {
         frame::right(ui, |ui| {
             if let Some(d) = &line {
-                if ui.button(t!("files-properties")).clicked() {
+                if ui.button(t!("file-service-properties")).clicked() {
                     st.dialog = Dialog::Drawer(Edit::new(d));
                 }
             }
             ui.add_enabled_ui(member.is_some(), |ui| {
-                if here.button(ui, "fs.drawer.access.set", &t!("files-remove-entry")) {
+                if here.button(ui, "fs.drawer.access.set", &t!("file-service-remove-entry")) {
                     if let Some(m) = &member {
                         set_access(here, st, &v.name, name, m, Rights(0));
                     }
                 }
             });
-            if here.button(ui, "fs.drawer.access.set", &t!("files-add-entry")) {
+            if here.button(ui, "fs.drawer.access.set", &t!("file-service-add-entry")) {
                 st.dialog = Dialog::Access { drawer: name.to_string(), member: String::new(), rights: 1 };
             }
-            if here.button(ui, "fs.browse", &t!("files-open-in-manager")) {
+            if here.button(ui, "fs.browse", &t!("file-service-open-in-manager")) {
                 st.browse.open(&v.name, name);
                 st.tab = Tab::Browse;
             }
         });
     });
     let Some(d) = st.detail.show(ui).cloned() else { return };
-    let mut columns = vec![Col::rest(t!("files-col-name")), Col::new(t!("files-col-domain"), 140.), Col::new(t!("files-col-organization"), 140.)];
+    let mut columns = vec![Col::rest(t!("file-service-col-name")), Col::new(t!("file-service-col-domain"), 140.), Col::new(t!("file-service-col-organization"), 140.)];
     columns.extend(rights_columns());
     let selected = d.access.iter().position(|a| Some(&a.member) == member.as_ref());
     let clicked = Grid::new("fs-access", &columns).selected(selected).show(ui, d.access.len(), |r, c, ui| {
@@ -338,7 +338,7 @@ fn right_clicked(c: Clicked, first: usize) -> Option<u8> {
 }
 
 fn set_access(here: &mut Here, st: &mut State, volume: &str, drawer: &str, member: &str, rights: Rights) {
-    let done = if rights.0 == 0 { t!("files-access-removed", member = member, drawer = drawer) } else { t!("files-gave-access", member = member, rights = rights.text(), drawer = drawer) };
+    let done = if rights.0 == 0 { t!("file-service-access-removed", member = member, drawer = drawer) } else { t!("file-service-gave-access", member = member, rights = rights.text(), drawer = drawer) };
     here.change(done, "fs.drawer.access.set", json!({"volume": volume, "drawer": drawer, "member": member, "rights": rights.list()}));
     st.reread = true;
 }
@@ -371,13 +371,13 @@ fn access_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vol
     let shown = t.found.ok().map_or(0, |f| f.entries.len());
     frame::bar(ui, |ui| {
         let before = (t.wanted.member.clone(), t.wanted.right, t.wanted.everyone, t.wanted.volume.clone());
-        ui.add_enabled_ui(!t.wanted.everyone, |ui| kit::filter(ui, &mut t.wanted.member, &t!("files-access-who"), 240.));
-        ui.checkbox(&mut t.wanted.everyone, t!("files-access-everyone"));
+        ui.add_enabled_ui(!t.wanted.everyone, |ui| kit::filter(ui, &mut t.wanted.member, &t!("file-service-access-who"), 240.));
+        ui.checkbox(&mut t.wanted.everyone, t!("file-service-access-everyone"));
         frame::separator(ui);
-        let mut rights = vec![(0, t!("files-access-any-right"))];
+        let mut rights = vec![(0, t!("file-service-access-any-right"))];
         rights.extend(RIGHTS.map(|bit| (bit, Rights::label(bit))));
         frame::choice(ui, "fs-access-right", 100., &mut t.wanted.right, &rights);
-        let mut on = vec![(String::new(), t!("files-access-all-volumes"))];
+        let mut on = vec![(String::new(), t!("file-service-access-all-volumes"))];
         on.extend(volumes.iter().map(|v| (v.name.clone(), short(&v.name).to_string())));
         frame::choice(ui, "fs-access-volume", 150., &mut t.wanted.volume, &on);
         if before != (t.wanted.member.clone(), t.wanted.right, t.wanted.everyone, t.wanted.volume.clone()) {
@@ -395,7 +395,7 @@ fn access_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vol
     }
     t.found.keep_fresh(here.conn, "fs.access", params, Duration::from_secs(30));
     let Some(found) = t.found.show(ui) else { return };
-    let mut columns = vec![Col::rest(t!("files-col-drawer")), Col::new(t!("files-col-volume"), 140.), Col::rest(t!("files-col-name")), Col::new(t!("files-col-domain"), 120.), Col::new(t!("files-col-organization"), 120.)];
+    let mut columns = vec![Col::rest(t!("file-service-col-drawer")), Col::new(t!("file-service-col-volume"), 140.), Col::rest(t!("file-service-col-name")), Col::new(t!("file-service-col-domain"), 120.), Col::new(t!("file-service-col-organization"), 120.)];
     columns.extend(rights_columns());
     let clicked = Grid::new("fs-all-access", &columns).show(ui, found.entries.len(), |r, c, ui| {
         let Some(e) = found.entries.get(r) else { return };
@@ -425,11 +425,11 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     match &mut st.dialog {
         Dialog::None => return,
         Dialog::NewVolume { name } => {
-            widgets::dialog(&t!("files-new-volume-title"), &mut open).show(ctx, |ui| {
-                widgets::form(ui, "vol", |ui| widgets::row(ui, &t!("files-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.))));
-                match widgets::dialog_buttons(ui, &t!("files-create-button"), !name.trim().is_empty(), false) {
+            widgets::dialog(&t!("file-service-add-volume-title"), &mut open).show(ctx, |ui| {
+                widgets::form(ui, "vol", |ui| widgets::row(ui, &t!("file-service-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.))));
+                match widgets::dialog_buttons(ui, &t!("file-service-add-button"), !name.trim().is_empty(), false) {
                     Some(true) => {
-                        here.change(t!("files-created-volume", name = name.trim()), "fs.volume.create", json!({"name": name.trim()}));
+                        here.change(t!("file-service-created-volume", name = name.trim()), "fs.volume.create", json!({"name": name.trim()}));
                         close = true;
                     }
                     Some(false) => close = true,
@@ -444,38 +444,38 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             };
             widgets::dialog(&v.name, &mut open).default_width(440.).show(ctx, |ui| {
                 widgets::form(ui, "volume", |ui| {
-                    widgets::row(ui, &t!("files-row-description"), |ui| ui.add_enabled(here.may("chs.description.set"), widgets::text_edit(description).desired_width(280.)));
-                    widgets::row(ui, &t!("files-row-state"), |ui| kit::segmented(ui, &VolumeState::ALL.map(|s| (s, s.text())), state, here.may("fs.volume.state")));
+                    widgets::row(ui, &t!("file-service-row-description"), |ui| ui.add_enabled(here.may("chs.description.set"), widgets::text_edit(description).desired_width(280.)));
+                    widgets::row(ui, &t!("file-service-row-state"), |ui| kit::segmented(ui, &VolumeState::ALL.map(|s| (s, s.text())), state, here.may("fs.volume.state")));
                 });
                 ui.add_space(style::GAP);
                 ui.horizontal(|ui| {
                     // Only what is not online can be deleted.
                     let online = v.state == VolumeState::Online;
-                    let r = ui.add_enabled_ui(!online, |ui| here.button(ui, "fs.volume.delete", &t!("files-delete-volume")));
+                    let r = ui.add_enabled_ui(!online, |ui| here.button(ui, "fs.volume.delete", &t!("file-service-delete-volume")));
                     if r.inner {
                         here.confirm(
-                            &t!("files-delete-volume-title"),
-                            t!("files-delete-volume-text", name = v.name, count = v.drawers),
-                            &t!("files-delete-button"),
+                            &t!("file-service-delete-volume-title"),
+                            t!("file-service-delete-volume-text", name = v.name, count = v.drawers),
+                            &t!("file-service-delete-button"),
                             true,
-                            t!("files-deleted-volume", name = v.name),
+                            t!("file-service-deleted-volume", name = v.name),
                             vec![("fs.volume.delete", json!({"name": v.name, "force": true}))],
                         );
                         close = true;
                     }
                     if online {
-                        r.response.on_hover_text(t!("files-delete-volume-online"));
+                        r.response.on_hover_text(t!("file-service-delete-volume-online"));
                     }
                 });
                 let was_described = v.description.clone().unwrap_or_default();
                 let described = description.trim() != was_described;
-                match widgets::dialog_buttons(ui, &t!("files-save-button"), described || *state != v.state, false) {
+                match widgets::dialog_buttons(ui, &t!("file-service-save-button"), described || *state != v.state, false) {
                     Some(true) => {
                         if described {
-                            here.change(t!("files-described-volume", name = v.name), "chs.description.set", json!({"name": v.name, "description": description.trim()}));
+                            here.change(t!("file-service-described-volume", name = v.name), "chs.description.set", json!({"name": v.name, "description": description.trim()}));
                         }
                         if *state != v.state {
-                            here.change(t!("files-set-volume-state", name = v.name, state = state.text()), "fs.volume.state", json!({"name": v.name, "state": state.api()}));
+                            here.change(t!("file-service-set-volume-state", name = v.name, state = state.text()), "fs.volume.state", json!({"name": v.name, "state": state.api()}));
                         }
                         close = true;
                     }
@@ -485,14 +485,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             });
         }
         Dialog::NewDrawer { name, owner, limit } => {
-            widgets::dialog(&t!("files-add-drawer-title"), &mut open).show(ctx, |ui| {
+            widgets::dialog(&t!("file-service-add-drawer-title"), &mut open).show(ctx, |ui| {
                 widgets::form(ui, "drawer", |ui| {
-                    widgets::row(ui, &t!("files-col-volume"), |ui| ui.label(&volume));
+                    widgets::row(ui, &t!("file-service-col-volume"), |ui| ui.label(&volume));
                     drawer_fields(ui, here, name, owner, limit);
                 });
-                match widgets::dialog_buttons(ui, &t!("files-add-button"), !name.trim().is_empty() && !owner.trim().is_empty(), false) {
+                match widgets::dialog_buttons(ui, &t!("file-service-add-button"), !name.trim().is_empty() && !owner.trim().is_empty(), false) {
                     Some(true) => {
-                        here.change(t!("files-added-drawer", name = name.trim()), "fs.drawer.add", json!({"volume": volume, "name": name.trim(), "owner": owner.trim(), "pageLimit": limit}));
+                        here.change(t!("file-service-added-drawer", name = name.trim()), "fs.drawer.add", json!({"volume": volume, "name": name.trim(), "owner": owner.trim(), "pageLimit": limit}));
                         rename = Some(name.trim().to_string());
                         close = true;
                     }
@@ -508,25 +508,25 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     widgets::form(ui, "drawer-edit", |ui| {
                         drawer_fields(ui, here, &mut e.name, &mut e.owner, &mut e.limit);
                         // A page is 512 bytes.
-                        widgets::row(ui, &t!("files-row-pages"), |ui| ui.label(t!("files-pages-used", pages = kit::count(e.pages as f64), size = kit::bytes((e.pages * 512) as f64))));
+                        widgets::row(ui, &t!("file-service-row-pages"), |ui| ui.label(t!("file-service-pages-used", pages = kit::count(e.pages as f64), size = kit::bytes((e.pages * 512) as f64))));
                     });
                 });
                 ui.add_space(style::GAP);
-                if here.button(ui, "fs.drawer.delete", &t!("files-delete-drawer")) {
+                if here.button(ui, "fs.drawer.delete", &t!("file-service-delete-drawer")) {
                     here.confirm(
-                        &t!("files-delete-drawer-title"),
-                        t!("files-delete-drawer-text", name = was, volume = volume),
-                        &t!("files-delete-button"),
+                        &t!("file-service-delete-drawer-title"),
+                        t!("file-service-delete-drawer-text", name = was, volume = volume),
+                        &t!("file-service-delete-button"),
                         true,
-                        t!("files-deleted-drawer", name = was),
+                        t!("file-service-deleted-drawer", name = was),
                         vec![("fs.drawer.delete", json!({"volume": volume, "name": was}))],
                     );
                     close = true;
                 }
-                match widgets::dialog_buttons(ui, &t!("files-save-button"), e.can_save() && here.may("fs.drawer.set"), false) {
+                match widgets::dialog_buttons(ui, &t!("file-service-save-button"), e.can_save() && here.may("fs.drawer.set"), false) {
                     Some(true) => {
                         let name = e.name.trim();
-                        here.change(t!("files-changed-drawer", drawer = was), "fs.drawer.set", json!({"volume": volume, "drawer": was, "name": name, "owner": e.owner.trim(), "pageLimit": e.limit}));
+                        here.change(t!("file-service-changed-drawer", drawer = was), "fs.drawer.set", json!({"volume": volume, "drawer": was, "name": name, "owner": e.owner.trim(), "pageLimit": e.limit}));
                         rename = Some(name.to_string());
                         close = true;
                     }
@@ -537,11 +537,11 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         }
         Dialog::Access { drawer, member, rights } => {
             let mut give = None;
-            widgets::dialog(&t!("files-add-entry-title"), &mut open).show(ctx, |ui| {
+            widgets::dialog(&t!("file-service-add-entry-title"), &mut open).show(ctx, |ui| {
                 widgets::form(ui, "access", |ui| {
-                    widgets::row(ui, &t!("files-col-drawer"), |ui| ui.label(drawer.as_str()));
-                    widgets::row(ui, &t!("files-row-member"), |ui| entries::field_with(ui, here, member, 280., Takes::Member, &t!("files-member-hint")));
-                    widgets::row(ui, &t!("files-row-rights"), |ui| {
+                    widgets::row(ui, &t!("file-service-col-drawer"), |ui| ui.label(drawer.as_str()));
+                    widgets::row(ui, &t!("file-service-row-member"), |ui| entries::field_with(ui, here, member, 280., Takes::Member, &t!("file-service-member-hint")));
+                    widgets::row(ui, &t!("file-service-row-rights"), |ui| {
                         for bit in RIGHTS {
                             let mut on = *rights & bit != 0;
                             if ui.checkbox(&mut on, Rights::label(bit)).changed() {
@@ -550,7 +550,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                         }
                     });
                 });
-                match widgets::dialog_buttons(ui, &t!("files-add-button"), !member.trim().is_empty() && *rights != 0, false) {
+                match widgets::dialog_buttons(ui, &t!("file-service-add-button"), !member.trim().is_empty() && *rights != 0, false) {
                     Some(true) => {
                         give = Some((drawer.clone(), member.trim().to_string(), Rights(*rights)));
                         close = true;
@@ -576,9 +576,9 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
 }
 
 fn drawer_fields(ui: &mut egui::Ui, here: &mut Here, name: &mut String, owner: &mut String, limit: &mut u64) {
-    widgets::row(ui, &t!("files-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
-    widgets::row(ui, &t!("files-col-owner"), |ui| entries::field(ui, here, owner, 240., Takes::Member));
-    widgets::row(ui, &t!("files-row-page-limit"), |ui| {
-        ui.add(egui::DragValue::new(limit).range(0..=u32::MAX).custom_formatter(|n, _| if n == 0. { t!("files-limit-none") } else { format!("{n:.0}") }));
+    widgets::row(ui, &t!("file-service-row-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
+    widgets::row(ui, &t!("file-service-col-owner"), |ui| entries::field(ui, here, owner, 240., Takes::Member));
+    widgets::row(ui, &t!("file-service-row-page-limit"), |ui| {
+        ui.add(egui::DragValue::new(limit).range(0..=u32::MAX).custom_formatter(|n, _| if n == 0. { t!("file-service-limit-none") } else { format!("{n:.0}") }));
     });
 }
