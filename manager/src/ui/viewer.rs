@@ -283,10 +283,15 @@ impl Viewer {
         }
         self.text.bar(ui, self.current, self.sizes.len());
         self.current = self.text.goes().unwrap_or(self.current);
-        if small && self.sizes.len() > 1 {
-            self.strip(ui, sheets);
+        if !small || self.sizes.len() < 2 {
+            self.pages(ui, sheets);
+            return;
         }
-        self.pages(ui, sheets);
+        let moved = self.turn || self.text.goes().is_some();
+        let (strip, pages) = ui.available_rect_before_wrap().split_left_right_at_x(ui.available_rect_before_wrap().left() + STRIP);
+        // The pages first: what is drawn first is asked for first.
+        ui.scope_builder(egui::UiBuilder::new().max_rect(pages), |ui| self.pages(ui, sheets));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(strip), |ui| self.strip(ui, sheets, moved));
     }
 
     /// Which page, and the ways to the next and the one before; right to left.
@@ -360,40 +365,43 @@ impl Viewer {
         }
     }
 
-    /// The pages, small, down the left.
-    fn strip(&mut self, ui: &mut egui::Ui, sheets: &mut dyn Sheets) {
+    /// The pages, small, down the left; the one being read comes in view
+    /// when it was `moved` to.
+    fn strip(&mut self, ui: &mut egui::Ui, sheets: &mut dyn Sheets, moved: bool) {
         let fill = style::chrome_fill(ui.visuals());
-        egui::Panel::left("strip").exact_size(STRIP).resizable(false).frame(egui::Frame::new().fill(fill)).show(ui, |ui| {
-            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 0.;
-                ui.add_space(14.);
-                let mut to = None;
-                for (n, size) in self.sizes.iter().enumerate() {
-                    let high = (THUMB * size.y / size.x).round();
-                    let (slot, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), high + 36.), Sense::click());
-                    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, n == self.current, (n + 1).to_string()));
-                    if n == self.current && (self.turn || self.text.goes().is_some()) && !ui.is_rect_visible(slot) {
-                        ui.scroll_to_rect(slot, None);
-                    }
-                    if !ui.is_rect_visible(slot) {
-                        continue;
-                    }
-                    let page = Rect::from_min_size(egui::pos2(slot.center().x - THUMB / 2., slot.top()), egui::vec2(THUMB, high));
-                    paint::shadow(ui, page, 0, 1, 5, 89);
-                    sheets.sheet(ui, n, true, page);
-                    let on = n == self.current;
-                    if on {
-                        ui.painter().rect_stroke(page, 0., egui::Stroke::new(3.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Outside);
-                    }
-                    paint::text(ui, egui::pos2(slot.center().x, page.bottom() + 5.), Align2::CENTER_TOP, &(n + 1).to_string(), style::text_font(style::BODY, on), ui.visuals().text_color(), THUMB);
-                    if r.clicked() {
-                        to = Some(n);
-                    }
+        let room = ui.max_rect();
+        ui.painter().rect_filled(room, 0., fill);
+        ui.painter().vline(room.right() - 0.5, room.y_range(), style::line(ui.visuals()));
+        egui::ScrollArea::vertical().id_salt("strip").auto_shrink(false).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.;
+            ui.add_space(14.);
+            let mut to = None;
+            for (n, size) in self.sizes.iter().enumerate() {
+                let high = (THUMB * size.y / size.x).round();
+                let (slot, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), high + 36.), Sense::click());
+                r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, n == self.current, (n + 1).to_string()));
+                if n == self.current && moved && !ui.is_rect_visible(slot) {
+                    ui.scroll_to_rect(slot, None);
                 }
-                if let Some(n) = to {
-                    self.go(n);
+                if !ui.is_rect_visible(slot) {
+                    continue;
                 }
-            });
+                let page = Rect::from_min_size(egui::pos2(slot.center().x - THUMB / 2., slot.top()), egui::vec2(THUMB, high));
+                paint::shadow(ui, page, 0, 1, 5, 89);
+                sheets.sheet(ui, n, true, page);
+                let on = n == self.current;
+                if on {
+                    ui.painter().rect_stroke(page, 0., egui::Stroke::new(3.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Outside);
+                }
+                paint::text(ui, egui::pos2(slot.center().x, page.bottom() + 5.), Align2::CENTER_TOP, &(n + 1).to_string(), style::text_font(style::BODY, on), ui.visuals().text_color(), THUMB);
+                if r.clicked() {
+                    to = Some(n);
+                }
+            }
+            if let Some(n) = to {
+                self.go(n);
+                ui.ctx().request_repaint();
+            }
         });
     }
 
@@ -561,10 +569,15 @@ mod tests {
     use egui::{Event, Modifiers, Pos2};
 
     /// Ten letters, each page one line: its number, then some words.
-    struct Ten;
+    #[derive(Default)]
+    struct Ten {
+        /// The pages drawn, and whether small.
+        drawn: Vec<(usize, bool)>,
+    }
 
     impl Sheets for Ten {
-        fn sheet(&mut self, _: &egui::Ui, _: usize, _: bool, _: Rect) -> Option<String> {
+        fn sheet(&mut self, _: &egui::Ui, n: usize, small: bool, _: Rect) -> Option<String> {
+            self.drawn.push((n, small));
             None
         }
 
@@ -578,6 +591,7 @@ mod tests {
     struct Screen {
         ctx: egui::Context,
         viewer: Viewer,
+        ten: Ten,
         copied: Vec<String>,
     }
 
@@ -585,7 +599,7 @@ mod tests {
         fn new() -> Screen {
             let ctx = egui::Context::default();
             style::install(&ctx);
-            let mut s = Screen { ctx, viewer: Viewer::new(Kind::Pages, [(612., 792.); 10]), copied: Vec::new() };
+            let mut s = Screen { ctx, viewer: Viewer::new(Kind::Pages, [(612., 792.); 10]), ten: Ten::default(), copied: Vec::new() };
             // A page's text comes in each frame.
             (0..12).for_each(|_| s.frame(Vec::new()));
             s
@@ -593,9 +607,10 @@ mod tests {
 
         fn frame(&mut self, events: Vec<Event>) {
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
-            let viewer = &mut self.viewer;
+            self.ten.drawn.clear();
+            let (viewer, ten) = (&mut self.viewer, &mut self.ten);
             let mut out = self.ctx.run_ui(input, |ui| {
-                viewer.show(ui, &mut Ten, true);
+                viewer.show(ui, ten, true);
                 viewer.keys(ui);
             });
             out.textures_delta.clear();
@@ -661,5 +676,16 @@ mod tests {
         s.key(Key::Home, Modifiers::NONE);
         s.frame(Vec::new());
         assert_eq!(s.viewer.current(), 0);
+    }
+
+    #[test]
+    fn the_page_being_read_is_drawn_and_so_asked_for_before_the_small_ones() {
+        let mut s = Screen::new();
+        s.key(Key::End, Modifiers::NONE);
+        assert_eq!(s.viewer.current(), 9);
+        assert_eq!(s.ten.drawn.iter().position(|d| d.1), Some(2), "both pages in view come first: {:?}", s.ten.drawn);
+        // The small ones glide there.
+        (0..60).for_each(|_| s.frame(Vec::new()));
+        assert!(s.ten.drawn.contains(&(9, true)), "{:?}", s.ten.drawn);
     }
 }
