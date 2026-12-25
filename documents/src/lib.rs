@@ -13,9 +13,11 @@ mod layout;
 mod lexicon;
 mod place;
 mod screen_font;
+mod shape;
 pub mod store;
 mod stroke;
 mod text;
+mod trace;
 pub mod xchar;
 mod zone;
 
@@ -30,7 +32,9 @@ pub use screen_font::{Face, ScreenFonts};
 
 use layout::Layout;
 use place::{Item, Placing};
+use shape::Point;
 use text::Text;
+use trace::Tracer;
 use zone::{Node, Ref, Zone};
 
 /// Why a document cannot be shown.
@@ -212,6 +216,9 @@ impl Document {
                     }
                 }
                 Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
+                Item::Shape { shape, x, y, clip } => {
+                    Tracer { picture: &mut picture, origin: Point { x, y }, clip, color: &|n| self.text.color(n) }.draw(&shape);
+                }
             }
         }
         Ok(picture)

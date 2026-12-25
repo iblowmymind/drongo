@@ -9,6 +9,18 @@ const SEGMENT: usize = 8192;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) struct Ref(pub u16);
 
+/// A drawn shape.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Figure {
+    Line,
+    Curve,
+    Rectangle,
+    Ellipse,
+    Triangle,
+    Slice,
+    Point,
+}
+
 /// What a node is, of those that take part in the layout of a page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Kind {
@@ -33,6 +45,9 @@ pub(super) enum Kind {
     Cell,
     /// The rows of a table, or those a row has in a divided column.
     Rows,
+    Drawn(Figure),
+    /// A chart, with the shapes and text it is drawn with.
+    Chart,
     Other(u16),
 }
 
@@ -43,7 +58,15 @@ impl From<u16> for Kind {
             3 => Kind::Filler,
             4 => Kind::List,
             6 => Kind::Page,
+            29 | 32 | 37 => Kind::Chart,
+            33 => Kind::Drawn(Figure::Curve),
+            34 => Kind::Drawn(Figure::Ellipse),
             35 => Kind::GraphicsFrame,
+            36 => Kind::Drawn(Figure::Line),
+            38 => Kind::Drawn(Figure::Slice),
+            39 => Kind::Drawn(Figure::Point),
+            40 => Kind::Drawn(Figure::Rectangle),
+            42 => Kind::Drawn(Figure::Triangle),
             43 => Kind::TextFrame,
             44 => Kind::Table,
             45 => Kind::TableFrame,
@@ -91,9 +114,9 @@ impl Node<'_> {
     pub fn child(&self) -> Result<Option<Ref>> {
         match self.kind {
             Kind::Page | Kind::Column | Kind::List | Kind::Table | Kind::TableColumn | Kind::Columns | Kind::Row | Kind::Rows => self.link(6),
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame => self.link(14),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Chart => self.link(14),
             Kind::Anchored => self.link(18),
-            Kind::Filler | Kind::Text | Kind::Heading | Kind::Cell | Kind::Other(_) => Ok(None),
+            Kind::Filler | Kind::Text | Kind::Heading | Kind::Cell | Kind::Drawn(_) | Kind::Other(_) => Ok(None),
         }
     }
 
@@ -104,7 +127,7 @@ impl Node<'_> {
             // These run across, so their height comes first.
             Kind::Columns | Kind::Row => Ok(Size { width: self.points(5)?, height: self.points(4)? }),
             Kind::Text | Kind::Heading | Kind::Cell => across(9),
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame => across(6),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Chart | Kind::Drawn(_) => across(6),
             Kind::Anchored => across(7),
             Kind::Other(_) => Ok(Size { width: 0, height: 0 }),
         }

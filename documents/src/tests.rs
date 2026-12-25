@@ -105,6 +105,38 @@ pub(crate) mod made {
         with_text(tree.page(anchor), cell, content, LEFT, 1)
     }
 
+    /// A document with a frame of 100 points by 60, one down from the
+    /// column's top, with drawn shapes in it: the class of each and its
+    /// record, from its place on.
+    pub fn drawing(shapes: &[(u16, Vec<u16>)]) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let mut next = 0;
+        for (class, record) in shapes.iter().rev() {
+            let (place, rest) = record.split_at(4);
+            next = tree.node(*class, &[&[0, next, 0, 0], place, &[0; 6], rest].concat());
+        }
+        let frame = tree.node(35, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, next, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
+        with_text(tree.page(anchor), block, "", LEFT, 1)
+    }
+
+    /// Shapes of our own test documents, each with its name, class, record and
+    /// the pixels GVWin 2.2 drew for it: rows from 8 above and left of its box.
+    pub fn real_shapes() -> Vec<(&'static str, u16, Vec<u16>, Vec<&'static str>)> {
+        include_str!("tests/shapes.txt").split("\n\n").map(|shape| {
+            let mut lines = shape.lines();
+            let (name, class) = lines.next().unwrap().split_once(": ").unwrap();
+            let record = lines.next().unwrap().split(' ').map(|word| word.parse().unwrap()).collect();
+            (name, class.parse().unwrap(), record, lines.collect())
+        }).collect()
+    }
+
+    /// All of them in one document.
+    pub fn shapes() -> Vec<u8> {
+        drawing(&real_shapes().into_iter().map(|(_, class, record, _)| (class, record)).collect::<Vec<_>>())
+    }
+
     /// Joins the page tree with the text of one of its blocks.
     fn with_text(zone: Vec<u16>, block: u16, content: &str, look: u8, family: u16) -> Vec<u8> {
         // The header and tables take the first page, the text the second.
@@ -432,6 +464,19 @@ fn a_cell_shows_its_text_in_its_row_and_column() {
     // Its one line's baseline is 9 points down, and the font's row just above.
     assert_eq!(row(47), [15, 16, 45, 93, 94]);
     assert_eq!(row(48), [15, 16, 17, 18, 19, 20, 25, 26, 27, 28, 29, 30, 45, 93, 94]);
+}
+
+#[test]
+fn a_drawn_shape_has_the_pixels_the_workstation_gives_it() {
+    for (name, class, record, rows) in made::real_shapes() {
+        let picture = Document::open(&made::drawing(&[(class, record.clone())])).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+        // The frame is 10 points from the page's left and 11 from its top.
+        let [left, top, width] = [i32::from(record[0]) + 2, i32::from(record[1]) + 3, i32::from(record[2]) + 16];
+        for (y, row) in rows.iter().enumerate() {
+            let ours: String = (0..width).map(|x| if picture.pixels[((top + y as i32) * picture.size.width + left + x) as usize] == [0; 3] { '#' } else { '.' }).collect();
+            assert_eq!(ours.trim_end_matches('.'), row.trim_end_matches('.'), "{name}, row {y}");
+        }
+    }
 }
 
 /// A folder for one test, gone when it ends.

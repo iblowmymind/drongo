@@ -17,9 +17,9 @@ impl Random {
 #[test]
 fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
     let mut random = Random(0x3c6e_f372_fe94_f82b);
-    let whole = [made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm")];
+    let whole = [made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::shapes(), made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm")];
     for _ in 0..3000 {
-        let [document, table, pictures, widths, lexicon] = whole.clone().map(|mut file| {
+        let [document, table, drawing, pictures, widths, lexicon] = whole.clone().map(|mut file| {
             for _ in 0..random.next() % 6 {
                 // Half of the damage hits the tables at the beginning.
                 let len = if random.next() % 2 == 0 { file.len() } else { file.len().min(1100) };
@@ -31,7 +31,7 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
         let mut resources = Resources { dictionaries: Lexicon::open(&lexicon).into_iter().collect(), ..Resources::default() };
         let _ = resources.fonts.add(&pictures);
         let _ = resources.fonts.add(&widths);
-        for document in [document, table] {
+        for document in [document, table, drawing] {
             if let Ok(document) = Document::open(&document) {
                 let _ = document.draw(0, &resources, View::Printed);
             }

@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: text pages and tables of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
+**Today: text pages, tables and basic graphics of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
 
 ## How to read a cell
 
@@ -36,7 +36,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Interpress master | S | M | S M | S | S | S | S | S | S | S |
 | **What a document can hold** | | | | | | | | | | |
 | Tables, frames, fields and fill-in rules | S | M | S M | S M | S M | S M | S M R | S | S M | S M |
-| Basic graphics (Draw) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
+| Basic graphics (Draw) | S | M | S M | S | S M | S M | (S M) R | S | S M | S M |
 | Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
 | Advanced Business Graph and its extension | - | - | - | - | - | - | - | S | - | - |
 | Equations | S | M | S M | S | S | S | (S) | S | S | S |
@@ -70,8 +70,21 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 |---|---|---|
 | A report's outlook, page 1 | headings, justified text, a table with a heading row, aligned columns and rows, a caption | 0 of 484,704 |
 | The same, page 2 | hyphenated and justified text, headings in color, a page number | 0 of 484,704 |
+| Lines 1 | level and upright lines: every width, style and end | 0 of 484,704 |
+| Rectangles | every width, style, gray, texture and color | 0 of 484,704 |
+| Points | every size and style | 0 of 484,704 |
+| Slices | pieces of pies, whole circles, hollow and filled | 1 of 484,704 |
+| Line ends | arrows, rounds and squares on lines in every direction | 2 of 484,704 |
+| Triangles | every width, style and gray | 2 of 484,704 |
+| Curves | sharp and flat, every style and end | 3 of 484,704 |
+| Ellipses | circles and ellipses, every width, style and gray | 7 of 484,704 |
+| Fills | colored grays, and textures over them, in every shape | 8 of 484,704 |
+| Lines 2 | 144 slanted solid lines | 24 of 484,704 |
+| Lines 3 | slanted dashed, dotted, broken and double lines | 25 of 484,704 |
 
-Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: decimal tabs, highlighting, revision marks, footnotes, fields, hyphenation of languages other than US English, and every other row of the table.
+The pages from Lines 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
+
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: charts, bitmaps, buttons, decimal tabs, highlighting, revision marks, footnotes, fields, hyphenation of languages other than US English, and every other row of the table.
 
 ## Where the versions come from
 

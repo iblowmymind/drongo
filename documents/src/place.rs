@@ -1,5 +1,6 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
+use super::shape::Shape;
 use super::stroke::{Area, Direction, Pattern, Stroke, BLACK};
 use super::zone::{Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
@@ -27,6 +28,8 @@ pub(super) enum Item {
     Text(Block),
     /// An area filled with a color of the document's table.
     Fill(Area, u16),
+    /// A drawn shape with its box's corner, and the frame it is in.
+    Shape { shape: Shape, x: i32, y: i32, clip: Area },
 }
 
 /// How the nodes under a node follow each other.
@@ -41,7 +44,8 @@ enum Flow {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Inside {
     Text,
-    Frame,
+    /// A frame that covers this area.
+    Frame(Area),
 }
 
 /// The space on each side of a frame, for captions, and the captions.
@@ -127,7 +131,7 @@ impl<'a> Placing<'a> {
                 }
                 Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
                 Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Table | Kind::TableColumn
-                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Other(_) => {}
+                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Chart | Kind::Other(_) => {}
             }
             let size = match (child.kind, inside) {
                 (Kind::List, Flow::Across) => {
@@ -170,8 +174,9 @@ impl<'a> Placing<'a> {
             }
             Kind::GraphicsFrame => {
                 let (area, border) = self.frame(node, x, y, inside)?;
+                // What is drawn in a frame counts from its corner with the captions.
                 for shape in self.children(node)? {
-                    self.shape(shape, area.x, area.y, Inside::Frame, deeper)?;
+                    self.shape(shape, x, y, Inside::Frame(area), deeper)?;
                 }
                 self.fill(border);
             }
@@ -182,6 +187,16 @@ impl<'a> Placing<'a> {
                     self.table(table, area.x, area.y, color, deeper)?;
                 }
                 self.fill(border);
+            }
+            Kind::Chart => {
+                for part in self.children(node)? {
+                    self.shape(part, x, y, inside, deeper)?;
+                }
+            }
+            Kind::Drawn(figure) => {
+                if let (Inside::Frame(clip), Some(shape)) = (inside, Shape::read(figure, node)?) {
+                    self.items.push(Item::Shape { shape, x, y, clip });
+                }
             }
             Kind::Column | Kind::Filler | Kind::List | Kind::Page | Kind::Text | Kind::Anchored | Kind::Table | Kind::TableColumn
             | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Other(_) => {}
@@ -228,7 +243,7 @@ impl<'a> Placing<'a> {
         let border = pattern.filter(|_| thickness > 0).map(|pattern| {
             let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
             let line = match inside {
-                Inside::Frame => area,
+                Inside::Frame(_) => area,
                 Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
             };
             (Stroke { width, pattern, color: node.word(22).unwrap_or(BLACK) }, line)

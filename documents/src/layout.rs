@@ -48,6 +48,8 @@ pub(super) struct Line<'a> {
     pub characters: Vec<Placed<'a>>,
     /// Pixels from the page's top edge to the row under the baseline.
     pub baseline: i32,
+    /// The rows the line has to itself; what is higher or lower is cut off.
+    pub rows: std::ops::Range<i32>,
 }
 
 /// How a line came to its end.
@@ -133,7 +135,7 @@ impl<'a> Layout<'a> {
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4 });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..y + height });
             y += height;
             if last {
                 y += paragraph.after;

@@ -3,6 +3,7 @@ use super::layout::{Line, Placed};
 use super::stroke::Area;
 use super::text::{Color, Underline, BLACK};
 use super::Size;
+use std::ops::Range;
 
 /// What besides the printed page is shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -15,6 +16,15 @@ pub enum View {
 pub struct Picture {
     pub size: Size,
     pub pixels: Vec<Color>,
+}
+
+/// What an area is filled with.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Paint {
+    Solid(Color),
+    /// A pattern of 16 by 4 pixels that begins at `origin`, in one color
+    /// over another or over what is there.
+    Pattern { bits: [u16; 4], color: Color, ground: Option<Color>, origin: (i32, i32) },
 }
 
 const WHITE: Color = [0xFF; 3];
@@ -40,18 +50,37 @@ impl Picture {
         }
     }
 
+    /// Fills an area that has been cut to the frame it is in.
+    pub(super) fn paint(&mut self, area: Area, paint: Paint) {
+        let (bits, color, ground, origin) = match paint {
+            Paint::Solid(color) => return self.fill(area, color),
+            Paint::Pattern { bits, color, ground, origin } => (bits, color, ground, origin),
+        };
+        let Size { width, height } = self.size;
+        for y in area.y.max(0)..(area.y + area.height).min(height) {
+            let row = bits[(y - origin.1).rem_euclid(4) as usize];
+            for x in area.x.max(0)..(area.x + area.width).min(width) {
+                if row << (x - origin.0).rem_euclid(16) & 0x8000 != 0 {
+                    self.set(x, y, color);
+                } else if let Some(ground) = ground {
+                    self.set(x, y, ground);
+                }
+            }
+        }
+    }
+
     pub(super) fn line(&mut self, line: &Line<'_>, View::Printed: View) {
         for c in &line.characters {
-            self.character(c, line.baseline - c.raised);
+            self.character(c, line.baseline - c.raised, &line.rows);
             self.rules(c, line.baseline);
         }
     }
 
-    fn character(&mut self, c: &Placed<'_>, baseline: i32) {
+    fn character(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
         let Some(glyph) = &c.glyph else {
             return self.missing(c, baseline);
         };
-        for row in 0..glyph.height {
+        for row in (0..glyph.height).filter(|row| rows.contains(&(baseline - glyph.ascent + row))) {
             for column in glyph.columns() {
                 if glyph.black(column, row) {
                     self.set(c.x + column, baseline - glyph.ascent + row, c.style.color);
