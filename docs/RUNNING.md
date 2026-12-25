@@ -63,6 +63,12 @@ address, on its page or with Set Addresses. `0.0.0.0:3338` is every address of
 the computer. It speaks plain HTTP too, so on a network others can listen to,
 keep it on `localhost` behind a web server with HTTPS.
 
+Drongo Client is the same as a program for Windows, macOS and Linux. It asks for
+the server's address, such as `server:3338`.
+
+The name, pictures, colors and screen fonts set on the Web Service page are in
+`<prefix>/web`.
+
 ## Ports of a second Drongo on one computer
 
 | | First | Second | Third |

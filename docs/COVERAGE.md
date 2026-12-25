@@ -1065,6 +1065,9 @@ Drongo's own; no Xerox service is like it, so there is nothing to compare it wit
 - Run, started, stopped and put on the active list as the other services are; off until an administrator enables it. It registers nothing in the Clearinghouse, and Network Management lists it with no kind of its own.
 - It answers at each of the profile's `Addresses` (section `Web Service`, default `localhost:3338`). Set Addresses, the profile and `services.addresses.set` move it while it runs: all the addresses can be had, or nothing changes. At its start one that can't be had is logged, and the others work.
 - Stopping it logs everyone off. Moving it does not.
+- Files are reached under the File Service's own rules (access lists, page limits, locks), with no Filing connection. One difference: a stored desktop is shown to its owner alone, where a Filing client may read any whose access list lets it.
+- A desktop is read in both forms: a folder, and the one file that GlobalView stores, with everything on it serialized (seen from GVWin 2.1). An icon's place (attribute 4403) is in pixels from the right and the bottom.
+- Letters shown there stay new for the workstation. Others' print jobs are shown to administrators only.
 
 ### Manager Service
 

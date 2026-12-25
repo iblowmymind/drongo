@@ -48,14 +48,17 @@ You may get a prebuilt release from the [Releases](https://github.com/iblowmymin
 cargo build --release
 cd manager
 cargo build --release
+cd ../client
+cargo build --release
 ```
 
-to build the programs from source code. The web Manager is built first (it needs clang), if you want it in the server:
+to build the server, Drongo Manager and Drongo Client from source code. The web versions are built first (they need clang), if you want them in the server:
 
 ```
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
-scripts/build-web.sh
+scripts/build-web.sh manager
+scripts/build-web.sh client
 ```
 
 ### First run
