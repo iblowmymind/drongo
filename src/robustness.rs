@@ -358,11 +358,11 @@ fn floppy_images_and_parts_of_files_are_refused_or_read_never_a_panic() {
 
 #[test]
 fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
-    use crate::document::{tests::made, Document, ScreenFonts, View};
+    use crate::document::{tests::made, Document, Lexicon, Resources, View};
     let mut random = Random(0x3c6e_f372_fe94_f82b);
-    let whole = [made::document("|ab c#|d/e fgh", made::JUSTIFIED, 1), made::pictures(1, 10, 352), made::widths(2, 300)];
+    let whole = [made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm")];
     for _ in 0..3000 {
-        let [document, pictures, widths] = whole.clone().map(|mut file| {
+        let [document, pictures, widths, lexicon] = whole.clone().map(|mut file| {
             for _ in 0..random.next() % 6 {
                 // Half of the damage hits the tables at the beginning.
                 let len = if random.next() % 2 == 0 { file.len() } else { file.len().min(1100) };
@@ -371,11 +371,11 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
             }
             file
         });
-        let mut fonts = ScreenFonts::default();
-        let _ = fonts.add(&pictures);
-        let _ = fonts.add(&widths);
+        let mut resources = Resources { english: Lexicon::open(&lexicon).ok(), ..Resources::default() };
+        let _ = resources.fonts.add(&pictures);
+        let _ = resources.fonts.add(&widths);
         if let Ok(document) = Document::open(&document) {
-            let _ = document.draw(0, &fonts, View::Printed);
+            let _ = document.draw(0, &resources, View::Printed);
         }
     }
 }

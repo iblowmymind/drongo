@@ -2,12 +2,16 @@
 //! as the workstation does: whether a character still fits is decided by
 //! its width on paper, where it stands by its width on the screen.
 use super::screen_font::Glyph;
-use super::text::{Alignment, Item, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, TAB};
+use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, TAB};
 use super::zone::Block;
-use super::{DocumentError, Face, Result, ScreenFonts};
+use super::{DocumentError, Face, Resources, Result};
 
 const SPACE: u16 = 0x20;
 const HYPHEN: u16 = 0x2D;
+/// Shows, as a hyphen, only at the end of a line.
+const SOFT_HYPHEN: u16 = 0xEF23;
+/// What the keyboard's hyphen is shown and measured by.
+const SHOWN_HYPHEN: u16 = 0x213E;
 
 /// A character at its place.
 pub(super) struct Placed<'a> {
@@ -56,9 +60,20 @@ enum End {
 
 pub(super) struct Layout<'a> {
     text: &'a Text,
-    fonts: &'a ScreenFonts,
+    resources: &'a Resources,
     /// What stands for the page number character.
     number: String,
+}
+
+/// Where a line can be broken.
+#[derive(Clone, Copy)]
+struct Fold {
+    /// The characters it then has.
+    count: usize,
+    /// Where the next line begins in the text.
+    next: usize,
+    /// The look of the hyphen that is put at the end.
+    hyphen: Option<Style>,
 }
 
 /// Micas in a thousand points.
@@ -86,8 +101,8 @@ struct Stop {
 }
 
 impl<'a> Layout<'a> {
-    pub fn new(text: &'a Text, fonts: &'a ScreenFonts, number: String) -> Layout<'a> {
-        Layout { text, fonts, number }
+    pub fn new(text: &'a Text, resources: &'a Resources, number: String) -> Layout<'a> {
+        Layout { text, resources, number }
     }
 
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
@@ -131,11 +146,11 @@ impl<'a> Layout<'a> {
         let (face, raised) = self.placed(style);
         // The keyboard's hyphen and dollar are shown by other characters.
         let code = match code {
-            HYPHEN => 0x213E,
+            HYPHEN => SHOWN_HYPHEN,
             0x24 => 0xA4,
             other => other,
         };
-        (self.fonts.glyph(face, code), raised)
+        (self.resources.fonts.glyph(face, code), raised)
     }
 
     /// The face of characters above or below the line, and their height.
@@ -151,7 +166,7 @@ impl<'a> Layout<'a> {
             Placement::SuperSub => (2, 1, (s + 2) / 4),
             Placement::SuperSuper => (2, 4, (9 * s + 5) / 10 - 2 * d),
         };
-        let face = (0..steps).fold(style.face, |face, _| self.fonts.smaller(face));
+        let face = (0..steps).fold(style.face, |face, _| self.resources.fonts.smaller(face));
         (face, if s <= 12 { small } else { large })
     }
 
@@ -162,8 +177,10 @@ impl<'a> Layout<'a> {
         let mut line: Vec<Placed<'a>> = Vec::new();
         let mut now = Along { mica: micas(left), pixel: left };
         let mut stop: Option<Stop> = None;
-        // Where the line can be broken: the characters it then has.
-        let mut fold: Option<(usize, usize)> = None;
+        let mut fold: Option<Fold> = None;
+        // For each character of the line, its place in the text and the
+        // width on paper up to its end.
+        let mut ends: Vec<(usize, i32)> = Vec::new();
         let mut at = begin;
         while let Some(&Character { code, style, .. }) = text.get(at) {
             let style = *self.text.styles.get(usize::from(style)).ok_or(DocumentError::Damaged("a character style"))?;
@@ -177,15 +194,23 @@ impl<'a> Layout<'a> {
                 TAB => {
                     let next = Self::tab(paragraph, left, now);
                     line.push(Placed { x: now.pixel, width: 0, glyph: None, style, raised: 0, role: Role::Tab });
+                    ends.push((at, now.mica));
                     stop = Some(Stop { kind: next.0, at: next.1, from: now, first: line.len() });
                     if next.0 == TabKind::Left {
                         now = next.1;
                     }
                     at += 1;
-                    fold = Some((line.len(), at));
+                    fold = Some(Fold { count: line.len(), next: at, hyphen: None });
                     continue;
                 }
                 _ => {}
+            }
+            if code == SOFT_HYPHEN {
+                at += 1;
+                if now.mica + self.hyphen(&style) <= limit && !line.is_empty() {
+                    fold = Some(Fold { count: line.len(), next: at, hyphen: Some(style) });
+                }
+                continue;
             }
             if code < SPACE || (0x80..0xA0).contains(&code) {
                 at += 1;
@@ -200,8 +225,13 @@ impl<'a> Layout<'a> {
                     let spaces = text[at..].iter().take(2).take_while(|c| c.code == SPACE).count();
                     return Ok((Self::trimmed(line), at + spaces, End::Full));
                 }
-                if let Some((count, next)) = fold {
+                if let Some(Fold { count, next, hyphen }) = self.divide(text, begin, fold, &ends, paragraph, limit).or(fold) {
                     line.truncate(count);
+                    if let (Some(style), Some(last)) = (hyphen, line.last()) {
+                        let (glyph, raised) = self.glyph(&style, HYPHEN);
+                        let width = glyph.map_or(0, |g| g.width);
+                        line.push(Placed { x: last.x + last.width, width, glyph, style, raised, role: Role::Text });
+                    }
                     return Ok((Self::trimmed(line), next, End::Full));
                 }
                 return Ok((line, at, End::Full));
@@ -209,15 +239,50 @@ impl<'a> Layout<'a> {
             let role = if code == SPACE { Role::Pad } else { Role::Text };
             line.push(Placed { x: now.pixel, width, glyph, style, raised, role });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
+            ends.push((at, now.mica));
             if let Some(stop) = &stop {
                 now = Self::follow(stop, &mut line, now);
             }
             at += 1;
             if code == SPACE || code == HYPHEN {
-                fold = Some((line.len(), at));
+                fold = Some(Fold { count: line.len(), next: at, hyphen: None });
             }
         }
         Ok((line, at, End::Ended))
+    }
+
+    /// The width of a hyphen on paper.
+    fn hyphen(&self, style: &Style) -> i32 {
+        self.glyph(style, HYPHEN).0.map_or(0, |g| g.mica)
+    }
+
+    /// Divides the word at the end of a full line, if its language allows
+    /// it and a part fits with a hyphen. `fold` is where the word begins.
+    fn divide(&self, text: &[Character], begin: usize, fold: Option<Fold>, ends: &[(usize, i32)], paragraph: &Paragraph, limit: i32) -> Option<Fold> {
+        let lexicon = match (paragraph.hyphenated, paragraph.language) {
+            (true, Language::English) => self.resources.english.as_ref()?,
+            (true, Language::Other(_)) | (false, _) => return None,
+        };
+        let letter = |c: &Character| match c.code {
+            0x27 | 0x41..=0x5A | 0x61..=0x7A => true,
+            code => (0xC0..0x100).contains(&code),
+        };
+        let from = fold.map_or(begin, |f| f.next);
+        let first = from + text[from..].iter().position(letter)?;
+        let rest = text[first..].iter().take_while(|c| !matches!(c.code, SPACE | NEW_LINE | NEW_PARAGRAPH | TAB));
+        // A word with a hyphen of its own is divided nowhere else.
+        if rest.clone().any(|c| matches!(c.code, HYPHEN | SOFT_HYPHEN)) {
+            return None;
+        }
+        let word: Vec<u16> = rest.take_while(|c| letter(c)).map(|c| c.code).collect();
+        let fits = |&&(at, end): &&(usize, i32)| {
+            let style = self.text.styles.get(usize::from(text[at].style));
+            style.is_some_and(|s| end + self.hyphen(s) <= limit)
+        };
+        let most = ends.iter().filter(|e| (first..first + word.len()).contains(&e.0)).take_while(fits).count();
+        let next = first + lexicon.hyphenate(&word, most)?;
+        let count = ends.iter().position(|e| e.0 == next - 1)? + 1;
+        Some(Fold { count, next, hyphen: self.text.styles.get(usize::from(text[next - 1].style)).copied() })
     }
 
     /// The stop after `now`: one of the paragraph's, or the next multiple

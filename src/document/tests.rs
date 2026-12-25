@@ -20,6 +20,7 @@ pub(crate) mod made {
     /// Paragraphs of the look given by their byte 13, with a right tab at
     /// 50 points.
     pub const LEFT: u8 = 0;
+    pub const HYPHENATED: u8 = 2;
     pub const JUSTIFIED: u8 = 4;
     pub const CENTERED: u8 = 8;
 
@@ -95,11 +96,15 @@ pub(crate) mod made {
         let mut words = vec![0; 14];
         words[3] = 1;
         words[12] = 14;
-        // The font: one character set, then its description.
+        // The font: its character sets, then its description. The same set
+        // stands for the letters and for the one that has the hyphen.
+        const SETS: usize = 0x22;
         let font = words.len();
-        words.resize(font + 14, 0);
-        words[font + 3] = 1;
-        words[font + 12] = 19;
+        words.resize(font + 12 + 2 * SETS, 0);
+        words[font + 3] = SETS as u16;
+        for set in [0, SETS - 1] {
+            words[font + 12 + 2 * set] = 12 + 2 * SETS as u16 + 5;
+        }
         words.push(0);
         words.extend(face(family));
         words.extend(set);
@@ -118,6 +123,46 @@ pub(crate) mod made {
         font(family, &set)
     }
 
+    /// A lexicon with one word of small letters. `-` in it is a good
+    /// place to hyphenate, `=` a bad one.
+    pub fn lexicon(word: &str) -> Vec<u8> {
+        const LETTERS: u8 = 0x20;
+        const FIRST_ARC: u8 = 4;
+        let mut words = vec![0_u16; 32];
+        let mut bytes = Vec::new();
+        let mut table = |words: &mut Vec<u16>, header: usize, content: &[u8]| {
+            words[header] = 64 + bytes.len() as u16;
+            bytes.extend(content);
+            bytes.resize(bytes.len().next_multiple_of(2), 0);
+            words[header]
+        };
+        words[2] = 0x2600;
+        words[3] = u16::from_be_bytes([0, FIRST_ARC]);
+        words[4] = u16::from_be_bytes([FIRST_ARC; 2]);
+        words[22] = b'a'.into();
+        words[23] = 26 << 8 | 1;
+        table(&mut words, 5, &(0..26).map(|i| LETTERS + 4 * i).collect::<Vec<_>>());
+        table(&mut words, 31, &[2, 0, 0]);
+        let mut arcs: Vec<u8> = word.bytes().map(|b| FIRST_ARC + match b {
+            b'-' => 4,
+            b'=' => 12,
+            letter => LETTERS + 4 * (letter - b'a'),
+        }).collect();
+        *arcs.last_mut().unwrap() |= 1;
+        // The first place in the graph stands for no word at all.
+        arcs.insert(0, 0);
+        arcs.push(0);
+        table(&mut words, 9, &arcs);
+        let mut first = [0; 3 * 40];
+        first[3 * usize::from((LETTERS >> 2) + word.as_bytes()[0] - b'a') + 2] = 1;
+        let first = table(&mut words, 0, &first);
+        let marks = table(&mut words, 0, &[5, 12, 4, 8, 12]);
+        let part: Vec<u8> = [0, first, 0, 0, 0, 0, 0, marks].iter().flat_map(|w: &u16| w.to_be_bytes()).collect();
+        let part = table(&mut words, 0, &part);
+        table(&mut words, 21, &part.to_be_bytes());
+        words.into_iter().flat_map(u16::to_be_bytes).chain(bytes).collect()
+    }
+
     /// A font with the widths on paper only.
     pub fn widths(family: u16, mica: u16) -> Vec<u8> {
         let mut set = vec![0, 0, 0x2FF, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -126,15 +171,19 @@ pub(crate) mod made {
     }
 }
 
-use made::{document, pictures, widths, CENTERED, JUSTIFIED, LEFT};
+use made::{document, lexicon, pictures, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
-    let mut at_hand = ScreenFonts::default();
+    drawn_with(document, fonts, None)
+}
+
+fn drawn_with(document: &[u8], fonts: &[Vec<u8>], english: Option<Lexicon>) -> Vec<Vec<i32>> {
+    let mut resources = Resources { fonts: ScreenFonts::default(), english };
     for font in fonts {
-        at_hand.add(font).unwrap();
+        resources.fonts.add(font).unwrap();
     }
-    let picture = Document::open(document).unwrap().draw(0, &at_hand, View::Printed).unwrap();
+    let picture = Document::open(document).unwrap().draw(0, &resources, View::Printed).unwrap();
     let black = |x: i32, y: i32| x >= 0 && picture.pixels[(y * picture.size.width + x) as usize] == [0; 3];
     (0..picture.size.height)
         .map(|y| (0..picture.size.width).filter(|&x| black(x, y) && !black(x - 1, y)).collect::<Vec<_>>())
@@ -167,6 +216,37 @@ fn a_justified_line_reaches_the_right_limit_and_the_last_one_does_not() {
 fn a_centered_line_stands_in_the_middle() {
     let lines = drawn(&document("|abcd", CENTERED, 1), &[pictures(1, 10, TEN)]);
     assert_eq!(lines, [vec![39, 49, 59, 69]]);
+}
+
+/// The letters on each line of a word that is too long for one.
+fn divided(text: &str, look: u8, word: &str) -> Vec<usize> {
+    let english = Lexicon::open(&lexicon(word)).unwrap();
+    let hyphens = [pictures(1, 10, TEN)];
+    drawn_with(&document(text, look, 1), &hyphens, Some(english)).iter().map(Vec::len).collect()
+}
+
+#[test]
+fn a_word_is_divided_where_the_lexicon_says_with_a_hyphen() {
+    assert_eq!(divided("|abcdef ghijkl", HYPHENATED, "gh-ijkl"), [6 + 3, 4]);
+    assert_eq!(divided("|abcdef ghijkl", LEFT, "gh-ijkl"), [6, 6]);
+    assert_eq!(divided("|abcdef xyijkl", HYPHENATED, "gh-ijkl"), [6, 6]);
+}
+
+#[test]
+fn a_capital_word_is_divided_as_its_small_letters_are() {
+    assert_eq!(divided("|abcdef Ghijkl", HYPHENATED, "gh-ijkl"), [6 + 3, 4]);
+}
+
+#[test]
+fn a_better_place_to_divide_wins_unless_a_later_one_has_letters_to_spare() {
+    assert_eq!(divided("|abcd ghijkl", HYPHENATED, "gh-i=jkl"), [4 + 3, 4]);
+    assert_eq!(divided("|a ghijklmnop", HYPHENATED, "gh-i=jklmnop"), [1 + 4, 7]);
+}
+
+#[test]
+fn at_least_two_letters_stay_on_each_side_of_a_hyphen() {
+    assert_eq!(divided("|abcdef ghijkl", HYPHENATED, "g-hijkl"), [6, 6]);
+    assert_eq!(divided("|abcd ghijkl", HYPHENATED, "ghijk-l"), [4, 6]);
 }
 
 #[test]
@@ -217,7 +297,7 @@ fn a_document_that_is_cut_off_or_leads_in_a_ring_is_refused() {
     let column = PAGE + 2 * (10 + 17);
     let own = (27_u16 << 3).to_be_bytes();
     ring[column + 2 * 8..column + 2 * 9].copy_from_slice(&own);
-    let drawn = Document::open(&ring).unwrap().draw(0, &ScreenFonts::default(), View::Printed);
+    let drawn = Document::open(&ring).unwrap().draw(0, &Resources::default(), View::Printed);
     assert_eq!(drawn.err(), Some(DocumentError::Damaged("the page tree")));
 }
 

@@ -299,6 +299,11 @@ fn chromatic(rgb: [f64; 3]) -> Constant {
     Constant::Rgb(rgb.map(clip01))
 }
 
+/// Red, green and blue of a color given by Xerox's Y, E and S.
+pub(crate) fn rgb_from_yes(yes: [f64; 3]) -> [f64; 3] {
+    mul3(&RGB_FROM_YES, yes).map(clip01)
+}
+
 impl ColorOp {
     /// Samples per pixel the operator takes.
     pub fn samples(&self) -> usize {

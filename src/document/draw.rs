@@ -1,6 +1,6 @@
 //! Pictures of pages.
 use super::layout::{Line, Placed};
-use super::text::Underline;
+use super::text::{Color, Underline, BLACK};
 use super::Size;
 
 /// What besides the printed page is shown.
@@ -13,11 +13,10 @@ pub enum View {
 /// A page's pixels, row by row, each red, green and blue.
 pub struct Picture {
     pub size: Size,
-    pub pixels: Vec<[u8; 3]>,
+    pub pixels: Vec<Color>,
 }
 
-const WHITE: [u8; 3] = [0xFF; 3];
-const BLACK: [u8; 3] = [0; 3];
+const WHITE: Color = [0xFF; 3];
 
 impl Picture {
     /// White paper. The size has been checked against `LARGEST`.
@@ -25,9 +24,9 @@ impl Picture {
         Picture { size, pixels: vec![WHITE; (size.width * size.height) as usize] }
     }
 
-    fn set(&mut self, x: i32, y: i32) {
+    fn set(&mut self, x: i32, y: i32, color: Color) {
         if (0..self.size.width).contains(&x) && (0..self.size.height).contains(&y) {
-            self.pixels[(y * self.size.width + x) as usize] = BLACK;
+            self.pixels[(y * self.size.width + x) as usize] = color;
         }
     }
 
@@ -45,7 +44,7 @@ impl Picture {
         for row in 0..glyph.height {
             for column in glyph.columns() {
                 if glyph.black(column, row) {
-                    self.set(c.x + column, baseline - glyph.ascent + row);
+                    self.set(c.x + column, baseline - glyph.ascent + row, c.style.color);
                 }
             }
         }
@@ -56,7 +55,7 @@ impl Picture {
         let size = i32::from(c.style.face.size);
         for y in baseline - (size - size / 4)..=baseline {
             for x in c.x + 1..c.x + c.width - 1 {
-                self.set(x, y);
+                self.set(x, y, BLACK);
             }
         }
     }
@@ -68,10 +67,11 @@ impl Picture {
             Underline::Single => &[0],
             Underline::Double => &[0, 2],
         };
-        let struck = c.style.strikeout.then_some(-(ascent * 4 / 10));
-        for &row in under.iter().chain(&struck) {
+        let under = under.iter().map(|&row| (row, c.style.underline_color));
+        let struck = c.style.strikeout.then_some((-(ascent * 4 / 10), c.style.strikeout_color));
+        for (row, color) in under.chain(struck) {
             for x in c.x..c.x + c.width {
-                self.set(x, baseline + row);
+                self.set(x, baseline + row, color);
             }
         }
     }

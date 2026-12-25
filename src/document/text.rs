@@ -2,6 +2,7 @@
 //! block has its beginning, with the styles the characters refer to.
 use super::zone::Ref;
 use super::{long, word, DocumentError, Face, Result};
+use crate::print::interpress::color::rgb_from_yes;
 use std::collections::HashMap;
 
 const SEAL: u16 = 0x4475;
@@ -38,6 +39,14 @@ pub(super) struct Tab {
     pub kind: TabKind,
 }
 
+/// Whose rules a paragraph's words are divided by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Language {
+    /// Of the United States.
+    English,
+    Other(u8),
+}
+
 /// A paragraph's properties, in points.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Paragraph {
@@ -48,6 +57,9 @@ pub(super) struct Paragraph {
     pub right: i32,
     pub alignment: Alignment,
     pub justified: bool,
+    pub language: Language,
+    /// Words may be divided at the end of a line.
+    pub hyphenated: bool,
     pub default_tab: i32,
     pub tabs: Vec<Tab>,
 }
@@ -93,6 +105,11 @@ impl Paragraph {
                 _ => Alignment::Left,
             },
             justified: behavior & 4 != 0,
+            hyphenated: behavior & 2 != 0,
+            language: match byte(14) {
+                0 => Language::English,
+                other => Language::Other(other),
+            },
             default_tab: points(tab(DEFAULT_TAB)),
             tabs,
         })
@@ -107,10 +124,28 @@ pub(super) enum Underline {
     Double,
 }
 
+/// Red, green and blue, as the screen shows them.
+pub(super) type Color = [u8; 3];
+
+pub(super) const BLACK: Color = [0; 3];
+
+/// A color as stored: Y, E and S in ten thousandths, as the screen shows it.
+fn color(stored: &[u16; 4]) -> Color {
+    const WHOLE: f64 = 10_000.0;
+    const GAMMA: f64 = 2.2;
+    let [y, e, s, _] = stored.map(|v| f64::from(v.cast_signed()) / WHOLE);
+    rgb_from_yes([y, e, s]).map(|v| (v.powf(1.0 / GAMMA) * 255.0).round() as u8)
+}
+
 /// How characters look.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Style {
     pub face: Face,
+    pub color: Color,
+    /// What shows behind the character, unless the paper does.
+    pub highlight: Option<Color>,
+    pub underline_color: Color,
+    pub strikeout_color: Color,
     pub placement: Placement,
     pub underline: Underline,
     pub strikeout: bool,
@@ -129,10 +164,17 @@ pub(super) enum Placement {
 }
 
 impl Style {
-    fn read(words: &[u16]) -> Result<Style> {
+    fn read(words: &[u16], colors: &[Color]) -> Result<Style> {
+        // The first bit of a color's word is another flag.
+        let color = |at: usize| Ok(colors.get(usize::from(word(words, at)? & 0x7FFF)).copied().unwrap_or(BLACK));
+        const TRANSPARENT: u16 = 0x8000;
         let [look, flags] = [word(words, 0)?, word(words, 3)?];
         Ok(Style {
             face: Face::read(words)?,
+            color: color(4)?,
+            highlight: if word(words, 5)? & TRANSPARENT != 0 { None } else { Some(color(5)?) },
+            underline_color: color(6)?,
+            strikeout_color: color(7)?,
             placement: match look & 7 {
                 1 => Placement::Sub,
                 2 => Placement::SubSub,
@@ -188,7 +230,8 @@ impl Text {
         let table = |from, to| words.get(long(&words, from)?..long(&words, to)?).ok_or(DocumentError::Damaged("the text's tables"));
         let shapes = table(10, 12)?;
         let paragraphs = table(8, 10)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(at[0].into()..).unwrap_or(&[]))).collect::<Result<_>>()?;
-        let styles = table(14, 16)?.as_chunks::<16>().0.iter().map(|s| Style::read(s)).collect::<Result<_>>()?;
+        let colors: Vec<Color> = table(12, 14)?.as_chunks::<4>().0.iter().map(color).collect();
+        let styles = table(14, 16)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?;
         let mut text = Text { items: Vec::new(), styles, paragraphs, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| usize::from(page[0]));

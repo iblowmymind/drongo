@@ -8,6 +8,7 @@
 
 mod draw;
 mod layout;
+mod lexicon;
 mod screen_font;
 mod text;
 mod zone;
@@ -16,6 +17,7 @@ mod zone;
 pub(crate) mod tests;
 
 pub use draw::{Picture, View};
+pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 
 use layout::Layout;
@@ -92,6 +94,14 @@ pub struct Size {
     pub height: i32,
 }
 
+/// What the workstation's software gives a document to be drawn with.
+#[derive(Default)]
+pub struct Resources {
+    pub fonts: ScreenFonts,
+    /// The US English System Dictionary, to hyphenate by.
+    pub english: Option<Lexicon>,
+}
+
 /// An open document.
 pub struct Document {
     zone: Zone,
@@ -137,10 +147,10 @@ impl Document {
     }
 
     /// Page `n`, from 0, as the workstation's screen shows it.
-    pub fn draw(&self, n: usize, fonts: &ScreenFonts, view: View) -> Result<Picture> {
+    pub fn draw(&self, n: usize, resources: &Resources, view: View) -> Result<Picture> {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
-        let layout = Layout::new(&self.text, fonts, self.pages[n].number.to_string());
+        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string());
         for block in self.zone.blocks(self.page(n)?)? {
             for line in layout.block(&block)? {
                 picture.line(&line, view);
