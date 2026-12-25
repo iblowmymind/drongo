@@ -49,11 +49,16 @@ struct Turning<'a> {
 pub(super) fn later(words: &[u16]) -> Result<Vec<u16>> {
     let old = Store(words);
     let frame = old.start(word(words, old.start(word(words, 3)?)? + 2)?)?;
-    const HEAD: usize = 42;
+    const HEAD: usize = 46;
+    /// Of a grid only the axes are shown.
+    const AXES: u16 = 0x4000;
     let mut turning = Turning { old, new: vec![0; HEAD], seen: HashSet::new() };
     turning.copy(frame + 3, 24, 2)?;
     turning.copy(frame + 6, 28, 12)?;
     turning.copy(frame + 2, 40, 1)?;
+    turning.copy(frame + 32, 4, 4)?;
+    turning.copy(frame + 50, 22, 1)?;
+    turning.new[44] = AXES;
     turning.list(word(words, frame)?, 0, 0, Turning::form)?;
     Ok(turning.new)
 }

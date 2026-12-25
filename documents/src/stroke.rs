@@ -108,15 +108,24 @@ impl Stroke {
     }
 
     /// Four lines around an area, each longer than its side by `corner`.
+    /// The dashes of the lower and the left one count from their other end.
     fn meeting(&self, area: Area, corner: i32) -> Vec<Area> {
         let half = self.width / 2;
+        let even = self.width == 1 && self.pattern == Pattern::Dotted;
         let Area { x, y, width, height } = area;
         [
-            (x - half, y, Direction::Across, width),
-            (x - half, y + height, Direction::Across, width),
-            (x, y - half, Direction::Down, height),
-            (x + width, y - half, Direction::Down, height),
-        ].into_iter().flat_map(|(x, y, direction, len)| self.line(x, y, direction, len + corner)).collect()
+            (x - half, y, Direction::Across, width, false),
+            (x - half, y + height, Direction::Across, width, !even),
+            (x, y - half, Direction::Down, height, !even),
+            (x + width, y - half, Direction::Down, height, false),
+        ].into_iter().flat_map(|(x, y, direction, len, back)| {
+            let len = len + corner;
+            self.line(x, y, direction, len).into_iter().map(move |a| match (back, direction) {
+                (true, Direction::Across) => Area { x: 2 * x + len - a.x - a.width, ..a },
+                (true, Direction::Down) => Area { y: 2 * y + len - a.y - a.height, ..a },
+                (false, _) => a,
+            })
+        }).collect()
     }
 
     /// The border of a button: a line along its edge with its corners cut.

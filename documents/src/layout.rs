@@ -135,30 +135,9 @@ struct Along {
     pixel: i32,
 }
 
-/// A tab passed on the current line: the text after it moves as it grows.
-struct Stop {
-    kind: TabKind,
-    at: Along,
-    /// Where the tab was reached, or the first of several in a row.
-    from: Along,
-    /// Where the text after it begins.
-    text: Along,
-    /// The first character after it.
-    first: usize,
-}
-
-impl Stop {
-    /// Where the text after the tab ends once it has moved to its stop, if
-    /// it ends at `now` before.
-    fn end(&self, now: i32) -> i32 {
-        let wide = now - self.text.mica;
-        let before = match self.kind {
-            TabKind::Left => return now,
-            TabKind::Center => wide / 2,
-            TabKind::Right | TabKind::Decimal => wide,
-        };
-        (self.at.mica - before).max(self.from.mica) + wide
-    }
+/// How wide the box is that stands for a character no font has.
+fn missing(style: &Style) -> i32 {
+    i32::from(style.face.size) / 2 + 2
 }
 
 /// The keyboard's hyphen and dollar are shown by other characters, and so is
@@ -211,12 +190,12 @@ impl<'a> Layout<'a> {
             let limits = block.limits(paragraph);
             let (mut line, next, mut end) = self.line(&text, at, paragraph, limits, &mut hung)?;
             // A block counts one line more than its text fills when only an
-            // anchor is left for its last line.
-            let anchors_follow = lines.len() + 2 == block.lines && self.text.ends_with_anchor(block.at) && text.last().is_some_and(|c| c.code != NEW_LINE);
+            // anchor is left for its last line, after a space.
+            let anchors_follow = lines.len() + 2 == block.lines && self.text.ends_with_anchor(block.at) && text.last().is_some_and(|c| c.code == SPACE);
             let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
-                end = if self.text.after(block.at) == Some(NEW_LINE) { End::Ended } else { End::Full };
+                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) { End::Ended } else { End::Full };
                 self.hyphened(&mut line, text.last(), self.text.after(block.at));
                 if end == End::Full {
                     line = Self::trimmed(line, 2);
@@ -373,7 +352,8 @@ impl<'a> Layout<'a> {
         if let Some(hung) = hung.filter(|h| h.mica > now.mica) {
             now = hung;
         }
-        let mut stop: Option<Stop> = None;
+        // Where the last tab was reached, or the first of several in a row.
+        let mut reached = now;
         let mut fold: Option<Fold> = None;
         // For each character of the line, its place in the text and the
         // width on paper up to its end.
@@ -390,30 +370,26 @@ impl<'a> Layout<'a> {
                 NEW_PARAGRAPH => return Ok((line, at, End::Ended)),
                 NEW_LINE => return Ok((line, at + 1, End::Ended)),
                 TAB | PARAGRAPH_TAB => {
+                    let ((kind, there), dots) = Self::tab(paragraph, column, now);
+                    if code == PARAGRAPH_TAB && hung.is_none_or(|h| h.mica < there.mica) {
+                        *hung = Some(there);
+                    }
                     // Of tabs right after one another the last one's text can
                     // begin where the first was reached.
-                    let mut from = None;
-                    if let Some(passed) = stop.filter(|s| s.first == line.len()) {
-                        now = passed.at;
-                        from = Some(passed.from);
-                    }
-                    let (mut next, dots) = Self::tab(paragraph, column, now);
-                    if code == PARAGRAPH_TAB && hung.is_none_or(|h| h.mica < next.1.mica) {
-                        *hung = Some(next.1);
+                    if !line.last().is_some_and(|c| matches!(c.role, Role::Tab { .. })) {
+                        reached = now;
                     }
                     // Where the whole line moves, a tab is as wide as its mark.
                     const SHOWN: i32 = 9;
-                    if paragraph.alignment != Alignment::Left {
-                        next = (TabKind::Left, Along { mica: now.mica + micas(SHOWN), pixel: now.pixel + SHOWN });
-                    }
-                    let width = next.1.pixel - now.pixel;
+                    let next = if paragraph.alignment == Alignment::Left {
+                        self.led(&text[at + 1..], kind, there, reached)?
+                    } else {
+                        Along { mica: now.mica + micas(SHOWN), pixel: now.pixel + SHOWN }
+                    };
                     let (glyph, raised) = self.glyph(&style, SPACE);
-                    line.push(Placed { x: now.pixel, width, paper: next.1.mica, glyph, style, raised, role: Role::Tab { dots } });
+                    line.push(Placed { x: now.pixel, width: next.pixel - now.pixel, paper: next.mica, glyph, style, raised, role: Role::Tab { dots } });
                     ends.push((at, now.mica));
-                    stop = Some(Stop { kind: next.0, at: next.1, from: from.unwrap_or(now), text: now, first: line.len() });
-                    if next.0 == TabKind::Left {
-                        now = next.1;
-                    }
+                    now = next;
                     at += 1;
                     fold = Some(Fold { count: line.len(), next: at, hyphen: None });
                     continue;
@@ -421,11 +397,6 @@ impl<'a> Layout<'a> {
                 FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION => {
                     at += 1;
                     continue;
-                }
-                _ if stop.as_ref().is_some_and(|s| s.kind == TabKind::Decimal) && Self::number_ends(text, at) => {
-                    if let Some(passed) = stop.take().filter(|s| s.first == line.len()) {
-                        now = passed.at;
-                    }
                 }
                 _ => {}
             }
@@ -438,10 +409,8 @@ impl<'a> Layout<'a> {
                 continue;
             }
             let (glyph, raised) = self.glyph(&style, code);
-            let missing = i32::from(style.face.size) / 2 + 2;
-            let (width, mica) = glyph.map_or((missing, micas(missing)), |g| if over { (0, 0) } else { (g.width, g.mica) });
+            let (width, mica) = self.widths(&text[at])?;
             let end = now.mica + mica;
-            let end = stop.as_ref().map_or(end, |s| s.end(end));
             if end > limit && !line.is_empty() {
                 // Two spaces at the end of a full line are passed over, and
                 // no more.
@@ -474,9 +443,6 @@ impl<'a> Layout<'a> {
             line.push(Placed { x: now.pixel, width, paper: now.mica + mica, glyph, style, raised, role });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
-            if let Some(stop) = &mut stop {
-                now = Self::follow(stop, &mut line, now);
-            }
             at += 1;
             if code == SPACE || text.get(at).is_some_and(|next| breaks::may_end_between(code, next.code)) {
                 fold = Some(Fold { count: line.len(), next: at, hyphen: None });
@@ -549,31 +515,39 @@ impl<'a> Layout<'a> {
         text[at].code == POINT || !digit(Some(at)) && digit(at.checked_sub(1)) && !digit(Some(at + 1))
     }
 
-    /// Moves the text after a tab to its stop, and says where it ends.
-    fn follow(stop: &mut Stop, line: &mut [Placed<'a>], now: Along) -> Along {
-        let wide = Along { mica: now.mica - stop.text.mica, pixel: now.pixel - stop.text.pixel };
-        let before = match stop.kind {
-            TabKind::Left => return now,
-            TabKind::Center => Along { mica: wide.mica / 2, pixel: wide.pixel / 2 },
-            TabKind::Right | TabKind::Decimal => wide,
-        };
-        let room = stop.at.mica - stop.from.mica;
-        let begin = if before.mica <= room {
-            Along { mica: stop.at.mica - before.mica, pixel: (stop.at.pixel - before.pixel).max(0) }
-        } else if stop.kind == TabKind::Center {
-            Along { mica: stop.from.mica, pixel: stop.at.pixel - points(room * 2) / 2 }
+    /// Where the text after a tab begins, so that it ends at the stop or has
+    /// its middle there. It is measured up to the next tab or the end of the
+    /// paragraph, also where the line ends before. Too wide, it begins where
+    /// the tab was `reached`.
+    fn led(&self, text: &[Character], kind: TabKind, stop: Along, reached: Along) -> Result<Along> {
+        let mut wide = Along::default();
+        if kind != TabKind::Left {
+            for (at, c) in text.iter().enumerate() {
+                if matches!(c.code, TAB | PARAGRAPH_TAB | NEW_LINE | NEW_PARAGRAPH) || kind == TabKind::Decimal && Self::number_ends(text, at) {
+                    break;
+                }
+                let (width, mica) = self.widths(c)?;
+                wide = Along { mica: wide.mica + mica, pixel: wide.pixel + width };
+            }
+        }
+        let before = if kind == TabKind::Center { Along { mica: wide.mica / 2, pixel: wide.pixel / 2 } } else { wide };
+        let room = stop.mica - reached.mica;
+        Ok(if before.mica <= room {
+            Along { mica: stop.mica - before.mica, pixel: (stop.pixel - before.pixel).max(0) }
+        } else if kind == TabKind::Center {
+            Along { mica: reached.mica, pixel: stop.pixel - points(room * 2) / 2 }
         } else {
-            Along { mica: stop.from.mica, pixel: points(stop.from.mica) }
-        };
-        for c in &mut line[stop.first..] {
-            c.x += begin.pixel - stop.text.pixel;
-            c.paper += begin.mica - stop.text.mica;
+            Along { mica: reached.mica, pixel: points(reached.mica) }
+        })
+    }
+
+    /// How wide a character is on the screen and on paper.
+    fn widths(&self, c: &Character) -> Result<(i32, i32)> {
+        if c.over || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
+            return Ok((0, 0));
         }
-        if let Some(tab) = stop.first.checked_sub(1).and_then(|at| line.get_mut(at)) {
-            tab.width = begin.pixel - tab.x;
-        }
-        stop.text = begin;
-        Along { mica: begin.mica + wide.mica, pixel: begin.pixel + wide.pixel }
+        let style = self.text.styles.get(usize::from(c.style)).ok_or(DocumentError::Damaged("a character style"))?;
+        Ok(self.glyph(style, c.code).0.map_or_else(|| (missing(style), micas(missing(style))), |g| (g.width, g.mica)))
     }
 
     /// A line without its last spaces, of which at most `most` go.

@@ -44,7 +44,7 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
 fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
     let mut random = Random(0x510e_527f_ade6_82d1);
     // By how each begins.
-    let whole = [(made::every_form(), [0x04, 0x2A, 0, 3]), (made::older_illustration(), [0xA7, 0x2E, 2, 0])];
+    let whole = [(made::every_form(), [0x04, 0x2A, 0, 3]), (made::older_illustration(made::Grid::Axes), [0xA7, 0x2E, 2, 0])];
     let whole = whole.map(|(file, seal)| (file.windows(4).position(|w| w == seal).unwrap(), file));
     for (begins, whole) in whole.iter().cycle().take(6000) {
         let mut file = whole.clone();

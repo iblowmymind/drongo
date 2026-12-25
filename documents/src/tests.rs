@@ -1,5 +1,6 @@
 use super::icon::Dot;
 use super::store::{Added, Content, FontStyle, Fonts, Pictures, Script, Store, StoreError};
+use super::stroke::{Pattern, Stroke};
 use super::*;
 
 /// Files made for these tests; none of it comes from Xerox's software.
@@ -406,8 +407,13 @@ pub(crate) mod made {
     /// has these other bits in its size and look, double underline, color
     /// and highlight.
     pub fn styled(runs: &[(u16, &str)], tab: u8, other: [u16; 4]) -> Vec<u8> {
+        styled_in(100, runs, tab, other)
+    }
+
+    /// The same in a block of any width.
+    pub fn styled_in(width: u16, runs: &[(u16, &str)], tab: u8, other: [u16; 4]) -> Vec<u8> {
         let mut tree = Tree::new();
-        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, width, 60, 0, 0, 0, 0]);
         let mut all = vec![(BLOCK, block, Vec::new())];
         all.extend(runs.iter().map(|&(style, content)| (CHARACTERS, style, text(content))));
         with_runs(tree.page(block), &all, 1, (LEFT, tab), other)
@@ -551,7 +557,7 @@ pub(crate) mod made {
 
     /// What `illustration` makes with a black square from 10 to 30 points
     /// from the left and 20 to 40 up, as Pro Illustrator 2 writes it.
-    pub fn older_illustration() -> Vec<u8> {
+    pub fn older_illustration(grid: Grid) -> Vec<u8> {
         const MICAS_IN_A_POINT: f32 = 2540.0 / 72.0;
         let mut store = vec![0xA72E, 0x200, 1, 0, 0, 0, 0, 0x40];
         // Each stands after what it names, at a multiple of eight.
@@ -567,7 +573,9 @@ pub(crate) mod made {
         let square = part(&[&[0, black, 0, 0, 3], &corners[..]].concat());
         // It is in a cluster in a frame.
         let cluster = part(&[0, 0, 0, 0, 7, 0, square]);
-        let frame = part(&[&[cluster, 0, 4], &reals(&[MICAS_IN_A_POINT])[..], &[0], &reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0])].concat());
+        let (kind, looks) = if grid == Grid::Axes { (1, 0xC80) } else { (4, 0) };
+        let steps = reals(&[1.0, 1.0]);
+        let frame = part(&[&[cluster, 0, kind], &reals(&[MICAS_IN_A_POINT])[..], &[0], &reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0]), &[0; 14], &steps, &[0; 14], &[looks]].concat());
         let root = part(&[0x042A, 2, frame]);
         store[3] = root;
         older_in(&[(CHARACTERS, 1, text("ab"))], Held::Drawing(&store))
@@ -786,7 +794,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{flowing, flowing_from_a_stop, flowing_with_an_anchor, flowing_to_a_mark, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{flowing, flowing_from_a_stop, flowing_with_an_anchor, flowing_to_a_mark, footnote, styled, styled_in, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -1028,6 +1036,15 @@ fn the_last_line_of_a_block_is_spread_when_only_an_anchor_is_left_for_the_next()
 }
 
 #[test]
+fn a_centered_text_too_long_for_its_line_is_still_measured_whole() {
+    const CENTER_TAB: u8 = 1;
+    let line = |content| drawn(&styled_in(70, &[(1, content)], CENTER_TAB, [0; 4]), &[pictures(1, 6, 200)]).remove(0);
+    assert_eq!(line("|/ab"), [53, 59]);
+    assert_eq!(line("|/ab cdefg"), [35, 41]);
+    assert_eq!(line("|/ab;cdefg"), [53, 59]);
+}
+
+#[test]
 fn a_character_set_is_chosen_even_when_the_choice_is_cut_between_two_runs() {
     let mut run = xchar::Run::OneSet(0);
     let codes = ["a\u{FF}", "\u{21}b", "\u{FF}\u{FF}", "\0\u{22}", "c"].map(|piece| {
@@ -1194,6 +1211,18 @@ fn an_older_table_with_a_dotted_border_draws_a_line_inside_it() {
     assert_eq!(shape(&made::bordered(0x6DB0)), [
         (10, vec![15, 94]), (12, vec![15, 17, 92, 94]), (20, vec![15, 94]), (21, vec![15, 17, 92, 94]), (57, vec![15, 94]), (59, vec![]),
     ]);
+}
+
+#[test]
+fn the_dashes_of_a_border_are_counted_clockwise_from_its_upper_left_corner() {
+    let border = Stroke { width: 2, pattern: Pattern::Dashed, color: 0 }.around(Area { x: 0, y: 0, width: 39, height: 39 });
+    let across = |y| border.iter().filter(|a| a.y == y && a.width > 2).map(|a| (a.x, a.x + a.width)).collect::<Vec<_>>();
+    let [mut upper, mut lower] = [-1, 38].map(across);
+    upper.sort_unstable();
+    lower.sort_unstable();
+    // The first dash is a pixel shorter than the last.
+    assert_eq!(upper, [(-1, 11), (15, 23), (27, 40)]);
+    assert_eq!(lower, [(-1, 12), (16, 24), (28, 40)]);
 }
 
 #[test]
@@ -1507,7 +1536,9 @@ fn a_drawing_is_found_whatever_the_number_of_its_segment() {
 
 #[test]
 fn a_drawing_of_pro_illustrator_2_reads_as_a_later_one() {
-    assert_eq!(shape(&made::older_illustration()), shape(&made::illustration(4, &[square(made::BLACK)], made::Grid::None)));
+    for grid in [made::Grid::None, made::Grid::Axes] {
+        assert_eq!(shape(&made::older_illustration(grid)), shape(&made::illustration(4, &[square(made::BLACK)], grid)));
+    }
 }
 
 #[test]
